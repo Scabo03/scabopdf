@@ -1734,6 +1734,7 @@ alto, e i numeri qui sotto sono un limite inferiore.
 | libro più grande del banco (30.392 segmenti), prima ricerca di più parole (indice e testo normalizzato) | 0,63 s | 1,4 s |
 | libro, una ricerca dopo la prima | 7 ms | circa 15 ms |
 
-Nel libro i tempi restano piccoli. Nella libreria la mediana resta sotto il mezzo secondo, ma un decimo delle ricerche di più parole passerebbe
-probabilmente i due secondi: il rimedio indicato dal maintainer (contare tutte le parole in una passata sola) resta la proposta per il giro dopo la
+Nel libro i tempi restano piccoli. Nella libreria la mediana sarebbe almeno di mezzo secondo circa (*corretto il 29 novembre*: prima qui «resta sotto
+il mezzo secondo», che da un limite inferiore non si deduce; revisione indipendente dei documenti del giro «chiusura, misure e correttore»), e un decimo
+delle ricerche di più parole passerebbe probabilmente i due secondi: il rimedio indicato dal maintainer (contare tutte le parole in una passata sola) resta la proposta per il giro dopo la
 trasmissione, da misurare su un iPad collegato. Le impostazioni della ricerca non cambiano questi tempi: ordinano lo stesso lavoro.

@@ -3986,8 +3986,9 @@ corsa di una pagina, diviso 59; le due passate; solo la scansione pulita, la deg
 | Surya 2.5 | 3,93 e 3,94 | 210 e 211 J | 55-59 W | 190-195 J |
 | GLM-OCR a piena precisione | 13,24 e 13,21 | 496 e 493 J | 38-44 W | 330-372 J |
 
-Le due passate coincidono entro l'1 per cento. L'ordine resta, i numeri crescono: Granite 170 J a pagina, Surya 210, GLM a piena precisione 500 (da 1,3 a 1,5 volte il valore di
-prima). Le misure di prima venivano dal valore istantaneo fermo per un minuto (dedotto).
+Le due passate coincidono entro l'1 per cento. L'ordine resta, i numeri crescono: Granite 170 J a pagina, Surya 210, GLM a piena precisione 500 (da 1,1 a 1,5 volte il valore di
+prima: Surya 1,1, Granite 1,2, GLM a piena precisione 1,5, pulita contro pulita; *corretto il 29 novembre*: prima qui «da 1,3 a 1,5», che valeva
+solo per GLM; conto della revisione indipendente dei documenti del giro «chiusura, misure e correttore», STORICO_MISURE § 7). Le misure di prima venivano dal valore istantaneo fermo per un minuto (dedotto).
 
 **Frase 30 — qualità contro tempo: CORRETTA per Surya, CONFERMATA per GLM** (campo per i tempi di questa notte e per le parole perse del banco, 179 pagine; il tempo della via di Apple,
 0,28 secondi a pagina, è quello del § 37). Ogni secondo in più rispetto al lettore di Apple recupera **0,78 punti** di parole perse con Surya (righe di Apple 4,15 per cento, Surya 1,31,

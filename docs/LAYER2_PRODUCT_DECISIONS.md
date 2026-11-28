@@ -1921,14 +1921,14 @@ contro 57) e annuncia un poco meno di tabelle. Sulle scansioni rovinate perde 1,
 tempo da mostrare prima della lettura, è nel referto del giro.
 
 **Dieci decisioni del maintainer del 28 novembre 2026 (sera)**, registrate all'apertura del giro «chiusura, misure e correttore» (28-29
-novembre), sulle proposte del giro «scansioni, ricerca e build». *Il brief le numerava dalla 31; la 31 e la 32 c'erano già, dallo stesso
-giorno: prendono i numeri dal 33 al 42, nell'ordine del brief.*
+novembre), sulle proposte e sulle domande del giro «scansioni, ricerca e build» e sulla revisione dei suoi documenti di chiusura. *Il brief le
+numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano già: prendono i numeri dal 33 al 42, nell'ordine del brief.*
 
 33. **Un difetto nuovo che sta solo su testo che prima non si sentiva per niente non conta come peggioramento** (è la risposta alla domanda
     della decisione 30 sulla decisione 24), **ma va elencato per un giro futuro**. La regola delle colonne resta accesa. *28 novembre 2026.*
 34. **Nella ricerca nella libreria il predefinito diventa «prima la frase esatta».** *28 novembre 2026.*
-35. **Nelle ricerche per numero, la riga esatta che ripete la stessa intestazione del salto dice «lo stesso articolo di sopra»**, senza
-    togliere la riga. *28 novembre 2026.*
+35. **Nelle ricerche per numero, la riga esatta che ripete la stessa intestazione del salto dice «lo stesso articolo di sopra».** *28 novembre
+    2026.*
 36. **Con l'annuncio breve, un segnale solo sulla prima riga dei passi pertinenti separa le corrispondenze esatte dai passi.** *28 novembre 2026.*
 37. **La ricerca sull'iPad conta tutte le parole in una passata sola.** *28 novembre 2026.*
 38. **Nella lettura di Vision sul Mac c'è un tempo massimo per pagina, poi un nuovo tentativo, poi la pagina annunciata come non letta.**
