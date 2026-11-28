@@ -29,6 +29,10 @@ public final class OfficinaViewModel: ObservableObject {
     @Published public private(set) var stato: Stato = .inAttesa
     /// La lettura pronta (dopo un'elaborazione riuscita).
     @Published public private(set) var pronta: MacReadingReady?
+    /// Il rapporto della lettura delle scansioni della lettura pronta (nil se il PDF aveva il testo): l'app ne passa le pagine non lette
+    /// all'offerta della lettura migliore, quando la lettura dell'officina è di un libro già nella libreria (revisione del 29 novembre,
+    /// R1). Si scrive prima di `pronta`, così chi ascolta `pronta` lo trova.
+    public private(set) var rapportoScansioniPronta: EstrattoreScansioni.Rapporto?
     /// Le annotazioni disponibili sul Mac per il libro pronto (oggi il Mac non ha una vista di lettura: nessuna).
     @Published public private(set) var annotazioniDisponibili: PackagedAnnotations?
     @Published public var includiAnnotazioni = false
@@ -80,8 +84,8 @@ public final class OfficinaViewModel: ObservableObject {
                 },
                 isCancelled: { flag.value })
             // Le pagine che la lettura di Apple non ha restituito (decisione 38): si dicono anche qui (revisione del 29 novembre).
-            let nonLette = (estrattore as? EstrattoreScansioni)?.rapporto?.pagineNonLette ?? []
-            Task { @MainActor in self?.concludi(out, pagineNonLette: nonLette) }
+            let rapporto = (estrattore as? EstrattoreScansioni)?.rapporto
+            Task { @MainActor in self?.concludi(out, rapporto: rapporto) }
         }
     }
 
@@ -111,13 +115,15 @@ public final class OfficinaViewModel: ObservableObject {
         }
     }
 
-    private func concludi(_ out: MacProcessingOutcome, pagineNonLette: [Int] = []) {
+    private func concludi(_ out: MacProcessingOutcome, rapporto: EstrattoreScansioni.Rapporto? = nil) {
         box = nil
         switch out {
         case .ready(let r):
+            rapportoScansioniPronta = rapporto
             pronta = r
             stato = .pronto
-            announcer.announce(Testi.annuncioLetturaPronta(r.title) + Testi.codaPagineNonLette(pagineNonLette), priority: .alta)
+            announcer.announce(Testi.annuncioLetturaPronta(r.title) + Testi.codaPagineNonLette(rapporto?.pagineNonLette ?? []),
+                               priority: .alta)
         case .cancelled:
             stato = .inAttesa
             announcer.announce(Testi.annuncioElaborazioneAnnullata, priority: .alta)
