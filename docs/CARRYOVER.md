@@ -12,7 +12,7 @@
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
 > Versione: 2.75 (28 novembre 2026, giro «scansioni, ricerca e build», livello pieno per le scansioni del Mac e medio per la ricerca, **CONCLUSO e unito
 > in main** con la **build 68 dell'iPad** e la **build 5 del Mac** su TestFlight (entrambe VALID, note impostate e rilette, solo tester interni; pacchetto del Mac controllato e riusato): sul Mac le scansioni montate sulle regioni di Heron (la
-> seconda colonna dei libri a due colonne si legge, le tabelle si annunciano quasi tutte), Xiaomi-OCR-0 nel motore come voce provvisoria senza scaricamento;
+> seconda colonna dei libri a due colonne si legge, le tabelle si annunciano molto più spesso), Xiaomi-OCR-0 nel motore come voce provvisoria senza scaricamento;
 > sull'iPad la sezione «Ricerca» nelle Impostazioni. Report `docs/BANCO_OCR.md` § 48, `docs/BANCO_EMBEDDING.md` § 13, `docs/STORICO_MISURE.md`; decisioni
 > LAYER2 § 12.16, 30-32. Vedi lo STATO qui sotto.)
 > Versione: 2.74 (26 novembre 2026, giro «la ricerca», livello medio, nessuna build, **CONCLUSO e unito in main**: nella ricerca delle app (ScaboCore, iPad; il Mac
@@ -242,8 +242,10 @@ e rilette, solo tester interni; caricata dopo l'iPad 68), prossima **6**; la bui
 
 **Partenza:** `e6b2cdf`, sabato 28 novembre alle 11:15. **Rami:** `feat/scansioni-mac` (storia riscritta alle 14:50 per il controllo del testo dei
 volumi, codice identico; corrispondenze nel laboratorio), `feat/impostazioni-ricerca`, `chore/regole-convivenza-misure`, uniti in main il 28 (avanti
-veloce e due commit di unione, `5ef516d`); `docs/chiusura-giro-scansioni` (misure del codice di main e documenti di chiusura), unito dopo le build.
-Rami cancellati in locale e su origin. Laboratorio `~/Developer/scabopdf-mac-lab/giro_scansioni_ricerca_build_20261128/` (diario, referto, revisioni,
+veloce e due commit di unione, `5ef516d`); `docs/chiusura-giro-scansioni` (misure del codice di main e documenti di chiusura), unito in main in avanti veloce dopo le build e
+la revisione indipendente. I quattro rami cancellati in locale e su origin. Resta solo in locale `backup/scansioni-mac-965c233`: ha i commit di prima
+della riscrittura, citati dal laboratorio, e le due varianti ritirate `fb2aa87` e `6259ee8`, di cui le officine del laboratorio hanno solo i
+programmi compilati. Pubblicarlo su origin è una scelta del maintainer. Laboratorio `~/Developer/scabopdf-mac-lab/giro_scansioni_ricerca_build_20261128/` (diario, referto, revisioni,
 uscite e misure per stato, strumenti). Il Mac: libero fino alle 14:15, poi lavoro silenzioso mentre il maintainer usava Pages, poi via libera pieno
 dalle 15:55 («a pieno ritmo fino a fine lavoro senza attendere le 23»).
 
@@ -252,29 +254,35 @@ dalle 15:55 («a pieno ritmo fino a fine lavoro senza attendere le 23»).
 scuro. L'innesto delle regioni di Heron (`InnestoScansioni`) agisce così: la glossa finta in una regione di colonna diventa corpo, in una regione
 «footnote» nota, dentro una tabella non classificata; le righe di tabella lette come note diventano non classificate; il titolo corto in una regione
 di titolo resta a sé. I contatori si scrivono per documento. La catena resta padrona di classificazione, titoli, note, aggancio e continuità.
-- Banco, parole perse (campo): Apple pulita 5,58 → 1,57 e degradata 4,71 → 1,46; GLM pulita 5,34 → 1,33 e degradata 4,93 → 1,38. Pesate sul corpus:
-  Apple 7,08 → 1,84, GLM 8,14 → 3,07.
+- Banco, parole perse (campo): Apple pulita 5,58 → 1,57 e degradata 4,71 → 1,46; GLM pulita 5,34 → 1,33 e degradata 4,93 → 1,38. Pesate sul corpus
+  (campo sulla regola delle colonne `fdbf30e`, dedotte per la build 5): Apple 7,08 → 1,84, GLM 8,14 → 3,07.
 - Note trovate e agganciate invariate.
 - Tabelle sui 13 estratti (su 69): Apple 24 → 55 sulla pulita e 16 → 51 sulla degradata, GLM 22 → 51; nessuna in più sulle pagine con tabelle.
-- Metro dei blocchi: difetti 802/735/730/775 → 810/751/730/781; fusioni 33/38/29/31 → 29/34/27/27 con le ultime tre correzioni.
-- Codice di main contro la regola delle colonne di prima: 43 letture su 2.379 cambiano, solo il ruolo di parti di tabella (193) e di titoli corti (27).
-  **Decisione 30**: nessuna regressione, colonne accese nella build 5.
+- Metro dei blocchi: difetti 802/735/730/775 con la via della build 4, 810/751/730/781 con la regola delle colonne, invariati col codice di main;
+  fusioni 30/33/26/25, poi 33/38/29/31, poi 29/34/27/27 con le ultime tre correzioni.
+- Codice di main contro la regola delle colonne di prima: 43 letture su 2.379 cambiano il ruolo di parti di tabella (193) e di titoli corti (27);
+  le parole restano le stesse salvo 11, una per lettura (in 8 un annuncio di tabella cambia posto, in 1 una parola del corpo, in 2 cade la tabella
+  annunciata per errore); parole perse, tabelle annunciate, tabelle sentite sulla pagina giusta e annunci impilati identici. **Decisione 30**:
+  nessuna regressione, colonne accese nella build 5.
 - Un passo fermo nella coda: una lettura di Vision non è tornata per 88 minuti. Ne viene la proposta di un tempo massimo per pagina, per il giro dopo
   la trasmissione.
 
 **Parte 2, Xiaomi-OCR-0** (decisione 32, § 48).
 - Fonte: nessun GGUF ufficiale. Conversione dai pesi ufficiali (revisione `bbd8cf8d`, apache-2.0) col convertitore ufficiale al tag del motore
   dell'app (b11429), con le impronte di partenza e d'arrivo. Il lavoro è **fermato prima del deposito**, che chiede un account e un token.
-- Nel catalogo una voce provvisoria senza scaricamento; GLM resta il preimpostato, con motore e misure invariati.
+- Nel catalogo una voce provvisoria senza scaricamento. GLM resta il preimpostato; il lavoro su Xiaomi non cambia né il motore né le misure di GLM.
 - Protezioni: notazione, righe ripetute, blocchi ripetuti (questi solo per Xiaomi).
 - Numeri (campo), Xiaomi contro GLM:
   - parole perse sul banco 1,13 sulla pulita e 1,23 sulla degradata, contro 1,33 e 1,38;
   - rumore 0,59 e 0,53 per mille, contro 1,48 e 1,31;
-  - false note 112 contro 57 (52 delle 112 su due pagine d'indice);
+  - false note 112 (`d07eb23`) contro 57 (52 delle 112 su due pagine d'indice);
   - tabelle 52 e 48 su 69;
   - a Mac fermo 7,95 s a pagina contro 11,78 (Apple 0,36), picco 2,2 GB contro 2,7.
-- Proposta (referto): resta provvisorio. Poi diventa seconda scelta accanto a GLM, con la frase «più veloce di GLM, circa otto secondi a pagina; perde
-  meno parole, ma sulle pagine d'indice può leggere come note le righe brevi; chiede circa 8 gigabyte di memoria libera».
+- Proposta (referto): resta provvisorio. Quando il difetto delle pagine d'indice è curato, o almeno detto, e c'è il deposito del progetto per la
+  conversione, diventa seconda scelta accanto a GLM, con la frase «più veloce di GLM, circa otto secondi a pagina; perde meno parole, ma sulle pagine
+  d'indice può leggere come note le righe brevi; chiede circa 8 gigabyte di memoria libera».
+- Resta in coda, non fatto in questo giro: Xiaomi sulla forma degradata del livello B con l'estensione (previsto dopo le suite; la coda è passata
+  alle build). La degradata di Xiaomi è misurata sul banco e sugli estratti.
 
 **Parte 3, la sezione «Ricerca»** (livello medio; decisione 31, `docs/BANCO_EMBEDDING.md` § 13). `SearchSettings` in ScaboCore e
 `SearchSettingsViewController`: otto domande con i testi approvati e i predefiniti del brief (prima le esatte, 20 passi, salto acceso, tutti gli
@@ -285,11 +293,15 @@ articoli, parola sola come prima, rotore sulle sole esatte, annuncio breve, libr
 - validate.sh sull'iPhone iOS 26.5 exit 0: ScaboCore 1.152 test, poi i test d'unità e d'interfaccia dell'app, tutti passati.
 - Suite intere, 0 falliti: 264 passati sull'iPhone iOS 27, 266 sull'iPad iOS 27, 261 sull'iPad iOS 26.5. I due test della sezione «Ricerca» sono verdi
   sui tre simulatori.
-- swift test: 23, 27 e 139 test.
+- swift test: ScaboChain 23, ScaboPageStructure 27 con 1 saltato, ScaboMac 219 (80 di ScaboMacLetturaTests con 10 saltati, 139 di
+  ScaboMacKitTests con 4 saltati); 0 falliti. Nella verifica dell'unione delle scansioni, un test di ScaboMac era caduto una volta per un errore
+  passeggero del motore neurale (`e5rt…`, nessuna asserzione) e la sua classe, rifatta due volte, era verde: con il passo fermo di Vision è la
+  seconda cosa del giro sul motore neurale, da tenere presente per il tempo massimo per pagina.
 - Reti dell'iPad: generazioni iOS 27 identiche al byte alla base della build 67 (52 volumi su 52, `--identiche-attese --base mds2`; la coda
   l'aveva lanciata con la base vecchia dell'8 ottobre, rossa come atteso, e il confronto è rifatto in una cartella nuova); parlato con la vista
-  192 descrizioni su 192 al byte; vista del Mac 55/55, identica libro per libro alla rete della build 4. Niente rete delle risorse visive: dalla
-  build 67 la loro catena non cambia (git diff).
+  192 descrizioni su 192 al byte; vista del Mac 55/55, identica libro per libro alla rete della build 4. Non rifatte le reti delle risorse visive,
+  delle annotazioni e delle cure mirate, né la generazione iOS 26.5: dalla build 67 la catena di lettura non cambia (git diff; in `GenericPlugin` solo
+  una funzione resa pubblica), e le letture iOS 27 sono identiche al byte.
 - Interfaccia del Mac: 19 test, 6 saltati, 0 falliti.
 - Tempi sull'iPad A14, **dedotti** (nessun iPad collegato): libreria mediana almeno 0,44 s; prima ricerca di più parole nel volume più grande almeno
   1,4 s. Rimedio proposto: contare tutte le parole in una passata.

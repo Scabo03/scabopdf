@@ -1840,17 +1840,20 @@ Heron dice «nota a piè di pagina»); la catena faceva glossa, cioè non leggev
 la seconda colonna restava fuori. Heron decide solo questo; titoli, note, aggancio e continuità del corpo restano della catena. Con le migliorie spente la via è
 identica a prima.
 
-Sul banco le parole perse scendono di circa quattro punti (Apple pulita da 5,6 a 1,6 per cento; pesate sul corpus da 7,1 a 1,8), le note trovate e agganciate
+Sul banco le parole perse scendono di circa quattro punti (Apple pulita da 5,6 a 1,6 per cento), pesate sul corpus di circa cinque (da 7,1 a 1,8); le note trovate e agganciate
 non cambiano, le tabelle annunciate sui 13 estratti passano da 24, 16 e 22 su 69 a 55, 51 e 51, senza annunci in più sulle pagine con tabelle. Il costo, misurato
 col metro dei blocchi: qualche blocco spezzato o fuso in più (difetti sul banco da 802 a 810 con Apple pulita, da 735 a 751 con Apple degradata, 730 invariati con
 GLM pulita, da 775 a 781 con GLM degradata), quasi tutti sul testo prima taciuto. L'unico peggioramento su qualcosa che prima si sentiva erano uno o due blocchi
 corti per configurazione, nel codice a due colonne del banco, prima a sé e poi uniti al testo ritrovato: la restrizione `b978628` tiene a sé i titoli corti
 che stanno in regioni di titolo di Heron (dedotto dal codice e dal suo test, e dallo specchio dell'innesto della revisione: 14 titoli su 18 e nessun pezzo
-di frase; misurato poi sul banco: le fusioni di due unità in un blocco scendono di 2-4 per configurazione). Resta fuso un titolo dentro un nodo di corpo lungo (pagina 2, forma degradata), che nessuna regola sui
+di frase; misurato poi sul banco: rispetto alla regola delle colonne senza la restrizione le fusioni di due unità in un blocco scendono di 2-4 per configurazione;
+rispetto alla via della build 4 restano simili, 29, 34, 27 e 27 contro 30, 33, 26 e 25). Resta fuso un titolo dentro un nodo di corpo lungo (pagina 2, forma degradata), che nessuna regola sui
 blocchi corti tocca. Sugli estratti, contate dove l'annuncio si sente, le tabelle sono 53, 47 e 49, e qualche annuncio cade una pagina prima o si impila con altri. Tre modi
 di restringere la regola in tutto (tutte note; note solo col corpo delle note della pagina; non classificate) sono andati peggio. La regola va nella build 5 del
 Mac solo se la misura sulle correzioni `d339b2b`, `0b7d62c` e `b978628` non trova peggioramenti (fatta col codice di main il 28 pomeriggio, sotto via
-libera: nessun peggioramento; le 43 letture su 2.379 che cambiano cambiano solo il ruolo di parti che le correzioni dovevano toccare; `docs/BANCO_OCR.md`
+libera: nessun peggioramento; le 43 letture diverse su 2.379 cambiano il ruolo delle parti che le correzioni dovevano toccare, e 11 parole cambiano
+posto o cadono (in 8 letture l'annuncio di una tabella e in 1 una parola del corpo cambiano posto; in 2 cade una tabella annunciata per errore),
+con le misure identiche; `docs/BANCO_OCR.md`
 § 48, in fondo); il giro e la revisione indipendente delle
 Parti 1 e 2 inclinano a tenerla, ma la decisione 24 va letta dal maintainer: **conta come regressione per chi ascolta anche un difetto che sta solo su testo
 che prima non si sentiva affatto?** Se la risposta arriva prima del caricamento ed è sì, la build 5 parte con la miglioria `colonne` spenta; se arriva dopo,

@@ -9,7 +9,7 @@ chiede o lo conferma, ogni volta (`CLAUDE.md`, «Commit & push workflow»).
 **Stato delle build** (da aggiornare a ogni caricamento, insieme alla riga di stato del CARRYOVER):
 **iPad** — ultima build **68** (2026-11-28, commit `5ef516d`), prossima **69**. **Mac** — ultima build **5** (2026-11-28, commit
 `5ef516d`; solo tester interni), prossima **6**; la build 2 (2026-11-18, commit `d4d4d60`) ha la revisione beta per il gruppo esterno
-«ScaboPDF Prova esterna» approvata (campo 2026-11-22).
+«ScaboPDF Prova esterna» approvata (campo 2026-11-22, riverificata il 2026-11-28: BETA_APPROVED).
 *[Fino al 21 novembre questa riga diceva ancora «ultima 1, prossima 2» per il Mac: una svista del giro della build 2, corretta.]*
 
 > Storia del metodo: una versione molto vecchia di questa nota ipotizzava «Xcode GUI Archive→Distribute»; era sbagliata. Il
@@ -400,11 +400,11 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   20:22:31, padre launchd) fermati per PID. Nessun tester aggiunto. Elenco delle cure dell'offerta (`ReprocessOffer.cures`): nessuna voce nuova,
   livello delle cure invariato (67): nessun libro riceve l'offerta. Reti prima del caricamento, sul codice finale: generazioni iOS 27 identiche al
   byte alla base della build 67 (52/52, `--identiche-attese --base mds2`); parlato con la vista verde (192/192 al byte); vista del Mac verde (55/55,
-  identica libro per libro alla rete della build 4); suite intere verdi sui quattro simulatori del giro, 0 falliti (iPhone 16 iOS 27 264 passati,
-  iPad Pro 11 (M5) iOS 27 266, iPad Pro 11 (M5) iOS 26.5 261, su 284 per dispositivo; sull'iPhone 16 iOS 26.5 con `validate.sh`: ScaboCore 1.152,
-  test d'unità e d'interfaccia dell'app passati); ScaboMac 139 test e 19 d'interfaccia verdi. Le reti delle risorse visive e delle annotazioni non
-  sono rifatte: dalla build 67 la catena di lettura e quella delle risorse visive non cambiano (git diff), e le letture sono identiche al byte.
-  Prossimo numero: 69.
+  identica libro per libro alla rete della build 4). Suite intere verdi sui quattro simulatori del giro, 0 falliti, su 284 test per dispositivo:
+  iPhone 16 iOS 27, 264 passati; iPad Pro 11 (M5) iOS 27, 266; iPad Pro 11 (M5) iOS 26.5, 261; sull'iPhone 16 iOS 26.5, con `validate.sh`, ScaboCore
+  1.152 e i test d'unità e d'interfaccia dell'app, passati. ScaboMac 219 test (0 falliti, 14 saltati) e 19 d'interfaccia verdi. Non rifatte le reti
+  delle risorse visive, delle annotazioni e delle cure mirate, né la generazione iOS 26.5: dalla build 67 la catena di lettura non cambia (git diff;
+  in `GenericPlugin` solo una funzione resa pubblica), e le letture iOS 27 sono identiche al byte. Prossimo numero: 69.
 - **Build 67 — 2026-11-22, commit `8d05735` di main (giro «modulo e sommario», 21 novembre sera, livello di verifica pieno: il modulo
   condiviso dell'impaginazione con la resa della pagina come si mostra, unito con la cura 67 — offerta a tutti e soli i libri che
   cambiano, 54 impronte misurate identiche ai quattro livelli, risorse visive salvate prima ritagliate nel loro spazio — e con la verità
@@ -879,14 +879,15 @@ usa «Esporta il diario…» e lo salva nella cartella Download, che è libera.
   build: 4»), pacchetto riusato (lo HEAD, albero pulito), carta d'identità del pacchetto prima dell'invio, altool «UPLOAD SUCCEEDED with no errors» alle
   20:32:02, Delivery UUID `71a97478-7771-408a-b2c2-df116d3b4208`; subito dopo l'errore del file di ripresa, corsia uscita con exit 1 prima
   dell'elaborazione e delle note (atteso). Nessun rilancio: verifica con la chiave API filtrata per piattaforma (build 5 MAC_OS 1.0 caricata alle
-  20:33:07, VALID alle 20:34, tester interni IN_BETA_TESTING, esterni READY_FOR_BETA_SUBMISSION, cioè non data al gruppo esterno), impostato il solo «Cosa testare» (it) dal file
+  20:33:07, VALID alle 20:34, tester interni IN_BETA_TESTING, esterni READY_FOR_BETA_SUBMISSION), impostato il solo «Cosa testare» (it) dal file
   `app/macos/ScaboMac/fastlane/COSA_TESTARE.txt` e riletto: 2.865 caratteri, identico al file. Ultima build dell'iPad invariata (68, VALID, note di
   2.071 caratteri); conteggio dopo: ultima dell'iPad 68, ultima del Mac 5. Il `log stream` nato durante la corsia (20:29:55) fermato per PID. Nessun
   tester aggiunto; la build 5 non è data al gruppo esterno. Simboli in `build/distribuzione/simboli_1.0_5`, copiati nel laboratorio
   (`lettura_mac/mac_testflight/simboli/`, insieme a quelli delle build 3 e 4, che mancavano). Verifiche sul codice del pacchetto: rete del banco delle
-  scansioni (prima e dopo, § 48, e il codice di main contro la regola delle colonne di prima: 43 letture su 2.379 cambiano, solo nel ruolo di alcune
-  parti); rete sul parlato verde (192/192); vista del Mac verde (55/55, identica libro per libro alla rete della build 4); ScaboMac 139 test (0 falliti,
-  4 saltati); interfaccia del Mac 19 (0 falliti, 6 saltati).
+  scansioni (prima e dopo, § 48, e il codice di main contro la regola delle colonne di prima: 43 letture su 2.379 cambiano il ruolo di alcune parti,
+  11 parole cambiano posto o cadono, misure identiche); rete sul parlato verde (192/192); vista del Mac verde (55/55, identica libro per libro alla rete
+  della build 4); ScaboMac 219 test (80 di ScaboMacLetturaTests con 10 saltati, 139 di ScaboMacKitTests con 4 saltati, 0 falliti); interfaccia del Mac
+  19 (0 falliti, 6 saltati).
 
 - **Build 4 del Mac (versione 1.0) — 2026-11-22, commit `8d05735` di main** (giro «modulo e sommario», livello pieno per il modulo
   condiviso dell'impaginazione e per il tronco comune: le figure delle pagine col riquadro di ritaglio spostato riconosciute come

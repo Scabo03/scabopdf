@@ -4130,14 +4130,18 @@ lettore preimpostato.
 `uscite/20261128_vialibera_5ef516d/` e negli stati `20261128_5ef516d_mac4+_*`; strumenti con le impronte di sopra, più `differenze_letture.py`
 `661daae8…` e `stato_xiaomi_degradata_come_glm.sh` `7ca66bdc…`). A confronto con `8aba576` (oggi `fdbf30e`):
 
-- **Identità** (`identita_uscite.py` `10937143…`): 2.336 letture su 2.379 identiche. Le 43 diverse hanno le stesse parole nello stesso ordine e
-  cambiano solo il ruolo di 1.933 parole, da corpo a non classificate. Ogni parte che cambia ha il suo contatore nell'innesto: 193 glosse dentro una
-  tabella (`d339b2b`) e 27 titoli corti tenuti a sé (`b978628`). In più, sulla forma degradata del documento delle tabelle del banco, c'è una tabella
-  annunciata per errore in meno, con Apple e con GLM (i filetti contati dal primo pixel scuro, `d339b2b`). Nessun'altra differenza.
+- **Identità** (`identita_uscite.py` `10937143…`): 2.336 letture su 2.379 identiche. Le 43 diverse cambiano il ruolo di 1.933 parole, da corpo
+  a non classificate; ogni parte che cambia ha il suo contatore nell'innesto: 193 glosse dentro una tabella (`d339b2b`) e 27 titoli corti tenuti a
+  sé (`b978628`). Le parole restano le stesse e nello stesso ordine salvo 11, una per lettura (`differenze_letture.py`): in 2 letture, sulla forma
+  degradata del documento delle tabelle del banco, cade una tabella annunciata per errore, con Apple e con GLM (i filetti contati dal primo pixel
+  scuro, `d339b2b`); in 8 letture di Apple l'annuncio di una tabella cambia posto (in un estratto passa alla pagina dopo); in 1 cambia posto una parola
+  del corpo. Le ultime due cose le ha contate la revisione indipendente dei documenti di chiusura, con un'analisi di soli ruoli e posizioni, che ha
+  ricontato anche le tabelle sentite sulla pagina giusta e gli annunci impilati sugli estratti: identici. Nessun'altra differenza.
 - **Banco, livello B con l'estensione, ruotate, scansioni vere**: parole perse, rumore, note trovate e agganciate, titoli e testatine identici su
   tutte le vie; sulla degradata del banco le tabelle in più scendono da 3 a 2, con Apple e con GLM.
 - **Metro dei blocchi**: difetti identici (810, 751, 730, 781). Le fusioni di due unità diverse in un blocco scendono da 33, 38, 29, 31 a 29, 34,
-  27, 27: sono i titoli corti, non più fusi col corpo. Nessun'altra voce cambia.
+  27, 27: sono i titoli corti, non più fusi col corpo. Con la via della build 4 erano 30, 33, 26, 25: rispetto a quella, una scende di uno e tre
+  salgono di uno o due. Nessun'altra voce cambia.
 - **Estratti delle tabelle** (su 69; nessuna in più sulle pagine con tabelle): Apple pulita 55, Apple degradata 51, GLM pulita 51, Xiaomi pulita 52,
   Xiaomi degradata 48.
 
