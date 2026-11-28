@@ -326,8 +326,9 @@ final class WordSearchTests: XCTestCase {
         XCTAssertEqual(try dec.decode(SearchSettings.self, from: Data(#"{"passageLimit": 33}"#.utf8)).passageLimit, 20,
                        "un tetto fuori dai tre torna al predefinito")
         XCTAssertEqual(try dec.decode(SearchSettings.self, from: Data("{}".utf8)), .standard, "ogni valore mancante: il predefinito")
+        // Ogni valore diverso dal predefinito (dalla decisione 34 la libreria di serie è «prima la frase esatta»: qui «per pertinenza»).
         let s = SearchSettings(order: .passagesFirst, passageLimit: 10, numberJump: false, codeChoice: .mainCode, singleWordPassages: true,
-                               rotorIncludesPassages: true, announcement: .full, libraryOrder: .exactFirst)
+                               rotorIncludesPassages: true, announcement: .full, libraryOrder: .relevance)
         XCTAssertEqual(try dec.decode(SearchSettings.self, from: try JSONEncoder().encode(s)), s)
         XCTAssertTrue(s.sameList(as: SearchSettings(order: .passagesFirst, passageLimit: 10, numberJump: false, singleWordPassages: true)),
                       "codice principale, rotore, annuncio e libreria non cambiano l'elenco")
@@ -338,11 +339,20 @@ final class WordSearchTests: XCTestCase {
         let store = InMemoryKeyValueStore()
         XCTAssertEqual(getStoredSearchSettings(store), .standard)
         let s = SearchSettings(order: .passagesFirst, passageLimit: 50, numberJump: false, codeChoice: .mainCode, singleWordPassages: true,
-                               rotorIncludesPassages: true, announcement: .full, libraryOrder: .exactFirst)
+                               rotorIncludesPassages: true, announcement: .full, libraryOrder: .relevance)
         setStoredSearchSettings(store, s)
         XCTAssertEqual(getStoredSearchSettings(store), s)
         let broken = InMemoryKeyValueStore([PreferenceKeys.searchPassageLimit: "33", PreferenceKeys.searchOrder: "altro"])
         XCTAssertEqual(getStoredSearchSettings(broken), .standard)
+    }
+
+    /// Il tester della build 68 che aveva toccato una scelta della ricerca ha «per pertinenza» salvato: lo tiene (decisione 34: cambia
+    /// solo il predefinito); chi non ha niente di salvato ha «prima la frase esatta».
+    func test_settings_aStoredRelevanceFromBuild68_isKept_andTheNewDefaultIsExactFirst() {
+        let salvato = InMemoryKeyValueStore([PreferenceKeys.searchLibraryOrder: "relevance"])
+        XCTAssertEqual(getStoredSearchSettings(salvato).libraryOrder, .relevance)
+        XCTAssertEqual(getStoredSearchSettings(InMemoryKeyValueStore()).libraryOrder, .exactFirst)
+        XCTAssertEqual(SearchSettings.decision29.libraryOrder, .relevance, "il comportamento del 26 novembre, scritto")
     }
 
     func test_settingsWording_everyQuestionHasTwoOptions_andRoundTrips() {

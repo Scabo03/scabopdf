@@ -70,7 +70,10 @@ final class FornitoreScansioniApp: FornitoreScansioni {
     }
 
     func provenienza(di estrattore: ProgressReportingPdfExtractor) -> ProvenienzaScansione? {
-        guard let e = estrattore as? EstrattoreScansioni, let r = e.rapporto, r.pagineLette > 0 else { return nil }
+        // Anche senza pagine lette, se ci sono pagine non lette (un PDF misto le cui pagine scansionate lette erano solo copertine o
+        // figure): così l'avviso parte (revisione del 29 novembre). La riga del libro la registra chi la usa solo con pagine lette.
+        guard let e = estrattore as? EstrattoreScansioni, let r = e.rapporto,
+              r.pagineLette > 0 || !(r.pagineNonLette ?? []).isEmpty else { return nil }
         return ProvenienzaScansione(lettore: r.lettore.nome, idLettore: r.lettore.rawValue, pagineLette: r.pagineLette, pagine: r.pagine,
                                     pagineNonLette: r.pagineNonLette)
     }

@@ -340,6 +340,58 @@ final class TempoMassimoAppleTests: XCTestCase {
         }
     }
 
+    private static func immagineBianca() -> CGImage? {
+        let ctx = CGContext(data: nil, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 64, space: CGColorSpaceCreateDeviceGray(),
+                            bitmapInfo: CGImageAlphaInfo.none.rawValue)
+        ctx?.setFillColor(gray: 1, alpha: 1)
+        ctx?.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+        return ctx?.makeImage()
+    }
+
+    /// Il tempo massimo e il nuovo tentativo valgono anche per la richiesta classica (macOS 14 e 15, e la variante A): revisione del
+    /// 29 novembre, rilievo M3.
+    func test_tempoMassimo_valeAncheConLaRichiestaClassica() throws {
+        let img = try XCTUnwrap(Self.immagineBianca())
+        try conLetturaDiProva(tempo: 0.3, { _ in try await Task.sleep(nanoseconds: 120_000_000_000); return nil }) {
+            let t0 = Date()
+            XCTAssertThrowsError(try LetturaScansioni.letturaApple(img, larghezza: 64, altezza: 64, classica: true)) { err in
+                XCTAssertTrue(err is LetturaScansioni.AppleNonRisponde, "\(err)")
+            }
+            XCTAssertLessThan(Date().timeIntervalSince(t0), 10, "due tentativi da 0,3 secondi, non un'attesa senza fine")
+            XCTAssertEqual(LetturaScansioni.chiamateApple, LetturaScansioni.tentativiApple)
+        }
+    }
+
+    /// «Annulla» interrompe l'attesa di una pagina ferma subito, non allo scadere del tempo massimo (rilievo m1).
+    func test_annulla_interrompeLAttesaDiUnaPaginaFerma() throws {
+        let img = try XCTUnwrap(Self.immagineBianca())
+        try conLetturaDiProva(tempo: 30, { _ in try await Task.sleep(nanoseconds: 120_000_000_000); return nil }) {
+            let t0 = Date()
+            XCTAssertThrowsError(try LetturaScansioni.letturaApple(img, larghezza: 64, altezza: 64,
+                                                                   annullata: { Date().timeIntervalSince(t0) > 0.3 })) { err in
+                XCTAssertTrue(String(describing: err).contains("annullata"), "\(err)")
+            }
+            XCTAssertLessThan(Date().timeIntervalSince(t0), 5)
+        }
+    }
+
+    /// Una scansione di una pagina sola che la lettura di Apple non restituisce: niente da aprire, e il motivo vero (rilievo M2),
+    /// non «il PDF non contiene testo leggibile»; nessun altro lettore proposto.
+    func test_appleNonRisponde_suUnaScansioneDiUnaPagina_fermaColMotivoVero() throws {
+        let url = try Self.pagineScansionate(1, frasi, in: FileManager.default.temporaryDirectory.appendingPathComponent("scan1n-\(UUID().uuidString).pdf"))
+        defer { try? FileManager.default.removeItem(at: url) }
+        try conLetturaDiProva(tempo: 0.3, { _ in try await Task.sleep(nanoseconds: 120_000_000_000); return nil }) {
+            let e = EstrattoreScansioni(lettore: .apple, via: .v1)
+            XCTAssertThrowsError(try e.extract(fromUri: url.path, onPageExtracted: { _, _ in }, isCancelled: { false })) { err in
+                XCTAssertEqual(err as? EstrattoreScansioni.Problema, .nessunaPaginaLetta(pagine: 1))
+            }
+            XCTAssertEqual(e.rapporto?.pagineNonLette, [0])
+            XCTAssertFalse(e.problema?.propostaAltroLettore ?? true)
+            let testo = e.problema?.localizedDescription ?? ""
+            XCTAssertTrue(testo.contains("non ha restituito la pagina") && testo.contains("riapri ScaboPDF"), testo)
+        }
+    }
+
     /// Con una lettura che torna in tempo, il tempo massimo non cambia nulla: stesse righe con e senza.
     func test_tempoMassimo_unaLetturaInTempo_daLeStesseRighe() throws {
         let url = try LetturaScansioniTests.pagina(frasi, comeTesto: false,

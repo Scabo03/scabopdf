@@ -148,8 +148,12 @@ public enum LibrarySearchText {
                     }
                 }
                 guard !inPass.isEmpty, let base = text.baseAddress else { return counts }
-                var byLength: [Int: [Int]] = [:]   // lunghezza in byte → posizioni in `inPass`
-                for (j, t) in inPass.enumerated() { byLength[t.needle.count, default: []].append(j) }
+                // Per lunghezza in byte, le posizioni in `inPass`; e i primi byte delle parole cercate: la gran parte dei tratti del
+                // testo si scarta con due confronti, senza calcolare un hash (revisione del 29 novembre, rilievo M4).
+                let maxLen = inPass.map { $0.needle.count }.max() ?? 0
+                var byLength = [[Int]](repeating: [], count: maxLen + 1)
+                var firstBytes = [Bool](repeating: false, count: 256)
+                for (j, t) in inPass.enumerated() { byLength[t.needle.count].append(j); firstBytes[Int(t.needle[0])] = true }
                 let n = text.count
                 var bi = 0                          // primo confine non ancora superato
                 var i = 0
@@ -163,11 +167,12 @@ public enum LibrarySearchText {
                     var k = bi
                     while k < b.count, Int(b[k]) < end { inner.append(Int(b[k])); k += 1 }
                     if inner.isEmpty {
-                        // Il caso di sempre: un tratto senza confini dentro conta solo se è proprio la parola.
-                        guard let candidates = byLength[end - start] else { continue }
-                        for j in candidates where memcmp(base + start, inPass[j].needle, end - start) == 0 {
+                        // Il caso di sempre: un tratto senza confini dentro conta solo se è proprio la parola. Le parole uguali
+                        // ripetute fra quelle cercate contano tutte (come la scansione di ciascuna: revisione, rilievo m4).
+                        let len = end - start
+                        guard len <= maxLen, firstBytes[Int(text[start])] else { continue }
+                        for j in byLength[len] where memcmp(base + start, inPass[j].needle, len) == 0 {
                             counts[inPass[j].index] += 1
-                            break
                         }
                     } else {
                         // Con dei confini dentro: per ogni parola, da sinistra, i tratti che cominciano e finiscono su un bordo.
@@ -270,8 +275,10 @@ public enum LibrarySearch {
     /// Quanti libri senza la frase intera si danno al più, i più pertinenti (giro «la ricerca»).
     public static let wordOnlyBookLimit = 10
 
-    /// `order` (impostazioni della ricerca): per pertinenza (di serie) i libri per peso delle parole; «prima la frase esatta» prima i
-    /// libri che hanno la frase intera, poi gli altri, ciascun gruppo per peso delle parole.
+    /// `order` (impostazioni della ricerca): per pertinenza i libri per peso delle parole; «prima la frase esatta» prima i libri che
+    /// hanno la frase intera, poi gli altri, ciascun gruppo per peso delle parole. Il valore di questo parametro, se non lo si dà, è
+    /// «per pertinenza» (il comportamento di prima, per chi chiama senza impostazioni); l'app passa l'ordine scelto nelle Impostazioni,
+    /// di serie «prima la frase esatta» (decisione 34 del maintainer, 28 novembre 2026).
     public static func run(_ query: String, options: BookSearchOptions,
                            books: [(documentId: String, title: String)],
                            order: SearchSettings.LibraryOrder = .relevance,

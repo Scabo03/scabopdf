@@ -256,31 +256,45 @@ public enum LetturaScansioni {
     /// Solo prove: al posto della richiesta di Apple, un lavoro che riceve il numero della chiamata (da 0) e può non tornare mai
     /// (si prova il tempo massimo) o dare `nil` (allora vale la richiesta vera).
     nonisolated(unsafe) public static var letturaAppleDiProva: (@Sendable (Int) async throws -> (righe: [RigaLetta], tabelle: [BBox])?)?
-    nonisolated(unsafe) static var chiamateApple = 0
+    /// Il numero delle chiamate alla lettura di Apple (lo leggono solo le prove); più estrazioni possono girare insieme, quindi sotto
+    /// un lucchetto.
+    private static let lucchettoChiamate = NSLock()
+    nonisolated(unsafe) private static var _chiamateApple = 0
+    static var chiamateApple: Int {
+        get { lucchettoChiamate.lock(); defer { lucchettoChiamate.unlock() }; return _chiamateApple }
+        set { lucchettoChiamate.lock(); _chiamateApple = newValue; lucchettoChiamate.unlock() }
+    }
+    private static func prossimaChiamata() -> Int {
+        lucchettoChiamate.lock(); defer { lucchettoChiamate.unlock() }
+        let n = _chiamateApple
+        _chiamateApple += 1
+        return n
+    }
 
     /// La lettura di Apple con le tabelle che la richiesta dei documenti vede (la catena oggi non le usa: le guarda solo il
     /// laboratorio). `classica` è la variante A del laboratorio (spenta nell'app): la richiesta classica anche sui sistemi nuovi.
-    /// La richiesta dei documenti ha il tempo massimo e il nuovo tentativo (decisione 38): `AppleNonRisponde` se nessuno dei due
-    /// torna; una lettura tornata in tempo dà le stesse righe di prima.
-    static func letturaApple(_ img: CGImage, larghezza W: Double, altezza H: Double,
-                             classica: Bool = false) throws -> (righe: [RigaLetta], tabelle: [BBox]) {
-        if !classica, #available(macOS 26.0, *) {
-            for _ in 0..<tentativiApple {
-                let n = chiamateApple
-                chiamateApple += 1
-                let prova = letturaAppleDiProva
-                do {
-                    return try attendi(limite: tempoMassimoApple) {
+    /// Tutte e due le richieste, quella dei documenti (macOS 26 e dopo) e quella classica (macOS 14 e 15, e la variante A), hanno
+    /// il tempo massimo e il nuovo tentativo (decisione 38): `AppleNonRisponde` se nessuno dei due torna; una lettura tornata in
+    /// tempo dà le stesse righe di prima. `annullata` interrompe l'attesa a tratti brevi (l'«Annulla» dell'importazione).
+    static func letturaApple(_ img: CGImage, larghezza W: Double, altezza H: Double, classica: Bool = false,
+                             annullata: () -> Bool = { false }) throws -> (righe: [RigaLetta], tabelle: [BBox]) {
+        for _ in 0..<tentativiApple {
+            let n = prossimaChiamata()
+            let prova = letturaAppleDiProva
+            do {
+                if !classica, #available(macOS 26.0, *) {
+                    return try attendi(limite: tempoMassimoApple, annullata: annullata) {
                         if let prova, let r = try await prova(n) { return r }
                         return try await righeDocumento(img, W: W, H: H)
                     }
-                } catch is TempoScaduto {
-                    continue
                 }
+                if let prova, let r = try attendi(limite: tempoMassimoApple, annullata: annullata, { try await prova(n) }) { return r }
+                return (try righeTestoClassico(img, W: W, H: H, limite: tempoMassimoApple, annullata: annullata), [])
+            } catch is TempoScaduto {
+                continue
             }
-            throw AppleNonRisponde()
         }
-        return (try righeTestoClassico(img, W: W, H: H), [])
+        throw AppleNonRisponde()
     }
 
     @available(macOS 26.0, *)
@@ -315,11 +329,24 @@ public enum LetturaScansioni {
         return (lette, tabelle)
     }
 
-    private static func righeTestoClassico(_ img: CGImage, W: Double, H: Double) throws -> [RigaLetta] {
+    /// La richiesta classica di Vision, su un thread suo, con il tempo massimo: allo scadere (o all'annullamento) la richiesta si
+    /// annulla e si lancia `TempoScaduto` (o l'annullamento).
+    private static func righeTestoClassico(_ img: CGImage, W: Double, H: Double, limite: TimeInterval,
+                                           annullata: () -> Bool) throws -> [RigaLetta] {
         let req = VNRecognizeTextRequest()
         req.recognitionLevel = .accurate
         req.usesLanguageCorrection = true
         req.recognitionLanguages = ["it-IT", "en-US"]
+        let s = ScatolaEsito<[RigaLetta]>(), sem = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .userInitiated).async {
+            do { s.esito = .success(try righeTestoClassico(req, img, W: W, H: H)) } catch { s.esito = .failure(error) }
+            sem.signal()
+        }
+        try aspetta(sem, limite: limite, annullata: annullata) { req.cancel() }
+        return try s.esito!.get()
+    }
+
+    private static func righeTestoClassico(_ req: VNRecognizeTextRequest, _ img: CGImage, W: Double, H: Double) throws -> [RigaLetta] {
         try VNImageRequestHandler(cgImage: img, options: [:]).perform([req])
         return (req.results ?? []).enumerated().compactMap { k, o in
             guard let t = o.topCandidates(1).first?.string.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return nil }
@@ -338,22 +365,30 @@ public enum LetturaScansioni {
     }
 
     /// Esegue un lavoro asincrono e ne attende l'esito sul thread chiamante; con `limite`, al più quei secondi: poi il lavoro si
-    /// annulla (se il lavoro non ascolta l'annullamento finisce da sé, e il suo esito si perde) e si lancia `TempoScaduto`.
-    static func attendi<T>(limite: TimeInterval? = nil, _ lavoro: @escaping @Sendable () async throws -> T) throws -> T {
+    /// annulla (se il lavoro non ascolta l'annullamento finisce da sé, e il suo esito si perde) e si lancia `TempoScaduto`. Il lavoro
+    /// ha la priorità di chi aspetta (le letture partono da una coda `userInitiated`); `annullata` interrompe l'attesa.
+    static func attendi<T>(limite: TimeInterval? = nil, annullata: () -> Bool = { false },
+                           _ lavoro: @escaping @Sendable () async throws -> T) throws -> T {
         let s = ScatolaEsito<T>(), sem = DispatchSemaphore(value: 0)
-        let compito = Task.detached {
+        let compito = Task.detached(priority: .userInitiated) {
             do { s.esito = .success(try await lavoro()) } catch { s.esito = .failure(error) }
             sem.signal()
         }
-        if let limite {
-            if sem.wait(timeout: .now() + limite) == .timedOut {
-                compito.cancel()
-                throw TempoScaduto()
-            }
-        } else {
-            sem.wait()
-        }
+        try aspetta(sem, limite: limite, annullata: annullata) { compito.cancel() }
         return try s.esito!.get()
+    }
+
+    /// L'attesa di un esito a tratti brevi (un quarto di secondo), col tempo massimo misurato sull'orologio che si ferma col sonno
+    /// del Mac (nessun tempo scaduto falso dopo il risveglio): allo scadere `annulla` e `TempoScaduto`; se `annullata` diventa vera,
+    /// `annulla` e l'annullamento (`GlmOcr.Problema.annullata`, che l'estrattore tratta come «Annulla»).
+    private static func aspetta(_ sem: DispatchSemaphore, limite: TimeInterval?, annullata: () -> Bool,
+                                annulla: () -> Void) throws {
+        let fine = limite.map { DispatchTime.now() + $0 }
+        while true {
+            if sem.wait(timeout: .now() + 0.25) == .success { return }
+            if annullata() { annulla(); throw GlmOcr.Problema.annullata }
+            if let fine, DispatchTime.now() >= fine { annulla(); throw TempoScaduto() }
+        }
     }
 
     final class ScatolaEsito<T>: @unchecked Sendable { var esito: Result<T, Error>?; init() {} }

@@ -120,6 +120,14 @@ public enum ParoleLetturaMigliore {
     public static func nienteDiNuovo(_ titolo: String) -> String {
         "Per «\(titolo)» i modelli non hanno trovato nulla da fare in più: il libro resta com'è."
     }
+    /// Una lettura con pagine che la lettura di Apple non ha restituito non si offre come migliore (revisione indipendente del 29
+    /// novembre: § 12.13, l'offerta dice il vero; la regola d'oro, nel dubbio non si tocca): quelle pagine resterebbero senza testo.
+    public static func nonOffertaPagineNonLette(_ titolo: String, pagine: [Int]) -> String {
+        let quali = pagine.count == 1 ? "la pagina \(pagine[0] + 1) non è stata letta e resterebbe"
+            : "\(pagine.count) pagine non sono state lette e resterebbero"
+        return "La lettura migliore di «\(titolo)» non si offre: \(quali) senza testo, perché la lettura del testo di Apple non ha "
+            + "risposto. Il libro resta com'è; puoi riprovare più tardi."
+    }
     public static func nonRiuscita(_ titolo: String, _ motivo: String) -> String {
         "La lettura migliore di «\(titolo)» non si è potuta preparare. \(motivo)"
     }
@@ -286,6 +294,12 @@ public final class OffertaMac {
     public func arriva(_ lettura: PackagedReading, righe: [String], per id: String, il data: Date = Date(),
                        provenienza: ProvenienzaScansione? = nil) -> Bool {
         guard let d = service.store.document(id: id) else { return false }
+        if let n = provenienza?.pagineNonLette, !n.isEmpty {
+            // Non si offre (vedi `nonOffertaPagineNonLette`); un'offerta di prima per questo libro, se c'è, resta com'era.
+            annuncia(ParoleLetturaMigliore.nonOffertaPagineNonLette(d.title, pagine: n))
+            libreria.avvisa()
+            return false
+        }
         let attuale = service.loadCache(forDocumentId: id)
         guard cambierebbe(lettura, attuale: attuale, righe: righe) else {
             // Uguale a quella in uso: un'offerta vecchia per questo libro non vale più.

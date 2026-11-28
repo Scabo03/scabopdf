@@ -232,6 +232,13 @@ public enum Testi {
     public static func annuncioElaborazioneAvviata(_ titolo: String) -> String { "Preparazione della lettura di \(titolo) avviata." }
     public static func annuncioPercento(_ p: Int) -> String { "\(p) per cento." }
     public static func annuncioLetturaPronta(_ titolo: String) -> String { "La lettura di \(titolo) è pronta da mandare all'iPad o all'iPhone." }
+    /// In coda all'annuncio della lettura pronta, le pagine che la lettura di Apple non ha restituito (decisione 38; revisione del 29
+    /// novembre): nella lettura da mandare restano senza testo. Vuota se non ce ne sono.
+    public static func codaPagineNonLette(_ pagine: [Int]) -> String {
+        guard !pagine.isEmpty else { return "" }
+        return pagine.count == 1 ? " La pagina \(pagine[0] + 1) non è stata letta: nella lettura resta senza testo."
+            : " \(pagine.count) pagine non sono state lette: nella lettura restano senza testo."
+    }
     public static let annuncioElaborazioneAnnullata = "Preparazione annullata. Nulla è stato salvato."
     public static func annuncioElaborazioneFallita(_ prosa: String) -> String { "La lettura non è stata preparata. \(prosa)" }
     public static func letturaPronta(_ titolo: String) -> String { "Lettura pronta: «\(titolo)»" }

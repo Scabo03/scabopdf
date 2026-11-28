@@ -84,6 +84,26 @@ final class LibrarySearchTests: XCTestCase {
         XCTAssertGreaterThan(withBoundaries, 5, "la prova deve passare anche per i confini dei richiami")
     }
 
+    /// Le parole cercate ripetute contano tutte, come la scansione di ciascuna (revisione del 29 novembre, rilievo m4), con e senza i
+    /// confini dei richiami; un libro vuoto dà zero a ogni parola; parole della stessa lunghezza che cominciano con la stessa lettera
+    /// non si confondono (la tabella dei primi byte e delle lunghezze).
+    func test_wholeWordCounts_repeatedTerms_emptyBook_andSameLengthWords() {
+        let data = LibrarySearchText.encode(segments: calledWord, stamp: stamp)
+        let terms = ["carro", "carro", "lanterna", "lanterna", "bivio", "bivia", "carri"]
+            .map { PreparedBookSearch($0, options: BookSearchOptions(wholeWord: true)) }
+        let scan = terms.map { LibrarySearchText.count($0, in: data) ?? -1 }
+        XCTAssertEqual(LibrarySearchText.wholeWordCounts(terms, in: data), scan)
+        XCTAssertEqual(scan[0], scan[1]); XCTAssertEqual(scan[2], scan[3])
+        let vuoto = LibrarySearchText.encode(segments: [], stamp: stamp)
+        let attesi = terms.map { LibrarySearchText.count($0, in: vuoto) }
+        if attesi.allSatisfy({ $0 != nil }) {
+            XCTAssertEqual(LibrarySearchText.wholeWordCounts(terms, in: vuoto), attesi.map { $0 ?? -1 }, "come la scansione")
+        } else {
+            XCTAssertNil(LibrarySearchText.wholeWordCounts(terms, in: vuoto), "come la scansione")
+        }
+        XCTAssertEqual(LibrarySearchText.wholeWordCounts([], in: data), [])
+    }
+
     func test_noBoundary_withoutANoteCalledThere() {
         // Lo stesso testo senza la nota 12: le cifre non sono un richiamo che la lettura conosca.
         XCTAssertEqual(count([body("p", "Il carro della lanterna12 resta fermo.")], "lanterna", whole: true), 0)

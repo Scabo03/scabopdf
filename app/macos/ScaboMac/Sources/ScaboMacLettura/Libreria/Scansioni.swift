@@ -243,11 +243,15 @@ public enum ParoleScansioni {
         }
     }
 
-    /// L'avviso dopo l'importazione di una scansione con pagine non lette (decisione 38): quali e perché, poi il libro si apre.
+    /// L'avviso dopo la lettura di una scansione con pagine non lette (decisione 38), all'importazione e alla rilettura all'apertura:
+    /// quali e perché, poi il libro si apre. `nome` è il titolo del libro. Con più di cinque pagine l'elenco si accorcia («le pagine
+    /// 3, 7, 10, 12 e altre 9»), per non far ascoltare decine di numeri (revisione del 29 novembre).
     public static func avvisoPagineNonLette(nome: String, pagine: [Int]) -> (titolo: String, testo: String) {
         let titolo = pagine.count == 1 ? "Una pagina non è stata letta" : "\(pagine.count) pagine non sono state lette"
         let quali = pagine.count == 1 ? "La pagina \(pagine[0] + 1)"
-            : "Le pagine " + pagine.dropLast().map { String($0 + 1) }.joined(separator: ", ") + " e \(pagine[pagine.count - 1] + 1)"
+            : pagine.count > 5
+                ? "Le pagine " + pagine.prefix(4).map { String($0 + 1) }.joined(separator: ", ") + " e altre \(pagine.count - 4)"
+                : "Le pagine " + pagine.dropLast().map { String($0 + 1) }.joined(separator: ", ") + " e \(pagine[pagine.count - 1] + 1)"
         let verbo = pagine.count == 1 ? "non è stata letta" : "non sono state lette"
         return (titolo, "\(quali) di «\(nome)» \(verbo): la lettura del testo di Apple non ha risposto, nemmeno al secondo "
             + "tentativo. Il resto del libro è letto; \(pagine.count == 1 ? "quella pagina resta" : "quelle pagine restano") senza testo.")

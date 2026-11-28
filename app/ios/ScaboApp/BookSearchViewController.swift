@@ -572,6 +572,7 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
         cell.selectionStyle = .default
         cell.accessibilityTraits = UITableViewCell().accessibilityTraits
         cell.accessibilityLabel = nil
+        cell.accessibilityUserInputLabels = nil
         cell.accessibilityHint = nil
         cell.accessibilityValue = nil
         cell.accessibilityIdentifier = nil
@@ -668,6 +669,11 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
                 config.secondaryTextProperties.color = .secondaryLabel
                 cell.contentConfiguration = config
                 cell.accessibilityLabel = row.accessibilityLabel
+                // Una riga che VoiceOver dice con parole diverse da quelle a vista («Lo stesso articolo di sopra.», decisione 35): con
+                // Controllo vocale si chiama anche col testo che si vede (WCAG 2.5.3; revisione del 29 novembre, rilievo M5).
+                if !row.snippet.isEmpty, !row.accessibilityLabel.contains(row.snippet) {
+                    cell.accessibilityUserInputLabels = [row.accessibilityLabel, row.snippet]
+                }
                 cell.accessibilityTraits = .button
                 cell.accessibilityHint = "Porta la lettura qui"
                 cell.accessibilityIdentifier = isPassage ? "ricerca.passo.\(k)" : "ricerca.risultato.\(k)"

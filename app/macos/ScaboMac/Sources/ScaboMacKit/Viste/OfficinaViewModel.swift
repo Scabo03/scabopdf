@@ -79,7 +79,9 @@ public final class OfficinaViewModel: ObservableObject {
                     Task { @MainActor in self?.avanza(fase: fase, percento: percento) }
                 },
                 isCancelled: { flag.value })
-            Task { @MainActor in self?.concludi(out) }
+            // Le pagine che la lettura di Apple non ha restituito (decisione 38): si dicono anche qui (revisione del 29 novembre).
+            let nonLette = (estrattore as? EstrattoreScansioni)?.rapporto?.pagineNonLette ?? []
+            Task { @MainActor in self?.concludi(out, pagineNonLette: nonLette) }
         }
     }
 
@@ -109,13 +111,13 @@ public final class OfficinaViewModel: ObservableObject {
         }
     }
 
-    private func concludi(_ out: MacProcessingOutcome) {
+    private func concludi(_ out: MacProcessingOutcome, pagineNonLette: [Int] = []) {
         box = nil
         switch out {
         case .ready(let r):
             pronta = r
             stato = .pronto
-            announcer.announce(Testi.annuncioLetturaPronta(r.title), priority: .alta)
+            announcer.announce(Testi.annuncioLetturaPronta(r.title) + Testi.codaPagineNonLette(pagineNonLette), priority: .alta)
         case .cancelled:
             stato = .inAttesa
             announcer.announce(Testi.annuncioElaborazioneAnnullata, priority: .alta)

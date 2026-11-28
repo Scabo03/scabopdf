@@ -66,7 +66,8 @@ public struct SearchSettings: Equatable, Sendable, Codable {
     /// passi, al più 50, e il tipo di risultato in testa alla riga (oggi l'annuncio completo: «Passo pertinente:», «Corrispondenza
     /// esatta:»; prima di questo giro la riga del passo cominciava con «Passo:»). Per il banco della ricerca e per i test che
     /// confrontano col comportamento di prima.
-    public static let decision29 = SearchSettings(order: .passagesFirst, passageLimit: 50, announcement: .full)
+    /// La libreria allora andava per pertinenza (il predefinito è «prima la frase esatta» dalla decisione 34): scritto qui.
+    public static let decision29 = SearchSettings(order: .passagesFirst, passageLimit: 50, announcement: .full, libraryOrder: .relevance)
 
     /// Vero se le due scelte danno lo stesso elenco dei risultati (ordine, tetto, salto, parola sola). Il codice principale, il
     /// rotore, l'annuncio e la libreria cambiano il fuoco, le fermate o le parole, non l'elenco.

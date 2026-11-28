@@ -169,6 +169,8 @@ final class ScansioniEOffertaTests: XCTestCase {
         let a = ParoleScansioni.avvisoPagineNonLette(nome: "Prova", pagine: [2, 6, 9])
         XCTAssertEqual(a.titolo, "3 pagine non sono state lette")
         XCTAssertTrue(a.testo.hasPrefix("Le pagine 3, 7 e 10 di «Prova» non sono state lette: "), a.testo)
+        let molte = ParoleScansioni.avvisoPagineNonLette(nome: "Prova", pagine: [1, 4, 9, 15, 22, 30, 41])
+        XCTAssertTrue(molte.testo.hasPrefix("Le pagine 2, 5, 10, 16 e altre 3 di «Prova» non sono state lette: "), molte.testo)
         let p = ProvenienzaScansione(lettore: "GLM lettura pagine", pagineLette: 10, pagine: 12, pagineNonLette: [3, 4])
         XCTAssertEqual(ParoleScansioni.riga(p), "10 pagine da una scansione, lette con GLM lettura pagine; 2 pagine non sono state lette")
         let vecchia = try JSONDecoder().decode(ProvenienzaScansione.self,
@@ -284,6 +286,22 @@ final class ScansioniEOffertaTests: XCTestCase {
         XCTAssertEqual(try letturaInUso(doc.id).content, prima.content)
         XCTAssertFalse(libreria.service.hasPreviousReading(forDocumentId: doc.id))
         XCTAssertEqual(annunci.last, ParoleLetturaMigliore.tornato)
+    }
+
+    /// Una lettura migliore con pagine che la lettura di Apple non ha restituito non si offre (revisione del 29 novembre, rilievo M1:
+    /// § 12.13, l'offerta dice il vero; nel dubbio non si tocca): il libro resta com'è e lo si dice.
+    func test_offerta_conPagineNonLette_nonSiOffre_eIlLibroRestaComE() async throws {
+        let doc = try await libroImportato()
+        var nuova = try letturaInUso(doc.id)
+        nuova.content.pages[0].segments[0].role = "INDEX_ENTRY"
+        let offerta = OffertaMac(libreria: libreria)
+        var annunci: [String] = []
+        offerta.annunciPerProva = { annunci.append($0) }
+        let p = ProvenienzaScansione(lettore: "lettura del testo di Apple", pagineLette: 2, pagine: 3, pagineNonLette: [1])
+        XCTAssertFalse(offerta.arriva(nuova, righe: [], per: doc.id, provenienza: p))
+        XCTAssertNil(libreria.offerte.inAttesa(doc.id))
+        XCTAssertEqual(annunci.last, ParoleLetturaMigliore.nonOffertaPagineNonLette(doc.title, pagine: [1]))
+        XCTAssertNotEqual(try letturaInUso(doc.id).content, nuova.content)
     }
 
     func test_offerta_confermaConAnnullaPreferito_nienteCambia() async throws {

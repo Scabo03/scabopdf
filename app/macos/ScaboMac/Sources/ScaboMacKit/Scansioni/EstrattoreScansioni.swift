@@ -34,12 +34,24 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
         /// La lettura di Apple non risponde su più pagine di fila, anche dopo il nuovo tentativo (decisione 38): l'importazione si
         /// ferma invece di aspettare a lungo su ogni pagina che resta.
         case appleNonRisponde(pagineDiFila: Int)
+        /// La lettura di Apple non ha restituito nessuna pagina di una scansione intera (una o due pagine, sotto la soglia delle
+        /// pagine di fila): niente da aprire, e il motivo vero invece di «non contiene testo leggibile» (revisione del 29 novembre).
+        case nessunaPaginaLetta(pagine: Int)
+
+        /// La frase comune del perché e del rimedio (revisione indipendente del 29 novembre: un caso solo osservato, con un altro
+        /// processo di lettura pesante in corso; il 28 novembre è servito un processo nuovo).
+        static let rimedioAppleFermo = "Può succedere quando il Mac è molto occupato: chiudi gli altri programmi pesanti, oppure chiudi e "
+            + "riapri ScaboPDF, poi riprova."
 
         public var errorDescription: String? {
             switch self {
             case .appleNonRisponde(let n):
                 return "La lettura del testo di Apple non ha risposto su \(n) pagine di fila, nemmeno al secondo tentativo, e "
-                    + "l'importazione si è fermata. Di solito succede quando il Mac è molto occupato: puoi riprovare più tardi."
+                    + "la lettura si è fermata. " + Self.rimedioAppleFermo
+            case .nessunaPaginaLetta(let n):
+                return (n == 1 ? "La lettura del testo di Apple non ha restituito la pagina di questa scansione"
+                                : "La lettura del testo di Apple non ha restituito nessuna delle \(n) pagine di questa scansione")
+                    + ", nemmeno al secondo tentativo, e la lettura si è fermata. " + Self.rimedioAppleFermo
             case .altroLettoreNonInstallato(let l):
                 return "\(l.nome.prefix(1).uppercased() + l.nome.dropFirst()) non è installato su questo Mac. Puoi leggere le scansioni "
                     + "con la lettura del testo di Apple."
@@ -69,7 +81,7 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
         /// vie degli altri lettori usano le sue righe.
         public var propostaAltroLettore: Bool {
             switch self {
-            case .pdfNonLeggibile, .appleNonRisponde: return false
+            case .pdfNonLeggibile, .appleNonRisponde, .nessunaPaginaLetta: return false
             default: return true
             }
         }
@@ -99,8 +111,12 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
     public static let memoriaGlmGB = 8
 
     /// La memoria libera che serve a Xiaomi-OCR-0, rivista sui picchi misurati nel motore dell'app (decisione 40 del maintainer, 28
-    /// novembre 2026): a Mac fermo, su 41 pagine, al più 2,24 GB residenti e 1,35 GB d'impronta (BANCO_OCR § 48); la soglia è circa il
-    /// doppio del picco. Xiaomi resta una voce provvisoria (decisione 39): la soglia vale quando l'app lo offrirà.
+    /// novembre 2026): a Mac fermo, su 41 pagine, al più 2,24 GB residenti e 1,35 GB d'impronta (BANCO_OCR § 48, «da 2,09 a 2,24 GB»;
+    /// l'impronta dalle uscite di `/usr/bin/time -l` del laboratorio del giro «scansioni, ricerca e build»); su 60 pagine di un libro,
+    /// 2,47 GB residenti e 1,59 d'impronta (serie d'energia del giro «chiusura, misure e correttore», 29 novembre). La soglia è circa il
+    /// doppio del picco residente. Il picco cresce con le pagine del libro (circa 6-7 MB a pagina, la stessa crescita degli altri
+    /// lettori: BANCO_OCR § 49), quindi per un libro molto lungo la soglia è stretta. Xiaomi resta una voce provvisoria (decisione 39):
+    /// la soglia vale quando l'app lo offrirà.
     public static let memoriaXiaomiGB = 4
 
     /// La memoria libera che serve a un lettore generativo (GLM resta alla soglia di prima).
@@ -346,6 +362,13 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
             fatte += 1
             onPageExtracted(fatte, totale)
         }
+        // Una scansione intera di cui la lettura di Apple non ha restituito nessuna pagina (una o due pagine, sotto la soglia di fila):
+        // si ferma col motivo vero, invece di arrivare alla catena come un PDF «senza testo leggibile».
+        if intera, lette.isEmpty, !nonLette.isEmpty {
+            let p = Problema.nessunaPaginaLetta(pagine: nonLette.count)
+            problema = p
+            throw p
+        }
         for (indice, pagina) in LetturaScansioni.pagineEstratte(lette, migliorie: migliorie) where indice < ex.pages.count {
             ex.pages[indice] = pagina
         }
@@ -448,7 +471,8 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
         let mostrata = LetturaScansioni.misuraMostrata(della: page)
         let W = Double(mostrata.width), H = Double(mostrata.height)
         let ta = Date()
-        let letturaApple = try LetturaScansioni.letturaApple(img, larghezza: W, altezza: H, classica: varianti.richiestaClassica)
+        let letturaApple = try LetturaScansioni.letturaApple(img, larghezza: W, altezza: H, classica: varianti.richiestaClassica,
+                                                             annullata: isCancelled)
         let apple = letturaApple.righe
         let secondiApple = Date().timeIntervalSince(ta)
         let th = Date()

@@ -198,7 +198,7 @@ public final class ImportazioneMac {
                 }
                 // Decisione 38 (28 novembre 2026): le pagine che la lettura di Apple non ha restituito si dicono, poi il libro si apre.
                 if let nonLette = provenienza?.pagineNonLette, !nonLette.isEmpty, let presentatore = self.presentatore {
-                    let a = ParoleScansioni.avvisoPagineNonLette(nome: nome, pagine: nonLette)
+                    let a = ParoleScansioni.avvisoPagineNonLette(nome: r.document.title, pagine: nonLette)
                     presentatore.avvisaPagineNonLette(titolo: a.titolo, testo: a.testo, poi: apri)
                 } else {
                     apri()
@@ -295,7 +295,8 @@ public final class ImportazioneMac {
                 return
             }
             // Riletta da una scansione: la riga dice con che cosa (anche se il lettore è cambiato).
-            if let estrattore, let p = self.scansioni?.provenienza(di: estrattore) { self.libreria.provenienze.registra(p, per: id) }
+            let riletta = estrattore.flatMap { self.scansioni?.provenienza(di: $0) }
+            if let p = riletta, p.pagineLette > 0 { self.libreria.provenienze.registra(p, per: id) }
             // La lettura in cache, l'apertura registrata e il riancoraggio, coi passi pesanti fuori dal filo principale
             // (ScaboChain `completeReprocessedOpening`, la stessa sequenza dell'iPad: sul volume più grande già letto 1,2 s di
             // fermo); il controllore resta «occupato» finché non è finita.
@@ -304,9 +305,19 @@ public final class ImportazioneMac {
                 large: large, target: granularita, visualResourcesSkipped: saltate) { [weak self] aggiornato, lettura in
                 guard let self else { return }
                 self.libreria.avvisa()
-                self.presentatore?.apriLettura(documento: aggiornato ?? doc, lettura: lettura)
-                self.libroInLavorazione = nil
-                self.occupato = false
+                let apri = { [weak self] in
+                    guard let self else { return }
+                    self.presentatore?.apriLettura(documento: aggiornato ?? doc, lettura: lettura)
+                    self.libroInLavorazione = nil
+                    self.occupato = false
+                }
+                // Decisione 38 anche alla rilettura all'apertura (revisione del 29 novembre): le pagine non lette si dicono prima.
+                if let nonLette = riletta?.pagineNonLette, !nonLette.isEmpty, let presentatore = self.presentatore {
+                    let a = ParoleScansioni.avvisoPagineNonLette(nome: (aggiornato ?? doc).title, pagine: nonLette)
+                    presentatore.avvisaPagineNonLette(titolo: a.titolo, testo: a.testo, poi: apri)
+                } else {
+                    apri()
+                }
             }
         }
     }
