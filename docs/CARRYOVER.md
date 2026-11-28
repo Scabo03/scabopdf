@@ -1760,7 +1760,7 @@ dell'esito), `a43243c` (note per i tester); questo documento a seguire.
    dell'ordine delle colonne nell'estrazione (decisione 3).
 2. **Pagine non contigue e MULTIPAGE** (INBOX A.1), con i casi storici Lineamenti e Delitti (successione ASSENTE sulla
    pagina seguente).
-3. **Teste senza numero proprio** (93 coppie, quasi tutte riquadri del Manuale di Diritto Costituzionale): nessun segnale
+3. **Teste senza numero proprio** (93 coppie, quasi tutte riquadri di un manuale del banco): nessun segnale
    sicuro.
 4. **Difetti dell'estrazione dichiarati** (INBOX D.13) e **rilievi minori** (INBOX D.15).
 5. **Annotazioni**: orfani dichiarati sulle note che cambiano forma (0 sbagliati); la rielaborazione dei testi normativi non
@@ -1840,7 +1840,7 @@ volumi rimasto in 18 vecchi file di test e in due commenti del codice, preesiste
    una cura dell'estrazione dei codici, non della ricucitura.
 2. **MULTIPAGE e pagine non contigue** (INBOX A.1): fuori dal giro per decisione; fra queste i casi storici Lineamenti e
    Delitti, respinti dal predicato con la successione ASSENTE sulla pagina seguente.
-3. **Teste senza numero proprio** (93 coppie, quasi tutte riquadri del Manuale di Diritto Costituzionale): nessun segnale
+3. **Teste senza numero proprio** (93 coppie, quasi tutte riquadri di un manuale del banco): nessun segnale
    sicuro.
 4. **Code con una glossa a margine** (Mandrioli, INBOX D.12): delle 25 coppie fermate, 13 sono note davvero spezzate (10 con
    la glossa in testa alla coda, 3 con un nodo di sola glossa prima della coda vera); le altre 12 sono note complete e la
@@ -2367,7 +2367,7 @@ volumi su iOS 27 e 24 su 26.5 (+Marrone), esattamente quelli attesi; Marotta ide
 3.496 → 4.778 (27) e 3.465 → 4.747 (26.5), indice 1.943 → 2.649, inventati 540 → 216; annotazioni 0 sbagliate su entrambe
 (catena 2.803/2.873 e 2.790/2.860, 70 orfane dichiarate); ScaboCore 727, ScaboApp 133 su 26.5 e 27; vista di lettura sul Simulatore iOS 27 pulita su 8 volumi (etichette, rotore,
 goToElement) e Marrone su 26.5 in app = runner; sul codice finale la sonda della vista (iOS 27) è rifatta sui 5 volumi cambiati
-dalla correzione delle abbreviazioni più Marotta: 0 etichette vuote o diverse, rotore 457/457, app = runner. Annotazioni: 0 sbagliate, ma le orfane stanno quasi tutte nelle dispense
+dalla correzione delle abbreviazioni più il volume di controllo: 0 etichette vuote o diverse, rotore 457/457, app = runner. Annotazioni: 0 sbagliate, ma le orfane stanno quasi tutte nelle dispense
 (segnalibri 46/167, citazioni 90/396 a `fin2`), dove i segmenti cambiano di più: dichiarato nelle note.
 
 **Build 49 caricata su TestFlight** (2026-10-07 23:12, commit `6e9e551`): `fastlane beta` exit 0, UPLOAD SUCCEEDED, Delivery
