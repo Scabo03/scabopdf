@@ -1856,7 +1856,7 @@ posto o cadono (in 8 letture l'annuncio di una tabella e in 1 una parola del cor
 con le misure identiche; `docs/BANCO_OCR.md`
 § 48, in fondo); il giro e la revisione indipendente delle
 Parti 1 e 2 inclinano a tenerla, ma la decisione 24 va letta dal maintainer: **conta come regressione per chi ascolta anche un difetto che sta solo su testo
-che prima non si sentiva affatto?** Se la risposta arriva prima del caricamento ed è sì, la build 5 parte con la miglioria `colonne` spenta; se arriva dopo,
+che prima non si sentiva affatto?** *(Risposta del 28 novembre sera, decisione 33: no, ma il difetto si elenca per un giro futuro.)* Se la risposta arriva prima del caricamento ed è sì, la build 5 parte con la miglioria `colonne` spenta; se arriva dopo,
 si spegne nella build successiva; se è no, si tiene coi residui dichiarati (`docs/BANCO_OCR.md` § 48). Nessuna risposta è arrivata prima del
 caricamento: la build 5 del Mac (28 novembre) ha la regola accesa. I libri già nella libreria restano letti come prima finché la loro lettura salvata vale: un libro scansionato
 senza lettura salvata usabile (per esempio dopo un cambio di granularità) si rielabora all'apertura con la catena nuova, con le annotazioni riancorate per
@@ -1900,7 +1900,7 @@ dedotti (nessun iPad collegato).
 
 **Da proporre al maintainer** (nel referto del giro): la libreria con «prima la frase esatta» come predefinito; nelle ricerche per numero con le esatte
 prima, le stesse intestazioni si sentono due volte di fila, come salto e come corrispondenza esatta; con l'annuncio breve, a orecchio, nulla separa
-l'ultima corrispondenza esatta dal primo passo (lo dice solo la frase del conteggio).
+l'ultima corrispondenza esatta dal primo passo (lo dice solo la frase del conteggio). *Decisi il 28 novembre sera: decisioni 34, 35 e 36, sotto.*
 
 **Un'altra decisione del maintainer del 28 novembre 2026**, dallo stesso brief del giro:
 
@@ -1919,6 +1919,27 @@ GLM e fa molto meno rumore udibile, ma sulle pagine d'indice legge come note mol
 contro 57) e annuncia un poco meno di tabelle. Sulle scansioni rovinate perde 1,23 parole su cento (GLM 1,38); a Mac fermo legge circa 8 secondi a pagina
 (GLM circa 12), con un picco di memoria di 2,2 GB (GLM 2,7). Il lettore preimpostato resta GLM. La proposta, coi numeri e col
 tempo da mostrare prima della lettura, è nel referto del giro.
+
+**Dieci decisioni del maintainer del 28 novembre 2026 (sera)**, registrate all'apertura del giro «chiusura, misure e correttore» (28-29
+novembre), sulle proposte del giro «scansioni, ricerca e build». *Il brief le numerava dalla 31; la 31 e la 32 c'erano già, dallo stesso
+giorno: prendono i numeri dal 33 al 42, nell'ordine del brief.*
+
+33. **Un difetto nuovo che sta solo su testo che prima non si sentiva per niente non conta come peggioramento** (è la risposta alla domanda
+    della decisione 30 sulla decisione 24), **ma va elencato per un giro futuro**. La regola delle colonne resta accesa. *28 novembre 2026.*
+34. **Nella ricerca nella libreria il predefinito diventa «prima la frase esatta».** *28 novembre 2026.*
+35. **Nelle ricerche per numero, la riga esatta che ripete la stessa intestazione del salto dice «lo stesso articolo di sopra»**, senza
+    togliere la riga. *28 novembre 2026.*
+36. **Con l'annuncio breve, un segnale solo sulla prima riga dei passi pertinenti separa le corrispondenze esatte dai passi.** *28 novembre 2026.*
+37. **La ricerca sull'iPad conta tutte le parole in una passata sola.** *28 novembre 2026.*
+38. **Nella lettura di Vision sul Mac c'è un tempo massimo per pagina, poi un nuovo tentativo, poi la pagina annunciata come non letta.**
+    *28 novembre 2026.*
+39. **Xiaomi-OCR-0 resta provvisorio.** Il deposito per scaricarlo si fa dopo la trasmissione, con l'accesso fatto dal maintainer, che tiene
+    per sé la chiave; intanto il giro prepara, come lavoro silenzioso, le istruzioni brevi per farlo in pochi minuti. *28 novembre 2026.*
+40. **Prima della lettura di una scansione il Mac mostra la stima del tempo per il libro intero con ogni lettore**; la frase di GLM dice
+    «circa dodici secondi a pagina»; la soglia di memoria di Xiaomi si rivede sui picchi misurati. *28 novembre 2026.*
+41. **Il lettore preimpostato non cambia**; con i numeri del giro «chiusura, misure e correttore» si scrive una proposta. *28 novembre 2026.*
+42. **I nomi d'autore e il titolo di volume rimasti nel `CLAUDE.md` e in tre righe di ottobre del CARRYOVER si tolgono dai file di oggi**,
+    senza riscrivere la storia del repo. *28 novembre 2026.*
 
 ---
 

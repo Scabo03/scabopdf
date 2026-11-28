@@ -87,6 +87,9 @@ e il file non c'è, si parte. Un messaggio arrivato a blocco avviato si rispetta
 metà niente che rovini i dati, ma nemmeno ci si tiene il Mac per un'ora. In fondo il diario dice quanto lavoro è rimasto in coda
 e perché.
 
+**Due precisazioni del maintainer (28 novembre 2026, sera).** I quindici minuti di avviso di giorno restano. Un «sto usando il Mac»
+detto di giorno finisce alle 23, a meno che il file `MAC_IN_USO` non resti: allora vale il file.
+
 ## I dati di misura non si buttano (dal 2026-11-28)
 
 Nessun dato di misura si butta o si sovrascrive. Le uscite e le misure fatte sul codice di prima restano nel laboratorio come
