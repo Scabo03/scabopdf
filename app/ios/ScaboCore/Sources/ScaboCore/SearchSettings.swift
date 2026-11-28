@@ -7,8 +7,9 @@
 //  ricerca per parole pesate c'è una domanda con almeno due opzioni, ciascuna spiegata con frasi complete, così l'utente sceglie ciò
 //  che gli è più comodo e capisce da solo che cosa fa che cosa. I PREDEFINITI sono quelli che cambiano meno le abitudini di chi usava la
 //  ricerca prima dei passi (build 67 e precedenti): prima le corrispondenze esatte, al più 20 passi, salto diretto attivo, tutti gli
-//  articoli con quel numero, una parola sola com'era, rotore e Comando G sulle sole corrispondenze esatte, annuncio breve, libreria per
-//  pertinenza.
+//  articoli con quel numero, una parola sola com'era, rotore e Comando G sulle sole corrispondenze esatte, annuncio breve; nella libreria,
+//  dal 28 novembre sera (decisione 34), prima i libri con la frase esatta (sul banco porta il libro giusto al primo posto più spesso,
+//  0,393 contro 0,355, e nessuna famiglia di domande peggiora: BANCO_EMBEDDING § 13.2).
 //
 //  Solo Foundation, come la ricerca: le stesse impostazioni e le stesse parole valgono per l'iPad e, quando avrà la sua finestra di
 //  ricerca, per il Mac. Si conservano con le chiavi delle preferenze (`KeyValueStore`): un valore mancante o sconosciuto torna al
@@ -47,7 +48,7 @@ public struct SearchSettings: Equatable, Sendable, Codable {
 
     public init(order: Order = .exactFirst, passageLimit: Int = 20, numberJump: Bool = true, codeChoice: CodeChoice = .allArticles,
                 singleWordPassages: Bool = false, rotorIncludesPassages: Bool = false, announcement: Announcement = .brief,
-                libraryOrder: LibraryOrder = .relevance) {
+                libraryOrder: LibraryOrder = .exactFirst) {
         self.order = order
         self.passageLimit = Self.passageLimits.contains(passageLimit) ? passageLimit : 20
         self.numberJump = numberJump
@@ -164,7 +165,7 @@ public struct SearchSettingsQuestion: Equatable, Sendable {
         case .singleWord: return s.singleWordPassages ? 1 : 0
         case .rotor: return s.rotorIncludesPassages ? 1 : 0
         case .announcement: return s.announcement == .brief ? 0 : 1
-        case .library: return s.libraryOrder == .relevance ? 0 : 1
+        case .library: return s.libraryOrder == .exactFirst ? 0 : 1
         }
     }
 
@@ -179,7 +180,7 @@ public struct SearchSettingsQuestion: Equatable, Sendable {
         case .singleWord: c.singleWordPassages = index == 1
         case .rotor: c.rotorIncludesPassages = index == 1
         case .announcement: c.announcement = index == 0 ? .brief : .full
-        case .library: c.libraryOrder = index == 0 ? .relevance : .exactFirst
+        case .library: c.libraryOrder = index == 0 ? .exactFirst : .relevance
         }
         return c
     }
@@ -246,10 +247,10 @@ public enum SearchSettingsWording {
         ]),
         Q(id: .library, title: "Ricerca nella libreria",
           footer: "Vale per le ricerche di due o più parole: con una parola sola i libri sono in ordine alfabetico.", options: [
-            O(name: "Per pertinenza",
-              explanation: "Vengono prima i libri in cui le parole che hai scritto contano di più, anche se la frase esatta non c'è."),
             O(name: "Prima la frase esatta",
               explanation: "Vengono prima i libri che contengono esattamente la frase che hai scritto, poi gli altri per pertinenza."),
+            O(name: "Per pertinenza",
+              explanation: "Vengono prima i libri in cui le parole che hai scritto contano di più, anche se la frase esatta non c'è."),
         ]),
     ]
 }

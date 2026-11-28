@@ -197,6 +197,36 @@ final class WordSearchTests: XCTestCase {
                        "Un passo con le parole di «alfa beta», i più pertinenti per primi. Poi un risultato esatto.")
     }
 
+    // MARK: Le decisioni 35 e 36 (28 novembre 2026, sera)
+
+    /// Decisione 36: con l'annuncio breve il segnale sta solo sulla prima riga dei passi per parole; con l'annuncio completo ogni riga
+    /// dice già il tipo, e il segnale non si aggiunge. I salti non lo prendono mai.
+    func test_firstPassagesSignal_onlyOnTheFirstWordsRow_withTheBriefAnnouncement() {
+        let p = BookSearchPassage(segmentIndex: 4, kind: .words, score: 2)
+        XCTAssertEqual(BookSearchWording.passageRowLabel(p, snippet: "Alfa beta", inNote: false, noteNumber: nil, section: nil, page: 3,
+                                                         isFirstWordPassage: true),
+                       "Passi pertinenti: Alfa beta. Pagina 3.")
+        XCTAssertEqual(BookSearchWording.passageRowLabel(p, snippet: "Alfa beta", inNote: false, noteNumber: nil, section: nil, page: 3),
+                       "Alfa beta. Pagina 3.", "le righe dopo la prima: subito il testo")
+        XCTAssertEqual(BookSearchWording.passageRowLabel(p, snippet: "Alfa beta", inNote: false, noteNumber: nil, section: nil, page: 3,
+                                                         announcement: .full, isFirstWordPassage: true),
+                       "Passo pertinente: Alfa beta. Pagina 3.", "l'annuncio completo resta com'era")
+        let jump = BookSearchPassage(segmentIndex: 0, kind: .paragraph(number: "12"), score: .infinity)
+        XCTAssertEqual(BookSearchWording.passageRowLabel(jump, snippet: "§ 12. Titolo", inNote: false, noteNumber: nil, section: nil,
+                                                         page: nil, isFirstWordPassage: true),
+                       "§ 12. Titolo", "un salto non prende il segnale dei passi")
+    }
+
+    /// Decisione 35: la riga esatta che ripete l'intestazione di un salto la dice «la stessa di sopra», nei due annunci.
+    func test_sameAsJumpRow_saysTheSameArticleAbove() {
+        let art = BookSearchPassage(segmentIndex: 3, kind: .article(number: "7", code: nil), score: .infinity)
+        let par = BookSearchPassage(segmentIndex: 5, kind: .paragraph(number: "12"), score: .infinity)
+        XCTAssertEqual(BookSearchWording.sameAsJumpRowLabel(art, announcement: .brief), "Lo stesso articolo di sopra.")
+        XCTAssertEqual(BookSearchWording.sameAsJumpRowLabel(art, announcement: .full), "Corrispondenza esatta: lo stesso articolo di sopra.")
+        XCTAssertEqual(BookSearchWording.sameAsJumpRowLabel(par, announcement: .brief), "Lo stesso paragrafo di sopra.")
+        XCTAssertEqual(BookSearchWording.sameAsJumpRowLabel(par, announcement: .full), "Corrispondenza esatta: lo stesso paragrafo di sopra.")
+    }
+
     // MARK: Le impostazioni della ricerca (giro «scansioni, ricerca e build», 2026-11-28)
 
     func test_jumpOff_theNumberIsAWordLikeTheOthers() {

@@ -173,9 +173,14 @@ final class BookSearchSession {
         let isHeadingItself = headingIndex == hit.segmentIndex
         let section = headingIndex.map { BookSearchWording.sectionTitle(segments[$0].text) }
         let page = pageProvider?(segments[hit.segmentIndex].id)
-        let label = BookSearchWording.exactRowLabel(snippet: sn.text, inNote: hit.isInNote, noteNumber: noteNumber,
+        let announcement = result?.settings.announcement ?? .brief
+        var label = BookSearchWording.exactRowLabel(snippet: sn.text, inNote: hit.isInNote, noteNumber: noteNumber,
                                                     section: section, page: page, isHeadingItself: isHeadingItself,
-                                                    announcement: result?.settings.announcement ?? .brief)
+                                                    announcement: announcement)
+        // Decisione 35 (28 novembre 2026): la corrispondenza esatta nell'intestazione di un salto già detto sopra non la ripete.
+        if !hit.isInNote, let jump = result?.jumps.first(where: { $0.segmentIndex == hit.segmentIndex }) {
+            label = BookSearchWording.sameAsJumpRowLabel(jump, announcement: announcement)
+        }
         // La riga a vista: il contesto sopra, e sotto dove sta (la stessa frase di VoiceOver senza il contesto).
         let location = BookSearchWording.rowLabel(snippet: "", inNote: hit.isInNote, noteNumber: noteNumber,
                                                   section: section, page: page, isHeadingItself: isHeadingItself)
@@ -203,9 +208,11 @@ final class BookSearchSession {
         let isHeadingItself = !passage.isJump && headingIndex == entry.segmentIndex
         let section = headingIndex.map { BookSearchWording.sectionTitle(segments[$0].text) }
         let page = pageProvider?(segments[entry.segmentIndex].id)
+        // Decisione 36 (28 novembre 2026): con l'annuncio breve, il segnale solo sulla prima riga dei passi per parole.
+        let isFirstWordPassage = !passage.isJump && r.passages.first(where: { !$0.isJump })?.segmentIndex == passage.segmentIndex
         let label = BookSearchWording.passageRowLabel(passage, snippet: sn.text, inNote: entry.isInNote, noteNumber: noteNumber,
                                                       section: section, page: page, isHeadingItself: isHeadingItself,
-                                                      announcement: r.settings.announcement)
+                                                      announcement: r.settings.announcement, isFirstWordPassage: isFirstWordPassage)
         let place = BookSearchWording.rowLabel(snippet: "", inNote: entry.isInNote, noteNumber: noteNumber, section: section,
                                                page: page, isHeadingItself: isHeadingItself)
             .trimmingCharacters(in: .whitespaces)

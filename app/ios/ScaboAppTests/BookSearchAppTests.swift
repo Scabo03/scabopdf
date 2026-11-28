@@ -375,7 +375,8 @@ final class BookSearchAppTests: XCTestCase {
         XCTAssertEqual(vc.passageRowCountForTesting, 1)
         XCTAssertEqual(vc.resultRowCountForTesting, 0, "nessuna occorrenza esatta")
         let label = vc.passageRowLabelForTesting(0) ?? ""
-        XCTAssertTrue(!label.hasPrefix("Passo") && label.contains("Capitolo primo. Il porto"), label)
+        // Decisione 36 (28 novembre 2026): con l'annuncio breve la prima riga dei passi porta il segnale «Passi pertinenti:».
+        XCTAssertTrue(label.hasPrefix(BookSearchWording.firstPassagesSignal) && label.contains("Capitolo primo. Il porto"), label)
         XCTAssertNil(session.result.flatMap { ReadingSpeechModel.activeSearch($0) }, "il rotore resta sulle occorrenze esatte")
         vc.choosePassageForTesting(0)
         XCTAssertEqual(chosen.map(\.segmentIndex), [2])
@@ -457,6 +458,42 @@ final class BookSearchAppTests: XCTestCase {
         }
     }
 
+    /// Decisioni 35 e 36 (28 novembre 2026, sera), coi predefiniti (prima le esatte, annuncio breve): cercando «art. 7» le due
+    /// intestazioni dell'articolo 7 arrivano come salti in testa e di nuovo come corrispondenze esatte; le righe esatte dicono «Lo
+    /// stesso articolo di sopra.» invece di ripeterle, e restano (stesso numero di righe, stessa scelta); la prima riga dei passi per
+    /// parole, se ce n'è, porta il segnale e le altre no.
+    func test_window_numberSearch_exactRowsOfTheJumpHeadings_sayTheSameArticleAbove() {
+        let session = BookSearchSession(segments: articlesBook(), settingsProvider: { .standard })
+        var chosen: [BookSearchHit] = []
+        let vc = BookSearchViewController.makeForTesting(session: session, onChoose: { chosen.append($0) })
+        vc.loadViewIfNeeded()
+        vc.searchField.text = "art. 7"
+        let done = expectation(description: "ricerca")
+        vc.runSearch(moveFocusToCount: true) { done.fulfill() }
+        wait(for: [done], timeout: 5)
+        guard let r = session.result else { return XCTFail("nessun risultato") }
+        XCTAssertEqual(r.jumps.count, 2, "l'articolo 7 nelle due parti")
+        let jumpSegments = Set(r.jumps.map(\.segmentIndex))
+        let inHeadings = r.hits.indices.filter { jumpSegments.contains(r.hits[$0].segmentIndex) }
+        XCTAssertEqual(inHeadings.count, 2, "le due intestazioni sono anche corrispondenze esatte")
+        for k in inHeadings {
+            XCTAssertEqual(vc.rowLabelForTesting(k), "Lo stesso articolo di sopra.", "riga esatta \(k)")
+        }
+        for k in r.hits.indices where !inHeadings.contains(k) {
+            XCTAssertNotEqual(vc.rowLabelForTesting(k), "Lo stesso articolo di sopra.", "riga esatta fuori dalle intestazioni \(k)")
+        }
+        XCTAssertFalse((vc.passageRowLabelForTesting(0) ?? "").hasPrefix("Lo stesso"), "il salto dice la sua intestazione")
+        let j = r.jumps.count, w = r.wordPassages.count
+        if w > 0 {
+            XCTAssertTrue((vc.passageRowLabelForTesting(j) ?? "").hasPrefix(BookSearchWording.firstPassagesSignal), "primo passo")
+            for k in (j + 1)..<(j + w) {
+                XCTAssertFalse((vc.passageRowLabelForTesting(k) ?? "").hasPrefix(BookSearchWording.firstPassagesSignal), "passo \(k)")
+            }
+        }
+        vc.chooseResultForTesting(inHeadings[0])
+        XCTAssertEqual(chosen.last, r.hits[inHeadings[0]], "la riga resta e porta alla sua occorrenza")
+    }
+
     /// «Vai al codice principale»: dopo «Cerca» il fuoco va sulla prima riga, l'articolo della serie più lunga.
     func test_window_mainCode_focusesTheFirstRow() {
         var s = SearchSettings.standard
@@ -490,6 +527,11 @@ final class BookSearchAppTests: XCTestCase {
         XCTAssertFalse(vc.isSelectedForTesting(question: 0, option: 0))
         vc.choose(question: 1, option: 2)
         XCTAssertEqual(getStoredSearchSettings(store).passageLimit, 50)
+        // Decisione 34 (28 novembre 2026, sera): nella libreria il predefinito è «Prima la frase esatta», la prima opzione.
+        let lib = SearchSettingsWording.questions.firstIndex { $0.id == .library }!
+        XCTAssertEqual(SearchSettingsWording.questions[lib].options[0].name, "Prima la frase esatta")
+        XCTAssertTrue(vc.isSelectedForTesting(question: lib, option: 0), "il predefinito della libreria")
+        XCTAssertEqual(getStoredSearchSettings(store).libraryOrder, .exactFirst)
     }
 
     /// Lo scrub a due dita di VoiceOver (`accessibilityPerformEscape`) è «Annulla»: chiude la finestra senza scegliere

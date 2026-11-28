@@ -474,11 +474,17 @@ extension BookSearchWording {
         return out.joined(separator: " ")
     }
 
+    /// Il segnale in testa alla prima riga dei passi pertinenti con l'annuncio breve (decisione 36 del maintainer, 28 novembre 2026):
+    /// separa le corrispondenze esatte dai passi senza ripetere il tipo su ogni riga, come fa l'annuncio completo.
+    public static let firstPassagesSignal = "Passi pertinenti: "
+
     /// La frase parlata della riga di un passo. Un salto: il codice (se riconosciuto), il titolo dell'articolo o del paragrafo,
-    /// dove sta. Un passo per parole: «Passo:», il contesto, dove sta.
+    /// dove sta. Un passo per parole: il contesto, dove sta; con l'annuncio completo «Passo pertinente:» in testa, con l'annuncio
+    /// breve il segnale «Passi pertinenti:» solo sulla prima riga dei passi (`isFirstWordPassage`).
     public static func passageRowLabel(_ p: BookSearchPassage, snippet: String, inNote: Bool, noteNumber: String?,
                                        section: String?, page: Int?, isHeadingItself: Bool = false,
-                                       announcement: SearchSettings.Announcement = .brief) -> String {
+                                       announcement: SearchSettings.Announcement = .brief,
+                                       isFirstWordPassage: Bool = false) -> String {
         let full = announcement == .full
         switch p.kind {
         case let .article(_, code):
@@ -490,10 +496,23 @@ extension BookSearchWording {
             return (full ? "Paragrafo: " : "")
                 + rowLabel(snippet: snippet, inNote: inNote, noteNumber: noteNumber, section: section, page: page)
         case .words:
-            return (full ? "Passo pertinente: " : "")
+            return (full ? "Passo pertinente: " : (isFirstWordPassage ? firstPassagesSignal : ""))
                 + rowLabel(snippet: snippet, inNote: inNote, noteNumber: noteNumber, section: section, page: page,
                            isHeadingItself: isHeadingItself)
         }
+    }
+
+    /// La riga di una corrispondenza esatta che sta nell'intestazione di un salto, cioè che ripete un'intestazione già detta sopra come
+    /// salto (decisione 35 del maintainer, 28 novembre 2026): la riga resta, ma dice «Lo stesso articolo di sopra.» (o «Lo stesso
+    /// paragrafo di sopra.») invece di ripetere l'intestazione; con l'annuncio completo, «Corrispondenza esatta:» in testa.
+    public static func sameAsJumpRowLabel(_ jump: BookSearchPassage, announcement: SearchSettings.Announcement) -> String {
+        let what: String
+        switch jump.kind {
+        case .article: what = "lo stesso articolo di sopra."
+        case .paragraph: what = "lo stesso paragrafo di sopra."
+        case .words: what = "lo stesso passo di sopra."
+        }
+        return announcement == .full ? "Corrispondenza esatta: " + what : what.prefix(1).uppercased() + what.dropFirst()
     }
 
     /// La frase parlata della riga di una corrispondenza esatta: con l'annuncio completo, il tipo in testa.
