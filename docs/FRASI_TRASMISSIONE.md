@@ -92,8 +92,8 @@
 - **Rif.**: BANCO_OCR § 40 frase 21, § 44.2, § 48; STORICO_MISURE § 4.
 
 ### 2.3 Il rumore che si sente
-- **Frase**: «Ogni mille parole della pagina, la lettura di una scansione fa sentire circa due segni che sulla pagina non ci sono con il lettore di Apple, uno e mezzo con GLM; Xiaomi, in laboratorio, mezzo.»
-- **Numero**: rumore udibile per mille parole della pagina: Apple 2,17, GLM 1,48, Xiaomi 0,59 (laboratorio) (banco, pulita; classi R1-R4, segni detti da VoiceOver che la pagina non ha).
+- **Frase**: «Sul banco, ogni mille parole della pagina, la lettura di una scansione fa sentire circa due segni che sulla pagina non ci sono con il lettore di Apple, uno e mezzo con GLM; Xiaomi, in laboratorio, mezzo. Sulle quasi cinquecento pagine nuove scelte dal corpus Apple e GLM fanno lo stesso rumore.»
+- **Numero**: rumore udibile per mille parole della pagina: Apple 2,17, GLM 1,48, Xiaomi 0,59 (laboratorio) (banco, pulita; classi R1-R4, segni detti da VoiceOver che la pagina non ha); sulle 485 pagine del livello B con l'estensione, pulita, build 5: Apple 1,46, GLM 1,44, Xiaomi 0,54 (laboratorio).
 - **Prova**: fonte (BANCO_OCR § 44.2, § 48).
 - **Esito**: nuova.
 - **Storia**: GLM 2,55 per mille col codice della fotografia (dedotto per la build 2), 1,48 dalla build 3 (filtro della notazione e protezione dalle righe ripetute); Xiaomi 2,40 senza la protezione dai blocchi ripetuti, 0,59 con (non omogeneo: il 2,40 è misurato su `a688328`, senza le migliorie delle colonne).
@@ -183,7 +183,7 @@
 - **Numero**: coppie numero-risposta su 85: via GLM 32 (build 2) → 85 (dalla build 3); via di Apple 32 (build 2) → 5 (dalla correzione delle pagine ruotate, in ogni stato misurato dopo); la fotografia del laboratorio, mai caricata, aveva 7 con GLM; i lettori al banco Surya, GLM e Xiaomi 85, docling 55.
 - **Prova**: fonte (BANCO_OCR § 34, tabella «prima»; § 40 frase 35; § 44.2; STORICO_MISURE § 2); il 5 di Apple in ogni stato è campo del doppio controllo del registro.
 - **Esito**: corretta. Corretta dalla revisione indipendente prima della pubblicazione: la prima stesura diceva «prima della build 3 ne ricomponeva sette», il valore di uno stato del laboratorio.
-- **Storia**: con la via di Apple la correzione delle pagine ruotate ha peggiorato le griglie (32 → 5), perché le righe del lettore di Apple sulle griglie dritte si rimescolano (§ 34).
+- **Storia**: con la via di Apple la correzione delle pagine ruotate ha peggiorato le griglie (32 → 5), perché le righe del lettore di Apple sulle griglie dritte si rimescolano (*dedotto* nel § 34).
 - **Rif.**: BANCO_OCR § 34, § 40 frase 35, § 44.2; STORICO_MISURE § 2.
 
 ### 3.8 Le tabelle sulle scansioni
@@ -201,8 +201,8 @@
 - **Rif.**: BANCO_OCR § 27.
 
 ### 3.10 Xiaomi sulle scansioni rovinate
-- **Frase**: «Anche sulle scansioni rovinate Xiaomi perde poco più di una parola su cento.»
-- **Numero**: banco degradato 1,23 (GLM 1,38, Apple 1,46); livello B con l'estensione, degradata: **da aggiornare** (parte 3, corsa in coda dalle 22:02 del 28 novembre).
+- **Frase**: «Sul banco, anche sulle scansioni rovinate Xiaomi perde poco più di una parola su cento.»
+- **Numero**: banco degradato 1,23 (GLM 1,38, Apple 1,46); sulle 485 pagine nuove, pulite, 1,92 (GLM 2,52; BANCO_OCR § 48); livello B con l'estensione, degradata: **da aggiornare** (parte 3, corsa in coda dalle 22:02 del 28 novembre).
 - **Prova**: fonte per il banco (BANCO_OCR § 48); campo per il livello B quando arriva.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 48.
@@ -289,7 +289,7 @@
 
 ### 4.12 Banco contro corpus
 - **Frase**: «Le classifiche dei lettori fatte su un banco di 185 pagine reggono su quasi trecento pagine nuove scelte dal corpus: cambiano solo tre classi del rumore, che dipendono da che cosa c'è sulla pagina.»
-- **Numero**: concordanza delle classifiche (tau) 0,78-1,00 per le parole, 0,79 per il rumore in tutto, sulle 293 pagine del livello B; sulle 485 col l'estensione: lettere 0,90, parole perse 1,00, rumore 0,93.
+- **Numero**: concordanza delle classifiche (tau) 0,78-1,00 per le parole, 0,79 per il rumore in tutto, sulle 293 pagine del livello B; sulle 485 con l'estensione: lettere 0,90, parole perse 1,00, rumore 0,93.
 - **Prova**: fonte (BANCO_OCR § 35, § 35.1, § 40).
 - **Esito**: confermata.
 - **Rif.**: BANCO_OCR § 35.
@@ -303,7 +303,7 @@
 
 ### 4.14 Lettori che sul Mac non sono stati provati
 - **Frase**: «Due lettori nuovi sul Mac non li abbiamo potuti provare: uno chiede componenti che esistono solo per le schede NVIDIA, l'altro usa un tipo di attenzione che il convertitore ufficiale non conosceva ancora.»
-- **Numero**: Falcon-OCR (triton, solo NVIDIA; si potrebbe provare togliendo quelle chiamate, non fatto); Unlimited-OCR-2 (attenzione non supportata dal convertitore).
+- **Numero**: Falcon-OCR (triton e FlexAttention compilati, solo per le schede NVIDIA); Unlimited-OCR-2 (attenzione non supportata dal convertitore; il codice ufficiale è scritto per CUDA: si potrebbe provare con una copia senza quelle chiamate, non fatto).
 - **Prova**: fonte (BANCO_OCR § 19, § 23.7 frasi 38-39); diagnosi del 19 novembre, non rifatta.
 - **Esito**: confermata (invariata dal giro 2).
 - **Rif.**: BANCO_OCR § 19.
@@ -378,7 +378,7 @@
 - **Rif.**: BANCO_EMBEDDING § 8.
 
 ### 5.8 Il motore neurale consuma meno
-- **Frase**: «Per costruire lo stesso indice il motore neurale del Mac consuma da una volta e mezza a quasi quattro volte meno della scheda grafica, anche quando è più lento; solo un modello, BGE-M3, è pari.»
+- **Frase**: «Per costruire lo stesso indice il motore neurale del Mac consuma da una volta e mezza a quasi quattro volte meno della scheda grafica, anche quando è più lento; solo per un modello, BGE-M3, e solo contro PyTorch, il consumo è pari.»
 - **Numero**: circa 0,7 kJ per 300 pagine contro 1,3 e 1,6 per i modelli da 0,6 miliardi; parità solo per BGE-M3 contro PyTorch.
 - **Prova**: fonte (BANCO_EMBEDDING § 11.5, § 8 frase 14).
 - **Esito**: corretta (la seconda parte della frase di prima è smentita).
@@ -530,7 +530,7 @@
 - **Rif.**: BANCO_OCR § 41.
 
 ### 7.6 Una lettura di Vision che non torna
-- **Frase**: «Una volta il lettore di Apple non ha mai risposto: il programma è rimasto un'ora e mezza ad aspettare. Nella build 6 del Mac ogni pagina ha un tempo massimo, un nuovo tentativo, e poi è annunciata come non letta.»
+- **Frase**: «Una volta il lettore di Apple non ha mai risposto: il programma è rimasto un'ora e mezza ad aspettare. Nella prossima build del Mac ogni pagina avrà un tempo massimo, un nuovo tentativo, e poi sarà annunciata come non letta.»
 - **Numero**: 88 minuti d'attesa senza lavoro; rifatto, quell'estratto ha richiesto 5 secondi. Che sia successo una volta su migliaia di pagine è dedotto.
 - **Prova**: fonte (BANCO_OCR § 48). La build 6: **da aggiornare** (parte 2, decisione 38).
 - **Esito**: nuova.
