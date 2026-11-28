@@ -24,15 +24,16 @@
 | Mac build 3 | `4e470ce` | 2026-11-21 | tabelle annunciate (variante D), GLM senza la guardia stretta (variante B + filtro della notazione + protezione dalle righe ripetute), segno di paragrafo (BANCO_OCR § 44) |
 | Mac build 4, iPad build 67 | `8d05735` | 2026-11-21/22 | modulo dell'impaginazione con la pagina come si mostra (cura 67), sommario fittizio corretto nel tronco comune (BANCO_OCR § 45) |
 | (laboratorio) | `bc6605a` | 2026-11-24 | stessa catena della build 4 (solo documenti e laboratorio dopo `8d05735` fino a qui) |
-| (laboratorio, non caricata) | `e6b2cdf` | 2026-11-26 | ricerca per parole pesate, blocco corto, salto per numero (decisione 29); letture del banco identiche al byte (BANCO_EMBEDDING § 12) |
+| (laboratorio, non caricata) | `e6b2cdf` | 2026-11-26 | ricerca per parole pesate, blocco corto, salto per numero (decisione 29); letture del banco identiche al byte (CARRYOVER 2.74 e referto del giro «la ricerca»; il BANCO_EMBEDDING § 12 non lo dice: citazione corretta dal doppio controllo, § 10) |
 | Mac build 5 | `5ef516d` (main; regola delle colonne da `fdbf30e`, nel laboratorio `8aba576`) | 2026-11-28 | griglia delle tabelle sulle scansioni, innesto delle regioni di Heron (colonne → corpo, righe di tabella → non classificate), Xiaomi-OCR-0 nel motore (voce provvisoria); `d07eb23` aggiunge la protezione dai blocchi ripetuti, solo per Xiaomi; `d339b2b` glosse in tabella non classificate e filetti dal primo pixel scuro; `0b7d62c` e `b978628` il titolo corto accanto a una glossa diventata corpo resta a sé (BANCO_OCR § 48; le ultime tre misurate sul codice di main il 28 pomeriggio, in fondo al § 48) |
 | iPad build 68 | `5ef516d` (main; la sezione da `94f8889`) | 2026-11-28 | prima build con la ricerca della decisione 29 (passi per parole pesate, blocco corto, salto per numero, da `e6b2cdf`); sezione «Ricerca» nelle Impostazioni: predefiniti prima le esatte, 20 passi, annuncio breve (`60f66ff`, più le correzioni della revisione: l'elenco non cambia, BANCO_EMBEDDING § 13) |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
 Metro: parole perse contro la verità (la lettura dell'iPad delle stesse pagine col testo), apostrofo unificato; «doc.» = insieme di
-parole per documento, «pag.» = per pagina. Il banco del giro 1 ha 185 pagine (179 nel metro per documento della T12); il livello B con
-l'estensione 485 pagine nuove; le ruotate 72; le scansioni vere 75 (testo sulle 14 con la verità).
+parole per documento, «pag.» = per pagina. Il banco del giro 1 ha 185 pagine (179 nel metro per documento della T12, 139 con parole vere
+nel metro per pagina); il livello B con l'estensione 485 pagine nuove (463 con la verità); le ruotate 72; le scansioni vere 75 (testo sulle
+14 con la verità, di cui 7 a 90 o 270 gradi).
 
 **Banco del giro 1, scansione pulita** (BANCO_OCR T12 § 19 per la build 2, § 44.2 per le altre; T12 e «fotografia» coincidono: stesso
 metro, stesso codice sulle pagine diritte del banco, dedotto dalla correzione che tocca solo le ruotate)
@@ -55,24 +56,32 @@ Xiaomi (laboratorio, `5ef516d`, campo): 1,23 (pulita 1,13).
 5,02, GLM 4,61; build 3 e 4 Apple 5,02, GLM 5,40; regola delle colonne (`fdbf30e`) e Mac build 5 (`5ef516d`, identica) Apple 2,05, GLM 2,52.
 Degradata: fotografia 4,61 e 4,38; build 3 e 4 4,61 e 4,96; regola delle colonne e build 5 2,10 e 2,58. *Non omogeneo* con il banco (altre pagine, altro peso dei codici).
 
-**Pesato sul corpus** (§ 35.1, livello B + estensione insieme, metro per pagina, pesi delle pagine del corpus): via di Apple 7,13
-[5,40; 9,02], via GLM 6,78 [5,04; 8,69], codice della fotografia (con la guardia stretta). Per le build 3 e 4 la stima pesata non è stata
-rifatta (*non misurato*). Il 28 novembre (§ 48, campo; stessi pesi, stesso metro, 463 pagine con la verità): con le migliorie nuove spente Apple 7,08
-[5,40; 8,96] e GLM 8,14 [6,24; 10,12]; col codice della regola delle colonne (`fdbf30e`, la candidata della build 5) Apple 1,84 [1,43; 2,37] e GLM 3,07 [2,43; 3,87]
-(differenze −5,2 e −5,1 punti). *Non omogeneo* con la fotografia per GLM (là con la guardia stretta). La stima pesata della build 5 non è rifatta: rispetto alla regola delle
-colonne le parole perse per pagina restano identiche al centesimo (campo; nelle 43 letture che cambiano, 11 parole cambiano posto o cadono, annunci di
-tabella e una parola del corpo), quindi la stima non cambia (*dedotto*).
+**Pesato sul corpus** (livello B + estensione insieme, metro per pagina, pesi delle pagine del corpus). Serie omogenea, rifatta dal doppio
+controllo del 28-29 novembre (§ 10) con il metodo del 28 novembre (pesi ricalcolati sulle 463 pagine con la verità, stesso strumento):
 
-**Pagine ruotate, 72, pulita** (§ 44.2): fotografia Apple 1,82, GLM 1,47; build 3 e 4 Apple 1,82, GLM 2,75; regola delle colonne (`fdbf30e`) Apple 1,03,
-GLM 1,94 (Mac build 5, `5ef516d`: identiche, campo). La build 2 tagliava il terzo
-alto delle pagine con `/Rotate` (§ 21, § 34): sulle ruotate la build 2 *non è confrontabile* con le righe dopo (non misurata con questo metro).
+| versione | commit | via di Apple | via GLM |
+|---|---|---|---|
+| fotografia (laboratorio) | `13d02d9` | 7,08 [5,40; 8,96] | 6,74 [5,04; 8,60] |
+| Mac build 3 e 4 (= le migliorie nuove spente) | `4e470ce`, `8d05735` | 7,08 [5,40; 8,96] | 8,14 [6,24; 10,12] (+1,40 [+0,63; +2,23] per la guardia stretta tolta) |
+| Mac build 5 | `5ef516d` | 1,84 [1,43; 2,37] | 3,07 [2,43; 3,87] |
+
+Fonte e prova: la riga «spente» e quella della regola delle colonne (`fdbf30e`) sono del § 48 (campo il 28 novembre); la fotografia e la build 5
+sono campo del doppio controllo (dati grezzi degli stati del laboratorio; la build 5 identica al centesimo a `fdbf30e`: prima era *dedotta*).
+Il § 35.1 dava, col metodo di allora (pesi sulle 485 pagine), 7,13 [5,40; 9,02] e 6,78 [5,04; 8,69] per la fotografia: *non omogeneo* con la
+serie qui sopra (prima il registro diceva «stessi pesi», § 10).
+
+**Pagine ruotate, 72, pulita** (§ 44.2): Mac build 2 Apple 18,06, GLM 17,77 (la build 2 tagliava il terzo alto delle pagine con `/Rotate`,
+§ 21, § 34; sulle sole pagine a 90 e 270 gradi 26,18 e 25,91, § 34; le 72 pagine misurate col metro del giro globale, campo del doppio
+controllo, `globale/misure/numeri_R.json`); fotografia Apple 1,82, GLM 1,47; build 3 e 4 Apple 1,82, GLM 2,75; regola delle colonne (`fdbf30e`)
+Apple 1,03, GLM 1,94 (Mac build 5, `5ef516d`: identiche, campo). *Prima il registro diceva «build 2 non misurata con questo metro»: § 10.*
 
 **Scansioni vere, 75 pagine** (§ 44.2 e § 45.2)
 
 | versione | via di Apple: perse % / inventate / domande ritrovate su 35 / pagine non lette | via GLM: perse % / inventate / domande / coppie numero-risposta su 85 | correzione |
 |---|---|---|---|
-| fotografia (= build 2 sulle pagine diritte) | 20,20 / 23 / 31 / 2 | 19,84 / 18 / 31 / 7 | — |
-| Mac build 3 | 20,20 / 23 / 31 / 2 | 2,80 / 1 / 35 / 85 | GLM senza la guardia stretta |
+| Mac build 2 (prima della correzione delle pagine ruotate, `cbb1eb3`) | 27,25 / 11 / 25 / — | 27,02 / 8 / 25 / 32 | — (§ 34, tabella «prima»; le inventate dai dati grezzi, campo del doppio controllo; le pagine non lette non hanno il campo in quei dati) |
+| fotografia (laboratorio: la build 2 con la correzione delle ruotate, mai caricata) | 20,20 / 23 / 31 / 2 | 19,84 / 18 / 31 / 7 | pagine ruotate corrette |
+| Mac build 3 | 20,20 / 23 / 31 / 2 | 2,80 / 1 / 35 / 85 | pagine ruotate corrette (`cbb1eb3`) e, per GLM, la guardia stretta tolta: dalla build 2 sono due cambiamenti insieme |
 | Mac build 4 | 5,29 / 26 / 34 / 0 | 2,80 / 1 / 35 / 85 | sommario fittizio corretto (pagine di quesiti lette) |
 | regola delle colonne (`fdbf30e`) | 5,29 / 26 / 34 / 0 | 2,80 / 1 / 35 / 85 | invariate (le colonne non toccano queste pagine); tabelle annunciate 4 → 13 e 5 → 16 |
 | Mac build 5 (`5ef516d`) | 5,29 / 26 / 34 / 0 | 2,80 / 1 / 35 / 85 | identiche (campo) |
@@ -88,8 +97,8 @@ con l'estensione 1,92, ruotate 1,82, scansioni vere 2,29 per cento.
 | Mac build 3 e 4 | 2,17 (invariato) | 1,48 (0,00 / 0,97 / 0,05 / 0,46) | filtro della notazione e protezione dalle righe ripetute |
 | regola delle colonne (`fdbf30e`) e Mac build 5 (`5ef516d`) | 2,17 (invariato) | 1,48 (invariato) | — |
 
-Livello B con l'estensione, pulita: GLM 2,06 → 1,44 (build 3); Apple 1,28 invariato fino alla build 4, 1,46 con la regola delle colonne e con la build 5 (rumore del lettore sul
-testo ritrovato dalle colonne: 24 delle 35 parole in più sono una ripetizione vera della pagina, § 48). Ruotate: GLM 1,64 → 0,72. Xiaomi
+Livello B con l'estensione, pulita: GLM 2,06 → 1,44 (build 3); Apple 1,28 invariato fino alla build 4, 1,46 con la regola delle colonne e con la build 5 (sul testo
+ritrovato dalle colonne: delle 35 parole in più, 24 sono testo vero ripetuto dalla pagina e 11 rumore del lettore, § 48). Ruotate: GLM 1,64 → 0,72. Xiaomi
 (laboratorio, `d07eb23`): banco 0,59, livello B 0,54, ruotate 0,10 (prima della protezione dai blocchi 2,40, 3,92 e 32,12, misurati su `a688328`, cioè
 anche senza le migliorie delle colonne e delle tabelle: *non omogeneo*).
 
@@ -119,7 +128,7 @@ contro la pagina): i numeri del 28 novembre riportano le due cose separate.
 |---|---|---|---|---|---|---|---|
 | iPad build 66 e 67 (frase intera, esatte in ordine di lettura; *dedotto*: misurato sul codice della ricerca di prima, nessuna corsa su `814b562`) | 0,17 / 0,26 | 0,00 / 0,00 | 0,02 / 0,03 | 0,00 / 0,00 | 0,00 / 0,00 | 0,25 / 0,49 | § 12.1 «prima» |
 | `e6b2cdf` (decisione 29: prima i passi, 50) | 0,37 / 0,78 | 0,14 / 0,40 | 0,45 / 0,76 | 0,27 / 0,40 | 1,00 / 1,00 | 1,00 / 1,00 | § 12.1 «dopo» |
-| iPad build 68 (`5ef516d`; predefiniti di `94f8889`: prima le esatte, 20) | 0,33 / 0,78 | 0,14 / 0,40 | 0,45 / 0,75 | 0,27 / 0,40 | 1,00 / 1,00 | 1,00 / 1,00 | BANCO_EMBEDDING § 13 |
+| iPad build 68 (`5ef516d`; predefiniti di `94f8889`: prima le esatte, 20; «fra i primi dieci» è un limite superiore: contato per righe, voci d'indice 0,760-0,779) | 0,33 / 0,78 | 0,14 / 0,40 | 0,45 / 0,75 | 0,27 / 0,40 | 1,00 / 1,00 | 1,00 / 1,00 | BANCO_EMBEDDING § 13 |
 | iPad build 68, con «prima i passi» | 0,37 / 0,78 | 0,14 / 0,40 | 0,45 / 0,76 | 0,27 / 0,40 | 1,00 / 1,00 | 1,00 / 1,00 | BANCO_EMBEDDING § 13 |
 
 **Nella libreria** (BANCO_EMBEDDING § 12.5, tutte le 2.402 domande): libro giusto trovato 0,23 → 0,91, al primo posto 0,15 → 0,36, fra i primi
@@ -133,13 +142,13 @@ posto; «prima la frase esatta» 0,393 (BANCO_EMBEDDING § 13.2).
 | ricerca nella libreria, Mac, 55 libri | codice della build 67 dell'iPad (frase intera), misurato sul Mac | mediana 0,03 s, 90° percentile 0,06 s | BANCO_EMBEDDING § 12.5 |
 | ricerca nella libreria, Mac | `e6b2cdf` | mediana 0,20 s, 90° percentile 0,85 s | BANCO_EMBEDDING § 12.5 |
 | indice delle parole, volume più grande, Mac | `e6b2cdf` | 0,10 s (testo normalizzato 0,53 s), ricerca 7 ms in media | BANCO_EMBEDDING § 12.1 |
-| via delle scansioni, lettura di Apple | fotografia | 0,28 s e 4 J a pagina | BANCO_OCR § 37, T29 (energia con la telemetria di prima della correzione del § 47) |
-| via delle scansioni, GLM | fotografia | 11,7 s e 650 J a pagina | BANCO_OCR § 37, T29 (idem) |
+| via delle scansioni, lettura di Apple (300 pagine di fila di un volume denso) | fotografia | 0,28 s a pagina (mediana; media 0,31) e 4 J | BANCO_OCR § 37, T29 (energia con la telemetria di prima della correzione del § 47) |
+| via delle scansioni, GLM (stesse 300 pagine) | fotografia | 11,7 s a pagina (mediana; media 11,79) e 650 J | BANCO_OCR § 37, T29 (idem) |
 | energia dei lettori del laboratorio (non dell'app) | — | Granite 170 J, Surya 210 J, GLM a piena precisione 500 J a pagina | BANCO_OCR § 47, frase 29 |
 | ricerca nella libreria, iPad A14 | `94f8889` | mediana almeno 0,44 s, 90° percentile almeno 1,9 s (*dedotto* dal Mac col rapporto a un nucleo, circa 2,2) | BANCO_EMBEDDING § 13.3 |
 | prima ricerca di più parole nel volume più grande, iPad A14 | `94f8889` | almeno 1,4 s; poi circa 15 ms (*dedotto*) | BANCO_EMBEDDING § 13.3 |
-| Xiaomi-OCR-0 nel motore dell'app, Mac (laboratorio) | `e6b2cdf` + il lavoro poi entrato in `a688328` (dopo la riscrittura `da53d1e`) | 6,4 e 8,6 s a pagina col caricamento, due pagine; picco 2,07 GB | BANCO_OCR § 48 |
-| via delle scansioni a Mac fermo, 41 pagine pulite, lettori dal vivo: Xiaomi / GLM / Apple | `5ef516d` (Mac build 5; Xiaomi voce provvisoria) | 7,95 / 11,78 / 0,36 s a pagina; picco di memoria 2,2 / 2,7 / 0,6 GB (campo, 28 novembre 15:56-16:10, alimentazione collegata dalle 15:57; tre estratti) | BANCO_OCR § 48, in fondo |
+| Xiaomi-OCR-0 nel motore dell'app, Mac (laboratorio) | `e6b2cdf` + il lavoro poi entrato in `a688328` (dopo la riscrittura `da53d1e`) | 6,4 e 8,6 s a pagina del solo lettore (la via intera 7,2 e 9,2 s), col caricamento, due pagine; picco 2,07 GB | BANCO_OCR § 48 |
+| via delle scansioni a Mac fermo, 41 pagine pulite di tre estratti delle tabelle, lettori dal vivo, secondi totali diviso pagine: Xiaomi / GLM / Apple (*non omogeneo* con la T29: altro materiale, media invece di mediana) | `5ef516d` (Mac build 5; Xiaomi voce provvisoria) | 7,95 / 11,78 / 0,36 s a pagina; picco di memoria 2,2 / 2,7 / 0,6 GB (campo, 28 novembre 15:56-16:10, alimentazione collegata dalle 15:57; tre estratti) | BANCO_OCR § 48, in fondo |
 
 *Non omogeneo*: l'energia della frase 29 è dei lettori del laboratorio, non della via dell'app (la via GLM dell'app è esclusa dalla serie
 d'energia per decisione del maintainer del 25 novembre). Sull'iPad i tempi della ricerca non sono mai stati misurati (*non misurato*).
@@ -149,31 +158,60 @@ d'energia per decisione del maintainer del 25 novembre). Sull'iPad i tempi della
 | misura | valore di prima | fonte di prima (paragrafo o commit) | valore corretto | commit e paragrafo della correzione |
 |---|---|---|---|---|
 | tabelle annunciate dalla via delle scansioni | 17-18 su 19 (un campione di 20 pagine) | `4e470ce` (§ 44) | 24, 16, 22 su 69 (estratti contigui) | § 47, frase 7 (giro «chiusura per la radio») |
-| energia a pagina, Granite / Surya / GLM a piena precisione | 131-143 / 190-195 / 330-372 J | § 16, T7 | 167-168 / 210-211 / 493-496 J | § 47, frase 29 (la telemetria si aggiorna una volta al minuto) |
-| MiniCPM contro GLM, parole perse | cinque volte | § 19 e § 40, frase 12 | tre volte (due pesando sul corpus) | § 47, frase 12 |
-| Marker | ultimo | § 40, frase 19 | terzo su sette | § 47, frase 19 |
+| energia a pagina, Granite / Surya / GLM a piena precisione | 131-143 / 190-195 / 330-372 J | § 16, T7 | 167-168 / 210-211 / 493-496 J, cioè da 1,3 a 1,5 volte (non «una volta e mezza») | § 47, frase 29 (`5bfff6a`, valori di prima corretti in `2b8ec3b`: la telemetria si aggiorna una volta al minuto) |
+| MiniCPM contro GLM, parole perse | cinque volte (sul banco: 179 pagine, metro per documento) | § 23.7, frase 12 | tre volte (due pesando sul corpus), sulle 463 pagine nuove col metro per pagina: *altro materiale*, la frase per la radio si corregge, il numero del banco resta | § 47, frase 12 |
+| Marker | ultimo (sul banco, tredici lettori) | § 23.7, frase 19 | terzo su sette, sulle 463 pagine nuove: *altro materiale* | § 47, frase 19 |
+| qualità contro tempo, Surya | 0,69 punti di parole perse recuperati per secondo | § 23.7, frase 30 (T18) | 0,78 (con altre basi: *non omogeneo*) | § 47, frase 30 (`5bfff6a`, `2b8ec3b`) |
+| parole fuori dalla lettura della via delle scansioni che erano glosse finte | 82 per cento | § 48 (prima stesura) | *non verificato* (stima non ritrovata in un'uscita salvata; la T8 dà il 64 per cento con Apple e il 74 con GLM) | § 48 (`71e0f7d`) |
 
-La ricerca nella storia del repo dei numeri cambiati (`git log -S`) è cominciata da questi; il giro di misura la completa.
+La ricerca nella storia del repo dei numeri cambiati (`git log -S`) è cominciata da questi; il doppio controllo del 28-29 novembre (§ 10) ne
+ha aggiunto tre.
 
 ## 8. Che cosa dice, in breve (dedotto dalle righe sopra)
 
-- Le scansioni vere sono quelle che più sono cambiate col software: con GLM le parole perse passano da 19,84 a 2,80 per cento alla build 3
-  (la guardia stretta tolta), con Apple da 20,20 a 5,29 alla build 4 (il sommario fittizio corretto).
+- Le scansioni vere sono quelle che più sono cambiate col software. Fra le build caricate: con GLM le parole perse passano da 27,0 per cento
+  (build 2) a 2,8 (build 3: le pagine ruotate corrette e la guardia stretta tolta); con il lettore di Apple da 27,3 (build 2) a 20,2 (build 3,
+  le pagine ruotate) e a 5,3 (build 4, il sommario fittizio corretto).
 - Sul banco costruito le parole perse si muovono poco fra le build 2 e 4 (Apple 5,58 sempre; GLM 5,18 → 5,34), mentre il rumore udibile di
-  GLM cala da 2,55 a 1,48 per mille e le note agganciate passano da 35 a 65.
+  GLM cala da 2,55 a 1,48 per mille e, con GLM, le note agganciate passano da 35 a 65 (con Apple restano 35).
 - Le tabelle annunciate passano da 0 a 17-18 su 19 sul banco alla build 3; sugli estratti contigui il § 47 ha misurato 24 su 69, la
   build 5 55 (Apple, pulita).
 - Con la build 5 le parole perse sulle scansioni costruite scendono di circa quattro punti sul banco (Apple pulita da 5,6 a 1,6 per cento) e
-  di circa cinque pesate sul corpus (da 7,1 a 1,8; stima sul codice della regola delle colonne, dedotta per la build 5): il testo della seconda
-  colonna, che la catena chiamava glossa e taceva, ora si legge.
+  di circa cinque pesate sul corpus (da 7,1 a 1,8, misurato sul codice della build 5): il testo della seconda colonna, che la catena chiamava
+  glossa e taceva, ora si legge.
 
 ## 9. Da completare (giro di misura sulle build nuove)
 
 - Xiaomi sulla forma degradata del livello B con l'estensione: previsto il 28 novembre dopo le suite e non fatto, perché la coda è passata alle
-  build (la degradata di Xiaomi è misurata sul banco e sugli estratti).
+  build (la degradata di Xiaomi è misurata sul banco e sugli estratti). *In corsa nel giro del 28-29 novembre (da aggiornare).*
 - Nella ricerca, «fra i primi dieci» coi predefiniti (esatte prima) è un limite superiore (BANCO_EMBEDDING § 13, «una cautela»): non va messo in fila
-  con le righe di prima senza questa avvertenza.
-- La stima pesata sul corpus per le build 3 e 4.
+  con le righe di prima senza questa avvertenza (detto ora anche nella tabella del § 5).
 - I tempi della ricerca sull'iPad (finora solo *dedotti*) e l'energia della via delle scansioni dell'app sulle build nuove (i tempi a Mac fermo
-  della build 5 sono misurati, sezione 6).
+  della build 5 sono misurati, sezione 6). *L'energia è in corsa nel giro del 28-29 novembre (da aggiornare).*
 - La ricerca completa nella storia del repo dei numeri poi corretti o tolti, fino alla migrazione a Swift.
+- *Chiuso dal doppio controllo:* la stima pesata sul corpus per le build 3 e 4 (§ 2).
+
+## 10. Il doppio controllo del 28-29 novembre
+
+Un revisore indipendente, che non ha scritto il registro, ha ricontrollato ogni numero ricostruito dalla storia del repo (giro «chiusura,
+misure e correttore»; referto nel laboratorio `giro_chiusura_misure_correttore_20261128/referto/CONTROLLO_REGISTRO.md`, script in
+`diagnosi/controllo_registro/`): ha aperto il commit e il paragrafo citati, controllato metro e materiale, la confrontabilità delle righe in fila
+e la sezione 8, e ricalcolato dai dati grezzi del laboratorio dove si poteva. Su 78 voci: 61 verificate, 8 discrepanze, 5 confronti non omogenei
+non detti, 4 senza metro o materiale dichiarato, nessuna non verificabile. **Tutti i valori coincidono col paragrafo citato**; gli errori stavano
+in righe che mancavano, in equivalenze che non reggevano e in confronti non detti. Le correzioni, già fatte nelle sezioni sopra:
+
+| voce | prima | dopo | causa |
+|---|---|---|---|
+| scansioni vere, build 2 (§ 2) | riga «fotografia (= build 2 sulle pagine diritte)»: Apple 20,20, GLM 19,84 | riga nuova «Mac build 2»: Apple 27,25, GLM 27,02 (§ 34; inventate 11 e 8, domande 25 e 25, coppie 32); la fotografia resta come stato di laboratorio | l'equivalenza «fotografia = build 2» vale sul banco, senza pagine ruotate, ed era stata estesa alle scansioni vere, dove 32 pagine su 75 sono ruotate |
+| sezione 8, prima frase | «con GLM da 19,84 a 2,80 alla build 3; con Apple da 20,20 a 5,29 alla build 4» | GLM 27,0 → 2,8 (build 2 → 3); Apple 27,3 → 20,2 → 5,3 (build 2 → 3 → 4) | 19,84 e 20,20 erano di uno stato mai caricato |
+| pagine ruotate, build 2 (§ 2) | «non misurata con questo metro» | Apple 18,06, GLM 17,77 sulle 72 pagine (a 90 e 270 gradi 26,18 e 25,91) | il taglio del terzo alto era stato letto come «non confrontabile»: la misura c'era |
+| stima pesata sul corpus (§ 2) | «stessi pesi» del § 35.1; fotografia 7,13 e 6,78; build 3 e 4 non misurate; build 5 dedotta | serie omogenea col metodo del 28 novembre: fotografia 7,08 e 6,74, build 3 e 4 7,08 e 8,14, build 5 1,84 e 3,07 (misurata) | i pesi del 28 novembre si calcolano sulle 463 pagine con la verità, quelli del § 35.1 sulle 485 |
+| tempi della T29 (§ 6) | «0,28 s» e «11,7 s» a pagina | mediane; medie 0,31 e 11,79 s; detto il materiale (300 pagine di un volume denso) | messi in fila con le medie del 28 novembre su 41 pagine di altro materiale: «da 0,28 a 0,36» non è un rallentamento |
+| sonda di Xiaomi (§ 6) | 6,4 e 8,6 s a pagina | del solo lettore; la via intera 7,2 e 9,2 s | il campo letto era il tempo del lettore |
+| ricerca nel libro, build 68 (§ 5) | 0,78 fra i primi dieci senza avvertenza | limite superiore, per righe 0,760-0,779 | l'avvertenza stava solo nella sezione 9 |
+| MiniCPM e Marker (§ 7) | correzioni in fila coi numeri del banco | dichiarato che cambia il materiale (463 pagine nuove) e citato il § 23.7 | citazione e materiale |
+| rumore, livello B (§ 3) | «rumore del lettore: 24 delle 35 parole sono una ripetizione vera» | 24 testo vero ripetuto, 11 rumore del lettore | il senso era rovesciato rispetto al § 48 |
+| note agganciate (§ 8) | «passano da 35 a 65» | con GLM; con Apple restano 35 | formulazione |
+| banco, metro per pagina (§ 2) | — | 139 pagine con parole vere | materiale non dichiarato |
+| `e6b2cdf`, letture identiche (§ 1) | citato BANCO_EMBEDDING § 12 | CARRYOVER 2.74 e referto del giro | la frase non sta in quel paragrafo |
+| sezione 7 | quattro righe | tre righe nuove (frase 30, l'82 per cento, «una volta e mezza») | numeri cambiati nella storia e non ancora elencati |

@@ -47,16 +47,16 @@
 ### 1.4 Pagine pulite e scansioni vere: il lettore di Apple e i modelli
 - **Frase**: «Sulle pagine scansionate pulite il lettore di Apple dentro l'app perde meno di due parole su cento, come i modelli da scaricare; sulle scansioni vere, fotocopie e moduli, ne perde più di cinque, i modelli meno di tre.»
 - **Numero**: pesato sul corpus (metro per pagina, pulita): via di Apple 1,84 [1,43; 2,37], via GLM 3,07 [2,43; 3,87]; scansioni vere: Apple 5,29, GLM 2,80, Xiaomi 2,29 (laboratorio).
-- **Prova**: fonte (BANCO_OCR § 48). La stima pesata è misurata sul codice della regola delle colonne (`fdbf30e`) e dedotta per la build 5 (parole perse per pagina identiche al centesimo, campo del 28 novembre).
+- **Prova**: fonte (BANCO_OCR § 48); la stima pesata della build 5 è campo del doppio controllo del registro (STORICO_MISURE § 10).
 - **Esito**: nuova. **Da aggiornare** (parte 3: quale lettore per quale tipo di documento, con gli intervalli).
 - **Rif.**: BANCO_OCR § 48.
 
 ### 1.5 Il costo vero era la catena, e la build 5 lo toglie quasi tutto
 - **Frase**: «Il costo di restare con gli strumenti di Apple non stava nel lettore, ma nella catena che mette in ordine la pagina: sui codici a due colonne chiamava "glosse a margine" le righe della seconda colonna e non le leggeva. Dalla build 5 del Mac le legge: pesate sul corpus, le parole perse scendono da sette su cento a meno di due.»
 - **Numero**: via di Apple 7,08 → 1,84 (differenza −5,2 punti [−7,0; −3,6]); via GLM 8,14 → 3,07 (−5,1 [−6,8; −3,4]) (pesato sul corpus, metro per pagina, scansione pulita).
-- **Prova**: fonte (BANCO_OCR § 48; misurato sul codice `fdbf30e`, dedotto per la build 5).
+- **Prova**: fonte (BANCO_OCR § 48, sul codice `fdbf30e`); per la build 5 campo del doppio controllo del registro (identica al centesimo).
 - **Esito**: nuova; supera la frase 3 del § 40, che misurava il difetto (glosse fittizie: 5,3 punti [3,7; 7,1] sul corpus).
-- **Storia**: col codice della build 2 la via di Apple perdeva 7,13 [5,40; 9,02] (§ 35.1); con le migliorie nuove spente 7,08; con la build 5 1,84.
+- **Storia** (serie omogenea, STORICO_MISURE § 2): via di Apple 7,08 con la fotografia e con le build 3 e 4, 1,84 con la build 5; via GLM 6,74, poi 8,14 (la guardia stretta tolta), poi 3,07. Il § 35.1 dava 7,13 col metodo di allora.
 - **Rif.**: BANCO_OCR § 35.1, § 48; STORICO_MISURE § 2.
 
 ### 1.6 Quanto pesava la catena prima
@@ -137,11 +137,11 @@
 ## 3. Le scansioni
 
 ### 3.1 Le scansioni vere sono quelle cambiate di più
-- **Frase**: «Le scansioni vere sono quelle che il software ha cambiato di più: con GLM le parole perse sono scese da venti a meno di tre su cento con la build 3 del Mac; con il lettore di Apple da venti a cinque con la build 4.»
-- **Numero**: via GLM 19,84 → 2,80 (build 3: la guardia stretta tolta); via di Apple 20,20 → 5,29 (build 4: il sommario fittizio corretto); parole inventate GLM 18 → 1 (75 pagine, testo sulle 14 con la verità).
-- **Prova**: fonte (BANCO_OCR § 44.2, § 45.2).
-- **Esito**: nuova (dal registro).
-- **Rif.**: BANCO_OCR § 44.2, § 45.2; STORICO_MISURE § 2.
+- **Frase**: «Le scansioni vere sono quelle che il software ha cambiato di più: con GLM le parole perse sono scese da ventisette a meno di tre su cento con la build 3 del Mac; con il lettore di Apple da ventisette a venti con la build 3 e a cinque con la build 4.»
+- **Numero**: via GLM 27,02 → 2,80 (build 2 → 3: le pagine ruotate corrette e la guardia stretta tolta, due cambiamenti insieme); via di Apple 27,25 → 20,20 (build 3, le pagine ruotate) → 5,29 (build 4, il sommario fittizio corretto); parole inventate con GLM 8 → 1 (75 pagine, testo sulle 14 con la verità, 7 delle quali ruotate).
+- **Prova**: fonte (BANCO_OCR § 34, § 44.2, § 45.2); le inventate della build 2 sono campo del doppio controllo del registro (dati grezzi del giro globale).
+- **Esito**: nuova (dal registro). Corretta dal doppio controllo prima della pubblicazione: la prima stesura diceva «da venti», il valore di uno stato del laboratorio mai caricato (la build 2 con la sola correzione delle ruotate).
+- **Rif.**: BANCO_OCR § 34, § 44.2, § 45.2; STORICO_MISURE § 2 e § 10.
 
 ### 3.2 La seconda colonna dei codici, sulle scansioni
 - **Frase**: «Dalla build 5 del Mac, sulle scansioni di un libro a due colonne la seconda colonna si legge: sul banco le parole perse con il lettore di Apple scendono da più di cinque a meno di due su cento.»
@@ -158,11 +158,11 @@
 - **Rif.**: BANCO_OCR § 48.
 
 ### 3.4 Le pagine ruotate
-- **Frase**: «Sul Mac una pagina ruotata si legge come diritta: fino alla build 2 se ne perdeva il terzo alto, oggi circa una parola su cento.»
-- **Numero**: pagine ruotate a 90 e 270 gradi: via di Apple circa 26 per cento con la build 2, 1,82 dopo la correzione, 1,03 con la build 5; via GLM 1,94 con la build 5 (72 pagine, pulita, metro per pagina).
-- **Prova**: fonte (BANCO_OCR § 34, § 44.2, § 48).
-- **Esito**: corretta (la frase nuova del § 40 diceva 26 → 1,8).
-- **Rif.**: BANCO_OCR § 34, § 40, § 48.
+- **Frase**: «Sul Mac una pagina ruotata si legge come diritta: fino alla build 2 se ne perdeva il terzo alto, e con esso quasi una parola su cinque; oggi circa una su cento.»
+- **Numero**: 72 pagine ruotate, pulita, metro per pagina: via di Apple 18,06 (build 2) → 1,82 (correzione delle ruotate) → 1,03 (build 5); via GLM 17,77 → 1,47 → 2,75 (build 3, la guardia stretta tolta) → 1,94 (build 5); sulle sole pagine a 90 e 270 gradi la build 2 perdeva 26,18 e 25,91.
+- **Prova**: fonte (BANCO_OCR § 34, § 44.2, § 48); i valori della build 2 sulle 72 pagine sono campo del doppio controllo del registro (`globale/misure/numeri_R.json`).
+- **Esito**: corretta (la frase nuova del § 40 diceva 26 → 1,8, sulle sole pagine a 90 e 270 gradi).
+- **Rif.**: BANCO_OCR § 34, § 40, § 48; STORICO_MISURE § 2.
 
 ### 3.5 La pagina di quiz
 - **Frase**: «Una pagina di quiz ruotata perdeva 110 parole su 313, intestazione e prime domande comprese; corretta la rotazione, ne perde 6.»
@@ -332,7 +332,7 @@
 - **Numero**: 0,36, 7,95 e 11,78 secondi a pagina (via dell'app, 41 pagine pulite di tre estratti, lettori dal vivo, codice `5ef516d`); 300 pagine: 1,8 minuti, 40 minuti, 59 minuti (dedotto dai tempi a pagina).
 - **Prova**: fonte (BANCO_OCR § 48, in fondo; 28 novembre).
 - **Esito**: corretta (la frase sui costi del § 40: un minuto e mezzo, un'ora, 37 minuti). **Da aggiornare** (parte 3: tempi ed energia sul codice di oggi con gli accumulatori, a pagina e per 300 pagine).
-- **Storia**: via GLM 11,7 secondi a pagina col codice della build 2 (§ 37).
+- **Storia**: nella T29 (300 pagine di fila di un volume denso, codice della fotografia) la mediana era 0,28 e 11,7 secondi, la media 0,31 e 11,79: altro materiale e altro metro, non un rallentamento (STORICO_MISURE § 10); il confronto omogeneo, sullo stesso libro, arriva dalla parte 3.
 - **Rif.**: BANCO_OCR § 37, § 48.
 
 ### 5.2 Quanta energia
