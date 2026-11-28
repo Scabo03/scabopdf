@@ -120,6 +120,97 @@ public enum LibrarySearchText {
         }
     }
 
+    /// Quante volte compare ciascuna delle parole `terms` («Parola intera») nel testo di ricerca `data`, **in una passata sola**
+    /// (decisione 37 del maintainer, 28 novembre 2026: prima ogni parola costava una scansione intera di ogni libro). Dà gli stessi
+    /// numeri di `count(term, in: data)` parola per parola: con «Parola intera» un'occorrenza di una parola fatta di lettere e cifre
+    /// è un tratto di lettere e cifre che comincia all'inizio di una parola o su un confine di richiamo, e finisce alla fine di una
+    /// parola o su un confine di richiamo; da sinistra, senza sovrapposizioni. Una parola che dopo la normalizzazione contiene anche
+    /// altri segni (non succede con le parole della libreria, ma la regola dev'essere la stessa) si conta con la scansione di prima.
+    /// `nil` se il file non è integro o è di un'altra versione.
+    public static func wholeWordCounts(_ terms: [PreparedBookSearch], in data: Data) -> [Int]? {
+        data.withUnsafeBytes { raw -> [Int]? in
+            guard let h = header(raw) else { return nil }
+            var counts = [Int](repeating: 0, count: terms.count)
+            guard !terms.isEmpty else { return counts }
+            let text = UnsafeBufferPointer(rebasing: raw.bindMemory(to: UInt8.self)[headerSize..<(headerSize + h.textCount)])
+            var bounds = [Int32](repeating: 0, count: h.boundaryCount)
+            for i in 0..<h.boundaryCount {
+                bounds[i] = Int32(littleEndian: raw.loadUnaligned(fromByteOffset: h.boundariesOffset + 4 * i, as: Int32.self))
+            }
+            return bounds.withUnsafeBufferPointer { b -> [Int] in
+                // Le parole fatte solo di lettere e cifre si contano nella passata; le altre (nessuna, di norma) con la scansione.
+                var inPass: [(index: Int, needle: [UInt8])] = []
+                for (k, t) in terms.enumerated() {
+                    if !t.needle.isEmpty && t.options.wholeWord && Self.isAllWordScalars(t.needle) {
+                        inPass.append((k, t.needle))
+                    } else {
+                        counts[k] = t.scan(text, boundaries: b) { _ in }
+                    }
+                }
+                guard !inPass.isEmpty, let base = text.baseAddress else { return counts }
+                var byLength: [Int: [Int]] = [:]   // lunghezza in byte → posizioni in `inPass`
+                for (j, t) in inPass.enumerated() { byLength[t.needle.count, default: []].append(j) }
+                let n = text.count
+                var bi = 0                          // primo confine non ancora superato
+                var i = 0
+                while i < n {
+                    guard Self.isWordScalarStart(text, i) else { i += Self.scalarLength(text[i]); continue }
+                    let start = i
+                    while i < n, Self.isWordScalarStart(text, i) { i += Self.scalarLength(text[i]) }
+                    let end = min(i, n)
+                    while bi < b.count, Int(b[bi]) <= start { bi += 1 }
+                    var inner: [Int] = []           // i confini di richiamo dentro il tratto (rari)
+                    var k = bi
+                    while k < b.count, Int(b[k]) < end { inner.append(Int(b[k])); k += 1 }
+                    if inner.isEmpty {
+                        // Il caso di sempre: un tratto senza confini dentro conta solo se è proprio la parola.
+                        guard let candidates = byLength[end - start] else { continue }
+                        for j in candidates where memcmp(base + start, inPass[j].needle, end - start) == 0 {
+                            counts[inPass[j].index] += 1
+                            break
+                        }
+                    } else {
+                        // Con dei confini dentro: per ogni parola, da sinistra, i tratti che cominciano e finiscono su un bordo.
+                        let edges = [start] + inner
+                        let innerSet = Set(inner)
+                        for t in inPass {
+                            let m = t.needle.count
+                            var pos = start
+                            for s in edges where s >= pos {
+                                let e = s + m
+                                guard e <= end, e == end || innerSet.contains(e) else { continue }
+                                if memcmp(base + s, t.needle, m) == 0 { counts[t.index] += 1; pos = e }
+                            }
+                        }
+                    }
+                }
+                return counts
+            }
+        }
+    }
+
+    /// Vero se in `i` comincia uno scalare che è una lettera o una cifra (il confine della «parola intera»).
+    @inline(__always)
+    static func isWordScalarStart(_ b: UnsafeBufferPointer<UInt8>, _ i: Int) -> Bool {
+        let c = b[i]
+        if c < 0x80 { return (c >= 0x61 && c <= 0x7A) || (c >= 0x30 && c <= 0x39) || (c >= 0x41 && c <= 0x5A) }
+        return BookSearchCorpus.isWordAt(b, i)
+    }
+
+    /// La lunghezza in byte dello scalare UTF-8 che comincia col byte `c` (1 per un byte di continuazione isolato: si va avanti).
+    @inline(__always)
+    static func scalarLength(_ c: UInt8) -> Int {
+        if c < 0xC0 { return 1 }
+        if c < 0xE0 { return 2 }
+        if c < 0xF0 { return 3 }
+        return 4
+    }
+
+    /// Vero se i byte UTF-8 sono tutti scalari di lettere e cifre.
+    static func isAllWordScalars(_ bytes: [UInt8]) -> Bool {
+        String(decoding: bytes, as: UTF8.self).unicodeScalars.allSatisfy { SearchNormalizer.isWordScalar($0.value) }
+    }
+
     /// Quanti byte di testo normalizzato porta il file (la lunghezza del libro per il peso delle parole); `nil` se non vale.
     public static func textByteCount(of data: Data) -> Int? {
         data.withUnsafeBytes { header($0)?.textCount }
@@ -200,7 +291,9 @@ public enum LibrarySearch {
             // Un libro alla volta: il file mappato si lascia andare alla fine di ogni giro.
             let r: (Int, [Int], Int)? = autoreleasepool {
                 guard let data = searchText(book.documentId), let n = LibrarySearchText.count(prepared, in: data) else { return nil }
-                let tf = termSearches.map { LibrarySearchText.count($0, in: data) ?? 0 }
+                // Tutte le parole in una passata sola (decisione 37): gli stessi numeri della scansione parola per parola.
+                let tf = termSearches.isEmpty ? [] : (LibrarySearchText.wholeWordCounts(termSearches, in: data)
+                    ?? termSearches.map { LibrarySearchText.count($0, in: data) ?? 0 })
                 return (n, tf, LibrarySearchText.textByteCount(of: data) ?? 0)
             }
             guard let r else { notReady += 1; continue }
