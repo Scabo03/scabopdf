@@ -1854,7 +1854,8 @@ libera: nessun peggioramento; le 43 letture su 2.379 che cambiano cambiano solo 
 § 48, in fondo); il giro e la revisione indipendente delle
 Parti 1 e 2 inclinano a tenerla, ma la decisione 24 va letta dal maintainer: **conta come regressione per chi ascolta anche un difetto che sta solo su testo
 che prima non si sentiva affatto?** Se la risposta arriva prima del caricamento ed è sì, la build 5 parte con la miglioria `colonne` spenta; se arriva dopo,
-si spegne nella build successiva; se è no, si tiene coi residui dichiarati (`docs/BANCO_OCR.md` § 48). I libri già nella libreria restano letti come prima finché la loro lettura salvata vale: un libro scansionato
+si spegne nella build successiva; se è no, si tiene coi residui dichiarati (`docs/BANCO_OCR.md` § 48). Nessuna risposta è arrivata prima del
+caricamento: la build 5 del Mac (28 novembre) ha la regola accesa. I libri già nella libreria restano letti come prima finché la loro lettura salvata vale: un libro scansionato
 senza lettura salvata usabile (per esempio dopo un cambio di granularità) si rielabora all'apertura con la catena nuova, con le annotazioni riancorate per
 contenuto (§ 12.14), come per ogni cambiamento della catena: la lettura nuova vale per le scansioni
 importate da ora, o quando l'utente chiede la lettura migliore. Le glosse finte dei codici nel tronco comune (PDF col testo) restano fuori da questo giro: diagnosi
@@ -1868,7 +1869,7 @@ decisione 29:
     fa che cosa. I predefiniti sono quelli che cambiano meno le abitudini di chi usava la ricerca prima dei passi. I numeri delle misure stanno nei
     referti, non nell'app. *26 novembre 2026, registrata il 28.*
 
-*Esito del giro (28 novembre 2026; misure in `docs/BANCO_EMBEDDING.md` § 13).* Nelle Impostazioni dell'iPad, dopo «Comandi da tastiera», la sezione
+*Esito del giro (28 novembre 2026, build 68 dell'iPad; misure in `docs/BANCO_EMBEDDING.md` § 13).* Nelle Impostazioni dell'iPad, dopo «Comandi da tastiera», la sezione
 «Ricerca» con la riga «Come cerca ScaboPDF». La schermata comincia con una frase che spiega le corrispondenze esatte e i passi pertinenti e dice che le
 scelte valgono dalla prossima ricerca; poi otto domande. Ogni riga dice a VoiceOver il nome e la spiegazione insieme, con «selezionato» sulla scelta in
 uso. Le parole e i valori stanno in ScaboCore (`SearchSettings.swift`): il Mac userà le stesse quando avrà la sua finestra di ricerca, e il suo rotore
@@ -1905,7 +1906,7 @@ l'ultima corrispondenza esatta dal primo passo (lo dice solo la frase del conteg
     motore tocca anche GLM, che va rimisurato prima e dopo. Le protezioni di GLM (filtro della notazione, righe ripetute) valgono anche per lui. Il lettore
     preimpostato non cambia. *28 novembre 2026* (la decisione 25 lo teneva fuori dal giro del 21 novembre perché ripete intere parti di pagina).
 
-*Esito del giro (28 novembre 2026; misure in `docs/BANCO_OCR.md` § 48).* Nessun GGUF ufficiale: né Xiaomi né ggml-org ne pubblicano; quelli della comunità non si
+*Esito del giro (28 novembre 2026, build 5 del Mac; misure in `docs/BANCO_OCR.md` § 48).* Nessun GGUF ufficiale: né Xiaomi né ggml-org ne pubblicano; quelli della comunità non si
 usano. La via più pulita è la conversione dai pesi ufficiali (revisione `bbd8cf8d` della scheda di Xiaomi, licenza apache-2.0) col convertitore ufficiale di
 llama.cpp, allo stesso tag del motore dell'app (b11429), con le impronte di partenza e d'arrivo dichiarate. Così il motore dell'app lo carica senza aggiornamenti,
 e GLM non cambia. Per offrirlo agli utenti bisognerebbe pubblicare la conversione in un deposito del progetto, che chiede un account e un token: il giro si è

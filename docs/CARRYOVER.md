@@ -10,6 +10,11 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
+> Versione: 2.75 (28 novembre 2026, giro «scansioni, ricerca e build», livello pieno per le scansioni del Mac e medio per la ricerca, **CONCLUSO e unito
+> in main** con la **build 68 dell'iPad** e la **build 5 del Mac** su TestFlight (entrambe VALID, note impostate e rilette, solo tester interni; pacchetto del Mac controllato e riusato): sul Mac le scansioni montate sulle regioni di Heron (la
+> seconda colonna dei libri a due colonne si legge, le tabelle si annunciano quasi tutte), Xiaomi-OCR-0 nel motore come voce provvisoria senza scaricamento;
+> sull'iPad la sezione «Ricerca» nelle Impostazioni. Report `docs/BANCO_OCR.md` § 48, `docs/BANCO_EMBEDDING.md` § 13, `docs/STORICO_MISURE.md`; decisioni
+> LAYER2 § 12.16, 30-32. Vedi lo STATO qui sotto.)
 > Versione: 2.74 (26 novembre 2026, giro «la ricerca», livello medio, nessuna build, **CONCLUSO e unito in main**: nella ricerca delle app (ScaboCore, iPad; il Mac
 > quando avrà la finestra) i passi per parole pesate, la regola del blocco corto e il salto per numero; nella libreria i libri in ordine di peso delle
 > parole. Numeri `docs/BANCO_EMBEDDING.md` § 12, decisione e punti da confermare LAYER2 § 12.16 decisione 29. Vedi lo STATO qui sotto.)
@@ -223,6 +228,99 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
   (`app/ios/scripts/generazioni/banco_volumi.json`); la corrispondenza coi file sta nel laboratorio
   (`~/Developer/scabopdf-gen-lab/banco/corrispondenza_volumi.json`) e la risolve `generazioni/banco.py`, che si ferma col codice 2
   se manca o se un'impronta non torna. Gli strumenti di laboratorio che leggevano la lista dal repo vanno puntati al laboratorio.
+- **Convivenza col maintainer sul Mac e dati di misura che non si buttano (dal 2026-11-28).** Le due regole stanno nel `CLAUDE.md` del repo
+  (sezioni «Convivenza con il maintainer sul Mac» e «I dati di misura non si buttano»): lavoro silenzioso sempre, lavoro che disturba col via libera o
+  di notte (dalle 23 alle 8:30, salvo il file `~/Developer/scabopdf-mac-lab/MAC_IN_USO`); misure nuove in cartelle nuove con data, commit e build,
+  e una riga per versione nel registro storico `docs/STORICO_MISURE.md`.
+
+---
+
+## ▶ STATO — Giro «scansioni, ricerca e build»: le scansioni del Mac sulle regioni di Heron, Xiaomi nel motore, la sezione «Ricerca», build 68 dell'iPad e 5 del Mac — 2026-11-28 — CONCLUSO
+
+**Build:** iPad ultima **68** (commit `5ef516d`, VALID, note impostate e rilette), prossima **69**; Mac ultima **5** (commit `5ef516d`, VALID, note impostate
+e rilette, solo tester interni; caricata dopo l'iPad 68), prossima **6**; la build 2 del Mac ha la revisione beta esterna approvata.
+
+**Partenza:** `e6b2cdf`, sabato 28 novembre alle 11:15. **Rami:** `feat/scansioni-mac` (storia riscritta alle 14:50 per il controllo del testo dei
+volumi, codice identico; corrispondenze nel laboratorio), `feat/impostazioni-ricerca`, `chore/regole-convivenza-misure`, uniti in main il 28 (avanti
+veloce e due commit di unione, `5ef516d`); `docs/chiusura-giro-scansioni` (misure del codice di main e documenti di chiusura), unito dopo le build.
+Rami cancellati in locale e su origin. Laboratorio `~/Developer/scabopdf-mac-lab/giro_scansioni_ricerca_build_20261128/` (diario, referto, revisioni,
+uscite e misure per stato, strumenti). Il Mac: libero fino alle 14:15, poi lavoro silenzioso mentre il maintainer usava Pages, poi via libera pieno
+dalle 15:55 («a pieno ritmo fino a fine lavoro senza attendere le 23»).
+
+**Parte 1, scansioni del Mac** (livello pieno; `docs/BANCO_OCR.md` § 48, decisione 30). Il codice sta in ScaboMacKit; nel tronco comune solo
+`lengthCategoryFor` resa pubblica, senza cambiamenti di comportamento. La griglia delle tabelle si conta sull'immagine, con i filetti dal primo pixel
+scuro. L'innesto delle regioni di Heron (`InnestoScansioni`) agisce così: la glossa finta in una regione di colonna diventa corpo, in una regione
+«footnote» nota, dentro una tabella non classificata; le righe di tabella lette come note diventano non classificate; il titolo corto in una regione
+di titolo resta a sé. I contatori si scrivono per documento. La catena resta padrona di classificazione, titoli, note, aggancio e continuità.
+- Banco, parole perse (campo): Apple pulita 5,58 → 1,57 e degradata 4,71 → 1,46; GLM pulita 5,34 → 1,33 e degradata 4,93 → 1,38. Pesate sul corpus:
+  Apple 7,08 → 1,84, GLM 8,14 → 3,07.
+- Note trovate e agganciate invariate.
+- Tabelle sui 13 estratti (su 69): Apple 24 → 55 sulla pulita e 16 → 51 sulla degradata, GLM 22 → 51; nessuna in più sulle pagine con tabelle.
+- Metro dei blocchi: difetti 802/735/730/775 → 810/751/730/781; fusioni 33/38/29/31 → 29/34/27/27 con le ultime tre correzioni.
+- Codice di main contro la regola delle colonne di prima: 43 letture su 2.379 cambiano, solo il ruolo di parti di tabella (193) e di titoli corti (27).
+  **Decisione 30**: nessuna regressione, colonne accese nella build 5.
+- Un passo fermo nella coda: una lettura di Vision non è tornata per 88 minuti. Ne viene la proposta di un tempo massimo per pagina, per il giro dopo
+  la trasmissione.
+
+**Parte 2, Xiaomi-OCR-0** (decisione 32, § 48).
+- Fonte: nessun GGUF ufficiale. Conversione dai pesi ufficiali (revisione `bbd8cf8d`, apache-2.0) col convertitore ufficiale al tag del motore
+  dell'app (b11429), con le impronte di partenza e d'arrivo. Il lavoro è **fermato prima del deposito**, che chiede un account e un token.
+- Nel catalogo una voce provvisoria senza scaricamento; GLM resta il preimpostato, con motore e misure invariati.
+- Protezioni: notazione, righe ripetute, blocchi ripetuti (questi solo per Xiaomi).
+- Numeri (campo), Xiaomi contro GLM:
+  - parole perse sul banco 1,13 sulla pulita e 1,23 sulla degradata, contro 1,33 e 1,38;
+  - rumore 0,59 e 0,53 per mille, contro 1,48 e 1,31;
+  - false note 112 contro 57 (52 delle 112 su due pagine d'indice);
+  - tabelle 52 e 48 su 69;
+  - a Mac fermo 7,95 s a pagina contro 11,78 (Apple 0,36), picco 2,2 GB contro 2,7.
+- Proposta (referto): resta provvisorio. Poi diventa seconda scelta accanto a GLM, con la frase «più veloce di GLM, circa otto secondi a pagina; perde
+  meno parole, ma sulle pagine d'indice può leggere come note le righe brevi; chiede circa 8 gigabyte di memoria libera».
+
+**Parte 3, la sezione «Ricerca»** (livello medio; decisione 31, `docs/BANCO_EMBEDDING.md` § 13). `SearchSettings` in ScaboCore e
+`SearchSettingsViewController`: otto domande con i testi approvati e i predefiniti del brief (prima le esatte, 20 passi, salto acceso, tutti gli
+articoli, parola sola come prima, rotore sulle sole esatte, annuncio breve, libreria per pertinenza). I numeri per opzione stanno nel referto e nel
+§ 13, non nell'app.
+
+**Parte 4, suite e tempi** (campo, codice di main `5ef516d`).
+- validate.sh sull'iPhone iOS 26.5 exit 0: ScaboCore 1.152 test, poi i test d'unità e d'interfaccia dell'app, tutti passati.
+- Suite intere, 0 falliti: 264 passati sull'iPhone iOS 27, 266 sull'iPad iOS 27, 261 sull'iPad iOS 26.5. I due test della sezione «Ricerca» sono verdi
+  sui tre simulatori.
+- swift test: 23, 27 e 139 test.
+- Reti dell'iPad: generazioni iOS 27 identiche al byte alla base della build 67 (52 volumi su 52, `--identiche-attese --base mds2`; la coda
+  l'aveva lanciata con la base vecchia dell'8 ottobre, rossa come atteso, e il confronto è rifatto in una cartella nuova); parlato con la vista
+  192 descrizioni su 192 al byte; vista del Mac 55/55, identica libro per libro alla rete della build 4. Niente rete delle risorse visive: dalla
+  build 67 la loro catena non cambia (git diff).
+- Interfaccia del Mac: 19 test, 6 saltati, 0 falliti.
+- Tempi sull'iPad A14, **dedotti** (nessun iPad collegato): libreria mediana almeno 0,44 s; prima ricerca di più parole nel volume più grande almeno
+  1,4 s. Rimedio proposto: contare tutte le parole in una passata.
+
+**Parte 5, build** (campo; `docs/RELEASE_TESTFLIGHT.md`). Da main `5ef516d`, dopo tutto verde.
+- **iPad 68**: `fastlane beta`, carta d'identità dell'archivio (iphoneos, build 68, commit `5ef516d`, albero pulito), «UPLOAD SUCCEEDED» alle 20:24:50
+  (Delivery UUID `c7587d32-f126-4581-89b7-a57a21361abc`), poi l'errore del file di ripresa e la corsia uscita con exit 1: nessun rilancio. VALID alle 20:28;
+  «Cosa testare» impostato e riletto (2.071 caratteri).
+- **Mac 5**: `valida` («VERIFY SUCCEEDED»), poi `beta` col pacchetto riusato (build 5, commit `5ef516d`), «UPLOAD SUCCEEDED» alle 20:32:02 (Delivery UUID
+  `71a97478-7771-408a-b2c2-df116d3b4208`), stesso errore, nessun rilancio. VALID alle 20:34; note impostate e rilette (2.865 caratteri).
+- Piattaforme verificate con l'API filtrata: dopo l'iPad il Mac restava alla 4, dopo il Mac l'iPad restava alla 68. Solo tester interni (per gli esterni
+  READY_FOR_BETA_SUBMISSION, tutte e due); nessun tester aggiunto. Conteggio dopo: ultima dell'iPad 68, ultima del Mac 5. Nessuna cura nuova: nessun
+  libro dell'iPad riceve l'offerta.
+
+**Parte 6, glosse finte dei codici nel tronco comune.** Diagnosi per il giro dopo la trasmissione (referto): la regola delle glosse
+(`GenericPlugin.isLateralGloss`) stima una colonna del corpo sola per pagina; proposta una stima per colonne, con le reti piene.
+
+**Regole nuove nel CLAUDE.md:** la convivenza col maintainer sul Mac e i dati di misura che non si buttano; il registro storico delle misure.
+
+**Da confermare dal maintainer:**
+- la decisione 24 sulla regola delle colonne;
+- i quindici minuti d'avviso di giorno;
+- se un segnale del giorno vale anche dopo le 23;
+- la libreria con «prima la frase esatta»;
+- il deposito per Xiaomi.
+
+**Lezioni:**
+- Il controllo del testo dei volumi si lancia sempre con gli hash scritti per intero: con HEAD lo script guarda la cartella principale del repo.
+- Lo script della notte non si modifica mentre gira.
+- La rete delle generazioni va lanciata con la base promossa (oggi `--base mds2`), non con quella predefinita dell'8 ottobre.
+- Una sentinella sui file guarda anche le cartelle temporanee dei test.
 
 ---
 
