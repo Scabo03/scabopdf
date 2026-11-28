@@ -184,6 +184,17 @@ public final class PresentatoreAppKit: PresentatoreImportazione {
         if let finestra { a.beginSheetModal(for: finestra) } else { a.runModal() }
     }
 
+    /// Le pagine non lette di una scansione (decisione 38): un avviso d'informazione, poi il libro si apre.
+    public func avvisaPagineNonLette(titolo: String, testo: String, poi: @escaping () -> Void) {
+        let a = NSAlert()
+        a.alertStyle = .informational
+        a.messageText = titolo
+        a.informativeText = testo
+        a.addButton(withTitle: LibraryWording.errorDismiss)
+        a.window.setAccessibilityIdentifier("scansione.pagineNonLette")
+        if let finestra { a.beginSheetModal(for: finestra) { _ in poi() } } else { a.runModal(); poi() }
+    }
+
     public func apriLettura(documento: ArchivedDocument, lettura: LibraryReading) {
         apriLetturaInFinestra(documento, lettura)
     }
@@ -224,12 +235,23 @@ final class SchermataScansione: NSWindowController {
         let scelto = lettori.first { $0.id == predefinito && $0.installato }?.id ?? lettori.first { $0.installato }?.id
         for l in lettori {
             let nomeVisto = l.nome.prefix(1).uppercased() + l.nome.dropFirst()
-            let b = NSButton(radioButtonWithTitle: "\(nomeVisto): \(l.descrizione)", target: nil, action: #selector(sceltaCambiata(_:)))
+            // Decisione 40 (28 novembre 2026): con ogni lettore, la stima del tempo per le pagine da leggere di questo libro.
+            // La riga diventa più lunga: il nome sul pulsante, la descrizione con la stima sotto, a capo; VoiceOver li dice insieme sul
+            // pulsante, come prima.
+            let stima = l.secondiAPagina.map { " " + ParoleScansioni.stimaLibro(pagine: senzaTesto, secondiAPagina: $0) } ?? ""
+            let descrizione = l.descrizione.prefix(1).uppercased() + l.descrizione.dropFirst() + "." + stima
+            let b = NSButton(radioButtonWithTitle: nomeVisto, target: nil, action: #selector(sceltaCambiata(_:)))
             b.target = self
             b.isEnabled = l.installato
             b.state = l.id == scelto ? .on : .off
             b.setAccessibilityIdentifier("scansione.lettore.\(l.id)")
+            b.setAccessibilityLabel("\(nomeVisto): \(l.descrizione).\(stima)")
             gruppo.addArrangedSubview(b)
+            let dettaglio = NSTextField(wrappingLabelWithString: descrizione)
+            dettaglio.setAccessibilityElement(false)
+            dettaglio.setAccessibilityIdentifier("scansione.dettaglio.\(l.id)")
+            dettaglio.widthAnchor.constraint(equalToConstant: 460).isActive = true
+            gruppo.addArrangedSubview(dettaglio)
             opzioni.append((l.id, b))
             if !l.installato { mancanti.append(l) }
         }

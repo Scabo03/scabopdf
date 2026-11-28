@@ -40,6 +40,9 @@ public protocol PresentatoreImportazione: AnyObject {
     func proponiAltroLettore(messaggio: String, altro: LettoreDisponibile, risposta: @escaping (Bool) -> Void)
     func chiediLibroGiaPresente(esistente: ArchivedDocument, copie: Int, scelta: @escaping (SceltaDoppione) -> Void)
     func mostraErrore(_ messaggio: String)
+    /// Dopo l'importazione di una scansione con pagine non lette (decisione 38 del maintainer, 28 novembre 2026): l'avviso con
+    /// quali pagine e perché; `poi()` apre il libro.
+    func avvisaPagineNonLette(titolo: String, testo: String, poi: @escaping () -> Void)
     func apriLettura(documento: ArchivedDocument, lettura: LibraryReading)
 }
 
@@ -47,6 +50,7 @@ public extension PresentatoreImportazione {
     func scegliLettoreScansioni(nome: String, senzaTesto: Int, totale: Int, lettori: [LettoreDisponibile], predefinito: String,
                                 apriPannello: @escaping () -> Void, scelta: @escaping (String?) -> Void) { scelta(predefinito) }
     func proponiAltroLettore(messaggio: String, altro: LettoreDisponibile, risposta: @escaping (Bool) -> Void) { risposta(false) }
+    func avvisaPagineNonLette(titolo: String, testo: String, poi: @escaping () -> Void) { poi() }
 }
 
 @MainActor
@@ -184,11 +188,21 @@ public final class ImportazioneMac {
                 guard let self else { return }
                 if let provenienza, provenienza.pagineLette > 0 { self.libreria.provenienze.registra(provenienza, per: r.document.id) }
                 self.libreria.avvisa()
-                self.presentatore?.apriLettura(
-                    documento: r.document,
-                    lettura: LibraryReading(content: contenuto, pageMap: r.pageMap,
-                                            doctrineContent: r.isLarge ? nil : dottrina, quickConsultTree: r.quickConsultTree))
-                self.occupato = false
+                let apri = { [weak self] in
+                    guard let self else { return }
+                    self.presentatore?.apriLettura(
+                        documento: r.document,
+                        lettura: LibraryReading(content: contenuto, pageMap: r.pageMap,
+                                                doctrineContent: r.isLarge ? nil : dottrina, quickConsultTree: r.quickConsultTree))
+                    self.occupato = false
+                }
+                // Decisione 38 (28 novembre 2026): le pagine che la lettura di Apple non ha restituito si dicono, poi il libro si apre.
+                if let nonLette = provenienza?.pagineNonLette, !nonLette.isEmpty, let presentatore = self.presentatore {
+                    let a = ParoleScansioni.avvisoPagineNonLette(nome: nome, pagine: nonLette)
+                    presentatore.avvisaPagineNonLette(titolo: a.titolo, testo: a.testo, poi: apri)
+                } else {
+                    apri()
+                }
             }
         }
     }

@@ -31,9 +31,15 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
         case altroLettoreNonInstallato(LettoreScansioni)
         case altroLettoreNonCaricato(LettoreScansioni)
         case altroLettoreSenzaMemoria(LettoreScansioni, disponibileGB: Int)
+        /// La lettura di Apple non risponde su più pagine di fila, anche dopo il nuovo tentativo (decisione 38): l'importazione si
+        /// ferma invece di aspettare a lungo su ogni pagina che resta.
+        case appleNonRisponde(pagineDiFila: Int)
 
         public var errorDescription: String? {
             switch self {
+            case .appleNonRisponde(let n):
+                return "La lettura del testo di Apple non ha risposto su \(n) pagine di fila, nemmeno al secondo tentativo, e "
+                    + "l'importazione si è fermata. Di solito succede quando il Mac è molto occupato: puoi riprovare più tardi."
             case .altroLettoreNonInstallato(let l):
                 return "\(l.nome.prefix(1).uppercased() + l.nome.dropFirst()) non è installato su questo Mac. Puoi leggere le scansioni "
                     + "con la lettura del testo di Apple."
@@ -59,8 +65,14 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
             }
         }
 
-        /// Vero se l'altro lettore può risolvere (i problemi di GLM-OCR).
-        public var propostaAltroLettore: Bool { self != .pdfNonLeggibile }
+        /// Vero se l'altro lettore può risolvere (i problemi di GLM-OCR). Non quando è la lettura di Apple a non rispondere: anche le
+        /// vie degli altri lettori usano le sue righe.
+        public var propostaAltroLettore: Bool {
+            switch self {
+            case .pdfNonLeggibile, .appleNonRisponde: return false
+            default: return true
+            }
+        }
     }
 
     /// Ciò che la lettura ha fatto, senza testo (registro, riga della libreria, referto del banco).
@@ -71,20 +83,32 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
         public var pagineLette: Int
         /// Pagine in cui GLM-OCR non è riuscito e resta la lettura di Apple.
         public var pagineSoloApple: Int
+        /// Le pagine (da 0) che la lettura di Apple non ha restituito nemmeno al nuovo tentativo e che restano non lette (decisione
+        /// 38 del maintainer, 28 novembre 2026); `nil` nei rapporti di prima.
+        public var pagineNonLette: [Int]? = nil
         public var secondi: Double
         public var secondiPrimaPagina: Double?
         public var guardia: [String: Int]
     }
 
+    /// Quante pagine di fila non restituite dalla lettura di Apple fermano l'importazione (decisione 38: su una pagina sola la pagina
+    /// resta non letta e la lettura va avanti; se il lettore non risponde più, si dice subito invece di aspettare su ogni pagina).
+    public static let nonLetteDiFilaMassime = 3
+
     /// La memoria libera che serve a GLM-OCR (misurata al banco: circa 7,5 GB al massimo, referto del giro § 2).
     public static let memoriaGlmGB = 8
 
-    /// La memoria libera che serve a un lettore generativo. Xiaomi-OCR-0 ha la soglia di GLM finché il suo picco non è
-    /// misurato nel motore dell'app (nel dubbio la soglia più prudente).
+    /// La memoria libera che serve a Xiaomi-OCR-0, rivista sui picchi misurati nel motore dell'app (decisione 40 del maintainer, 28
+    /// novembre 2026): a Mac fermo, su 41 pagine, al più 2,24 GB residenti e 1,35 GB d'impronta (BANCO_OCR § 48); la soglia è circa il
+    /// doppio del picco. Xiaomi resta una voce provvisoria (decisione 39): la soglia vale quando l'app lo offrirà.
+    public static let memoriaXiaomiGB = 4
+
+    /// La memoria libera che serve a un lettore generativo (GLM resta alla soglia di prima).
     public static func memoriaGB(per lettore: LettoreScansioni) -> Int {
         switch lettore {
         case .apple: return 0
-        case .glm, .xiaomi: return memoriaGlmGB
+        case .glm: return memoriaGlmGB
+        case .xiaomi: return memoriaXiaomiGB
         }
     }
 
@@ -251,8 +275,11 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
         var soloApple = 0
         var primaPagina: Double?
         var lette: [PaginaLetta] = []
+        var nonLette: [Int] = []
+        var nonLetteDiFila = 0
         defer {
             rapporto = Rapporto(lettore: lettore, via: via, pagine: totale, pagineLette: lette.count, pagineSoloApple: soloApple,
+                                pagineNonLette: nonLette.isEmpty ? nil : nonLette,
                                 secondi: Date().timeIntervalSince(t0), secondiPrimaPagina: primaPagina, guardia: conti)
         }
         // Un PDF con testo (anche con copertine, pagine bianche o figure) resta quello dell'iPad, al byte.
@@ -287,9 +314,25 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
             }
             if let errore {
                 if case GlmOcr.Problema.annullata = errore { return nil }
+                // Decisione 38 (28 novembre 2026): la pagina che la lettura di Apple non restituisce, nemmeno al nuovo tentativo,
+                // resta non letta (senza testo, nessuna parola inventata) e lo si dice; la lettura va avanti. Su più pagine di fila
+                // l'importazione si ferma col motivo, invece di aspettare a lungo su ogni pagina che resta.
+                if errore is LetturaScansioni.AppleNonRisponde {
+                    nonLette.append(indice)
+                    nonLetteDiFila += 1
+                    if nonLetteDiFila >= Self.nonLetteDiFilaMassime {
+                        let p = Problema.appleNonRisponde(pagineDiFila: nonLetteDiFila)
+                        problema = p
+                        throw p
+                    }
+                    fatte += 1
+                    onPageExtracted(fatte, totale)
+                    continue
+                }
                 if let p = errore as? Problema { problema = p }
                 throw errore
             }
+            nonLetteDiFila = 0
             if let letta {
                 if intera || Self.paginaDiTesto(letta.righe) {
                     lette.append(letta)

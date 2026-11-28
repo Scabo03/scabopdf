@@ -23,9 +23,13 @@ public struct LettoreDisponibile: Equatable, Sendable {
     /// Una riga sul lettore, coi numeri delle misure (velocità e precisione).
     public let descrizione: String
     public let installato: Bool
+    /// I secondi a pagina misurati a Mac fermo (BANCO_OCR § 48), per la stima del libro intero prima della lettura (decisione 40 del
+    /// maintainer, 28 novembre 2026); `nil` = nessuna stima.
+    public let secondiAPagina: Double?
 
-    public init(id: String, nome: String, descrizione: String, installato: Bool) {
+    public init(id: String, nome: String, descrizione: String, installato: Bool, secondiAPagina: Double? = nil) {
         self.id = id; self.nome = nome; self.descrizione = descrizione; self.installato = installato
+        self.secondiAPagina = secondiAPagina
     }
 }
 
@@ -37,9 +41,12 @@ public struct ProvenienzaScansione: Codable, Equatable, Sendable {
     public var idLettore: String?
     public var pagineLette: Int
     public var pagine: Int
+    /// Le pagine (da 0) che il lettore non ha restituito e che restano senza testo (decisione 38); `nil` nelle provenienze di prima.
+    public var pagineNonLette: [Int]?
 
-    public init(lettore: String, idLettore: String? = nil, pagineLette: Int, pagine: Int) {
+    public init(lettore: String, idLettore: String? = nil, pagineLette: Int, pagine: Int, pagineNonLette: [Int]? = nil) {
         self.lettore = lettore; self.idLettore = idLettore; self.pagineLette = pagineLette; self.pagine = pagine
+        self.pagineNonLette = pagineNonLette
     }
 }
 
@@ -203,11 +210,47 @@ public enum ParoleScansioni {
     public static let altroLettoreTitolo = "La lettura delle scansioni non è partita"
     public static func leggiCon(_ nome: String) -> String { "Leggi con la \(nome)" }
     public static func leggiConNome(_ nome: String) -> String { nome.hasPrefix("lettura") ? leggiCon(nome) : "Leggi con \(nome)" }
-    /// Ciò che la riga della libreria e le informazioni sul libro aggiungono.
+    /// Ciò che la riga della libreria e le informazioni sul libro aggiungono; le pagine non lette (decisione 38) in coda.
     public static func riga(_ p: ProvenienzaScansione) -> String {
-        p.pagineLette >= p.pagine
+        let base = p.pagineLette >= p.pagine
             ? "testo da una scansione, letto con \(articolato(p.lettore))"
             : "\(p.pagineLette == 1 ? "una pagina" : "\(p.pagineLette) pagine") da una scansione, lette con \(articolato(p.lettore))"
+        guard let n = p.pagineNonLette, !n.isEmpty else { return base }
+        return base + "; " + (n.count == 1 ? "la pagina \(n[0] + 1) non è stata letta" : "\(n.count) pagine non sono state lette")
+    }
+
+    /// La stima del tempo per il libro intero con un lettore, prima della lettura (decisione 40 del maintainer, 28 novembre 2026):
+    /// «Per le 300 pagine da leggere: circa un'ora.» I secondi a pagina sono quelli misurati a Mac fermo; la stima è arrotondata.
+    public static func stimaLibro(pagine: Int, secondiAPagina s: Double) -> String {
+        let quali = pagine == 1 ? "Per la pagina da leggere" : "Per le \(pagine) pagine da leggere"
+        return quali + ": " + durata(secondi: Double(pagine) * s) + "."
+    }
+
+    /// Una durata in parole: «meno di un minuto», «circa 7 minuti», «circa 40 minuti», «circa un'ora e mezza», «circa 3 ore».
+    public static func durata(secondi t: Double) -> String {
+        if t < 60 { return "meno di un minuto" }
+        if t < 90 { return "circa un minuto" }
+        if t < 3150 {
+            let m = t / 60
+            let arrotondati = m >= 20 ? Int((m / 5).rounded()) * 5 : Int(m.rounded())
+            return "circa \(arrotondati) minuti"
+        }
+        let mezze = Int((t / 1800).rounded())
+        switch mezze {
+        case ...2: return "circa un'ora"
+        case 3: return "circa un'ora e mezza"
+        default: return "circa \(mezze / 2) ore" + (mezze % 2 == 1 ? " e mezza" : "")
+        }
+    }
+
+    /// L'avviso dopo l'importazione di una scansione con pagine non lette (decisione 38): quali e perché, poi il libro si apre.
+    public static func avvisoPagineNonLette(nome: String, pagine: [Int]) -> (titolo: String, testo: String) {
+        let titolo = pagine.count == 1 ? "Una pagina non è stata letta" : "\(pagine.count) pagine non sono state lette"
+        let quali = pagine.count == 1 ? "La pagina \(pagine[0] + 1)"
+            : "Le pagine " + pagine.dropLast().map { String($0 + 1) }.joined(separator: ", ") + " e \(pagine[pagine.count - 1] + 1)"
+        let verbo = pagine.count == 1 ? "non è stata letta" : "non sono state lette"
+        return (titolo, "\(quali) di «\(nome)» \(verbo): la lettura del testo di Apple non ha risposto, nemmeno al secondo "
+            + "tentativo. Il resto del libro è letto; \(pagine.count == 1 ? "quella pagina resta" : "quelle pagine restano") senza testo.")
     }
     static func articolato(_ nome: String) -> String { nome.hasPrefix("lettura") ? "la \(nome)" : nome }
 }

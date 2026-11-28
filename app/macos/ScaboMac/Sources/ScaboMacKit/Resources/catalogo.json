@@ -139,7 +139,7 @@
       "requisiti": {
         "macOSMinimo": "14.0",
         "richiedeAppleSilicon": true,
-        "memoriaConsigliataGB": 8,
+        "memoriaConsigliataGB": 4,
         "nota": ""
       },
       "funzionaSenzaInternet": true,

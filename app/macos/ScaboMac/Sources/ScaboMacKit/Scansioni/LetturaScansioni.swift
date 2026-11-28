@@ -240,12 +240,45 @@ public enum LetturaScansioni {
         try letturaApple(img, larghezza: W, altezza: H).righe
     }
 
+    /// Il tempo massimo di una lettura di Apple di una pagina (decisione 38 del maintainer, 28 novembre 2026): misurata a Mac fermo,
+    /// una pagina chiede da 0,3 a 0,5 secondi (BANCO_OCR § 48); nella coda del 28 novembre una lettura non è mai tornata e l'officina
+    /// è rimasta ferma 88 minuti. Dopo il tempo massimo si riprova una volta; se anche il secondo tentativo non torna, la pagina resta
+    /// non letta e lo si dice (`EstrattoreScansioni`). Solo le prove lo cambiano.
+    nonisolated(unsafe) public static var tempoMassimoApple: TimeInterval = 30
+    /// I tentativi di lettura di Apple di una pagina: il primo e un nuovo tentativo.
+    public static let tentativiApple = 2
+
+    /// Una lettura che non è tornata entro il tempo massimo.
+    public struct TempoScaduto: Error {}
+    /// La lettura di Apple di una pagina non è tornata, nemmeno al nuovo tentativo.
+    public struct AppleNonRisponde: Error {}
+
+    /// Solo prove: al posto della richiesta di Apple, un lavoro che riceve il numero della chiamata (da 0) e può non tornare mai
+    /// (si prova il tempo massimo) o dare `nil` (allora vale la richiesta vera).
+    nonisolated(unsafe) public static var letturaAppleDiProva: (@Sendable (Int) async throws -> (righe: [RigaLetta], tabelle: [BBox])?)?
+    nonisolated(unsafe) static var chiamateApple = 0
+
     /// La lettura di Apple con le tabelle che la richiesta dei documenti vede (la catena oggi non le usa: le guarda solo il
     /// laboratorio). `classica` è la variante A del laboratorio (spenta nell'app): la richiesta classica anche sui sistemi nuovi.
+    /// La richiesta dei documenti ha il tempo massimo e il nuovo tentativo (decisione 38): `AppleNonRisponde` se nessuno dei due
+    /// torna; una lettura tornata in tempo dà le stesse righe di prima.
     static func letturaApple(_ img: CGImage, larghezza W: Double, altezza H: Double,
                              classica: Bool = false) throws -> (righe: [RigaLetta], tabelle: [BBox]) {
         if !classica, #available(macOS 26.0, *) {
-            return try attendi { try await righeDocumento(img, W: W, H: H) }
+            for _ in 0..<tentativiApple {
+                let n = chiamateApple
+                chiamateApple += 1
+                let prova = letturaAppleDiProva
+                do {
+                    return try attendi(limite: tempoMassimoApple) {
+                        if let prova, let r = try await prova(n) { return r }
+                        return try await righeDocumento(img, W: W, H: H)
+                    }
+                } catch is TempoScaduto {
+                    continue
+                }
+            }
+            throw AppleNonRisponde()
         }
         return (try righeTestoClassico(img, W: W, H: H), [])
     }
@@ -304,14 +337,22 @@ public enum LetturaScansioni {
         return dx * dx + dy * dy
     }
 
-    /// Esegue un lavoro asincrono e ne attende l'esito sul thread chiamante.
-    static func attendi<T>(_ lavoro: @escaping @Sendable () async throws -> T) throws -> T {
+    /// Esegue un lavoro asincrono e ne attende l'esito sul thread chiamante; con `limite`, al più quei secondi: poi il lavoro si
+    /// annulla (se il lavoro non ascolta l'annullamento finisce da sé, e il suo esito si perde) e si lancia `TempoScaduto`.
+    static func attendi<T>(limite: TimeInterval? = nil, _ lavoro: @escaping @Sendable () async throws -> T) throws -> T {
         let s = ScatolaEsito<T>(), sem = DispatchSemaphore(value: 0)
-        Task.detached {
+        let compito = Task.detached {
             do { s.esito = .success(try await lavoro()) } catch { s.esito = .failure(error) }
             sem.signal()
         }
-        sem.wait()
+        if let limite {
+            if sem.wait(timeout: .now() + limite) == .timedOut {
+                compito.cancel()
+                throw TempoScaduto()
+            }
+        } else {
+            sem.wait()
+        }
         return try s.esito!.get()
     }
 
