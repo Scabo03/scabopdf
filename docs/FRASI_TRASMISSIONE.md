@@ -9,6 +9,8 @@
 > (3.10), vecchio contro nuovo alla cieca e col metro dei blocchi (2.7, 3.11), il perché delle scansioni vere (3.3), quale lettore per quale pagina
 > (4.18), la ricerca con la passata sola (6.14); BANCO_OCR § 49, BANCO_EMBEDDING § 14.*
 > *Aggiornato il 29 novembre, dopo il caricamento della build 69 dell'iPad e della build 6 del Mac (6.2, 6.14, 7.6).*
+> *Aggiornato il 29 novembre (parte 4 del giro): il correttore semantico (4.17) e i punti in cui due letture non coincidono (4.19);
+> `docs/BANCO_CORRETTORE.md`.*
 >
 > **Come si legge una voce.** Ogni frase ha un titolo breve, poi: **Frase** (da dire così, senza sigle né metri tecnici); **Numero** (con
 > l'intervallo, e fra parentesi il metro tecnico e il materiale); **Prova** (fonte = un documento, col
@@ -335,8 +337,11 @@
 - **Rif.**: BANCO_EMBEDDING § 11.1.
 
 ### 4.17 Un modello che corregge gli errori di lettura
-- **Frase**: **da aggiornare** (parte 4 di questo giro: un modello locale usato come giudice, solo dove c'è un dubbio, porta verso zero gli errori senza inventarne?).
-- **Rif.**: `docs/BANCO_CORRETTORE.md` (in scrittura).
+- **Frase**: «Un modello di linguaggio che gira sul Mac, usato come giudice fra le due letture dell'app dove leggono parole diverse, non porta gli errori verso zero: i due modelli aperti, nel caso migliore e con una soglia scelta dopo, tolgono da un quarto a quasi quattro decimi degli errori di quei punti, quello di Apple li aumenta. Un terzo lettore che vota, senza nessun modello di linguaggio, ne toglie tre quinti; con un'immagine della riga più grande, cinque volte più lenta, uno dei due modelli legge meglio la riga, ma non arriva al voto. E quei punti sono pochi: fra il quattro e il sei per cento degli errori della pagina.»
+- **Numero**: 723 dubbi «locali» (le due letture leggono parole diverse nello stesso punto) fra 4.153 dei 5.174 punti in disaccordo fra GLM e Apple (tolti 643 con cifre, 66 lunghi, 312 senza verità), su 50 pagine del livello B e 40 dell'estensione, pulite e rovinate, e 14 pagine vere con la verità; codice della build 5. Errori della lettura di oggi 138; il voto di Xiaomi li porta a 58 (−58 per cento [−68; −47]); Qwen3.5-4B senza immagine, con la probabilità almeno 0,7, a 101 (−27 [−36; −17]); Gemma 4 E4B senza immagine, almeno 0,6, a 106 (−23 [−35; −11]); soglie scelte dopo aver visto i dati; il modello di Apple a 237 con l'immagine e 262 senza. Col filtro di prima (514 dubbi, 109 errori): voto 43, Gemma senza immagine almeno 0,6 71, Apple 145 e 181. Sui dubbi locali, con l'immagine com'era (per Qwen, in mediana, 53 token d'immagine sui dubbi locali), la lettura scritta nella riga la scelgono nel 72-81 per cento dei casi, contro il 76 di chi tiene sempre GLM; Qwen con un'immagine di almeno 1.024 token nell'85, a 1,51 secondi a dubbio invece di 0,31, e porta gli errori a 121-156 (filtro più stretto) o a 68-78 (filtro di prima), dalla soglia migliore a nessuna soglia (col filtro di prima, con le altre soglie, fino a 87). I dubbi locali in cui la lettura di oggi sbaglia toccano al più 163 parole (116 col filtro di prima), contro 2.780 errori delle stesse pagine. Intervalli al 95 per cento: bootstrap appaiato sui dubbi.
+- **Prova**: campo (BANCO_CORRETTORE § 3.2-3.5, 29 novembre); *esplorativo* (il filtro dei dubbi locali e le soglie vengono dopo i giudizi); *dedotta* la quota sugli errori della pagina; Xiaomi voce provvisoria (decisione 39), in laboratorio; tutti i modelli solo sul Mac, senza rete.
+- **Esito**: nuova.
+- **Rif.**: `docs/BANCO_CORRETTORE.md`, § 3 e § 4 (la proposta).
 
 ### 4.18 Quale lettore per quale pagina
 - **Frase**: «Sulle pagine scansionate dei due codici del nostro corpus, che sono a due colonne, il lettore di Apple perde meno parole di tutti: la metà di Xiaomi, che è ancora in prova, e un terzo di GLM. Su tabelle, sommari e indici è il peggiore, e lì il migliore è Xiaomi.»
@@ -344,6 +349,13 @@
 - **Prova**: campo (BANCO_OCR § 49.5); Xiaomi voce provvisoria (decisione 39), misurata in laboratorio attraverso la via dell'app; senza intervalli (pochi documenti per tipo: per i codici due volumi).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 49.5; la proposta sul lettore preimpostato nel § 49.6.
+
+### 4.19 Due letture che non coincidono: per lo più è l'impaginazione
+- **Frase**: «Dove le due letture dell'app non coincidono su una riga, più di otto volte su dieci non hanno letto parole diverse: quasi sempre è una parola spezzata a fine riga, che una lettura tiene intera sulla prima riga e l'altra in due pezzi su due righe. Chi confronta due lettori riga per riga deve prima separare le due cose, o conta come errori quelli che non lo sono.»
+- **Numero**: fra 3.430 e 3.639 dei 4.153 punti esaminati, cioè l'83-88 per cento secondo come si conta (il filtro più stretto ne mette da parte 3.430, quello di prima 3.639; la verità dell'ascolto e quella della riga scritta discordano in 3.436 dei 4.089 punti delle pagine costruite); sulle pagine costruite, dei 1.734 tratti presenti in una lettura sola, 1.613 sono la seconda metà di una parola spezzata. Alla cieca, su 40 punti scelti per strati (20 fra gli errori che i giudici sembravano introdurre, 10 con l'alternativa giusta, 10 a caso fra gli altri), un giudice indipendente sul ritaglio della riga dà ragione a ciò che vi è scritto 39 volte su 39 e alla lettura come si ascolta 13 su 39; senza intervalli (campione scelto apposta).
+- **Prova**: campo (BANCO_CORRETTORE § 3.2, 29 novembre); la verità di riga è costruita dopo la prova alla cieca.
+- **Esito**: nuova.
+- **Rif.**: `docs/BANCO_CORRETTORE.md`, § 3.2 e § 3.4.
 
 ## 5. I costi
 
@@ -368,7 +380,7 @@
 - **Numero**: picco di memoria residente: Apple 0,41 GB per una pagina, 2,57 per 300; GLM 2,43-2,48 per una, 2,97 per 60; Xiaomi 2,04 per una, 2,47 per 60 (laboratorio); circa 7-9 MB in più a pagina; sui documenti del § 48: GLM 2,56-2,74, Xiaomi 2,09-2,24, Apple 0,54-0,58. Concorda con la T29, che sullo stesso libro intero aveva misurato un'impronta di picco di 2,3 GB con Apple e 3,7 con GLM (§ 37).
 - **Prova**: campo (BANCO_OCR § 49.2); fonte per la T29 (§ 37); il perché della crescita (la cache delle immagini del documento, aperto per tutto il libro) è *dedotto*.
 - **Esito**: corretta (la frase di prima valeva solo per i documenti brevi; per i libri lunghi la T29 l'aveva già smentita).
-- **Rif.**: BANCO_OCR § 37, § 48, § 49.2.
+- **Rif.**: BANCO_OCR § 37, § 48, § 49.2. Una cura provata su un ramo, non ancora nell'app, dimezza il picco del libro di 300 pagine col lettore di Apple (§ 49.7): la frase vale per l'app di oggi.
 
 ### 5.4 Qualità contro tempo
 - **Frase**: «Col codice di oggi i secondi in più di GLM comprano parole solo su certe pagine: sulle scansioni vere di prove di concorso ne perde la metà del lettore di Apple, ma sulle pagine scelte dal corpus ne perde un po' di più. Comprano quasi ovunque lettere giuste, e soprattutto le tabelle, i sommari e gli indici.»

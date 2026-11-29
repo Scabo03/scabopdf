@@ -233,3 +233,19 @@ in righe che mancavano, in equivalenze che non reggevano e in confronti non dett
 | banco, metro per pagina (§ 2) | — | 139 pagine con parole vere | materiale non dichiarato |
 | `e6b2cdf`, letture identiche (§ 1) | citato BANCO_EMBEDDING § 12 | CARRYOVER 2.74 e referto del giro | la frase non sta in quel paragrafo |
 | sezione 7 | quattro righe | due righe nuove (frase 30, l'82 per cento) e il rapporto dell'energia corretto (da 1,1 a 1,5 volte, dalla revisione della parte 1) | numeri cambiati nella storia e non ancora elencati |
+
+## 11. Il correttore semantico (laboratorio, codice della build 5)
+
+Prima misura, senza storia: la via delle scansioni del Mac della build 5 (`5ef516d`; per la build 6 le stesse letture, *dedotto* dall'identità sul
+banco), banco del correttore del 29 novembre (BANCO_CORRETTORE § 3, campo; versioni dei modelli e del motore e impronte degli strumenti e del
+materiale nel § 2 e nel § 7). Materiale: 50 pagine del livello B e 40 dell'estensione, pulite e rovinate, e 14 pagine vere con la verità; 4.153 dei
+5.174 punti in cui GLM e Apple non coincidono; 723 «dubbi locali» dopo il filtro dell'impaginazione più stretto (514 con quello di prima). Errori
+della lettura di oggi (GLM) nei dubbi locali, contati sul flusso della lettura. *Esplorativo*: il filtro e le soglie sono scelti dopo i giudizi.
+
+| regola o giudice (solo sul Mac, senza rete) | errori nei dubbi locali | corretti / introdotti | col filtro di prima |
+|---|---|---|---|
+| lettura di oggi | 138 | — | 109 |
+| voto del terzo lettore (Xiaomi, voce provvisoria) | 58 (−58 % [−68; −47]) | 103 / 23 | 43 |
+| Qwen3.5-4B senza immagine, probabilità almeno 0,7 | 101 (−27 % [−36; −17]) | 50 / 13 | 76 |
+| Gemma 4 E4B senza immagine, probabilità almeno 0,6 | 106 (−23 % [−35; −11]) | 60 / 28 | 71 |
+| modello di Apple del sistema, con l'immagine / senza | 237 / 262 | 66 / 165, 51 / 175 | 145 / 181 |
