@@ -291,7 +291,7 @@ Xiaomi; prima ancora, le righe lette solo da Apple. Verifica delle correzioni: t
 con questi il revisore lo dà pubblicabile senza un altro giro.
 
 **Parte 5, le glosse finte** (BANCO_OCR § 49.8). La cura per colonne nel tronco comune non è stata fatta, dopo il conto (campo): sui PDF
-col testo del corpus non avrebbe dove agire (sulle 5.307 pagine a due colonne dei 55 PDF, in 12 documenti letti interi dal tronco della build 6,
+col testo del corpus non avrebbe dove agire (sulle 5.318 pagine a due colonne dei 55 PDF, in 14 documenti letti interi dal tronco della build 6,
 zero glosse; le 3.113 glosse stanno tutte su pagine a una colonna), e sulle scansioni del Mac l'innesto delle colonne la copre già, mentre una cura
 nel tronco ripeterebbe la variante «tutto nota», misurata peggiore al § 48. Resta la diagnosi coi conti.
 

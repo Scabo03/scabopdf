@@ -4388,13 +4388,13 @@ spenta di serie non avrebbe senso. *Proposta*: fonderlo e farlo entrare nella pr
 La diagnosi del 28 (referto del giro «scansioni, ricerca e build», parte 6): la regola delle glosse del tronco comune (`isLateralGloss`) fa glossa di una
 riga a corpo di nota fuori dalla colonna del corpo stimata, una sola per pagina; sulle pagine a due colonne le righe a corpo di nota della seconda
 colonna diventano glosse e non si leggono. La proposta era una stima per colonne nel tronco. Prima di scriverla, il conto di dove agirebbe:
-- **PDF col testo, corpus intero (55 documenti, 22.626 pagine).** Pagine a due colonne riconosciute dalla geometria delle righe, con una regola del
+- **PDF col testo, corpus intero (55 documenti, 23.566 pagine).** Pagine a due colonne riconosciute dalla geometria delle righe, con una regola del
   laboratorio (*non* quella dell'app): delle righe di PyMuPDF, quelle larghe almeno il 60 per cento della pagina sono a tutta pagina; quelle larghe fra
   il 28 e il 60 contano a sinistra se finiscono entro il 62 per cento della larghezza, altrimenti a destra se cominciano oltre il 38; una pagina è a due
-  colonne se ha almeno sei righe per parte e meno righe a tutta pagina che righe della colonna più corta. Sono 5.307, in 12 documenti: quasi tutte dei
-  due codici (2.597 e 2.492), poi 60, 59, 45, 26, 8, 7, 5, 4, 2 e 2 (`strumenti/due_colonne_corpus.py` `cf5b5763…`, tutte le pagine). Letti interi
+  colonne se ha almeno sei righe per parte e meno righe a tutta pagina che righe della colonna più corta. Sono 5.318, in 14 documenti: quasi tutte dei
+  due codici (2.597 e 2.492), poi 60, 59, 45, 26, 8, 8, 7, 5, 4, 3, 2 e 2 (`strumenti/due_colonne_corpus.py` `4175875f…`, tutte le pagine). Letti interi
   dal tronco della build 6, come li legge l'app (il corpo di riferimento, da cui dipende che cosa sia «a corpo di nota», si stima sul documento; la
-  colonna sulla pagina), quei 12 documenti danno **zero glosse su tutte le 5.307 pagine a due colonne** (campo; officina `20261129_933867f_mac5+` con
+  colonna sulla pagina), quei 14 documenti danno **zero glosse su tutte le 5.318 pagine a due colonne** (campo; officina `20261129_933867f_mac5+` con
   l'osservazione, `strumenti/glosse_due_colonne.py` `48d3a33d…`). Le 3.113 glosse del corpus, in otto documenti (le stesse nella lettura del banco
   del 19 novembre e in quella della build 6), stanno tutte su pagine a una colonna. Fra le 73 pagine a due colonne di quegli otto documenti, le 26 di
   uno sono il suo indice della giurisprudenza, che esce dalla lettura come apparato; le 2 di un altro sono testo e note; le 45 del documento con 1.781
@@ -4409,5 +4409,6 @@ fatta** (nel dubbio non si tocca). *Visto di passaggio* (campo): l'indice analit
 note; è un difetto di ruolo, non di glosse, da guardare con le decisioni del Layer 2. Resta la diagnosi, con questi conti: serve il giorno in cui entra nel corpus un documento a due colonne, fuori dai codici, con
 righe a corpo di nota nella seconda colonna. Materiale e uscite nel laboratorio: `materiale/glosse_due_colonne/` (le 73 pagine, `MANIFESTO.json`),
 `uscite/20261129_933867f_mac5+_glosse_due_colonne/`, `uscite/20261129_933867f_mac5+_due_colonne_interi/`,
-`uscite/20261129_933867f_mac5+_glosse_libri_interi/`, `…_altri/` e `…_resto/` (coi documenti grezzi dell'osservazione); conti in
-`misure/20261129_analisi/due_colonne_corpus.json`, `glosse_due_colonne_otto_documenti.json` e `glosse_due_colonne_resto.json`.
+`uscite/20261129_933867f_mac5+_glosse_libri_interi/`, `…_altri/`, `…_resto/` e `…_studio/` (coi documenti grezzi dell'osservazione); conti in
+`misure/20261129_analisi/due_colonne_corpus_55.json`, `glosse_due_colonne_otto_documenti.json`, `glosse_due_colonne_resto.json` e
+`glosse_due_colonne_studio.json`.
