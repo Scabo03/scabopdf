@@ -10,12 +10,13 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
-> Versione: 2.76 (28-29 novembre 2026, giro «chiusura, misure e correttore», livello medio (ricerca e scansioni del Mac) e di misura; **build 69
-> dell'iPad** e **build 6 del Mac** caricate su TestFlight il 29 novembre da main `27fcecb` (VALID, note impostate e rilette, solo tester interni;
-> pacchetto del Mac controllato e riusato): l'elenco unico delle frasi per la trasmissione (`docs/FRASI_TRASMISSIONE.md`) col registro ricontrollato;
-> nella ricerca «prima la frase esatta», «Lo stesso articolo di sopra.», il segnale sulla prima riga dei passi, tutte le parole in una passata sola;
-> sul Mac il tempo massimo della lettura di Apple con la pagina detta non letta e la stima del libro intero; le misure della parte 3 (`docs/BANCO_OCR.md`
-> § 49, `docs/BANCO_EMBEDDING.md` § 14). Decisioni LAYER2 § 12.16, 33-42. *Giro in corso*: banco del correttore; lo STATO completo alla chiusura.)
+> Versione: 2.76 (28-29 novembre 2026, giro «chiusura, misure e correttore», livello medio (ricerca e scansioni del Mac) e di misura, **CONCLUSO e unito
+> in main** con la **build 69 dell'iPad** e la **build 6 del Mac** su TestFlight (VALID, note impostate e rilette, solo tester interni): l'elenco unico
+> delle frasi per la trasmissione (`docs/FRASI_TRASMISSIONE.md`) col registro storico ricontrollato; nella ricerca «prima la frase esatta», «Lo stesso
+> articolo di sopra.», il segnale sulla prima riga dei passi, tutte le parole in una passata sola; sul Mac il tempo massimo della lettura di Apple con la
+> pagina detta non letta e la stima del libro intero; le misure della parte 3 (`docs/BANCO_OCR.md` § 49, `docs/BANCO_EMBEDDING.md` § 14) e il banco
+> del correttore (`docs/BANCO_CORRETTORE.md`); la cura della memoria delle scansioni sul ramo `feat/memoria-scansioni`, non fusa. Decisioni LAYER2
+> § 12.16, 33-42. Vedi lo STATO qui sotto.)
 > Versione: 2.75 (28 novembre 2026, giro «scansioni, ricerca e build», livello pieno per le scansioni del Mac e medio per la ricerca, **CONCLUSO e unito
 > in main** con la **build 68 dell'iPad** e la **build 5 del Mac** su TestFlight (entrambe VALID, note impostate e rilette, solo tester interni; pacchetto del Mac controllato e riusato): sul Mac le scansioni montate sulle regioni di Heron (la
 > seconda colonna dei libri a due colonne si legge, le tabelle si annunciano molto più spesso), Xiaomi-OCR-0 nel motore come voce provvisoria senza scaricamento;
@@ -238,6 +239,95 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
   (sezioni «Convivenza con il maintainer sul Mac» e «I dati di misura non si buttano»): lavoro silenzioso sempre, lavoro che disturba col via libera o
   di notte (dalle 23 alle 8:30, salvo il file `~/Developer/scabopdf-mac-lab/MAC_IN_USO`); misure nuove in cartelle nuove con data, commit e build,
   e una riga per versione nel registro storico `docs/STORICO_MISURE.md`.
+
+---
+
+## ▶ STATO — Giro «chiusura, misure e correttore»: frasi per la trasmissione, chiusure della ricerca e delle scansioni, misure, correttore, build 69 e 6 — 2026-11-28/29 — CONCLUSO
+
+**Build:** iPad ultima **69** (main `27fcecb`, il codice dell'app da `0e97857`; VALID, «Cosa testare» impostato e riletto), prossima **70**; Mac ultima
+**6** (stesso commit; VALID, note impostate e rilette; pacchetto controllato e riusato), prossima **7**. Solo tester interni: per gli esterni tutte e due
+READY_FOR_BETA_SUBMISSION; la build 2 del Mac resta quella con la revisione beta esterna approvata; il gruppo esterno non è toccato.
+
+**Partenza:** `55cabc1`, sabato 28 novembre alle 21:51, main pulito e allineato. **Rami:** `docs/frasi-trasmissione` (parte 1), `docs/misure-chiusura`
+(parte 3), `docs/build-69-6` (documenti delle build), `docs/banco-correttore` (parte 4, la § 49.7-49.8 del BANCO_OCR e questo STATO): fusi in main in avanti
+veloce, cancellati in locale e su origin; `feat/chiusure-ricerca-scansioni` (parte 2) fuso con un commit d'unione (`27fcecb`), cancellato. **Pubblicato e non fuso:**
+`feat/memoria-scansioni` (`3e7de15` e `cc034ff`, la cura della memoria, § 49.7 del BANCO_OCR). Resta solo in locale, non toccato, `backup/scansioni-mac-965c233`.
+Laboratorio `~/Developer/scabopdf-mac-lab/giro_chiusura_misure_correttore_20261128/` (diario, referto, revisioni, uscite e misure per stato, strumenti).
+Il Mac: libero tutta la notte (nessun `MAC_IN_USO`), dalle 8:30 regole del giorno.
+
+**Parte 1, le frasi e il registro.** `docs/FRASI_TRASMISSIONE.md` è l'elenco unico delle frasi per la radio, OCR ed embedding insieme: 78 voci (35
+confermate, 21 corrette, 20 nuove, 2 smentite), ciascuna con numero, prova ed esito; nessuna resta «da aggiornare». Il registro `docs/STORICO_MISURE.md`
+è ricontrollato da un revisore indipendente (§ 10 del registro, referto nel laboratorio `referto/CONTROLLO_REGISTRO.md`), con le correzioni elencate
+nella sezione 7; nuova la sezione 11 (il correttore).
+
+**Parte 2, ricerca e scansioni del Mac** (decisioni 34-40, LAYER2 § 12.16 con l'esito). Ricerca: «prima la frase esatta» predefinito nella libreria
+(una scelta salvata resta), «Lo stesso articolo di sopra.» sulla riga esatta che ripete un salto, «Passi pertinenti:» solo sulla prima riga, tutte le
+parole contate in una passata sola (stessi risultati su 2.402 domande; 90° percentile 0,89 → 0,30 s, massimo 3,30 → 0,46 sul Mac). Scansioni del Mac:
+tempo massimo di 30 secondi per pagina col lettore di Apple, un nuovo tentativo, poi la pagina resta non letta e lo si dice (anche all'offerta, R1 della
+revisione); la stima del tempo del libro intero nella scelta del lettore; la memoria di Xiaomi a 4 GB. Reti piene verdi (suite dell'iPad iOS 27 262
+passati, validate.sh, reti delle generazioni, del parlato e della vista del Mac, ScaboMac 146, prove d'interfaccia del Mac 19); revisione chiusa.
+*Domande aperte per il maintainer:* la decisione 35 con due salti o più (le righe uguali non dicono a quale salto rimandano); la soglia della passata
+sola (perde fino a 6 parole contate e vince da 7: proposta nel BANCO_EMBEDDING § 14.2).
+
+**Parte 3, le misure** (BANCO_OCR § 49, BANCO_EMBEDDING § 14). Xiaomi sulla degradata del livello B con l'estensione 1,96 parole perse su cento. Tempi
+ed energia a Mac fermo (accumulatori, due passate): Apple 0,32 s e 4,4 J a pagina, Xiaomi 7,51 s e 371 J, GLM 11,91 s e 686 J; un libro di 300 pagine
+con GLM circa un'ora e 57 Wh (proiettato dalle prime 60 pagine). La memoria cresce di circa 7 MB a pagina (Apple 0,41 GB per una pagina, 2,57 per 300).
+Vecchio contro nuovo alla cieca e col metro dei blocchi; il perché delle scansioni vere che non si muovono; quale lettore per quale documento (Apple sui
+codici a due colonne, Xiaomi su tabelle, sommari e indici). **Proposta sul preimpostato** (§ 49.6): Xiaomi quando è depositato e curato il difetto
+delle false note sulle pagine d'indice; per i codici a due colonne un consiglio verso la lettura di Apple; fino ad allora GLM.
+
+**Parte 4, il banco del correttore** (`docs/BANCO_CORRETTORE.md`, frasi 4.17 e 4.19, registro § 11). Un modello locale (Apple del
+sistema, Qwen3.5-4B, Gemma 4 E4B) usato come giudice fra GLM e Apple dove discordano **non** porta gli errori verso zero (campo). Fra l'83 e l'88 per
+cento dei 4.153 punti in disaccordo sono differenze d'impaginazione, quasi sempre una parola spezzata a fine riga (scoperto con la prova alla cieca:
+la verità dell'ascolto contro ciò che è scritto sulla riga). Sui 723 dubbi locali che restano dopo un filtro: il voto di un terzo lettore (Xiaomi)
+toglie il 58 per cento degli errori [−68; −47]; i due modelli aperti, con una soglia scelta dopo aver visto i dati, da un quarto a quasi quattro
+decimi; il modello di Apple li aumenta sempre (+72 per cento) e rifiuta 149 dubbi col suo filtro di sicurezza; con l'immagine piccola data ai giudici
+(per Qwen poche decine di token), sui dubbi locali scelgono la lettura scritta quanto chi tiene sempre GLM. Quei punti sono il 4-6 per cento degli errori della pagina; il grosso, le parole perse, sta
+soprattutto in righe lette solo da Apple (dedotto). Revisione indipendente: «da correggere», sette rilievi chiusi rifacendo tutti i numeri con uno
+script salvato (`strumenti/correttore/conti_referto.py`), con la verità di riga corretta per la rotazione delle scansioni rovinate e il filtro più
+stretto; una corsa in più di Qwen con un'immagine di almeno 1.024 token (prima 43) mostra che così il ritaglio lo legge molto meglio (85 per cento della lettura scritta contro il 76 di chi tiene sempre GLM), ma sugli errori resta sotto il voto. *Proposta*: nessun giudice di linguaggio nell'app; il voto a tre lettori come esperimento di laboratorio dopo il deposito di
+Xiaomi; prima ancora, le righe lette solo da Apple. Verifica delle correzioni: tre ritocchi di testo
+(pulite contro rumorose, che dipende dal filtro; la spiegazione degli errori della corsa a immagine grande; la frase 4.17), fatti come proposto:
+con questi il revisore lo dà pubblicabile senza un altro giro.
+
+**Parte 5, le glosse finte** (BANCO_OCR § 49.8). La cura per colonne nel tronco comune non è stata fatta, dopo il conto (campo): sui PDF
+col testo del corpus non avrebbe dove agire (sulle 5.307 pagine a due colonne dei 55 PDF, in 12 documenti letti interi dal tronco della build 6,
+zero glosse; le 3.113 glosse stanno tutte su pagine a una colonna), e sulle scansioni del Mac l'innesto delle colonne la copre già, mentre una cura
+nel tronco ripeterebbe la variante «tutto nota», misurata peggiore al § 48. Resta la diagnosi coi conti.
+
+**Lavoro in più: la cura della memoria** (BANCO_OCR § 49.7), sul ramo `feat/memoria-scansioni` (`3e7de15` e `cc034ff`, pubblicato, **non fuso**): il
+PDF della lettura delle scansioni si riapre ogni 16 pagine, solo se il file è ancora lo stesso. Libro scansionato di 300 pagine col lettore di Apple:
+picco residente 2,57 → 1,18-1,24 GB, stesso tempo; GLM sulle prime 60 pagine 3,06 → 2,83 GB; letture identiche al byte ovunque e banco identico alla
+build 6 (234 su 234); 150 prove del pacchetto, quattro nuove. La memoria cresce ancora, ma più piano (il picco residente circa 2,0 MB a pagina contro 7,6 fra 60 e 300 pagine:
+*dedotto* da due corse). Revisione indipendente: «da
+correggere prima» (il file sostituito a metà lettura), corretto, poi i collegamenti simbolici, e provato con due mutazioni; la verifica dice «da fondere», con i collegamenti simbolici e una prova del file sostituito
+con le stesse pagine, fatti in `cc034ff`. Non fusa perché ciò che cambia il
+prodotto, nel lavoro in più, entra spento o resta su un ramo. *Proposta*: fonderla nella build 7 del Mac. *Inclinazione: sì.*
+
+**Difetti visti e lasciati:** l'annuncio di una tabella che continua da una pagina all'altra cade una pagina prima (§ 48); Xiaomi legge come note le
+righe brevi delle pagine d'indice (§ 48); nel libro intero, l'indice analitico a due colonne di un manuale del corpus si legge come note (§ 49.8,
+visto di passaggio: un difetto di ruolo, da guardare con le decisioni del Layer 2).
+
+**Disco:** all'inizio 23,9 GB liberi veri e 123,6 per il Finder; dopo le compressioni senza perdita di due cartelle di letture di ottobre 52,2 e 151,8;
+alla fine (29 novembre 05:54) 27,6 e 126,0, dopo aver tolto le cache di compilazione create nel giro (circa 5,2 GB, percorsi letterali, registro
+`registri/pulizia_fine.log`) e con 11 GB di pesi dei due modelli del correttore nel laboratorio (campo). *Proposta di pulizia, che decide il
+maintainer*: (1) i pesi di Qwen3.5-4B e Gemma 4 E4B (`pesi/` del laboratorio del giro, 11 GB) si possono togliere se il correttore non si riprende: si
+riscaricano con le impronte registrate; *inclinazione: toglierli dopo la decisione sulla proposta del correttore*; (2) altre uscite grezze dei giri
+chiusi in `scabopdf-gen-lab` (per esempio `parlato` 34 GB, `rifiniture_capacita` 26, `confronto_ipad_mac` 22, `segnalibri_sigle` 20) si possono
+comprimere senza perdita come stanotte (31,5 → 5,4 GB), dopo il controllo che nessuno strumento le legga in chiaro; *inclinazione: sì, in un giro
+tranquillo*; (3) i simulatori (183 GB all'inizio, anche di altre sessioni) restano al maintainer.
+
+**Errori e sviste del giro, detti:** il revisore della parte 2 ha scritto nel modello di una ricerca, sul solo file del suo referto, alcuni nomi delle
+cartelle protette (nessun accesso; regola ripetuta nei brief successivi); due file temporanei scritti in `/tmp` invece che nella cartella di lavoro
+della sessione, tolti subito; due false partenze della serie d'energia, misure messe da parte e non cancellate; tre lanci partiti male e
+ripetuti (uno con `timeout`, che su macOS non c'è, e due da zsh con la variabile del recinto non spezzata: exit 127, nessuna misura, annotati nei
+registri); i nomi d'origine di cinque documenti stampati nel terminale durante un conto (in nessun file, né nel repo né nel laboratorio); il revisore
+della parte 4 ha visto righe di testo dei volumi in una sua ricerca (in nessun file).
+
+**Che cosa resta, in coda** (per il maintainer o per un giro): fondere `feat/memoria-scansioni` e farlo entrare nella build 7 del Mac; le due domande
+della ricerca (decisione 35 con più salti, soglia della passata sola); il deposito di Xiaomi (decisione 39) e poi la proposta sul preimpostato; il voto a
+tre lettori in laboratorio, misurato sul flusso intero; le righe che legge solo Apple, dove sta il grosso delle parole perse da GLM; i tre difetti visti
+(annuncio della tabella una pagina prima, false note di Xiaomi sulle pagine d'indice, l'indice analitico letto come note); i tempi della ricerca sull'iPad, ancora dedotti.
 
 ---
 
