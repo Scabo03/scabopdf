@@ -4185,6 +4185,8 @@ nel referto del giro.
 > Laboratorio `~/Developer/scabopdf-mac-lab/giro_chiusura_misure_correttore_20261128/` (diario, registri, strumenti con le impronte, uscite e
 > misure in cartelle nuove con data, commit e build). Strumenti della rete del banco: `migliorie/strumenti/misure_m.py`, `vere_m.py` (gli stessi
 > del § 48). Etichette: campo (misurato in questo giro), fonte, dedotto, non verificato.
+> I § 49.7 e 49.8 vengono dal lavoro in più del giro (29 novembre): la cura della memoria, su un ramo non fuso, e il conto delle glosse finte
+> prima di una cura nel tronco comune.
 
 ### 49.1 Xiaomi sulla degradata del livello B con l'estensione
 
@@ -4345,3 +4347,67 @@ dice che non cambia in questo giro. La proposta, che decide il maintainer, coi n
    automatica solo dopo una rete sui codici veri scansionati.*
 3. **Fino al deposito, GLM resta il preimpostato** (decisione 41): nelle lettere sbaglia meno di Apple, sulle scansioni vere perde poco più della
    metà delle parole di Apple (2,80 contro 5,29), e sulle tabelle e sugli indici è molto meglio di Apple.
+
+### 49.7 La cura della memoria della via delle scansioni, sul ramo `feat/memoria-scansioni` (29 novembre, campo)
+
+La proposta del § 49.2 (riaprire il documento a blocchi di pagine) è fatta sul ramo `feat/memoria-scansioni` (due commit da `27fcecb`: `3e7de15`, la
+cura, e `cc034ff`, i collegamenti simbolici e una prova più forte; ScaboMacKit e le sue prove): nella lettura delle scansioni del Mac il documento PDF
+si riapre ogni 16 pagine tentate, e quello di prima si libera. La riapertura vale solo se il file è ancora lo stesso (identità del file system, data di
+modifica e dimensione, prima e dopo l'apertura, sul file vero e non sul collegamento che ci porta), non è bloccato e ha le stesse pagine; se no si resta
+fino alla fine col documento in uso, che legge lo stesso file dell'inizio, come prima della cura, e il rapporto della corsa conta la rinuncia. Questo
+controllo è la correzione chiesta dalla revisione indipendente (laboratorio, `referto/REVISIONE_MEMORIA.md`, rilievo 5, e la sua verifica): senza, un
+file sostituito a metà lettura, cosa possibile nell'officina (quella dell'app e quella a riga di comando) e attraverso i collegamenti, sarebbe stato
+letto in silenzio. Misure (laboratorio `giro_chiusura_misure_correttore_20261128/`: `strumenti/prove_memoria.sh`, `prove_memoria_2.sh`,
+`prove_memoria_glm.sh` e i registri con lo stesso nome; le due corse di 60 pagine col lettore di Apple sono comandi a mano, registro
+`prove_memoria_apple60.log`), contro l'officina della build 6 (`20261129_933867f_mac5+`, compilata da `0e97857`, lo stesso codice dell'app di
+`27fcecb`), con `/usr/bin/time -l`, una corsa per lunghezza:
+
+| libro scansionato del § 49.2 | build 6: picco residente, impronta, tempo | con la cura |
+|---|---|---|
+| prime 60 pagine, lettore di Apple (`3e7de15`) | 0,76 GB, 0,90 GB, 22 s | 0,75 GB, 0,72 GB, 21 s |
+| 300 pagine, lettore di Apple (`3e7de15`) | 2,57 GB, 2,34 GB, 96 s | 1,24 GB, 1,30 GB, 97 s |
+| 300 pagine, lettore di Apple (`cc034ff`) | | 1,18 GB, 1,30 GB, 95 s |
+| prime 60 pagine, GLM (prima versione `1551bf9`, senza il controllo) | 3,06 GB, 2,22 GB, 713 s | 2,83 GB, 2,04 GB, 712 s |
+
+Le letture sono identiche al byte in tutte le corse (cambiano solo i due campi del tempo nel riassunto della corsa): il libro di 300 pagine con Apple,
+le 60 pagine con Apple e con GLM vero, non dalla cache (tre riaperture), e il banco delle scansioni (Apple, e GLM dalla cache), identico alla build 6
+in 234 letture su 234 con `3e7de15` e con `cc034ff`; nel banco 6 documenti su 52 e 2 estratti su 13 passano le 16 pagine (fonte: revisione). Prove del
+pacchetto del Mac: 150, 4 saltate, 0 fallite, con quattro nuove (`RiaperturaDocumentoTests`: la lettura con la riapertura a ogni pagina è identica a
+quella con un documento solo; un file sostituito a metà lettura da uno con le stesse pagine non entra, anche attraverso un collegamento; l'identità
+del file); due mutazioni di prova le fanno fallire (togliere il solo controllo dell'identità: tre prove fallite; non risolvere il collegamento: una).
+**Con la cura la memoria cresce ancora, ma più piano**: col lettore di Apple, fra 60 e 300 pagine, il picco residente cresce di circa 2,0 MB a pagina
+contro 7,6 e l'impronta di 2,4 contro 6,0 (pendenze fra due corse sole, *dedotto*); che cosa cresca ancora non è misurato. Con GLM, sulle 60 pagine, il
+residente scende di 0,23 GB e l'impronta di 0,18, quanto l'impronta col lettore di Apple sulle stesse pagine (0,17): il guadagno è piccolo perché 60
+pagine sono poche (*dedotto*, dalla verifica della revisione); su un libro lungo con GLM o con Xiaomi non è misurato.
+
+**Il ramo non è fuso**: per il lavoro in più di questo giro ciò che cambia il prodotto entra spento di serie o resta su un ramo, e una cura della memoria
+spenta di serie non avrebbe senso. *Proposta*: fonderlo e farlo entrare nella prossima build del Mac (la 7). *Inclinazione: sì.*
+
+### 49.8 Le glosse finte nel tronco comune: la cura per colonne oggi non ha dove agire (29 novembre, campo)
+
+La diagnosi del 28 (referto del giro «scansioni, ricerca e build», parte 6): la regola delle glosse del tronco comune (`isLateralGloss`) fa glossa di una
+riga a corpo di nota fuori dalla colonna del corpo stimata, una sola per pagina; sulle pagine a due colonne le righe a corpo di nota della seconda
+colonna diventano glosse e non si leggono. La proposta era una stima per colonne nel tronco. Prima di scriverla, il conto di dove agirebbe:
+- **PDF col testo, corpus intero (55 documenti, 22.626 pagine).** Pagine a due colonne riconosciute dalla geometria delle righe, con una regola del
+  laboratorio (*non* quella dell'app): delle righe di PyMuPDF, quelle larghe almeno il 60 per cento della pagina sono a tutta pagina; quelle larghe fra
+  il 28 e il 60 contano a sinistra se finiscono entro il 62 per cento della larghezza, altrimenti a destra se cominciano oltre il 38; una pagina è a due
+  colonne se ha almeno sei righe per parte e meno righe a tutta pagina che righe della colonna più corta. Sono 5.307, in 12 documenti: quasi tutte dei
+  due codici (2.597 e 2.492), poi 60, 59, 45, 26, 8, 7, 5, 4, 2 e 2 (`strumenti/due_colonne_corpus.py` `cf5b5763…`, tutte le pagine). Letti interi
+  dal tronco della build 6, come li legge l'app (il corpo di riferimento, da cui dipende che cosa sia «a corpo di nota», si stima sul documento; la
+  colonna sulla pagina), quei 12 documenti danno **zero glosse su tutte le 5.307 pagine a due colonne** (campo; officina `20261129_933867f_mac5+` con
+  l'osservazione, `strumenti/glosse_due_colonne.py` `48d3a33d…`). Le 3.113 glosse del corpus, in otto documenti (le stesse nella lettura del banco
+  del 19 novembre e in quella della build 6), stanno tutte su pagine a una colonna. Fra le 73 pagine a due colonne di quegli otto documenti, le 26 di
+  uno sono il suo indice della giurisprudenza, che esce dalla lettura come apparato; le 2 di un altro sono testo e note; le 45 del documento con 1.781
+  glosse sono il suo indice analitico in fondo, che il tronco legge come note. Lette una per una, come pagine sole, quelle 73 pagine danno ugualmente
+  zero glosse.
+- **Scansioni del Mac.** Dalla build 5 l'innesto delle regioni di Heron rende corpo la glossa finta che sta in una regione di colonna (§ 48). Una cura
+  nel tronco le farebbe diventare note prima dell'innesto (*dedotto* dalla regola): è la variante «tutto nota» che al § 48 dava più difetti nel metro
+  dei blocchi (839, 775, 759, 803 contro 810, 751, 730, 781) e da 11 a 14 false note in più.
+
+Quindi oggi la cura nel tronco non toglierebbe niente sui PDF col testo del corpus e peggiorerebbe le scansioni, se non spenta lì: **non è stata
+fatta** (nel dubbio non si tocca). *Visto di passaggio* (campo): l'indice analitico a due colonne di quel manuale, nel libro intero, si legge come
+note; è un difetto di ruolo, non di glosse, da guardare con le decisioni del Layer 2. Resta la diagnosi, con questi conti: serve il giorno in cui entra nel corpus un documento a due colonne, fuori dai codici, con
+righe a corpo di nota nella seconda colonna. Materiale e uscite nel laboratorio: `materiale/glosse_due_colonne/` (le 73 pagine, `MANIFESTO.json`),
+`uscite/20261129_933867f_mac5+_glosse_due_colonne/`, `uscite/20261129_933867f_mac5+_due_colonne_interi/`,
+`uscite/20261129_933867f_mac5+_glosse_libri_interi/`, `…_altri/` e `…_resto/` (coi documenti grezzi dell'osservazione); conti in
+`misure/20261129_analisi/due_colonne_corpus.json`, `glosse_due_colonne_otto_documenti.json` e `glosse_due_colonne_resto.json`.
