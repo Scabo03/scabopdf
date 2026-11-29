@@ -4177,3 +4177,171 @@ senza lavorare (3 secondi di processore), mentre in un altro processo Xiaomi leg
 rifatto in uno stato nuovo (`20261128_5ef516d_mac4+_xiaomi_ripresa`): 5 secondi, con una lettura identica a quella dello stesso estratto col codice
 `965c233`; le altre 12 letture rifatte sono identiche a quelle della coda. Nell'app la stessa attesa (`LetturaScansioni.attendi`) non ha un tempo massimo (dedotto dal codice): la proposta è
 nel referto del giro.
+
+## 49. Giro «chiusura, misure e correttore» — le misure sulle build 68 e 5 (28-29 novembre 2026)
+
+> Codice misurato: la via delle scansioni del Mac della build 5 (`5ef516d`, officina `20261128_5ef516d_mac4+` del giro del 28, impronta
+> `af73b866…`), Xiaomi-OCR-0 come voce provvisoria (conversione del 28 novembre, `3bd7f5a2…` e `3461266a…`), GLM Q8 (`glm_q8_65a42de1`).
+> Laboratorio `~/Developer/scabopdf-mac-lab/giro_chiusura_misure_correttore_20261128/` (diario, registri, strumenti con le impronte, uscite e
+> misure in cartelle nuove con data, commit e build). Strumenti della rete del banco: `migliorie/strumenti/misure_m.py`, `vere_m.py` (gli stessi
+> del § 48). Etichette: campo (misurato in questo giro), fonte, dedotto, non verificato.
+
+### 49.1 Xiaomi sulla degradata del livello B con l'estensione
+
+Corsa (campo): 28 novembre 22:02-23:01, officina `20261128_5ef516d_mac4+` (impronta `af73b866…` verificata), pesi di Xiaomi della conversione del 28
+novembre (un posto solo), 485 documenti della forma degradata, tutti exit 0 (`registri/coda_20261128_5ef516d_mac5_xiaomi_degradata_BE.log`); misure
+con `misure_m.py` attraverso lo stato di soli collegamenti `20261128_5ef516d_mac5_xiaomi_degradata_BE_come_glm` (29 novembre 00:28, exit 0, 29 s).
+
+| 485 pagine del livello B con l'estensione | parole perse | lettere sbagliate | cifre sbagliate | parole inventate per mille | pagine vuote |
+|---|---|---|---|---|---|
+| Xiaomi, degradata | **1,96** | **0,03** | 0,12 | **0,57** | 9 |
+| Xiaomi, pulita (§ 48) | 1,92 | 0,02 | 0,08 | 0,46 | 9 |
+| GLM, degradata | 2,58 | 0,07 | 0,09 | 0,62 | 11 |
+| Apple, degradata | 2,10 | 0,10 | 0,67 | 3,67 | 16 |
+
+Sulla scansione rovinata Xiaomi perde quasi quanto sulla pulita (1,96 contro 1,92 per cento) e resta il migliore dei tre nelle parole, nelle
+lettere e nelle parole inventate; nelle cifre GLM sbaglia un po' meno (0,09 contro 0,12). Per tipo di pagina il quadro è quello della pulita (§ 49.5).
+
+### 49.2 Tempi ed energia delle tre vie dell'app, a Mac fermo, col metodo degli accumulatori
+
+Materiale: il libro scansionato di 300 pagine della T29 (§ 37; `globale/notte/libro300`, sha256 `6c8dab1a…`) e i suoi sottoinsiemi delle prime 60
+pagine (`519385cf…`) e della prima pagina (`b61aa17d…`), copiati con le immagini così come sono (`materiale/libro300_sottoinsiemi/MANIFESTO.json`).
+Comando dell'officina come le misure dei tempi del 28 novembre (§ 48). Metodo del § 47: energia di una corsa = differenza degli accumulatori fra la
+pubblicazione prima e quella dopo, meno il riposo della passata (media dei due riposi della stessa passata) per gli stessi secondi; a pagina = (corsa lunga − corsa di una pagina) / (pagine − 1).
+Due passate a ordine invertito, riposo di 4 minuti prima e dopo ogni passata, alimentatore collegato, nessun'altra corsa (controllo delle code e dei
+lettori del laboratorio). Due false partenze messe da parte (diario).
+
+Serie (campo): 28 novembre 23:04 → 29 novembre 00:27; riposi 4,81 e 5,15 W (prima passata), 4,53 e 4,06 W (seconda); ogni corsa exit 0, nessuna
+finestra aperta. Strumenti: `strumenti/energia_vie.py` (`cc2c409d…`) e `strumenti/energia_analisi.py` (`0f1b71be…`), uscite in
+`misure/20261128_5ef516d_mac5_energia_vie/` e `misure/20261129_analisi/energia_vie_riassunto.json`.
+
+| lettore | secondi a pagina | joule a pagina (netti) | libro di 300 pagine: tempo | netti | col riposo | picco di memoria residente |
+|---|---|---|---|---|---|---|
+| Apple | 0,32 | 4,4 | circa un minuto e mezzo (misurato: 94,0 e 96,1 s) | 0,36 Wh | 0,48 Wh | 0,41 GB (1 pagina), 2,57 (300) |
+| GLM | 11,91 | 686 | circa un'ora (0,99 h, *dedotto*) | 57,1 Wh (*dedotto*) | 61,7 Wh (*dedotto*) | 2,43-2,48 GB (1), 2,97 (60) |
+| Xiaomi (voce provvisoria) | 7,51 | 371 | 38 minuti (0,63 h, *dedotto*) | 30,9 Wh (*dedotto*) | 33,8 Wh (*dedotto*) | 2,04 GB (1), 2,47 (60) |
+
+GLM e Xiaomi hanno letto la prima pagina e le prime 60, non il libro intero: i loro totali del libro di 300 pagine sono una proiezione (corsa di
+una pagina più 299 volte l'energia e i secondi a pagina, *dedotto*); Apple ha letto le 300 pagine (campo). Che la proiezione regga è probabile
+(*dedotto*: nella T29 GLM leggeva le prime 50 pagine in 11,8 secondi a pagina e le ultime 50 in 11,6, § 37). Le due passate concordano: scarto fra
+le due di 0,2-0,9 per cento sui joule a pagina (col riposo di ciascuna passata), 0,4-2,2 sui secondi (campo). La potenza media del Mac
+durante la lettura (lorda) è circa 62 W con GLM e 55 W con Xiaomi (finestre degli accumulatori, campo).
+
+**Il libro di prima, rifatto sulle prime 60 pagine.** La frase «un libro in un'ora e 54 wattora» (T29, § 37) veniva dal codice della fotografia del
+laboratorio (`13d02d9`), dalla lettura delle 300 pagine e dalla telemetria letta ogni
+secondo, che si aggiorna una volta al minuto (§ 47): con gli accumulatori e il codice della build 5 GLM fa **un'ora e 57 Wh netti** (62 col riposo);
+il tempo a pagina è lo stesso (11,7-11,8 allora, 11,9 ora). *Non omogeneo*: codice, metodo e materiale diversi insieme (le prime 60 pagine,
+proiettate, contro le 300 lette); quanto venga da ciascuno *non è separato*.
+
+**La memoria cresce con le pagine** (campo): circa 7 MB a pagina col lettore di Apple (da 0,41 a 2,57 GB fra una pagina e 300), 8-9 con GLM e 7 con
+Xiaomi (fra una pagina e 60). Concorda con la T29, che sullo stesso libro intero aveva misurato un'impronta di picco di 2,3 GB con Apple e 3,7 con GLM
+(§ 37; oggi l'impronta di Apple a 300 pagine è 2,33 GB, campo). Ogni pagina letta tiene solo le righe del testo (codice, `PaginaLetta`): la crescita non viene da lì; *dedotto*: la
+cache delle immagini decodificate del documento PDF, aperto per tutto il libro. Proposta per un giro: riaprire il documento a blocchi di pagine e
+misurare memoria e identità al byte sul banco.
+
+### 49.3 Che cosa arriva all'orecchio: vecchio contro nuovo
+
+**La prova alla cieca** (campo, 28 novembre, sera). Materiale: il banco del giro 1, forma pulita; per ciascun lettore dell'app (Apple, GLM) 12 pagine
+scelte col seme 20261129 prima di guardare le letture, solo fra quelle in cui le due letture differiscono, metà fra i documenti a due colonne (dove
+agisce la regola delle colonne) e metà fra gli altri (`strumenti/fascicoli_vecchio_nuovo.py`). Le due letture sono quelle della via delle scansioni
+dell'app così come arrivano all'orecchio (i segmenti della pagina col loro ruolo): la via della build 4 del Mac (stato `20261128_2bdba4d_mac4+_spente`)
+e quella della build 5 (`20261128_5ef516d_mac4+_regioni`), messe a caso in X e Y, con le chiavi in una cartella a parte. Giudice: un sotto-agente
+indipendente che vede l'immagine della pagina e le due letture, con quattro criteri in ordine (il testo c'è tutto e si sente; il ruolo è giusto; l'ordine
+segue la pagina; niente pezzi spezzati o fusi), e risponde X, Y o pari, motivando per categorie senza copiare testo.
+
+| lettore | la build 5 meglio | la build 4 meglio | pari | sulle due colonne | sulle altre |
+|---|---|---|---|---|---|
+| Apple | 12 (5 nette, 7 lievi) | 0 | 0 | 6 su 6 (5 nette) | 6 su 6 (lievi) |
+| GLM | 12 (5 nette, 7 lievi) | 0 | 0 | 6 su 6 (5 nette) | 6 su 6 (lievi) |
+
+Le vittorie nette sono tutte sulle pagine a due colonne: la build 4 perde colonne destre intere, le note in fondo alla colonna destra, numero e rubrica di un
+articolo; la build 5 le legge. Le lievi: frammenti di tabella che la build 4 dice «nota» e la build 5 lascia «testo non classificato» (un ruolo meno
+fuorviante), una voce d'indice conservata, una parola non più troncata. **Il difetto che resta**, visto dal giudice su quasi tutte le pagine a due colonne:
+le note della colonna destra tornano, ma dette come testo e non come nota; le tabelle restano frammentate nelle due letture. *Limiti*: il campione è fatto
+solo di pagine dove le due letture differiscono (24 su 185 con Apple, 22 con GLM: il campione ne prende la metà circa; dice quale è meglio quando
+cambiano, non quanto spesso cambiano) e viene da cinque documenti del banco (tredici pagine diverse, undici in comune ai due lettori); il giudice è
+un modello, non una persona che ascolta (che il suo giudizio valga per chi ascolta è *dedotto*). Esito: `misure/20261129_analisi/cieca_vecchio_nuovo_esito.json`.
+
+**Il metro dei blocchi** (campo, 29 novembre 01:13; `giro_scansioni_ricerca_build_20261128/strumenti/blocchi_stati.py` `f17963ca…` col metro
+`chiusura_radio/strumenti/blocchi.py`, uscita `misure/20261129_analisi/blocchi_spente_regioni.json`; banco del giro 1, 52 documenti, 62.790
+parole vere; build 4 → build 5):
+
+| forma pulita | parole lette | note giuste (su 178) | false note | titoli giusti (su 91) | blocchi spezzati | interrotti | fusioni | fuori ordine (su quelli ordinabili) | difetti in tutto (senza testatine) |
+|---|---|---|---|---|---|---|---|---|---|
+| Apple | 61.290 → 63.751 | 17 → 17 | 86 → 86 | 41 → 41 | 166 → 172 | 49 → 51 | 30 → 29 | 57 → 65 (su 1.167 → 1.212) | 802 → 810 |
+| GLM | 60.088 → 62.482 | 127 → 127 | 65 → 57 | 26 → 26 | 185 → 191 | 45 → 47 | 26 → 27 | 31 → 32 (su 1.139 → 1.180) | 730 → 730 |
+
+Forma degradata, stesso quadro (Apple: lette 61.754 → 63.783, difetti 735 → 751; GLM: 61.335 → 63.459, difetti 775 → 781). Il guadagno della
+build 5 sta tutto nelle parole che arrivano all'orecchio (circa 2.400 in più su 62.790, con tutti e due i lettori); la struttura dei blocchi resta
+quella di prima: note e titoli uguali, qualche blocco spezzato o fuori ordine in più, sui blocchi che si aggiungono (che i difetti nuovi stiano sul
+testo ritrovato è *dedotto*: la decisione 33 dice che non contano come peggioramento, ma vanno elencati per un giro futuro). Con Apple le parole
+lette superano le vere (63.751 contro 62.790): testo vero ripetuto e rumore, come nel § 48. Le note restano il punto debole della via di Apple:
+17 giuste su 178.
+
+### 49.4 Perché sulle scansioni vere le parole perse non si sono mosse
+
+Dai dati già prodotti, nessuna corsa (campo; `strumenti/perche_vere.py` `34edede3…`, uscita `misure/20261129_analisi/perche_vere.json`; misure per pagina
+della rete del banco, `misure_m.py` e `vere_m.py`, sugli stati della build 4 e della build 5 del Mac).
+
+**Sul banco tutto il calo viene dalle pagine a due colonne.** Delle 185 pagine del banco, 179 hanno la verità del testo (il metro per pagina del registro ne conta 139, senza le pagine rade: le
+rade hanno poche parole, e col conto su tutte e 179 il totale resta lo stesso al centesimo, Apple pulita 2,39 per cento; campo); le 20 pagine a due colonne hanno
+13.335 parole vere su 58.486; lì le parole perse passano da 2.614 a 243 con Apple e da 2.557 a 219 con GLM (forma pulita; degradata 2.209 → 256 e
+2.287 → 218). Le altre 159 pagine non cambiano di una parola, salvo una pagina di codice con GLM (144 → 134). In tutto Apple, pulita, va dal 6,44 al
+2,39 per cento: è il calo del § 48.
+
+**Sulle scansioni vere la regola delle colonne non è mai scattata.** I contatori dell'innesto delle regioni di Heron danno, sui 24 documenti delle
+scansioni vere, zero glosse riportate a corpo con tutti e due i lettori (sul banco, forma pulita, 38 con Apple e 36 con GLM): la catena lì non scambiava
+nessuna colonna per glosse a margine. Sulle 14 pagine con la verità verificata le parole perse sono identiche pagina per pagina: Apple 187 su 3.534
+(5,3 per cento), GLM 99 (2,8 per cento). Delle 75 pagine, con GLM 9 cambiano fra le due build, tutte per uno o due annunci di tabella in più (una parola, «tabella», per annuncio); con Apple 9,
+otto per un annuncio in più (due su una pagina) e una, senza verità, per due parole lette in meno. **Le tabelle annunciate in più sono tutte
+tabelle vere** (campo: giudice indipendente, un modello, sull'immagine della pagina e sulla lettura, 17 letture di Apple e GLM, `cieca_tabelle_vere_GIUDIZI.json`
+del laboratorio, 29 novembre): griglie delle risposte, prospetti di bilancio, tabelle contabili. In 11 letture su 17 l'annuncio sta al posto
+giusto e aiuta; in 6 no (5 confondono, 1 è indifferente): arriva dopo righe della tabella già lette come testo, a metà di una riga o di una cella,
+o un secondo annuncio spezza la stessa tabella. Il posto dell'annuncio sulle scansioni vere è il difetto da curare, non il riconoscimento. *Dedotto*: le scansioni vere del campione (fascicoli, tracce, quiz) sono pagine a una colonna, dove la regola nuova
+non ha niente da fare.
+
+**Dove restano le parole perse delle scansioni vere.** Con Apple 120 delle 187 (il 64 per cento) stanno su due pagine corte ruotate di 270 gradi (75 su 96 e
+45 su 86 parole vere); con GLM sono sparse, al massimo 20 su una pagina. Il prossimo guadagno sulle scansioni vere non viene dalle colonne.
+
+### 49.5 Quale lettore per quale documento
+
+Sulle 485 pagine del livello B con l'estensione (scelte dal corpus), per le «situazioni» che i manifesti assegnano a ogni pagina (una pagina può
+averne più d'una), codice della build 5; Xiaomi è la voce provvisoria, misurata attraverso gli stati di soli collegamenti dove prende il posto di GLM
+(campo; `strumenti/lettori_per_situazione.py` `2b53dc5d…`, uscite `misure/20261129_analisi/lettori_per_situazione_{pulita,degradata}.json`). Parole
+perse per cento, fra parentesi le lettere sbagliate per cento (le 58 pagine dei codici vengono da due volumi; 39 delle 43 a due colonne dagli stessi):
+
+| pagine (quante) | Apple | GLM | Xiaomi |
+|---|---|---|---|
+| tutte (485) | 2,05 (0,14) | 2,52 (0,06) | **1,92 (0,02)** |
+| codici (58) | **1,64 (0,09)** | 5,20 (0,09) | 3,17 (0,04) |
+| due colonne (43) | **1,66 (0,09)** | 5,40 (0,08) | 3,32 (0,03) |
+| tabelle (37) | 14,75 (0,12) | 7,55 (0,08) | **3,26 (0,05)** |
+| sommari e indici (24) | 10,09 (0,10) | 3,31 (0,09) | **2,07 (0,01)** |
+| note dense (48) | 2,44 (0,37) | 1,68 (0,10) | **1,48 (0,03)** |
+| glosse a margine (63) | **2,24 (0,30)** | 4,66 (0,06) | 2,55 (0,03) |
+| materiali di studio (28) | 3,59 (0,06) | 3,35 (0,06) | **0,79 (0,01)** |
+| titoli (250) | 2,51 (0,14) | 2,87 (0,07) | **1,97 (0,03)** |
+
+Forma degradata: lo stesso quadro nelle parole perse (Apple, GLM e Xiaomi: tutte 2,10, 2,58 e 1,96; codici 1,56, 4,54 e 3,08; tabelle 16,28, 7,52 e 3,30; sommari e
+indici 10,03, 2,24 e 1,99; § 49.1). **Scansioni vere** (14 pagine con la verità verificata, campo): Xiaomi 2,29, GLM 2,80, Apple 5,29 per cento di parole perse.
+
+In breve: sui codici e sulle pagine a due colonne il lettore di Apple perde la metà delle parole di Xiaomi e un terzo di quelle di GLM; su tabelle,
+sommari e indici è il peggiore, di molto, e lì Xiaomi è il migliore; nelle lettere Xiaomi sbaglia meno di tutti sui tipi di pagina della tabella,
+GLM meno di Apple quasi dappertutto nella pulita (pari sui codici e sui materiali di studio; nella degradata Apple sbaglia meno lettere di GLM su
+codici, due colonne, sommari e indici). Tempi ed energia per pagina: § 49.2.
+
+### 49.6 La proposta sul lettore preimpostato
+
+Oggi il preimpostato è GLM quando è installato, altrimenti la lettura di Apple (`Fornitori.swift`, `MisureLettori.predefinito`); la decisione 41
+dice che non cambia in questo giro. La proposta, che decide il maintainer, coi numeri di questo paragrafo:
+
+1. **Quando Xiaomi è depositato (decisione 39), il preimpostato diventa Xiaomi.** È il migliore sulle 485 pagine scelte dal corpus (parole perse
+   1,92 contro 2,52 di GLM; lettere sbagliate 0,02 contro 0,06) e sulle scansioni vere (2,29 contro 2,80); è il migliore su tabelle, sommari e
+   indici; è più svelto di GLM (7,5 contro 11,9 secondi a pagina, 371 contro 686 joule: un libro di 300 pagine in 38 minuti invece di un'ora) e occupa meno memoria (2,5 contro 3,0 GB su 60 pagine; § 49.2). Resta il difetto delle false note sulle pagine
+   d'indice (§ 48) da curare prima. *Inclinazione: sì, dopo il deposito e la cura delle false note; la degradata del livello B è misurata (§ 49.1: 1,96, quasi come la pulita).*
+2. **Per i codici e le pagine a due colonne, il lettore di Apple.** Lì perde la metà delle parole di Xiaomi e un terzo di quelle di GLM, in un minuto
+   e mezzo per un libro di 300 pagine (sui due codici del corpus misurati: due volumi). Due modi: un consiglio nella scelta del lettore («per un codice a due colonne conviene la lettura di Apple»), oppure
+   una scelta automatica quando la prima pagina ha la geometria dei codici. *Inclinazione: il consiglio, che non cambia niente da solo; la scelta
+   automatica solo dopo una rete sui codici veri scansionati.*
+3. **Fino al deposito, GLM resta il preimpostato** (decisione 41): nelle lettere sbaglia meno di Apple, sulle scansioni vere perde poco più della
+   metà delle parole di Apple (2,80 contro 5,29), e sulle tabelle e sugli indici è molto meglio di Apple.

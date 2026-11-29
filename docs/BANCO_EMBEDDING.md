@@ -1738,3 +1738,53 @@ Nel libro i tempi restano piccoli. Nella libreria la mediana sarebbe almeno di m
 il mezzo secondo», che da un limite inferiore non si deduce; revisione indipendente dei documenti del giro «chiusura, misure e correttore»), e un decimo
 delle ricerche di più parole passerebbe probabilmente i due secondi: il rimedio indicato dal maintainer (contare tutte le parole in una passata sola) resta la proposta per il giro dopo la
 trasmissione, da misurare su un iPad collegato. Le impostazioni della ricerca non cambiano questi tempi: ordinano lo stesso lavoro.
+
+## 14. Tutte le parole in una passata sola (giro «chiusura, misure e correttore», 28-29 novembre 2026)
+
+> Decisione 37 del maintainer (LAYER2 § 12.16): la ricerca sull'iPad conta tutte le parole in una passata sola. Codice misurato: `933867f` (ramo
+> `feat/chiusure-ricerca-scansioni`: la passata di `3084027` con la tabella per lunghezza e dei primi byte della revisione indipendente, e le
+> parole ripetute contate tutte), ScaboCore `LibrarySearch.swift`; prima:
+> ScaboCore di main `73d703a`, identico a quello della build 68 (`5ef516d`, nessun cambiamento sotto `app/ios/ScaboCore`: `git diff --stat` vuoto).
+> Banco: le domande del banco della libreria (famiglie indice, nl, indice_codice, cit_d2n di `verita/VERITA_A.json` e `VERITA_NL.json`) sui 55
+> documenti (letture dell'iPad del banco embedding), col predefinito nuovo «prima la frase esatta» e, su un quarto delle domande, con l'ordine di
+> prima. Strumenti: `strumenti/passata_libreria.py` (`80d13a35…`) e i due eseguibili `cerca_app_vecchio` e `cerca_app_nuovo` del laboratorio del giro (stesso
+> sorgente `2498501e…`, ScaboCore diverso; laboratorio del giro, `~/Developer/scabopdf-mac-lab/giro_chiusura_misure_correttore_20261128/`). Etichette: campo, fonte, dedotto, non verificato.
+
+### 14.1 Gli stessi risultati (campo)
+
+Sulle 2.402 domande del banco, coi 55 documenti, i libri, le occorrenze esatte per libro e i pesi delle parole sono **identici** fra le due
+versioni in tutte le domande, con l'ordine nuovo («prima la frase esatta», tutte le domande) e con quello di prima («per pertinenza», un quarto
+delle domande): zero domande diverse (campo, `misure/20261129_933867f_ipad68+_ricerca_libreria_una_passata/riassunto.json`, 29 novembre).
+
+### 14.2 I tempi sul Mac (campo)
+
+Mac fermo (nessun'altra corsa: misura del 29 novembre 00:37-01:13, B0 della coda della parte 2), tempo di una ricerca nella libreria per
+domanda di più parole, il più breve fra le corse di ciascuna versione:
+
+| ordine (domande di più parole) | prima (build 68): mediana / 90° percentile / massimo | una passata: mediana / 90° percentile / massimo |
+|---|---|---|
+| «prima la frase esatta» (2.279) | 0,21 / 0,89 / 3,30 s | 0,26 / 0,30 / 0,46 s |
+| «per pertinenza» (568, quattro corse alternate) | 0,21 / 0,85 / 3,30 s | 0,26 / 0,29 / 0,43 s |
+
+La passata sola costa quasi lo stesso qualunque sia la domanda (legge una volta il testo di tutti i libri); il conteggio di prima costava una
+scansione per parola. Per numero di parole contate (tre caratteri o più, comprese quelle con una cifra, senza doppioni, come `LibraryWordWeights.terms`; conto
+*dedotto* dalla regola dell'app sul testo della domanda), mediana prima / dopo: 2 parole 0,10 / 0,24 s (428 domande); 3 parole 0,13 / 0,25; 4 parole 0,16 / 0,25; 5 parole 0,20 / 0,26; 6
+parole 0,23 / 0,26; 7 parole 0,26 / 0,26; 8 o più 0,44 / 0,28 s (842 domande; 90° percentile 1,40 / 0,33 s). **La passata sola perde fino a sei
+parole, pareggia a sette e vince da otto.** Proposta per il maintainer (decisione 37 lasciata com'è): contare con la scansione di prima fino a sei
+parole e con la passata sola da sette; i numeri resterebbero identici (le due vie danno gli stessi conteggi, provati a caso col seme fisso), la
+mediana resterebbe quasi quella di prima (0,22 contro 0,21 s) e la coda quella della passata sola (90° percentile 0,30 s, massimo 0,46):
+*dedotto*, combinando per domanda i tempi misurati delle due vie (conto della revisione indipendente dei documenti della parte 3).
+
+### 14.3 I tempi sull'iPad (dedotto)
+
+Nessun iPad collegato al Mac in questo giro (campo, `devicectl`: solo un iPhone non disponibile). Come nel § 13.3, i tempi sull'iPad A14 sono
+*dedotti* dai tempi del Mac col rapporto delle prestazioni a un nucleo, circa 2,2, e sono un limite inferiore.
+
+| misura | Mac (campo) | iPad A14 (dedotto, almeno) |
+|---|---|---|
+| libreria, mediana, prima → una passata | 0,21 → 0,26 s | 0,46 → 0,57 s |
+| libreria, 90° percentile | 0,89 → 0,30 s | 1,9 → 0,66 s |
+| libreria, la ricerca più lenta | 3,30 → 0,46 s | 7,3 → 1,0 s |
+
+Sull'iPad, quindi, la decisione 37 toglie le attese lunghe (un decimo delle ricerche di più parole passerebbe probabilmente i due secondi, almeno
+1,9, e la più lenta i sette) al prezzo di almeno un decimo di secondo sulla mediana (*dedotto*; da misurare su un iPad collegato).

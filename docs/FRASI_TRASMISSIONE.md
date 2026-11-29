@@ -5,6 +5,10 @@
 > radio, gli elenchi sparsi nei report (`docs/BANCO_OCR.md` § 23.7, § 40, § 47, § 48; `docs/BANCO_EMBEDDING.md` § 8); i numeri restano lì, con il
 > metodo. La storia dei numeri per versione sta in `docs/STORICO_MISURE.md`.
 >
+> *Aggiornato il 29 novembre 2026, notte (parte 3 del giro): energia, tempi e memoria sullo stesso libro (5.1-5.4), Xiaomi sulla forma rovinata
+> (3.10), vecchio contro nuovo alla cieca e col metro dei blocchi (2.7, 3.11), il perché delle scansioni vere (3.3), quale lettore per quale pagina
+> (4.18), la ricerca con la passata sola (6.14); BANCO_OCR § 49, BANCO_EMBEDDING § 14.*
+>
 > **Come si legge una voce.** Ogni frase ha un titolo breve, poi: **Frase** (da dire così, senza sigle né metri tecnici); **Numero** (con
 > l'intervallo, e fra parentesi il metro tecnico e il materiale); **Prova** (fonte = un documento, col
 > paragrafo e, dove c'è, la data; campo = misurato in questo giro; dedotto; non verificato); **Esito** rispetto all'ultima versione della frase (confermata, corretta, nuova, smentita,
@@ -48,8 +52,8 @@
 - **Frase**: «Sulle pagine scansionate pulite il lettore di Apple dentro l'app perde meno di due parole su cento: sul banco quasi quanto i modelli da scaricare, pesando le pagine come nel corpus anzi meno di GLM. Sulle scansioni vere di prove di concorso ne perde più di cinque, i modelli meno di tre.»
 - **Numero**: banco, pulita, metro per documento: via di Apple 1,57, via GLM 1,33, Xiaomi 1,13 (laboratorio); pesato sul corpus, metro per pagina: via di Apple 1,84 [1,43; 2,37], via GLM 3,07 [2,43; 3,87]; scansioni vere: Apple 5,29, GLM 2,80, Xiaomi 2,29 (laboratorio).
 - **Prova**: fonte (BANCO_OCR § 48); la stima pesata della build 5 è campo del doppio controllo del registro (STORICO_MISURE § 10).
-- **Esito**: nuova. **Da aggiornare** (parte 3: quale lettore per quale tipo di documento, con gli intervalli); si può dire così intanto.
-- **Rif.**: BANCO_OCR § 48.
+- **Esito**: nuova. Per tipo di pagina: frase 4.18 (BANCO_OCR § 49.5, senza intervalli: le pagine di ciascun tipo sono poche).
+- **Rif.**: BANCO_OCR § 48, § 49.5.
 
 ### 1.5 Il costo vero era la catena, e la build 5 lo toglie quasi tutto
 - **Frase**: «Il costo di restare con gli strumenti di Apple non stava nel lettore, ma nella catena che mette in ordine la pagina: sui codici a due colonne chiamava "glosse a margine" le righe della seconda colonna e non le leggeva. Dalla build 5 del Mac le legge: pesate sul corpus, le parole perse scendono da sette su cento a meno di due.»
@@ -60,11 +64,11 @@
 - **Rif.**: BANCO_OCR § 35.1, § 48; STORICO_MISURE § 2.
 
 ### 1.6 Quanto pesava la catena prima
-- **Frase**: «Prima della build 5 la catena faceva più di tre quarti della perdita: il lettore di Apple perdeva meno di due parole su cento, all'orecchio ne mancavano più di sette.»
-- **Numero**: lettore 1,7, all'orecchio 7,6, quota della catena 77 per cento (attribuzione esatta, pesata sul corpus col livello B e l'estensione; codice della fotografia del laboratorio).
-- **Prova**: fonte (BANCO_OCR § 35.1, § 40 frase 1; 20 novembre), misurato sul codice della fotografia; che valga per le build 3 e 4 è dedotto (nella serie omogenea del registro la via di Apple della fotografia e delle build 3 e 4 perde le stesse parole).
-- **Esito**: corretta come storia: al presente non vale più. **Da aggiornare** (parte 3: la quota della catena sul codice di oggi).
-- **Rif.**: BANCO_OCR § 35.1, § 40 frase 1; STORICO_MISURE § 2.
+- **Frase**: «Prima della build 5 la catena faceva più di tre quarti della perdita: il lettore di Apple perdeva meno di due parole su cento, all'orecchio ne mancavano più di sette. Con la build 5 all'orecchio ne mancano meno di due.»
+- **Numero**: lettore 1,7, all'orecchio 7,6, quota della catena 77 per cento (attribuzione esatta, pesata sul corpus col livello B e l'estensione; codice della fotografia del laboratorio); con la build 5 all'orecchio 1,84 [1,43; 2,37] (pesato, metro per pagina, metodo del 28 novembre).
+- **Prova**: fonte (BANCO_OCR § 35.1, § 40 frase 1; 20 novembre; STORICO_MISURE § 2). Che ora la perdita sia quasi tutta del lettore è *dedotto* da numeri non omogenei (le due pesature non lo sono, STORICO_MISURE § 2): non si dice in onda finché la quota della catena non è rifatta sul codice di oggi.
+- **Esito**: corretta (la parte di prima resta come storia; la seconda frase è nuova).
+- **Rif.**: BANCO_OCR § 35.1, § 40 frase 1, § 48; STORICO_MISURE § 2.
 
 ### 1.7 Il riquadro spostato
 - **Frase**: «Un difetto nel disegnare le pagine col riquadro di ritaglio spostato costava al modello d'impaginazione dell'app quasi tutti i titoli dei quattro volumi che ce l'hanno: ne trovava 17 su 1.086. Corretto nel modulo comune di iPad e Mac, ne trova 837.»
@@ -121,11 +125,11 @@
 - **Rif.**: BANCO_OCR § 40 frase 24.
 
 ### 2.7 Il metro dei blocchi: che cosa si sente male
-- **Frase**: «Per chi ascolta non contano solo le parole: conta che una nota arrivi col suo numero e che un pezzo di frase non sia detto come un titolo. Contati così, sul banco, la via di Apple ha 810 pezzi detti male, GLM 730; Xiaomi, in laboratorio, 801.»
-- **Numero**: difetti del metro dei blocchi sul banco (pulita): Apple 810, GLM 730, Xiaomi 801 (laboratorio); false note 86, 57, 112 (52 delle 112 di Xiaomi su due pagine d'indice).
-- **Prova**: fonte (BANCO_OCR § 48).
-- **Esito**: nuova. **Da aggiornare** (parte 3: vecchio contro nuovo col metro dei blocchi e un giudice alla cieca su un campione).
-- **Rif.**: BANCO_OCR § 48.
+- **Frase**: «Per chi ascolta non contano solo le parole: conta che una nota arrivi col suo numero e che un pezzo di frase non sia detto come un titolo. Contati così, sul banco, la via di Apple ha 810 pezzi detti male, GLM 730; Xiaomi, in laboratorio, 801. La build 5 ha aggiunto circa duemilaquattrocento parole all'ascolto, lasciando questi difetti quasi com'erano.»
+- **Numero**: difetti del metro dei blocchi sul banco (pulita): Apple 810, GLM 730, Xiaomi 801 (laboratorio); false note 86, 57, 112 (52 delle 112 di Xiaomi su due pagine d'indice). Build 4 → build 5: parole lette Apple 61.290 → 63.751, GLM 60.088 → 62.482 (su 62.790 vere); difetti Apple 802 → 810, GLM 730 → 730 (con GLM le false note scendono da 65 a 57 e i blocchi spezzati salgono da 185 a 191); note giuste uguali (Apple 17, GLM 127 su 178).
+- **Prova**: fonte (BANCO_OCR § 48); campo per vecchio contro nuovo (BANCO_OCR § 49.3, 29 novembre).
+- **Esito**: confermata la parte di prima; nuova la parte sul passaggio dalla build 4 alla build 5 (§ 49.3, con la prova alla cieca: frase 3.11).
+- **Rif.**: BANCO_OCR § 48, § 49.3.
 
 ### 2.8 Le tabelle annunciate, anche dove l'annuncio si impila
 - **Frase**: «Quando una tabella continua da una pagina all'altra, a volte l'annuncio arriva una pagina prima, o due annunci arrivano di fila: è un difetto d'ascolto nuovo, su tabelle che prima non si annunciavano affatto.»
@@ -151,11 +155,11 @@
 - **Rif.**: BANCO_OCR § 48.
 
 ### 3.3 Sulle scansioni vere la regola delle colonne non cambia nulla
-- **Frase**: «Sulle scansioni vere di prove di concorso la correzione delle colonne non sposta nulla.»
-- **Numero**: parole perse identiche prima e dopo: Apple 5,29, GLM 2,80 (75 pagine).
-- **Prova**: fonte per i numeri (BANCO_OCR § 48). Il perché è **da aggiornare** (parte 3: spiegazione per caratteristiche della pagina); fino ad allora si dice solo la frase qui sopra.
-- **Esito**: nuova.
-- **Rif.**: BANCO_OCR § 48.
+- **Frase**: «Sulle scansioni vere di prove di concorso la correzione delle colonne non sposta nulla, perché lì non c'era niente da correggere: la catena non scambiava nessuna colonna per note a margine, e la regola non è mai scattata.»
+- **Numero**: parole perse identiche pagina per pagina sulle 14 pagine con la verità: Apple 187 su 3.534 (5,29 per cento), GLM 99 (2,80); contatori dell'innesto delle regioni: zero glosse riportate a corpo sui 24 documenti (sul banco 38 con Apple, 36 con GLM). Sul banco il calo viene tutto dalle 20 pagine a due colonne (Apple 2.614 → 243 parole perse).
+- **Prova**: campo (BANCO_OCR § 49.4, dai dati già prodotti); che siano pagine a una colonna è *dedotto*.
+- **Esito**: confermata, col perché.
+- **Rif.**: BANCO_OCR § 48, § 49.4.
 
 ### 3.4 Le pagine ruotate
 - **Frase**: «Sul Mac una pagina ruotata si legge come diritta: fino alla build 2, sulle pagine girate di un quarto di giro, se ne perdeva il terzo alto, più di una parola su quattro; oggi, col lettore di Apple, circa una su cento.»
@@ -201,11 +205,18 @@
 - **Rif.**: BANCO_OCR § 27.
 
 ### 3.10 Xiaomi sulle scansioni rovinate
-- **Frase**: «Sul banco, anche sulle scansioni rovinate Xiaomi perde poco più di una parola su cento.»
-- **Numero**: banco degradato 1,23 (GLM 1,38, Apple 1,46); sulle 485 pagine nuove, pulite, 1,92 (GLM 2,52; BANCO_OCR § 48); livello B con l'estensione, degradata: **da aggiornare** (parte 3, corsa in coda dalle 22:02 del 28 novembre).
-- **Prova**: fonte per il banco (BANCO_OCR § 48); campo per il livello B quando arriva.
+- **Frase**: «Sulle pagine scelte dal corpus, anche rovinate, Xiaomi, ancora in prova, perde circa due parole su cento, quante sulle pulite: è il migliore dei tre lettori anche lì.»
+- **Numero**: 485 pagine del livello B con l'estensione, degradata: Xiaomi 1,96 (pulita 1,92), GLM 2,58, Apple 2,10; lettere sbagliate 0,03, 0,07, 0,10 per cento; banco degradato: 1,23 (GLM 1,38, Apple 1,46).
+- **Prova**: campo per il livello B (BANCO_OCR § 49.1, 29 novembre); fonte per il banco (§ 48). Xiaomi è una voce provvisoria (decisione 39), misurata in laboratorio attraverso la via dell'app.
+- **Esito**: nuova per il livello B; confermata per il banco (la frase di prima, «sul banco, poco più di una parola su cento», vale ancora).
+- **Rif.**: BANCO_OCR § 48, § 49.1.
+
+### 3.11 Vecchio contro nuovo, alla cieca
+- **Frase**: «Alla cieca, su tredici pagine in cui la lettura di prima e quella nuova differiscono, lette con i due lettori dell'app, un modello usato come giudice ha preferito la lettura nuova in tutti i ventiquattro confronti: quasi sempre nettamente sulle pagine a due colonne, di poco sulle altre.»
+- **Numero**: 24 confronti su 24 (12 per lettore), su 13 pagine diverse (11 in comune ai due lettori) di 5 documenti del banco; nette 10, tutte sulle due colonne (5 su 6 per lettore); lievi 14. Il difetto che resta: le note della colonna destra tornano, ma dette come testo (5 delle 6 pagine a due colonne per lettore).
+- **Prova**: campo (BANCO_OCR § 49.3, 28 novembre); il giudice è un modello, non una persona che ascolta (che il suo giudizio valga per chi ascolta è *dedotto*), e il campione è fatto solo di pagine dove le letture cambiano (24 su 185 con Apple, 22 con GLM).
 - **Esito**: nuova.
-- **Rif.**: BANCO_OCR § 48.
+- **Rif.**: BANCO_OCR § 49.3.
 
 ## 4. I modelli a confronto
 
@@ -326,35 +337,44 @@
 - **Frase**: **da aggiornare** (parte 4 di questo giro: un modello locale usato come giudice, solo dove c'è un dubbio, porta verso zero gli errori senza inventarne?).
 - **Rif.**: `docs/BANCO_CORRETTORE.md` (in scrittura).
 
+### 4.18 Quale lettore per quale pagina
+- **Frase**: «Sulle pagine scansionate dei due codici del nostro corpus, che sono a due colonne, il lettore di Apple perde meno parole di tutti: la metà di Xiaomi, che è ancora in prova, e un terzo di GLM. Su tabelle, sommari e indici è il peggiore, e lì il migliore è Xiaomi.»
+- **Numero**: parole perse, 485 pagine del livello B con l'estensione, pulita, build 5: codici (58 pagine, tutte di due volumi) Apple 1,64, Xiaomi 3,17, GLM 5,20; due colonne (43 pagine, 39 degli stessi due volumi) 1,66, 3,32, 5,40; tabelle (37) Xiaomi 3,26, GLM 7,55, Apple 14,75; sommari e indici (24) Xiaomi 2,07, GLM 3,31, Apple 10,09. Nella degradata lo stesso quadro nelle parole perse.
+- **Prova**: campo (BANCO_OCR § 49.5); Xiaomi voce provvisoria (decisione 39), misurata in laboratorio attraverso la via dell'app; senza intervalli (pochi documenti per tipo: per i codici due volumi).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 49.5; la proposta sul lettore preimpostato nel § 49.6.
+
 ## 5. I costi
 
 ### 5.1 Quanto tempo a pagina, e per un libro
-- **Frase**: «A Mac fermo, il lettore di Apple legge una pagina scansionata in un terzo di secondo, Xiaomi in otto secondi, GLM in dodici: un libro di 300 pagine sono meno di due minuti, circa quaranta minuti, circa un'ora.»
-- **Numero**: 0,36, 7,95 e 11,78 secondi a pagina (via dell'app, 41 pagine pulite di tre estratti, lettori dal vivo, codice `5ef516d`; Xiaomi in laboratorio); 300 pagine: 1,8 minuti, 40 minuti, 59 minuti (dedotto dai tempi a pagina).
-- **Prova**: fonte (BANCO_OCR § 48, in fondo; 28 novembre).
-- **Esito**: corretta (la frase sui costi del § 40 diceva un minuto e mezzo, un'ora, 37 minuti; il confronto non è omogeneo: altro materiale, e i 37 minuti di Xiaomi della T29 erano il lettore da solo). **Da aggiornare** (parte 3: tempi ed energia sul codice di oggi, sullo stesso libro della T29, con gli accumulatori).
-- **Storia**: nella T29 (300 pagine di fila di un volume denso, codice della fotografia) la mediana era 0,28 e 11,7 secondi, la media 0,31 e 11,79: altro materiale e altro metro, non un rallentamento (STORICO_MISURE § 10); il confronto omogeneo, sullo stesso libro, arriva dalla parte 3.
-- **Rif.**: BANCO_OCR § 37, § 48.
+- **Frase**: «A Mac fermo, il lettore di Apple legge una pagina scansionata in un terzo di secondo, Xiaomi, ancora in prova, in sette secondi e mezzo, GLM in dodici: un libro di 300 pagine sono un minuto e mezzo, trentotto minuti, un'ora.»
+- **Numero**: 0,32, 7,51 e 11,91 secondi a pagina; 300 pagine: 94-96 s misurati (Apple), 0,63 e 0,99 ore (dedotti dalle corse di una e di 60 pagine) (libro scansionato di 300 pagine della T29, codice della build 5 `5ef516d`, due passate a ordine invertito; Xiaomi in laboratorio).
+- **Prova**: campo (BANCO_OCR § 49.2, 28-29 novembre); *dedotti* i totali del libro di Xiaomi e GLM.
+- **Esito**: corretta per Xiaomi (prima otto secondi e circa quaranta minuti, su altro materiale: 41 pagine di tre estratti, § 48); confermata per GLM e Apple.
+- **Storia**: nella T29 (lo stesso libro, codice della fotografia del laboratorio `13d02d9`) la mediana era 0,28 e 11,7 secondi, la media 0,31 e 11,79; il 28 novembre, su 41 pagine di tre estratti, 0,36, 7,95 e 11,78 (§ 48); ora, sullo stesso libro della T29 e col codice della build 5, 0,32, 7,51 e 11,91.
+- **Rif.**: BANCO_OCR § 37, § 48, § 49.2.
 
 ### 5.2 Quanta energia
-- **Frase**: «Leggere un libro di 300 pagine con GLM sul Mac costa circa 54 wattora sopra il consumo a riposo.»
-- **Numero**: 650 joule a pagina, 54 wattora per 300 pagine (via GLM, codice della build 2, telemetria di prima della correzione del § 47).
-- **Prova**: fonte (BANCO_OCR § 37, T29).
-- **Esito**: **da aggiornare** (parte 3: rifatta sul codice di oggi con gli accumulatori; il § 47 ha mostrato che la telemetria letta ogni secondo si aggiorna una volta al minuto).
-- **Rif.**: BANCO_OCR § 37, § 47.
+- **Frase**: «Leggere un libro scansionato di 300 pagine con GLM sul Mac costa circa 57 wattora sopra il consumo a riposo; con Xiaomi, in laboratorio, 31; col lettore di Apple poco più di un terzo di wattora.»
+- **Numero**: 686, 371 e 4,4 joule a pagina; per 300 pagine 57,1, 30,9 e 0,36 wattora (61,7, 33,8 e 0,48 col riposo) (energia al netto del riposo, metodo degli accumulatori, due passate a ordine invertito con scarto fra le passate sotto l'1 per cento sui joule; codice della build 5). GLM e Xiaomi hanno letto la prima pagina e le prime 60: il loro libro di 300 pagine è una proiezione (corsa di una pagina più 299 volte l'energia a pagina); Apple ha letto il libro intero.
+- **Prova**: campo per i joule a pagina e per il libro intero di Apple (BANCO_OCR § 49.2); *dedotto* il libro di 300 pagine di GLM e di Xiaomi.
+- **Esito**: corretta (54 → 57 wattora per GLM; *non omogeneo* in tre cose cambiate insieme: il codice, della fotografia contro la build 5; il metodo, la telemetria letta ogni secondo contro gli accumulatori; il materiale, le 300 pagine lette contro le prime 60 proiettate).
+- **Storia**: 650 joule a pagina e 54 wattora nella T29 (§ 37, codice della fotografia del laboratorio `13d02d9`, telemetria di prima della correzione del § 47) → 686 joule e 57 wattora (§ 49.2).
+- **Rif.**: BANCO_OCR § 37, § 47, § 49.2.
 
 ### 5.3 Memoria
-- **Frase**: «Per leggere una scansione GLM occupa poco meno di tre gigabyte di memoria, Xiaomi poco più di due, il lettore di Apple mezzo.»
-- **Numero**: picco di memoria residente 2,56-2,74 GB (GLM), 2,09-2,24 (Xiaomi, laboratorio), 0,54-0,58 (Apple).
-- **Prova**: fonte (BANCO_OCR § 48).
-- **Esito**: nuova.
-- **Rif.**: BANCO_OCR § 48.
+- **Frase**: «Per leggere una scansione breve GLM occupa circa due gigabyte e mezzo di memoria, Xiaomi, ancora in prova, due, il lettore di Apple mezzo; ma la memoria cresce con le pagine: per un libro di 300 pagine anche il lettore di Apple arriva a due gigabyte e mezzo.»
+- **Numero**: picco di memoria residente: Apple 0,41 GB per una pagina, 2,57 per 300; GLM 2,43-2,48 per una, 2,97 per 60; Xiaomi 2,04 per una, 2,47 per 60 (laboratorio); circa 7-9 MB in più a pagina; sui documenti del § 48: GLM 2,56-2,74, Xiaomi 2,09-2,24, Apple 0,54-0,58. Concorda con la T29, che sullo stesso libro intero aveva misurato un'impronta di picco di 2,3 GB con Apple e 3,7 con GLM (§ 37).
+- **Prova**: campo (BANCO_OCR § 49.2); fonte per la T29 (§ 37); il perché della crescita (la cache delle immagini del documento, aperto per tutto il libro) è *dedotto*.
+- **Esito**: corretta (la frase di prima valeva solo per i documenti brevi; per i libri lunghi la T29 l'aveva già smentita).
+- **Rif.**: BANCO_OCR § 37, § 48, § 49.2.
 
 ### 5.4 Qualità contro tempo
-- **Frase**: **da aggiornare** (parte 3: quanto recupera ogni secondo in più, per tipo di documento, sul codice di oggi). Al banco, fra i lettori del laboratorio: ogni secondo in più rispetto al lettore di Apple recupera 0,78 punti di parole perse con Surya e 0,15 con GLM a piena precisione.
-- **Prova**: fonte (BANCO_OCR § 47, frase 30).
-- **Esito**: corretta per Surya (prima 0,69, con altre basi: non omogeneo), confermata per GLM.
-- **Rif.**: BANCO_OCR § 47.
+- **Frase**: «Col codice di oggi i secondi in più di GLM comprano parole solo su certe pagine: sulle scansioni vere di prove di concorso ne perde la metà del lettore di Apple, ma sulle pagine scelte dal corpus ne perde un po' di più. Comprano quasi ovunque lettere giuste, e soprattutto le tabelle, i sommari e gli indici.»
+- **Numero**: build 5, parole perse Apple / GLM: scansioni vere 5,29 / 2,80 (187 e 99 parole su 3.534); banco 1,57 / 1,33 (metro per documento); 485 pagine del livello B con l'estensione, pulita, 2,05 / 2,52 (Xiaomi 1,92); pesate sul corpus 1,84 / 3,07; lettere sbagliate sul livello B 0,14 / 0,06 per cento (Xiaomi 0,02); tabelle 14,75 / 7,55 (3,26); sommari e indici 10,09 / 3,31 (2,07); tempi a pagina 0,32 / 11,9 s (Xiaomi 7,5). Al banco, fra i lettori del laboratorio: ogni secondo in più rispetto al lettore di Apple recupera 0,78 punti di parole perse con Surya e 0,15 con GLM a piena precisione.
+- **Prova**: campo (BANCO_OCR § 49.2, § 49.5); fonte per il banco, le scansioni vere e il pesato (STORICO_MISURE § 2) e per i lettori del laboratorio (§ 47, frase 30).
+- **Esito**: nuova per la via dell'app; confermata per i lettori del laboratorio (0,78 e 0,15, come nella versione di prima).
+- **Rif.**: BANCO_OCR § 47, § 49.2, § 49.5; STORICO_MISURE § 2.
 
 ### 5.5 L'energia dei lettori del laboratorio
 - **Frase**: «Al banco, sopra il consumo a riposo, Granite consuma circa 170 joule a pagina, Surya 210, GLM a piena precisione 500.»
@@ -486,11 +506,12 @@
 - **Rif.**: BANCO_EMBEDDING § 5.5.
 
 ### 6.14 Quanto è veloce la ricerca
-- **Frase**: «Sul Mac una ricerca di più parole nella libreria di 55 documenti risponde di solito in un quinto di secondo, una volta su dieci in quasi un secondo. Sull'iPad del 2020 non è ancora misurata: ci vorrà almeno il doppio.»
-- **Numero**: Mac mediana 0,20 s, 90° percentile 0,85 s (codice `e6b2cdf`; con la build 68 0,22 s); iPad A14 almeno 0,44-0,48 s e 1,9-2,0 s (dedotto, limite inferiore).
-- **Prova**: fonte (BANCO_EMBEDDING § 12.5, § 13.3).
-- **Esito**: nuova. **Da aggiornare** (parte 2: il conteggio di tutte le parole in una passata, decisione 37, con i tempi rimisurati).
-- **Rif.**: BANCO_EMBEDDING § 12.5, § 13.3.
+- **Frase**: «Sul Mac, oggi, una ricerca di più parole nella libreria di 55 documenti risponde di solito in un quinto di secondo, ma una volta su dieci ci vuole quasi un secondo, e la più lenta più di tre. Col conteggio nuovo, pronto per la prossima build, risponde in un quarto di secondo e anche la più lenta resta sotto il mezzo secondo. Sull'iPad del 2020 non è ancora misurata: ci vorrà almeno il doppio.»
+- **Numero**: Mac, le 2.279 domande di più parole delle 2.402 del banco, risultati identici: build 68 mediana 0,21 s, 90° percentile 0,89, massimo 3,30; conteggio nuovo (ramo della decisione 37, `933867f`, non ancora caricato) 0,26, 0,30 e 0,46; iPad A14, col conteggio nuovo, almeno 0,57 s di mediana, 0,66 al 90° percentile e 1,0 al massimo (dedotto, limite inferiore; con la build 68 almeno 0,46, 1,9 e 7,3).
+- **Prova**: campo per il Mac (BANCO_EMBEDDING § 14.2, 29 novembre); dedotto per l'iPad (§ 14.3). Se la trasmissione arriva prima della build col conteggio nuovo, la seconda frase si dice al futuro o si toglie.
+- **Esito**: confermata per la build 68 (0,20 e 0,85 s con `e6b2cdf`, ora 0,21 e 0,89); nuova per il conteggio nuovo. Proposta al maintainer: la scansione di prima fino a sei parole e la passata sola da sette (§ 14.2).
+- **Storia**: mediana 0,20 e 90° percentile 0,85 s con `e6b2cdf` (§ 12.5); 0,22 s di mediana con la build 68 misurata su `60f66ff` (§ 13); 0,21 e 0,89 con la build 68 (§ 14.2); 0,26 e 0,30 con la passata sola.
+- **Rif.**: BANCO_EMBEDDING § 12.5, § 13.3, § 14.
 
 ## 7. Le esperienze operative
 

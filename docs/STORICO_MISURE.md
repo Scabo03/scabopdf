@@ -55,6 +55,11 @@ Xiaomi (laboratorio, `5ef516d`, campo): 1,23 (pulita 1,13).
 **Livello B con l'estensione, 485 pagine, pulita** (§ 44.2, metro per pagina = per documento: un documento per pagina): fotografia Apple
 5,02, GLM 4,61; build 3 e 4 Apple 5,02, GLM 5,40; regola delle colonne (`fdbf30e`) e Mac build 5 (`5ef516d`, identica) Apple 2,05, GLM 2,52.
 Degradata: fotografia 4,61 e 4,38; build 3 e 4 4,61 e 4,96; regola delle colonne e build 5 2,10 e 2,58. *Non omogeneo* con il banco (altre pagine, altro peso dei codici).
+Xiaomi (laboratorio, voce provvisoria, codice della build 5 `5ef516d`): pulita 1,92 (§ 48, 28 novembre), **degradata 1,96** (campo del 29 novembre,
+BANCO_OCR § 49.1).
+*Per tipo di pagina* (le «situazioni» dei manifesti; una pagina può averne più d'una; pulita, build 5, BANCO_OCR § 49.5, campo): codici (58 pagine)
+Apple 1,64, GLM 5,20, Xiaomi 3,17; tabelle (37) 14,75, 7,55, 3,26; sommari e indici (24) 10,09, 3,31, 2,07; materiali di studio (28) 3,59, 3,35,
+0,79. *Non omogeneo* con le righe per insieme (sottoinsiemi delle stesse pagine).
 
 **Pesato sul corpus** (livello B + estensione insieme, metro per pagina, pesi delle pagine del corpus). Serie omogenea, rifatta dal doppio
 controllo del 28-29 novembre (§ 10) con il metodo del 28 novembre (pesi ricalcolati sulle 463 pagine con la verità, stesso strumento):
@@ -120,6 +125,12 @@ sulla pulita e 48 sulla degradata.
 Sulle pagine di continuazione di due tabelle lunghe la verità del § 47 non conta alcune tabelle vere (otto regioni candidate per configurazione,
 giudicate contro la pagina il 28 novembre: fonte il diario di quel giro, non il § 48): i numeri del 28 novembre riportano le due cose separate.
 
+**Metro dei blocchi, banco del giro 1** (52 documenti, 62.790 parole vere; BANCO_OCR § 49.3, campo del 29 novembre): build 4 (`2bdba4d` del
+laboratorio, le migliorie del 28 spente) → build 5 (`5ef516d`): pulita, parole lette Apple 61.290 → 63.751, GLM 60.088 → 62.482; difetti senza le
+testatine 802 → 810 e 730 → 730; note giuste (su 178) 17 e 127, invariate; degradata, parole lette 61.754 → 63.783 e 61.335 → 63.459, difetti
+735 → 751 e 775 → 781. **Prova alla cieca, vecchio contro nuovo** (§ 49.3, campo del 28 novembre): la build 5 preferita in 24 confronti su 24 (12
+per lettore, 13 pagine diverse di 5 documenti; 10 nette, tutte sulle due colonne); giudice: un modello.
+
 ## 5. Ricerca
 
 **Nel libro** (BANCO_EMBEDDING § 12.1; S@1 = primo risultato giusto, S@10 = fra i primi dieci; domande e verità del banco embedding)
@@ -149,9 +160,14 @@ posto; «prima la frase esatta» 0,393 (BANCO_EMBEDDING § 13.2).
 | prima ricerca di più parole nel volume più grande, iPad A14 | `94f8889` | almeno 1,4 s; poi circa 15 ms (*dedotto*) | BANCO_EMBEDDING § 13.3 |
 | Xiaomi-OCR-0 nel motore dell'app, Mac (laboratorio) | `e6b2cdf` + il lavoro poi entrato in `a688328` (dopo la riscrittura `da53d1e`) | 6,4 e 8,6 s a pagina del solo lettore (la via intera 7,2 e 9,2 s), col caricamento, due pagine; picco 2,07 GB | BANCO_OCR § 48 |
 | via delle scansioni a Mac fermo, 41 pagine pulite di tre estratti delle tabelle, lettori dal vivo, secondi totali diviso pagine: Xiaomi / GLM / Apple (*non omogeneo* con la T29: altro materiale, media invece di mediana) | `5ef516d` (Mac build 5; Xiaomi voce provvisoria) | 7,95 / 11,78 / 0,36 s a pagina; picco di memoria 2,2 / 2,7 / 0,6 GB (campo, 28 novembre 15:56-16:10, alimentazione collegata dalle 15:57; tre estratti) | BANCO_OCR § 48, in fondo |
+| via delle scansioni dell'app a Mac fermo, libro scansionato di 300 pagine (T29) e i suoi sottoinsiemi di 1 e 60 pagine, energia al netto del riposo col metodo degli accumulatori (§ 47), due passate a ordine invertito | `5ef516d` (Mac build 5; Xiaomi voce provvisoria) | a pagina: Apple 0,32 s e 4,4 J, GLM 11,91 s e 686 J, Xiaomi 7,51 s e 371 J; un libro di 300 pagine: Apple circa un minuto e mezzo e 0,36 Wh (misurato), GLM circa un'ora e 57,1 Wh (61,7 col riposo), Xiaomi 38 minuti e 30,9 Wh (GLM e Xiaomi *dedotti*: proiezione dalle corse di 1 e 60 pagine) | BANCO_OCR § 49.2 |
+| picco di memoria residente della via delle scansioni, per lunghezza del libro | `5ef516d` | Apple 0,41 GB per una pagina, 2,57 per 300; GLM 2,43-2,48 per una, 2,97 per 60; Xiaomi 2,04 per una, 2,47 per 60: cresce di circa 7-9 MB a pagina (concorda con la T29: impronta di picco 2,3 GB con Apple e 3,7 con GLM sul libro intero, § 37) | BANCO_OCR § 49.2 |
+| ricerca nella libreria, Mac, 2.279 domande di più parole (delle 2.402 del banco), 55 documenti: conteggio di prima → tutte le parole in una passata (decisione 37) | `73d703a` (= build 68) → `933867f` (ramo della parte 2) | mediana 0,21 → 0,26 s, 90° percentile 0,89 → 0,30 s, massimo 3,30 → 0,46 s; risultati identici in tutte le domande | BANCO_EMBEDDING § 14.2 |
+| ricerca nella libreria, iPad A14, conteggio di prima → una passata | idem | mediana almeno 0,46 → 0,57 s, 90° percentile almeno 1,9 → 0,66 s, massimo almeno 7,3 → 1,0 s (*dedotto*: rapporto a un nucleo, circa 2,2) | BANCO_EMBEDDING § 14.3 |
 
-*Non omogeneo*: l'energia della frase 29 è dei lettori del laboratorio, non della via dell'app (la via GLM dell'app è esclusa dalla serie
-d'energia per decisione del maintainer del 25 novembre). Sull'iPad i tempi della ricerca non sono mai stati misurati (*non misurato*).
+*Non omogeneo*: l'energia della frase 29 è dei lettori del laboratorio, non della via dell'app (la via GLM dell'app era esclusa dalla serie
+d'energia del 25 novembre per decisione del maintainer; è misurata nel giro «chiusura, misure e correttore», riga della via delle scansioni
+dell'app qui sopra). Sull'iPad i tempi della ricerca non sono mai stati misurati (*non misurato*).
 
 ## 7. Valori corretti o tolti nella storia
 
@@ -163,9 +179,11 @@ d'energia per decisione del maintainer del 25 novembre). Sull'iPad i tempi della
 | Marker | ultimo (sul banco, tredici lettori) | § 23.7, frase 19 | terzo su sette, sulle 463 pagine nuove: *altro materiale* | § 47, frase 19 |
 | qualità contro tempo, Surya | 0,69 punti di parole perse recuperati per secondo | § 23.7, frase 30 (T18) | 0,78 (con altre basi: *non omogeneo*) | § 47, frase 30 (`5bfff6a`, `2b8ec3b`) |
 | parole fuori dalla lettura della via delle scansioni che erano glosse finte | 82 per cento | § 48 (prima stesura) | *non verificato* (stima non ritrovata in un'uscita salvata; la T8 dà il 64 per cento con Apple e il 74 con GLM) | § 48 (`71e0f7d`) |
+| energia di un libro di 300 pagine con GLM | 650 J a pagina, 54 Wh (codice della fotografia del laboratorio `13d02d9`, 300 pagine lette, telemetria letta ogni secondo) | § 37, T29 | 686 J a pagina, 57 Wh netti (codice della build 5, accumulatori, prime 60 pagine e proiezione): *non omogeneo*, codice, metodo e materiale insieme | BANCO_OCR § 49.2 (giro «chiusura, misure e correttore») |
+| memoria della via delle scansioni, lettore di Apple | «mezzo gigabyte» (0,54-0,58 GB) | § 48, frase 5.3 | vero per i documenti brevi; la memoria cresce con le pagine: 2,57 GB per un libro di 300 pagine (la T29 l'aveva già mostrato per i libri lunghi: 2,3 GB d'impronta, § 37) | BANCO_OCR § 49.2 |
 
 La ricerca nella storia del repo dei numeri cambiati (`git log -S`) è cominciata da questi; il doppio controllo del 28-29 novembre (§ 10) ne
-ha aggiunto due e ha corretto il rapporto dell'energia.
+ha aggiunto due e ha corretto il rapporto dell'energia; il giro «chiusura, misure e correttore» ne ha aggiunto due (energia del libro e memoria).
 
 ## 8. Che cosa dice, in breve (dedotto dalle righe sopra)
 
@@ -182,12 +200,11 @@ ha aggiunto due e ha corretto il rapporto dell'energia.
 
 ## 9. Da completare (giro di misura sulle build nuove)
 
-- Xiaomi sulla forma degradata del livello B con l'estensione: previsto il 28 novembre dopo le suite e non fatto, perché la coda è passata alle
-  build (la degradata di Xiaomi è misurata sul banco e sugli estratti). *In corsa nel giro del 28-29 novembre (da aggiornare).*
+- *Chiuso il 29 novembre:* Xiaomi sulla forma degradata del livello B con l'estensione, 1,96 (§ 2; BANCO_OCR § 49.1).
 - Nella ricerca, «fra i primi dieci» coi predefiniti (esatte prima) è un limite superiore (BANCO_EMBEDDING § 13, «una cautela»): non va messo in fila
   con le righe di prima senza questa avvertenza (detto ora anche nella tabella del § 5).
-- I tempi della ricerca sull'iPad (finora solo *dedotti*) e l'energia della via delle scansioni dell'app sulle build nuove (i tempi a Mac fermo
-  della build 5 sono misurati, sezione 6). *L'energia è in corsa nel giro del 28-29 novembre (da aggiornare).*
+- I tempi della ricerca sull'iPad: ancora *dedotti* (nessun iPad collegato nemmeno il 29 novembre); quelli del Mac con la passata sola sono
+  misurati (sezione 6). *Chiusa il 29 novembre:* l'energia della via delle scansioni dell'app sulla build 5 (sezione 6; BANCO_OCR § 49.2).
 - La ricerca completa nella storia del repo dei numeri poi corretti o tolti, fino alla migrazione a Swift.
 - *Chiuso dal doppio controllo:* la stima pesata sul corpus per le build 3 e 4 (§ 2).
 
