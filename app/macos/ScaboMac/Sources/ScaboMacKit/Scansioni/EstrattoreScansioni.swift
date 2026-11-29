@@ -107,6 +107,12 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
     /// resta non letta e la lettura va avanti; se il lettore non risponde più, si dice subito invece di aspettare su ogni pagina).
     public static let nonLetteDiFilaMassime = 3
 
+    /// Ogni quante pagine (tentate: lette o no) si riapre il documento PDF, per liberare ciò che il documento tiene in memoria delle
+    /// pagine già disegnate (BANCO_OCR § 49.2 e § 49.7).
+    public static let paginePerDocumento = 16
+    /// Il periodo della riapertura per questa lettura: lo cambiano solo le prove (parità della resa, file sostituito a metà).
+    var paginePerDocumentoInUso = EstrattoreScansioni.paginePerDocumento
+
     /// La memoria libera che serve a GLM-OCR (misurata al banco: circa 7,5 GB al massimo, referto del giro § 2).
     public static let memoriaGlmGB = 8
 
@@ -114,8 +120,9 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
     /// novembre 2026): a Mac fermo, su 41 pagine, al più 2,24 GB residenti e 1,35 GB d'impronta (BANCO_OCR § 48, «da 2,09 a 2,24 GB»;
     /// l'impronta dalle uscite di `/usr/bin/time -l` del laboratorio del giro «scansioni, ricerca e build»); su 60 pagine di un libro,
     /// 2,47 GB residenti e 1,59 d'impronta (serie d'energia del giro «chiusura, misure e correttore», 29 novembre). La soglia è circa il
-    /// doppio del picco residente. Il picco cresce con le pagine del libro (circa 6-7 MB a pagina, la stessa crescita degli altri
-    /// lettori: BANCO_OCR § 49), quindi per un libro molto lungo la soglia è stretta. Xiaomi resta una voce provvisoria (decisione 39):
+    /// doppio del picco residente. Il picco cresceva con le pagine del libro (circa 6-7 MB a pagina, la stessa crescita degli altri
+    /// lettori: BANCO_OCR § 49.2); con la riapertura del documento ogni `paginePerDocumento` pagine, sul libro di 300 pagine col lettore
+    /// di Apple, il picco residente scende da 2,57 a 1,19 GB (§ 49.7); con Xiaomi su un libro lungo non è misurato. Xiaomi resta una voce provvisoria (decisione 39):
     /// la soglia vale quando l'app lo offrirà.
     public static let memoriaXiaomiGB = 4
 
@@ -315,13 +322,35 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
             }
         }
         let url = uri.hasPrefix("file:") ? (URL(string: uri) ?? URL(fileURLWithPath: uri)) : URL(fileURLWithPath: uri)
-        guard let doc = PDFDocument(url: url) else { problema = .pdfNonLeggibile; throw Problema.pdfNonLeggibile }
+        guard var doc = PDFDocument(url: url) else { problema = .pdfNonLeggibile; throw Problema.pdfNonLeggibile }
+        // La riapertura del documento (BANCO_OCR § 49.7) vale solo finché il file è lo stesso dell'apertura: senza la sua identità non
+        // si riapre mai, e si resta col documento aperto all'inizio come prima della cura.
+        let identita = IdentitaFile.di(url)
+        var riapertura = identita != nil
+        var pagineDaQuestoDocumento = 0
         let heron: HeronLayoutModel?
         if via == .v1 { heron = nil }
         else if let altro = modelloImpaginazione { heron = try? HeronLayoutModel(modelURL: altro) }   // solo laboratorio
         else { heron = try? HeronLayoutModel.bundled() }
         for indice in vuote {
             if isCancelled() { return nil }
+            // La memoria (giro «chiusura, misure e correttore», BANCO_OCR § 49.2 e § 49.7): finché resta aperto, il documento PDF tiene in
+            // memoria ciò che ha disegnato delle pagine (che siano le immagini decodificate è dedotto), e il picco cresceva di circa 7 MB a
+            // pagina (2,57 GB per un libro di 300 pagine col lettore di Apple). Ogni `paginePerDocumentoInUso` pagine tentate (lette o no) si
+            // riapre il documento dallo stesso percorso, e quello di prima si libera: la resa delle pagine non cambia. Si riapre solo se il
+            // file è ancora lo stesso (identità del file system, data di modifica e dimensione, prima e dopo l'apertura), non è bloccato e
+            // ha le stesse pagine; se no (il file sostituito, riscritto o sparito durante la lettura) si resta fino alla fine col documento
+            // aperto all'inizio, come prima della cura, e il rapporto lo conta.
+            if riapertura, pagineDaQuestoDocumento >= paginePerDocumentoInUso {
+                if let nuovo = Self.riapri(url, come: doc, identita: identita) {
+                    doc = nuovo
+                    pagineDaQuestoDocumento = 0
+                } else {
+                    riapertura = false
+                    conti["riapertura_rinunciata", default: 0] += 1
+                }
+            }
+            pagineDaQuestoDocumento += 1
             let tp = Date()
             var errore: Error?
             let letta: PaginaLetta? = autoreleasepool {
@@ -380,6 +409,35 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
         // non porta il produttore; la variante lo dichiara quando la geometria della prima pagina è quella dei codici.
         if varianti.ramiCodici { ex = Self.portaCodiciAperta(ex) }
         return ex
+    }
+
+    /// La riapertura del documento (BANCO_OCR § 49.7): il documento nuovo dallo stesso percorso, solo se il file è ancora quello
+    /// dell'apertura (identità prima e dopo l'apertura), non è bloccato e ha lo stesso numero di pagine del documento in uso; se no `nil`.
+    static func riapri(_ url: URL, come doc: PDFDocument, identita: IdentitaFile?) -> PDFDocument? {
+        guard let identita, identita.uguale(IdentitaFile.di(url)), let nuovo = PDFDocument(url: url), !nuovo.isLocked,
+              nuovo.pageCount == doc.pageCount, identita.uguale(IdentitaFile.di(url)) else { return nil }
+        return nuovo
+    }
+
+    /// L'identità del file letto, per la riapertura del documento (BANCO_OCR § 49.7): lo stesso file, non solo lo stesso percorso.
+    /// L'identificativo del file system cambia se il file viene sostituito; la data di modifica e la dimensione se viene riscritto.
+    struct IdentitaFile {
+        let identificativo: any NSCopying & NSSecureCoding & NSObjectProtocol
+        let modifica: Date?
+        let dimensione: Int?
+
+        static func di(_ url: URL) -> IdentitaFile? {
+            var u = url
+            u.removeAllCachedResourceValues()   // i valori si rileggono dal disco, non dalla copia tenuta dall'URL
+            guard let v = try? u.resourceValues(forKeys: [.fileResourceIdentifierKey, .contentModificationDateKey, .fileSizeKey]),
+                  let id = v.fileResourceIdentifier else { return nil }
+            return IdentitaFile(identificativo: id, modifica: v.contentModificationDate, dimensione: v.fileSize)
+        }
+
+        func uguale(_ altra: IdentitaFile?) -> Bool {
+            guard let altra else { return false }
+            return identificativo.isEqual(altra.identificativo) && modifica == altra.modifica && dimensione == altra.dimensione
+        }
     }
 
     /// Variante E (solo laboratorio): l'estrazione con il produttore dei codici dichiarato, se la prima pagina ha la geometria dei
