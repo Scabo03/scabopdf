@@ -12,11 +12,14 @@ import ScaboMacKit
 import ScaboMacLettura
 
 /// Le parole dei lettori nella schermata della scansione, con i numeri del banco delle scansioni (238 pagine, referto del giro
-/// «modelli e scansioni», § 2 e § 9): la lettura di Apple circa 0,3 secondi a pagina; GLM lettura pagine circa 11, con circa la
-/// metà delle lettere sbagliate (0,21-0,26 contro 0,45 per cento), un terzo delle cifre sbagliate e meno parole inventate.
+/// «modelli e scansioni», § 2 e § 9): GLM lettura pagine con circa la metà delle lettere sbagliate (0,21-0,26 contro 0,45 per cento), un
+/// terzo delle cifre sbagliate e meno parole inventate. I secondi a pagina sono quelli misurati a Mac fermo col codice della build 5 del
+/// Mac (BANCO_OCR § 48, 28 novembre 2026): la lettura di Apple 0,36, GLM 11,78 (prima la frase diceva «circa undici»: decisione 40).
 enum MisureLettori {
+    static let secondiApple = 0.36
+    static let secondiGlm = 11.78
     static let descrizioneApple = "veloce, meno di un secondo a pagina; già nel sistema"
-    static let descrizioneGlm = "più preciso, sbaglia circa la metà delle lettere; circa undici secondi a pagina; chiede circa 8 gigabyte di memoria libera"
+    static let descrizioneGlm = "più preciso, sbaglia circa la metà delle lettere; circa dodici secondi a pagina; chiede circa 8 gigabyte di memoria libera"
     /// Il lettore preimpostato: il migliore per qualità secondo il banco, se è installato (altrimenti la lettura di Apple).
     static let predefinito = LettoreScansioni.glm
 }
@@ -39,9 +42,9 @@ final class FornitoreScansioniApp: FornitoreScansioni {
 
     var lettori: [LettoreDisponibile] {
         [LettoreDisponibile(id: LettoreScansioni.apple.rawValue, nome: LettoreScansioni.apple.nome,
-                            descrizione: MisureLettori.descrizioneApple, installato: true),
+                            descrizione: MisureLettori.descrizioneApple, installato: true, secondiAPagina: MisureLettori.secondiApple),
          LettoreDisponibile(id: LettoreScansioni.glm.rawValue, nome: LettoreScansioni.glm.nome,
-                            descrizione: MisureLettori.descrizioneGlm, installato: pesiGlm != nil)]
+                            descrizione: MisureLettori.descrizioneGlm, installato: pesiGlm != nil, secondiAPagina: MisureLettori.secondiGlm)]
     }
 
     var predefinito: String {
@@ -67,8 +70,12 @@ final class FornitoreScansioniApp: FornitoreScansioni {
     }
 
     func provenienza(di estrattore: ProgressReportingPdfExtractor) -> ProvenienzaScansione? {
-        guard let e = estrattore as? EstrattoreScansioni, let r = e.rapporto, r.pagineLette > 0 else { return nil }
-        return ProvenienzaScansione(lettore: r.lettore.nome, idLettore: r.lettore.rawValue, pagineLette: r.pagineLette, pagine: r.pagine)
+        // Anche senza pagine lette, se ci sono pagine non lette (un PDF misto le cui pagine scansionate lette erano solo copertine o
+        // figure): così l'avviso parte (revisione del 29 novembre). La riga del libro la registra chi la usa solo con pagine lette.
+        guard let e = estrattore as? EstrattoreScansioni, let r = e.rapporto,
+              r.pagineLette > 0 || !(r.pagineNonLette ?? []).isEmpty else { return nil }
+        return ProvenienzaScansione(lettore: r.lettore.nome, idLettore: r.lettore.rawValue, pagineLette: r.pagineLette, pagine: r.pagine,
+                                    pagineNonLette: r.pagineNonLette)
     }
 
     func apriPannelloModelli() { comandi?.mostraModelliEOfficina(nil) }

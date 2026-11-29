@@ -251,3 +251,159 @@ final class RegolaScansioniBancoTests: XCTestCase {
         XCTAssertTrue(EstrattoreScansioni.serveLettura(senzaTesto: [3, 4, 5], totale: 15), "tre pagine su quindici")
     }
 }
+
+/// Il tempo massimo della lettura di Apple (decisione 38 del maintainer, 28 novembre 2026): la pagina che non torna resta non letta e
+/// lo si dice, la lettura va avanti; su tre pagine di fila l'importazione si ferma col motivo. Contenuti sintetici.
+final class TempoMassimoAppleTests: XCTestCase {
+
+    private let frasi = ["Prima frase della pagina di prova", "una seconda riga con altre parole", "e una terza riga per chiudere"]
+
+    /// Una scansione sintetica di `n` pagine, ciascuna con le stesse tre righe disegnate come immagine.
+    static func pagineScansionate(_ n: Int, _ frasi: [String], in url: URL) throws -> URL {
+        var box = CGRect(x: 0, y: 0, width: 420, height: 595)
+        let font = CTFontCreateWithName("Helvetica" as CFString, 14, nil)
+        guard let ctx = CGContext(url as CFURL, mediaBox: &box, nil) else { throw NSError(domain: "prova", code: 1) }
+        let s: CGFloat = 300.0 / 72.0
+        for _ in 0..<n {
+            ctx.beginPDFPage(nil)
+            guard let bmp = CGContext(data: nil, width: Int(420 * s), height: Int(595 * s), bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else {
+                throw NSError(domain: "prova", code: 2)
+            }
+            bmp.setFillColor(gray: 1, alpha: 1); bmp.fill(CGRect(x: 0, y: 0, width: 420 * s, height: 595 * s))
+            bmp.saveGState(); bmp.scaleBy(x: s, y: s)
+            for (k, f) in frasi.enumerated() {
+                let a = NSAttributedString(string: f, attributes: [.font: font, .foregroundColor: NSColor.black])
+                bmp.textPosition = CGPoint(x: 40, y: 540 - CGFloat(k) * 22)
+                CTLineDraw(CTLineCreateWithAttributedString(a), bmp)
+            }
+            bmp.restoreGState()
+            ctx.draw(bmp.makeImage()!, in: box)
+            ctx.endPDFPage()
+        }
+        ctx.closePDF()
+        return url
+    }
+
+    private func conLetturaDiProva(tempo: TimeInterval, _ prova: @escaping @Sendable (Int) async throws -> (righe: [RigaLetta], tabelle: [BBox])?,
+                                   _ corpo: () throws -> Void) rethrows {
+        let prima = LetturaScansioni.tempoMassimoApple
+        LetturaScansioni.tempoMassimoApple = tempo
+        LetturaScansioni.chiamateApple = 0
+        LetturaScansioni.letturaAppleDiProva = prova
+        defer {
+            LetturaScansioni.tempoMassimoApple = prima
+            LetturaScansioni.letturaAppleDiProva = nil
+            LetturaScansioni.chiamateApple = 0
+        }
+        try corpo()
+    }
+
+    /// La prima pagina non torna mai (due tentativi): resta senza testo e si conta fra le non lette; la seconda la legge Apple davvero,
+    /// e l'estrazione finisce in pochi secondi invece di restare ferma.
+    func test_appleNonRisponde_laPaginaRestaNonLetta_eLaLetturaVaAvanti() throws {
+        let url = try Self.pagineScansionate(2, frasi, in: FileManager.default.temporaryDirectory.appendingPathComponent("scan2-\(UUID().uuidString).pdf"))
+        defer { try? FileManager.default.removeItem(at: url) }
+        try conLetturaDiProva(tempo: 0.4, { n in
+            if n < LetturaScansioni.tentativiApple { try await Task.sleep(nanoseconds: 120_000_000_000) }
+            return nil
+        }) {
+            let t0 = Date()
+            let e = EstrattoreScansioni(lettore: .apple, via: .v1)
+            let ex = try XCTUnwrap(try e.extract(fromUri: url.path, onPageExtracted: { _, _ in }, isCancelled: { false }))
+            XCTAssertLessThan(Date().timeIntervalSince(t0), 30, "due tentativi da 0,4 secondi e una pagina vera, non un'attesa senza fine")
+            XCTAssertEqual(e.rapporto?.pagineNonLette, [0])
+            XCTAssertEqual(e.rapporto?.pagineLette, 1)
+            let prima = ex.pages[0].lines.flatMap { $0.spans.map(\.text) }.joined()
+            let seconda = ex.pages[1].lines.flatMap { $0.spans.map(\.text) }.joined(separator: " ")
+            XCTAssertTrue(prima.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "nessuna parola inventata sulla pagina non letta")
+            XCTAssertTrue(seconda.contains("seconda riga"), "la pagina dopo si legge")
+            XCTAssertNil(e.problema)
+        }
+    }
+
+    /// Se la lettura di Apple non risponde su tre pagine di fila, l'importazione si ferma col motivo in prosa, senza proporre un
+    /// altro lettore (anche gli altri usano le sue righe).
+    func test_appleNonRisponde_suTrePagineDiFila_fermaLImportazioneColMotivo() throws {
+        let url = try Self.pagineScansionate(4, frasi, in: FileManager.default.temporaryDirectory.appendingPathComponent("scan4-\(UUID().uuidString).pdf"))
+        defer { try? FileManager.default.removeItem(at: url) }
+        try conLetturaDiProva(tempo: 0.3, { _ in try await Task.sleep(nanoseconds: 120_000_000_000); return nil }) {
+            let e = EstrattoreScansioni(lettore: .apple, via: .v1)
+            XCTAssertThrowsError(try e.extract(fromUri: url.path, onPageExtracted: { _, _ in }, isCancelled: { false })) { err in
+                XCTAssertEqual(err as? EstrattoreScansioni.Problema, .appleNonRisponde(pagineDiFila: 3))
+            }
+            XCTAssertEqual(e.problema, .appleNonRisponde(pagineDiFila: 3))
+            XCTAssertFalse(e.problema?.propostaAltroLettore ?? true)
+            XCTAssertEqual(e.rapporto?.pagineNonLette, [0, 1, 2])
+            let testo = e.problema?.localizedDescription ?? ""
+            XCTAssertTrue(testo.contains("non ha risposto") && !testo.contains("Vision"), testo)
+        }
+    }
+
+    private static func immagineBianca() -> CGImage? {
+        let ctx = CGContext(data: nil, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 64, space: CGColorSpaceCreateDeviceGray(),
+                            bitmapInfo: CGImageAlphaInfo.none.rawValue)
+        ctx?.setFillColor(gray: 1, alpha: 1)
+        ctx?.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+        return ctx?.makeImage()
+    }
+
+    /// Il tempo massimo e il nuovo tentativo valgono anche per la richiesta classica (macOS 14 e 15, e la variante A): revisione del
+    /// 29 novembre, rilievo M3.
+    func test_tempoMassimo_valeAncheConLaRichiestaClassica() throws {
+        let img = try XCTUnwrap(Self.immagineBianca())
+        try conLetturaDiProva(tempo: 0.3, { _ in try await Task.sleep(nanoseconds: 120_000_000_000); return nil }) {
+            let t0 = Date()
+            XCTAssertThrowsError(try LetturaScansioni.letturaApple(img, larghezza: 64, altezza: 64, classica: true)) { err in
+                XCTAssertTrue(err is LetturaScansioni.AppleNonRisponde, "\(err)")
+            }
+            XCTAssertLessThan(Date().timeIntervalSince(t0), 10, "due tentativi da 0,3 secondi, non un'attesa senza fine")
+            XCTAssertEqual(LetturaScansioni.chiamateApple, LetturaScansioni.tentativiApple)
+        }
+    }
+
+    /// «Annulla» interrompe l'attesa di una pagina ferma subito, non allo scadere del tempo massimo (rilievo m1).
+    func test_annulla_interrompeLAttesaDiUnaPaginaFerma() throws {
+        let img = try XCTUnwrap(Self.immagineBianca())
+        try conLetturaDiProva(tempo: 30, { _ in try await Task.sleep(nanoseconds: 120_000_000_000); return nil }) {
+            let t0 = Date()
+            XCTAssertThrowsError(try LetturaScansioni.letturaApple(img, larghezza: 64, altezza: 64,
+                                                                   annullata: { Date().timeIntervalSince(t0) > 0.3 })) { err in
+                XCTAssertTrue(String(describing: err).contains("annullata"), "\(err)")
+            }
+            XCTAssertLessThan(Date().timeIntervalSince(t0), 5)
+        }
+    }
+
+    /// Una scansione di una pagina sola che la lettura di Apple non restituisce: niente da aprire, e il motivo vero (rilievo M2),
+    /// non «il PDF non contiene testo leggibile»; nessun altro lettore proposto.
+    func test_appleNonRisponde_suUnaScansioneDiUnaPagina_fermaColMotivoVero() throws {
+        let url = try Self.pagineScansionate(1, frasi, in: FileManager.default.temporaryDirectory.appendingPathComponent("scan1n-\(UUID().uuidString).pdf"))
+        defer { try? FileManager.default.removeItem(at: url) }
+        try conLetturaDiProva(tempo: 0.3, { _ in try await Task.sleep(nanoseconds: 120_000_000_000); return nil }) {
+            let e = EstrattoreScansioni(lettore: .apple, via: .v1)
+            XCTAssertThrowsError(try e.extract(fromUri: url.path, onPageExtracted: { _, _ in }, isCancelled: { false })) { err in
+                XCTAssertEqual(err as? EstrattoreScansioni.Problema, .nessunaPaginaLetta(pagine: 1))
+            }
+            XCTAssertEqual(e.rapporto?.pagineNonLette, [0])
+            XCTAssertFalse(e.problema?.propostaAltroLettore ?? true)
+            let testo = e.problema?.localizedDescription ?? ""
+            XCTAssertTrue(testo.contains("non ha restituito la pagina") && testo.contains("riapri ScaboPDF"), testo)
+        }
+    }
+
+    /// Con una lettura che torna in tempo, il tempo massimo non cambia nulla: stesse righe con e senza.
+    func test_tempoMassimo_unaLetturaInTempo_daLeStesseRighe() throws {
+        let url = try LetturaScansioniTests.pagina(frasi, comeTesto: false,
+                                  in: FileManager.default.temporaryDirectory.appendingPathComponent("scan1-\(UUID().uuidString).pdf"))
+        defer { try? FileManager.default.removeItem(at: url) }
+        let senza = EstrattoreScansioni(lettore: .apple, via: .v1)
+        let a = try XCTUnwrap(try senza.extract(fromUri: url.path, onPageExtracted: { _, _ in }, isCancelled: { false }))
+        try conLetturaDiProva(tempo: 30, { _ in nil }) {
+            let con = EstrattoreScansioni(lettore: .apple, via: .v1)
+            let b = try XCTUnwrap(try con.extract(fromUri: url.path, onPageExtracted: { _, _ in }, isCancelled: { false }))
+            XCTAssertEqual(a.pages[0].lines.flatMap { $0.spans.map(\.text) }, b.pages[0].lines.flatMap { $0.spans.map(\.text) })
+            XCTAssertNil(con.rapporto?.pagineNonLette)
+        }
+    }
+}

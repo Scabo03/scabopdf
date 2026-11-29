@@ -31,6 +31,8 @@ final class EstrattoreFinto: ProgressReportingPdfExtractor {
 final class ScansioniDiProva: FornitoreScansioni {
     let testo: URL
     var falliscePer: Set<String> = []
+    /// Le pagine che il lettore di prova dice di non aver letto (decisione 38).
+    var nonLette: [Int]?
     var richiesti: [String] = []
     var pannelloAperto = 0
     init(testo: URL) { self.testo = testo }
@@ -50,7 +52,7 @@ final class ScansioniDiProva: FornitoreScansioni {
     func provenienza(di estrattore: ProgressReportingPdfExtractor) -> ProvenienzaScansione? {
         guard let e = estrattore as? EstrattoreFinto else { return nil }
         return ProvenienzaScansione(lettore: e.lettore == "glm" ? "GLM lettura pagine" : "lettura del testo di Apple",
-                                    idLettore: e.lettore, pagineLette: 1, pagine: 1)
+                                    idLettore: e.lettore, pagineLette: 1, pagine: 1, pagineNonLette: nonLette)
     }
     func apriPannelloModelli() { pannelloAperto += 1 }
     /// La regola di prova: scansione se almeno metà delle pagine è senza testo (quella vera sta col lettore, in ScaboMacKit).
@@ -137,6 +139,44 @@ final class ScansioniEOffertaTests: XCTestCase {
         XCTAssertNotNil(ProvenienzeScansioni(service: libreria.service).provenienza(doc.id))
         libreria.eliminaDefinitivamente(doc.id)
         XCTAssertNil(ProvenienzeScansioni(service: libreria.service).provenienza(doc.id))
+    }
+
+    /// Decisione 38 (28 novembre 2026): una scansione con una pagina non letta si importa, l'avviso dice quale e perché prima che il
+    /// libro si apra, e la riga della libreria lo ricorda.
+    func test_scansione_conUnaPaginaNonLetta_lAvvisoPrimaDiAprire_eLaRigaLaDice() async throws {
+        scansioni.nonLette = [0]
+        await aspetta { importazione.importa(scansione) }
+        XCTAssertEqual(presentatore.errori, [])
+        XCTAssertEqual(presentatore.avvisiPagineNonLette.count, 1)
+        XCTAssertEqual(presentatore.avvisiPagineNonLette.first?.titolo, "Una pagina non è stata letta")
+        XCTAssertTrue(presentatore.avvisiPagineNonLette.first?.testo.hasPrefix("La pagina 1 di «") ?? false)
+        let doc = try XCTUnwrap(presentatore.aperte.first?.0, "dopo l'avviso il libro si apre")
+        XCTAssertTrue(libreria.rigaDelLibro(doc).hasSuffix("letto con la lettura del testo di Apple; la pagina 1 non è stata letta"),
+                      libreria.rigaDelLibro(doc))
+        XCTAssertFalse(importazione.occupato)
+    }
+
+    /// Decisione 40: la stima del libro intero con ogni lettore, arrotondata, e la provenienza di prima che si legge ancora.
+    func test_parole_stimaDelLibro_pagineNonLette_eProvenienzaDiPrima() throws {
+        XCTAssertEqual(ParoleScansioni.stimaLibro(pagine: 300, secondiAPagina: 0.36), "Per le 300 pagine da leggere: circa 2 minuti.")
+        XCTAssertEqual(ParoleScansioni.stimaLibro(pagine: 300, secondiAPagina: 11.78), "Per le 300 pagine da leggere: circa un'ora.")
+        XCTAssertEqual(ParoleScansioni.stimaLibro(pagine: 300, secondiAPagina: 7.95), "Per le 300 pagine da leggere: circa 40 minuti.")
+        XCTAssertEqual(ParoleScansioni.stimaLibro(pagine: 1, secondiAPagina: 11.78), "Per la pagina da leggere: meno di un minuto.")
+        XCTAssertEqual(ParoleScansioni.stimaLibro(pagine: 40, secondiAPagina: 11.78), "Per le 40 pagine da leggere: circa 8 minuti.")
+        XCTAssertEqual(ParoleScansioni.durata(secondi: 5400), "circa un'ora e mezza")
+        XCTAssertEqual(ParoleScansioni.durata(secondi: 1000 * 11.78), "circa 3 ore e mezza")
+        XCTAssertEqual(ParoleScansioni.durata(secondi: 75), "circa un minuto")
+        let a = ParoleScansioni.avvisoPagineNonLette(nome: "Prova", pagine: [2, 6, 9])
+        XCTAssertEqual(a.titolo, "3 pagine non sono state lette")
+        XCTAssertTrue(a.testo.hasPrefix("Le pagine 3, 7 e 10 di «Prova» non sono state lette: "), a.testo)
+        let molte = ParoleScansioni.avvisoPagineNonLette(nome: "Prova", pagine: [1, 4, 9, 15, 22, 30, 41])
+        XCTAssertTrue(molte.testo.hasPrefix("Le pagine 2, 5, 10, 16 e altre 3 di «Prova» non sono state lette: "), molte.testo)
+        let p = ProvenienzaScansione(lettore: "GLM lettura pagine", pagineLette: 10, pagine: 12, pagineNonLette: [3, 4])
+        XCTAssertEqual(ParoleScansioni.riga(p), "10 pagine da una scansione, lette con GLM lettura pagine; 2 pagine non sono state lette")
+        let vecchia = try JSONDecoder().decode(ProvenienzaScansione.self,
+                                               from: Data(#"{"lettore":"GLM lettura pagine","pagineLette":3,"pagine":3}"#.utf8))
+        XCTAssertNil(vecchia.pagineNonLette, "le provenienze scritte prima si leggono ancora")
+        XCTAssertEqual(ParoleScansioni.riga(vecchia), "testo da una scansione, letto con GLM lettura pagine")
     }
 
     func test_scansione_ilLettoreNonParte_lImportazioneNonSiChiudeEProponeLAltro() async throws {
@@ -246,6 +286,22 @@ final class ScansioniEOffertaTests: XCTestCase {
         XCTAssertEqual(try letturaInUso(doc.id).content, prima.content)
         XCTAssertFalse(libreria.service.hasPreviousReading(forDocumentId: doc.id))
         XCTAssertEqual(annunci.last, ParoleLetturaMigliore.tornato)
+    }
+
+    /// Una lettura migliore con pagine che la lettura di Apple non ha restituito non si offre (revisione del 29 novembre, rilievo M1:
+    /// § 12.13, l'offerta dice il vero; nel dubbio non si tocca): il libro resta com'è e lo si dice.
+    func test_offerta_conPagineNonLette_nonSiOffre_eIlLibroRestaComE() async throws {
+        let doc = try await libroImportato()
+        var nuova = try letturaInUso(doc.id)
+        nuova.content.pages[0].segments[0].role = "INDEX_ENTRY"
+        let offerta = OffertaMac(libreria: libreria)
+        var annunci: [String] = []
+        offerta.annunciPerProva = { annunci.append($0) }
+        let p = ProvenienzaScansione(lettore: "lettura del testo di Apple", pagineLette: 2, pagine: 3, pagineNonLette: [1])
+        XCTAssertFalse(offerta.arriva(nuova, righe: [], per: doc.id, provenienza: p))
+        XCTAssertNil(libreria.offerte.inAttesa(doc.id))
+        XCTAssertEqual(annunci.last, ParoleLetturaMigliore.nonOffertaPagineNonLette(doc.title, pagine: [1]))
+        XCTAssertNotEqual(try letturaInUso(doc.id).content, nuova.content)
     }
 
     func test_offerta_confermaConAnnullaPreferito_nienteCambia() async throws {

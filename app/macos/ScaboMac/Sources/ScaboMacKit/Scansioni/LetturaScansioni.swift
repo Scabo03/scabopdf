@@ -240,14 +240,61 @@ public enum LetturaScansioni {
         try letturaApple(img, larghezza: W, altezza: H).righe
     }
 
+    /// Il tempo massimo di una lettura di Apple di una pagina (decisione 38 del maintainer, 28 novembre 2026): misurata a Mac fermo,
+    /// una pagina chiede da 0,3 a 0,5 secondi (BANCO_OCR § 48); nella coda del 28 novembre una lettura non è mai tornata e l'officina
+    /// è rimasta ferma 88 minuti. Dopo il tempo massimo si riprova una volta; se anche il secondo tentativo non torna, la pagina resta
+    /// non letta e lo si dice (`EstrattoreScansioni`). Solo le prove lo cambiano.
+    nonisolated(unsafe) public static var tempoMassimoApple: TimeInterval = 30
+    /// I tentativi di lettura di Apple di una pagina: il primo e un nuovo tentativo.
+    public static let tentativiApple = 2
+
+    /// Una lettura che non è tornata entro il tempo massimo.
+    public struct TempoScaduto: Error {}
+    /// La lettura di Apple di una pagina non è tornata, nemmeno al nuovo tentativo.
+    public struct AppleNonRisponde: Error {}
+
+    /// Solo prove: al posto della richiesta di Apple, un lavoro che riceve il numero della chiamata (da 0) e può non tornare mai
+    /// (si prova il tempo massimo) o dare `nil` (allora vale la richiesta vera).
+    nonisolated(unsafe) public static var letturaAppleDiProva: (@Sendable (Int) async throws -> (righe: [RigaLetta], tabelle: [BBox])?)?
+    /// Il numero delle chiamate alla lettura di Apple (lo leggono solo le prove); più estrazioni possono girare insieme, quindi sotto
+    /// un lucchetto.
+    private static let lucchettoChiamate = NSLock()
+    nonisolated(unsafe) private static var _chiamateApple = 0
+    static var chiamateApple: Int {
+        get { lucchettoChiamate.lock(); defer { lucchettoChiamate.unlock() }; return _chiamateApple }
+        set { lucchettoChiamate.lock(); _chiamateApple = newValue; lucchettoChiamate.unlock() }
+    }
+    private static func prossimaChiamata() -> Int {
+        lucchettoChiamate.lock(); defer { lucchettoChiamate.unlock() }
+        let n = _chiamateApple
+        _chiamateApple += 1
+        return n
+    }
+
     /// La lettura di Apple con le tabelle che la richiesta dei documenti vede (la catena oggi non le usa: le guarda solo il
     /// laboratorio). `classica` è la variante A del laboratorio (spenta nell'app): la richiesta classica anche sui sistemi nuovi.
-    static func letturaApple(_ img: CGImage, larghezza W: Double, altezza H: Double,
-                             classica: Bool = false) throws -> (righe: [RigaLetta], tabelle: [BBox]) {
-        if !classica, #available(macOS 26.0, *) {
-            return try attendi { try await righeDocumento(img, W: W, H: H) }
+    /// Tutte e due le richieste, quella dei documenti (macOS 26 e dopo) e quella classica (macOS 14 e 15, e la variante A), hanno
+    /// il tempo massimo e il nuovo tentativo (decisione 38): `AppleNonRisponde` se nessuno dei due torna; una lettura tornata in
+    /// tempo dà le stesse righe di prima. `annullata` interrompe l'attesa a tratti brevi (l'«Annulla» dell'importazione).
+    static func letturaApple(_ img: CGImage, larghezza W: Double, altezza H: Double, classica: Bool = false,
+                             annullata: () -> Bool = { false }) throws -> (righe: [RigaLetta], tabelle: [BBox]) {
+        for _ in 0..<tentativiApple {
+            let n = prossimaChiamata()
+            let prova = letturaAppleDiProva
+            do {
+                if !classica, #available(macOS 26.0, *) {
+                    return try attendi(limite: tempoMassimoApple, annullata: annullata) {
+                        if let prova, let r = try await prova(n) { return r }
+                        return try await righeDocumento(img, W: W, H: H)
+                    }
+                }
+                if let prova, let r = try attendi(limite: tempoMassimoApple, annullata: annullata, { try await prova(n) }) { return r }
+                return (try righeTestoClassico(img, W: W, H: H, limite: tempoMassimoApple, annullata: annullata), [])
+            } catch is TempoScaduto {
+                continue
+            }
         }
-        return (try righeTestoClassico(img, W: W, H: H), [])
+        throw AppleNonRisponde()
     }
 
     @available(macOS 26.0, *)
@@ -282,11 +329,24 @@ public enum LetturaScansioni {
         return (lette, tabelle)
     }
 
-    private static func righeTestoClassico(_ img: CGImage, W: Double, H: Double) throws -> [RigaLetta] {
+    /// La richiesta classica di Vision, su un thread suo, con il tempo massimo: allo scadere (o all'annullamento) la richiesta si
+    /// annulla e si lancia `TempoScaduto` (o l'annullamento).
+    private static func righeTestoClassico(_ img: CGImage, W: Double, H: Double, limite: TimeInterval,
+                                           annullata: () -> Bool) throws -> [RigaLetta] {
         let req = VNRecognizeTextRequest()
         req.recognitionLevel = .accurate
         req.usesLanguageCorrection = true
         req.recognitionLanguages = ["it-IT", "en-US"]
+        let s = ScatolaEsito<[RigaLetta]>(), sem = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .userInitiated).async {
+            do { s.esito = .success(try righeTestoClassico(req, img, W: W, H: H)) } catch { s.esito = .failure(error) }
+            sem.signal()
+        }
+        try aspetta(sem, limite: limite, annullata: annullata) { req.cancel() }
+        return try s.esito!.get()
+    }
+
+    private static func righeTestoClassico(_ req: VNRecognizeTextRequest, _ img: CGImage, W: Double, H: Double) throws -> [RigaLetta] {
         try VNImageRequestHandler(cgImage: img, options: [:]).perform([req])
         return (req.results ?? []).enumerated().compactMap { k, o in
             guard let t = o.topCandidates(1).first?.string.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return nil }
@@ -304,15 +364,31 @@ public enum LetturaScansioni {
         return dx * dx + dy * dy
     }
 
-    /// Esegue un lavoro asincrono e ne attende l'esito sul thread chiamante.
-    static func attendi<T>(_ lavoro: @escaping @Sendable () async throws -> T) throws -> T {
+    /// Esegue un lavoro asincrono e ne attende l'esito sul thread chiamante; con `limite`, al più quei secondi: poi il lavoro si
+    /// annulla (se il lavoro non ascolta l'annullamento finisce da sé, e il suo esito si perde) e si lancia `TempoScaduto`. Il lavoro
+    /// ha la priorità di chi aspetta (le letture partono da una coda `userInitiated`); `annullata` interrompe l'attesa.
+    static func attendi<T>(limite: TimeInterval? = nil, annullata: () -> Bool = { false },
+                           _ lavoro: @escaping @Sendable () async throws -> T) throws -> T {
         let s = ScatolaEsito<T>(), sem = DispatchSemaphore(value: 0)
-        Task.detached {
+        let compito = Task.detached(priority: .userInitiated) {
             do { s.esito = .success(try await lavoro()) } catch { s.esito = .failure(error) }
             sem.signal()
         }
-        sem.wait()
+        try aspetta(sem, limite: limite, annullata: annullata) { compito.cancel() }
         return try s.esito!.get()
+    }
+
+    /// L'attesa di un esito a tratti brevi (un quarto di secondo), col tempo massimo misurato sull'orologio che si ferma col sonno
+    /// del Mac (nessun tempo scaduto falso dopo il risveglio): allo scadere `annulla` e `TempoScaduto`; se `annullata` diventa vera,
+    /// `annulla` e l'annullamento (`GlmOcr.Problema.annullata`, che l'estrattore tratta come «Annulla»).
+    private static func aspetta(_ sem: DispatchSemaphore, limite: TimeInterval?, annullata: () -> Bool,
+                                annulla: () -> Void) throws {
+        let fine = limite.map { DispatchTime.now() + $0 }
+        while true {
+            if sem.wait(timeout: .now() + 0.25) == .success { return }
+            if annullata() { annulla(); throw GlmOcr.Problema.annullata }
+            if let fine, DispatchTime.now() >= fine { annulla(); throw TempoScaduto() }
+        }
     }
 
     final class ScatolaEsito<T>: @unchecked Sendable { var esito: Result<T, Error>?; init() {} }

@@ -105,6 +105,35 @@ final class OfficinaTests: XCTestCase {
         XCTAssertTrue(m.nomeFileProposto.hasSuffix(".scabolettura"))
     }
 
+    /// Una scansione con una pagina che la lettura di Apple non restituisce: l'officina la dice nell'annuncio e tiene il rapporto, che
+    /// l'app passa all'offerta della lettura migliore (revisione del 29 novembre, R1).
+    func test_scansioneConUnaPaginaNonLetta_annuncio_eRapportoPerLOfferta() async throws {
+        let url = try TempoMassimoAppleTests.pagineScansionate(2, ["Prima frase della pagina di prova", "una seconda riga con altre parole"],
+                                                               in: FileManager.default.temporaryDirectory.appendingPathComponent("officina_scan_\(UUID().uuidString).pdf"))
+        files.append(url)
+        let prima = LetturaScansioni.tempoMassimoApple
+        LetturaScansioni.tempoMassimoApple = 0.3
+        LetturaScansioni.chiamateApple = 0
+        LetturaScansioni.letturaAppleDiProva = { n in
+            if n < LetturaScansioni.tentativiApple { try await Task.sleep(nanoseconds: 120_000_000_000) }
+            return nil
+        }
+        defer {
+            LetturaScansioni.tempoMassimoApple = prima
+            LetturaScansioni.letturaAppleDiProva = nil
+            LetturaScansioni.chiamateApple = 0
+        }
+        let a = RecordingAnnouncer()
+        let m = OfficinaViewModel(announcer: a)
+        m.estrattorePer = { _ in EstrattoreScansioni(lettore: .apple, via: .v1) }
+        m.elabora(url)
+        for _ in 0..<600 where m.stato != .pronto { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertEqual(m.stato, .pronto)
+        XCTAssertEqual(m.rapportoScansioniPronta?.pagineNonLette, [0])
+        let r = try XCTUnwrap(m.pronta)
+        XCTAssertTrue(a.testi.contains(Testi.annuncioLetturaPronta(r.title) + Testi.codaPagineNonLette([0])), "\(a.testi)")
+    }
+
     func test_annullamento_tornaInAttesa_eLoAnnuncia() async throws {
         let url = try syntheticPDF()
         let a = RecordingAnnouncer()

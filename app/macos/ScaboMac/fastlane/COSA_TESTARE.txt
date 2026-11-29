@@ -1,19 +1,26 @@
-Quinta versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Sesta versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo, nelle scansioni
-- I libri a due colonne, come i codici. Prima una parte del testo della seconda colonna non si leggeva: l'app la scambiava per annotazioni a margine. Ora si legge. Sulle scansioni di prova le parole perse scendono da circa 5 a circa 1,5 su cento.
-- Le tabelle. Prima l'app ne annunciava meno della metà; ora la maggior parte. Le righe di una tabella non si leggono più fra le note: si leggono al loro posto, dopo l'annuncio della tabella.
-- Il testo letto resta quello del lettore scelto, la lettura del testo di Apple o GLM lettura pagine: cambia solo che cosa si legge e dove.
+- Una pagina che la lettura del testo di Apple non restituisce non blocca più la lettura. Prima l'app poteva restare ferma per sempre su quella pagina. Ora dopo mezzo minuto riprova una volta; se anche il secondo tentativo non torna, la pagina resta senza testo e il libro va avanti. Prima di aprire il libro un avviso dice quali pagine non sono state lette, all'importazione e quando una scansione già nella libreria si rilegge; la riga del libro lo ricorda. Se il lettore non risponde su tre pagine di fila, o su nessuna pagina di una scansione breve, la lettura si ferma e dice perché. Una lettura migliore con pagine non lette non si offre: il libro resta com'è.
+- Nella schermata della scansione, sotto ogni lettore, c'è la stima del tempo per le pagine da leggere, dalle nostre misure su un Mac fermo (su un Mac occupato può volerci di più). Per 300 pagine: circa 2 minuti con la lettura del testo di Apple, circa un'ora con GLM lettura pagine, che ora dice «circa dodici secondi a pagina».
 
-I libri già nella libreria restano letti come prima, finché la loro lettura salvata vale: le novità si sentono nelle scansioni importate da adesso. Una scansione già nella libreria si rilegge con le novità se la apri dopo aver cambiato la granularità nelle Impostazioni, oppure con «Prepara una lettura migliore…» dal menu del libro, cioè il clic destro o il tasto Menu sulla riga: con questa la lettura di prima resta finché non si sceglie la nuova. In tutti e due i casi le annotazioni si ritrovano; quelle che l'app non ritrova con sicurezza restano «da ricollocare», mai spostate in silenzio.
+Le frasi nuove che VoiceOver dice
+- Sulla scelta del lettore: «Per le 300 pagine da leggere: circa un'ora.»
+- L'avviso: «Una pagina non è stata letta», poi per esempio «La pagina 12 di «titolo» non è stata letta: la lettura del testo di Apple non ha risposto, nemmeno al secondo tentativo. Il resto del libro è letto; quella pagina resta senza testo.» Con più pagine: «3 pagine non sono state lette» e l'elenco; oltre cinque, le prime quattro e «altre».
+- Nella riga del libro: «; la pagina 12 non è stata letta», oppure «; 3 pagine non sono state lette».
+- Se la lettura si ferma: «La lettura del testo di Apple non ha risposto su 3 pagine di fila, nemmeno al secondo tentativo, e la lettura si è fermata. Può succedere quando il Mac è molto occupato: chiudi gli altri programmi pesanti, oppure chiudi e riapri ScaboPDF, poi riprova.» Per una scansione breve comincia con «La lettura del testo di Apple non ha restituito la pagina di questa scansione».
+- Lettura migliore: «La lettura migliore di «titolo» non si offre: la pagina 12 non è stata letta e resterebbe senza testo…».
+- Officina, dopo «è pronta da mandare all'iPad o all'iPhone.»: «La pagina 12 non è stata letta: nella lettura resta senza testo.»
+
+Che cosa non cambia
+- Quando la lettura del testo di Apple risponde, cioè quasi sempre, il testo letto è identico a quello della quinta versione. I libri già nella libreria restano come sono; le annotazioni non si spostano mai in silenzio.
+- «Xiaomi lettura pagine» resta una voce provvisoria: per ora non si scarica. La memoria che dice di chiedere scende a circa 4 gigabyte, rivista sulle nostre misure.
 
 Che cosa manca ancora
-La ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni: i numeri delle note che la lettura di Apple legge come un asterisco restano così; i titoli si riconoscono solo in parte; i richiami di nota si agganciano alle loro note solo in parte, e le note non agganciate restano lette dove sono sulla pagina; nei codici a due colonne una nota che comincia in fondo a una colonna e continua nell'altra può essere letta in parte come testo; qualche tabella resta non annunciata, e l'annuncio di una tabella che continua da una pagina all'altra può arrivare a fine della pagina prima; nelle pagine di quesiti alcune risposte possono essere annunciate come note o come titoli.
-
-Nel pannello dei modelli compare una voce nuova, provvisoria, «Xiaomi lettura pagine»: per ora non si scarica.
+La ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della quinta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
 
 Da provare per primo
-Importare la scansione di un codice a due colonne, leggerla con GLM lettura pagine o con la lettura del testo di Apple, e ascoltare se la seconda colonna c'è tutta e se le tabelle si annunciano.
+Importare una scansione e ascoltare la scelta del lettore: dicci se la stima del tempo per il libro intero ti è utile e se si capisce.
 
 La diagnostica, per le prove
 1. Comando virgola apre le Impostazioni. In fondo, sotto «Per chi sviluppa ScaboPDF», c'è «Mostra la diagnostica nel menu Finestra»: va accesa.

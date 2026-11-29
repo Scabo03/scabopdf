@@ -345,7 +345,14 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp {
         let granularita = libreria.service.requiredCacheGranularity(for: d)
             ?? PreferenzeLettura.granularita(libreria.prefs, isAkn: false, large: libreria.service.isLarge(d))
         if r.reading.contentTarget == granularita {
-            offerta.arriva(r.reading, righe: FornitoreLetturaMiglioreApp.righe(r.report), per: d.id)
+            // Le pagine che la lettura di Apple non ha restituito vanno all'offerta, che allora non la offre (revisione del 29 novembre,
+            // R1: la stessa regola di «Prepara una lettura migliore…»).
+            let provenienza = officina.rapportoScansioniPronta.flatMap { rap -> ProvenienzaScansione? in
+                guard let n = rap.pagineNonLette, !n.isEmpty else { return nil }
+                return ProvenienzaScansione(lettore: rap.lettore.nome, idLettore: rap.lettore.rawValue, pagineLette: rap.pagineLette,
+                                            pagine: rap.pagine, pagineNonLette: n)
+            }
+            offerta.arriva(r.reading, righe: FornitoreLetturaMiglioreApp.righe(r.report), per: d.id, provenienza: provenienza)
         } else {
             offerta.prepara(d, scelte: [:])
         }

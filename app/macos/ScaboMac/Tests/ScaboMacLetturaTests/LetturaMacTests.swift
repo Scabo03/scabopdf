@@ -60,6 +60,11 @@ final class PresentatoreDiProva: PresentatoreImportazione {
         scelta(sceltaDoppione)
     }
     func mostraErrore(_ messaggio: String) { errori.append(messaggio); quandoApre?() }
+    var avvisiPagineNonLette: [(titolo: String, testo: String)] = []
+    func avvisaPagineNonLette(titolo: String, testo: String, poi: @escaping () -> Void) {
+        avvisiPagineNonLette.append((titolo, testo))
+        poi()
+    }
     func apriLettura(documento: ArchivedDocument, lettura: LibraryReading) { aperte.append((documento, lettura)); quandoApre?() }
 }
 

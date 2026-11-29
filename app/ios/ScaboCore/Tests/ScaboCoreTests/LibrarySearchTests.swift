@@ -44,6 +44,66 @@ final class LibrarySearchTests: XCTestCase {
         XCTAssertEqual(count(calledWord, "lanterna12", whole: true), 1, "la forma incollata si trova ancora")
     }
 
+    // MARK: Tutte le parole in una passata sola (decisione 37, 28 novembre 2026)
+
+    /// La passata sola dà gli stessi numeri della scansione parola per parola, anche coi richiami incollati alla parola.
+    func test_wholeWordCounts_equalTheScanWordByWord_withTheNoteCall() {
+        let data = LibrarySearchText.encode(segments: calledWord, stamp: stamp)
+        let terms = ["lanterna", "12", "lantern", "anterna", "lanterna1", "lanterna12", "carro", "bivio", "nota"]
+            .map { PreparedBookSearch($0, options: BookSearchOptions(wholeWord: true)) }
+        let scan = terms.map { LibrarySearchText.count($0, in: data) }
+        XCTAssertEqual(LibrarySearchText.wholeWordCounts(terms, in: data), scan.map { $0 ?? -1 })
+        XCTAssertEqual(scan.compactMap { $0 }, [1, 2, 0, 0, 0, 1, 2, 1, 1])
+    }
+
+    /// La stessa prova su testi inventati costruiti a caso (seme fisso): parole con lettere accentate, cifre, sigle, parole con un
+    /// richiamo incollato (con e senza la nota che lo lega), segni fra le parole; parole cercate di ogni tipo.
+    func test_wholeWordCounts_equalTheScanWordByWord_onRandomTexts() {
+        var x: UInt64 = 20261128
+        func next(_ n: Int) -> Int { x = x &* 6364136223846793005 &+ 1442695040888963407; return Int((x >> 33) % UInt64(n)) }
+        let words = ["carro", "lanterna", "bivio", "città", "perché", "e", "di", "zio", "12", "7", "b12", "lanterna12", "carro7",
+                     "à", "ÉPOCA", "epoca", "Lanterna", "7bis", "x", "bivio7", "porto", "porto3", "3"]
+        let gaps = [" ", " ", ", ", ". ", " - ", "'", "; ", " (", ") ", "\n"]
+        let terms = ["carro", "lanterna", "bivio", "citta", "perche", "zio", "12", "7", "b12", "lanterna12", "carro7", "epoca", "7bis",
+                     "porto", "3", "bivio7", "a", "x"].map { PreparedBookSearch($0, options: BookSearchOptions(wholeWord: true)) }
+        var withBoundaries = 0
+        for book in 0..<40 {
+            var segs: [ContentSegment] = []
+            for s in 0..<(3 + next(6)) {
+                var t = ""
+                for _ in 0..<(8 + next(40)) { t += words[next(words.count)] + gaps[next(gaps.count)] }
+                segs.append(body("p\(book)_\(s)#0", t))
+                if next(2) == 0 { segs.append(note("n\(book)_\(s)", ["12", "7", "3"][next(3)] + " Una nota inventata.")) }
+            }
+            let corpus = BookSearchCorpus(segments: segs)
+            if corpus.callBoundaryCount > 0 { withBoundaries += 1 }
+            let data = LibrarySearchText.encode(segments: segs, stamp: stamp)
+            let scan = terms.map { LibrarySearchText.count($0, in: data) ?? -1 }
+            XCTAssertEqual(LibrarySearchText.wholeWordCounts(terms, in: data), scan, "libro inventato \(book)")
+        }
+        XCTAssertGreaterThan(withBoundaries, 5, "la prova deve passare anche per i confini dei richiami")
+    }
+
+    /// Le parole cercate ripetute contano tutte, come la scansione di ciascuna (revisione del 29 novembre, rilievo m4), con e senza i
+    /// confini dei richiami; un libro vuoto dà zero a ogni parola; parole della stessa lunghezza che cominciano con la stessa lettera
+    /// non si confondono (la tabella dei primi byte e delle lunghezze).
+    func test_wholeWordCounts_repeatedTerms_emptyBook_andSameLengthWords() {
+        let data = LibrarySearchText.encode(segments: calledWord, stamp: stamp)
+        let terms = ["carro", "carro", "lanterna", "lanterna", "bivio", "bivia", "carri"]
+            .map { PreparedBookSearch($0, options: BookSearchOptions(wholeWord: true)) }
+        let scan = terms.map { LibrarySearchText.count($0, in: data) ?? -1 }
+        XCTAssertEqual(LibrarySearchText.wholeWordCounts(terms, in: data), scan)
+        XCTAssertEqual(scan[0], scan[1]); XCTAssertEqual(scan[2], scan[3])
+        let vuoto = LibrarySearchText.encode(segments: [], stamp: stamp)
+        let attesi = terms.map { LibrarySearchText.count($0, in: vuoto) }
+        if attesi.allSatisfy({ $0 != nil }) {
+            XCTAssertEqual(LibrarySearchText.wholeWordCounts(terms, in: vuoto), attesi.map { $0 ?? -1 }, "come la scansione")
+        } else {
+            XCTAssertNil(LibrarySearchText.wholeWordCounts(terms, in: vuoto), "come la scansione")
+        }
+        XCTAssertEqual(LibrarySearchText.wholeWordCounts([], in: data), [])
+    }
+
     func test_noBoundary_withoutANoteCalledThere() {
         // Lo stesso testo senza la nota 12: le cifre non sono un richiamo che la lettura conosca.
         XCTAssertEqual(count([body("p", "Il carro della lanterna12 resta fermo.")], "lanterna", whole: true), 0)

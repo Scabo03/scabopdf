@@ -200,6 +200,7 @@ case "catena":
     catch { fail("lista illeggibile: \(error)") }
     let only = arg("solo")
     var rc: Int32 = 0
+    var nonLetteViste = false
     for v in vols {
         let stem = String(v.dropLast(4))
         if let only, !stem.hasSuffix(only) { continue }
@@ -312,6 +313,12 @@ case "catena":
             // I conti dell'innesto delle regioni di Heron (giro «scansioni, ricerca e build», 2026-11-28; nessun testo).
             if let i = scansioni.ultimoInnesto { try? encoder.encode(i.conti).write(to: URL(fileURLWithPath: base.path + ".innesto.json")) }
             if let p = scansioni.problema { say("\(stem): lettura delle scansioni non partita: \(p.localizedDescription)") }
+            // Le pagine che la lettura di Apple non ha restituito (decisione 38): una riga e, alla fine, il codice d'uscita 3, perché
+            // una corsa del banco non le misuri in silenzio come pagine lette male (revisione indipendente del 29 novembre).
+            if let n = scansioni.rapporto?.pagineNonLette, !n.isEmpty {
+                say("\(stem): PAGINE NON LETTE dalla lettura di Apple: \(n.map { String($0 + 1) }.joined(separator: ", "))")
+                nonLetteViste = true
+            }
         }
         guard case .ready(let r) = outcome else { say("\(stem): FALLITA"); rc = 1; continue }
         let base = URL(fileURLWithPath: outDir).appendingPathComponent(stem)
@@ -336,6 +343,7 @@ case "catena":
         say("\(stem): \(segs.count) segmenti, \(r.visualResources) risorse, modello su \(r.report.modelPages.count) pagine, "
             + "ricuciture \(r.report.stitches.count), rietichettature \(r.report.relabels), \(String(format: "%.1f", Date().timeIntervalSince(t0))) s")
     }
+    if rc == 0, nonLetteViste { rc = 3 }
     exit(rc)
 
 case "descrivi":

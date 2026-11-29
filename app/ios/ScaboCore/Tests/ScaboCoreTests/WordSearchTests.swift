@@ -197,6 +197,36 @@ final class WordSearchTests: XCTestCase {
                        "Un passo con le parole di «alfa beta», i più pertinenti per primi. Poi un risultato esatto.")
     }
 
+    // MARK: Le decisioni 35 e 36 (28 novembre 2026, sera)
+
+    /// Decisione 36: con l'annuncio breve il segnale sta solo sulla prima riga dei passi per parole; con l'annuncio completo ogni riga
+    /// dice già il tipo, e il segnale non si aggiunge. I salti non lo prendono mai.
+    func test_firstPassagesSignal_onlyOnTheFirstWordsRow_withTheBriefAnnouncement() {
+        let p = BookSearchPassage(segmentIndex: 4, kind: .words, score: 2)
+        XCTAssertEqual(BookSearchWording.passageRowLabel(p, snippet: "Alfa beta", inNote: false, noteNumber: nil, section: nil, page: 3,
+                                                         isFirstWordPassage: true),
+                       "Passi pertinenti: Alfa beta. Pagina 3.")
+        XCTAssertEqual(BookSearchWording.passageRowLabel(p, snippet: "Alfa beta", inNote: false, noteNumber: nil, section: nil, page: 3),
+                       "Alfa beta. Pagina 3.", "le righe dopo la prima: subito il testo")
+        XCTAssertEqual(BookSearchWording.passageRowLabel(p, snippet: "Alfa beta", inNote: false, noteNumber: nil, section: nil, page: 3,
+                                                         announcement: .full, isFirstWordPassage: true),
+                       "Passo pertinente: Alfa beta. Pagina 3.", "l'annuncio completo resta com'era")
+        let jump = BookSearchPassage(segmentIndex: 0, kind: .paragraph(number: "12"), score: .infinity)
+        XCTAssertEqual(BookSearchWording.passageRowLabel(jump, snippet: "§ 12. Titolo", inNote: false, noteNumber: nil, section: nil,
+                                                         page: nil, isFirstWordPassage: true),
+                       "§ 12. Titolo", "un salto non prende il segnale dei passi")
+    }
+
+    /// Decisione 35: la riga esatta che ripete l'intestazione di un salto la dice «la stessa di sopra», nei due annunci.
+    func test_sameAsJumpRow_saysTheSameArticleAbove() {
+        let art = BookSearchPassage(segmentIndex: 3, kind: .article(number: "7", code: nil), score: .infinity)
+        let par = BookSearchPassage(segmentIndex: 5, kind: .paragraph(number: "12"), score: .infinity)
+        XCTAssertEqual(BookSearchWording.sameAsJumpRowLabel(art, announcement: .brief), "Lo stesso articolo di sopra.")
+        XCTAssertEqual(BookSearchWording.sameAsJumpRowLabel(art, announcement: .full), "Corrispondenza esatta: lo stesso articolo di sopra.")
+        XCTAssertEqual(BookSearchWording.sameAsJumpRowLabel(par, announcement: .brief), "Lo stesso paragrafo di sopra.")
+        XCTAssertEqual(BookSearchWording.sameAsJumpRowLabel(par, announcement: .full), "Corrispondenza esatta: lo stesso paragrafo di sopra.")
+    }
+
     // MARK: Le impostazioni della ricerca (giro «scansioni, ricerca e build», 2026-11-28)
 
     func test_jumpOff_theNumberIsAWordLikeTheOthers() {
@@ -296,8 +326,9 @@ final class WordSearchTests: XCTestCase {
         XCTAssertEqual(try dec.decode(SearchSettings.self, from: Data(#"{"passageLimit": 33}"#.utf8)).passageLimit, 20,
                        "un tetto fuori dai tre torna al predefinito")
         XCTAssertEqual(try dec.decode(SearchSettings.self, from: Data("{}".utf8)), .standard, "ogni valore mancante: il predefinito")
+        // Ogni valore diverso dal predefinito (dalla decisione 34 la libreria di serie è «prima la frase esatta»: qui «per pertinenza»).
         let s = SearchSettings(order: .passagesFirst, passageLimit: 10, numberJump: false, codeChoice: .mainCode, singleWordPassages: true,
-                               rotorIncludesPassages: true, announcement: .full, libraryOrder: .exactFirst)
+                               rotorIncludesPassages: true, announcement: .full, libraryOrder: .relevance)
         XCTAssertEqual(try dec.decode(SearchSettings.self, from: try JSONEncoder().encode(s)), s)
         XCTAssertTrue(s.sameList(as: SearchSettings(order: .passagesFirst, passageLimit: 10, numberJump: false, singleWordPassages: true)),
                       "codice principale, rotore, annuncio e libreria non cambiano l'elenco")
@@ -308,11 +339,20 @@ final class WordSearchTests: XCTestCase {
         let store = InMemoryKeyValueStore()
         XCTAssertEqual(getStoredSearchSettings(store), .standard)
         let s = SearchSettings(order: .passagesFirst, passageLimit: 50, numberJump: false, codeChoice: .mainCode, singleWordPassages: true,
-                               rotorIncludesPassages: true, announcement: .full, libraryOrder: .exactFirst)
+                               rotorIncludesPassages: true, announcement: .full, libraryOrder: .relevance)
         setStoredSearchSettings(store, s)
         XCTAssertEqual(getStoredSearchSettings(store), s)
         let broken = InMemoryKeyValueStore([PreferenceKeys.searchPassageLimit: "33", PreferenceKeys.searchOrder: "altro"])
         XCTAssertEqual(getStoredSearchSettings(broken), .standard)
+    }
+
+    /// Il tester della build 68 che aveva toccato una scelta della ricerca ha «per pertinenza» salvato: lo tiene (decisione 34: cambia
+    /// solo il predefinito); chi non ha niente di salvato ha «prima la frase esatta».
+    func test_settings_aStoredRelevanceFromBuild68_isKept_andTheNewDefaultIsExactFirst() {
+        let salvato = InMemoryKeyValueStore([PreferenceKeys.searchLibraryOrder: "relevance"])
+        XCTAssertEqual(getStoredSearchSettings(salvato).libraryOrder, .relevance)
+        XCTAssertEqual(getStoredSearchSettings(InMemoryKeyValueStore()).libraryOrder, .exactFirst)
+        XCTAssertEqual(SearchSettings.decision29.libraryOrder, .relevance, "il comportamento del 26 novembre, scritto")
     }
 
     func test_settingsWording_everyQuestionHasTwoOptions_andRoundTrips() {

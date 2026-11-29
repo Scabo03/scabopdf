@@ -1,15 +1,20 @@
-Build 68 — le scelte della ricerca nelle Impostazioni
+Build 69 — la ricerca: tre ritocchi d'ascolto e la libreria con prima la frase esatta
 
 Che cosa cambia
-- La ricerca è nuova. Nel libro, oltre ai punti dove compare la frase esatta, trova i passi pertinenti, cioè i punti dove contano di più le parole che hai scritto, anche se non tutte insieme; e se scrivi il numero di un articolo o di un paragrafo, per esempio «art. 12», il primo risultato porta lì. Nella libreria, per le ricerche di due o più parole, vengono prima i libri più pertinenti.
-- Nelle Impostazioni c'è una sezione nuova, «Ricerca», con la riga «Come cerca ScaboPDF». La schermata comincia con una frase che spiega i due modi in cui l'app cerca: le corrispondenze esatte e i passi pertinenti. Poi ci sono otto domande, ciascuna con due o tre scelte spiegate a parole: VoiceOver dice il nome della scelta e la sua spiegazione insieme. Una scelta vale dalla ricerca successiva.
-- Le domande sono queste: l'ordine dei risultati; quanti passi pertinenti; il salto diretto ad articoli e paragrafi; che cosa fare nei libri con più codici; la ricerca di una parola sola; dove si fermano il rotore e Comando G; quanto dice l'annuncio di ogni risultato; l'ordine dei libri nella ricerca nella libreria.
-- Con le scelte di serie, nella ricerca dentro un libro viene per primo il salto all'articolo o al paragrafo, se c'è; poi le corrispondenze esatte; poi al più 20 passi pertinenti. Il rotore e Comando G restano sulle sole corrispondenze esatte, come prima.
+- Nella ricerca nella libreria, per le ricerche di due o più parole, di serie vengono prima i libri che contengono esattamente la frase che hai scritto, poi gli altri, i più pertinenti per primi. Nelle Impostazioni, sezione «Ricerca», «Prima la frase esatta» è ora la prima scelta della domanda «Ricerca nella libreria». Se nella build 68 avevi già cambiato una qualsiasi scelta della ricerca, quella domanda resta com'era: per il nuovo ordine, sceglilo lì.
+- Quando cerchi un articolo o un paragrafo per numero, per esempio «art. 7», l'intestazione arriva in testa all'elenco come salto. Prima la stessa intestazione si sentiva di nuovo fra le corrispondenze esatte; ora quella riga dice «Lo stesso articolo di sopra.», oppure «Lo stesso paragrafo di sopra.». La riga resta, e porta allo stesso punto. Con Controllo vocale la puoi chiamare anche col testo che si vede.
+- Con l'annuncio breve, la prima riga dei passi pertinenti comincia con «Passi pertinenti:». Con l'ordine di serie, prima le corrispondenze esatte, così senti dove finiscono le corrispondenze e dove cominciano i passi. Le altre righe dei passi cominciano subito col testo, come prima.
+- La ricerca nella libreria conta tutte le parole cercate in una passata sola sul testo di ogni libro, invece di una passata per parola: i risultati sono gli stessi.
+
+Le frasi nuove che VoiceOver dice
+- «Lo stesso articolo di sopra.» e «Lo stesso paragrafo di sopra.». Con l'annuncio completo: «Corrispondenza esatta: lo stesso articolo di sopra.».
+- «Passi pertinenti:» in testa alla prima riga dei passi, con l'annuncio breve.
 
 Che cosa non cambia
 - Il testo dei libri e la loro lettura: nessun libro riceve la proposta di rielaborazione con questa build.
+- Il rotore, Comando G e i valori «risultato N di M»: restano quelli di prima.
 
 Tre cose da provare
-- Apri Impostazioni, poi «Come cerca ScaboPDF», e ascolta le domande: dicci se ogni scelta si capisce senza altre spiegazioni.
-- In un libro cerca un argomento con parole tue; poi scegli «Prima i passi pertinenti» e cerca di nuovo: dicci quale ordine ti è più comodo.
-- In un libro con più codici scegli «Vai al codice principale» e cerca «art.» seguito da un numero che c'è in più codici, senza dire quale: dopo «Cerca» dovresti essere già sulla riga dell'articolo del codice più ampio.
+- In un codice cerca «art.» seguito da un numero: dopo il primo risultato, sulla riga che ripete l'intestazione dovresti sentire «Lo stesso articolo di sopra.».
+- In un libro cerca un argomento con tre o quattro parole tue: dopo le corrispondenze esatte, sulla prima riga dei passi dovresti sentire «Passi pertinenti:». Dicci se il segnale ti basta.
+- Nella libreria cerca due o tre parole: dovrebbero venire prima i libri che hanno la frase esatta.
