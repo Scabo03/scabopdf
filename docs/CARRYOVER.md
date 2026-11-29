@@ -309,8 +309,8 @@ righe brevi delle pagine d'indice (§ 48); nel libro intero, l'indice analitico 
 visto di passaggio: un difetto di ruolo, da guardare con le decisioni del Layer 2).
 
 **Disco:** all'inizio 23,9 GB liberi veri e 123,6 per il Finder; dopo le compressioni senza perdita di due cartelle di letture di ottobre 52,2 e 151,8;
-alla fine (29 novembre 05:54) 27,6 e 126,0, dopo aver tolto le cache di compilazione create nel giro (circa 5,2 GB, percorsi letterali, registro
-`registri/pulizia_fine.log`) e con 11 GB di pesi dei due modelli del correttore nel laboratorio (campo). *Proposta di pulizia, che decide il
+alla fine (29 novembre 06:14) 29,5 e 127,9, dopo aver tolto le cache di compilazione create nel giro (circa 5,2 GB, percorsi letterali) e
+l'albero di lavoro della parte 2 (2,5 GB, pulito; il ramo della memoria resta in locale e su origin; registro `registri/pulizia_fine.log`) e con 11 GB di pesi dei due modelli del correttore nel laboratorio (campo). *Proposta di pulizia, che decide il
 maintainer*: (1) i pesi di Qwen3.5-4B e Gemma 4 E4B (`pesi/` del laboratorio del giro, 11 GB) si possono togliere se il correttore non si riprende: si
 riscaricano con le impronte registrate; *inclinazione: toglierli dopo la decisione sulla proposta del correttore*; (2) altre uscite grezze dei giri
 chiusi in `scabopdf-gen-lab` (per esempio `parlato` 34 GB, `rifiniture_capacita` 26, `confronto_ipad_mac` 22, `segnalibri_sigle` 20) si possono
