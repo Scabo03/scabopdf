@@ -10,6 +10,12 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
+> Versione: 2.76 (28-29 novembre 2026, giro «chiusura, misure e correttore», livello medio (ricerca e scansioni del Mac) e di misura; **build 69
+> dell'iPad** e **build 6 del Mac** caricate su TestFlight il 29 novembre da main `27fcecb` (VALID, note impostate e rilette, solo tester interni;
+> pacchetto del Mac controllato e riusato): l'elenco unico delle frasi per la trasmissione (`docs/FRASI_TRASMISSIONE.md`) col registro ricontrollato;
+> nella ricerca «prima la frase esatta», «Lo stesso articolo di sopra.», il segnale sulla prima riga dei passi, tutte le parole in una passata sola;
+> sul Mac il tempo massimo della lettura di Apple con la pagina detta non letta e la stima del libro intero; le misure della parte 3 (`docs/BANCO_OCR.md`
+> § 49, `docs/BANCO_EMBEDDING.md` § 14). Decisioni LAYER2 § 12.16, 33-42. *Giro in corso*: banco del correttore; lo STATO completo alla chiusura.)
 > Versione: 2.75 (28 novembre 2026, giro «scansioni, ricerca e build», livello pieno per le scansioni del Mac e medio per la ricerca, **CONCLUSO e unito
 > in main** con la **build 68 dell'iPad** e la **build 5 del Mac** su TestFlight (entrambe VALID, note impostate e rilette, solo tester interni; pacchetto del Mac controllato e riusato): sul Mac le scansioni montate sulle regioni di Heron (la
 > seconda colonna dei libri a due colonne si legge, le tabelle si annunciano molto più spesso), Xiaomi-OCR-0 nel motore come voce provvisoria senza scaricamento;

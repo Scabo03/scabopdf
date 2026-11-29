@@ -8,6 +8,7 @@
 > *Aggiornato il 29 novembre 2026, notte (parte 3 del giro): energia, tempi e memoria sullo stesso libro (5.1-5.4), Xiaomi sulla forma rovinata
 > (3.10), vecchio contro nuovo alla cieca e col metro dei blocchi (2.7, 3.11), il perché delle scansioni vere (3.3), quale lettore per quale pagina
 > (4.18), la ricerca con la passata sola (6.14); BANCO_OCR § 49, BANCO_EMBEDDING § 14.*
+> *Aggiornato il 29 novembre, dopo il caricamento della build 69 dell'iPad e della build 6 del Mac (6.2, 6.14, 7.6).*
 >
 > **Come si legge una voce.** Ogni frase ha un titolo breve, poi: **Frase** (da dire così, senza sigle né metri tecnici); **Numero** (con
 > l'intervallo, e fra parentesi il metro tecnico e il materiale); **Prova** (fonte = un documento, col
@@ -422,10 +423,10 @@
 
 ### 6.2 La libreria, tutte le domande
 - **Frase**: «Su più di duemila domande, la ricerca nella libreria trova il libro giusto nove volte su dieci, contro due su dieci prima della build 68.»
-- **Numero**: libro giusto trovato 0,23 → 0,91; al primo posto 0,15 → 0,355; fra i primi tre 0,20 → 0,63 (2.402 domande del banco).
+- **Numero**: libro giusto trovato 0,23 → 0,91; al primo posto 0,15 → 0,355; fra i primi tre 0,20 → 0,63 (2.402 domande del banco); con «prima la frase esatta», il predefinito dalla build 69 (decisione 34), al primo posto 0,393.
 - **Prova**: fonte (BANCO_EMBEDDING § 12.5, § 13.2).
-- **Esito**: nuova.
-- **Storia**: con «prima la frase esatta» al primo posto 0,393; diventa il predefinito con la build dopo la 68 (decisione 34). **Da aggiornare** quando la build è caricata.
+- **Esito**: confermata; dalla build 69 il predefinito è «prima la frase esatta» (caricata il 29 novembre).
+- **Storia**: al primo posto 0,15 prima della build 68, 0,355 con la build 68 («per pertinenza»), 0,393 con «prima la frase esatta», il predefinito dalla build 69.
 - **Rif.**: BANCO_EMBEDDING § 12.5, § 13.2; STORICO_MISURE § 5.
 
 ### 6.3 Dentro il libro
@@ -506,11 +507,11 @@
 - **Rif.**: BANCO_EMBEDDING § 5.5.
 
 ### 6.14 Quanto è veloce la ricerca
-- **Frase**: «Sul Mac, oggi, una ricerca di più parole nella libreria di 55 documenti risponde di solito in un quinto di secondo, ma una volta su dieci ci vuole quasi un secondo, e la più lenta più di tre. Col conteggio nuovo, pronto per la prossima build, risponde in un quarto di secondo e anche la più lenta resta sotto il mezzo secondo. Sull'iPad del 2020 non è ancora misurata: ci vorrà almeno il doppio.»
-- **Numero**: Mac, le 2.279 domande di più parole delle 2.402 del banco, risultati identici: build 68 mediana 0,21 s, 90° percentile 0,89, massimo 3,30; conteggio nuovo (ramo della decisione 37, `933867f`, non ancora caricato) 0,26, 0,30 e 0,46; iPad A14, col conteggio nuovo, almeno 0,57 s di mediana, 0,66 al 90° percentile e 1,0 al massimo (dedotto, limite inferiore; con la build 68 almeno 0,46, 1,9 e 7,3).
-- **Prova**: campo per il Mac (BANCO_EMBEDDING § 14.2, 29 novembre); dedotto per l'iPad (§ 14.3). Se la trasmissione arriva prima della build col conteggio nuovo, la seconda frase si dice al futuro o si toglie.
-- **Esito**: confermata per la build 68 (0,20 e 0,85 s con `e6b2cdf`, ora 0,21 e 0,89); nuova per il conteggio nuovo. Proposta al maintainer: la scansione di prima fino a sei parole e la passata sola da sette (§ 14.2).
-- **Storia**: mediana 0,20 e 90° percentile 0,85 s con `e6b2cdf` (§ 12.5); 0,22 s di mediana con la build 68 misurata su `60f66ff` (§ 13); 0,21 e 0,89 con la build 68 (§ 14.2); 0,26 e 0,30 con la passata sola.
+- **Frase**: «Misurata sul Mac, una ricerca di più parole nella libreria di 55 documenti, col conteggio della build 68, risponde di solito in un quinto di secondo, ma una volta su dieci ci vuole quasi un secondo, e la più lenta più di tre. Col conteggio nuovo della build 69 dell'iPad risponde in un quarto di secondo, e anche la più lenta resta sotto il mezzo secondo. Sull'iPad del 2020 non è ancora misurata: ci vorrà almeno il doppio.»
+- **Numero**: Mac, le 2.279 domande di più parole delle 2.402 del banco, risultati identici: build 68 mediana 0,21 s, 90° percentile 0,89, massimo 3,30; build 69 (conteggio in una passata, `27fcecb`; misurato su `933867f`, lo stesso ScaboCore della ricerca) 0,26, 0,30 e 0,46; iPad A14 con la build 69 almeno 0,57 s di mediana, 0,66 al 90° percentile e 1,0 al massimo (dedotto, limite inferiore; con la build 68 almeno 0,46, 1,9 e 7,3).
+- **Prova**: campo per il Mac (BANCO_EMBEDDING § 14.2, 29 novembre); dedotto per l'iPad (§ 14.3). La ricerca nella libreria c'è nell'app dell'iPad; il Mac misura il suo codice.
+- **Esito**: confermata per la build 68 (0,20 e 0,85 s con `e6b2cdf`, ora 0,21 e 0,89); nuova per la build 69. Proposta al maintainer: la scansione di prima fino a sei parole e la passata sola da sette (§ 14.2).
+- **Storia**: mediana 0,20 e 90° percentile 0,85 s con `e6b2cdf` (§ 12.5); 0,22 s di mediana con la build 68 misurata su `60f66ff` (§ 13); 0,21 e 0,89 con la build 68 (§ 14.2); 0,26 e 0,30 con la build 69.
 - **Rif.**: BANCO_EMBEDDING § 12.5, § 13.3, § 14.
 
 ## 7. Le esperienze operative
@@ -551,10 +552,10 @@
 - **Rif.**: BANCO_OCR § 41.
 
 ### 7.6 Una lettura di Vision che non torna
-- **Frase**: «Una volta il lettore di Apple non ha mai risposto: il programma è rimasto un'ora e mezza ad aspettare. Nella prossima build del Mac ogni pagina avrà un tempo massimo, un nuovo tentativo, e poi sarà annunciata come non letta.»
-- **Numero**: 88 minuti d'attesa senza lavoro; rifatto, quell'estratto ha richiesto 5 secondi. Che sia successo una volta su migliaia di pagine è dedotto.
-- **Prova**: fonte (BANCO_OCR § 48). La build 6: **da aggiornare** (parte 2, decisione 38).
-- **Esito**: nuova.
+- **Frase**: «Una volta il lettore di Apple non ha mai risposto: il programma è rimasto un'ora e mezza ad aspettare. Dalla build 6 del Mac ogni pagina ha un tempo massimo, un nuovo tentativo, e poi è annunciata come non letta.»
+- **Numero**: 88 minuti d'attesa senza lavoro; rifatto, quell'estratto ha richiesto 5 secondi. Che sia successo una volta su migliaia di pagine è dedotto. Tempo massimo 30 secondi a pagina, poi un nuovo tentativo.
+- **Prova**: fonte (BANCO_OCR § 48; LAYER2 § 12.16, esito della decisione 38); campo per la build 6 (caricata il 29 novembre, letture del banco identiche al byte alla build 5).
+- **Esito**: nuova (la seconda frase ora al presente: la build 6 è caricata).
 - **Rif.**: BANCO_OCR § 48; LAYER2 § 12.16, decisione 38.
 
 ### 7.7 Il controllo del testo dei volumi

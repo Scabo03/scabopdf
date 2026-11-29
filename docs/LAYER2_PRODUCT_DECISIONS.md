@@ -1941,6 +1941,22 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
 42. **I nomi d'autore e il titolo di volume rimasti nel `CLAUDE.md` e in tre righe di ottobre del CARRYOVER si tolgono dai file di oggi**,
     senza riscrivere la storia del repo. *28 novembre 2026.*
 
+*Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
+`docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta
+(si conserva col valore, non con la posizione). **Decisione 35**: la riga esatta che ripete l'intestazione di un salto dice «Lo stesso articolo di
+sopra.» (o «paragrafo»), e con Controllo vocale si chiama anche col testo che si vede. *Resta da decidere* il caso di due salti o più: le righe uguali
+non dicono a quale salto rimandano (domanda per il maintainer, revisione indipendente del 29 novembre). **Decisione 36**: con l'annuncio breve,
+«Passi pertinenti:» solo sulla prima riga dei passi (con l'ordine «prima i passi» il segnale viene dopo i salti). **Decisione 37**: nella libreria
+tutte le parole in una passata sola, con gli stessi numeri parola per parola (2.402 domande del banco, prove a caso col seme fisso, parole ripetute,
+libro vuoto); sul Mac la mediana sale da 0,21 a 0,26 s e la ricerca più lenta scende da 3,30 a 0,46 s. La passata perde fino a sei parole contate e
+vince da otto: *proposta* una soglia (§ 14.2). **Decisione 38**: sul Mac, tempo massimo di 30 secondi per pagina, un nuovo tentativo, poi la pagina
+resta senza testo e lo si dice all'importazione, alla rilettura all'apertura e nell'officina; una lettura migliore con pagine non lette non si offre;
+tre pagine di fila, o una scansione breve senza nessuna pagina, fermano la lettura col motivo; vale anche per la richiesta classica di macOS 14 e 15.
+Restano proposte per un giro: un tetto complessivo alle pagine non lette, e le pagine non lette nel pacchetto per l'iPad. **Decisione 39**: istruzioni
+del deposito in `docs/DEPOSITO_XIAOMI.md`. **Decisione 40**: nella scelta del lettore la stima del tempo del libro intero con ogni lettore, la frase
+di GLM «circa dodici secondi a pagina», la memoria chiesta per Xiaomi a 4 gigabyte (sui picchi misurati; il picco cresce con le pagine del libro,
+BANCO_OCR § 49.2). **Decisione 41**: il preimpostato non cambia; la proposta è nel BANCO_OCR § 49.6. **Decisione 42**: fatta il 28 novembre (`6c459f1`).
+
 ---
 
 ## 13. Ricerca testuale
