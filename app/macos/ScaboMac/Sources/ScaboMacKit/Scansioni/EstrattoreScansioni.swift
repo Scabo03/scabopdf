@@ -122,7 +122,7 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
     /// 2,47 GB residenti e 1,59 d'impronta (serie d'energia del giro «chiusura, misure e correttore», 29 novembre). La soglia è circa il
     /// doppio del picco residente. Il picco cresceva con le pagine del libro (circa 6-7 MB a pagina, la stessa crescita degli altri
     /// lettori: BANCO_OCR § 49.2); con la riapertura del documento ogni `paginePerDocumento` pagine, sul libro di 300 pagine col lettore
-    /// di Apple, il picco residente scende da 2,57 a 1,19 GB (§ 49.7); con Xiaomi su un libro lungo non è misurato. Xiaomi resta una voce provvisoria (decisione 39):
+    /// di Apple, il picco residente scende da 2,57 a circa 1,2 GB (§ 49.7); con Xiaomi su un libro lungo non è misurato. Xiaomi resta una voce provvisoria (decisione 39):
     /// la soglia vale quando l'app lo offrirà.
     public static let memoriaXiaomiGB = 4
 
@@ -323,9 +323,12 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
         }
         let url = uri.hasPrefix("file:") ? (URL(string: uri) ?? URL(fileURLWithPath: uri)) : URL(fileURLWithPath: uri)
         guard var doc = PDFDocument(url: url) else { problema = .pdfNonLeggibile; throw Problema.pdfNonLeggibile }
-        // La riapertura del documento (BANCO_OCR § 49.7) vale solo finché il file è lo stesso dell'apertura: senza la sua identità non
-        // si riapre mai, e si resta col documento aperto all'inizio come prima della cura.
-        let identita = IdentitaFile.di(url)
+        // La riapertura del documento (BANCO_OCR § 49.7) vale solo finché il file è lo stesso dell'apertura. Si guarda il file vero, non
+        // il collegamento simbolico che ci porta (l'identità di un collegamento è la sua, non quella del file a cui punta): identità e
+        // riapertura usano il percorso risolto una volta qui. Senza l'identità del file non si riapre mai (e il rapporto non conta nulla):
+        // si resta col documento di adesso, come prima della cura.
+        let reale = url.resolvingSymlinksInPath()
+        let identita = IdentitaFile.di(reale)
         var riapertura = identita != nil
         var pagineDaQuestoDocumento = 0
         let heron: HeronLayoutModel?
@@ -340,9 +343,9 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
             // riapre il documento dallo stesso percorso, e quello di prima si libera: la resa delle pagine non cambia. Si riapre solo se il
             // file è ancora lo stesso (identità del file system, data di modifica e dimensione, prima e dopo l'apertura), non è bloccato e
             // ha le stesse pagine; se no (il file sostituito, riscritto o sparito durante la lettura) si resta fino alla fine col documento
-            // aperto all'inizio, come prima della cura, e il rapporto lo conta.
+            // in uso, che legge lo stesso file dell'inizio, come prima della cura, e il rapporto conta la rinuncia.
             if riapertura, pagineDaQuestoDocumento >= paginePerDocumentoInUso {
-                if let nuovo = Self.riapri(url, come: doc, identita: identita) {
+                if let nuovo = Self.riapri(reale, come: doc, identita: identita) {
                     doc = nuovo
                     pagineDaQuestoDocumento = 0
                 } else {

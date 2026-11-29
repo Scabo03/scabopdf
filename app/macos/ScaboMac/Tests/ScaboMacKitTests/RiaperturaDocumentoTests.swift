@@ -2,8 +2,9 @@
 //  RiaperturaDocumentoTests.swift
 //  ScaboMacKitTests — la riapertura del documento nella lettura delle scansioni (giro «chiusura, misure e correttore», 29 novembre
 //  2026, BANCO_OCR § 49.7): con la riapertura a ogni pagina la lettura è identica a quella con un documento solo, e ogni segno resta
-//  sulla sua pagina; se il file viene sostituito a metà lettura si resta col documento aperto all'inizio, nessuna pagina viene dal
-//  file nuovo e il rapporto conta la rinuncia. Il periodo della riapertura lo cambia solo la prova. Contenuti sintetici.
+//  sulla sua pagina; se il file viene sostituito a metà lettura da un altro con le stesse pagine, anche attraverso un collegamento
+//  simbolico, si resta col documento in uso (lo stesso file dell'inizio), nessuna pagina viene dal file nuovo e il rapporto conta la
+//  rinuncia. Il periodo della riapertura lo cambia solo la prova. Contenuti sintetici.
 //
 import AppKit
 import CoreText
@@ -16,6 +17,8 @@ import XCTest
 final class RiaperturaDocumentoTests: XCTestCase {
 
     private static let segni = ["alfa", "beta", "gamma", "delta", "sigma", "omega"]
+    /// I segni del file che prende il posto di quello in lettura: le stesse pagine, così lo rifiuta solo il controllo dell'identità.
+    private static let altriSegni = ["kappa", "lambda", "theta", "iota", "omicron", "rho"]
 
     /// Una scansione sintetica di più pagine: ogni pagina è un'immagine con due righe, la seconda col segno della pagina.
     static func scansione(segni: [String], in url: URL) throws -> URL {
@@ -74,27 +77,46 @@ final class RiaperturaDocumentoTests: XCTestCase {
         XCTAssertNil(e.rapporto?.guardia["riapertura_rinunciata"], "nessuna rinuncia quando il file non cambia")
     }
 
-    func test_fileSostituitoAMetaLettura_siRestaColDocumentoApertoAllInizio() throws {
-        let url = try Self.scansione(segni: Self.segni, in: nuovoPercorso())
-        let altro = try Self.scansione(segni: ["kappa", "lambda"], in: nuovoPercorso())
-        defer {
-            try? FileManager.default.removeItem(at: url)
-            try? FileManager.default.removeItem(at: altro)
-        }
+    /// La lettura di `percorsoLetto` (il file o un collegamento al file) mentre a metà `file` viene sostituito da uno con le stesse pagine.
+    private func leggiSostituendo(_ percorsoLetto: URL, file: URL) throws -> (PdfExtraction, EstrattoreScansioni) {
+        let altro = try Self.scansione(segni: Self.altriSegni, in: nuovoPercorso())
+        defer { try? FileManager.default.removeItem(at: altro) }
         var sostituito = false
-        let (ex, e) = try leggi(url, periodo: 1) { fatte in
+        let esito = try leggi(percorsoLetto, periodo: 1) { fatte in
             guard fatte == 2, !sostituito else { return }
             // un altro file prende il posto di quello in lettura (un nuovo scaricamento, un salvataggio sopra)
-            sostituito = (try? FileManager.default.replaceItemAt(url, withItemAt: altro)) != nil
+            sostituito = (try? FileManager.default.replaceItemAt(file, withItemAt: altro)) != nil
         }
         XCTAssertTrue(sostituito, "la prova deve sostituire davvero il file a metà lettura")
+        return esito
+    }
+
+    private func controllaColDocumentoDiPrima(_ ex: PdfExtraction, _ e: EstrattoreScansioni) {
         let t = testi(ex)
         XCTAssertEqual(t.count, Self.segni.count, "le pagine restano quelle del file aperto all'inizio")
         for (k, segno) in Self.segni.enumerated() { XCTAssertTrue(t[k].contains(segno), "pagina \(k + 1): il testo del file di prima") }
-        XCTAssertFalse(t.joined(separator: " ").contains("kappa"), "nessuna pagina dal file nuovo")
-        XCTAssertFalse(t.joined(separator: " ").contains("lambda"), "nessuna pagina dal file nuovo")
+        for segno in Self.altriSegni { XCTAssertFalse(t.joined(separator: " ").contains(segno), "nessuna pagina dal file nuovo (\(segno))") }
         XCTAssertEqual(e.rapporto?.pagineLette, Self.segni.count, "nessuna pagina persa")
         XCTAssertEqual(e.rapporto?.guardia["riapertura_rinunciata"], 1, "la rinuncia alla riapertura è contata, una volta")
+    }
+
+    func test_fileSostituitoAMetaLettura_conLeStessePagine_siRestaColDocumentoDiPrima() throws {
+        let url = try Self.scansione(segni: Self.segni, in: nuovoPercorso())
+        defer { try? FileManager.default.removeItem(at: url) }
+        let (ex, e) = try leggiSostituendo(url, file: url)
+        controllaColDocumentoDiPrima(ex, e)
+    }
+
+    func test_fileSostituitoAttraversoUnCollegamento_siRestaColDocumentoDiPrima() throws {
+        let url = try Self.scansione(segni: Self.segni, in: nuovoPercorso())
+        let collegamento = nuovoPercorso()
+        try FileManager.default.createSymbolicLink(at: collegamento, withDestinationURL: url)
+        defer {
+            try? FileManager.default.removeItem(at: collegamento)
+            try? FileManager.default.removeItem(at: url)
+        }
+        let (ex, e) = try leggiSostituendo(collegamento, file: url)
+        controllaColDocumentoDiPrima(ex, e)
     }
 
     func test_riapri_rifiutaUnFileDiversoEAccettaLoStesso() throws {
