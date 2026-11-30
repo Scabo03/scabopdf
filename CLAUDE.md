@@ -47,6 +47,13 @@ contenga quei percorsi si usano schemi che non li scrivono per intero (per esemp
 caratteri al posto di una lettera); per cercare nelle note si usano parole neutre. Le regole di permesso confrontano il testo dei
 comandi (un nome protetto dentro un modello di ricerca fa scattare la richiesta; su più righe può sfuggirle).
 
+**I documenti si scrivono con gli strumenti per i file, mai nel terminale (dal 2026-11-30).** Documenti, referti, diari e bozze si creano e si
+modificano solo con gli strumenti per i file (Write, Edit), mai con `cat`, `echo`, `tee` o testi lunghi passati fra due segni a un comando del
+terminale. Nei comandi della shell non si mettono testi che parlano di quarantena, di protezioni del sistema o di comandi di sistema. Il motivo:
+nella notte del 29 novembre e alla mattina del 30 il servizio antimalware di macOS ha giudicato malevolo il comando stesso (un'esecuzione di
+script senza file) mentre si scriveva un documento così, e ha chiuso tutto il gruppo di processi, la sessione di Claude Code e le corse lanciate
+da lei (`docs/BANCO_OCR.md` § 50.4). Le code lunghe si lanciano comunque staccate dalla sessione, in un gruppo di processi loro.
+
 **Prudenza generale.**
 - Niente `sudo`.
 - Nessun dialogo di sistema chiuso da Claude Code, e nessuna richiesta di password risposta da Claude Code: li gestisce l'utente.
