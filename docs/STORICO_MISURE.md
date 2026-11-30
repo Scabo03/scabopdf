@@ -281,3 +281,52 @@ e i numeri per tipo di pagina (§ 49.5) non sono rifatti con la build 6.
 | solo Apple / solo GLM / solo Xiaomi | — / 100 % / 100 % | 2,15 / 2,43 / 1,93 | 2,52 / 0,49 / 0,38 | § 50.3 |
 | Xiaomi sul 30 % delle pagine (segnale combinato; esplorativo, scelto dopo la curva) | 33 % | 1,56 (con la catena vera 1,578) | 1,73 | § 50.3 |
 | GLM sul 30 % delle pagine (segnale combinato) | 32 % | 1,82 | 1,70 | § 50.3 |
+
+## 13. Notte del 30 novembre: le misure rimaste, le lacune (laboratorio, codice della build 6)
+
+Stesso codice, materiale e metri del § 12 (BANCO_OCR § 51, campo salvo dove detto). Stati del 30 novembre per le corse nuove; quelli del 29 dove il
+lettore di Apple è rimasto lo stesso (1.195 letture su 1.196 identiche fra il 29 e il 30, § 51.0). Tutto ciò che viene dalle lacune è *esplorativo*.
+
+**Il lettore di Apple, giorno per giorno** (via di Apple, livello B con l'estensione, pulita):
+
+| giorno | letture identiche al giorno prima | parole perse | paragrafo |
+|---|---|---|---|
+| 28 novembre (build 5) | — | 2,05 | § 48 |
+| 29 novembre (build 5 e 6) | 2.362 su 2.379 (8 pagine diverse) | 2,24 | § 50.0 |
+| 30 novembre (build 6) | 1.195 su 1.196 per Apple (una lettera diversa) | 2,24 | § 51.0 |
+
+**Le varianti del voto su tutto il materiale** (si aggiungono alle righe del § 12; parole perse, banco col metro per documento):
+
+| lettura | banco pulita / degradata | livello B con l'estensione pulita / degradata | ruotate | scansioni vere | paragrafo |
+|---|---|---|---|---|---|
+| voto, base GLM, pieno | 1,13 / 1,26 | 2,17 / 2,21 (due pagine lette come sommario) | 1,87 | 1,78 | § 51.1 |
+| voto, base GLM, doppioni | 1,13 / 1,24 | 2,00 / 2,04 | 1,87 | 1,73 | § 51.1 |
+| voto, base Xiaomi, doppioni | 1,08 / 1,22 | 2,16 / 2,19 (le stesse due pagine) | 1,82 | 2,04 | § 51.1 |
+
+**Le righe che legge solo Apple, rimesse con la catena** (parole perse; parole in più per mille sul banco pulito; testatine nel flusso sul banco, su 333):
+
+| regola | banco pulita / degradata | livello B pulita | vere | in più ‰ | testatine | paragrafo |
+|---|---|---|---|---|---|---|
+| nessuna (GLM) | 1,33 / 1,38 | 2,52 | 2,80 | 32,9 | 41 | § 51.1 |
+| tutte | 0,60 / 0,50 | 0,90 (gonfiato dalle testatine) | 0,88 | 44,9 (rovinata 90,6) | 74 | § 51.1 |
+| solo nuove | 0,82 / 0,91 | 1,33 | 1,19 | 38,6 | 73 | § 51.1 |
+| nuove fuori dalle testatine | 1,19 / 1,25 | 2,25 | 1,59 | 36,9 | 41 | § 51.1 |
+| solo se le legge anche Xiaomi (prima solo banco, § 12) | 1,19 / 1,28 | 2,10 | 2,01 | 33,7 | 43 | § 51.1 |
+
+**La lettura a due velocità, corretta** (1.400 pagine; § 12 per la prima versione):
+
+| lettura | tempo sul lento | parole perse | paragrafo |
+|---|---|---|---|
+| Xiaomi sul 30 %, pari del segnale ordinati per posizione (prima versione) | 33 % | 1,563 (catena 1,570, rifatta col testo giusto) | § 51.1 |
+| Xiaomi sul 30 %, pari ordinati a caso | 33 % | 1,67 (fra 1,61 e 1,74 secondo l'ordine) | § 51.2 |
+| GLM sul 30 %, pari per posizione / a caso | 32 % | 1,822 (catena 1,821) / 1,95 | § 51.1, § 51.2 |
+| Xiaomi, soglia scelta su metà dei documenti, provata sull'altra (due direzioni) | 18-19 % | 1,69 contro 2,13; 1,50 contro 1,73 | § 51.2 |
+
+**Le lacune** (prima misura, senza storia):
+
+| misura | valori | paragrafo |
+|---|---|---|
+| via di Apple con la richiesta classica (banco pulita per documento / livello B pulita / vere) | 1,00 / 1,55 / 2,01 (richiesta di oggi 1,57 / 2,24 / 5,29) | § 51.2 |
+| cifre sbagliate per cento cifre vere (banco pulita: Apple / GLM / Xiaomi / voto) | 0,91 / 0,16 / 0,06 / 0,16 | § 51.2 |
+| parole fuori posto per cento (banco rovinata: Apple / GLM / Xiaomi / voto) | 7,37 / 3,29 / 3,49 / 3,25 (livello B 8,51 / 1,68 / 2,29 / 1,81) | § 51.2 |
+| Xiaomi compresso contro piena precisione, parole perse per pagina, pulita | 1,894 contro 1,906 (−0,012) | § 51.2 |

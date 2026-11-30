@@ -4608,6 +4608,9 @@ era un altro evento (il controllo al primo lancio di uno script del laboratorio,
   zero di Xiaomi oltre il banco; le tre regole delle righe di Apple con la sola lettura di Apple (tutte, senza doppioni, fuori dalle testatine); la
   regola «se anche Xiaomi la legge» oltre il banco; la verifica delle due velocità con GLM e la seconda con Xiaomi.
 - **Il metro dei blocchi** e la stima pesata sul corpus per il voto: non fatti.
+- *Nota del 1° dicembre*: le corse fermate e quelle mai partite sono state fatte nella notte del 30 novembre (§ 51.1); il «circa cinque parole in più
+  per ogni parola ritrovata» del § 50.2, misurato con la catena, è circa 1,6 sulle pagine pulite e circa 6 sulle rovinate; la frazione al 30 per cento
+  del § 50.3 dipende dall'ordine dei pari (§ 51.2, voce 4).
 
 ### 50.6 Riproducibilità
 
@@ -4617,3 +4620,121 @@ Strumenti in `strumenti/` del laboratorio: `voto.py` (voto, zeri, regole della p
 `uscite/20261129_0e97857_mac6_*` (cartelle nuove, nessuna sovrascritta); misure in `banco_ocr/migliorie/misure/20261129_0e97857_mac6_m_*` e in
 `misure/20261129_parte1/`, `20261129_parte2/`, `20261129_parte3/` del laboratorio; cache del voto in `cache_voto/`. Il testo delle cache e delle uscite
 contiene testo dei volumi: resta nel laboratorio.
+
+## 51. Notte del 30 novembre — le misure rimaste del § 50, le lacune dei dati per lo speciale (30 novembre - 1° dicembre 2026)
+
+> Via libera del maintainer dalle 23 alle 8:30; ordine: disco, misure rimaste, primi passi (frasi § 8), lacune. Codice misurato: lo stesso del § 50
+> (via delle scansioni del Mac della build 6, codice dell'app `0e97857`, identico a main `8262130` in `app/`, officina `20261129_933867f_mac5+`),
+> stesse cache dei lettori, stesso materiale, stessi metri (`misure_m.py` `a47ed856…`, `vere_m.py` `ea517fb6…`). Stati nuovi col prefisso
+> `20261130_0e97857_mac6`. Corse staccate dalla sessione (setsid) e con `caffeinate`; tutte exit 0. Laboratorio come nel § 50 (diario, sezione «Notte
+> del 30 novembre»). Tutto ciò che sta nel § 51.2 è stato scelto dopo aver visto i dati: **esplorativo**. Nessun testo dei volumi.
+
+### 51.0 Il lettore di Apple, terza giornata (campo)
+
+La base rifatta stanotte (Apple dal vivo, GLM e Xiaomi dalla cache; 23:03-23:25) contro quella del 29 (`identita_vie.py`): Apple **1.195 letture
+identiche su 1.196** (l'unica diversa: una riga, una lettera su 94, su una pagina del banco rovinato); GLM 1.183 su 1.183; Xiaomi 1.196 su 1.196. Dal 28
+al 29 erano cambiate 8 pagine (§ 50.0); dal 29 al 30 una lettera. Gli stati del 29 restano confrontabili con quelli di stanotte e non sono stati rifatti.
+
+### 51.1 Le misure rimaste del § 50.5 (campo)
+
+- **Lo zero di Xiaomi su tutto il materiale**: il testo delle righe finali della via di Xiaomi rimesso come cache nella via GLM ridà la via di Xiaomi in
+  1.175 letture su 1.183 e i metri al decimale (livello B con l'estensione, pulita, 1,925 contro 1,924). Ciò che il voto con la base Xiaomi cambia è
+  del voto.
+- **Le varianti del voto su tutto il materiale** (parole perse per pagina; tra parentesi il metro per documento del banco):
+
+| variante | banco pulita | banco rovinata | livello B con l'estensione, pulita | rovinata | ruotate | vere (14) |
+|---|---|---|---|---|---|---|
+| GLM da solo | 2,10 (1,33) | 2,22 (1,38) | 2,52 | 2,58 | 1,94 | 2,80 |
+| voto, base GLM, stretto | 1,88 (1,12) | 2,08 (1,24) | 2,00 | 2,03 | 1,87 | 1,73 |
+| voto, base GLM, pieno | 1,88 (1,13) | 2,08 (1,26) | 2,17 | 2,21 | 1,87 | 1,78 |
+| voto, base GLM, doppioni | 1,88 (1,13) | 2,08 (1,24) | 2,00 | 2,04 | 1,87 | 1,73 |
+| voto, base Xiaomi, pieno | 1,81 (1,09) | 2,03 (1,23) | 2,17 | 2,21 | 1,83 | 2,04 |
+| voto, base Xiaomi, doppioni | 1,81 (1,08) | 2,01 (1,22) | 2,16 | 2,19 | 1,82 | 2,04 |
+| Xiaomi da solo | 1,80 (1,13) | 2,00 (1,23) | 1,92 | 1,96 | 1,82 | 2,29 |
+
+  Lo «stretto» e il «pieno» di base Xiaomi del 29, gli altri di stanotte. Le varianti «pieno» (con tutte e due le basi) e il «doppioni» di base Xiaomi
+  perdono sul livello B 919-994 parole in più, quasi tutte su **due pagine lette come sommario fittizio** (le stesse del § 50.1: 325 parole per forma
+  su una, 193 sull'altra); lo «stretto» e il «doppioni» di base GLM no. Nessuna variante batte lo «stretto» di base GLM; «doppioni» gli è pari al
+  centesimo; «pieno» e la base Xiaomi sono fragili. Note agganciate sul banco pulito fra 64 e 71 per tutte le varianti (GLM 65, Xiaomi 69).
+- **Le quattro regole delle righe che legge solo Apple, misurate con la catena** (le righe tolte dalla via GLM rimesse con la forma di Apple; parole
+  perse per pagina, tra parentesi per documento; parole in più per mille parole vere; testatine nel flusso):
+
+| regola | banco pulita | banco rovinata | livello B, pulita | testatine (banco / livello B) | vere (14) |
+|---|---|---|---|---|---|
+| GLM, nessuna riga rimessa | 2,10 (1,33); in più 32,9 ‰ | 2,22 (1,38); 38,6 ‰ | 2,52 | 41 su 333 / 86 su 542 | 2,80 |
+| tutte | 1,36 (0,60); +12,0 ‰ [+7,3; +18,2] | 1,32 (0,50); **+52,0 ‰** | 0,90 | 74 / 342 | **0,88** |
+| solo nuove | 1,60 (0,82); +5,7 ‰ | 1,77 (0,91); +9,5 ‰ | 1,33 | 73 / 324 | 1,19 |
+| nuove fuori dalle testatine | 1,97 (1,19); +4,0 ‰ | 2,09 (1,25); +4,8 ‰ | 2,25 | 41 / 89 | 1,59 |
+| solo se le legge anche Xiaomi | 1,96 (1,19); +0,75 ‰ | 2,12 (1,28); +2,1 ‰ | 2,10 | 43 / 90 | 2,01 |
+
+  Differenze contro GLM sul banco pulito: tutte −0,73 [−1,07; −0,44], nuove −0,50 [−0,74; −0,30], fuori −0,13 [−0,23; −0,05], Xiaomi −0,14 [−0,34; −0,005];
+  sulle vere tutte −1,92 [−3,42; −0,93]. **Parole ritrovate per parola in più** (banco, *dedotto* dalle differenze appaiate): tutte circa 1,6 in più per
+  ogni parola ritrovata sulla pulita e 5,8 sulla rovinata; nuove 1,1 e 2,1; fuori 3,2 e 3,6; Xiaomi 0,5 e 2,1. Il § 50.2 stimava dal conto delle righe
+  «circa cinque» (pulita e rovinata insieme): con la catena il costo dipende molto dalla forma, e il guadagno è grande. Sul livello B la verità di pagina
+  sola legge le testatine (§ 50.2): le regole che rimettono le testatine vi guadagnano parole che sono testatine.
+- **Le verifiche delle due velocità con la catena** (le 420 pagine scelte della frase 5.10): GLM sul 30 per cento parole perse composte 1,822, catena
+  1,821; Xiaomi rifatta (righe finali della sua via) 1,563 e 1,570; plausibili e parole in più uguali al decimale; rumore udibile più basso con la catena
+  (il filtro della notazione della via GLM tocca anche le pagine di Apple).
+
+### 51.2 Le lacune dei dati per lo speciale (campo; *esplorativo*)
+
+Elenco e metodo scritti nel diario alle 23:15, prima di misurare. In ordine di utilità per la trasmissione:
+
+1. **La richiesta classica di Apple nella via di oggi** (`--variante classica` dell'officina: la richiesta `VNRecognizeTextRequest` che l'app ha già
+   come ripiego, spenta per la decisione 28; nessuna modifica al codice). Via di Apple, classica contro quella di oggi: banco pulita 2,39 → 1,76 per
+   pagina (per documento **1,57 → 1,00**), −0,63 [−0,91; −0,35]; rovinata 1,46 → 1,05 per documento; livello B 2,24 → **1,55** (−0,69 [−1,10; −0,37]) e
+   2,10 → 1,66; ruotate 1,03 → 0,57; vere 5,29 → 2,01 (−3,28 [−8,45; −0,55]). Lettere 0,20 → 0,09, cifre 0,91 → 0,57, plausibili 2,77 → 1,71 ‰, note
+   agganciate 35 → 49, asterischi a inizio nota 40 → 3. Contro i modelli (classica meno modello): banco pulita GLM −0,34 [−0,76; +0,04], Xiaomi −0,05
+   [−0,41; +0,31]; livello B GLM **−0,97 [−1,65; −0,26]**, Xiaomi −0,38 [−0,89; +0,28]; ruotate tutti fuori dallo zero (Xiaomi −1,25). Costi:
+   **testatine nel flusso 63 → 83** su 333 (livello B 346 → 365), segni di paragrafo letti sul livello B 358 → 333 su 418, cifre e lettere ancora peggio
+   dei modelli (cifre 0,57 contro 0,16 di GLM e 0,06 di Xiaomi), rumore udibile 1,54 contro 0,63 di Xiaomi. Nella via GLM le righe della classica cambiano
+   poco (note agganciate sulla rovinata 54 → 72). È il quadro della T11 del giro 2, più forte sulle parole perse col codice di oggi.
+2. **Il lettore di Apple cambia ancora?** No, dal 29 al 30 (§ 51.0).
+3. **Le cifre** (cifre sbagliate per cento cifre vere; dati del 29): banco pulita Apple 0,91 (78 su 8.538), GLM 0,16, Xiaomi 0,06, voto 0,16; rovinata
+   0,76, 0,20, 0,11, 0,18; livello B con l'estensione 0,70 (255 su 36.206), 0,06, 0,08, 0,06; ruotate 0,72, 0,00, 0,20, 0,00; vere 0,99 (11 su 1.107), 0,
+   0, 0. Ogni differenza contro Apple esce dallo zero (banco pulita GLM −0,75 [−1,05; −0,46]).
+4. **Le due velocità con la soglia scelta su metà del materiale.** Documenti divisi a caso in due metà (seme 20261130); frazione scelta sulla taratura
+   (0,15 per Xiaomi, 0,10 e 0,15 per GLM), soglia assoluta applicata alla prova: Xiaomi sul 14,5 per cento delle pagine 1,69 contro Xiaomi su tutte 2,13
+   (−0,44 [−0,62; −0,25] per pagina, [−0,78; −0,11] per documento), nell'altra direzione 1,50 contro 1,73 (−0,22 [−0,41; −0,01], per documento [−0,54;
+   +0,06]); GLM −0,68 e −0,47, fuori dallo zero anche per documento. **Il controllo ha trovato un difetto della 5.10**: il segnale combinato ha molte
+   pagine a pari valore (righe corte zero su 903 pagine, nessuna tabella o indice su 1.319) e `due_velocita.py` le ordinava per posizione nell'elenco
+   (prima il banco). Al 30 per cento Xiaomi: 1,563 coi pari per posizione, 1,623 col rango medio, **1,672 in media coi pari a caso** (fra 1,613 e
+   1,735 nel 95 per cento di 200 ordini: è la variabilità dell'ordine, non un intervallo di confidenza); GLM 1,822, 1,923, 1,954 (fra 1,870 e 2,044).
+   Il senso della 5.10 regge, il numero si corregge.
+5. **Xiaomi compresso contro piena precisione** (misure del giro 2, 178 pagine del banco, metro per pagina dei lettori al banco): parole perse pulita
+   1,906 contro 1,894 (−0,012 [−0,026; −0,002]), rovinata 1,930 contro 1,963 (+0,032 [−0,012; +0,114]); lettere 0,063 e 0,062; su 178 pagine 7 diverse
+   nella pulita. Legge come a piena precisione.
+6. **Le 14 pagine vere** (8 documenti, 5 gruppi): GLM contro Apple −2,49 punti, per pagina [−9,24; +1,45], per documento [−7,40; +1,49], per gruppo
+   [−4,42; +2,19]; Xiaomi −3,00 ([−9,34; +0,53], [−7,59; +0,29], [−4,53; 0,00]); voto −3,57 ([−10,27; +0,10], [−8,51; −0,22], [−4,84; −0,29]).
+   **Metà della differenza fra Apple e i modelli viene da una pagina sola.**
+7. **Un metro nuovo: l'ordine delle parole** (`ordine_m.py`: per pagina, le parole vere ritrovate nell'ordine giusto, sottosequenza comune più lunga,
+   contro quelle ritrovate comunque; la differenza è «fuori posto»; verità con l'ordine della lettura dell'iPad sul PDF col testo; senza la finestra
+   delle pagine vicine). Fuori posto, per cento delle parole vere:
+
+| lettura | banco pulita | banco rovinata | livello B, pulita | livello B, rovinata |
+|---|---|---|---|---|
+| via di Apple | 2,98 | **7,37** | 1,77 | **8,51** |
+| via di Apple, richiesta classica | 3,62 | 7,41 | 2,13 | 8,68 |
+| via GLM | 2,78 | 3,29 | 1,39 | 1,68 |
+| Xiaomi | 2,56 | 3,49 | 1,60 | 2,29 |
+| voto, base GLM, stretto | 2,77 | 3,25 | 1,48 | 1,81 |
+
+   Sulla rovinata GLM contro Apple −4,09 [−5,45; −2,85] (banco) e −6,83 [−7,64; −6,01] (livello B); sulla pulita le differenze sono piccole (livello B GLM
+   −0,38 [−0,71; −0,08]). Sul livello B metà delle parole fuori posto di Apple sulla rovinata stanno in 69 pagine su 485: non è un caso isolato. Le righe
+   grezze di Apple sono le stesse fra pulita e rovinata (3 pagine guardate); cambiano le regioni del modello d'impaginazione e nelle righe finali
+   compaiono salti all'indietro: il disordine viene dalla catena che rimette alcune righe fuori posto (*dedotto* da 3-5 pagine), e la via GLM non ne
+   risente perché l'ordine del testo è quello di GLM.
+
+**In proposta, fuori dal tempo della notte**: una prova d'ascolto alla cieca del maintainer al posto del giudice-modello; la verità su più scansioni vere;
+l'iPad; un secondo campione alla cieca per Surya contro Xiaomi (6 pagine) e per i dubbi del correttore; il correttore sul flusso intero; l'energia delle
+strategie combinate misurata a Mac fermo; le verità della ricerca fatte a mano su un campione; il perché del disordine sulle rovinate, pagina per pagina.
+
+### 51.3 Riproducibilità
+
+Strumenti nuovi in `strumenti/` del laboratorio (impronte SHA-256, primi otto caratteri): `lancia_notte.sh` `04d5d243`, `base_glm_notte.sh` `27456403`,
+`lancia_classica.sh` `2f3afab3`, `classica_glm.sh` `4057b94b`, `staccato.py` `19e59d51`, `misura_notte.sh` `9d2f9b78`, `confronto_metri.py` `b368a516`
+(cresciuto stanotte solo per aggiunte: conteggi, parole in più, le ruotate), `verifica_due_velocita.py` `8ae01db9`, `xiaomi_q8_hf.py` `4e8f6a63`,
+`vere_gruppi.py` `28c12c81`, `due_velocita_meta.py` `2bcff800`, `due_velocita_pareggi.py` `77807e5f`, `ordine_m.py` `a8a3a63d`, `ordine_conti.py`
+`12c4838d`, `ordine_blocchi.py` `98de548c`. Uscite in `uscite/20261130_0e97857_mac6_*`; misure in `banco_ocr/migliorie/misure/20261130_0e97857_mac6_m_*`
+e `20261129_0e97857_mac6_m_ordine_*`; conti in `misure/20261130_lacune/`. Nessuna cartella di misura sovrascritta (una prima corsa dell'ordine sul
+livello B con un aggancio sbagliato è tenuta com'è e dichiarata nel diario).

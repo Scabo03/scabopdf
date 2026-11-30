@@ -10,6 +10,10 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
+> Versione: 2.78 (30 novembre - 1° dicembre 2026, notte del giro «misure e disco» col via libera del maintainer, solo laboratorio e documenti,
+> nessuna build: il disco (copie doppie sostituite con cloni, Elenthyr), le misure rimaste del § 50, la sezione «I primi passi» delle frasi, le
+> lacune dei dati per lo speciale (`docs/BANCO_OCR.md` § 51; frasi 1.8, 2.9, 2.10, 3.12, 4.22 nuove, 4.21 e 5.10 corrette; registro § 13). Build
+> invariate: iPad 69, Mac 6. Vedi lo STATO qui sotto.)
 > Versione: 2.77 (29-30 novembre 2026, giro «misure e disco», solo misure e documenti, nessuna build, **INTERROTTO due volte** dal servizio
 > antimalware di macOS sul testo di un comando e chiuso di giorno con ciò che i dati permettono: il voto a tre lettori sulla lettura intera, le righe
 > che legge solo Apple, la lettura a due velocità (`docs/BANCO_OCR.md` § 50), il lettore di Apple che cambia risposta, frasi 4.20, 4.21, 5.10, 7.11,
@@ -244,6 +248,52 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
   (sezioni «Convivenza con il maintainer sul Mac» e «I dati di misura non si buttano»): lavoro silenzioso sempre, lavoro che disturba col via libera o
   di notte (dalle 23 alle 8:30, salvo il file `~/Developer/scabopdf-mac-lab/MAC_IN_USO`); misure nuove in cartelle nuove con data, commit e build,
   e una riga per versione nel registro storico `docs/STORICO_MISURE.md`.
+
+---
+
+## ▶ STATO — Notte del 30 novembre: disco, misure rimaste, primi passi, lacune dei dati — 2026-11-30/12-01 — CONCLUSO
+
+**Build:** invariate. iPad ultima **69**, prossima **70**; Mac ultima **6**, prossima **7**. Nessuna build, nessun caricamento; codice delle app non
+toccato (il ramo cambia solo documenti). Via libera del maintainer dalle 23 alle 8:30; ramo `docs/notte-disco-misure-20261130` da `8262130`.
+Laboratorio `~/Developer/scabopdf-mac-lab/giro_misure_disco_20261129/` (diario, sezione «Notte del 30 novembre»).
+
+**Disco** (campo, `strumenti/spazio.swift`): spazio libero vero **40,35 GB all'inizio (22:56), 105,84 GB alla fine (23:03)**; per il Finder 141,88 →
+207,41. Tolto: **414 copie doppie** di dati (pesi di Heron in compilazioni vecchie dei laboratori, blob di cache dei pesi) sostituite con un clone APFS
+della copia tenuta, ciascuna **confrontata byte per byte prima e dopo** (`referto/pulizia/clona_doppioni_notte.sh`: 414 fatti, 0 saltati, 0 errori;
++64,5 GB). **Elenthyr** (eccezione del maintainer, solo per quel progetto): una sola copia locale, `~/Developer/elenthyr-app` (remoto
+`Scabo03/elenthyr-app`; nessuna copia di `Elenthyr` né di `elenthyr-certs`); dopo l'aggiornamento da GitHub tutto è su GitHub (84 commit su 84 in un
+clone di prova, poi cancellato), ma la copia ha una cartella non tracciata `build/` (archivio e esportazione di Xcode con un profilo di provisioning,
+255 MB) e file ignorati non rigenerabili (`fastlane/.env`, la cartella `ios/` con i file nativi): **non cancellata intera**; tolte solo le parti che
+si rigenerano (`node_modules`, `ios/Pods`, `vendor/bundle`, `ios/build`, `.expo`: 0,95 GB, +1,0 GB liberi). *Proposta per il maintainer*: `build/` e i
+file di `ios/` e `fastlane/.env` da mettere al sicuro o lasciare, poi la copia si può cancellare intera; la cronologia di Claude Code su Elenthyr (24 KB).
+Non toccati: cache condivise, simulatori, portachiavi, certificati, profili, `~/Developer/private_keys`.
+
+**Misure rimaste del § 50** (`docs/BANCO_OCR.md` § 51.0-51.1, campo): il lettore di Apple dal 29 al 30 è rimasto lo stesso (1.195 letture su 1.196);
+zero di Xiaomi su tutto il materiale (regge); le varianti del voto su tutto il materiale (nessuna batte lo «stretto» di base GLM; «pieno» e base Xiaomi
+fragili per due pagine lette come sommario); **le quattro regole delle righe di Apple con la catena**: il guadagno sulle parole perse è grande (banco,
+per documento, GLM 1,33 → tutte 0,60, nuove 0,82, fuori dalle testatine 1,19, se le legge Xiaomi 1,19), il costo dipende dalla forma (parole in più
+per parola ritrovata circa 1,6 sulle pulite e 5,8 sulle rovinate con tutte le righe; testatine 41 → 74) — **frase 4.21 corretta**; le verifiche
+delle due velocità con la catena reggono al decimale (GLM 1,821, Xiaomi 1,570).
+
+**Primi passi** (frasi § 8, 14 voci, da tre sotto-agenti in sola lettura e ricontate alla fonte): la catena Python (9-26 maggio, 13 famiglie di
+regole), la regola generica sempre usata dal comando PDF, Python fuori dall'app dal 31 maggio, PDFKit scelto prima dei confronti, Triple Take (30
+volumi, 10.160 pagine intere), i difetti di PDFKit (2,3 per cento di righe senza posizione, filigrana 111 volte), Surya oracolo **solo delle
+testatine** (correzione: le parole avevano come riferimento PyMuPDF, oggi la lettura dell'iPad), docling, marker, il banco del gate, OCR Lab, la
+struttura nativa del 12 ottobre (l'unica misura di allora confrontabile con oggi).
+
+**Lacune dei dati** (§ 51.2, tutte *esplorative*; elenco e metodo nel diario prima di misurare): (1) **la richiesta classica di Apple** nella via di
+oggi perde un terzo di parole in meno (banco 1,57 → 1,00, livello B 2,24 → 1,55): quanto Xiaomi, meno di GLM, ma più testatine e più cifre sbagliate dei
+modelli — frase 4.22; (2) il lettore di Apple non è cambiato di nuovo; (3) le cifre: Apple circa una su cento sbagliata, GLM e Xiaomi al più due su
+mille — 2.10; (4) **le due velocità**: la prova su metà del materiale regge, ma il numero della 5.10 dipendeva dall'ordine dei pari (1,56 → 1,67) —
+**5.10 corretta**; (5) Xiaomi compresso legge come a piena precisione — 1.8; (6) le 14 pagine vere: metà della differenza fra Apple e i modelli viene
+da una pagina — 3.12, nota nella 1.4 e nella 4.20; (7) **un metro nuovo, l'ordine delle parole**: sulle scansioni rovinate la via di Apple fa arrivare
+fuori posto una parola vera su dodici, i modelli una su trenta o meno — 2.9. *In proposta*: prova d'ascolto alla cieca del maintainer, verità su più
+scansioni vere, l'iPad, secondi campioni alla cieca (Surya contro Xiaomi, dubbi del correttore), il correttore sul flusso intero, l'energia delle
+strategie combinate a Mac fermo, verità della ricerca a mano, il perché del disordine sulle rovinate; il giro della decisione 28 (richiesta classica
+con una stretta sulle testatine) ora ha un motivo misurato.
+
+**Che cosa resta**: l'iPad in un giro a parte (A14, ricerca, lettore di Apple sul dispositivo); le proposte qui sopra; dal 2.77 la proposta sul disco
+(simulatori, archivi, pesi del correttore, compressioni) resta al maintainer.
 
 ---
 
