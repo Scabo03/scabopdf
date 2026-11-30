@@ -15,8 +15,10 @@
 > solo Apple (4.21), la lettura a due velocità (5.10), il lettore di Apple che cambia risposta (7.11), le due chiusure della sessione (7.12);
 > note nella 4.17 e nella 5.4; BANCO_OCR § 50.*
 > *Aggiornato il 1° dicembre 2026 (notte del 30 novembre, stesso codice della build 6): la sezione 8, «I primi passi»; le misure rimaste del § 50
-> (4.21 corretta, 5.10 corretta, note nella 4.20 e nella 7.11); le lacune dei dati, tutte esplorative: Xiaomi compresso (1.8), l'ordine delle parole
-> (2.9), le cifre (2.10), il campione delle scansioni vere (3.12, nota nella 1.4), la richiesta classica di Apple (4.22); BANCO_OCR § 51.*
+> (4.21 corretta, 5.10 corretta, nota nella 4.20, storia nella 7.11); le lacune dei dati, tutte esplorative: Xiaomi compresso (1.8), l'ordine delle
+> parole (2.9), le cifre (2.10), il campione delle scansioni vere (3.12), la richiesta classica di Apple (4.22), e **il difetto del metro sulle
+> pagine prese da sole, che premiava il lettore di Apple** (7.13, trovato dalla revisione indipendente), con le note nelle frasi che ne risentono
+> (1.4, 3.10, 4.18, 5.4); BANCO_OCR § 51.*
 >
 > **Come si legge una voce.** Ogni frase ha un titolo breve, poi: **Frase** (da dire così, senza sigle né metri tecnici); **Numero** (con
 > l'intervallo, e fra parentesi il metro tecnico e il materiale); **Prova** (fonte = un documento, col
@@ -64,7 +66,10 @@
 - **Esito**: nuova. Per tipo di pagina: frase 4.18 (BANCO_OCR § 49.5, senza intervalli: le pagine di ciascun tipo sono poche).
 - **Rif.**: BANCO_OCR § 48, § 49.5. *Nota del 1° dicembre*: sulle scansioni vere metà della differenza fra Apple e i modelli viene da una pagina sola e
   l'intervallo passa lo zero (3.12): «più di cinque» contro «meno di tre» descrive le 14 pagine, non è un confronto sicuro fra lettori. Con la
-  richiesta classica, in laboratorio, il lettore di Apple sulle stesse pagine ne perde 2,01 (4.22).
+  richiesta classica, in laboratorio, il lettore di Apple sulle stesse pagine ne perde 2,01 (4.22). **Il confronto sul banco e quello pesato sul corpus
+  risentono del difetto delle testatine (7.13)**: senza le pagine col difetto, sul banco pulito, Apple 2,56, GLM 1,56, Xiaomi 1,32 per pagina; sul
+  livello B Apple 2,53, GLM 1,30. «Quasi quanto i modelli» e «pesando le pagine come nel corpus anzi meno di GLM» **non si dicono** finché la stima
+  pesata non è rifatta senza il difetto.
 
 ### 1.5 Il costo vero era la catena, e la build 5 lo toglie quasi tutto
 - **Frase**: «Il costo di restare con gli strumenti di Apple non stava nel lettore, ma nella catena che mette in ordine la pagina: sui codici a due colonne chiamava "glosse a margine" le righe della seconda colonna e non le leggeva. Dalla build 5 del Mac le legge: pesate sul corpus, le parole perse scendono da sette su cento a meno di due.»
@@ -89,8 +94,8 @@
 - **Rif.**: BANCO_OCR § 30, § 44, § 45.
 
 ### 1.8 Anche Xiaomi compresso legge come a piena precisione
-- **Frase**: «Anche Xiaomi-OCR-0, compresso per stare nel motore dell'app, legge come la sua versione a piena precisione: su centosettantotto pagine ne cambiano sette.»
-- **Numero**: parole perse, pulita, 1,906 a piena precisione contro 1,894 compresso (−0,012 punti [−0,026; −0,002] per pagina, [−0,031; +0,003] per documento; 6 pagine meglio col compresso, 1 peggio); rovinata 1,930 contro 1,963 (+0,032 [−0,012; +0,114]); lettere sbagliate 0,063 contro 0,062 (178 pagine del banco, 46 documenti, metro per pagina dei lettori al banco; col metro per documento della T12, sulla pulita, 0,88 contro 0,87).
+- **Frase**: «Anche Xiaomi-OCR-0, compresso per stare nel motore dell'app, legge come la sua versione a piena precisione: sulle scansioni pulite, su centosettantotto pagine, le parole perse cambiano su sette.»
+- **Numero**: parole perse, pulita, 1,906 a piena precisione contro 1,894 compresso (−0,012 punti [−0,026; −0,002] per pagina, [−0,031; +0,003] per documento; 6 pagine meglio col compresso, 1 peggio); rovinata 1,930 contro 1,963 (+0,032 [−0,012; +0,114]; 6 pagine diverse, 3 meglio e 3 peggio); lettere sbagliate 0,063 contro 0,062 (178 pagine del banco, 46 documenti, metro per pagina dei lettori al banco; col metro per documento della T12, sulla pulita, 0,88 contro 0,87).
 - **Prova**: campo il confronto appaiato (BANCO_OCR § 51.2, voce 5, 30 novembre), sulle letture e le misure del giro 2 (fonte: § 22, T12, 19 novembre); *esplorativo* (scelto dopo aver visto i dati). Xiaomi voce provvisoria (decisione 39).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 51.2; frase 1.1 per GLM.
@@ -157,15 +162,15 @@
 - **Rif.**: BANCO_OCR § 48; LAYER2 § 12.16, decisione 33.
 
 ### 2.9 L'ordine in cui arrivano le parole
-- **Frase**: «Il nostro metro contava le parole di una pagina senza guardare l'ordine. Contando anche l'ordine, sulle scansioni pulite tutti i lettori fanno arrivare fuori posto meno di quattro parole su cento; sulle scansioni rovinate, con il lettore di Apple, una su dodici, con i modelli una su trenta o meno.»
-- **Numero**: parole vere arrivate fuori posto (ritrovate sulla pagina ma non nell'ordine della verità), per cento — banco (179 pagine, 58.486 parole vere), pulita: Apple 2,98, GLM 2,78, Xiaomi 2,56, voto 2,77; rovinata: Apple **7,37**, GLM 3,29, Xiaomi 3,49, voto 3,25 (GLM contro Apple −4,09 punti [−5,45; −2,85]); livello B con l'estensione (485 pagine), pulita: 1,77, 1,39, 1,60, 1,48; rovinata: **8,51**, 1,68, 2,29, 1,81 (−6,83 [−7,64; −6,01]). Sul livello B metà delle parole fuori posto di Apple sulla rovinata stanno in 69 pagine su 485. Le parole ritrovate comunque sono quasi le stesse (rovinata, livello B: Apple 97,4 per cento, GLM 97,1): cambia solo l'ordine.
+- **Frase**: «Il nostro metro contava le parole di una pagina senza guardare l'ordine. Contando anche l'ordine, sulle scansioni pulite tutti i lettori fanno arrivare fuori posto meno di quattro parole su cento; sulle scansioni rovinate, con il lettore di Apple, fra una su quattordici e una su dodici; con i modelli circa una su trenta sul banco, molto meno sulle altre pagine.»
+- **Numero**: parole vere arrivate fuori posto (ritrovate sulla pagina ma non nell'ordine della verità), per cento — banco (179 pagine, 58.486 parole vere), pulita: Apple 2,98, GLM 2,78, Xiaomi 2,56, voto 2,77; rovinata: Apple **7,37**, GLM 3,29, Xiaomi 3,49, voto 3,25 (GLM contro Apple −4,09 punti [−5,45; −2,85]); livello B con l'estensione (485 pagine), pulita: 1,77, 1,39, 1,60, 1,48; rovinata: **8,51**, 1,68, 2,29, 1,81 (−6,83 [−7,64; −6,01]). Sul livello B metà delle parole fuori posto di Apple sulla rovinata stanno in 69 pagine su 485. Sul livello B le parole ritrovate comunque sono quasi le stesse (rovinata: Apple 97,4 per cento, GLM 97,1; lì le testatine della verità aiutano Apple, 7.13); sul banco rovinato no (92,4 contro 95,1).
 - **Prova**: campo (BANCO_OCR § 51.2, voce 7, 30 novembre; codice della build 6); *esplorativo* (un metro nuovo, scelto dopo aver visto i dati); la verità ha l'ordine della lettura dell'iPad sul PDF col testo (sulle tabelle l'ordine giusto è discutibile); il conto non guarda le pagine vicine. Il perché (la catena rimette alcune righe di Apple fuori posto quando il modello d'impaginazione vede regioni un po' diverse sulla pagina rovinata) è *dedotto* da 3-5 pagine.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 51.2.
 
 ### 2.10 Le cifre
-- **Frase**: «Nei libri di legge contano i numeri: articoli, commi, date. Sulle scansioni, il lettore di Apple sbaglia circa una cifra su cento; GLM e Xiaomi al più due su mille.»
-- **Numero**: cifre sbagliate per cento cifre vere — banco pulita: Apple 0,91 (78 su 8.538), GLM 0,16, Xiaomi 0,06, voto 0,16 (GLM contro Apple −0,75 punti [−1,05; −0,46]); banco rovinata 0,76, 0,20, 0,11, 0,18; livello B con l'estensione, pulita, 0,70 (255 su 36.206), 0,06, 0,08, 0,06; rovinata 0,67, 0,09, 0,12, 0,09; ruotate 0,72, 0,00, 0,20, 0,00; scansioni vere 0,99 (11 su 1.107), 0, 0, 0. Ogni differenza contro Apple esce dallo zero. Con la richiesta classica (4.22) Apple sul banco pulito 0,57.
+- **Frase**: «Nei libri di legge contano i numeri: articoli, commi, date. Sulle scansioni, il lettore di Apple sbaglia poco meno di una cifra su cento; GLM e Xiaomi al più due su mille.»
+- **Numero**: cifre sbagliate per cento cifre vere — banco pulita: Apple 0,91 (78 su 8.538), GLM 0,16, Xiaomi 0,06, voto 0,16 (GLM contro Apple −0,75 punti [−1,05; −0,46]); banco rovinata 0,76, 0,20, 0,11, 0,18; livello B con l'estensione, pulita, 0,70 (255 su 36.206), 0,06, 0,08, 0,06; rovinata 0,67, 0,09, 0,12, 0,09; ruotate 0,72, 0,00, 0,20, 0,00; scansioni vere 0,99 (11 su 1.107), 0, 0, 0. Ogni differenza contro Apple esce dallo zero, tranne sulle 14 pagine vere, dove l'intervallo arriva allo zero ([−2,00; 0,00]). Apple fra 0,67 e 0,99 per cento, cioè una cifra sbagliata ogni 100-150. Con la richiesta classica (4.22) Apple sul banco pulito 0,57.
 - **Prova**: campo (BANCO_OCR § 51.2, voce 3, 30 novembre, dalle misure del 29; codice della build 6); *esplorativo* (scelto dopo aver visto i dati). Xiaomi voce provvisoria. Il metro: distanza fra le cifre di una parola letta male e della parola vera.
 - **Esito**: nuova (il giro 1 aveva l'ipotesi «GLM è più preciso soprattutto sulle cifre», BANCO_OCR § 2, H3; qui misurato nelle vie dell'app).
 - **Rif.**: BANCO_OCR § 51.2.
@@ -241,7 +246,8 @@
 - **Numero**: 485 pagine del livello B con l'estensione, degradata: Xiaomi 1,96 (pulita 1,92), GLM 2,58, Apple 2,10; lettere sbagliate 0,03, 0,07, 0,10 per cento; banco degradato: 1,23 (GLM 1,38, Apple 1,46).
 - **Prova**: campo per il livello B (BANCO_OCR § 49.1, 29 novembre); fonte per il banco (§ 48). Xiaomi è una voce provvisoria (decisione 39), misurata in laboratorio attraverso la via dell'app.
 - **Esito**: nuova per il livello B; confermata per il banco (la frase di prima, «sul banco, poco più di una parola su cento», vale ancora).
-- **Rif.**: BANCO_OCR § 48, § 49.1.
+- **Rif.**: BANCO_OCR § 48, § 49.1. *Nota del 1° dicembre*: sul livello B il confronto con Apple risente del difetto delle testatine (7.13); senza le
+  pagine col difetto, rovinata, Xiaomi 1,08, GLM 1,36, Apple 2,49: Xiaomi resta il migliore, Apple passa ultimo.
 
 ### 3.11 Vecchio contro nuovo, alla cieca
 - **Frase**: «Alla cieca, su tredici pagine in cui la lettura di prima e quella nuova differiscono, lette con i due lettori dell'app, un modello usato come giudice ha preferito la lettura nuova in tutti i ventiquattro confronti: quasi sempre nettamente sulle pagine a due colonne, di poco sulle altre.»
@@ -252,7 +258,7 @@
 
 ### 3.12 Le quattordici pagine con la verità
 - **Frase (da dire così)**: «Sulle scansioni vere di prove di concorso abbiamo la verità solo per quattordici pagine: i numeri descrivono bene quelle pagine, ma per dire quale lettore sia migliore sono poche. Metà della differenza fra il lettore di Apple e i modelli viene da una pagina sola.»
-- **Numero**: 14 pagine, 8 documenti, 5 gruppi, 3.534 parole vere; parole perse Apple 5,29 (187 parole), GLM 2,80 (99), Xiaomi 2,29 (81), voto 1,73 (61). GLM contro Apple −2,49 punti: intervallo al 95 per cento ricampionando le pagine [−9,24; +1,45], i documenti [−7,40; +1,49], i gruppi [−4,42; +2,19]; Xiaomi contro Apple −3,00 ([−9,34; +0,53], [−7,59; +0,29], [−4,53; 0,00]); voto contro Apple −3,57 ([−10,27; +0,10], [−8,51; −0,22], [−4,84; −0,29]). Metà della differenza in una pagina per GLM, Xiaomi e voto contro Apple; in due pagine per il voto contro Xiaomi.
+- **Numero**: 14 pagine, 8 documenti, 5 gruppi, 3.534 parole vere; parole perse Apple 5,29 (187 parole), GLM 2,80 (99), Xiaomi 2,29 (81), voto 1,73 (61). GLM contro Apple −2,49 punti: intervallo al 95 per cento ricampionando le pagine [−9,24; +1,45], i documenti [−7,40; +1,49], i gruppi [−4,42; +2,19]; Xiaomi contro Apple −3,00 ([−9,34; +0,53], [−7,59; +0,29], [−4,53; 0,00]); voto contro Apple −3,57 ([−10,27; +0,10], [−8,51; −0,22], [−4,84; −0,29]). Metà della differenza in una pagina per GLM, Xiaomi e voto contro Apple; in due pagine per il voto contro Xiaomi. Con cinque gruppi soli il ricampionamento per gruppo è poco affidabile (il suo intervallo esce più stretto di quello per pagina): va citato con questa avvertenza, o non citato.
 - **Prova**: campo (BANCO_OCR § 51.2, voce 6, 30 novembre, dalle misure del 29); *esplorativo*.
 - **Esito**: nuova; vale per le frasi che usano le scansioni vere (1.4, 3.1, 4.20, 5.10): si dicono come descrizione delle 14 pagine.
 - **Rif.**: BANCO_OCR § 51.2.
@@ -385,7 +391,11 @@
 - **Numero**: parole perse, 485 pagine del livello B con l'estensione, pulita, build 5: codici (58 pagine, tutte di due volumi) Apple 1,64, Xiaomi 3,17, GLM 5,20; due colonne (43 pagine, 39 degli stessi due volumi) 1,66, 3,32, 5,40; tabelle (37) Xiaomi 3,26, GLM 7,55, Apple 14,75; sommari e indici (24) Xiaomi 2,07, GLM 3,31, Apple 10,09. Nella degradata lo stesso quadro nelle parole perse.
 - **Prova**: campo (BANCO_OCR § 49.5); Xiaomi voce provvisoria (decisione 39), misurata in laboratorio attraverso la via dell'app; senza intervalli (pochi documenti per tipo: per i codici due volumi).
 - **Esito**: nuova.
-- **Rif.**: BANCO_OCR § 49.5; la proposta sul lettore preimpostato nel § 49.6.
+- **Rif.**: BANCO_OCR § 49.5; la proposta sul lettore preimpostato nel § 49.6. *Nota del 1° dicembre*: **la prima metà della frase non si dice** finché
+  non è rifatta senza il difetto delle testatine (7.13): le 58 pagine dei codici e 42 delle 43 a due colonne hanno tutte le testatine nella verità,
+  che il lettore di Apple legge e i modelli tolgono, quindi il vantaggio di Apple lì non si può separare dal difetto. Sulle pagine senza il difetto i
+  modelli perdono meno di Apple quasi in ogni tipo (per esempio titoli: GLM 0,78, Xiaomi 0,76, Apple 3,78); su tabelle, sommari e indici Apple resta
+  il peggiore anche lì (BANCO_OCR § 51.2, voce 8). Sulle ruotate Apple resta il migliore anche senza il difetto.
 
 ### 4.19 Due letture che non coincidono: per lo più è l'impaginazione
 - **Frase**: «Dove le due letture dell'app non coincidono su una riga, più di otto volte su dieci non hanno letto parole diverse: quasi sempre è una parola spezzata a fine riga, che una lettura tiene intera sulla prima riga e l'altra in due pezzi su due righe. Chi confronta due lettori riga per riga deve prima separare le due cose, o conta come errori quelli che non lo sono.»
@@ -400,22 +410,23 @@
 - **Prova**: campo (BANCO_OCR § 50.1, 29-30 novembre; ricontati dalla revisione indipendente); *dedotti* tempo ed energia (dai tempi a Mac fermo del § 49.2); le varianti del voto oltre la base di GLM «stretta» sono misurate solo sul banco.
 - **Esito**: nuova (la 4.17 misurava il voto solo nei punti di disaccordo; qui è sulla lettura intera).
 - **Rif.**: BANCO_OCR § 50.1. *Nota del 1° dicembre*: le varianti del voto ora sono misurate su tutto il materiale (BANCO_OCR § 51.1): nessuna batte
-  quella della frase; «doppioni» le è pari al centesimo; le varianti «pieno» e quelle con la base Xiaomi perdono di più sul livello B (2,16-2,21 contro
-  2,00) perché fanno leggere come sommario due pagine. Sulle vere la frase descrive 14 pagine (3.12).
+  quella della frase su tutto il materiale; «doppioni» le è pari al centesimo; le varianti con la base Xiaomi perdono qualche centesimo in meno sul banco e
+  sulle ruotate (differenza non misurata con l'intervallo), ma con il «pieno» di base GLM perdono di più sul livello B (2,16-2,21 contro 2,00) perché
+  fanno leggere come sommario due pagine. Sulle vere la frase descrive 14 pagine (3.12); sul livello B il confronto con Apple risente delle testatine (7.13).
 
 ### 4.21 Le righe che legge solo il lettore di Apple
-- **Frase**: «Una riga su dieci letta da Apple la via di GLM la scarta. Rimetterle tutte fa perdere molte meno parole, sul banco meno della metà; ma si sentono anche parole che non ci dovrebbero essere, doppioni e testatine: sulle pagine pulite circa una e mezza in più per ogni parola ritrovata, sulle rovinate circa sei. Rimettere solo le righe che legge anche Xiaomi, o solo quelle nuove fuori dalle testatine, guadagna meno, quasi senza costi.»
-- **Numero**: 7.213 righe su 71.536 (10,1 per cento) sul banco, sul livello B con l'estensione e sulle ruotate. **Misurate con la catena** (le righe tolte rimesse nel testo che entra nella via GLM), banco, parole perse col metro per documento: GLM 1,33 (pulita) e 1,38 (rovinata); tutte 0,60 e 0,50; solo nuove 0,82 e 0,91; nuove fuori dalle testatine 1,19 e 1,25; solo se le legge anche Xiaomi 1,19 e 1,28 (per pagina, pulita, tutte −0,73 punti [−1,07; −0,44], nuove −0,50 [−0,74; −0,30], fuori −0,13 [−0,23; −0,05], Xiaomi −0,14 [−0,34; −0,005]). Parole in più per mille parole vere: tutte +12,0 [+7,3; +18,2] sulla pulita e +52,0 [+39,2; +66,1] sulla rovinata; nuove +5,7 e +9,5; fuori +4,0 e +4,8; Xiaomi +0,75 e +2,1. Parole in più per parola ritrovata (*dedotto* dalle due differenze): tutte 1,6 e 5,8; nuove 1,1 e 2,1; fuori 3,2 e 3,6; Xiaomi 0,5 e 2,1. Testatine nel flusso su 333: GLM 41, tutte 74, nuove 73, fuori 41, Xiaomi 43. Scansioni vere (14 pagine): GLM 2,80, tutte 0,88 (−1,92 [−3,42; −0,93]), nuove 1,19, fuori 1,59, Xiaomi 2,01. Sul livello B il guadagno di chi rimette le testatine è gonfiato (la verità di pagina sola le legge).
+- **Frase**: «Una riga su dieci letta da Apple la via di GLM la scarta. Rimetterle tutte fa perdere molte meno parole, sul banco meno della metà; ma si sentono anche parole che non ci dovrebbero essere, doppioni e testatine: sulle pagine pulite circa una e mezza in più per ogni parola ritrovata, sulle rovinate circa sei. Rimettere solo le righe che legge anche Xiaomi guadagna meno, e sulle pagine pulite quasi senza parole in più; rimettere solo quelle nuove fuori dalle testatine guadagna poco e porta più di tre parole in più per ogni parola ritrovata.»
+- **Numero**: 7.213 righe su 71.536 (10,1 per cento) sul banco, sul livello B con l'estensione e sulle ruotate. **Misurate con la catena** (le righe tolte rimesse nel testo che entra nella via GLM), banco, parole perse col metro per documento: GLM 1,33 (pulita) e 1,38 (rovinata); tutte 0,60 e 0,50; solo nuove 0,82 e 0,91; nuove fuori dalle testatine 1,19 e 1,25; solo se le legge anche Xiaomi 1,19 e 1,28 (per pagina, pulita, tutte −0,73 punti [−1,07; −0,44], nuove −0,50 [−0,74; −0,30], fuori −0,13 [−0,23; −0,05], Xiaomi −0,14 [−0,34; −0,005]). Parole in più per mille parole vere: tutte +12,0 [+7,3; +18,2] sulla pulita e +52,0 [+39,2; +66,1] sulla rovinata; nuove +5,7 e +9,5; fuori +4,0 e +4,8; Xiaomi +0,75 e +2,1. Parole in più per parola ritrovata (*dedotto* dalle due differenze): tutte 1,6 e 5,8; nuove 1,1 e 2,1; fuori 3,2 e 3,6; Xiaomi 0,5 e 2,1. Testatine nel flusso su 333: GLM 41, tutte 74, nuove 73, fuori 41, Xiaomi 43. Scansioni vere (14 pagine): GLM 2,80, tutte 0,88 (−1,92 [−3,42; −0,93]), nuove 1,19, fuori 1,59, Xiaomi 2,01. «Meno della metà» vale col metro per documento; per pagina il calo è di un terzo (pulita 2,10 → 1,36) o di due quinti (rovinata 2,22 → 1,32). Sul livello B il guadagno di chi rimette le testatine è gonfiato (la verità di pagina sola le legge, 7.13): sulle sole pagine senza testatine nella verità, pulita, GLM 1,30, tutte 1,00, nuove 1,36, fuori 1,28, Xiaomi 1,29.
 - **Prova**: campo (BANCO_OCR § 51.1, notte del 30 novembre, codice della build 6; per il conto delle righe § 50.2); *dedotti* i rapporti fra parole in più e ritrovate. La regola «solo se le legge anche Xiaomi» chiede la terza lettura.
 - **Esito**: corretta. La prima versione diceva, dal conto delle righe e senza la catena, «circa cinque parole in più per ogni parola ritrovata»: con la catena il costo dipende dalla forma della pagina (1,6 sulla pulita, 5,8 sulla rovinata) e il guadagno sulle parole perse è grande.
-- **Storia**: 29-30 novembre, conto delle righe sul banco: 1.251 parole ritrovate contro 3.679 doppioni e 2.543 da non leggere (§ 50.2); riprese solo se le legge Xiaomi, sul solo banco, 1,33 → 1,19, oggi confermato su tutto il materiale.
+- **Storia**: 29-30 novembre, conto delle righe sul banco: 1.251 parole ritrovate contro 3.679 doppioni e 2.543 da non leggere (§ 50.2); riprese solo se le legge Xiaomi, sul solo banco, 1,33 → 1,19, oggi misurata anche sul resto del materiale (sulle ruotate nessun effetto, nessuna riga da rimettere; sulle vere l'intervallo arriva allo zero, [−1,98; 0,00]).
 - **Rif.**: BANCO_OCR § 50.2, § 51.1.
 
 ### 4.22 Il lettore di Apple con la richiesta classica
-- **Frase**: «Il lettore di Apple ha due modi di leggere. Quello che l'app tiene di riserva, la richiesta classica, nella lettura delle scansioni perde circa un terzo di parole in meno di quello che usa oggi: quanto Xiaomi, meno di GLM, senza scaricare niente. Però sbaglia più cifre dei modelli e fa sentire più testatine. È una prova di laboratorio.»
-- **Numero**: parole perse, via di Apple, richiesta di oggi → classica: banco pulita, metro per documento, 1,57 → 1,00 (per pagina −0,63 punti [−0,91; −0,35]); rovinata 1,46 → 1,05; livello B con l'estensione 2,24 → 1,55 (−0,69 [−1,10; −0,37]) e 2,10 → 1,66; ruotate 1,03 → 0,57; scansioni vere 5,29 → 2,01 (14 pagine, 3.12). Contro i modelli, banco pulita: GLM 1,33, Xiaomi 1,13 (per pagina, classica meno GLM −0,34 [−0,76; +0,04], meno Xiaomi −0,05 [−0,41; +0,31]); livello B, pulita: GLM 2,52 (−0,97 [−1,65; −0,26]), Xiaomi 1,92 (−0,38 [−0,89; +0,28]); ruotate meglio di tutti. Migliora anche: lettere sbagliate 0,20 → 0,09 per cento, cifre 0,91 → 0,57 (GLM 0,16, Xiaomi 0,06), note agganciate al richiamo 35 → 49 su 267, asterischi a inizio nota 40 → 3. Peggiora: testatine nel flusso 63 → 83 su 333 (livello B 346 → 365 su 542), segni di paragrafo letti sul livello B 358 → 333 su 418; rumore udibile 1,54 per mille contro 0,63 di Xiaomi. Nessuna modifica al codice: la variante di laboratorio c'è dal 19 novembre.
-- **Prova**: campo (BANCO_OCR § 51.2, voce 1, notte del 30 novembre; codice della build 6, una corsa); *esplorativo* (scelto dopo aver visto i dati); che sia più veloce viene dal giro 1 (0,14-0,15 contro 0,22-0,23 secondi a pagina, § 16.5), non rimisurato. Nell'app resta spenta (decisione 28: prima un giro con una stretta sulle testatine).
-- **Esito**: nuova (nel giro 2, col codice di allora, la T11 la dava meglio su lettere, cifre e note e peggio sulle testatine, senza un guadagno sicuro sulle parole perse).
+- **Frase**: «Il lettore di Apple ha due modi di leggere. Quello che l'app tiene di riserva, la richiesta classica, nella lettura delle scansioni perde da un sesto a un terzo di parole in meno di quello che usa oggi, ed è più veloce di un quarto, con la stessa energia, senza scaricare niente. Ma resta dietro ai modelli: perde più parole di Xiaomi, sbaglia più cifre e fa sentire più testatine. È una prova di laboratorio.»
+- **Numero**: parole perse, via di Apple, richiesta di oggi → classica: banco pulita, metro per documento, 1,57 → 1,00 (per pagina 2,39 → 1,76, −0,63 punti [−0,91; −0,35]); rovinata 1,46 → 1,05 (per pagina 2,33 → 1,92); livello B con l'estensione 2,24 → 1,55 (−0,69 [−1,10; −0,37]) e 2,10 → 1,66; ruotate 1,03 → 0,57; scansioni vere 5,29 → 2,01 (14 pagine, 3.12); il calo va dal 16 al 37 per cento secondo il materiale e il metro. **Contro i modelli, senza le pagine col difetto delle testatine** (7.13), per pagina: banco pulita classica 1,83, GLM 1,56 (GLM meno classica −0,27 [−0,58; +0,05]), Xiaomi 1,32 (−0,52 [−0,80; −0,25]); banco rovinata 2,03, GLM 1,66 (−0,37 [−0,64; −0,10]), Xiaomi 1,38 (−0,65 [−0,85; −0,44]); livello B pulita 1,96, GLM 1,30, Xiaomi 1,04 (intervalli larghi che toccano lo zero); col difetto incluso sembrava «quanto Xiaomi, meno di GLM» (banco 1,00 contro 1,13 e 1,33 per documento). Sulle ruotate meglio di tutti (0,57; senza testatine nella verità 0,42 contro GLM 1,33 e Xiaomi 1,23). **Tempo ed energia** (libro scansionato di 300 pagine della T29, metodo degli accumulatori, due passate a ordine invertito, 1° dicembre): richiesta di oggi 0,313 secondi e 4,37 joule a pagina (94 secondi per il libro), classica 0,233 secondi e 4,42 joule (70 secondi); picco di memoria 2,33 e 2,35 GB. Migliora anche: lettere sbagliate 0,20 → 0,09 per cento, cifre 0,91 → 0,57 (GLM 0,16, Xiaomi 0,06), note agganciate al richiamo 35 → 49 su 267, asterischi a inizio nota 40 → 3. Peggiora: testatine nel flusso 63 → 83 su 333 (livello B 346 → 365 su 542), segni di paragrafo letti sul livello B 358 → 333 su 418; rumore udibile 1,54 per mille contro 0,63 di Xiaomi. Nessuna modifica al codice: la variante di laboratorio c'è dal 19 novembre.
+- **Prova**: campo (BANCO_OCR § 51.2, voci 1, 1 bis e 8, notte del 30 novembre e 1° dicembre; codice della build 6, una corsa per le letture, due passate per tempo ed energia); *esplorativo* (scelto dopo aver visto i dati). Nell'app resta spenta (decisione 28: prima un giro con una stretta sulle testatine).
+- **Esito**: nuova (nel giro 2, col codice di allora, la T11 la dava meglio su lettere, cifre e note e peggio sulle testatine, senza un guadagno sicuro sulle parole perse). Corretta dalla revisione indipendente prima della pubblicazione: la prima stesura diceva «quanto Xiaomi, meno di GLM», un confronto falsato dalle testatine.
 - **Rif.**: BANCO_OCR § 16.5, § 18 (T11), § 51.2; LAYER2 decisione 28.
 
 ## 5. I costi
@@ -450,7 +461,10 @@
 - **Esito**: nuova per la via dell'app; confermata per i lettori del laboratorio (0,78 e 0,15, come nella versione di prima).
 - **Rif.**: BANCO_OCR § 47, § 49.2, § 49.5; STORICO_MISURE § 2. *Nota del 30 novembre*: col lettore di Apple di oggi la via di Apple sul livello B
   pulito perde 2,24 invece di 2,05 (7.11): resta sotto GLM (2,52), ma la differenza, −0,28 punti [−1,02; +0,50], passa lo zero: «ne perde un po' di
-  più» va detto come tendenza, non come certezza.
+  più» va detto come tendenza, non come certezza. *Nota del 1° dicembre*: anche la tendenza **si rovescia** senza il difetto delle testatine (7.13):
+  sulle pagine del livello B senza il difetto GLM perde 1,30 e Apple 2,53 (GLM contro Apple −1,23 punti [−2,49; −0,19]); la prima frase va detta
+  «i secondi in più di GLM comprano parole dove il metro è affidabile, tranne sulle pagine ruotate», finché la voce non è riscritta (sui codici non si
+  può dire, 4.18).
 
 ### 5.5 L'energia dei lettori del laboratorio
 - **Frase**: «Al banco, sopra il consumo a riposo, Granite consuma circa 170 joule a pagina, Surya 210, GLM a piena precisione 500.»
@@ -488,10 +502,10 @@
 - **Rif.**: BANCO_EMBEDDING § 3.5.
 
 ### 5.10 La lettura a due velocità
-- **Frase**: «In una prova di laboratorio, leggere tutto col lettore di Apple, che è velocissimo, e passare a Xiaomi solo su una pagina su tre, scelta da segnali semplici come le tabelle, gli indici e le righe cortissime, ha fatto perdere meno parole che leggere tutto con Xiaomi, con un terzo del suo tempo; e regge anche scegliendo la soglia su metà delle pagine e provandola sull'altra metà. Per le parole inventate che sembrano vere, invece, con questi segnali semplici il lettore lento serve quasi dappertutto.»
-- **Numero**: 1.400 pagine (banco, livello B con l'estensione, ruotate): parole perse solo Apple 2,15, solo Xiaomi 1,93, solo GLM 2,43. Xiaomi sul 30 per cento delle pagine (33 per cento del tempo di Xiaomi): **1,67** in media con i pari del segnale ordinati a caso (fra 1,61 e 1,74 secondo l'ordine, 95 per cento di 200 ordini), contro 1,93 di Xiaomi su tutte; la prima versione diceva 1,56, ma ordinava le pagine a pari segnale per posizione nell'elenco (prima il banco), un vantaggio non voluto. GLM sul 30 per cento 1,95 coi pari a caso (fra 1,87 e 2,04; 1,82 per posizione; 32 per cento del suo tempo). Con la catena dell'app, sulle pagine scelte della prima versione: Xiaomi 1,570 contro 1,563 composte, GLM 1,821 contro 1,822, e uguali anche le parole in più e le plausibili. **Soglia scelta su metà dei documenti e provata sull'altra** (seme fisso): Xiaomi sul 15 per cento delle pagine 1,69 contro 2,13 di Xiaomi su tutte (−0,44 punti [−0,62; −0,25] per pagina, [−0,78; −0,11] per documento; 18 per cento del tempo), nell'altra direzione 1,50 contro 1,73 (−0,22 [−0,41; −0,01] per pagina, per documento [−0,54; +0,06]); GLM −0,68 e −0,47, fuori dallo zero anche per documento. Plausibili inventate: Apple 2,52 per mille, Xiaomi 0,38, a metà pagine 1,26. Scansioni vere (14 pagine, 3.12): il segnale delle righe cortissime porta tre pagine su 14 al lettore lento e le parole perse da 5,29 a 1,81 con GLM; col segnale combinato 2,21 con GLM e 2,01 con Xiaomi. Codice della build 6.
-- **Prova**: campo (BANCO_OCR § 50.3; § 51.1 per le verifiche con la catena; § 51.2, voce 4, per i pari e la prova su metà); *esplorativo* il segnale combinato (scelto dopo la curva); la soglia ora è provata su metà del materiale; *dedotti* i tempi (§ 49.2).
-- **Esito**: corretta (1,56 → 1,67 coi pari a caso; aggiunte la prova su metà e la verifica di tutti gli errori con la catena).
+- **Frase**: «In una prova di laboratorio, leggere tutto col lettore di Apple, che è velocissimo, e passare a Xiaomi solo su una pagina su tre, scelta da segnali semplici come le tabelle, gli indici e le righe cortissime, recupera quasi nove decimi delle parole che Xiaomi su tutte le pagine ritrova in più, con un terzo del suo tempo; con metà delle pagine si arriva dove arriva Xiaomi. Per le parole inventate che sembrano vere, invece, con questi segnali semplici il lettore lento serve quasi dappertutto.»
+- **Numero**: **senza le pagine col difetto delle testatine** (7.13): 910 forme di pagina del banco, del livello B con l'estensione e delle ruotate, 303.460 parole vere; parole perse solo Apple 2,42, solo Xiaomi 1,16, solo GLM 1,42; segnale ricalcolato su queste pagine. Xiaomi sul 30 per cento delle pagine (33 per cento del suo tempo, *dedotto*): 1,26 col rango medio ai pari, 1,33 coi pari a caso (media di 200 ordini), cioè dall'86 al 92 per cento del guadagno di Xiaomi su tutte; contro Xiaomi su tutte +0,10 punti [−0,02; +0,26] (peggio, intervallo che tocca lo zero); sul 50 per cento 1,19 (+0,03 [−0,07; +0,15]). GLM sul 30 per cento 1,45 (+0,04 [−0,09; +0,20]), sul 50 per cento 1,41 contro 1,42. **La prima versione** (1.400 pagine, compreso il difetto): Xiaomi sul 30 per cento 1,56 contro 1,93 di Xiaomi su tutte, «meno parole che leggere tutto con Xiaomi»; non regge: il vantaggio veniva dalle pagine col difetto (lì Xiaomi su tutte 2,89, Apple da solo 1,81), e in parte dall'ordine dei pari (per posizione nell'elenco 1,563, coi pari a caso 1,67, col rango percentile della prova su metà 1,76). La composizione pagina per pagina regge con la catena dell'app (Xiaomi 1,570 contro 1,563, GLM 1,821 contro 1,822, uguali anche le parole in più e le plausibili; non il rumore udibile, che la via GLM filtra anche sulle pagine di Apple). Plausibili inventate (1.400 pagine): Apple 2,52 per mille, Xiaomi 0,38, a metà pagine 1,26. Scansioni vere (14 pagine, 3.12): il segnale delle righe cortissime porta tre pagine su 14 al lettore lento e le parole perse da 5,29 a 1,81 con GLM; col segnale combinato 2,21 con GLM e 2,01 con Xiaomi. Codice della build 6.
+- **Prova**: campo (BANCO_OCR § 50.3; § 51.1 per le verifiche con la catena; § 51.2, voci 4 e 8, per i pari, la prova su metà e il difetto delle testatine; rilievo della revisione indipendente); *esplorativo* il segnale combinato (scelto dopo la curva); *dedotti* i tempi (§ 49.2).
+- **Esito**: corretta due volte (prima «perde meno parole di Xiaomi su tutte», col difetto del metro e coi pari ordinati per posizione; ora: si avvicina a Xiaomi con un terzo del tempo, lo raggiunge con metà).
 - **Rif.**: BANCO_OCR § 50.3, § 51.1, § 51.2.
 
 ## 6. La ricerca
@@ -684,6 +698,13 @@
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 50.4.
 
+### 7.13 Il metro che premiava le testatine
+- **Frase**: «Una revisione indipendente ha trovato un difetto nel nostro metro: sulle pagine prese da sole il testo di riferimento contiene le testatine, perché senza le altre pagine l'app non le riconosce; così il lettore di Apple, che le legge, sembrava perdere meno parole dei modelli, che le tolgono come devono. Tolte quelle pagine, i modelli perdono meno parole di Apple, anche dove sembrava il contrario.»
+- **Numero**: pagine col difetto: 204 delle 485 del livello B con l'estensione (102.903 delle 199.166 parole vere) e 26 delle 179 del banco (10.471 parole). Livello B, pulita, parole perse: pagine col difetto Apple 1,97, GLM 3,67, Xiaomi 2,75; **pagine senza: Apple 2,53, GLM 1,30, Xiaomi 1,04**. Banco, pulita: pagine sole col difetto Apple 1,59, GLM 4,56, Xiaomi 4,03; **le altre 153 pagine (48.015 parole): Apple 2,56, GLM 1,56, Xiaomi 1,32** (GLM contro Apple −1,00 punti [−1,35; −0,64], Xiaomi −1,24 [−1,63; −0,85]); livello B senza difetto GLM contro Apple −1,23 [−2,49; −0,19], Xiaomi −1,49 [−2,84; −0,37]. Le 58 pagine dei codici del livello B hanno tutte il difetto. Sulle ruotate, anche senza testatine nella verità, Apple resta meglio dei modelli (0,68 contro GLM 1,33 e Xiaomi 1,23).
+- **Prova**: campo (BANCO_OCR § 51.2, voce 8, 1° dicembre; rilievo della revisione indipendente, ricontato); il difetto della verità di pagina sola era già noto per le testatine nel flusso (7.10) e per le righe di Apple (§ 50.2), non per i confronti fra lettori. Quali frasi cambia: 1.4, 3.10, 4.18, 5.4, 5.10, 4.22 (le note in ciascuna).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 51.2; frase 7.10.
+
 ## 8. I primi passi
 
 > Da dove siamo partiti, per lo speciale: la catena in Python (maggio 2026), la scelta dell'estrattore (giugno), il laboratorio di
@@ -709,29 +730,29 @@
 - **Rif.**: `CLAUDE.md` del repo, note d'architettura.
 
 ### 8.3 La regola generica, sempre
-- **Frase**: «Per tutta la fase in Python, il comando che elaborava un PDF usava sempre la regola generica: le tredici famiglie di regole giravano solo nei test. Lo si è scoperto alla fine.»
-- **Numero**: nessun numero; la regola generica è scritta nel comando (`emission/cli.py`, riga 160); la lacuna è annotata il 26 maggio.
-- **Prova**: campo (codice, 30 novembre); fonte (CARRYOVER, versione 2.35, domanda Q4, 26 maggio); *dedotto* che fuori dai test nessun PDF sia mai passato da una famiglia di regole.
-- **Esito**: nuova.
-- **Rif.**: CARRYOVER 2.35.
+- **Frase**: «Per tutta la fase in Python, il comando che elaborava un PDF usava sempre la regola generica: le tredici famiglie di regole giravano solo nei test e negli script di misura. Era un limite scritto fin dal 14 maggio, ed è rimasto aperto fino alla fine.»
+- **Numero**: nessun numero; la regola generica è scritta nel comando (`emission/cli.py`, riga 160) e c'è dal 13 maggio, prima della prima famiglia di regole (14 maggio).
+- **Prova**: campo (codice e storia, 30 novembre); fonte (CARRYOVER, sessione del 14 maggio, commit `265e6d9`: «`emitter.py` … hardcoda `UnknownGenericProfile()`»; ripetuto nelle limitazioni note e fino alla domanda Q4 della versione 2.35, 26 maggio). Le note della 8.2 vengono dagli script di misura, che le famiglie le usavano.
+- **Esito**: nuova (corretta dalla revisione indipendente prima della pubblicazione: la prima stesura diceva «lo si è scoperto alla fine» e «solo nei test»).
+- **Rif.**: CARRYOVER (sessione del 14 maggio; 2.35).
 
 ### 8.4 Python esce dall'app prima ancora di entrarci
 - **Frase**: «La prima app leggeva soltanto il file preparato dalla catena in Python. Il 31 maggio la lettura del PDF è passata dentro l'iPhone, con lo strumento di Apple, perché Python sull'iPhone non gira; la catena in Python è ferma dal 26 maggio.»
-- **Numero**: ultimo cambiamento della catena 26 maggio; lettura con PDFKit sul dispositivo 31 maggio; l'app di allora tolta il 13 giugno, il repo da allora solo Swift; il lettore delle leggi in formato XML portato in Swift il 9 luglio, identico sui 13 casi di riferimento; le uscite della catena Python restano come termine di confronto per le misure delle letture dell'app.
+- **Numero**: ultimo cambiamento del funzionamento della catena 26 maggio (dopo, il 18 ottobre, solo ritocchi a test e commenti); lettura con PDFKit sul dispositivo 31 maggio; l'app di allora tolta il 13 giugno, l'app da allora solo Swift (la catena Python resta nel repo, ferma); il lettore delle leggi in formato XML portato in Swift il 9 luglio, identico sui 13 casi di riferimento; le uscite della catena Python restano come termine di confronto per le misure delle letture dell'app.
 - **Prova**: fonte (commit `7538ed6` del 31 maggio: «Layer 1 does not run on iOS, so extraction must be native»; `d4c839c` del 13 giugno; `28e241b` del 9 luglio; `docs/ANALYSIS_IMPORT_NORMATTIVA.md` § 1, 8 luglio, «pipeline congelata dal 26 maggio»); campo che il registro dei termini di confronto sia nel codice dell'app (`CorpusBaselines.swift`, 30 novembre).
 - **Esito**: nuova.
 - **Rif.**: `docs/SWIFT_MIGRATION_PLAN.md`; `docs/LAYER2_PRODUCT_DECISIONS.md` § 1.1.
 
 ### 8.5 PDFKit scelto prima dei confronti
-- **Frase**: «Lo strumento di Apple per leggere i PDF è stato scelto prima dei grandi confronti, per una ragione pratica: è quello che c'è sull'iPhone. La prova su tre volumi diceva che dava già il testo nell'ordine giusto; il resto si sarebbe ripreso solo se avesse fatto sparire del testo.»
+- **Frase**: «Lo strumento di Apple per leggere i PDF è stato scelto prima dei grandi confronti, per una ragione pratica: è quello che c'è sull'iPhone. La prova su tre volumi diceva che dava già il testo nell'ordine giusto; le alternative si sarebbero riprese solo se avesse fatto sparire del testo o dato un ordine impossibile da ricostruire.»
 - **Numero**: righe nell'ordine giusto (12 giugno, sull'iPhone): 8 pagine su 8 in un volume, 23 su 25 e 24 su 25 negli altri due (le eccezioni: un micro-salto di un segno in apice e le glosse a margine); nessuno dei tre aveva il corpo a due colonne. Condizioni per tornare indietro: testo che sparisce, o un ordine che non si può ricostruire.
 - **Prova**: fonte (`docs/SWIFT_MIGRATION_PLAN.md` § 0.4, 12 giugno). *Non confrontabile*: una prova di ordine su 58 pagine, non una misura di parole.
 - **Esito**: nuova.
 - **Rif.**: `docs/SWIFT_MIGRATION_PLAN.md` § 0.4.
 
 ### 8.6 Triple Take, il primo confronto a tre
-- **Frase**: «A giugno un laboratorio ha passato trenta volumi, più di diecimila pagine, sotto tre lettori insieme, lo strumento di Apple, PyMuPDF e Surya, per vedere dove non erano d'accordo: ventisette ore di calcolo.»
-- **Numero**: 26 volumi interi per 10.160 pagine e 4 a campione (473 pagine su 6.143); 98.779 secondi di calcolo sommati, 15,8 ore per un solo codice di 2.697 pagine; dal 14 al 18 giugno.
+- **Frase**: «A giugno un laboratorio ha passato trenta volumi, più di diecimila pagine, sotto tre strumenti insieme, quello di Apple, PyMuPDF e Surya, per vedere dove non erano d'accordo: ventisette ore di calcolo.»
+- **Numero**: 26 volumi interi per 10.160 pagine e 4 a campione (473 pagine su 6.143); 98.779 secondi di calcolo sommati, 15,8 ore per un solo codice di 2.697 pagine; dal 14 al 18 giugno. Surya impaginava tutte le pagine ma ne rileggeva il testo su circa un quarto (sui campioni su pochissime).
 - **Prova**: campo (somma dei 30 referti per volume del laboratorio, 30 novembre); fonte per i tempi (referti per volume). *Non confrontabile*: è quantità di lavoro, non qualità di lettura.
 - **Esito**: nuova.
 - **Rif.**: laboratorio Triple Take (`NOTES.md`, `HARNESS_NOTES.md`, referti per volume).
@@ -745,7 +766,7 @@
 
 ### 8.8 Sull'ordine, Apple stava con Surya
 - **Frase**: «Sui primi otto volumi, quasi tutti i disaccordi sull'ordine di lettura venivano da PyMuPDF: lo strumento di Apple stava dalla parte di Surya, il lettore che guarda la pagina.»
-- **Numero**: PyMuPDF in 5.844 dei 6.043 disaccordi d'ordine (96,7 per cento), prima della taratura delle testatine; le coppie senza PyMuPDF fra 0,96 e 1,00 di concordanza.
+- **Numero**: PyMuPDF in 5.844 dei 6.043 disaccordi d'ordine (96,7 per cento), prima della taratura delle testatine; 5.961 dei 6.043 disaccordi stanno su un solo codice; le coppie senza PyMuPDF quasi sempre fra 0,96 e 1,00 di concordanza (un volume fino a 0,72).
 - **Prova**: fonte (referto della taratura, asse 1, 15 giugno). *Non confrontabile*: concordanza fra lettori, senza verità.
 - **Esito**: nuova.
 - **Rif.**: laboratorio Triple Take, referto della taratura.
@@ -759,35 +780,35 @@
 
 ### 8.10 docling, il terzo parere
 - **Frase**: «docling legge in un quinto di secondo una pagina che a Surya ne chiede otto, e mette meglio in ordine le due colonne; ma non riconosce nessuna testatina. È entrato come terzo parere, solo sulle pagine dense.»
-- **Numero**: su 91 pagine, lette senza errore 88 contro 60 di Surya (sulle 30 dove Surya falliva, 30 contro 3); salti di colonna in media 1,1 contro 2,8; testatine riconosciute 0 contro 159; 0,2 contro 7,9 secondi a pagina (270 con il riconoscimento delle scansioni acceso per errore). Entra solo sulle pagine a più colonne o con almeno 1.800 caratteri.
+- **Numero**: su 91 pagine, lette senza errore 88 contro 60 di Surya (sulle 30 dove Surya falliva, 30 contro 3); salti di colonna in media 1,1 contro 2,8; testatine, numeri di pagina e piè di pagina riconosciuti 0 contro 159 (su 57 pagine); 0,2 contro 7,9 secondi a pagina (270 con il riconoscimento delle scansioni acceso per errore). Entra solo sulle pagine a più colonne o con almeno 1.800 caratteri.
 - **Prova**: fonte (prova di docling del 17 giugno; `HARNESS_NOTES.md`, 18 giugno). *Non confrontabile*. Un documento di luglio scrive che docling «batte» anche lo strumento di Apple: in quella prova lo strumento di Apple non c'era.
 - **Esito**: nuova.
 - **Rif.**: laboratorio Triple Take.
 
 ### 8.11 Marker, scartato sulla carta
-- **Frase**: «Marker a giugno non è stato nemmeno provato: è costruito sopra Surya e ne avrebbe ereditato i difetti, e la licenza dei pesi lo limitava all'uso interno. È stato misurato solo a novembre.»
+- **Frase**: «Marker a giugno non è stato nemmeno provato: è costruito sopra Surya e ne avrebbe ereditato i difetti; a luglio si è aggiunto che la sua licenza lo limitava all'uso interno. È stato misurato solo a novembre.»
 - **Numero**: nessun numero di allora; a novembre 2,3 parole perse su cento sulle pagine nuove, terzo su sette (frase 4.7).
-- **Prova**: fonte (ricognizione degli strumenti, 17 giugno; `docs/ANALYSIS_ULTRAFOCUS_MACOS.md`, 9 luglio; BANCO_OCR § 11.1, «mai provato»).
+- **Prova**: fonte (ricognizione degli strumenti, 17 giugno: «eredita la falla di Surya»; `docs/ANALYSIS_ULTRAFOCUS_MACOS.md`, 9 luglio: codice GPL-3.0 e pesi a licenza ristretta; BANCO_OCR § 11.1, «mai provato»).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 11.1, § 47.
 
 ### 8.12 Il banco del gate: niente entra se rompe qualcosa
 - **Frase**: «Ad agosto è nata la regola che vale ancora: un cambiamento entra solo se, su quaranta volumi, lettere e cifre restano identiche e ogni differenza è giudicata contro la pagina stampata. La prima volta ha fermato una correzione che trasformava gli asterischi delle tabelle di un codice in decine di note finte.»
-- **Numero**: rete su 40 volumi, prima e dopo ogni cambiamento: nel giro del 10 agosto 38 identici al byte, e la regressione degli asterischi fermata da una seconda guardia; nel giro seguente 14 volumi migliorano con 0 parole inventate e 0 perse, e 4.394 annunci di nota tolti nei codici giudicati uno per uno, nessuna nota vera ammutolita. Da qui anche il principio: a parità di sicurezza vince ciò che gira sul dispositivo, perché il Mac non ce l'hanno tutti.
+- **Numero**: rete su 40 volumi, prima e dopo ogni cambiamento: nel giro del 10 agosto 38 identici al byte, e la regressione degli asterischi fermata da una seconda guardia; nel giro seguente 14 volumi migliorano con 0 parole inventate e 0 perse, e 4.394 annunci di nota tolti nei codici, giudicati per classi, nessuna nota vera ammutolita. Da qui anche il principio: a parità di sicurezza vince ciò che gira sul dispositivo, perché il Mac non ce l'hanno tutti.
 - **Prova**: fonte (`docs/ULTRAFOCUS_GATE_BENCH.md`, 8-12 agosto; `docs/LAYER2_PRODUCT_DECISIONS.md` § 0-bis). *Non confrontabile*: controlli d'identità e di sicurezza, non misure di qualità. La stessa idea torna nella decisione 24 di novembre (una sola regressione e la regola si restringe o si ritira): che ne discenda è *dedotto*.
 - **Esito**: nuova.
 - **Rif.**: `docs/ULTRAFOCUS_GATE_BENCH.md`.
 
 ### 8.13 La prima prova dei lettori sul Mac
-- **Frase**: «A ottobre, la prima prova dei lettori sul Mac: su sedici pagine col testo, contro le parole del PDF, lo strumento di Apple le ritrovava quasi tutte, GLM-OCR quasi altrettante, in otto secondi a pagina. Da lì GLM è diventato il primo lettore da scaricare nell'app.»
+- **Frase**: «A ottobre, la prima prova dei lettori sul Mac, su sedici pagine col testo: lo strumento di Apple che prende il testo già scritto nel PDF le ritrovava quasi tutte, come doveva; fra i lettori che guardano l'immagine il migliore era GLM-OCR, in otto secondi a pagina, e il lettore di Apple era fra gli ultimi. Da lì GLM è diventato il primo lettore da scaricare nell'app.»
 - **Numero**: concordanza delle parole con PyMuPDF sulle 16 pagine col testo (F): PDFKit 0,976, GLM-OCR 0,964 (8 s a pagina), Surya 2 0,948 (51), Surya 0.17 0,943 (7,8), lettore di Apple sull'immagine 0,927 (0,24), docling 0,921 (0,17), Granite-Docling 0,899 (5,2). Le altre 6 pagine del banco erano scansioni, senza verità.
 - **Prova**: fonte (`REFERTO_OCRLAB.md` § 6 e § 10, 10-11 ottobre). *Non confrontabile*: la verità era un altro lettore, le pagine erano col testo e la misura una concordanza, non le parole perse; PDFKit e PyMuPDF leggono lo stesso strato di testo, quindi PDFKit partiva avvantaggiato (*dedotto*).
 - **Esito**: nuova.
 - **Rif.**: laboratorio OCR Lab, `REFERTO_OCRLAB.md`.
 
 ### 8.14 Il modello d'impaginazione dentro l'app, in un giorno
-- **Frase**: «Il 12 ottobre, in una mattina, si è provato che il modello d'impaginazione di docling, convertito per il motore neurale del Mac, riconosce la struttura come l'originale in Python, in quattro centesimi di secondo a pagina; la sera stessa era nell'app. L'app è passata da due a centocinquanta megabyte.»
+- **Frase**: «Il 12 ottobre, in una mattina, si è provato che il modello d'impaginazione di docling, convertito per il motore neurale del Mac, riconosce la struttura quasi come l'originale in Python, in quattro centesimi di secondo a pagina; la sera stessa era nell'app. L'app è passata da due a centocinquanta megabyte.»
 - **Numero**: 34 pagine da 15 volumi, 381 blocchi di verità: note 41 su 76 contro 43 dell'originale, titoli 22 su 47 contro 23, ordine 0,968 contro 0,993; 42-44 millesimi di secondo a pagina a caldo (3,7 secondi alla primissima pagina), 0,36-0,41 GB di memoria, contro l'originale in Python: 17,6 secondi d'avvio, 0,14 di mediana a pagina, 2,0 GB; messe nella catena dell'app al posto dell'originale, letture identiche al byte in 4 casi su 4 (57.763 pezzi di testo); conversione a piena precisione, 164 MB (a metà precisione due rilevazioni su 767 cambiano, e nel simulatore è inservibile); app compressa da 2,2 a 153,9 MB (build 53, 12 ottobre).
-- **Prova**: fonte (`docs/MISURA_STRUTTURA_NATIVA.md`, tabelle A e D, 12 ottobre; `docs/RISORSE_VISIVE.md` § 5). **Confrontabile**: è l'unica misura di allora rifatta col metro di oggi; a novembre il banco OCR l'ha ripresa con lo stesso metro e ha ritrovato gli stessi numeri (22, 41, 0,968; BANCO_OCR § 16.4, ipotesi H1). La verità delle 34 pagine è di un solo giudice.
+- **Prova**: fonte (`docs/MISURA_STRUTTURA_NATIVA.md`, tabelle A e D, 12 ottobre; per i 57.763 pezzi di testo il referto del laboratorio `struttura_nativa/REFERTO_STRUTTURA_NATIVA.md` e `05_innesto/CONFRONTO_INNESTO.md`; `docs/RISORSE_VISIVE.md` § 5). **Confrontabile**: è l'unica misura di allora rifatta col metro di oggi; a novembre il banco OCR l'ha ripresa con lo stesso metro e ha ritrovato gli stessi numeri (22, 41, 0,968; BANCO_OCR § 16.4, ipotesi H1). La verità delle 34 pagine è di un solo giudice.
 - **Esito**: nuova.
 - **Rif.**: `docs/MISURA_STRUTTURA_NATIVA.md`; BANCO_OCR § 16.4.

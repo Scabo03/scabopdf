@@ -313,20 +313,27 @@ lettore di Apple è rimasto lo stesso (1.195 letture su 1.196 identiche fra il 2
 | nuove fuori dalle testatine | 1,19 / 1,25 | 2,25 | 1,59 | 36,9 | 41 | § 51.1 |
 | solo se le legge anche Xiaomi (prima solo banco, § 12) | 1,19 / 1,28 | 2,10 | 2,01 | 33,7 | 43 | § 51.1 |
 
-**La lettura a due velocità, corretta** (1.400 pagine; § 12 per la prima versione):
+**La lettura a due velocità, corretta due volte** (§ 12 per la prima versione):
 
 | lettura | tempo sul lento | parole perse | paragrafo |
 |---|---|---|---|
-| Xiaomi sul 30 %, pari del segnale ordinati per posizione (prima versione) | 33 % | 1,563 (catena 1,570, rifatta col testo giusto) | § 51.1 |
-| Xiaomi sul 30 %, pari ordinati a caso | 33 % | 1,67 (fra 1,61 e 1,74 secondo l'ordine) | § 51.2 |
-| GLM sul 30 %, pari per posizione / a caso | 32 % | 1,822 (catena 1,821) / 1,95 | § 51.1, § 51.2 |
-| Xiaomi, soglia scelta su metà dei documenti, provata sull'altra (due direzioni) | 18-19 % | 1,69 contro 2,13; 1,50 contro 1,73 | § 51.2 |
+| Xiaomi sul 30 %, 1.400 pagine, pari del segnale ordinati per posizione (prima versione) | 33 % | 1,563 (catena 1,570, rifatta col testo giusto) | § 51.1 |
+| Xiaomi sul 30 %, 1.400 pagine, pari a caso / rango percentile | 33 % | 1,67 (fra 1,61 e 1,74 secondo l'ordine) / 1,76; Xiaomi su tutte 1,93 | § 51.2 |
+| GLM sul 30 %, 1.400 pagine, pari per posizione / a caso | 32 % | 1,822 (catena 1,821) / 1,95 | § 51.1, § 51.2 |
+| **senza il difetto delle testatine** (910 forme di pagina): solo Apple / solo Xiaomi / solo GLM | — | 2,42 / 1,16 / 1,42 | § 51.2 |
+| Xiaomi sul 30 % / sul 50 %, senza il difetto (rango medio; pari a caso 1,33 al 30 %) | 33 % / 52 % | 1,26 / 1,19 | § 51.2 |
+| GLM sul 30 % / sul 50 %, senza il difetto | 32 % / 51 % | 1,45 / 1,41 | § 51.2 |
 
 **Le lacune** (prima misura, senza storia):
 
 | misura | valori | paragrafo |
 |---|---|---|
 | via di Apple con la richiesta classica (banco pulita per documento / livello B pulita / vere) | 1,00 / 1,55 / 2,01 (richiesta di oggi 1,57 / 2,24 / 5,29) | § 51.2 |
+| richiesta classica senza il difetto delle testatine, per pagina (banco pulita: classica / GLM / Xiaomi) | 1,83 / 1,56 / 1,32 | § 51.2 |
+| tempo ed energia a pagina, libro di 300 pagine (richiesta di oggi / classica) | 0,313 s e 4,37 J / 0,233 s e 4,42 J | § 51.2 |
+| **il difetto delle testatine**: livello B, pulita, pagine col difetto (Apple / GLM / Xiaomi) | 1,97 / 3,67 / 2,75 | § 51.2 |
+| idem, pagine senza il difetto | 2,53 / 1,30 / 1,04 | § 51.2 |
+| banco senza il difetto (153 pagine; Apple / GLM / Xiaomi) | 2,56 / 1,56 / 1,32 | § 51.2 |
 | cifre sbagliate per cento cifre vere (banco pulita: Apple / GLM / Xiaomi / voto) | 0,91 / 0,16 / 0,06 / 0,16 | § 51.2 |
 | parole fuori posto per cento (banco rovinata: Apple / GLM / Xiaomi / voto) | 7,37 / 3,29 / 3,49 / 3,25 (livello B 8,51 / 1,68 / 2,29 / 1,81) | § 51.2 |
 | Xiaomi compresso contro piena precisione, parole perse per pagina, pulita | 1,894 contro 1,906 (−0,012) | § 51.2 |

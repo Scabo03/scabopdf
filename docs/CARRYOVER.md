@@ -12,8 +12,9 @@
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
 > Versione: 2.78 (30 novembre - 1° dicembre 2026, notte del giro «misure e disco» col via libera del maintainer, solo laboratorio e documenti,
 > nessuna build: il disco (copie doppie sostituite con cloni, Elenthyr), le misure rimaste del § 50, la sezione «I primi passi» delle frasi, le
-> lacune dei dati per lo speciale (`docs/BANCO_OCR.md` § 51; frasi 1.8, 2.9, 2.10, 3.12, 4.22 nuove, 4.21 e 5.10 corrette; registro § 13). Build
-> invariate: iPad 69, Mac 6. Vedi lo STATO qui sotto.)
+> lacune dei dati per lo speciale (`docs/BANCO_OCR.md` § 51; frasi 1.8, 2.9, 2.10, 3.12, 4.22, 7.13 nuove, 4.21 e 5.10 corrette, note in 1.4, 3.10,
+> 4.18, 5.4 per il difetto delle testatine trovato dalla revisione indipendente; registro § 13). Build invariate: iPad 69, Mac 6. Vedi lo STATO qui
+> sotto.)
 > Versione: 2.77 (29-30 novembre 2026, giro «misure e disco», solo misure e documenti, nessuna build, **INTERROTTO due volte** dal servizio
 > antimalware di macOS sul testo di un comando e chiuso di giorno con ciò che i dati permettono: il voto a tre lettori sulla lettura intera, le righe
 > che legge solo Apple, la lettura a due velocità (`docs/BANCO_OCR.md` § 50), il lettore di Apple che cambia risposta, frasi 4.20, 4.21, 5.10, 7.11,
@@ -282,15 +283,21 @@ testatine** (correzione: le parole avevano come riferimento PyMuPDF, oggi la let
 struttura nativa del 12 ottobre (l'unica misura di allora confrontabile con oggi).
 
 **Lacune dei dati** (§ 51.2, tutte *esplorative*; elenco e metodo nel diario prima di misurare): (1) **la richiesta classica di Apple** nella via di
-oggi perde un terzo di parole in meno (banco 1,57 → 1,00, livello B 2,24 → 1,55): quanto Xiaomi, meno di GLM, ma più testatine e più cifre sbagliate dei
-modelli — frase 4.22; (2) il lettore di Apple non è cambiato di nuovo; (3) le cifre: Apple circa una su cento sbagliata, GLM e Xiaomi al più due su
-mille — 2.10; (4) **le due velocità**: la prova su metà del materiale regge, ma il numero della 5.10 dipendeva dall'ordine dei pari (1,56 → 1,67) —
-**5.10 corretta**; (5) Xiaomi compresso legge come a piena precisione — 1.8; (6) le 14 pagine vere: metà della differenza fra Apple e i modelli viene
-da una pagina — 3.12, nota nella 1.4 e nella 4.20; (7) **un metro nuovo, l'ordine delle parole**: sulle scansioni rovinate la via di Apple fa arrivare
-fuori posto una parola vera su dodici, i modelli una su trenta o meno — 2.9. *In proposta*: prova d'ascolto alla cieca del maintainer, verità su più
-scansioni vere, l'iPad, secondi campioni alla cieca (Surya contro Xiaomi, dubbi del correttore), il correttore sul flusso intero, l'energia delle
-strategie combinate a Mac fermo, verità della ricerca a mano, il perché del disordine sulle rovinate; il giro della decisione 28 (richiesta classica
-con una stretta sulle testatine) ora ha un motivo misurato.
+oggi perde da un sesto a un terzo di parole in meno (banco 1,57 → 1,00 per documento, livello B 2,24 → 1,55) ed è più veloce di un quarto con la stessa
+energia (0,233 contro 0,313 secondi a pagina, 4,4 joule), ma resta dietro ai modelli (senza il difetto delle testatine, banco: 1,83 contro GLM 1,56 e
+Xiaomi 1,32) e fa sentire più testatine — frase 4.22; (2) il lettore di Apple non è cambiato di nuovo; (3) le cifre: Apple poco meno di una su cento
+sbagliata, GLM e Xiaomi al più due su mille — 2.10; (4) **le due velocità**: il vantaggio sulle parole perse della 5.10 non regge (pari ordinati per
+posizione e soprattutto il difetto delle testatine): senza il difetto Xiaomi sul 30 per cento delle pagine prende circa nove decimi del guadagno di
+Xiaomi su tutte con un terzo del tempo, sul 50 per cento lo raggiunge — **5.10 corretta due volte**; (5) Xiaomi compresso legge come a piena precisione —
+1.8; (6) le 14 pagine vere: metà della differenza fra Apple e i modelli viene da una pagina — 3.12, nota nella 1.4 e nella 4.20; (7) **un metro nuovo,
+l'ordine delle parole**: sulle scansioni rovinate la via di Apple fa arrivare fuori posto fra una parola vera su quattordici e una su dodici — 2.9;
+(8) **il difetto del metro trovato dalla revisione indipendente**: sulle pagine prese da sole la verità contiene le testatine, il lettore di Apple le
+tiene e i modelli le tolgono, e il metro premiava Apple (204 delle 485 pagine del livello B, 26 del banco); senza quelle pagine i modelli perdono meno
+di Apple (banco 1,56 e 1,32 contro 2,56) — frase 7.13, note nelle frasi già pubblicate 1.4, 3.10, 4.18, 5.4 (la stima pesata sul corpus va rifatta). *In proposta*: **una verità senza testatine per le pagine sole del livello B
+e del banco, e con essa rifatte la stima pesata sul corpus (1.4, 1.5) e la tabella per tipo di pagina (4.18)**; prova d'ascolto alla cieca del
+maintainer, verità su più scansioni vere, l'iPad, secondi campioni alla cieca (Surya contro Xiaomi, dubbi del correttore), il correttore sul flusso
+intero, l'energia delle strategie combinate a Mac fermo, verità della ricerca a mano, il perché del disordine sulle rovinate; il giro della decisione
+28 (richiesta classica con una stretta sulle testatine) ha un motivo misurato, più piccolo di come sembrava prima della revisione.
 
 **Che cosa resta**: l'iPad in un giro a parte (A14, ricerca, lettore di Apple sul dispositivo); le proposte qui sopra; dal 2.77 la proposta sul disco
 (simulatori, archivi, pesi del correttore, compressioni) resta al maintainer.
