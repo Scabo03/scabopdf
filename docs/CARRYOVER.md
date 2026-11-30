@@ -10,6 +10,11 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
+> Versione: 2.77 (29-30 novembre 2026, giro «misure e disco», solo misure e documenti, nessuna build, **INTERROTTO due volte** dal servizio
+> antimalware di macOS sul testo di un comando e chiuso di giorno con ciò che i dati permettono: il voto a tre lettori sulla lettura intera, le righe
+> che legge solo Apple, la lettura a due velocità (`docs/BANCO_OCR.md` § 50), il lettore di Apple che cambia risposta, frasi 4.20, 4.21, 5.10, 7.11,
+> 7.12, registro § 12; la prima parte della pulizia del disco; la regola nuova sui documenti nel `CLAUDE.md`. Build invariate: iPad 69, Mac 6. Vedi lo
+> STATO qui sotto.)
 > Versione: 2.76 (28-29 novembre 2026, giro «chiusura, misure e correttore», livello medio (ricerca e scansioni del Mac) e di misura, **CONCLUSO e unito
 > in main** con la **build 69 dell'iPad** e la **build 6 del Mac** su TestFlight (VALID, note impostate e rilette, solo tester interni): l'elenco unico
 > delle frasi per la trasmissione (`docs/FRASI_TRASMISSIONE.md`) col registro storico ricontrollato; nella ricerca «prima la frase esatta», «Lo stesso
@@ -239,6 +244,46 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
   (sezioni «Convivenza con il maintainer sul Mac» e «I dati di misura non si buttano»): lavoro silenzioso sempre, lavoro che disturba col via libera o
   di notte (dalle 23 alle 8:30, salvo il file `~/Developer/scabopdf-mac-lab/MAC_IN_USO`); misure nuove in cartelle nuove con data, commit e build,
   e una riga per versione nel registro storico `docs/STORICO_MISURE.md`.
+
+---
+
+## ▶ STATO — Giro «misure e disco»: il voto a tre lettori sulla lettura intera, le righe che legge solo Apple, la lettura a due velocità, il disco — 2026-11-29/30 — INTERROTTO, chiuso di giorno coi dati già calcolati
+
+**Build:** invariate. iPad ultima **69**, prossima **70**; Mac ultima **6**, prossima **7**. Nessuna build, nessun caricamento; codice delle app non
+toccato (il ramo del giro cambia solo documenti e il `CLAUDE.md`).
+
+**Partenza e interruzioni.** Partenza `f079f02`, domenica 29 alle 22:02; ramo `docs/misure-disco-20261129`. La sessione si è chiusa due volte, il 29 alle
+23:01:14 e il 30 alle 10:32:42: il servizio antimalware di macOS (`xprotectd`, «blocked scripted malware execution») ha giudicato malevolo il comando con
+cui scrivevo un documento nel terminale (un testo lungo che parlava di protezioni del sistema e di pulizia del disco) e ha chiuso tutto il gruppo di
+processi, con le sette corse della notte. Falso allarme sul contenuto del comando (*dedotto*, d'accordo col maintainer). **Regola nuova** nel
+`CLAUDE.md`: i documenti solo con gli strumenti per i file; le code lunghe staccate dalla sessione. Parte 4 (iPad) saltata: non collegato.
+Laboratorio `~/Developer/scabopdf-mac-lab/giro_misure_disco_20261129/` (diario con l'inventario del 30 mattina e le righe dei registri).
+
+**Risultati** (`docs/BANCO_OCR.md` § 50, campo salvo dove detto):
+- *Il lettore di Apple ha cambiato risposta* fra il 28 e il 29 su 8 pagine (da 3 a 8 righe in meno su 7 pagine), con lo stesso codice: via di Apple sul
+  livello B pulito 2,05 → 2,24 parole perse su cento (§ 50.0, frase 7.11).
+- *Voto a tre lettori sulla lettura intera* (§ 50.1, frase 4.20): base GLM, contro GLM, banco 1,33 → 1,12, livello B 2,52 → 2,00, vere 2,80 → 1,73; contro
+  Xiaomi da solo pari sulle pagine costruite, meglio sulle vere (−0,57 [−1,38; −0,06], 14 pagine); costo circa 19 s e 1.050 J a pagina (*dedotto*).
+  Il voto può far leggere una pagina come sommario fittizio (due pagine del livello B con la base Xiaomi).
+- *Righe che legge solo Apple* (§ 50.2, frase 4.21): 10,1 per cento delle righe; sul banco contengono un sesto delle parole perse da GLM, non il grosso;
+  per lo più doppioni (pagine rovinate) e righe da non leggere; riprese solo se le legge anche Xiaomi: banco 1,33 → 1,19.
+- *Lettura a due velocità* (§ 50.3, frase 5.10): Xiaomi sul 30 per cento delle pagine scelte da un segnale semplice perde 1,56 parole su cento, meno di
+  Xiaomi su tutte (1,93), con un terzo del tempo; verificato con la catena (1,578).
+
+**Disco** (campo): all'inizio 29,4 GB liberi veri e 130,7 per il Finder; tolte la categoria 1 (cache di compilazione di scabopdf, pip e uv dei
+laboratori, 6,22 GB) e la 3 (Falcon-OCR e Unlimited-OCR-2, solo per schede NVIDIA, 7,96 GB; registro per riscaricarli nel laboratorio,
+`referto/pulizia/MODELLI_TOLTI.md`); due copie dei pesi di Heron sostituite con un clone per prova; adesso 40,8 e 142,2. Copie doppie davvero
+occupate (indirizzi fisici dei blocchi): 69 GB, di cui 63 GB sono 369 copie dei pesi di Heron in compilazioni vecchie dei laboratori; lo script per
+sostituirle con cloni (425 file di dati, circa 67 GB) è pronto e **non è partito** (lavoro lungo sul disco: dalle 23 o col via libera).
+*Proposta, che decide il maintainer*: simulatori (184 GB in 33 dispositivi; il mio iPad iOS 27 da solo 50,7 GB), archivi delle build (9,8 GB in 68
+giorni; quelli di più di 90 giorni non dovrebbero più essere scaricabili da TestFlight, *non verificato* per build), pesi del correttore (Qwen e Gemma, 11 GB), conversioni F16 degli embedding (4,4 GB,
+forse misurate: da verificare), la conversione di Xiaomi del 19 novembre (1 GB), le uscite grezze dei giri chiusi comprimibili senza perdita (fra
+cui `parlato` 35,6 GB, `rifiniture_capacita` 26,3, `confronto_ipad_mac` 22,0, `segnalibri_sigle` 20,4), cache di SwiftPM (0,4) e CoreDevice (2,3).
+*Inclinazione*: i cloni sì stanotte; i pesi del correttore dopo la decisione sul correttore; le compressioni in un giro tranquillo; simulatori e
+archivi restano a te.
+
+**Che cosa resta** (dalle 23 o col via libera): le tre regole delle righe di Apple con la sola lettura di Apple; i voti «pieno» e «doppioni» e lo
+zero di Xiaomi oltre il banco; la verifica delle due velocità con GLM e quella di Xiaomi rifatta; i cloni dei doppioni; l'iPad, in un giro a parte.
 
 ---
 

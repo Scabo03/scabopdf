@@ -249,3 +249,34 @@ della lettura di oggi (GLM) nei dubbi locali, contati sul flusso della lettura. 
 | Qwen3.5-4B senza immagine, probabilità almeno 0,7 | 101 (−27 % [−36; −17]) | 50 / 13 | 76 |
 | Gemma 4 E4B senza immagine, probabilità almeno 0,6 | 106 (−23 % [−35; −11]) | 60 / 28 | 71 |
 | modello di Apple del sistema, con l'immagine / senza | 237 / 262 | 66 / 165, 51 / 175 | 145 / 181 |
+
+## 12. Build 6 sulla lettura intera: il lettore di Apple cambiato, il voto a tre lettori, la lettura a due velocità (laboratorio, 29-30 novembre)
+
+Codice della build 6 del Mac (`0e97857`, officina `20261129_933867f_mac5+`), materiale e metri della rete del banco (BANCO_OCR § 50, campo salvo
+dove detto). Xiaomi voce provvisoria. Parole perse per cento delle parole vere; banco col metro per documento, gli altri per pagina.
+
+**La via di Apple della build 6 contro quella della build 5** (stessi due codici rifatti il 29 sera: la differenza viene dal lettore di Apple, non dal
+codice; § 50.0). Tutte le altre righe del § 2 restano uguali nella build 6 (2.362 letture su 2.379 identiche).
+
+| versione | commit | livello B con l'estensione, Apple pulita | correzione | paragrafo |
+|---|---|---|---|---|
+| Mac build 5, lettore di Apple del 28 novembre | `5ef516d` | 2,05 | — | § 48 |
+| Mac build 6, lettore di Apple del 29 novembre | `0e97857` | 2,24 | nessuna nell'app: il lettore di Apple salta da 3 a 8 righe su 7 pagine | § 50.0 |
+
+**Il voto a tre lettori sulla lettura intera** (prima misura, senza storia):
+
+| lettura | banco pulita / degradata | livello B con l'estensione pulita / degradata | ruotate | scansioni vere | paragrafo |
+|---|---|---|---|---|---|
+| GLM (preimpostato) | 1,33 / 1,38 | 2,52 / 2,58 | 1,94 | 2,80 | § 50.1 |
+| Xiaomi (via dell'app) | 1,13 / 1,23 | 1,92 / 1,96 | 1,82 | 2,29 | § 50.1 |
+| voto, base GLM, stretto | 1,12 / 1,24 | 2,00 / 2,03 | 1,87 | 1,73 | § 50.1 |
+| voto, base Xiaomi, pieno | 1,09 / 1,23 | 2,17 / 2,21 (due pagine lette come sommario) | 1,83 | 2,04 | § 50.1 |
+| righe di Apple riprese solo se anche Xiaomi le legge (solo banco) | 1,19 / 1,28 | — | — | — | § 50.2 |
+
+**La lettura a due velocità** (prima misura, composta pagina per pagina, 1.400 pagine; tempo sul lettore lento *dedotto* dal § 49.2):
+
+| lettura | tempo sul lento | parole perse | plausibili inventate ‰ | paragrafo |
+|---|---|---|---|---|
+| solo Apple / solo GLM / solo Xiaomi | — / 100 % / 100 % | 2,15 / 2,43 / 1,93 | 2,52 / 0,49 / 0,38 | § 50.3 |
+| Xiaomi sul 30 % delle pagine (segnale combinato) | 33 % | 1,56 (con la catena vera 1,578) | 1,73 | § 50.3 |
+| GLM sul 30 % delle pagine (segnale combinato) | 32 % | 1,82 | 1,70 | § 50.3 |

@@ -11,6 +11,9 @@
 > *Aggiornato il 29 novembre, dopo il caricamento della build 69 dell'iPad e della build 6 del Mac (6.2, 6.14, 7.6).*
 > *Aggiornato il 29 novembre (parte 4 del giro): il correttore semantico (4.17) e i punti in cui due letture non coincidono (4.19);
 > `docs/BANCO_CORRETTORE.md`.*
+> *Aggiornato il 30 novembre (giro «misure e disco», codice della build 6): il voto a tre lettori sulla lettura intera (4.20), le righe che legge
+> solo Apple (4.21), la lettura a due velocità (5.10), il lettore di Apple che cambia risposta (7.11), le due chiusure della sessione (7.12);
+> note nella 4.17 e nella 5.4; BANCO_OCR § 50.*
 >
 > **Come si legge una voce.** Ogni frase ha un titolo breve, poi: **Frase** (da dire così, senza sigle né metri tecnici); **Numero** (con
 > l'intervallo, e fra parentesi il metro tecnico e il materiale); **Prova** (fonte = un documento, col
@@ -341,7 +344,8 @@
 - **Numero**: 723 dubbi «locali» (le due letture leggono parole diverse nello stesso punto) fra 4.153 dei 5.174 punti in disaccordo fra GLM e Apple (tolti 643 con cifre, 66 lunghi, 312 senza verità), su 50 pagine del livello B e 40 dell'estensione, pulite e rovinate, e 14 pagine vere con la verità; codice della build 5. Errori della lettura di oggi 138; il voto di Xiaomi li porta a 58 (−58 per cento [−68; −47]); Qwen3.5-4B senza immagine, con la probabilità almeno 0,7, a 101 (−27 [−36; −17]); Gemma 4 E4B senza immagine, almeno 0,6, a 106 (−23 [−35; −11]); soglie scelte dopo aver visto i dati; il modello di Apple a 237 con l'immagine e 262 senza. Col filtro di prima (514 dubbi, 109 errori): voto 43, Gemma senza immagine almeno 0,6 71, Apple 145 e 181. Sui dubbi locali, con l'immagine com'era (per Qwen, in mediana, 53 token d'immagine sui dubbi locali), la lettura scritta nella riga la scelgono nel 72-81 per cento dei casi, contro il 76 di chi tiene sempre GLM; Qwen con un'immagine di almeno 1.024 token nell'85, a 1,51 secondi a dubbio invece di 0,31, e porta gli errori a 121-156 (filtro più stretto) o a 68-78 (filtro di prima), dalla soglia migliore a nessuna soglia (col filtro di prima, con le altre soglie, fino a 87). I dubbi locali in cui la lettura di oggi sbaglia toccano al più 163 parole (116 col filtro di prima), contro 2.780 errori delle stesse pagine. Intervalli al 95 per cento: bootstrap appaiato sui dubbi.
 - **Prova**: campo (BANCO_CORRETTORE § 3.2-3.5, 29 novembre); *esplorativo* (il filtro dei dubbi locali e le soglie vengono dopo i giudizi); *dedotta* la quota sugli errori della pagina; Xiaomi voce provvisoria (decisione 39), in laboratorio; tutti i modelli solo sul Mac, senza rete.
 - **Esito**: nuova.
-- **Rif.**: `docs/BANCO_CORRETTORE.md`, § 3 e § 4 (la proposta).
+- **Rif.**: `docs/BANCO_CORRETTORE.md`, § 3 e § 4 (la proposta). *Nota del 30 novembre*: il voto sulla lettura intera è nella 4.20; la parte
+  *dedotta* sulle righe lette solo da Apple non regge sul banco (4.21): l'ultima frase va detta senza quella spiegazione.
 
 ### 4.18 Quale lettore per quale pagina
 - **Frase**: «Sulle pagine scansionate dei due codici del nostro corpus, che sono a due colonne, il lettore di Apple perde meno parole di tutti: la metà di Xiaomi, che è ancora in prova, e un terzo di GLM. Su tabelle, sommari e indici è il peggiore, e lì il migliore è Xiaomi.»
@@ -356,6 +360,20 @@
 - **Prova**: campo (BANCO_CORRETTORE § 3.2, 29 novembre); la verità di riga è costruita dopo la prova alla cieca.
 - **Esito**: nuova.
 - **Rif.**: `docs/BANCO_CORRETTORE.md`, § 3.2 e § 3.4.
+
+### 4.20 Tre lettori che votano, sulla lettura intera
+- **Frase**: «Mettere insieme tre lettori, il lettore di Apple, GLM e Xiaomi, e scegliere ogni parola a maggioranza toglie a GLM fino a due quinti delle parole che perde, senza peggiorare note e tabelle. Ma sulle pagine ricavate dai nostri libri arriva dove arriva già Xiaomi da solo, e costa due volte e mezzo il suo tempo; il guadagno vero c'è sulle scansioni vere.»
+- **Numero**: parole perse, voto con la base di GLM, contro GLM: banco 1,12 contro 1,33 (pulita, metro per documento) e 1,24 contro 1,38 (rovinata); 485 pagine del livello B con l'estensione 2,00 contro 2,52 e 2,03 contro 2,58; scansioni vere 1,73 contro 2,80 (−1,08 punti [−2,43; −0,19], 14 pagine con la verità). Contro Xiaomi da solo (1,13; 1,23; 1,92; 1,96; 2,29): sulle pagine costruite da +0,07 a +0,08 punti con l'intervallo che passa lo zero; sulle vere −0,57 [−1,38; −0,06]. Tre letture: circa 19 secondi e 1.050 joule a pagina contro 7,5 e 371 di Xiaomi. Codice della build 6; Xiaomi voce provvisoria; intervalli al 95 per cento per pagina.
+- **Prova**: campo (BANCO_OCR § 50.1, 29-30 novembre); *dedotti* tempo ed energia (dai tempi a Mac fermo del § 49.2); le varianti del voto oltre la base di GLM «stretta» sono misurate solo sul banco.
+- **Esito**: nuova (la 4.17 misurava il voto solo nei punti di disaccordo; qui è sulla lettura intera).
+- **Rif.**: BANCO_OCR § 50.1.
+
+### 4.21 Le righe che legge solo il lettore di Apple
+- **Frase**: «Una riga su dieci letta da Apple la via di GLM la scarta. Non è lì che GLM perde il grosso delle parole: su quelle righe c'è un sesto delle parole che perde; per il resto sono doppioni di testo che GLM ha già letto altrove, soprattutto sulle pagine rovinate, e righe che non vanno lette, come testatine e numeri di pagina. Riprenderle tutte da Apple porterebbe cinque parole in più per ogni parola ritrovata.»
+- **Numero**: 7.213 righe su 71.536 (10,1 per cento) sul banco, sul livello B con l'estensione e sulle ruotate. Sul banco (la verità più affidabile): 1.911 righe; rimesse tutte, 1.251 parole ritrovate (un sesto delle 7.225 che GLM perde, contate per pagina) contro 3.679 doppioni e 2.543 parole da non leggere. Riprese solo quando anche Xiaomi le legge: parole perse 1,33 → 1,19 (−0,14 punti [−0,34; −0,01], solo banco, pulita).
+- **Prova**: campo (BANCO_OCR § 50.2); *dedotta* la stima per le regole con la sola lettura di Apple (conto delle righe, non corsa con la catena).
+- **Esito**: nuova; corregge la parte *dedotta* della 4.17 («il grosso sta in righe lette solo da Apple»), che sul banco non regge.
+- **Rif.**: BANCO_OCR § 50.2.
 
 ## 5. I costi
 
@@ -387,7 +405,8 @@
 - **Numero**: build 5, parole perse Apple / GLM: scansioni vere 5,29 / 2,80 (187 e 99 parole su 3.534); banco 1,57 / 1,33 (metro per documento); 485 pagine del livello B con l'estensione, pulita, 2,05 / 2,52 (Xiaomi 1,92); pesate sul corpus 1,84 / 3,07; lettere sbagliate sul livello B 0,14 / 0,06 per cento (Xiaomi 0,02); tabelle 14,75 / 7,55 (3,26); sommari e indici 10,09 / 3,31 (2,07); tempi a pagina 0,32 / 11,9 s (Xiaomi 7,5). Al banco, fra i lettori del laboratorio: ogni secondo in più rispetto al lettore di Apple recupera 0,78 punti di parole perse con Surya e 0,15 con GLM a piena precisione.
 - **Prova**: campo (BANCO_OCR § 49.2, § 49.5); fonte per il banco, le scansioni vere e il pesato (STORICO_MISURE § 2) e per i lettori del laboratorio (§ 47, frase 30).
 - **Esito**: nuova per la via dell'app; confermata per i lettori del laboratorio (0,78 e 0,15, come nella versione di prima).
-- **Rif.**: BANCO_OCR § 47, § 49.2, § 49.5; STORICO_MISURE § 2.
+- **Rif.**: BANCO_OCR § 47, § 49.2, § 49.5; STORICO_MISURE § 2. *Nota del 30 novembre*: col lettore di Apple di oggi la via di Apple sul livello B
+  pulito perde 2,24 invece di 2,05 (7.11): resta sotto GLM (2,52), la frase non cambia.
 
 ### 5.5 L'energia dei lettori del laboratorio
 - **Frase**: «Al banco, sopra il consumo a riposo, Granite consuma circa 170 joule a pagina, Surya 210, GLM a piena precisione 500.»
@@ -423,6 +442,13 @@
 - **Prova**: dedotto (BANCO_EMBEDDING § 3.5, § 8 frase 16).
 - **Esito**: confermata (resta dedotta: nessun iPad collegato).
 - **Rif.**: BANCO_EMBEDDING § 3.5.
+
+### 5.10 La lettura a due velocità
+- **Frase**: «Leggere tutto col lettore di Apple, che è velocissimo, e passare a Xiaomi solo su una pagina su tre, scelta da un segnale semplice come le tabelle, gli indici e le righe cortissime, fa perdere meno parole che leggere tutto con Xiaomi, con un terzo del suo tempo. Per le parole inventate che sembrano vere, invece, il lettore lento serve quasi dappertutto.»
+- **Numero**: 1.400 pagine (banco, livello B con l'estensione, ruotate): parole perse solo Apple 2,15, solo Xiaomi 1,93, solo GLM 2,43; Xiaomi sul 30 per cento delle pagine 1,56 (33 per cento del tempo di Xiaomi; verificato con la catena dell'app: 1,578); GLM sul 30 per cento 1,82 (32 per cento del suo tempo). Plausibili inventate: Apple 2,52 per mille, Xiaomi 0,38, a metà pagine 1,26. Scansioni vere (14 pagine, indicative): tre pagine su 14 al lettore lento portano le parole perse da 5,29 a 1,81 con GLM. Codice della build 6.
+- **Prova**: campo (BANCO_OCR § 50.3; curva composta pagina per pagina dalle letture misurate, un punto verificato con la catena vera); *dedotti* i tempi (§ 49.2).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 50.3.
 
 ## 6. La ricerca
 
@@ -597,3 +623,17 @@
 - **Prova**: fonte (BANCO_OCR § 41).
 - **Esito**: confermata.
 - **Rif.**: BANCO_OCR § 41.
+
+### 7.11 In una notte il lettore di Apple ha cambiato risposta
+- **Frase**: «Fra un giorno e l'altro, senza nessun aggiornamento dell'app né del sistema, il lettore di Apple ha cominciato a leggere in modo diverso alcune pagine del banco: su sette pagine salta da tre a otto righe intere. Per misurare bisogna rifare ogni volta anche i lettori di riferimento.»
+- **Numero**: 8 pagine diverse su 2.379 letture fra il 28 e il 29 novembre, le stesse con l'officina della build 5 e della build 6, ripetute due volte; parole perse della via di Apple sul livello B pulito 2,05 → 2,24 per cento.
+- **Prova**: campo (BANCO_OCR § 50.0); la causa (risorse del sistema aggiornate da sole) è *dedotta*, quale *non verificato*.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 50.0.
+
+### 7.12 Un comando scambiato per un programma malevolo
+- **Frase**: «Il servizio antimalware del Mac ha chiuso due volte la sessione di lavoro, con tutte le misure che stavano girando, perché ha giudicato malevolo il comando stesso con cui si scriveva un documento, che parlava proprio di protezioni del sistema. Era un falso allarme; da allora i documenti si scrivono con gli strumenti per i file, e le misure lunghe si lanciano staccate dalla sessione.»
+- **Numero**: due chiusure, 29 novembre 23:01 e 30 novembre 10:32; la prima ha fermato sette corse nello stesso secondo.
+- **Prova**: campo (registri di sistema, BANCO_OCR § 50.4); *dedotto* che fosse il contenuto del comando.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 50.4.
