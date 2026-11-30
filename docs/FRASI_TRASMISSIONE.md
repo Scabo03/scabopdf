@@ -369,7 +369,7 @@
 - **Rif.**: BANCO_OCR § 50.1.
 
 ### 4.21 Le righe che legge solo il lettore di Apple
-- **Frase**: «Una riga su dieci letta da Apple la via di GLM la scarta. Su quelle righe ci sono parole che GLM perde davvero, ma per lo più sono doppioni di testo che GLM ha già letto altrove, soprattutto sulle pagine rovinate, e righe che non vanno lette, come testatine e numeri di pagina: sui nostri libri, riprenderle tutte da Apple porterebbe circa cinque parole in più per ogni parola ritrovata.»
+- **Frase**: «Una riga su dieci letta da Apple la via di GLM la scarta. Su quelle righe ci sono parole che GLM perde davvero, ma per lo più sono doppioni di testo che GLM ha già letto altrove, soprattutto sulle pagine rovinate, e righe che non vanno lette, come testatine e numeri di pagina: sulle pagine del banco, riprenderle tutte da Apple porterebbe circa cinque parole in più per ogni parola ritrovata.»
 - **Numero**: 7.213 righe su 71.536 (10,1 per cento) sul banco, sul livello B con l'estensione e sulle ruotate. Sul banco (la verità più affidabile): 1.911 righe; rimesse tutte, 1.251 parole ritrovate contro 3.679 doppioni e 2.543 parole da non leggere (conto a insiemi per pagina, senza la finestra delle pagine vicine che usa il metro delle altre frasi: con quel conto GLM sul banco perde 7.225 parole, col metro 2.525; quale quota delle perse del metro stia in quelle righe non è misurato, *dedotto* fra un sesto e la metà). Sul livello B le righe tolte contengono due terzi delle perse dello stesso conto (7.564 su 11.230), però la verità costruita su pagine sole legge le testatine: fuori dalle loro regioni restano 1.835 parole. Riprese solo quando anche Xiaomi le legge: parole perse 1,33 → 1,19 (−0,14 punti [−0,34; −0,005] per pagina, per documento [−0,39; 0,00]; solo banco, pulita); il conto delle righe prevedeva circa 87 parole ritrovate, il metro ne misura circa 142.
 - **Prova**: campo (BANCO_OCR § 50.2; ricontati dalla revisione indipendente); *dedotta* la stima per le regole con la sola lettura di Apple (conto delle righe, non corsa con la catena); «cinque parole» vale per il banco.
 - **Esito**: nuova; precisa la spiegazione *dedotta* del BANCO_CORRETTORE § 3.3 («circa due terzi delle parole perse in righe lette solo da Apple»): è il conto del livello B, che dipende dalle testatine; sul banco la quota è più bassa.
@@ -445,7 +445,7 @@
 - **Rif.**: BANCO_EMBEDDING § 3.5.
 
 ### 5.10 La lettura a due velocità
-- **Frase**: «In una prova di laboratorio, leggere tutto col lettore di Apple, che è velocissimo, e passare a Xiaomi solo su una pagina su tre, scelta da un segnale semplice come le tabelle, gli indici e le righe cortissime, ha fatto perdere meno parole che leggere tutto con Xiaomi, con un terzo del suo tempo. Per le parole inventate che sembrano vere, invece, il lettore lento serve quasi dappertutto.»
+- **Frase**: «In una prova di laboratorio, leggere tutto col lettore di Apple, che è velocissimo, e passare a Xiaomi solo su una pagina su tre, scelta da un segnale semplice come le tabelle, gli indici e le righe cortissime, ha fatto perdere meno parole che leggere tutto con Xiaomi, con un terzo del suo tempo. Per le parole inventate che sembrano vere, invece, con questi segnali semplici il lettore lento serve quasi dappertutto.»
 - **Numero**: 1.400 pagine (banco, livello B con l'estensione, ruotate): parole perse solo Apple 2,15, solo Xiaomi 1,93, solo GLM 2,43; Xiaomi sul 30 per cento delle pagine 1,56 (33 per cento del tempo di Xiaomi), contro Xiaomi su tutte −0,36 punti [−0,47; −0,24] per pagina, [−0,60; −0,11] per documento; con la catena dell'app 1,578 (verifica delle sole parole perse); GLM sul 30 per cento 1,82 (32 per cento del suo tempo). Il segnale combinato e il 30 per cento sono stati scelti dopo aver visto la curva (il 30 per cento è il suo minimo): risultato *esplorativo*; il senso regge su tutta la curva, da una pagina lenta su dieci a una su due. Plausibili inventate: Apple 2,52 per mille, Xiaomi 0,38, a metà pagine 1,26. Scansioni vere (14 pagine, indicative): il segnale delle righe cortissime, che qui coincide con l'oracolo, porta tre pagine su 14 al lettore lento e le parole perse da 5,29 a 1,81 con GLM; col segnale combinato 2,21 con GLM e 2,01 con Xiaomi. Codice della build 6.
 - **Prova**: campo (BANCO_OCR § 50.3; curva composta pagina per pagina dalle letture misurate, un punto verificato con la catena vera; intervalli della revisione indipendente); *esplorativo* (segnale e soglia scelti dopo); *dedotti* i tempi (§ 49.2).
 - **Esito**: nuova.
@@ -634,7 +634,8 @@
 
 ### 7.12 Un comando scambiato per un programma malevolo
 - **Frase**: «Il servizio antimalware del Mac ha chiuso due volte la sessione di lavoro, la prima con tutte le misure che stavano girando: ha giudicato malevolo un comando, quasi certamente quello con cui si scriveva un documento che parlava proprio di protezioni del sistema. Con ogni probabilità un falso allarme; da allora i documenti si scrivono con gli strumenti per i file, e le misure lunghe si lanciano staccate dalla sessione.»
-- **Numero**: due chiusure, 29 novembre 23:01 e 30 novembre 10:32; la prima ha fermato sette corse nello stesso secondo.
+- **Numero**: due chiusure, 29 novembre 23:01 e 30 novembre 10:32; la prima ha fermato le sette corse della notte (sei con l'ultima voce del registro
+  nello stesso secondo, la settima pochi secondi prima).
 - **Prova**: campo (registri di sistema, BANCO_OCR § 50.4); *dedotto* che fosse il contenuto del comando.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 50.4.
