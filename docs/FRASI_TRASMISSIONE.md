@@ -639,3 +639,111 @@
 - **Prova**: campo (registri di sistema, BANCO_OCR § 50.4); *dedotto* che fosse il contenuto del comando.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 50.4.
+
+## 8. I primi passi
+
+> Da dove siamo partiti, per lo speciale: la catena in Python (maggio 2026), la scelta dell'estrattore (giugno), il laboratorio di
+> confronto «Triple Take» (giugno), l'officina «ultrafocus» col suo banco del gate (agosto), la prima prova dei lettori sul Mac (OCR Lab,
+> ottobre) e la misura della struttura nativa (12 ottobre). Raccolte il 30 novembre di notte dai laboratori, letti senza modificarli, e
+> dalla storia del repo; i numeri chiave sono stati ricontati alla fonte. **Quasi nessun numero di allora è confrontabile con quelli di
+> oggi**: allora si contavano strutture contro le attese delle analisi, o si misurava un lettore contro un altro lettore su pagine col
+> testo; oggi si contano le parole perse contro una verità scritta, su pagine rifatte come scansioni. Ogni voce lo dice. L'unica misura
+> di allora rifatta col metro di oggi è quella della struttura sulle 34 pagine (8.14).
+
+### 8.1 Il progetto è nato in Python
+- **Frase**: «Il progetto è nato a maggio come una catena di programmi in Python che smontava i PDF dei libri giuridici e ne ricostruiva la struttura in un formato comune: in diciotto giorni ha imparato a riconoscere tredici famiglie di libri, ciascuna con le sue regole. Le scansioni allora erano fuori: solo PDF col testo.»
+- **Numero**: primo commit 9 maggio 2026; il codice della catena dal 9 al 26 maggio, 132 commit sulla sua cartella; 13 famiglie di libri (4 il 14 maggio, 2 il 18, 6 il 19, 1 il 20) più una regola generica; il formato comune dalla versione 0.1.0 (12 maggio) alla 0.7.0 (25 maggio), con 46 categorie di blocco; 2.442 test e copertura del 97 per cento il 24 maggio; oggi circa 31.700 righe di codice e 43.200 di test.
+- **Prova**: fonte (storia del repo; `docs/SCHEMA_CHANGELOG.md`; CARRYOVER, voce del 24 maggio; «OCR fuori scope» nelle voci di maggio); campo i conteggi dei commit, delle righe e delle categorie (30 novembre). Sono conteggi di lavoro, non misure di lettura.
+- **Esito**: nuova.
+- **Rif.**: `docs/ARCHITECTURE.md`; `docs/SCHEMA_CHANGELOG.md`; `CLAUDE.md` del repo, note d'architettura.
+
+### 8.2 Le strutture nascoste dentro le note
+- **Frase**: «Le prime misure erano conti di struttura. Nei codici, nove titoli d'articolo su dieci stavano nascosti dentro i blocchi delle note: trovati, sono passati da meno di cinquecento a quasi seimila. Da quella fase vengono anche le sei lunghezze delle note che l'app usa ancora per annunciarle.»
+- **Numero**: titoli d'articolo su un codice di 2.640 pagine 473 → 5.815 (19-20 maggio); in un manuale le note riconosciute 4 → 466 (17 maggio); in un altro i rimandi legati alla nota giusta dal 64 al 96 per cento (1.430 su 1.489); 22.294 note raccolte su 22 volumi di prova, da cui le sei fasce di lunghezza (soglie a 50, 100, 500, 1.000 e 3.000 caratteri) che i suoni delle note dell'app usano ancora.
+- **Prova**: fonte (`CLAUDE.md` del repo, note d'architettura, 17-20 maggio); campo che le fasce siano nel codice dell'app (30 novembre). *Non confrontabile*: conti contro le attese delle analisi dei volumi, non contro una verità scritta.
+- **Esito**: nuova.
+- **Rif.**: `CLAUDE.md` del repo, note d'architettura.
+
+### 8.3 La regola generica, sempre
+- **Frase**: «Per tutta la fase in Python, il comando che elaborava un PDF usava sempre la regola generica: le tredici famiglie di regole giravano solo nei test. Lo si è scoperto alla fine.»
+- **Numero**: nessun numero; la regola generica è scritta nel comando (`emission/cli.py`, riga 160); la lacuna è annotata il 26 maggio.
+- **Prova**: campo (codice, 30 novembre); fonte (CARRYOVER, versione 2.35, domanda Q4, 26 maggio); *dedotto* che fuori dai test nessun PDF sia mai passato da una famiglia di regole.
+- **Esito**: nuova.
+- **Rif.**: CARRYOVER 2.35.
+
+### 8.4 Python esce dall'app prima ancora di entrarci
+- **Frase**: «La prima app leggeva soltanto il file preparato dalla catena in Python. Il 31 maggio la lettura del PDF è passata dentro l'iPhone, con lo strumento di Apple, perché Python sull'iPhone non gira; la catena in Python è ferma dal 26 maggio.»
+- **Numero**: ultimo cambiamento della catena 26 maggio; lettura con PDFKit sul dispositivo 31 maggio; l'app di allora tolta il 13 giugno, il repo da allora solo Swift; il lettore delle leggi in formato XML portato in Swift il 9 luglio, identico sui 13 casi di riferimento; le uscite della catena Python restano come termine di confronto per le misure delle letture dell'app.
+- **Prova**: fonte (commit `7538ed6` del 31 maggio: «Layer 1 does not run on iOS, so extraction must be native»; `d4c839c` del 13 giugno; `28e241b` del 9 luglio; `docs/ANALYSIS_IMPORT_NORMATTIVA.md` § 1, 8 luglio, «pipeline congelata dal 26 maggio»); campo che il registro dei termini di confronto sia nel codice dell'app (`CorpusBaselines.swift`, 30 novembre).
+- **Esito**: nuova.
+- **Rif.**: `docs/SWIFT_MIGRATION_PLAN.md`; `docs/LAYER2_PRODUCT_DECISIONS.md` § 1.1.
+
+### 8.5 PDFKit scelto prima dei confronti
+- **Frase**: «Lo strumento di Apple per leggere i PDF è stato scelto prima dei grandi confronti, per una ragione pratica: è quello che c'è sull'iPhone. La prova su tre volumi diceva che dava già il testo nell'ordine giusto; il resto si sarebbe ripreso solo se avesse fatto sparire del testo.»
+- **Numero**: righe nell'ordine giusto (12 giugno, sull'iPhone): 8 pagine su 8 in un volume, 23 su 25 e 24 su 25 negli altri due (le eccezioni: un micro-salto di un segno in apice e le glosse a margine); nessuno dei tre aveva il corpo a due colonne. Condizioni per tornare indietro: testo che sparisce, o un ordine che non si può ricostruire.
+- **Prova**: fonte (`docs/SWIFT_MIGRATION_PLAN.md` § 0.4, 12 giugno). *Non confrontabile*: una prova di ordine su 58 pagine, non una misura di parole.
+- **Esito**: nuova.
+- **Rif.**: `docs/SWIFT_MIGRATION_PLAN.md` § 0.4.
+
+### 8.6 Triple Take, il primo confronto a tre
+- **Frase**: «A giugno un laboratorio ha passato trenta volumi, più di diecimila pagine, sotto tre lettori insieme, lo strumento di Apple, PyMuPDF e Surya, per vedere dove non erano d'accordo: ventisette ore di calcolo.»
+- **Numero**: 26 volumi interi per 10.160 pagine e 4 a campione (473 pagine su 6.143); 98.779 secondi di calcolo sommati, 15,8 ore per un solo codice di 2.697 pagine; dal 14 al 18 giugno.
+- **Prova**: campo (somma dei 30 referti per volume del laboratorio, 30 novembre); fonte per i tempi (referti per volume). *Non confrontabile*: è quantità di lavoro, non qualità di lettura.
+- **Esito**: nuova.
+- **Rif.**: laboratorio Triple Take (`NOTES.md`, `HARNESS_NOTES.md`, referti per volume).
+
+### 8.7 I due difetti dello strumento di Apple
+- **Frase**: «Il confronto ha trovato due difetti nello strumento di Apple: per poche righe non dice dove stanno sulla pagina, e in un volume infilava il marchio dell'editore stampato in filigrana in mezzo al testo, più di cento volte in un campione di centoquattordici pagine. Gli altri due lettori, mai.»
+- **Numero**: righe senza posizione 23.031 su 1.000.297 (2,3 per cento; per volume fra 0 e 5), mentre sul documento di collaudo sintetico erano il 18 per cento dei segni (spazi e righe corte); filigrana nel corpo 111 volte su 114 pagine di un compendio (PyMuPDF e Surya 0, docling 78). Da qui la regola: testatine, piè di pagina e filigrana si tolgono prima di cercare le note.
+- **Prova**: campo per le righe (somma dei referti per volume, 30 novembre); fonte per la filigrana (referto del campione, 18 giugno) e per il collaudo (`HARNESS_NOTES.md`, 14 giugno). Attenzione: un documento del 17 giugno riprende il 18 per cento come difetto generale; il dato sui volumi veri è il 2,3. *Non confrontabile* con le misure di oggi.
+- **Esito**: nuova.
+- **Rif.**: laboratorio Triple Take.
+
+### 8.8 Sull'ordine, Apple stava con Surya
+- **Frase**: «Sui primi otto volumi, quasi tutti i disaccordi sull'ordine di lettura venivano da PyMuPDF: lo strumento di Apple stava dalla parte di Surya, il lettore che guarda la pagina.»
+- **Numero**: PyMuPDF in 5.844 dei 6.043 disaccordi d'ordine (96,7 per cento), prima della taratura delle testatine; le coppie senza PyMuPDF fra 0,96 e 1,00 di concordanza.
+- **Prova**: fonte (referto della taratura, asse 1, 15 giugno). *Non confrontabile*: concordanza fra lettori, senza verità.
+- **Esito**: nuova.
+- **Rif.**: laboratorio Triple Take, referto della taratura.
+
+### 8.9 Surya, oracolo delle sole testatine
+- **Frase (da dire così)**: «Si racconta che Surya facesse da oracolo: in quel laboratorio lo era solo per testatine, numeri di pagina e piè di pagina, che lui riconosce e gli altri no. Il riferimento per le parole era un altro lettore, PyMuPDF, e oggi è la lettura dell'iPad sul PDF col testo.»
+- **Numero**: dei 3.770 casi in cui i due lettori senza immagine erano d'accordo e Surya no, circa il 94 per cento erano testatine, numeri e piè di pagina; Surya non riusciva a impaginare 155 pagine su 10.160 (1,5 per cento), 117 su un solo codice.
+- **Prova**: fonte (referto della taratura, asse 2, 15 giugno; `harness/ttx/furniture.py`, «solo per l'asse furniture»; prova del 17 giugno sulle pagine fallite; `docs/SWIFT_MIGRATION_PLAN.md` § 0.4: Surya «strumento/oracolo in fase di sviluppo sul Mac» per l'ordine; `docs/BANCO_OCR.md` § 4.3 per la verità di oggi). *Non confrontabile*.
+- **Esito**: nuova; corregge l'idea che Surya sia stato il riferimento delle parole.
+- **Rif.**: laboratorio Triple Take; BANCO_OCR § 4.3.
+
+### 8.10 docling, il terzo parere
+- **Frase**: «docling legge in un quinto di secondo una pagina che a Surya ne chiede otto, e mette meglio in ordine le due colonne; ma non riconosce nessuna testatina. È entrato come terzo parere, solo sulle pagine dense.»
+- **Numero**: su 91 pagine, lette senza errore 88 contro 60 di Surya (sulle 30 dove Surya falliva, 30 contro 3); salti di colonna in media 1,1 contro 2,8; testatine riconosciute 0 contro 159; 0,2 contro 7,9 secondi a pagina (270 con il riconoscimento delle scansioni acceso per errore). Entra solo sulle pagine a più colonne o con almeno 1.800 caratteri.
+- **Prova**: fonte (prova di docling del 17 giugno; `HARNESS_NOTES.md`, 18 giugno). *Non confrontabile*. Un documento di luglio scrive che docling «batte» anche lo strumento di Apple: in quella prova lo strumento di Apple non c'era.
+- **Esito**: nuova.
+- **Rif.**: laboratorio Triple Take.
+
+### 8.11 Marker, scartato sulla carta
+- **Frase**: «Marker a giugno non è stato nemmeno provato: è costruito sopra Surya e ne avrebbe ereditato i difetti, e la licenza dei pesi lo limitava all'uso interno. È stato misurato solo a novembre.»
+- **Numero**: nessun numero di allora; a novembre 2,3 parole perse su cento sulle pagine nuove, terzo su sette (frase 4.7).
+- **Prova**: fonte (ricognizione degli strumenti, 17 giugno; `docs/ANALYSIS_ULTRAFOCUS_MACOS.md`, 9 luglio; BANCO_OCR § 11.1, «mai provato»).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 11.1, § 47.
+
+### 8.12 Il banco del gate: niente entra se rompe qualcosa
+- **Frase**: «Ad agosto è nata la regola che vale ancora: un cambiamento entra solo se, su quaranta volumi, lettere e cifre restano identiche e ogni differenza è giudicata contro la pagina stampata. La prima volta ha fermato una correzione che trasformava gli asterischi delle tabelle di un codice in decine di note finte.»
+- **Numero**: rete su 40 volumi, prima e dopo ogni cambiamento: nel giro del 10 agosto 38 identici al byte, e la regressione degli asterischi fermata da una seconda guardia; nel giro seguente 14 volumi migliorano con 0 parole inventate e 0 perse, e 4.394 annunci di nota tolti nei codici giudicati uno per uno, nessuna nota vera ammutolita. Da qui anche il principio: a parità di sicurezza vince ciò che gira sul dispositivo, perché il Mac non ce l'hanno tutti.
+- **Prova**: fonte (`docs/ULTRAFOCUS_GATE_BENCH.md`, 8-12 agosto; `docs/LAYER2_PRODUCT_DECISIONS.md` § 0-bis). *Non confrontabile*: controlli d'identità e di sicurezza, non misure di qualità. La stessa idea torna nella decisione 24 di novembre (una sola regressione e la regola si restringe o si ritira): che ne discenda è *dedotto*.
+- **Esito**: nuova.
+- **Rif.**: `docs/ULTRAFOCUS_GATE_BENCH.md`.
+
+### 8.13 La prima prova dei lettori sul Mac
+- **Frase**: «A ottobre, la prima prova dei lettori sul Mac: su sedici pagine col testo, contro le parole del PDF, lo strumento di Apple le ritrovava quasi tutte, GLM-OCR quasi altrettante, in otto secondi a pagina. Da lì GLM è diventato il primo lettore da scaricare nell'app.»
+- **Numero**: concordanza delle parole con PyMuPDF sulle 16 pagine col testo (F): PDFKit 0,976, GLM-OCR 0,964 (8 s a pagina), Surya 2 0,948 (51), Surya 0.17 0,943 (7,8), lettore di Apple sull'immagine 0,927 (0,24), docling 0,921 (0,17), Granite-Docling 0,899 (5,2). Le altre 6 pagine del banco erano scansioni, senza verità.
+- **Prova**: fonte (`REFERTO_OCRLAB.md` § 6 e § 10, 10-11 ottobre). *Non confrontabile*: la verità era un altro lettore, le pagine erano col testo e la misura una concordanza, non le parole perse; PDFKit e PyMuPDF leggono lo stesso strato di testo, quindi PDFKit partiva avvantaggiato (*dedotto*).
+- **Esito**: nuova.
+- **Rif.**: laboratorio OCR Lab, `REFERTO_OCRLAB.md`.
+
+### 8.14 Il modello d'impaginazione dentro l'app, in un giorno
+- **Frase**: «Il 12 ottobre, in una mattina, si è provato che il modello d'impaginazione di docling, convertito per il motore neurale del Mac, riconosce la struttura come l'originale in Python, in quattro centesimi di secondo a pagina; la sera stessa era nell'app. L'app è passata da due a centocinquanta megabyte.»
+- **Numero**: 34 pagine da 15 volumi, 381 blocchi di verità: note 41 su 76 contro 43 dell'originale, titoli 22 su 47 contro 23, ordine 0,968 contro 0,993; 42-44 millesimi di secondo a pagina a caldo (3,7 secondi alla primissima pagina), 0,36-0,41 GB di memoria, contro l'originale in Python: 17,6 secondi d'avvio, 0,14 di mediana a pagina, 2,0 GB; messe nella catena dell'app al posto dell'originale, letture identiche al byte in 4 casi su 4 (57.763 pezzi di testo); conversione a piena precisione, 164 MB (a metà precisione due rilevazioni su 767 cambiano, e nel simulatore è inservibile); app compressa da 2,2 a 153,9 MB (build 53, 12 ottobre).
+- **Prova**: fonte (`docs/MISURA_STRUTTURA_NATIVA.md`, tabelle A e D, 12 ottobre; `docs/RISORSE_VISIVE.md` § 5). **Confrontabile**: è l'unica misura di allora rifatta col metro di oggi; a novembre il banco OCR l'ha ripresa con lo stesso metro e ha ritrovato gli stessi numeri (22, 41, 0,968; BANCO_OCR § 16.4, ipotesi H1). La verità delle 34 pagine è di un solo giudice.
+- **Esito**: nuova.
+- **Rif.**: `docs/MISURA_STRUTTURA_NATIVA.md`; BANCO_OCR § 16.4.
