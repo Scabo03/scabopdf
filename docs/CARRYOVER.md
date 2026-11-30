@@ -263,12 +263,16 @@ Laboratorio `~/Developer/scabopdf-mac-lab/giro_misure_disco_20261129/` (diario c
 - *Il lettore di Apple ha cambiato risposta* fra il 28 e il 29 su 8 pagine (da 3 a 8 righe in meno su 7 pagine), con lo stesso codice: via di Apple sul
   livello B pulito 2,05 → 2,24 parole perse su cento (§ 50.0, frase 7.11).
 - *Voto a tre lettori sulla lettura intera* (§ 50.1, frase 4.20): base GLM, contro GLM, banco 1,33 → 1,12, livello B 2,52 → 2,00, vere 2,80 → 1,73; contro
-  Xiaomi da solo pari sulle pagine costruite, meglio sulle vere (−0,57 [−1,38; −0,06], 14 pagine); costo circa 19 s e 1.050 J a pagina (*dedotto*).
-  Il voto può far leggere una pagina come sommario fittizio (due pagine del livello B con la base Xiaomi).
-- *Righe che legge solo Apple* (§ 50.2, frase 4.21): 10,1 per cento delle righe; sul banco contengono un sesto delle parole perse da GLM, non il grosso;
-  per lo più doppioni (pagine rovinate) e righe da non leggere; riprese solo se le legge anche Xiaomi: banco 1,33 → 1,19.
-- *Lettura a due velocità* (§ 50.3, frase 5.10): Xiaomi sul 30 per cento delle pagine scelte da un segnale semplice perde 1,56 parole su cento, meno di
-  Xiaomi su tutte (1,93), con un terzo del tempo; verificato con la catena (1,578).
+  Xiaomi da solo pari sulle pagine costruite (peggio di poco sulle ruotate), un po' meglio sulle vere (−0,57 [−1,38; −0,06] per pagina, 14 pagine,
+  20 parole: da confermare); costo circa 19 s e 1.050 J a pagina (*dedotto*). Il voto può far leggere una pagina come sommario fittizio (due pagine
+  del livello B con la base Xiaomi).
+- *Righe che legge solo Apple* (§ 50.2, frase 4.21): 10,1 per cento delle righe; per lo più doppioni (pagine rovinate) e righe da non leggere; sul
+  banco, rimesse tutte, circa cinque parole in più per ogni parola ritrovata; la quota delle perse di GLM che contengono, col metro del banco, non è
+  misurata; riprese solo se le legge anche Xiaomi: banco 1,33 → 1,19.
+- *Lettura a due velocità* (§ 50.3, frase 5.10, *esplorativo*: segnale e soglia scelti dopo aver visto la curva): Xiaomi sul 30 per cento delle
+  pagine perde 1,56 parole su cento, meno di Xiaomi su tutte (1,93; −0,36 [−0,47; −0,24]), con un terzo del tempo; verificato con la catena (1,578).
+- *Revisione indipendente* (laboratorio, `referto/REVISIONE_INDIPENDENTE.md`): ogni numero torna al decimale; «da correggere prima» per tre frasi che
+  dicevano più dei numeri (4.20, 4.21, 5.10) e rilievi medi e minori: tutti corretti prima della fusione.
 
 **Disco** (campo): all'inizio 29,4 GB liberi veri e 130,7 per il Finder; tolte la categoria 1 (cache di compilazione di scabopdf, pip e uv dei
 laboratori, 6,22 GB) e la 3 (Falcon-OCR e Unlimited-OCR-2, solo per schede NVIDIA, 7,96 GB; registro per riscaricarli nel laboratorio,

@@ -256,7 +256,8 @@ Codice della build 6 del Mac (`0e97857`, officina `20261129_933867f_mac5+`), mat
 dove detto). Xiaomi voce provvisoria. Parole perse per cento delle parole vere; banco col metro per documento, gli altri per pagina.
 
 **La via di Apple della build 6 contro quella della build 5** (stessi due codici rifatti il 29 sera: la differenza viene dal lettore di Apple, non dal
-codice; § 50.0). Tutte le altre righe del § 2 restano uguali nella build 6 (2.362 letture su 2.379 identiche).
+codice; § 50.0). Le altre righe per insieme del § 2 restano uguali nella build 6 (2.362 letture su 2.379 identiche); la stima pesata sul corpus
+e i numeri per tipo di pagina (§ 49.5) non sono rifatti con la build 6.
 
 | versione | commit | livello B con l'estensione, Apple pulita | correzione | paragrafo |
 |---|---|---|---|---|
@@ -278,5 +279,5 @@ codice; § 50.0). Tutte le altre righe del § 2 restano uguali nella build 6 (2.
 | lettura | tempo sul lento | parole perse | plausibili inventate ‰ | paragrafo |
 |---|---|---|---|---|
 | solo Apple / solo GLM / solo Xiaomi | — / 100 % / 100 % | 2,15 / 2,43 / 1,93 | 2,52 / 0,49 / 0,38 | § 50.3 |
-| Xiaomi sul 30 % delle pagine (segnale combinato) | 33 % | 1,56 (con la catena vera 1,578) | 1,73 | § 50.3 |
+| Xiaomi sul 30 % delle pagine (segnale combinato; esplorativo, scelto dopo la curva) | 33 % | 1,56 (con la catena vera 1,578) | 1,73 | § 50.3 |
 | GLM sul 30 % delle pagine (segnale combinato) | 32 % | 1,82 | 1,70 | § 50.3 |

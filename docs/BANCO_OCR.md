@@ -4486,11 +4486,13 @@ cento, 4.000 ricampionamenti, seme 20261129):
 | voto, base Xiaomi, doppioni (solo banco) | 1,08 (1,81) | 1,22 (2,01) | — | — | — |
 
 - **Contro GLM**, il voto di base GLM toglie parole perse dappertutto, con intervalli tutti sotto zero: banco −0,22 punti [−0,42; −0,08] e −0,14
-  [−0,26; −0,06]; livello B −0,53 [−0,93; −0,22] e −0,55 [−0,88; −0,28]; ruotate −0,07 [−0,11; −0,04]; vere −1,08 [−2,43; −0,19]: fra un
-  ventesimo (ruotate) e due quinti (vere) delle parole perse di GLM.
+  [−0,26; −0,06] (per pagina; per documento anche questi restano sotto lo zero); livello B −0,53 [−0,93; −0,22] e −0,55 [−0,88; −0,28]; ruotate
+  −0,07 [−0,11; −0,04]; vere −1,08 [−2,43; −0,19]: fra il 4 per cento (ruotate) e due quinti (vere) delle parole perse di GLM.
 - **Contro il miglior lettore singolo**, Xiaomi: sulle pagine costruite il voto di base GLM non se ne distingue o perde di poco (banco +0,07 [−0,05;
-  +0,23] e +0,08 [−0,05; +0,21]; livello B +0,07 [−0,08; +0,30] e +0,07 [−0,09; +0,31]; ruotate +0,05 [+0,02; +0,09]); **sulle scansioni vere fa
-  meglio**: −0,57 [−1,38; −0,06] (14 pagine). Il voto di base Xiaomi sul banco è pari a Xiaomi (+0,01 [−0,06; +0,12]).
+  +0,23] e +0,08 [−0,05; +0,21]; livello B +0,07 [−0,08; +0,30] e +0,07 [−0,09; +0,31]; ruotate +0,05 [+0,02; +0,09], cioè peggio); **sulle
+  scansioni vere fa un po' meglio**: −0,57 [−1,38; −0,06] per pagina (14 pagine), ma sono 20 parole, 18 da tre pagine dello stesso gruppo, e
+  ricampionando per documento l'intervallo va da [−1,66; −0,02] (8 gruppi) a [−0,93; +0,09] (5) secondo il raggruppamento, che *non è verificato*
+  (revisione indipendente). Il voto di base Xiaomi sul banco è pari a Xiaomi (+0,01 [−0,06; +0,12]).
 - **Il voto di base Xiaomi sul livello B perde 0,25 punti** contro Xiaomi (+0,25 [−0,03; +0,68]): 518 parole vengono da **due pagine che la catena
   legge come un sommario** (un nodo solo di sommario: la pagina sparisce dal flusso). Lì il voto ha aggiunto due parole lette uguali da Apple e da
   Xiaomi e ne ha cambiata una: basta a far scattare il sommario fittizio. Sono le stesse due pagine che la via di Apple lascia non lette (campo,
@@ -4505,9 +4507,10 @@ cento, 4.000 ricampionamenti, seme 20261129):
   di Xiaomi da solo e 11,9 s e 686 J di GLM: due volte e mezzo il tempo e quasi tre volte l'energia del miglior lettore singolo. Un libro di 300
   pagine circa un'ora e mezza.
 
-**Che cosa dice.** Il voto a tre lettori, sulla lettura intera, è una buona correzione di GLM (fino a due quinti delle sue parole perse, senza
-peggiorare note e tabelle), ma sulle pagine costruite arriva dove arriva Xiaomi da solo, a due volte e mezzo il suo costo; il guadagno netto c'è
-sulle scansioni vere (14 pagine con la verità: da confermare su più pagine). *Non misurato*: i voti «pieno» e «doppioni» fuori dal banco.
+**Che cosa dice.** Il voto a tre lettori, sulla lettura intera, è una buona correzione di GLM (fino a due quinti delle sue parole perse, con note e
+tabelle quasi invariate: sul banco rovinato note agganciate 54 → 50 e tabelle 17 → 16), ma sulle pagine costruite arriva dove arriva Xiaomi da solo,
+a due volte e mezzo il suo costo; sulle scansioni vere fa un po' meglio di Xiaomi (14 pagine con la verità, 20 parole: da confermare su più
+pagine). *Non misurato*: i voti «pieno» e «doppioni» fuori dal banco.
 
 ### 50.2 Le righe che legge solo Apple (campo salvo dove detto)
 
@@ -4519,8 +4522,10 @@ pagina riga per riga: **recupera** (le sue parole mancano alla lettura e stanno 
 
 - **Sul banco** (documenti di più pagine: la verità toglie testatine e folii, il conto affidabile): 1.911 righe tolte su 18.340 (10,4 per cento); 286
   recuperano, 731 sono doppioni, 875 fuori dalla verità. Rimesse tutte: 1.251 parole recuperate contro 3.679 doppioni e 2.543 parole da non leggere.
-  **Le righe di Apple contengono un sesto delle parole che GLM perde sul banco** (1.251 su 7.225, contate a insiemi per pagina), non il grosso:
-  la stima del giro del correttore («circa due terzi», BANCO_CORRETTORE § 3.3, *dedotto*) non regge.
+  Le 1.251 parole sono un sesto delle 7.225 che GLM perde sul banco **contate allo stesso modo** (a insiemi per pagina, senza la finestra delle
+  pagine vicine); col metro del banco, che ha la finestra, GLM ne perde 2.525, e quale quota di queste stia nelle righe tolte non è misurato
+  (*dedotto* fra un sesto e la metà; revisione indipendente). La stima del giro del correttore («circa due terzi», BANCO_CORRETTORE § 3.3) è il
+  conto del livello B (7.564 su 11.230), che dipende dalle testatine (sotto).
 - **Sul livello B con l'estensione** la verità è la lettura dell'iPad di una pagina sola, che le testatine le legge (le riconosce solo dalla ripetizione
   fra le pagine): così le righe di testatina risultano «da recuperare» (1.143 delle 2.251 che recuperano stanno nella fascia dell'8 per cento in alto;
   4.764 parole nelle regioni di testatina di Heron). Fuori dalle regioni di testatina e di piè di pagina le righe tolte recuperano 1.835 parole e ne
@@ -4534,15 +4539,16 @@ pagina riga per riga: **recupera** (le sue parole mancano alla lettura e stanno 
 
 **Quanto renderebbe una regola che le riprende dalla lettura di Apple.** Misurata con la catena vera solo la variante più prudente, «la riga rimessa
 solo se anche Xiaomi la legge» (che chiede la terza lettura: è un pezzo del voto), sul solo banco (le altre corse non sono partite, § 50.5): parole
-perse 1,33 → 1,19 (−0,14 [−0,34; −0,01]) sulla pulita e 1,38 → 1,28 (−0,10 [−0,22; −0,02]) sulla degradata, rumore invariato, una tabella in più
+perse 1,33 → 1,19 (−0,14 [−0,34; −0,01] per pagina, per documento [−0,39; 0,00]) sulla pulita e 1,38 → 1,28 (−0,10 [−0,22; −0,02]) sulla
+degradata (il conto delle righe prevedeva circa 87 parole ritrovate sulla pulita, il metro ne misura circa 142), rumore invariato, una tabella in più
 (18 su 19), titoli in più 108 → 109 e 131 → 134, testatine nel flusso 41 → 43 e 44, nessuna pagina persa. Per le regole che usano solo Apple, stima
 dalle righe del banco (*dedotto*, conto a insiemi): rimesse tutte, per ogni parola recuperata quasi cinque parole in più (1.251 contro 6.222); con il
 controllo dei doppioni (la riga entra solo se metà delle sue parole non ci sono già nel testo di GLM della pagina) i doppioni quasi spariscono (200) ma
 restano le righe da non leggere (1.741 parole contro 618 recuperate); senza le regioni di testatina e di piè di pagina restano i doppioni (3.135 contro
 671). In più, ogni riga aggiunta può far scattare il sommario fittizio (§ 50.1).
 
-**Che cosa dice.** Le righe che legge solo Apple non sono la perdita grande di GLM sul banco: sono per lo più doppioni (sulle pagine rovinate) e righe
-da non leggere. Una regola che le riprende da Apple senza la terza lettura porterebbe più rumore che parole.
+**Che cosa dice.** Nelle righe che legge solo Apple ci sono parole che GLM perde davvero, ma per lo più sono doppioni (sulle pagine rovinate) e righe
+da non leggere. Una regola che le riprende da Apple senza la terza lettura porterebbe sul banco più parole in più che parole ritrovate.
 
 ### 50.3 La lettura a due velocità (campo, composta pagina per pagina; *dedotto* il costo)
 
@@ -4568,14 +4574,17 @@ del lettore lento c'è una lettura sola.
 | caso, Xiaomi sul 30 % | 33 % | 2,08 | 3,51 | 1,88 | 1,27 |
 
 - **Sulle parole perse una lettura a due velocità fa meglio di ogni lettore da solo**, con un terzo del tempo: Xiaomi sul 30 per cento delle pagine
-  scelte dal segnale combinato perde 1,56 parole su cento, contro 1,93 di Xiaomi su tutte e 2,15 di Apple. Il motivo: Apple è il migliore su molte
-  pagine (i codici a due colonne, § 49.5) e il lettore lento su altre; GLM perde più di Apple su 688 pagine e meno su 347. L'oracolo dice che il
-  guadagno possibile è più grande (1,01): i segnali semplici ne prendono circa un terzo. **Verifica con la catena vera** di quel punto: parole perse
-  1,578 contro 1,563 composte (campo).
+  scelte dal segnale combinato perde 1,56 parole su cento, contro 1,93 di Xiaomi su tutte (−0,36 punti [−0,47; −0,24] per pagina, [−0,60; −0,11] per
+  documento; revisione indipendente) e 2,15 di Apple. **Esplorativo**: il segnale combinato e la soglia del 30 per cento (il minimo della curva) sono
+  stati scelti dopo aver visto la curva, non fissati prima; il senso regge su tutta la curva, da una pagina lenta su dieci a una su due. Il motivo: Apple è il
+  migliore su molte pagine (i codici a due colonne, § 49.5) e il lettore lento su altre; GLM perde più di Apple su 688 pagine e meno su 347. L'oracolo
+  dice che il guadagno possibile è più grande (1,01): i segnali semplici ne prendono circa un terzo. **Verifica con la catena vera** di quel punto,
+  per le sole parole perse: 1,578 contro 1,563 composte (campo).
 - **Sugli altri errori la curva è quella attesa**: le plausibili inventate scendono solo in proporzione alle pagine lente (Apple ne fa cinque volte più
   di GLM e Xiaomi) e per tenerle basse servono quasi tutte le pagine; il rumore udibile scende con Xiaomi, non con GLM.
 - **Le scansioni vere** (14 pagine con la verità, indicative): il segnale delle righe cortissime manda al lettore lento 3 pagine su 14 (le griglie delle
-  risposte) e le parole perse scendono da 5,29 a 1,81 con GLM e a 1,92 con Xiaomi, meglio di ciascuno dei due su tutte le pagine (2,80 e 2,29).
+  risposte) e le parole perse scendono da 5,29 a 1,81 con GLM e a 1,92 con Xiaomi, meglio di ciascuno dei due su tutte le pagine (2,80 e 2,29); qui
+  quel segnale coincide con l'oracolo; col segnale combinato usato sulle 1.400 pagine, 2,21 con GLM e 2,01 con Xiaomi.
 - *Non misurato*: la verifica con GLM (la corsa si è fermata a 260 documenti); gli errori in più della verifica con Xiaomi, per un mio errore di
   costruzione (alle pagine lente era andato il testo grezzo di Xiaomi, che nella via di GLM non passa dai filtri propri di Xiaomi), rifatta e fermata
   a 54 documenti; gli effetti fra le pagine di un libro letto da lettori diversi (testatine riconosciute dalla ripetizione, note che continuano).
