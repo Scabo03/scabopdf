@@ -284,8 +284,8 @@ struttura nativa del 12 ottobre (l'unica misura di allora confrontabile con oggi
 
 **Lacune dei dati** (§ 51.2, tutte *esplorative*; elenco e metodo nel diario prima di misurare): (1) **la richiesta classica di Apple** nella via di
 oggi perde da un sesto a un terzo di parole in meno (banco 1,57 → 1,00 per documento, livello B 2,24 → 1,55) ed è più veloce di un quarto con la stessa
-energia (0,233 contro 0,313 secondi a pagina, 4,4 joule), ma resta dietro ai modelli (senza il difetto delle testatine, banco: 1,83 contro GLM 1,56 e
-Xiaomi 1,32) e fa sentire più testatine — frase 4.22; (2) il lettore di Apple non è cambiato di nuovo; (3) le cifre: Apple poco meno di una su cento
+energia (0,233 contro 0,313 secondi a pagina, 4,4 joule), e con la verità senza testatine perde quanto GLM e più di Xiaomi (banco 0,98 contro 0,95 e
+0,76 per documento), sulle ruotate meno di tutti, e fa sentire più testatine — frase 4.22; (2) il lettore di Apple non è cambiato di nuovo; (3) le cifre: Apple poco meno di una su cento
 sbagliata, GLM e Xiaomi al più due su mille — 2.10; (4) **le due velocità**: il vantaggio sulle parole perse della 5.10 non regge (pari ordinati per
 posizione e soprattutto il difetto delle testatine): senza il difetto Xiaomi sul 30 per cento delle pagine prende da sei (banco) a nove decimi (con
 tabelle e indici) del guadagno di Xiaomi su tutte con un terzo del tempo, sul 50 per cento si avvicina senza raggiungerlo — **5.10 corretta due volte**; (5) Xiaomi compresso legge come a piena precisione —
@@ -303,6 +303,12 @@ intero, l'energia delle strategie combinate a Mac fermo, verità della ricerca a
 ricontato; la prima lettura ha trovato il difetto delle testatine e quattro rilievi bloccanti, la seconda uno (il «nove decimi» della 5.10), la terza
 «da fondere»; tutto corretto prima della fusione. Un push del ramo partito nello stesso comando del controllo del testo dei volumi, con una locuzione
 comune segnalata: commit corretto e ramo ripubblicato prima della fusione (diario). Ramo fuso in avanti veloce in main e cancellato.
+
+**Dopo la fusione, la verità senza testatine** (ramo `docs/verita-senza-testatine-20261201`, § 51.2 voce 9): tolte dalla verità delle pagine prese
+da sole le righe che il metro chiama testatine, si rifanno i confronti su tutte le pagine (il sottoinsieme senza il difetto toglieva i codici). Esito:
+Xiaomi perde meno di tutti quasi ovunque (pesato sul corpus 1,11); **GLM e Apple pesati come nel corpus sono pari** (1,91 e 1,79, intervallo che passa
+lo zero), GLM meglio su tabelle, indici e note dense, Apple sui codici a due colonne (1,39 contro 3,11, Xiaomi 1,17); la richiesta classica è pari a GLM
+(pesato 1,40); la 5.10 corretta regge (79-86 per cento del guadagno al 30 per cento). Frasi corrette di nuovo: 1.4, 3.10, 4.18, 4.22, 5.4, 5.10, 7.13.
 
 **Che cosa resta**: l'iPad in un giro a parte (A14, ricerca, lettore di Apple sul dispositivo); le proposte qui sopra; dal 2.77 la proposta sul disco
 (simulatori, archivi, pesi del correttore, compressioni) resta al maintainer.

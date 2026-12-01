@@ -336,6 +336,11 @@ lettore di Apple è rimasto lo stesso (1.195 letture su 1.196 identiche fra il 2
 | **il difetto delle testatine**: livello B, pulita, pagine col difetto (Apple / GLM / Xiaomi) | 1,97 / 3,67 / 2,75 | § 51.2 |
 | idem, pagine senza il difetto | 2,53 / 1,30 / 1,04 | § 51.2 |
 | banco senza il difetto (153 pagine; Apple / GLM / Xiaomi) | 2,56 / 1,56 / 1,32 | § 51.2 |
+| **verità senza testatine**: banco per documento, pulita (Apple / classica / GLM / Xiaomi / voto) | 1,56 / 0,98 / 0,95 / 0,76 / 0,76 | § 51.2, voce 9 |
+| idem, livello B per pagina, pulita | 2,14 / 1,46 / 1,58 / 1,04 / 1,12 | § 51.2, voce 9 |
+| idem, pesato sul corpus, pulita (Apple / classica / GLM / Xiaomi; prima 1,92 / 1,52 / 3,07 / 2,23) | 1,79 / 1,40 / 1,91 / 1,11 | § 51.2, voce 9 |
+| idem, codici del livello B (Apple / GLM / Xiaomi; frase 4.18: prima 1,64 / 5,20 / 3,17 con la build 5) | 1,39 / 3,11 / 1,17 | § 51.2, voce 9 |
+| idem, due velocità, Xiaomi sul 30 % / sul 50 % (Apple 2,06, Xiaomi su tutte 1,16) | 1,28 / 1,21 | § 51.2, voce 9 |
 | cifre sbagliate per cento cifre vere (banco pulita: Apple / GLM / Xiaomi / voto) | 0,91 / 0,16 / 0,06 / 0,16 | § 51.2 |
 | parole fuori posto per cento (banco rovinata: Apple / GLM / Xiaomi / voto) | 7,37 / 3,29 / 3,49 / 3,25 (livello B 8,51 / 1,68 / 2,29 / 1,81) | § 51.2 |
 | Xiaomi compresso contro piena precisione, parole perse per pagina, pulita | 1,894 contro 1,906 (−0,012) | § 51.2 |

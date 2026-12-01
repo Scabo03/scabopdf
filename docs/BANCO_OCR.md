@@ -4692,9 +4692,10 @@ Elenco e metodo scritti nel diario alle 23:15, prima di misurare. In ordine di u
    dei modelli (cifre 0,57 contro 0,16 di GLM e 0,06 di Xiaomi), rumore udibile 1,54 contro 0,63 di Xiaomi. Nella via GLM le righe della classica cambiano
    poco (note agganciate sulla rovinata 54 → 72). **Ma il confronto coi modelli risente del difetto delle testatine (voce 8)**: senza le pagine col
    difetto, banco pulita, classica 1,83, GLM 1,56 (GLM meno classica −0,27 [−0,58; +0,05]), Xiaomi 1,32 (−0,52 [−0,80; −0,25]); rovinata 2,03, GLM 1,66
-   (−0,37 [−0,64; −0,10]), Xiaomi 1,38 (−0,65 [−0,85; −0,44]); livello B pulita 1,96, GLM 1,30, Xiaomi 1,04 (intervalli che toccano lo zero). La classica
-   sta fra la richiesta di oggi e i modelli; il calo contro la richiesta di oggi va dal 16 al 37 per cento secondo materiale e metro (il più piccolo
-   sul livello B senza il difetto). Sulle ruotate resta la migliore anche senza testatine nella verità (0,42 contro Apple di oggi 0,68, GLM 1,33,
+   (−0,37 [−0,64; −0,10]), Xiaomi 1,38 (−0,65 [−0,85; −0,44]); livello B pulita 1,96, GLM 1,30, Xiaomi 1,04 (intervalli che toccano lo zero); ma quel
+   sottoinsieme toglie i codici: **con la verità senza testatine (voce 9) la classica è pari a GLM** (banco 0,98 contro 0,95 per documento; pesato sul
+   corpus 1,40 contro 1,91, intervallo che passa lo zero) **e dietro a Xiaomi** (banco 0,76; −0,31 [−0,57; −0,05] per pagina). Il calo contro la
+   richiesta di oggi va dal 16 al 37 per cento secondo materiale e metro (il più piccolo sul livello B senza il difetto). Sulle ruotate resta la migliore anche senza testatine nella verità (0,42 contro Apple di oggi 0,68, GLM 1,33,
    Xiaomi 1,23).
    **1 bis. Tempo ed energia della classica** (metodo nel diario prima della misura; `energia_classica.py`; libro scansionato di 300 pagine della T29 e
    la sua prima pagina, due passate a ordine invertito, 4 minuti di riposo, metodo degli accumulatori del § 49.2; 1° dicembre 00:08-00:50): richiesta
@@ -4723,7 +4724,9 @@ Elenco e metodo scritti nel diario alle 23:15, prima di misurare. In ordine di u
    +0,57] per pagina, [+0,17; +0,71] per documento), con metà delle pagine lente 1,58 (0,80; +0,23 [+0,15; +0,31], per documento [−0,05; +0,49]); livello B
    Apple 2,51, Xiaomi 1,06, al 30 per cento 1,02 (lì la perdita di Apple sta quasi tutta su 31 pagine di tabelle, sommari e indici, che il segnale
    manda a Xiaomi; senza di esse, pulita, Apple 1,36, GLM 1,08, Xiaomi 1,01, campo della revisione). **La 5.10 si corregge**: la lettura a due
-   velocità recupera da sei a nove decimi del guadagno con un terzo del tempo (meno sul banco), e con metà si avvicina senza raggiungerlo; non lo batte.
+   velocità recupera da circa metà a nove decimi del guadagno con un terzo del tempo (meno sul banco), e con metà si avvicina senza raggiungerlo; non
+   lo batte. Con la verità senza testatine su tutte le 1.400 forme (voce 9) il quadro è lo stesso (79-86 per cento in tutto, 0,55 sul banco, 0,92 sul
+   livello B al 30 per cento).
 5. **Xiaomi compresso contro piena precisione** (misure del giro 2, 178 pagine del banco, metro per pagina dei lettori al banco): parole perse pulita
    1,906 contro 1,894 (−0,012 [−0,026; −0,002]), rovinata 1,930 contro 1,963 (+0,032 [−0,012; +0,114]); lettere 0,063 e 0,062; su 178 pagine 7 diverse
    nella pulita. Legge come a piena precisione.
@@ -4767,9 +4770,38 @@ Elenco e metodo scritti nel diario alle 23:15, prima di misurare. In ordine di u
    presenti 1,20, 1,07, 1,48), non in tutti (elenchi, pagine dense, maiuscoletto: Apple meglio); su tabelle, sommari e indici Apple resta molto peggio. Regole delle righe di Apple senza il difetto (livello B pulita):
    GLM 1,30, tutte 1,00, nuove 1,36, fuori 1,28, Xiaomi le legge 1,29. **Cambiano**: la 5.10 (voce 4), la 4.22 (voce 1); **vanno avvertite** le frasi
    già pubblicate che confrontano Apple coi modelli sul livello B o sulle stime pesate che lo usano: 1.4, 3.10, 4.18, 5.4 (note nelle frasi, voce 7.13).
-   La stima pesata sul corpus del § 48 (Apple 1,84, GLM 3,07) usa il livello B: *non verificato* quanto cambi; da rifare con una verità senza testatine.
+   La stima pesata sul corpus del § 48 (Apple 1,84, GLM 3,07) usa il livello B: rifatta nella voce 9. Avvertenza: togliere le pagine col difetto
+   toglie anche i codici e le pagine a due colonne, dove il lettore di Apple va bene; la stima giusta è quella della voce 9.
+9. **Una verità senza testatine per le pagine prese da sole** (metodo nel diario prima della misura; `vst_m.py`, seconda versione, che toglie dalla
+   verità dei documenti di una pagina le parole delle righe che il metro stesso chiama testatine e piè di pagina, `numeri.furniture_pagina`, una
+   occorrenza per parola, e lascia com'è la verità dei documenti di più pagine; stati `…_m_vstb_*`; stima pesata con `pesata_corpus.py` del 28 novembre
+   senza modifiche). Parole tolte: banco 387 su 14.775 (32 documenti di una pagina), livello B 2.788 su 102.903 (204 pagine), ruotate 336 (30 pagine).
+   Le testatine che un lettore tiene diventano parole in più (Apple sulle ruotate 16,9 per mille contro 3-4 dei modelli). Parole perse:
 
-**In proposta, fuori dal tempo della notte**: una prova d'ascolto alla cieca del maintainer al posto del giudice-modello; la verità su più scansioni vere;
+| lettura | banco, per documento (pulita / rovinata) | livello B, per pagina (pulita / rovinata) | ruotate | pesato sul corpus (pulita) |
+|---|---|---|---|---|
+| via di Apple | 1,56 / 1,43 | 2,14 / 1,97 | 0,94 | 1,79 (prima 1,92) |
+| via di Apple, richiesta classica | 0,98 / 1,03 | 1,46 / 1,55 | 0,52 | 1,40 (prima 1,52) |
+| via GLM | 0,95 / 1,01 | 1,58 / 1,64 | 1,09 | 1,91 (prima 3,07) |
+| Xiaomi | 0,76 / 0,86 | 1,04 / 1,08 | 0,96 | 1,11 (prima 2,23) |
+| voto, base GLM, stretto | 0,76 / 0,89 | 1,12 / 1,15 | — | — |
+
+   Differenze appaiate: banco per pagina GLM contro Apple −0,64 [−1,02; −0,25], Xiaomi −0,94 [−1,32; −0,55]; livello B GLM −0,56 [−1,33; +0,15], Xiaomi
+   −1,10 [−1,79; −0,52]; pesato sul corpus GLM contro Apple +0,12 [−0,62; +0,89], Xiaomi contro Apple −0,68 [−1,23; −0,25], Xiaomi contro GLM −0,80 [−1,51;
+   −0,23]; classica contro GLM, banco −0,01 (GLM meno classica, [−0,33; +0,32]), pesato +0,51 [−0,22; +1,32]; classica contro Xiaomi, banco −0,31 [−0,57;
+   −0,05], pesato −0,29 [−0,82; +0,12]; ruotate classica contro Apple −0,42 [−0,70; −0,18]. Per tipo (livello B pulita): codici Apple 1,39, GLM 3,11,
+   Xiaomi 1,17, classica 1,16; due colonne 1,37, 3,16, 1,23, 1,19; tabelle 14,96, 5,76, 2,36, 15,04; sommari e indici 10,20, 2,27, 1,00, 10,02; titoli
+   2,55, 1,79, 0,99, 1,83; pagine con molte note 3,28, 0,93, 0,82, 1,25. Due velocità (`due_velocita_vst.py`, 1.400 forme): Apple 2,06, Xiaomi su tutte
+   1,16; Xiaomi sul 30 per cento 1,28 (rango medio) e 1,34 (pari a caso), dal 79 all'86 per cento del guadagno, +0,13 [+0,04; +0,23]; sul 50 per cento
+   1,21 e 1,24 (+0,06 [−0,01; +0,14]); banco 0,55 e 0,73 del guadagno, livello B 0,92 e 0,98. **In sintesi**: Xiaomi perde meno di tutti quasi
+   ovunque; GLM e il lettore di Apple pesati come nel corpus sono pari (GLM meglio su tabelle, indici e note dense, Apple sui codici a due colonne, dove
+   perde meno di metà di GLM e poco più di Xiaomi); la richiesta classica è pari a GLM; la 5.10 corretta regge. Correzioni nelle frasi 1.4, 3.10, 4.18,
+   4.22, 5.4, 5.10 e 7.13.
+
+**In proposta, fuori dal tempo della notte**: una verità senza testatine scritta per bene per le pagine prese da sole (la voce 9 le toglie con la
+regola del metro: una riga di corpo nella fascia dell'8 per cento verrebbe tolta anche lei, e una testatina di una parola sola, come il numero di
+pagina, resta), e con essa la
+rete del banco come riferimento; una prova d'ascolto alla cieca del maintainer al posto del giudice-modello; la verità su più scansioni vere;
 l'iPad; un secondo campione alla cieca per Surya contro Xiaomi (6 pagine) e per i dubbi del correttore; il correttore sul flusso intero; l'energia delle
 strategie combinate misurata a Mac fermo; le verità della ricerca fatte a mano su un campione; il perché del disordine sulle rovinate, pagina per pagina.
 
@@ -4781,7 +4813,8 @@ Strumenti nuovi in `strumenti/` del laboratorio (impronte SHA-256, primi otto ca
 `vere_gruppi.py` `28c12c81`, `due_velocita_meta.py` `2bcff800`, `due_velocita_pareggi.py` `77807e5f`, `ordine_m.py` `a8a3a63d`, `ordine_conti.py`
 `12c4838d`, `ordine_blocchi.py` `98de548c`; dopo la revisione indipendente `testatine_split.py` `b9b45092`, `situazioni_testatine.py` `0d203a73`,
 `confronto_pulito.py` `1407da8e`, `due_velocita_pulita.py` `354a1a3e`, `due_velocita_materiale.py` `6bd538fc`, `energia_classica.py` `b707bef8` (uscite
-in `misure/20261201_energia_classica/`). Revisione indipendente in tre letture (referto `referto/REVISIONE_INDIPENDENTE_NOTTE.md` del laboratorio): ogni
+in `misure/20261201_energia_classica/`); per la voce 9 `vst_m.py` `6f2272fe`, `vst_tutti.sh` `2da4e9cc`, `situazioni_vst.py` `474480b4`,
+`due_velocita_vst.py` `baaa45ef` e, senza modifiche, `giro_scansioni_ricerca_build_20261128/strumenti/pesata_corpus.py` (`3b4cfd56…`). Revisione indipendente in tre letture (referto `referto/REVISIONE_INDIPENDENTE_NOTTE.md` del laboratorio): ogni
 numero ricontato; i rilievi bloccanti (5.10, 4.22, 4.21, 8.3, poi il «nove decimi» della 5.10) corretti prima della fusione; verdetto finale «da fondere».
 Uscite in `uscite/20261130_0e97857_mac6_*`; misure in `banco_ocr/migliorie/misure/20261130_0e97857_mac6_m_*`
 e `20261129_0e97857_mac6_m_ordine_*`; conti in `misure/20261130_lacune/`. Nessuna cartella di misura sovrascritta (una prima corsa dell'ordine sul
