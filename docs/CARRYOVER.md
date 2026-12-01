@@ -10,8 +10,8 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
-> Versione: 2.79 (1°-2 dicembre 2026, giro «campione pubblico e revisione globale», solo laboratorio e documenti, nessuna build, codice delle app
-> non toccato: il **campione pubblico** (91 pagine antiche di Wikisource con la trascrizione convalidata, 75 pagine di Gazzetta, Camera, ISTAT e
+> Versione: 2.79 (1° dicembre 2026, giro «campione pubblico e revisione globale», **CONCLUSO e unito in main**, solo laboratorio e documenti,
+> nessuna build, codice delle app non toccato: il **campione pubblico** (91 pagine antiche di Wikisource con la trascrizione convalidata, 75 pagine di Gazzetta, Camera, ISTAT e
 > bilanci rifatte come scansioni) misurato con le quattro vie dell'app e i lettori del laboratorio (`docs/BANCO_OCR.md` § 52.0-52.8 e § 52.10-52.11,
 > frasi sezione 9, registro § 14); la **revisione globale indipendente** di tutto il lavoro per la radio, con le sue correzioni (§ 52.9: stime
 > pesate corrette di qualche centesimo, intervalli per volume, diciotto frasi riscritte o annotate, avvertenze comuni in testa alle frasi). Build
@@ -258,7 +258,7 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
 
 ---
 
-## ▶ STATO — Giro «campione pubblico e revisione globale»: materiale pubblico nuovo, vie dell'app e lettori del laboratorio, revisione globale indipendente — 2026-12-01/02 — IN CORSO (ramo pubblicato; si fonde dopo la rilettura del revisore)
+## ▶ STATO — Giro «campione pubblico e revisione globale»: materiale pubblico nuovo, vie dell'app e lettori del laboratorio, revisione globale indipendente — 2026-12-01 — CONCLUSO e unito in main
 
 **Build:** invariate. iPad ultima **69**, prossima **70**; Mac ultima **6**, prossima **7**. Nessuna build, nessun caricamento; codice delle app non
 toccato (il diff da `335d544` cambia solo `docs/`). Ramo `docs/campione-pubblico-revisione-20261201` da `335d544`, pubblicato a ogni voce finita.
@@ -289,12 +289,15 @@ dots.ocr su W fermato da me alle 14:07 per non sforare (corsa parziale fuori dal
 corse pesanti senza finestre, così alle 14:19 è partito GLM a piena precisione sulla forma rovinata (finito alle 14:40) e alle 14:41 dots.ocr su
 W da capo, in una cartella nuova (`coda_notte_v2.sh`, finito alle 15:14): tutte le corse del giro fatte di giorno, nessuna rimasta per la notte.
 
-**Revisione del campione pubblico** (fase C, § 52.9): si può fondere dopo 7 correzioni di testo, tutte fatte, con 7 avvertenze messe nelle frasi e
-11 consigli per dopo; numeri ricontati e giusti.
+**Revisione del campione pubblico** (fase C, § 52.9): 7 correzioni di testo, tutte fatte, 7 avvertenze messe nelle frasi, 11 consigli per dopo;
+numeri ricontati e giusti. Rilettura (15:20-15:27): voci fatte bene, numeri delle due ultime corse giusti, tre ritocchi di una riga fatti;
+**«si può fondere»**. Controllo del testo dei volumi zero e letto per intero, diff da `335d544` solo in `docs/`, ramo fuso in avanti veloce in main
+con lo script che spinge solo a controlli zero (`strumenti/pubblica_main.sh` del laboratorio) e poi cancellato.
 
-**Da dove riprendere** (se il giro si ferma prima della fusione): la rilettura del revisore sulle correzioni e sui numeri delle due ultime corse;
-poi controllo del testo dei volumi letto per intero, diff che mostra solo `docs/`, pubblicazione con `pubblica.sh`, fusione in avanti veloce in
-main, ramo cancellato.
+**Che cosa resta** (§ 52.10): le analisi del metodo non fatte (tau di Kendall, risoluzione, fascia delle testatine, tempi per tipo); per il prodotto
+le righe di tabella tolte come arredo, le cadute della richiesta di oggi di Apple (e quelle rare della classica), la via di Xiaomi sulle stampe
+antiche, le letture di GLM che si fermano sulle pagine fitte; per il metodo una copia congelata del metodo, un seme per casella, il giudice con
+l'ordine bilanciato, una prova d'ascolto del maintainer.
 
 ---
 

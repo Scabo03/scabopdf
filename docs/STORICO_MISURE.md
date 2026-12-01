@@ -378,5 +378,6 @@ Marker 2.2, dots.ocr Q8; BANCO_OCR § 52.0 e § 52.11).
 
 Lettori del laboratorio, parole perse W / D pulita / D rovinata: Surya 2,28 / 2,55 / 2,72; GLM compresso da solo 2,97 / 3,97 / 5,74; GLM a piena
 precisione 3,06 / 5,55 / 5,69; Xiaomi compresso da solo 4,90 / 3,12 / 3,17; Marker (modo veloce) 7,02 / 5,08 / 5,51; docling 13,93 / 4,85 / 5,38;
-Granite 18,29 / 16,93 / 18,34; dots.ocr Q8, solo W, 2,16 (misure delle 15:15, `misure/20261201_1515_…_misure_p/`, `metri.json` `90a932d6…`). **Contro i libri di studio** (§ 13, verità senza testatine): le stesse quattro vie
+Granite 18,29 / 16,93 / 18,34; dots.ocr Q8, solo W, 2,16. Il 5,69 di GLM a piena precisione e il 2,16 di dots.ocr vengono dalle misure delle 15:15
+(`misure/20261201_1515_…_misure_p/`, `metri.json` `90a932d6…`); il resto da quelle delle 14:08, con gli stessi valori. **Contro i libri di studio** (§ 13, verità senza testatine): le stesse quattro vie
 perdevano fra 0,76 e 1,56 per documento sul banco; il confronto è affiancato, non appaiato (§ 52.6).

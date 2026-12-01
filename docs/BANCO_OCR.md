@@ -4960,7 +4960,7 @@ parallelo, poi il maintainer al lavoro in un'applicazione leggera): voce nel reg
   numero di pagina, segnatura, richiamo) sono fuori dalla verità: chi le legge prende parole in più, non perse.
 - **D**: la lettura dell'iPad sul PDF col testo, come nel banco. Due limiti trovati guardando le pagine, nessuno corretto (decisione presa dopo aver
   visto i dati: si dichiara, non si aggiusta): nei capitoli ISTAT lo strato di testo ha come testo le **scritte dei grafici** (numeri degli assi e dei
-  dati: su una pagina 354 delle 372 parole che tutti i lettori perdono), e **27 parole spezzate dalle legature** («fi», «fl» staccati dal resto della
+  dati: su una pagina 354 delle 372 parole che quasi tutti i lettori perdono), e **27 parole spezzate dalle legature** («fi», «fl» staccati dal resto della
   parola, circa lo 0,3 per cento delle parole ISTAT). Perciò la perdita sull'ISTAT, simile per tutti i lettori tranne la richiesta classica di
   Apple (7,5 per cento contro 11-13: legge probabilmente parte delle scritte dei grafici, dedotto), misura soprattutto i grafici.
 - **D, i bilanci**: anche qui la verità è parziale. La lettura dell'iPad sul PDF col testo ha il 31 per cento di parole in meno dello strato di
@@ -4994,10 +4994,14 @@ Per cento delle parole vere, variante adattata del metro, [intervallo al 95 per 
 
 W 91 pagine, 25 documenti, 23.368 parole vere; D 74 pagine, 15 documenti, 43.152 parole. Le due caselle segnate «(15:15)» vengono dalle misure delle
 15:15, fatte quando sono finite le due corse rimaste (§ 52.11); le altre restano quelle delle 14:08: i valori sono identici (5.634 voci in comune, tutte
-uguali), gli estremi degli intervalli cambiano di al più due decimi fra le due misure perché il ricampionamento usa un generatore solo per tutte le
-caselle. **dots.ocr su W** è alla pari con Surya (dots meno Surya −0,12 [−0,75; +0,37]); contro la via GLM −1,25 [−3,19; −0,10], di poco, e senza i
-due documenti dubbi −0,32 [−0,69; +0,01], non sicuro (dots 2,13 senza i due documenti). **GLM a piena precisione sulla rovinata** 5,69: contro Surya
-+2,97 [+1,07; +5,38], contro la via di Xiaomi +0,44 [−3,65; +3,92]. **Differenze appaiate** (punti, [per documenti]):
+uguali), ma gli estremi degli intervalli cambiano di qualche decimo fra le due misure (al più tre nella tabella, fino a nove nelle differenze
+appaiate, di più nelle caselle per tipo, che sono larghe; sei confronti per sottogruppo, nessuno citato qui, passano perfino da sicuro a non sicuro o
+viceversa), perché il ricampionamento usa un generatore solo per tutte le caselle: anche per questo le differenze al bordo si dicono «di poco»
+(campo della revisione, rilettura). **dots.ocr su W** è alla pari con Surya (dots meno Surya −0,12 [−0,75; +0,37]); contro la via GLM −1,25 [−3,19; −0,10], di poco, e senza i
+due documenti dubbi −0,32 [−0,69; +0,01], non sicuro (dots 2,13 senza i due documenti); contro GLM da solo −0,81 e contro GLM a piena precisione
+−0,90, non sicuri (campo della revisione). **GLM a piena precisione sulla rovinata** 5,69: uguale a GLM compresso (−0,05 [−0,17; +0,09]: la forma
+compressa legge come la piena anche sulla rovinata), contro Xiaomi da solo +2,51 [+0,64; +5,01], contro Surya +2,97 [+1,07; +5,38] (campo della
+revisione per i primi due). **Differenze appaiate** (punti, [per documenti]):
 - **W**: contro la via di Apple, classica −9,99 [−23,03; −0,90], GLM −16,23 [−26,83; −7,46], Xiaomi −14,36 [−27,58; −4,76]; **GLM contro Xiaomi
   −1,87 [−4,05; +0,84], non sicuro** (per documento GLM perde meno in 17 documenti su 25, di più in 4); Surya meglio di tutte le vie (contro la via
   GLM −1,12 [−2,48; −0,20]), ma **non distinguibile da GLM da solo** (Surya meno GLM grezzo −0,68 [−2,07; +0,19], meno GLM a piena precisione −0,77
@@ -5052,8 +5056,8 @@ D pulita, parole perse per tipo (tutte indicative: 3 o 4 documenti per tipo):
 - **Il quotidiano**: sulla pagina intera del 1922 (1.737 parole) la richiesta di oggi di Apple legge solo i titoli: 33 righe e 233 parole, contro
   230 righe e 1.786 parole della richiesta classica sulla stessa immagine; l'88 per cento delle parole perse. Su quella pagina, fitta e a molte
   colonne, anche GLM perde il 15,6 per cento, già da solo (il giudice: la lettura «si ferma prima della fine»), Surya 6,5, Xiaomi 3,1, la classica
-  4,8. **Colonne strette**: sulle quattro pagine a colonne del giornale dell'Ottocento (736 parole) tutte le letture stanno fra 0,7 e 3 per cento,
-  tranne Granite (4,1).
+  4,8. **Colonne strette**: sulle quattro pagine a colonne del giornale dell'Ottocento (736 parole) tutte le letture stanno sotto il 3 per cento
+  (da 0,3, dots.ocr, a 3), tranne Granite (4,1).
 - **La Gazzetta**: su 12 pagine delle 20, a una o a due colonne, la richiesta di oggi di Apple perde fra 107 e 260 parole per pagina; la classica,
   sulle stesse 12 pagine, fra 4 e 76 (e su un'altra pagina è la classica a perderne di più: 154 contro 36).
 - **Carta ingiallita**: le pagine ingiallite perdono *meno* per tutti (via di Apple 10,71 contro 23,04, via GLM 1,41 contro 4,16), ma sono quasi
@@ -5224,8 +5228,9 @@ fra ciò che regge per volume (torna al centesimo e basta); la prova della 7.13 
 corretto.
 
 **La revisione del campione pubblico (fase C)** (stesso revisore, 14:24-14:57; laboratorio, `referto/revisione/REVISIONE_CAMPIONE_PUBBLICO.md`,
-impronta `c0dc6895…`; ha rivisto i commit `6c45b51` e `cd861e3`): rifatti da zero quasi tutti i numeri del § 52, che tornano al centesimo (gli
-estremi degli intervalli entro due decimi, per il ricampionamento); il metro uguale fra le misure delle 12:49 e delle 14:08 (3.374 voci identiche).
+versione rivista `c0dc6895…`, con la rilettura in fondo `1727656a…`; ha rivisto i commit `6c45b51` e `cd861e3`): rifatti da zero quasi tutti i numeri
+del § 52, che tornano al centesimo (gli estremi degli intervalli entro mezzo punto, per il ricampionamento); il metro uguale fra le misure delle 12:49
+e delle 14:08 (3.374 voci identiche).
 **Da correggere, 7 voci, tutte di testo e tutte corrette**: «il migliore» per Surya non reggeva contro GLM (frasi 9.5 e 9.11, CARRYOVER); la 9.3 diceva
 «fra una e due» col banco per documento (valori sotto uno): ora le stime pesate; «197 parole, 163 numeri, contro 31» era un conteggio semplice, col
 metro 171 contro 24; «ovunque» per la classica e «per tutti» per l'ISTAT non reggevano (la classica perde 7,5 sull'ISTAT; per tipo e su due pagine
@@ -5236,6 +5241,10 @@ giudice e verificatore detti modelli nella frase (9.2, 9.8); «venti» e «circa
 invece di «da due a tre volte»; la 9.7 sul gruppo «due colonne» fissato prima, con l'esplorativo come conferma; «di poco» per le differenze al bordo
 e mai «sicuro» per tipo; «in gran parte cifre» e «circa» nella 9.6. **Consigli per dopo, 11**: fra questi le analisi del metodo non fatte (§ 52.10),
 l'impronta del metodo (§ 52.0), un ricampionamento dentro i tipi, il giudice con l'ordine bilanciato, le righe tolte contate per parola.
+**Rilettura delle correzioni** (stesso revisore, 15:20-15:27, commit `3d16209` e `1f1581f`): le sette voci A e le sette B fatte bene; i numeri delle
+due ultime corse tornano e sono detti con le cautele giuste (dots.ocr contro la via GLM: meglio in 18 documenti su 25, ma senza i due documenti
+dubbi non sicuro); tre ritocchi di una riga, fatti prima di fondere: gli estremi degli intervalli che fra le due misure cambiano di qualche decimo,
+non di al più due; dots.ocr sotto lo 0,7 sulle colonne strette; l'impronta del referto. Verdetto: **«si può fondere»**.
 
 ### 52.10 Che cosa resta
 
@@ -5254,7 +5263,8 @@ l'impronta del metodo (§ 52.0), un ricampionamento dentro i tipi, il giudice co
   Gazzetta, dove la classica regge (sul campione pubblico la classica perde meno della richiesta di oggi su tutti e tre gli insiemi), ma anche la
   classica ha cadute rare (154 e 187 parole su due pagine di D), da sapere se diventerà quella di serie; (3) la via di Xiaomi sulle stampe antiche,
   dove perde circa il doppio della via GLM; (4) sulla pagina fitta del quotidiano GLM perde il 15,6 per cento anche da solo (a piena precisione 14,7,
-  Granite 79): da controllare se la lettura si ferma per il tetto dei segni generati (non verificato); (5) sulla Gazzetta rovinata la via GLM perde
+  Granite 79), e su una pagina della Gazzetta pulita GLM a piena precisione perde 579 parole su 1.156 (il compresso 10: è da lì che viene quasi tutto
+  il suo 5,55 contro 3,97): da controllare se la lettura si ferma per il tetto dei segni generati (non verificato); (5) sulla Gazzetta rovinata la via GLM perde
   6,38 contro 2,25 della pulita, e GLM da solo 6,28: è il modello, non la catena (campo della revisione).
 
 ### 52.11 Riproducibilità
