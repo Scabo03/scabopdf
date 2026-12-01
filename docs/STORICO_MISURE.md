@@ -75,6 +75,8 @@ delle pagine senza parole perse; valori di prima nel § 7; campo, `campione_pubb
 
 Fonte e prova: la riga «build 3 e 4» (le migliorie del 28 spente, identiche alla via della build 4) è del § 48 (campo il 28 novembre), come la
 stima della regola delle colonne (`fdbf30e`); la fotografia e la build 5 (identica a `fdbf30e`) sono campo del doppio controllo (dati grezzi degli stati del laboratorio; la build 5 identica al centesimo a `fdbf30e`: prima era *dedotta*).
+Tutti i valori della tabella sono stati poi ricalcolati il 1° dicembre con lo strumento corretto (campo; ricontati dalla revisione globale, fotografia
+compresa); i valori di prima stanno nel § 7.
 Il § 35.1 dava, col metodo di allora (pesi sulle 485 pagine), 7,13 [5,40; 9,02] e 6,78 [5,04; 8,69] per la fotografia: *non omogeneo* con la
 serie qui sopra (prima il registro diceva «stessi pesi», § 10).
 

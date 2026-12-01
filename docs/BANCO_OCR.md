@@ -4943,7 +4943,8 @@ verità delle scansioni vere e di chi ha fatto le misure.
 **Che cosa regge** (campo della revisione): i numeri ricontati tornano al centesimo coi dati grezzi, salvo le stime pesate; reggono anche
 raggruppando per volume Xiaomi meglio di Apple e di GLM con la verità senza testatine (banco pulito, livello B rovinato, stima pesata), le cifre
 (2.10: GLM contro Apple −0,75, per volume [−1,01; −0,23]), l'ordine delle parole sulle pagine rovinate (2.9: −4,08, per volume [−5,37; −2,73]), il voto
-e le righe rimesse contro GLM sul banco (4.20, 4.21), il salto della build 5 (3.2); il metodo scritto prima, le correzioni con l'ora e il motivo, le
+e le righe rimesse contro GLM sul banco (4.20, 4.21); il salto della build 5 (3.2) torna al centesimo (lì non serviva un intervallo); il metodo
+scritto prima, le correzioni con l'ora e il motivo, le
 misure esplorative dichiarate nelle prove sono pratiche che la lista chiede.
 
 **Da correggere prima della trasmissione (7 voci), tutte corrette in questo giro**:
@@ -4982,3 +4983,12 @@ scritta due volte da persone diverse senza la bozza di un lettore in gara, con l
 pagina; un insieme di pagine mai usato per mettere a punto, su cui misurare per primo ogni miglioramento; giudici di un'altra famiglia o persone (la
 prova d'ascolto del maintainer), con l'ordine scambiato e l'accordo misurato; accenti e maiuscole misurati a parte; per la ricerca, verità
 indipendenti e intervalli per libro; un piano scritto prima delle prove; numeri per volume e programmi senza testo per il pubblico.
+
+**La rilettura delle correzioni** (stesso revisore, 11:10-11:15; laboratorio, `referto/revisione/RILETTURA_CORREZIONI.md`): le sette voci A fatte
+bene, con i valori pesati nuovi ricontati dai dati grezzi (fotografia compresa, prima lasciata non verificata) e «più di Xiaomi» non sicuro nemmeno
+sulle pagine rovinate; delle voci B otto fatte bene e quattro in parte, più due imprecisioni nuove. Ritocchi fatti prima di fondere: «fra le parole
+che legge» nelle frasi sulle lettere (4.3, 5.4, 7.3); la 4.3 non dice più «sicuri» se non dove l'intervallo per volume c'è (via dell'app, banco: GLM
+meno Xiaomi +0,29, per volume [+0,11; +0,50]); nella 1.5 detto che anche il livello B era nella rete delle migliorie; nella 4.17 accorciata rimessi il
+«quasi» e il modello di Apple che aumenta gli errori; tolto dalla testa delle frasi l'annuncio di una sezione che non c'era ancora; la 3.2 non sta più
+fra ciò che regge per volume (torna al centesimo e basta); la prova della 7.13 e la nota sotto la tabella pesata dello STORICO dicono lo strumento
+corretto.
