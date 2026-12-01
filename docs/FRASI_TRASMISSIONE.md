@@ -24,6 +24,8 @@
 > «sul banco più dei modelli» (1.4), «più di Xiaomi» (4.22) e il confronto sulle quattordici pagine vere (5.4) tolti, perché raggruppando per
 > volume non reggono; le stime pesate sul corpus corrette di qualche centesimo (un difetto dello strumento: frasi da 1.4 a 1.6, poi 4.22, 5.4 e 7.13);
 > la ricerca detta per quello che misura (6.1, 6.2, 6.4); avvertenze nuove qui sotto e nelle voci 1.1, 3.11, 4.3, 4.13, 4.17, 4.20.*
+> *Aggiornato il 1° dicembre 2026, pomeriggio (stesso giro, codice della build 6): la sezione 9, «Il campione pubblico», materiale nuovo e a
+> parte (stampe e scritti antichi con la trascrizione di Wikisource; Gazzetta, Camera, ISTAT e bilanci rifatti come scansioni); BANCO_OCR § 52.*
 >
 > **Come si legge una voce.** Ogni frase ha un titolo breve, poi: **Frase** (da dire così, senza sigle né metri tecnici); **Numero** (con
 > l'intervallo, e fra parentesi il metro tecnico e il materiale); **Prova** (fonte = un documento, col
@@ -37,6 +39,8 @@
 > quanto pesa nel corpus intero (quasi un quarto delle pagine con testo sono dei due codici). *Le scansioni vere*: 75 pagine scansionate di
 > prove di concorsi pubblici (quiz, griglie delle risposte, tracce e testi), 32 ruotate; il testo si misura sulle 14 con la verità. *Parole perse*: parole della pagina che chi ascolta non sente.
 > *La via di Apple*, *la via GLM*: la lettura delle scansioni dell'app del Mac col lettore di Apple (Vision) o con GLM-OCR scaricato.
+> *Il campione pubblico* (sezione 9): 91 pagine antiche di Wikisource con la trascrizione riletta da due volontari (strato W) e 75 pagine di
+> documenti pubblici d'oggi rifatte come scansioni (strato D); materiale a parte, che non si mescola ai libri di studio.
 > Nessuna frase riporta testo dei volumi: si descrivono pagine e domande per le loro caratteristiche.
 >
 > **Che cosa contano i numeri, e le avvertenze da dire** (revisione globale del 1° dicembre, BANCO_OCR § 52.9). *Parole perse*: sulle pagine
@@ -46,9 +50,9 @@
 > nelle parole lette male e accoppiate a una parola vera; non è il tasso d'errore sui caratteri dei banchi pubblici, e si dice «fra le parole che
 > legge». *Intervalli*: dove non è detto altrimenti ricampionano le pagine, che dentro uno stesso volume non sono indipendenti; dal 1° dicembre il
 > numero dice dove la differenza regge **anche raggruppando per volume**; dove non è verificato, in onda «una differenza piccola, che su queste pagine
-> non è sicura». *Esplorativo*: le frasi così segnate (1.8, 2.9, 2.10, 3.12, 4.17, 4.22, 5.10, la verità senza testatine della 7.13) vengono da
+> non è sicura». *Esplorativo*: le frasi così segnate (1.8, 2.9, 2.10, 3.12, 4.17, 4.22, 5.10, la verità senza testatine della 7.13, la 9.7) vengono da
 > misure scelte dopo aver visto i dati; si dicono precedute, una volta, da «Questi conti li abbiamo fatti dopo, con misure nuove: sono una prima
-> indicazione». *Giudici*: i giudici alla cieca (3.11, 4.5, 4.13, 4.19, 6.12) e chi ha trascritto e verificato la verità delle scansioni vere sono
+> indicazione». *Giudici*: i giudici alla cieca (3.11, 4.5, 4.13, 4.19, 6.12, 9.8), chi ha verificato la trascrizione del campione pubblico (9.2) e chi ha trascritto e verificato la verità delle scansioni vere sono
 > modelli di linguaggio della stessa famiglia di quello che ha fatto le misure, non persone. *Migliorie*: le correzioni dell'app (la 1.5, le frasi
 > da 2.2 a 2.5 e la 2.7, la 3.1 e la 3.2, quelle da 3.6 a 3.8 e la 3.11) sono misurate anche sulle pagine dove il difetto è stato trovato: su pagine
 > nuove il guadagno può essere più piccolo (i guadagni grandi e meccanici, come la seconda colonna letta, difficilmente).
@@ -828,3 +832,94 @@
 - **Prova**: fonte (`docs/MISURA_STRUTTURA_NATIVA.md`, tabelle A e D, 12 ottobre; per i 57.763 pezzi di testo il referto del laboratorio `struttura_nativa/REFERTO_STRUTTURA_NATIVA.md` e `05_innesto/CONFRONTO_INNESTO.md`; `docs/RISORSE_VISIVE.md` § 5). **Confrontabile**: è l'unica misura di allora rifatta col metro di oggi; a novembre il banco OCR l'ha ripresa con lo stesso metro e ha ritrovato gli stessi numeri (22, 41, 0,968; BANCO_OCR § 16.4, ipotesi H1). La verità delle 34 pagine è di un solo giudice.
 - **Esito**: nuova.
 - **Rif.**: `docs/MISURA_STRUTTURA_NATIVA.md`; BANCO_OCR § 16.4.
+
+## 9. Il campione pubblico
+
+> Materiale nuovo, a parte (BANCO_OCR § 52): le frasi di questa sezione valgono **solo per il campione pubblico**, non per i libri di studio, e
+> nessun suo numero si somma a quelli del banco o del livello B. Codice della build 6 del Mac. I totali dello strato D comprendono le scritte dei
+> grafici dell'ISTAT, che la verità conta come testo, e i bilanci, dove alla verità mancano già righe di tabella: **non si dicono come «quanto
+> l'app perde sui documenti ufficiali»**; si dicono le voci per tipo.
+
+### 9.1 Che cosa è il campione pubblico
+- **Frase**: «Per questa puntata abbiamo messo alla prova l'app anche su materiale pubblico, molto diverso dai libri di studio: novantuno pagine di stampe del Cinque, Sei e Settecento, di libri e di una rivista dell'Ottocento, di bandi, leggi e regolamenti e di due giornali, con la trascrizione riletta da due volontari di Wikisource; e settantacinque pagine di Gazzetta Ufficiale, di resoconti della Camera, dell'annuario dell'ISTAT e di bilanci di società quotate, rifatte come scansioni pulite e rovinate. Le pagine le hanno scelte regole scritte prima, non noi.»
+- **Numero**: strato W, 25 documenti, 91 pagine, 22.848 parole di verità (stampe del Cinque e Seicento 24 pagine, del Settecento 20, libri dell'Ottocento 20, atti, leggi e bandi 18, giornali 5, rivista 4); strato D, 15 documenti, 75 pagine (74 con la verità), 43.152 parole (Gazzetta 20, Camera 15, ISTAT 19, bilanci 20), tre forme; tutto di pubblico dominio, atti ufficiali o con licenza aperta, i bilanci usati solo in laboratorio.
+- **Prova**: campo (BANCO_OCR § 52.0 e § 52.1, 1° dicembre; regole di scelta nei programmi del laboratorio, nessuna pagina scelta a mano).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 52.0, § 52.1.
+
+### 9.2 Anche la trascrizione di riferimento sbaglia
+- **Frase**: «Anche la trascrizione di riferimento ha i suoi errori: controllata parola per parola contro l'immagine, ne sbaglia circa una su cento. Per questo, sulle pagine antiche, una differenza sotto un punto fra due lettori non la contiamo.»
+- **Numero**: 32 discrepanze su 3.231 parole, 9,9 per mille (da zero a 21 secondo la pagina: zero sul libro dell'Ottocento e sulla stampa del Settecento, 20,7 sulla stampa del Seicento); in due documenti la trascrizione sembra di un'altra edizione; senza quei due documenti l'ordine dei lettori non cambia.
+- **Prova**: campo (BANCO_OCR § 52.0; verifica alla cieca di sei pagine, una per tipo, fissate prima). Il verificatore è un modello di linguaggio della stessa famiglia di quello che ha fatto le misure, non una persona.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 52.0, § 52.2.
+
+### 9.3 Sulle pagine antiche si perdono molte più parole
+- **Frase**: «Sulle pagine antiche la lettura delle scansioni dell'app perde molte più parole che sui libri di studio: con GLM circa tre su cento, con Xiaomi cinque, con il lettore di Apple nel modo classico dieci, con il modo che l'app usa oggi venti. Fra GLM e Xiaomi la differenza non è sicura. Sui libri di studio stavano tutti fra una e due.»
+- **Numero**: parole perse, strato W, variante adattata del metro, intervallo per documenti: via di Apple 19,63 [10,03; 31,95], classica 9,64 [6,51; 12,85], via GLM 3,40 [1,75; 5,66], via di Xiaomi 5,27 [3,46; 7,12]; via GLM meno via di Xiaomi −1,87 [−4,05; +0,84]; senza i due documenti dalla verità dubbia 14,16, 9,86, 2,45, 5,28. Libri di studio, banco, per documento, verità senza testatine (7.13): 1,56, 0,98, 0,95, 0,76.
+- **Prova**: campo (BANCO_OCR § 52.3 e § 52.6). Materiale e metro non identici ai libri di studio: confronto affiancato, non appaiato. La verità sbaglia circa una parola su cento (9.2).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 52.3, § 52.6.
+
+### 9.4 La pagina di giornale: solo i titoli
+- **Frase**: «Su una pagina intera di un quotidiano del 1922, il lettore di Apple nel modo che l'app usa oggi legge solo i titoli: poco più di duecento parole su quasi milleottocento. Nel modo classico le legge quasi tutte.»
+- **Numero**: 33 righe e 233 parole contro 230 righe e 1.786 parole della richiesta classica, sulla stessa immagine; parole perse sulla pagina: via di Apple 87,85 per cento, via GLM 15,60, via di Xiaomi 3,11.
+- **Prova**: campo (BANCO_OCR § 52.4 e § 52.7; controllo sull'immagine e giudice alla cieca). Una pagina sola, con una verità dubbia (9.2).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 52.4.
+
+### 9.5 Le stampe del Cinque e Seicento sono le più difficili
+- **Frase**: «Le stampe del Cinque e Seicento, con la esse lunga e le legature, sono le pagine più difficili per tutti: il lettore migliore perde quasi cinque parole su cento, il lettore di Apple quasi quindici.»
+- **Numero**: stampe del Cinque e Seicento, 24 pagine, 6 documenti, intervallo per documenti: Surya 4,62 [1,84; 7,95], via GLM 5,42 [3,08; 8,93], via di Xiaomi 10,48 [6,62; 14,87], via di Apple 14,44 [11,98; 17,81], classica 14,97 [12,48; 18,15]. Sulle stampe la via di Xiaomi perde da due a tre volte la via GLM (Settecento 6,48 contro 2,24).
+- **Prova**: campo (BANCO_OCR § 52.4). Sulla stampa del Seicento verificata la verità sbaglia due parole su cento (9.2).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 52.4.
+
+### 9.6 Le tabelle dei bilanci: righe scartate come intestazioni
+- **Frase**: «Sulle tabelle fitte dei bilanci l'app scarta una parte delle righe come se fossero intestazioni o numeri di pagina: dall'undici al diciannove per cento delle parole lette, quasi tutte cifre, che i modelli avevano letto. È un limite dell'app che questo campione ha fatto vedere.»
+- **Numero**: righe tolte come arredo di pagina sulle 20 pagine di bilancio: 538 nella via GLM (13,4 per cento delle parole estratte), 480 nella via di Xiaomi (11,5), 657 nella via di Apple (18,3), 821 nella classica (19,4); sugli altri tipi fra zero e 3,5 per cento. Parole perse sui bilanci, via GLM 14,29 contro GLM da solo 1,80 (su una pagina 197 parole perse, 163 numeri, contro 31). Anche la lettura del PDF col testo perde righe di tabella: un bilancio ha il 31 per cento di parole in meno del suo strato di testo.
+- **Prova**: campo (BANCO_OCR § 52.2 e § 52.4; avvisi della catena); *dedotto* il perché (righe ripetute fra le pagine o nelle fasce delle testatine). Quattro documenti: indicativo.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 52.2, § 52.4.
+
+### 9.7 Il testo ufficiale in colonne
+- **Frase**: «Sul testo ufficiale stampato in colonne, la Gazzetta e i resoconti della Camera, sulle scansioni pulite i modelli perdono quanto sui libri di studio, Xiaomi meno di mezza parola su cento; il lettore di Apple, nel modo di oggi, più di otto. È un conto fatto dopo aver visto i dati.»
+- **Numero**: *esplorativo*, Gazzetta e Camera, 35 pagine, 7 documenti, intervallo per documenti: pulita via di Apple 8,58 [3,45; 14,07], classica 1,89 [0,43; 3,56], via GLM 1,56 [0,30; 3,34], via di Xiaomi 0,42 [0,11; 0,96]; rovinata 8,04, 2,83, 4,39 [1,10; 8,43], 0,57. Su 12 pagine della Gazzetta il modo di oggi perde fra 107 e 260 parole per pagina, la classica fra 4 e 76. Su tutto lo strato D rovinato la via di Xiaomi perde meno della via GLM (via GLM meno via di Xiaomi +2,56 [+0,48; +5,05]).
+- **Prova**: campo (BANCO_OCR § 52.3 e § 52.4); *esplorativo* (insieme scelto dopo aver visto i dati).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 52.4.
+
+### 9.8 Il giudice alla cieca sul campione pubblico
+- **Frase**: «Un giudice alla cieca, che vedeva la pagina e due letture senza sapere di chi fossero, ha preferito la lettura con un modello a quella con il lettore di Apple dieci volte su dodici, sia con GLM sia con Xiaomi; il lettore di Apple ha vinto una volta sola.»
+- **Numero**: 12 pagine (6 antiche, 6 di documenti d'oggi), due fascicoli per pagina: via di Apple contro via GLM, GLM 10 (8 nette), Apple 1 (lieve), pari 1; contro via di Xiaomi, Xiaomi 10 (7 nette), Apple 0, pari 2. D'accordo col conto delle parole perse in 18 fascicoli su 24, 3 con un pari, 3 contrari.
+- **Prova**: campo (BANCO_OCR § 52.7). Il giudice è un modello di linguaggio della stessa famiglia di quello che ha fatto le misure, non una persona che ascolta.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 52.7.
+
+### 9.9 Parole inventate e fuori posto, sulle pagine antiche
+- **Frase**: «Sulle pagine antiche il lettore di Apple non solo perde parole: ne inventa di plausibili da tre a cinque volte più dei modelli, e ne mette fuori posto da due volte e mezza a quasi quattro volte di più.»
+- **Numero**: strato W, plausibili inventate per mille parole vere: via di Apple 12,75, classica 13,35, via GLM 2,65, via di Xiaomi 4,75; parole fuori posto per cento: 4,85, 6,59, 1,93, 1,78.
+- **Prova**: campo (BANCO_OCR § 52.5).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 52.5.
+
+### 9.10 La carta ingiallita
+- **Frase**: «Sulle nostre pagine la carta ingiallita non ha fatto perdere più parole, anzi: ma le pagine ingiallite erano soprattutto libri dell'Ottocento e atti, più facili delle stampe antiche, e quanto conti la carta da sola non si può dire.»
+- **Numero**: strato W, 26 pagine ingiallite contro 65: via GLM 1,41 [0,63; 2,15] contro 4,16 [1,98; 6,94]; via di Apple 10,71 contro 23,04.
+- **Prova**: campo i numeri (BANCO_OCR § 52.4); *dedotto* che tipo e carta si confondono.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 52.4.
+
+### 9.11 Il lettore migliore del laboratorio, anche qui
+- **Frase**: «Fra i lettori che non stanno nell'app, il migliore anche su questo materiale è Surya: due o tre parole perse su cento, sulle pagine antiche come sui documenti d'oggi.»
+- **Numero**: Surya, strato W 2,28 [1,25; 3,52], D pulita 2,55 [0,38; 5,84], rovinata 2,72 [0,60; 5,97]; contro la via GLM su W −1,12 [−2,48; −0,20]. Su W: GLM a piena precisione 3,06, GLM compresso da solo 2,97, Xiaomi da solo 4,90, Marker 7,02, docling 13,93, Granite 18,29.
+- **Prova**: campo (BANCO_OCR § 52.3). Surya non può entrare nello store (1.2).
+- **Esito**: nuova (conferma su materiale nuovo della 4.1).
+- **Rif.**: BANCO_OCR § 52.3.
+
+### 9.12 Il modo classico del lettore di Apple, anche qui
+- **Frase**: «Anche su questo materiale il modo classico del lettore di Apple, che l'app tiene di riserva, perde circa la metà delle parole del modo che usa oggi.»
+- **Numero**: parole perse, classica contro richiesta di oggi: W 9,64 contro 19,63 (−9,99 [−23,03; −0,90]); D pulita 6,59 contro 13,04 (−6,45 [−9,57; −3,43]); rovinata 7,16 contro 12,34 (−5,18 [−8,62; −1,70]).
+- **Prova**: campo (BANCO_OCR § 52.3); variante di laboratorio, nell'app spenta (decisione 28).
+- **Esito**: nuova (conferma su materiale nuovo della 4.22).
+- **Rif.**: BANCO_OCR § 52.3; LAYER2 decisione 28.

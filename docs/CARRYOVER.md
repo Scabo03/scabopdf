@@ -10,6 +10,12 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
+> Versione: 2.79 (1°-2 dicembre 2026, giro «campione pubblico e revisione globale», solo laboratorio e documenti, nessuna build, codice delle app
+> non toccato: il **campione pubblico** (91 pagine antiche di Wikisource con la trascrizione convalidata, 75 pagine di Gazzetta, Camera, ISTAT e
+> bilanci rifatte come scansioni) misurato con le quattro vie dell'app e i lettori del laboratorio (`docs/BANCO_OCR.md` § 52.0-52.8 e § 52.10-52.11,
+> frasi sezione 9, registro § 14); la **revisione globale indipendente** di tutto il lavoro per la radio, con le sue correzioni (§ 52.9: stime
+> pesate corrette di qualche centesimo, intervalli per volume, diciotto frasi riscritte o annotate, avvertenze comuni in testa alle frasi). Build
+> invariate: iPad 69, Mac 6. Vedi lo STATO qui sotto.)
 > Versione: 2.78 (30 novembre - 1° dicembre 2026, notte del giro «misure e disco» col via libera del maintainer, solo laboratorio e documenti,
 > nessuna build: il disco (copie doppie sostituite con cloni, Elenthyr), le misure rimaste del § 50, la sezione «I primi passi» delle frasi, le
 > lacune dei dati per lo speciale (`docs/BANCO_OCR.md` § 51; frasi 1.8, 2.9, 2.10, 3.12, 4.22, 7.13 nuove, 4.21 e 5.10 corrette, note in 1.4, 3.10,
@@ -249,6 +255,43 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
   (sezioni «Convivenza con il maintainer sul Mac» e «I dati di misura non si buttano»): lavoro silenzioso sempre, lavoro che disturba col via libera o
   di notte (dalle 23 alle 8:30, salvo il file `~/Developer/scabopdf-mac-lab/MAC_IN_USO`); misure nuove in cartelle nuove con data, commit e build,
   e una riga per versione nel registro storico `docs/STORICO_MISURE.md`.
+
+---
+
+## ▶ STATO — Giro «campione pubblico e revisione globale»: materiale pubblico nuovo, vie dell'app e lettori del laboratorio, revisione globale indipendente — 2026-12-01/02 — IN CORSO (ramo pubblicato; si fonde dopo la rilettura del revisore)
+
+**Build:** invariate. iPad ultima **69**, prossima **70**; Mac ultima **6**, prossima **7**. Nessuna build, nessun caricamento; codice delle app non
+toccato (il diff da `335d544` cambia solo `docs/`). Ramo `docs/campione-pubblico-revisione-20261201` da `335d544`, pubblicato a ogni voce finita.
+Laboratorio `~/Developer/scabopdf-mac-lab/campione_pubblico_20261201/` (`DIARIO.md` col confine fra lavoro silenzioso e lavoro che disturba,
+`METODO.md` fissato alle 10:05 con il registro delle deviazioni, registri delle fonti con indirizzo, data, licenza o motivo e impronta, strumenti
+con le impronte, uscite e misure in cartelle nuove col prefisso `20261201_0e97857_mac6`).
+
+**Revisione globale indipendente** (`docs/BANCO_OCR.md` § 52.9; sotto-agente nuovo: prima una lista di controllo dai metodi riconosciuti, cercati
+sul web senza testo dei volumi, poi la lettura di BANCO_OCR, BANCO_EMBEDDING, BANCO_CORRETTORE, STORICO_MISURE e FRASI_TRASMISSIONE coi campioni
+ricontati dai dati grezzi): **7 voci da correggere prima della trasmissione**, tutte corrette (un difetto dello strumento delle stime pesate,
+valori più bassi da uno a tre centesimi; frasi 1.4, 3.10, 4.18, 5.4 con la versione buona; «più di Xiaomi» e il confronto sulle 14 pagine vere tolti
+perché raggruppando per volume non reggono; la ricerca detta per quello che misura); **12 da dire con un'avvertenza**, messe in testa alle frasi;
+**10 consigli per dopo**. Rilettura delle correzioni e dei sei ritocchi: «si può fondere».
+
+**Il campione pubblico** (§ 52.0-52.8; frasi 9.1-9.12; registro § 14; campo salvo dove detto): la trascrizione di Wikisource sbaglia circa una
+parola su cento (verifica alla cieca). **Parole perse sulle pagine antiche**: via di Apple 19,63 [10,03; 31,95] per documenti, classica 9,64, via
+GLM 3,40, via di Xiaomi 5,27 (GLM contro Xiaomi non sicuro); sui libri di studio stavano fra 0,76 e 1,56. La richiesta di oggi di Apple legge solo i
+titoli della pagina intera di un quotidiano e perde fra 107 e 260 parole su 12 pagine della Gazzetta; la classica perde circa la metà delle sue
+parole su tutti e tre gli insiemi.
+**Le tabelle dei bilanci**: la catena delle scansioni toglie come arredo di pagina dall'11 al 19 per cento delle parole estratte (538 righe su 20
+pagine nella via GLM), e anche la lettura del PDF col testo perde righe di tabella (31 per cento su un bilancio): un limite del prodotto da
+guardare dopo. Le scritte dei grafici ISTAT stanno nella verità (circa 12 per cento perso da tutti). Giudice alla cieca (12 pagine): i modelli
+preferiti alla via di Apple 10 volte su 12 sia con GLM sia con Xiaomi. Fra i lettori del laboratorio Surya resta il migliore (2,3-2,7).
+
+**Convivenza**: Mac libero dalle 11:26 alle 14:15 («usalo a priorità»; alimentatore dalle 11:28): girate le quattro vie e quasi tutti i lettori;
+dots.ocr su W fermato da me alle 14:07 per non sforare (corsa parziale fuori dalle misure). Poi il maintainer in Pages: dalle 14:17 via libera alle
+corse pesanti senza finestre, così alle 14:19 è partito GLM a piena precisione sulla forma rovinata e dopo parte dots.ocr su W da capo, in una
+cartella nuova (`coda_notte_v2.sh`).
+
+**Da dove riprendere** (se il giro si ferma prima della fusione): (1) i numeri di GLM a piena precisione sulla rovinata e di dots.ocr su W in
+§ 52.3, § 52.10, frase 9.11 e registro § 14 (`misure_p.py`, `confronti_p.py`, `tabelle_p.py` su una cartella di misure nuova); (2) la revisione
+del § 52 e della sezione 9 da parte del revisore, le correzioni, la sua rilettura; (3) controllo del testo dei volumi letto per intero, diff che
+mostra solo `docs/`, pubblicazione con `pubblica.sh`, fusione in avanti veloce in main, ramo cancellato.
 
 ---
 

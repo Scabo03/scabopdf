@@ -4927,8 +4927,11 @@ intervalli non copre.
 
 **Quando sono girate le corse** (campo): il maintainer ha lasciato il Mac libero dalle 11:26 alle 14:15 circa del 1° dicembre («usalo a priorità»):
 la coda della notte è partita allora, alimentatore collegato dalle 11:28 (le prove di una pagina per lettore, fuori dalle misure, in parte a
-batteria), una corsa alla volta, nessuna corsa nuova dopo le 14:05; il resto (Marker, dots.ocr su W, GLM a piena precisione sulla forma rovinata)
-dalle 23. Tutte le corse sotto `sandbox-exec` con la sonda: **zero byte verso l'esterno** in ognuna.
+batteria), una corsa alla volta, nessuna corsa nuova dopo le 14:05. Fra le 11:26 e le 14:02 hanno finito le quattro vie dell'app e tutti i lettori
+del banco tranne due: dots.ocr su W, partito alle 14:02, l'ho fermato alle 14:07 (finiva verso le 14:35, oltre la finestra; 3 documenti su 25,
+cartella lasciata com'è e fuori dalle misure) e si rifà da capo di notte in una cartella nuova; GLM a piena precisione sulla forma rovinata gira dalle
+23. Nel pomeriggio ho lavorato in parallelo alle analisi (lavoro leggero): i tempi sono indicativi. Tutte le corse sotto `sandbox-exec` con la
+sonda: **zero byte verso l'esterno** in ognuna.
 
 ### 52.1 Il materiale, per caratteristiche (campo)
 
@@ -4952,6 +4955,130 @@ dalle 23. Tutte le corse sotto `sandbox-exec` con la sonda: **zero byte verso l'
   visto i dati: si dichiara, non si aggiusta): nei capitoli ISTAT lo strato di testo ha come testo le **scritte dei grafici** (numeri degli assi e dei
   dati: su una pagina 354 delle 372 parole che tutti i lettori perdono), e **27 parole spezzate dalle legature** («fi», «fl» staccati dal resto della
   parola, circa lo 0,3 per cento delle parole ISTAT). Perciò la perdita sull'ISTAT, simile per tutti i lettori, misura soprattutto i grafici.
+- **D, i bilanci**: anche qui la verità è parziale. La lettura dell'iPad sul PDF col testo ha il 31 per cento di parole in meno dello strato di
+  testo su un bilancio (righe in mezzo alle tabelle) e il 7,9 su un altro (le intestazioni delle tabelle ripetute in cima a ogni pagina), contro il
+  2-4 per cento degli altri documenti (testatine e numeri di pagina). L'estrazione dell'app ha tutte le parole dello strato; le perde il livello 1
+  generico: sul primo bilancio solo 20 righe tolte come arredo di pagina, il resto altrove (punto preciso non verificato); sul secondo 86 righe, le
+  intestazioni ripetute (diagnosi rifatta con
+  `--osserva`, lettura identica alla verità). Le parole che mancano alla verità, chi le legge le prende come parole in più: sui bilanci la perdita
+  vera rispetto alla pagina è più grande per tutti (dedotto).
+
+### 52.3 Le parole perse (campo; misure `misure/20261201_1408_20261201_0e97857_mac6_misure_p/`, impronta di `metri.json` `18d5fb9b…`)
+
+Per cento delle parole vere, variante adattata del metro, [intervallo al 95 per cento per documenti]:
+
+| lettura | W, stampe e scritti antichi | D, scansione pulita | D, scansione rovinata |
+|---|---|---|---|
+| via di Apple (app, richiesta di oggi) | 19,63 [10,03; 31,95] | 13,04 [8,07; 18,89] | 12,34 [7,42; 18,12] |
+| via di Apple, richiesta classica | 9,64 [6,51; 12,85] | 6,59 [3,27; 11,28] | 7,16 [3,87; 11,73] |
+| via GLM (app) | 3,40 [1,75; 5,66] | 6,05 [2,92; 10,32] | 7,82 [4,46; 11,78] |
+| via di Xiaomi (app, voce provvisoria) | 5,27 [3,46; 7,12] | 5,22 [2,15; 9,75] | 5,25 [2,16; 9,72] |
+| Surya 2.5 | 2,28 [1,25; 3,52] | 2,55 [0,38; 5,84] | 2,72 [0,60; 5,97] |
+| GLM Q8, grezzo | 2,97 [1,30; 5,33] | 3,97 [1,49; 7,38] | 5,74 [2,72; 9,34] |
+| GLM a piena precisione | 3,06 [1,39; 5,22] | 5,55 [2,37; 9,15] | stanotte |
+| Xiaomi Q8, grezzo | 4,90 [3,10; 6,76] | 3,12 [0,87; 6,50] | 3,17 [0,99; 6,60] |
+| Marker 2.2 (modo veloce) | 7,02 [4,85; 9,13] | 5,08 [1,94; 9,68] | 5,51 [2,11; 10,71] |
+| docling 2.150.1 | 13,93 [9,01; 20,01] | 4,85 [2,60; 7,96] | 5,38 [3,15; 8,39] |
+| Granite Docling | 18,29 [10,03; 29,16] | 16,93 [8,84; 28,81] | 18,34 [10,46; 29,44] |
+| Apple, righe grezze | 19,41 [9,76; 31,74] | 10,71 [6,55; 15,16] | 9,88 [5,78; 14,51] |
+| dots.ocr | stanotte | — | — |
+
+W 91 pagine, 25 documenti, 23.368 parole vere; D 74 pagine, 15 documenti, 43.152 parole. **Differenze appaiate** (punti, [per documenti]):
+- **W**: contro la via di Apple, classica −9,99 [−23,03; −0,90], GLM −16,23 [−26,83; −7,46], Xiaomi −14,36 [−27,58; −4,76]; **GLM contro Xiaomi
+  −1,87 [−4,05; +0,84], non sicuro**; Surya meglio di tutte le vie (contro la via GLM −1,12 [−2,48; −0,20]).
+- **D pulita**: contro Apple, classica −6,45 [−9,57; −3,43], GLM −6,99 [−11,55; −2,89], Xiaomi −7,82 [−12,17; −3,55]; GLM contro Xiaomi +0,82
+  [−0,14; +2,05] e classica contro Xiaomi +1,37 [−0,78; +3,62], non sicuri.
+- **D rovinata**: contro Apple, classica −5,18 [−8,62; −1,70], Xiaomi −7,09 [−11,58; −2,75], **GLM −4,52 [−10,06; +0,89], non sicuro**; GLM contro
+  Xiaomi +2,56 [+0,48; +5,05]: sulla rovinata la via di Xiaomi perde meno della via GLM.
+
+**Controllo di sensibilità** (W senza i due documenti con la verità dubbia, deciso prima delle corse): via di Apple 14,16 [8,39; 20,86], classica
+9,86, GLM 2,45 [1,56; 3,66], Xiaomi 5,28 [3,25; 7,33], Surya 2,00. L'ordine non cambia; Apple scende di cinque punti perché uno dei due è la pagina
+intera del quotidiano, dove la richiesta di oggi legge solo i titoli (sotto, § 52.4). **Col metro del banco senza adattamenti** il quadro è lo stesso:
+su W da quattro a otto decimi più alto per le vie (via GLM 3,82, Xiaomi 5,77, Apple 20,37), fino a quasi due punti per i lettori del laboratorio; su D
+circa due decimi per le vie. **Lettere e cifre sbagliate** fra le parole
+lette (per cento): W via di Apple 2,43 e 3,12, classica 2,25 e 2,89, GLM 0,89 e 0,84, Xiaomi 1,56 e 0,53; D pulita 1,18 e 2,08, 0,09 e 0,48, 0,11 e
+0,41, 0,07 e 0,59. **La catena dell'app contro il suo modello**: su W poco (via GLM 3,40 contro GLM grezzo 2,97; Xiaomi 5,27 contro 4,90); su D
+pulita due punti (6,05 contro 3,97; 5,22 contro 3,12), quasi tutti dai bilanci (§ 52.4).
+
+### 52.4 Per tipo e per caratteristica (campo; * = casella indicativa, meno di 20 pagine o di 5 documenti)
+
+W, parole perse per tipo:
+
+| tipo (pagine, documenti) | via di Apple | classica | via GLM | via di Xiaomi | Surya |
+|---|---|---|---|---|---|
+| stampe del Cinque e Seicento (24, 6) | 14,44 | 14,97 | 5,42 | 10,48 | 4,62 |
+| stampe del Settecento (20, 5) | 12,18 | 9,71 | 2,24 | 6,48 | 1,91 |
+| libri dell'Ottocento (20, 5) | 7,87 | 8,09 | 1,68 | 1,82 | 0,89 |
+| atti, leggi e bandi (18, 6) * | 24,18 | 9,79 | 0,89 | 3,85 | 0,63 |
+| giornali (5, 2) * | 62,60 | 3,72 | 11,20 | 2,51 | 4,77 |
+| rivista dell'Ottocento (4, 1) * | 1,94 | 0,97 | 0,11 | 0,21 | 0,43 |
+
+D pulita, parole perse per tipo (tutte indicative: 3 o 4 documenti per tipo):
+
+| tipo (pagine) | via di Apple | classica | via GLM | via di Xiaomi | GLM grezzo | Xiaomi grezzo | Surya |
+|---|---|---|---|---|---|---|---|
+| Gazzetta Ufficiale (20) | 12,48 | 2,66 | 2,25 | 0,59 | 2,26 | 0,80 | 0,27 |
+| Camera (15) | 0,34 | 0,28 | 0,12 | 0,06 | 0,23 | 0,17 | 0,14 |
+| ISTAT (19) | 11,93 | 7,49 | 12,90 | 12,08 | 12,87 | 11,98 | 11,00 |
+| bilanci (20) | 31,03 | 23,03 | 14,29 | 14,66 | 1,80 | 1,53 | 0,79 |
+
+- **Caratteri antichi**: le stampe del Cinque e Seicento sono le più difficili per tutti. Sulle stampe la via di Xiaomi perde da due a tre volte la
+  via GLM; la via di Apple storpia la s lunga (giudice, § 52.7).
+- **Il quotidiano**: sulla pagina intera del 1922 (1.737 parole) la richiesta di oggi di Apple legge solo i titoli: 33 righe e 233 parole, contro
+  230 righe e 1.786 parole della richiesta classica sulla stessa immagine; l'88 per cento delle parole perse.
+- **La Gazzetta**: su 12 pagine delle 20, a una o a due colonne, la richiesta di oggi di Apple perde fra 107 e 260 parole per pagina; la classica,
+  sulle stesse 12 pagine, fra 4 e 76 (e su un'altra pagina è la classica a perderne di più: 154 contro 36).
+- **Carta ingiallita**: le pagine ingiallite perdono *meno* per tutti (via di Apple 10,71 contro 23,04, via GLM 1,41 contro 4,16), ma sono quasi
+  tutte atti e libri dell'Ottocento, mentre le stampe antiche e i giornali sono quasi tutti su carta chiara: l'effetto della carta non si separa dal
+  tipo (dedotto).
+- **Due colonne** (D): sulle 31 pagine a due colonne i modelli perdono poco (via di Xiaomi 0,20, via GLM 1,62, classica 1,55, via di Apple 7,05).
+  *Esplorativo* (scelto dopo aver visto i dati, `esplora_testo_p.py`): su Gazzetta e Camera insieme (35 pagine, 7 documenti), testo ufficiale in
+  colonne, il materiale più simile ai libri di studio, pulita via di Apple 8,58 [3,45; 14,07], classica 1,89 [0,43; 3,56], GLM 1,56 [0,30; 3,34],
+  Xiaomi 0,42 [0,11; 0,96], Surya 0,23; rovinata 8,04, 2,83, 4,39 [1,10; 8,43], 0,57, 0,50. Contro Apple sulla rovinata la classica −5,22 [−10,43;
+  +0,62] e la via GLM −3,65 [−11,29; +4,33] non sono sicure, Xiaomi −7,47 [−13,26; −2,16] sì.
+- **Le tabelle dense (bilanci)**: la catena delle scansioni toglie come arredo di pagina (testatine, numeri di pagina) molte righe delle tabelle.
+  Sulle 20 pagine di bilancio il livello 1 generico ha tolto 538 righe nella via GLM (il 13,4 per cento delle parole estratte), 480 nella via di
+  Xiaomi (11,5), 657 nella via di Apple (18,3), 821 nella classica (19,4); sugli altri tipi fra zero e 3,5 per cento (avvisi
+  `furniture_lines_removed` della catena). È quasi tutta la distanza fra la via GLM (14,29) e il suo modello (1,80): su una pagina la via perde 197
+  parole, 163 numeri, il modello 31. Le righe tolte sono ripetute fra le pagine o stanno nelle fasce delle testatine (dedotto, regola non riletta).
+  E la verità dei bilanci manca già di una parte delle righe (§ 52.2).
+- **ISTAT**: fra 11 e 13 per cento per tutti, per le scritte dei grafici nella verità (§ 52.2).
+
+### 52.5 Che cosa arriva all'orecchio (campo)
+
+| via dell'app | W: rumore udibile al netto ‰ / plausibili inventate ‰ / parole fuori posto % | D pulita | D rovinata |
+|---|---|---|---|
+| via di Apple | 2,95 / 12,75 / 4,85 | 2,76 / 8,48 / 5,75 | 4,45 / 3,59 / 6,71 |
+| via di Apple, richiesta classica | 2,78 / 13,35 / 6,59 | 4,40 / 1,34 / 5,88 | 1,60 / 1,11 / 7,39 |
+| via GLM | 0,04 / 2,65 / 1,93 | 5,42 / 0,16 / 3,89 | 5,35 / 0,12 / 3,49 |
+| via di Xiaomi | 0,00 / 4,75 / 1,78 | 4,40 / 0,77 / 3,55 | 4,17 / 0,49 / 3,70 |
+
+Su W le due richieste di Apple inventano parole plausibili da tre a cinque volte più dei modelli e mettono fuori posto da due volte e mezza a quasi
+quattro volte più parole. Su D il rumore delle vie è fra 1,6 e 5,5 per mille (sulle tabelle la classe delle ripetizioni conta anche valori ripetuti
+davvero, dove la verità non li ripete allo stesso modo). I lettori del laboratorio danno testo con i segni d'impaginazione (tabelle e formattazione
+in HTML o in Markdown): il contatore li trova (al netto, Surya da 157 a 317 per mille, Granite da 232 a 250, GLM e Xiaomi grezzi da 53 a 118 su D) e
+non sono confrontabili con le vie, che quei segni li tolgono (dedotto).
+
+### 52.6 Contro i libri di studio (materiale e metro non identici, nessun confronto appaiato; campo i numeri, dedotto il confronto)
+
+Parole perse delle quattro vie dell'app (per cento):
+
+| via | libri di studio, banco per documento (pulita / rovinata) | livello B per pagina (pulita / rovinata) | pesato sul corpus | campione pubblico, W | D (pulita / rovinata) | Gazzetta e Camera, esplorativo (pulita / rovinata) |
+|---|---|---|---|---|---|---|
+| via di Apple | 1,56 / 1,43 | 2,14 / 1,97 | 1,76 | 19,63 | 13,04 / 12,34 | 8,58 / 8,04 |
+| classica | 0,98 / 1,03 | 1,46 / 1,55 | 1,37 | 9,64 | 6,59 / 7,16 | 1,89 / 2,83 |
+| via GLM | 0,95 / 1,01 | 1,58 / 1,64 | 1,90 | 3,40 | 6,05 / 7,82 | 1,56 / 4,39 |
+| via di Xiaomi | 0,76 / 0,86 | 1,04 / 1,08 | 1,11 | 5,27 | 5,22 / 5,25 | 0,42 / 0,57 |
+
+Libri di studio dal § 51.2 voce 9 (verità senza testatine, metro per pagina del giro 2, pesato con lo strumento corretto del § 52.9). Che cosa cambia:
+1. **Sulle stampe e sugli scritti antichi tutte le vie perdono di più** (da 3 a 20 per cento contro 1-2) e l'ordine cambia: prima la via GLM, ma
+   non sicura contro Xiaomi, che sui libri di studio era la prima.
+2. **La richiesta di oggi di Apple ha cadute che sui libri di studio non si vedevano**: la pagina intera del quotidiano, molte pagine della
+   Gazzetta. La classica no: perde meno della richiesta di oggi ovunque, come sui libri di studio.
+3. **Le tabelle dense**: la catena toglie righe di tabella come arredo di pagina (dall'11 al 19 per cento delle parole dei bilanci). Sui libri di
+   studio le tabelle erano poche e andavano nella stessa direzione (livello B, tabelle: Apple 14,96, classica 15,04, GLM 5,76, Xiaomi 2,36).
+4. **Sul testo ufficiale in colonne** (Gazzetta e Camera, esplorativo), sulla scansione pulita, le vie dei modelli perdono quanto o meno che sui
+   libri di studio (Xiaomi 0,42, GLM 1,56); sulla rovinata la via GLM di più (4,39); la richiesta di oggi di Apple molto di più (8,58 e 8,04).
 
 ### 52.7 Il giudice alla cieca (campo)
 
@@ -4964,13 +5091,24 @@ letture come arrivano all'orecchio, X e Y a caso, chiavi a parte; laboratorio, `
 | via di Apple contro via di Xiaomi | 10 (7 nette, 3 lievi) | 0 | 2 | Xiaomi 6 su 6 | Xiaomi 4, pari 2 |
 
 Motivi ricorrenti, per categorie: la via di Apple storpia molte parole delle stampe antiche (la s lunga letta come f) e salta righe; sui bilanci
-perde quasi tutte le cifre delle tabelle; sulla pagina intera del quotidiano perde quasi tutto il corpo dell'articolo. Le pari sono le pagine della
-Camera (testo identico) e due ISTAT. **Accordo col metro** (vince chi perde meno parole, pari sotto mezzo punto): 18 fascicoli su 24 pieni, 3 con un
-pari, 3 contrari (tre pagine ISTAT, dove il metro conta le scritte dei grafici, e una pagina dell'Ottocento con differenze sotto il punto). Il giudice
+perde quasi tutte le cifre delle tabelle; sulla pagina intera del quotidiano perde quasi tutto il corpo dell'articolo. Le pari sono la pagina della
+Camera (testo identico, nei due confronti) e un fascicolo ISTAT. **Accordo col metro** (vince chi perde meno parole, pari sotto mezzo punto): 18
+fascicoli su 24 pieni, 3 con un pari, 3 contrari (i due fascicoli di una stessa pagina ISTAT, dove il metro conta le scritte dei grafici, e una pagina
+dell'Ottocento con differenze sotto il punto). Il giudice
 segnala anche: in 8 fascicoli una lettura prosegue la frase oltre il fondo della pagina (la catena compone i capoversi fra una pagina e l'altra: non
 sono invenzioni, dedotto); in 6 mancano a tutte e due le letture le prime due o tre righe, che sono le testatine (la testatina di Wikisource di quelle
 pagine ha due o tre righe), lette dall'app per scelta come non da leggere (dedotto). *Avvertenze*: il giudice è un modello di linguaggio della stessa
 famiglia di quello che ha fatto le misure, non una persona che ascolta; 12 pagine.
+
+### 52.8 I tempi (campo; indicativi)
+
+Corse del pomeriggio, con l'alimentatore, una alla volta, ma col mio lavoro d'analisi in parallelo; le due corse rimaste col maintainer al lavoro
+in un'applicazione leggera. Niente energia (vuole il Mac fermo). **Vie dell'app**, secondi a pagina della catena intera, dal registro della coda,
+compreso il caricamento del modello a ogni documento (un processo per documento, da 3 a 5 pagine): via di Apple W 0,34, D pulita 0,48, rovinata
+0,47; classica 0,26, 0,32, 0,29; via GLM 7,6, 12,9, 12,8; via di Xiaomi 4,6, 9,4, 9,4. **Lettori**, mediana dei secondi a pagina dove l'uscita
+li registra (W e D pulita): GLM Q8 7,31 e 11,83; Xiaomi Q8 3,78 e 7,96; GLM a piena precisione 7,27 e 15,36; Granite 2,43 e 4,70; docling 0,27 e
+0,43; dalla durata della corsa, Surya 2,7 e 6,0, Marker 0,21 e 0,31 (modo veloce). Le pagine di W, immagini più piccole, vanno più svelte di quelle
+di D (A4 a 300 punti per pollice).
 
 ### 52.9 La revisione globale indipendente (1° dicembre)
 
@@ -5040,3 +5178,27 @@ meno Xiaomi +0,29, per volume [+0,11; +0,50]); nella 1.5 detto che anche il live
 «quasi» e il modello di Apple che aumenta gli errori; tolto dalla testa delle frasi l'annuncio di una sezione che non c'era ancora; la 3.2 non sta più
 fra ciò che regge per volume (torna al centesimo e basta); la prova della 7.13 e la nota sotto la tabella pesata dello STORICO dicono lo strumento
 corretto.
+
+### 52.10 Che cosa resta
+
+- **Ancora in corsa al momento di scrivere**: GLM a piena precisione sulla forma rovinata e dots.ocr su W (rifatto da capo nella cartella
+  `…_notte_dots`); i loro numeri si aggiungono qui quando finiscono, oppure restano dichiarati mancanti.
+- **Non fatto**: una stima pesata (il campione pubblico non ha un corpus su cui pesare); tempi ed energia a Mac fermo; la prova d'ascolto del
+  maintainer; una verità di D scritta da persone per i grafici dell'ISTAT e per le tabelle dei bilanci; un giudice di un'altra famiglia.
+- **Per il prodotto, da guardare dopo** (nessun codice cambiato in questo giro): (1) le righe di tabella tolte come arredo di pagina, nella via
+  delle scansioni e anche nella lettura del PDF col testo; (2) le cadute della richiesta di oggi di Apple sulla pagina intera del quotidiano e sulla
+  Gazzetta, dove la classica regge (sul campione pubblico la classica perde meno della richiesta di oggi su tutti e tre gli insiemi); (3) la via di
+  Xiaomi sulle stampe antiche, dove perde da due a tre volte la via GLM.
+
+### 52.11 Riproducibilità
+
+Laboratorio `~/Developer/scabopdf-mac-lab/campione_pubblico_20261201/`; impronte di tutti gli strumenti in `registri/impronte_strumenti.txt`.
+Scelta e materiale: `scegli_wikisource.py` `9304b406…` (registro W `70ca930c…`), `scegli_digitali.py` `1180c68c…` (registro D `e1f106e0…`),
+`assembla_W.py` `e7ae339f…` (manifesto W `a124b2f7…`), `prepara_digitali.py` `91a5a197…` (manifesto D `e9bad320…`), `caratteristiche_p.py`
+`cddffef5…` (caratteristiche `6b410567…`), `scegli_cieca.py` `2aecac9a…` (campione del giudice `798326d4…`, della verifica `6c231712…`). Corse:
+`coda_notte_v1.sh` `8a68b89d…` e `coda_notte_v2.sh` `0a6fe1ee…`, `verita_D.sh`, `diagnosi_verita_bilanci.sh` `04839976…`; registro
+`registri/coda_notte.log`; uscite in `uscite/20261201_0e97857_mac6_*` (la corsa di dots.ocr del pomeriggio, fermata, resta in `…_dots/W` fuori dalle
+misure). Misure: `misure_p.py` `c37987e2…` → `misure/20261201_1408_20261201_0e97857_mac6_misure_p/` (`metri.json` `18d5fb9b…`), `confronti_p.py`
+`91e0992e…` (`confronti.json` `c5032781…`, 3.046 voci), `tabelle_p.py` `ea16a5bd…` (`tabelle.md`), `esplora_testo_p.py` `afa2b628…` (esplorativo).
+Giudice: `fascicoli_p.py` `dbd295b8…`, chiavi `53e81cb5…`, giudizi `a6786509…`, `accordo_p.py` `bf7b6b3b…` (`semantica/cieca/ESITO.json`).
+Verifica della verità di W: `semantica/verifica_W/VERIFICA.md` `3a0265ec…`. Revisione: `referto/revisione/`.

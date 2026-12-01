@@ -349,3 +349,30 @@ lettore di Apple è rimasto lo stesso (1.195 letture su 1.196 identiche fra il 2
 | cifre sbagliate per cento cifre vere (banco pulita: Apple / GLM / Xiaomi / voto) | 0,91 / 0,16 / 0,06 / 0,16 | § 51.2 |
 | parole fuori posto per cento (banco rovinata: Apple / GLM / Xiaomi / voto) | 7,37 / 3,29 / 3,49 / 3,25 (livello B 8,51 / 1,68 / 2,29 / 1,81) | § 51.2 |
 | Xiaomi compresso contro piena precisione, parole perse per pagina, pulita | 1,894 contro 1,906 (−0,012) | § 51.2 |
+
+## 14. Il campione pubblico (laboratorio, codice della build 6, 1° dicembre)
+
+Materiale nuovo e **a parte** (BANCO_OCR § 52): strato W, 91 pagine antiche di Wikisource con la trascrizione convalidata (25 documenti; la
+trascrizione sbaglia circa una parola su cento, § 52.0); strato D, 75 pagine di Gazzetta, Camera, ISTAT e bilanci rifatte come scansioni pulite e
+rovinate (15 documenti; la verità è la lettura dell'iPad sul PDF col testo, con due limiti dichiarati: le scritte dei grafici ISTAT e righe di
+tabella dei bilanci, § 52.2). Prima misura, senza storia; **non è omogenea con le sezioni sopra** (materiale e metro diversi: variante adattata,
+con le parole spezzate ricomposte e l'apostrofo che separa; intervalli per documenti). Campo; stato `misure/20261201_1408_20261201_0e97857_mac6_misure_p/`.
+
+| misura | via di Apple | classica | via GLM | via di Xiaomi | paragrafo |
+|---|---|---|---|---|---|
+| parole perse, W | 19,63 [10,03; 31,95] | 9,64 [6,51; 12,85] | 3,40 [1,75; 5,66] | 5,27 [3,46; 7,12] | § 52.3 |
+| idem, W senza i due documenti dalla verità dubbia | 14,16 | 9,86 | 2,45 | 5,28 | § 52.3 |
+| parole perse, D pulita | 13,04 [8,07; 18,89] | 6,59 [3,27; 11,28] | 6,05 [2,92; 10,32] | 5,22 [2,15; 9,75] | § 52.3 |
+| parole perse, D rovinata | 12,34 [7,42; 18,12] | 7,16 [3,87; 11,73] | 7,82 [4,46; 11,78] | 5,25 [2,16; 9,72] | § 52.3 |
+| *esplorativo*: Gazzetta e Camera, pulita / rovinata | 8,58 / 8,04 | 1,89 / 2,83 | 1,56 / 4,39 | 0,42 / 0,57 | § 52.4 |
+| stampe del Cinque e Seicento (24 pagine) | 14,44 | 14,97 | 5,42 | 10,48 | § 52.4 |
+| bilanci, D pulita (20 pagine; indicativo) | 31,03 | 23,03 | 14,29 | 14,66 | § 52.4 |
+| righe dei bilanci tolte come arredo di pagina (per cento delle parole estratte) | 657 (18,3) | 821 (19,4) | 538 (13,4) | 480 (11,5) | § 52.4 |
+| plausibili inventate per mille / fuori posto per cento, W | 12,75 / 4,85 | 13,35 / 6,59 | 2,65 / 1,93 | 4,75 / 1,78 | § 52.5 |
+| giudice alla cieca, 12 pagine: vittorie contro la via di Apple | — | — | 10 su 12 (Apple 1, pari 1) | 10 su 12 (Apple 0, pari 2) | § 52.7 |
+| secondi a pagina, catena intera, W / D pulita (pomeriggio, indicativi) | 0,34 / 0,48 | 0,26 / 0,32 | 7,6 / 12,9 | 4,6 / 9,4 | § 52.8 |
+
+Lettori del laboratorio, parole perse W / D pulita / D rovinata: Surya 2,28 / 2,55 / 2,72; GLM compresso da solo 2,97 / 3,97 / 5,74; GLM a piena
+precisione 3,06 / 5,55 / (in corsa); Xiaomi compresso da solo 4,90 / 3,12 / 3,17; Marker (modo veloce) 7,02 / 5,08 / 5,51; docling 13,93 / 4,85 /
+5,38; Granite 18,29 / 16,93 / 18,34; dots.ocr su W (in corsa). **Contro i libri di studio** (§ 13, verità senza testatine): le stesse quattro vie
+perdevano fra 0,76 e 1,56 per documento sul banco; il confronto è affiancato, non appaiato (§ 52.6).
