@@ -863,7 +863,7 @@
 
 ### 9.4 La pagina di giornale: solo i titoli
 - **Frase**: «Su una pagina intera di un quotidiano del 1922, il lettore di Apple nel modo che l'app usa oggi legge solo i titoli: poco più di duecento parole su quasi milleottocento. Nel modo classico le legge quasi tutte.»
-- **Numero**: 33 righe e 233 parole contro 230 righe e 1.786 parole della richiesta classica, sulla stessa immagine; parole perse sulla pagina: via di Apple 87,85 per cento, via GLM 15,60, via di Xiaomi 3,11.
+- **Numero**: 33 righe e 233 parole contro 230 righe e 1.786 parole della richiesta classica, sulla stessa immagine; parole perse sulla pagina: via di Apple 87,85 per cento, classica 4,78, via GLM 15,60 (anche GLM da solo: la sua lettura si ferma prima della fine), via di Xiaomi 3,11, Surya 6,51. Sulle quattro pagine a colonne strette del giornale dell'Ottocento tutte le letture stanno fra 0,7 e 3 per cento.
 - **Prova**: campo (BANCO_OCR § 52.4 e § 52.7; controllo sull'immagine e giudice alla cieca). Una pagina sola, con una verità dubbia (9.2).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 52.4.

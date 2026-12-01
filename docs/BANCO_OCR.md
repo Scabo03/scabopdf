@@ -5025,7 +5025,9 @@ D pulita, parole perse per tipo (tutte indicative: 3 o 4 documenti per tipo):
 - **Caratteri antichi**: le stampe del Cinque e Seicento sono le più difficili per tutti. Sulle stampe la via di Xiaomi perde da due a tre volte la
   via GLM; la via di Apple storpia la s lunga (giudice, § 52.7).
 - **Il quotidiano**: sulla pagina intera del 1922 (1.737 parole) la richiesta di oggi di Apple legge solo i titoli: 33 righe e 233 parole, contro
-  230 righe e 1.786 parole della richiesta classica sulla stessa immagine; l'88 per cento delle parole perse.
+  230 righe e 1.786 parole della richiesta classica sulla stessa immagine; l'88 per cento delle parole perse. Su quella pagina, fitta e a molte
+  colonne, anche GLM perde il 15,6 per cento, già da solo (il giudice: la lettura «si ferma prima della fine»), Surya 6,5, Xiaomi 3,1, la classica
+  4,8. **Colonne strette**: sulle quattro pagine a colonne del giornale dell'Ottocento (736 parole) tutte le letture stanno fra 0,7 e 3 per cento.
 - **La Gazzetta**: su 12 pagine delle 20, a una o a due colonne, la richiesta di oggi di Apple perde fra 107 e 260 parole per pagina; la classica,
   sulle stesse 12 pagine, fra 4 e 76 (e su un'altra pagina è la classica a perderne di più: 154 contro 36).
 - **Carta ingiallita**: le pagine ingiallite perdono *meno* per tutti (via di Apple 10,71 contro 23,04, via GLM 1,41 contro 4,16), ma sono quasi
