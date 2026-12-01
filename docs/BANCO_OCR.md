@@ -4772,11 +4772,17 @@ Elenco e metodo scritti nel diario alle 23:15, prima di misurare. In ordine di u
    già pubblicate che confrontano Apple coi modelli sul livello B o sulle stime pesate che lo usano: 1.4, 3.10, 4.18, 5.4 (note nelle frasi, voce 7.13).
    La stima pesata sul corpus del § 48 (Apple 1,84, GLM 3,07) usa il livello B: rifatta nella voce 9. Avvertenza: togliere le pagine col difetto
    toglie anche i codici e le pagine a due colonne, dove il lettore di Apple va bene; la stima giusta è quella della voce 9.
-9. **Una verità senza testatine per le pagine prese da sole** (metodo nel diario prima della misura; `vst_m.py`, seconda versione, che toglie dalla
+9. **Una verità senza testatine per le pagine prese da sole** (metodo scritto nel diario prima di lanciare le corse, ma con un'ora sbagliata nel
+   titolo, 01:12 invece di prima delle 01:07, quando sono cominciate: dalle date dei file non si può verificare; `vst_m.py`, seconda versione, che toglie dalla
    verità dei documenti di una pagina le parole delle righe che il metro stesso chiama testatine e piè di pagina, `numeri.furniture_pagina`, una
    occorrenza per parola, e lascia com'è la verità dei documenti di più pagine; stati `…_m_vstb_*`; stima pesata con `pesata_corpus.py` del 28 novembre
-   senza modifiche). Parole tolte: banco 387 su 14.775 (32 documenti di una pagina), livello B 2.788 su 102.903 (204 pagine), ruotate 336 (30 pagine).
-   Le testatine che un lettore tiene diventano parole in più (Apple sulle ruotate 16,9 per mille contro 3-4 dei modelli). Parole perse:
+   senza modifiche). Parole tolte: banco 387 su 14.775 (32 documenti di una pagina; nel metro del testo ne entrano 26, 297 parole su 10.471), livello B
+   2.788 su 102.903 (204 pagine), ruotate 336 (30 pagine). Le testatine che un lettore tiene diventano parole in più (Apple sulle ruotate 16,9 per mille
+   contro 3-4 dei modelli). **Avvertenza** (campo della revisione indipendente): la regola tocca anche righe di corpo nella fascia dell'8 per cento (sulle
+   pagine toccate del livello B 112 righe di almeno dieci parole, 40 sui codici); delle parole tolte i modelli ne avevano perse circa due su tre e Apple
+   una su dieci, quindi sono soprattutto testatine, ma sui codici la regola perdona a Xiaomi 778 parole mentre lo scarto fra Apple e Xiaomi lì è di circa
+   80: il confronto fra Apple e Xiaomi sui codici dipende anche dalla regola; i numeri di pagina da soli restano nella verità (un piccolo vantaggio ad
+   Apple). Parole perse:
 
 | lettura | banco, per documento (pulita / rovinata) | livello B, per pagina (pulita / rovinata) | ruotate | pesato sul corpus (pulita) |
 |---|---|---|---|---|
