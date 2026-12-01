@@ -299,6 +299,11 @@ maintainer, verità su più scansioni vere, l'iPad, secondi campioni alla cieca 
 intero, l'energia delle strategie combinate a Mac fermo, verità della ricerca a mano, il perché del disordine sulle rovinate; il giro della decisione
 28 (richiesta classica con una stretta sulle testatine) ha un motivo misurato, più piccolo di come sembrava prima della revisione.
 
+**Revisione indipendente** (sotto-agente nuovo, tre letture; referto nel laboratorio, `referto/REVISIONE_INDIPENDENTE_NOTTE.md`): ogni numero
+ricontato; la prima lettura ha trovato il difetto delle testatine e quattro rilievi bloccanti, la seconda uno (il «nove decimi» della 5.10), la terza
+«da fondere»; tutto corretto prima della fusione. Un push del ramo partito nello stesso comando del controllo del testo dei volumi, con una locuzione
+comune segnalata: commit corretto e ramo ripubblicato prima della fusione (diario). Ramo fuso in avanti veloce in main e cancellato.
+
 **Che cosa resta**: l'iPad in un giro a parte (A14, ricerca, lettore di Apple sul dispositivo); le proposte qui sopra; dal 2.77 la proposta sul disco
 (simulatori, archivi, pesi del correttore, compressioni) resta al maintainer.
 
