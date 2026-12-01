@@ -1657,6 +1657,9 @@ libri che hanno solo le parole, i più pesanti.
 - **Tempi** (Mac, le 2.402 ricerche della misura, nessun'altra corsa pesante, campo): prima mediana 0,03 s e 90° percentile 0,06 s; dopo 0,20 s e
   0,85 s. Ogni parola costa una scansione di ogni libro: senza la regola dei tre caratteri il 90° percentile era 1,2 s. Sull'iPad non è
   misurato. Il rimedio, se servirà, è contare tutte le parole in una passata sola, oppure il formato con i confini dei blocchi.
+- *Nota del 1° dicembre* (revisione globale, `docs/BANCO_OCR.md` § 52.9): «trovato» vuol dire che il libro giusto è fra i libri proposti, di
+  solito dieci su 55 (ultima colonna); dieci libri presi a caso lo conterrebbero circa 18 volte su cento (dedotto). Gli intervalli ricampionano le
+  domande, che vengono da pochi libri (gli indici di cinque manuali e di due codici, § 1.6): sono un po' stretti. Le frasi 6.1 e 6.2 ora lo dicono.
 
 ## 13. Le impostazioni della ricerca, opzione per opzione (giro «scansioni, ricerca e build», 28 novembre 2026)
 

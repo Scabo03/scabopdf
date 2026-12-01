@@ -63,13 +63,15 @@ Apple 1,64, GLM 5,20, Xiaomi 3,17; tabelle (37) 14,75, 7,55, 3,26; sommari e ind
 0,79. *Non omogeneo* con le righe per insieme (sottoinsiemi delle stesse pagine).
 
 **Pesato sul corpus** (livello B + estensione insieme, metro per pagina, pesi delle pagine del corpus). Serie omogenea, rifatta dal doppio
-controllo del 28-29 novembre (§ 10) con il metodo del 28 novembre (pesi ricalcolati sulle 463 pagine con la verità, stesso strumento):
+controllo del 28-29 novembre (§ 10) con il metodo del 28 novembre (pesi ricalcolati sulle 463 pagine con la verità, stesso strumento), **e
+ricalcolata il 1° dicembre con lo strumento corretto** (revisione globale, BANCO_OCR § 52.9: lo strumento contava come perse le parole lette male
+delle pagine senza parole perse; valori di prima nel § 7; campo, `campione_pubblico_20261201/strumenti/pesata_corpus_v2.py`):
 
 | versione | commit | via di Apple | via GLM |
 |---|---|---|---|
-| fotografia (laboratorio) | `13d02d9` | 7,08 [5,40; 8,96] | 6,74 [5,04; 8,60] |
-| Mac build 3 e 4 (= le migliorie nuove spente) | `4e470ce`, `8d05735` | 7,08 [5,40; 8,96] | 8,14 [6,24; 10,12] (+1,40 [+0,63; +2,23] per la guardia stretta tolta) |
-| Mac build 5 | `5ef516d` | 1,84 [1,43; 2,37] | 3,07 [2,43; 3,87] |
+| fotografia (laboratorio) | `13d02d9` | 7,06 [5,38; 8,94] | 6,71 [5,00; 8,57] |
+| Mac build 3 e 4 (= le migliorie nuove spente) | `4e470ce`, `8d05735` | 7,06 [5,38; 8,94] | 8,13 [6,24; 10,12] (+1,43 [+0,65; +2,25] per la guardia stretta tolta) |
+| Mac build 5 | `5ef516d` | 1,82 [1,41; 2,34] | 3,06 [2,43; 3,86] |
 
 Fonte e prova: la riga «build 3 e 4» (le migliorie del 28 spente, identiche alla via della build 4) è del § 48 (campo il 28 novembre), come la
 stima della regola delle colonne (`fdbf30e`); la fotografia e la build 5 (identica a `fdbf30e`) sono campo del doppio controllo (dati grezzi degli stati del laboratorio; la build 5 identica al centesimo a `fdbf30e`: prima era *dedotta*).
@@ -182,6 +184,7 @@ dell'app qui sopra). Sull'iPad i tempi della ricerca non sono mai stati misurati
 | parole fuori dalla lettura della via delle scansioni che erano glosse finte | 82 per cento | § 48 (prima stesura) | *non verificato* (stima non ritrovata in un'uscita salvata; la T8 dà il 64 per cento con Apple e il 74 con GLM) | § 48 (`71e0f7d`) |
 | energia di un libro di 300 pagine con GLM | 650 J a pagina, 54 Wh (codice della fotografia del laboratorio `13d02d9`, 300 pagine lette, telemetria letta ogni secondo) | § 37, T29 | 686 J a pagina, 57 Wh netti (codice della build 5, accumulatori, prime 60 pagine e proiezione): *non omogeneo*, codice, metodo e materiale insieme | BANCO_OCR § 49.2 (giro «chiusura, misure e correttore») |
 | memoria della via delle scansioni, lettore di Apple | «mezzo gigabyte» (0,54-0,58 GB) | § 48, frase 5.3 | vero per i documenti brevi; la memoria cresce con le pagine: 2,57 GB per un libro di 300 pagine (la T29 l'aveva già mostrato per i libri lunghi: 2,3 GB d'impronta, § 37) | BANCO_OCR § 49.2 |
+| stime pesate sul corpus (via di Apple / via GLM, pulita) | fotografia 7,08 / 6,74; build 3 e 4 7,08 / 8,14; build 5 1,84 / 3,07; verità senza testatine 1,79 / 1,91, classica 1,40, Xiaomi 1,11 (con le testatine 1,92 / 3,07, classica 1,52, Xiaomi 2,23) | § 48, § 51.2 voce 9, frasi 1.4-1.6, 4.22, 5.4, 7.13 | 7,06 / 6,71; 7,06 / 8,13; 1,82 / 3,06; 1,76 / 1,90, classica 1,37, Xiaomi 1,11 (1,90 / 3,06, 1,50, 2,22); rovinata build 5 1,98 / 2,99; differenze appaiate cambiate di qualche centesimo (GLM contro Apple senza testatine +0,14 [−0,60; +0,91]); nessuna frase detta in onda cambia per questo | revisione globale del 1° dicembre, BANCO_OCR § 52.9 (strumento `pesata_corpus.py`: `get("perse", parole_vere − uguali)` contava come perse le parole lette male delle pagine senza parole perse; corretto in `pesata_corpus_v2.py`) |
 
 La ricerca nella storia del repo dei numeri cambiati (`git log -S`) è cominciata da questi; il doppio controllo del 28-29 novembre (§ 10) ne
 ha aggiunto due e ha corretto il rapporto dell'energia; il giro «chiusura, misure e correttore» ne ha aggiunto due (energia del libro e memoria).
@@ -223,7 +226,7 @@ in righe che mancavano, in equivalenze che non reggevano e in confronti non dett
 | scansioni vere, build 2 (§ 2) | riga «fotografia (= build 2 sulle pagine diritte)»: Apple 20,20, GLM 19,84 | riga nuova «Mac build 2»: Apple 27,25, GLM 27,02 (§ 34; inventate 11 e 8, domande 25 e 25, coppie 32); la fotografia resta come stato di laboratorio | l'equivalenza «fotografia = build 2» vale sul banco, senza pagine ruotate, ed era stata estesa alle scansioni vere, dove 32 pagine su 75 sono ruotate |
 | sezione 8, prima frase | «con GLM da 19,84 a 2,80 alla build 3; con Apple da 20,20 a 5,29 alla build 4» | GLM 27,0 → 2,8 (build 2 → 3); Apple 27,3 → 20,2 → 5,3 (build 2 → 3 → 4) | 19,84 e 20,20 erano di uno stato mai caricato |
 | pagine ruotate, build 2 (§ 2) | «non misurata con questo metro» | Apple 18,06, GLM 17,77 sulle 72 pagine (a 90 e 270 gradi 26,18 e 25,91) | il taglio del terzo alto era stato letto come «non confrontabile»: la misura c'era |
-| stima pesata sul corpus (§ 2) | «stessi pesi» del § 35.1; fotografia 7,13 e 6,78; build 3 e 4 non misurate; build 5 dedotta | serie omogenea col metodo del 28 novembre: fotografia 7,08 e 6,74, build 3 e 4 7,08 e 8,14, build 5 1,84 e 3,07 (misurata) | i pesi del 28 novembre si calcolano sulle 463 pagine con la verità, quelli del § 35.1 sulle 485 |
+| stima pesata sul corpus (§ 2) | «stessi pesi» del § 35.1; fotografia 7,13 e 6,78; build 3 e 4 non misurate; build 5 dedotta | serie omogenea col metodo del 28 novembre: fotografia 7,08 e 6,74, build 3 e 4 7,08 e 8,14, build 5 1,84 e 3,07 (misurata; corretti il 1° dicembre di 1-3 centesimi per un difetto dello strumento: § 7) | i pesi del 28 novembre si calcolano sulle 463 pagine con la verità, quelli del § 35.1 sulle 485 |
 | tempi della T29 (§ 6) | «0,28 s» e «11,7 s» a pagina | mediane; medie 0,31 e 11,79 s; detto il materiale (300 pagine di un volume denso) | messi in fila con le medie del 28 novembre su 41 pagine di altro materiale: «da 0,28 a 0,36» non è un rallentamento |
 | sonda di Xiaomi (§ 6) | 6,4 e 8,6 s a pagina | del solo lettore; la via intera 7,2 e 9,2 s | il campo letto era il tempo del lettore |
 | ricerca nel libro, build 68 (§ 5) | 0,78 fra i primi dieci senza avvertenza | limite superiore, per righe 0,760-0,779 | l'avvertenza stava solo nella sezione 9 |
@@ -338,7 +341,7 @@ lettore di Apple è rimasto lo stesso (1.195 letture su 1.196 identiche fra il 2
 | banco senza il difetto (153 pagine; Apple / GLM / Xiaomi) | 2,56 / 1,56 / 1,32 | § 51.2 |
 | **verità senza testatine**: banco per documento, pulita (Apple / classica / GLM / Xiaomi / voto) | 1,56 / 0,98 / 0,95 / 0,76 / 0,76 | § 51.2, voce 9 |
 | idem, livello B per pagina, pulita | 2,14 / 1,46 / 1,58 / 1,04 / 1,12 | § 51.2, voce 9 |
-| idem, pesato sul corpus, pulita (Apple / classica / GLM / Xiaomi; prima 1,92 / 1,52 / 3,07 / 2,23) | 1,79 / 1,40 / 1,91 / 1,11 | § 51.2, voce 9 |
+| idem, pesato sul corpus, pulita (Apple / classica / GLM / Xiaomi; prima 1,90 / 1,50 / 3,06 / 2,22; strumento corretto il 1° dicembre, § 7: prima della correzione 1,79 / 1,40 / 1,91 / 1,11 e 1,92 / 1,52 / 3,07 / 2,23) | 1,76 / 1,37 / 1,90 / 1,11 | § 51.2, voce 9; § 52.9 |
 | idem, codici del livello B (Apple / GLM / Xiaomi; frase 4.18: prima 1,64 / 5,20 / 3,17 con la build 5) | 1,39 / 3,11 / 1,17 | § 51.2, voce 9 |
 | idem, due velocità, Xiaomi sul 30 % / sul 50 % (Apple 2,06, Xiaomi su tutte 1,16) | 1,28 / 1,21 | § 51.2, voce 9 |
 | cifre sbagliate per cento cifre vere (banco pulita: Apple / GLM / Xiaomi / voto) | 0,91 / 0,16 / 0,06 / 0,16 | § 51.2 |

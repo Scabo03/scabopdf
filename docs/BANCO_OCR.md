@@ -4055,6 +4055,10 @@ nelle righe grezze del lettore di Apple: instabilità del lettore sotto carico, 
 | metro dei blocchi, banco: difetti | 802 → 810 | 735 → 751 | 730 → 730 | 775 → 781 |
 | metro dei blocchi, banco: false note | 86 → 86 | 79 → 79 | 65 → 57 | 87 → 78 |
 
+*Corretto il 1° dicembre* (revisione globale, § 52.9): lo strumento delle stime pesate contava come perse le parole lette male delle pagine senza
+parole perse; con lo strumento corretto la riga «pesate sul corpus» diventa 7,06 → 1,82 (−5,24 [−7,02; −3,56]), 6,42 → 1,98 (−4,44 [−6,08; −2,91]),
+8,13 → 3,06 (−5,07 [−6,84; −3,41]), 7,15 → 2,99 (−4,17 [−5,78; −2,67]) (campo): differenze invariate al decimo.
+
 Le tabelle degli estratti sono contate, come nel § 47, sulla pagina della regione accettata dalla guardia. Contate sulla pagina dove l'annuncio si sente
 sono 53, 47 e 49 (Apple pulita, Apple degradata, GLM pulita; ricontate dalla revisione indipendente): 6, 5 e 5 annunci cadono una pagina prima, sulle tabelle
 che continuano da una pagina all'altra; e gli annunci impilati (due o più «Tabella» di fila prima di un solo blocco di testo) passano da 1, 1 e 3 punti a 7, 6 e
@@ -4803,6 +4807,11 @@ Elenco e metodo scritti nel diario alle 23:15, prima di misurare. In ordine di u
    ovunque; GLM e il lettore di Apple pesati come nel corpus sono pari (GLM meglio su tabelle, indici e note dense, Apple sui codici a due colonne, dove
    perde meno di metà di GLM e poco più di Xiaomi); la richiesta classica è pari a GLM; la 5.10 corretta regge. Correzioni nelle frasi 1.4, 3.10, 4.18,
    4.22, 5.4, 5.10 e 7.13.
+   *Corretto il 1° dicembre* (revisione globale, § 52.9): con lo strumento delle stime pesate corretto la colonna «pesato sul corpus» diventa Apple
+   1,76 (prima 1,90), classica 1,37 (1,50), GLM 1,90 (3,06), Xiaomi 1,11 (2,22); GLM contro Apple +0,14 [−0,60; +0,91], Xiaomi contro Apple −0,65
+   [−1,20; −0,23], Xiaomi contro GLM −0,80 [−1,51; −0,23], classica contro GLM (GLM meno classica) +0,53 [−0,20; +1,33], Xiaomi meno classica −0,26
+   [−0,80; +0,14] (campo). Raggruppando per volume invece che per pagina, sul banco GLM contro Apple diventa [−1,44; +0,07] e la classica contro Xiaomi
+   [−0,14; +0,64]: non sono sicuri; Xiaomi contro Apple regge ([−1,86; −0,13]).
 
 **In proposta, fuori dal tempo della notte**: una verità senza testatine scritta per bene per le pagine prese da sole (la voce 9 le toglie con la
 regola del metro: una riga di corpo nella fascia dell'8 per cento verrebbe tolta anche lei, e una testatina di una parola sola, come il numero di
@@ -4906,3 +4915,61 @@ le immagini di W nelle larghezze fisse di Wikimedia (mio errore: le prime 40 imm
 più strette di 960 pixel scartate (prima prova a 1.280, che scartava quasi tutte le stampe antiche); la filigrana fra le parole da non leggere.
 Prova del metro con la verità contro sé stessa (D): zero parole perse, zero lettere e cifre, zero fuori posto (campo). Prova da capo a fondo, di
 giorno, col solo lettore di Apple su due documenti, in cartelle a parte che non entrano nelle misure (campo).
+
+### 52.9 La revisione globale indipendente (1° dicembre)
+
+**Chi e come** (campo). Un sotto-agente nuovo, che non aveva visto il lavoro, in due fasi. *Prima fase* (09:44-10:24): senza aprire il repository né
+il laboratorio, ha cercato in rete metodi e protocolli riconosciuti per misurare gli OCR e per raccogliere, analizzare e riportare i dati, e ne ha
+ricavato una **lista di controllo** di 61 voci su sette temi (errori di caratteri e di parole; ordine e impaginazione; costruzione e dichiarazione
+della verità; intervalli e confronti con dati raggruppati; risultati esplorativi; giudici alla cieca e modelli come giudici; riproducibilità e
+comunicazione al pubblico), 21 da correggere prima di dire un numero in onda, 15 a una condizione, 15 con un'avvertenza, 10 per dopo, con 90 fonti
+(laboratorio, `referto/revisione/LISTA_DI_CONTROLLO.md`, impronta `bff4d962…`). *Seconda fase* (10:25-10:48): con la lista, le frasi per intero, il
+metodo e i § 49-51 di questo documento, le parti pertinenti di BANCO_EMBEDDING, BANCO_CORRETTORE e STORICO_MISURE, e **una trentina di numeri
+ricalcolati dai dati grezzi** del laboratorio con tre programmi suoi (impronte `cfc5d81a…`, `23196ed3…`, `15881518…`, riportati nel referto),
+ricampionando per pagina, per documento e **per volume** (i 52 documenti del banco vengono da 20 volumi, il livello B con l'estensione da 51).
+Referto: `referto/revisione/REVISIONE_GLOBALE.md` (impronta `20970298…`). Dichiara due limiti d'indipendenza: l'ambiente gli ha mostrato da sé le
+regole del progetto e i titoli degli ultimi commit; ed è un modello della stessa famiglia dei giudici alla cieca dei giri, di chi ha trascritto la
+verità delle scansioni vere e di chi ha fatto le misure.
+
+**Che cosa regge** (campo della revisione): i numeri ricontati tornano al centesimo coi dati grezzi, salvo le stime pesate; reggono anche
+raggruppando per volume Xiaomi meglio di Apple e di GLM con la verità senza testatine (banco pulito, livello B rovinato, stima pesata), le cifre
+(2.10: GLM contro Apple −0,75, per volume [−1,01; −0,23]), l'ordine delle parole sulle pagine rovinate (2.9: −4,08, per volume [−5,37; −2,73]), il voto
+e le righe rimesse contro GLM sul banco (4.20, 4.21), il salto della build 5 (3.2); il metodo scritto prima, le correzioni con l'ora e il motivo, le
+misure esplorative dichiarate nelle prove sono pratiche che la lista chiede.
+
+**Da correggere prima della trasmissione (7 voci), tutte corrette in questo giro**:
+1. *Le stime pesate sul corpus* (A1): lo strumento (`giro_scansioni_ricerca_build_20261128/strumenti/pesata_corpus.py`) prendeva le parole perse
+   con `get("perse", parole_vere − uguali)`: dove una pagina non ha parole perse il metro non scrive la chiave, e lo strumento contava come perse le
+   parole lette male. **Verificato da me** (campo: lo strumento di prima ridà i numeri pubblicati, la copia corretta `pesata_corpus_v2.py` del
+   laboratorio di questo giro, con `get("perse", 0)` come `confronto_g.py`, dà i valori nuovi): fotografia e build 3-4 7,08 → 7,06 (Apple), build 4
+   GLM 8,14 → 8,13, build 5 1,84 → 1,82 e 3,07 → 3,06, rovinata 2,00 → 1,98; verità senza testatine Apple 1,79 → 1,76, GLM 1,91 → 1,90, classica 1,40
+   → 1,37, Xiaomi 1,11 invariato; GLM contro Apple +0,12 → +0,14 [−0,60; +0,91]. Nessuna frase detta in onda cambia per questo; i numeri sì
+   (le frasi da 1.4 a 1.6, poi 4.22, 5.4 e 7.13; nel § 48 e nel § 51.2 voce 9 una nota; nello STORICO_MISURE i paragrafi delle stime pesate e dei
+   valori corretti).
+2. *Frase 1.4 e 7.13* (A2): «sul banco più dei modelli» regge contro Xiaomi (per volume [−1,86; −0,13]) ma non contro GLM: −0,64 punti, per pagina
+   [−1,03; −0,24], **per volume [−1,44; +0,07]** (**verificato da me** col programma della revisione, campo). Frase 1.4 riscritta: «sul banco più di
+   Xiaomi, mentre con GLM la differenza non è sicura».
+3. *Frase 4.22* (A3): «più di Xiaomi» non è sicuro nemmeno sul banco: classica meno Xiaomi +0,31, per volume [−0,14; +0,64] (verificato da me);
+   frase: «rispetto a Xiaomi un po' di più, ma la differenza non è sicura». Regge per volume il calo contro la richiesta di oggi ([−1,27; −0,23]).
+4. *I campi «Frase»* (A4) di 1.4, 3.10, 4.18, 5.4 contenevano ancora parole che le loro note vietavano: riscritti con la versione buona, le parole
+   vecchie spostate in «Storia» con «non si dice più»; la 3.10 ora dice «circa una parola su cento».
+5. *Frase 5.4* (A5): confrontava i lettori sulle quattordici pagine vere, troppo poche (togliendo una pagina GLM contro Apple scende da −2,49 a −0,38;
+   prova a segni cambiati sugli 8 documenti p = 0,44): riscritta, e aggiunta all'elenco della 3.12.
+6. *Frasi 6.1 e 6.2* (A6): «trova il libro giusto» vuol dire «il libro giusto è fra i dieci che propone» (dieci libri a caso su 55 lo conterrebbero
+   circa 18 volte su cento): riscritte; nota nel BANCO_EMBEDDING § 12.5.
+7. *Frase 6.4* (A7): «sempre al primo posto» per l'articolo col nome del codice è quasi per costruzione (la verità usa la stessa regola del salto); il
+   controllo indipendente c'è solo sul codice civile (100 su 100): riscritta.
+
+**Da dire con un'avvertenza (12 voci)**: messe in testa a `docs/FRASI_TRASMISSIONE.md` («Che cosa contano i numeri, e le avvertenze da dire») e
+nelle voci: le parole perse contano la lettura dell'app sul PDF col testo, non una trascrizione (B1); le lettere sbagliate non sono il tasso d'errore
+dei banchi pubblici (B2); maiuscole e accenti non contano (B3); le frasi esplorative si dicono con un'avvertenza (B4); giudici e verità delle
+scansioni vere fatti da modelli della stessa famiglia (B5: 3.11, 4.13, 3.12); gli intervalli per pagina e per volume (B6); le migliorie misurate
+dove il difetto era stato trovato (B7); 4.20 sulle scansioni vere (B8); 1.1 senza «due centesimi» (B9); gli intervalli della ricerca e il «fino a
+quasi otto volte su dieci» della 6.3 (B10); la 4.17 accorciata (B11); i lettori del laboratorio sulle pagine prese da sole (B12: 1.2, 4.1, 4.6, 4.7).
+
+**Consigli per dopo (10 voci)**, nessuno fatto in questo giro: strumenti con prove automatiche (una chiave mancante vale zero); intervalli per volume
+come regola per ogni «meglio» o «sicuro», e per i due codici nessuna inferenza oltre quei due volumi; una verità delle scansioni vere più grande,
+scritta due volte da persone diverse senza la bozza di un lettore in gara, con l'accordo misurato; la verità senza testatine scritta pagina per
+pagina; un insieme di pagine mai usato per mettere a punto, su cui misurare per primo ogni miglioramento; giudici di un'altra famiglia o persone (la
+prova d'ascolto del maintainer), con l'ordine scambiato e l'accordo misurato; accenti e maiuscole misurati a parte; per la ricerca, verità
+indipendenti e intervalli per libro; un piano scritto prima delle prove; numeri per volume e programmi senza testo per il pubblico.
