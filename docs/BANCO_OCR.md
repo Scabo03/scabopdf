@@ -4916,6 +4916,15 @@ più strette di 960 pixel scartate (prima prova a 1.280, che scartava quasi tutt
 Prova del metro con la verità contro sé stessa (D): zero parole perse, zero lettere e cifre, zero fuori posto (campo). Prova da capo a fondo, di
 giorno, col solo lettore di Apple su due documenti, in cartelle a parte che non entrano nelle misure (campo).
 
+**La verifica alla cieca della verità di W** (campo, 10:40-11:02, sotto-agente nuovo, una pagina per tipo fissata prima, parola per parola contro
+l'immagine ingrandita; referto nel laboratorio, `semantica/verifica_W/VERIFICA.md`, impronta `3a0265ec…`): **32 discrepanze su 3.231 parole, 9,9
+per mille**; zero sul libro dell'Ottocento e sulla stampa del Settecento, 7,3 per mille negli atti (la trascrizione legge tre volte la s lunga come
+f), 7,9 nella rivista, 12,7 nel giornale (che omette anche un riquadro pubblicitario di 12 parole: 19,6 contandolo), 20,7 nella stampa del Seicento;
+nel giornale e nella stampa antica le differenze sono di parole, non di lettura, e sembrano prese da un'altra edizione (dedotto dal verificatore),
+anche se le pagine risultano convalidate. Conseguenze, decise prima delle corse: la verità resta com'è; **un controllo di sensibilità** con lo strato
+W senza quei due documenti; e ogni numero su W dice che la verità stessa sbaglia circa una parola su cento, un errore che il margine degli
+intervalli non copre.
+
 ### 52.9 La revisione globale indipendente (1° dicembre)
 
 **Chi e come** (campo). Un sotto-agente nuovo, che non aveva visto il lavoro, in due fasi. *Prima fase* (09:44-10:24): senza aprire il repository né
