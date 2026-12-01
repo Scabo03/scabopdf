@@ -4780,7 +4780,9 @@ Strumenti nuovi in `strumenti/` del laboratorio (impronte SHA-256, primi otto ca
 (cresciuto stanotte solo per aggiunte: conteggi, parole in più, le ruotate), `verifica_due_velocita.py` `8ae01db9`, `xiaomi_q8_hf.py` `4e8f6a63`,
 `vere_gruppi.py` `28c12c81`, `due_velocita_meta.py` `2bcff800`, `due_velocita_pareggi.py` `77807e5f`, `ordine_m.py` `a8a3a63d`, `ordine_conti.py`
 `12c4838d`, `ordine_blocchi.py` `98de548c`; dopo la revisione indipendente `testatine_split.py` `b9b45092`, `situazioni_testatine.py` `0d203a73`,
-`confronto_pulito.py` `1407da8e`, `due_velocita_pulita.py` `354a1a3e`, `energia_classica.py` `b707bef8` (uscite in `misure/20261201_energia_classica/`).
+`confronto_pulito.py` `1407da8e`, `due_velocita_pulita.py` `354a1a3e`, `due_velocita_materiale.py` `6bd538fc`, `energia_classica.py` `b707bef8` (uscite
+in `misure/20261201_energia_classica/`). Revisione indipendente in tre letture (referto `referto/REVISIONE_INDIPENDENTE_NOTTE.md` del laboratorio): ogni
+numero ricontato; i rilievi bloccanti (5.10, 4.22, 4.21, 8.3, poi il «nove decimi» della 5.10) corretti prima della fusione; verdetto finale «da fondere».
 Uscite in `uscite/20261130_0e97857_mac6_*`; misure in `banco_ocr/migliorie/misure/20261130_0e97857_mac6_m_*`
 e `20261129_0e97857_mac6_m_ordine_*`; conti in `misure/20261130_lacune/`. Nessuna cartella di misura sovrascritta (una prima corsa dell'ordine sul
 livello B con un aggancio sbagliato è tenuta com'è e dichiarata nel diario).
