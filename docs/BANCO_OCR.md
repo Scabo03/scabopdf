@@ -4825,3 +4825,84 @@ numero ricontato; i rilievi bloccanti (5.10, 4.22, 4.21, 8.3, poi il «nove deci
 Uscite in `uscite/20261130_0e97857_mac6_*`; misure in `banco_ocr/migliorie/misure/20261130_0e97857_mac6_m_*`
 e `20261129_0e97857_mac6_m_ordine_*`; conti in `misure/20261130_lacune/`. Nessuna cartella di misura sovrascritta (una prima corsa dell'ordine sul
 livello B con un aggancio sbagliato è tenuta com'è e dichiarata nel diario).
+
+## 52. Giro «campione pubblico e revisione globale» — materiale pubblico nuovo, lettori al loro meglio e vie dell'app, revisione globale (1-2 dicembre 2026)
+
+> Perimetro: solo laboratorio e documenti; il codice delle app non cambia. Codice misurato: la via delle scansioni del Mac della **build 6**
+> (`0e97857`, identico a main in `app/`), officina `giro_chiusura_misure_correttore_20261128/officine/20261129_933867f_mac5+` (impronta
+> `5445059a…`). Laboratorio `~/Developer/scabopdf-mac-lab/campione_pubblico_20261201/` (diario, `METODO.md`, registri delle fonti, strumenti con
+> le impronte, uscite e misure in cartelle nuove col prefisso `20261201_0e97857_mac6`). Il materiale nuovo si chiama **campione pubblico** e sta a
+> parte: i suoi numeri non si mescolano a quelli del banco, del livello B e delle scansioni vere dei giri precedenti, e ogni frase nuova dice su
+> quale materiale vale. Nel repo solo numeri e descrizioni per caratteristiche: nessun titolo, autore, nome di file d'origine, nessun testo.
+> Etichette: campo, fonte, dedotto, non verificato.
+
+### 52.0 Il metodo, fissato prima delle corse (`METODO.md` del laboratorio, impronta `63ef1e0c…`, scritto alle 10:05 del 1° dicembre; le deviazioni, tutte prima di ogni corsa e di ogni uscita, nel suo registro e qui sotto)
+
+**Il materiale, in due strati** (campo; scelta con regole fisse scritte nei programmi di scelta prima di scaricare; nessuna pagina scelta a mano).
+- **W, scansioni vere con la trascrizione convalidata**: pagine di it.wikisource con la scansione accanto al testo «convalidato», cioè riletto da
+  due persone diverse (fonte: https://wikisource.org/wiki/Help:Page_status, 1° dicembre). Candidati: gli indici interamente convalidati trovati
+  con ricerche salvate, in ordine d'impronta del titolo; per ciascuno, una corsa di 4 pagine consecutive convalidate fuori dal primo 8 per cento
+  (i fogli brevi: tutte le convalidate), con almeno 120 segni per pagina (40 per atti e giornali), almeno il 35 per cento di parole del lessico
+  italiano della pipeline, senza errata corrige, annotazioni a lato o testo greco, scelta con l'impronta più piccola. **25 documenti, 91 pagine,
+  22.848 parole di verità**: stampe del Cinque e Seicento 6 documenti e 24 pagine, del Settecento 5 e 20, libri dell'Ottocento 5 e 20, atti,
+  leggi, bandi e regolamenti fino al 1925 6 e 18, giornali 2 e 5 (un terzo giornale scartato per la risoluzione), una rivista dell'Ottocento 1 e
+  4. Immagini: la pagina resa da Wikimedia dalla scansione, in larghezze fisse (960 pixel 20 pagine, 1.280 37, 1.920 21, 3.840 13), messa
+  senza ricompressione in un PDF di sole immagini per documento (zero caratteri di testo, controllato); 40 pagine a colori, 51 in grigio o in
+  bianco e nero; 26 su carta ingiallita (regola sull'immagine: saturazione della carta almeno 0,08 e rosso oltre il blu di 12 livelli).
+- **D, documenti nati digitali col loro testo**, rifatti come scansioni pulite e rovinate con la ricetta del banco (§ 4.1; seme 20261201):
+  Gazzetta Ufficiale 2026 (4 fascicoli), resoconti stenografici della Camera 2026 (3 sedute), Annuario statistico italiano 2025 dell'ISTAT (4
+  capitoli: testo, grafici e tavole), relazioni annuali 2025 di quattro società quotate (pagine di tabelle); i documenti scelti in ordine
+  d'impronta di una chiave fissa (per le società: le prime quattro, delle 35 del FTSE MIB con sede in Italia, di cui due ricerche e una pagina del
+  sito hanno dato la relazione 2025 in italiano; tre scartate prima, due perché non trovata, una perché solo in inglese). Estratti di **5 pagine
+  contigue** (la catena dell'app riconosce testatine e piè di pagina dalla ripetizione: la lezione del livello B, frase 7.10): **15 documenti,
+  75 pagine**, tre forme; 31 pagine a due colonne (regola del laboratorio del § 49.8), 23 con almeno un quarto di segni numerici (tabelle).
+- **Fonti e licenze** (registro per documento con fonte, indirizzo, data, motivo, impronta, nel laboratorio): opere di pubblico dominio e atti
+  ufficiali per W (licenza del file dichiarata da Wikimedia: «Public domain» per tutti e 25), atti ufficiali dello Stato per Gazzetta e Camera
+  (art. 5 della legge 633/1941), licenza Creative Commons Attribuzione 4.0 per l'ISTAT, bilanci pubblicati per obbligo di legge usati solo in
+  laboratorio; le trascrizioni di Wikisource (CC BY-SA) restano nel laboratorio. Scaricato con calma, senza account: una richiesta ogni 7 secondi
+  verso Wikimedia (limite dei client anonimi, 10 al minuto; fonte: https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits, 1° dicembre),
+  nessun programma; 114 MB di fonti.
+
+**La verità.** W: il corpo convalidato reso dal sito, con le note in fondo alla pagina e le didascalie, **senza** testatina, numero di pagina,
+segnatura e richiamo a fondo pagina (stanno nella testatina e nel piede della pagina di Wikisource, e vanno fra le parole «da non leggere ma non
+inventate») e senza i numeri di richiamo delle note (il sito li numera da sé); nessuna correzione a mano. È indipendente dai lettori in gara;
+il suo errore si stima con una **verifica alla cieca** di un campione fissato prima (una pagina per tipo) da parte di un sotto-agente nuovo,
+parola per parola contro l'immagine. D: la lettura della catena dell'iPad sul PDF col testo dell'estratto, come la verità del banco (§ 4.3):
+dipende dalla stessa catena delle vie dell'app (lo era anche nel banco) ma non dai lettori d'immagini.
+
+**I lettori, al loro meglio, e le vie dell'app** (stesse versioni, pesi e comandi dei giri precedenti; corse di notte, a Mac fermo, una alla
+volta, sotto `sandbox-exec` senza rete e con la sonda): le quattro vie dell'app (Apple con la richiesta di oggi, Apple con la richiesta classica,
+GLM-OCR Q8, Xiaomi-OCR-0 come voce provvisoria, i due modelli dal vivo); i lettori del banco: Surya 2.5, GLM-OCR a piena precisione, Xiaomi-OCR-0 Q8
+e GLM Q8 grezzi e le righe grezze di Apple (dalle stesse vie), docling 2.150.1, Granite Docling, Marker 2.2, e dots.ocr sul solo strato W se resta
+tempo. **Dichiarazione d'interesse**: le vie dell'app sono del progetto stesso.
+
+**I metri.** Quelli del banco (`numeri.testo_pagine`, § 6.1): per pagina, insieme di parole (lettere e cifre separate, minuscole, senza accenti
+dopo NFC e la scomposizione NFKD, che scioglie anche la s lunga e le legature; apostrofo unificato), parole uguali, poi le non accoppiate contro le
+pagine vicine (finestra di una pagina), poi l'accoppiamento per somiglianza (almeno 0,6) delle lette male; **parole perse** = parole vere senza
+corrispondenza diviso parole vere, **lettere sbagliate** = distanza di modifica sulle lettere delle parole lette male diviso le lettere vere, **cifre
+sbagliate** idem; le parole in più si contano a parte, per mille parole vere, per tipo, con le **plausibili inventate** isolate. Si sommano i
+numeratori e i denominatori su tutte le pagine dell'insieme (non si media fra pagine); pagine con la verità vuota fuori. Due adattamenti dichiarati
+prima delle corse, uguali per tutti i lettori, verità compresa: (1) le parole spezzate a fine riga col trattino si ricompongono (le trascrizioni lo
+fanno già, la catena dell'app pure); (2) l'apostrofo separa le parole (nelle stampe vecchie lo spazio dopo l'apostrofo è incostante). Come
+controllo, anche il metro del banco senza adattamenti. **Rumore udibile** (`rumore.py`, classi udibili a «Alcuni», § 32) e, aggiunto prima delle
+corse, al netto di quello che il contatore trova nella verità della stessa pagina (sulle tabelle la classe delle ripetizioni conta anche le
+ripetizioni vere). **Ordine delle parole** come nel § 51.2 voce 7. Le parole della filigrana «Digitized by Google», che sta su alcune scansioni,
+vanno fra quelle da non leggere.
+
+**Intervalli e confronti.** Intervallo al 95 per cento per **ricampionamento dei documenti** (bootstrap per gruppi, 10.000 repliche, seme 20261201,
+il rapporto ricalcolato in ogni replica), e per confronto quello delle pagine; confronti fra lettori **appaiati** sulle stesse pagine; caselle con
+meno di 20 pagine o di 5 documenti **indicative**. Per caratteristiche: tipo, carta ingiallita, due colonne, tabelle. Contro i libri di studio: il
+banco e il livello B (codice della build 6, verità senza testatine del § 51.2 voce 9) affiancati, materiale diverso, nessun confronto appaiato.
+Tutto ciò che si sceglie dopo aver visto i dati si chiama esplorativo.
+
+**Il giudice alla cieca.** 12 pagine fissate prima di ogni uscita (6 di W, una per tipo; 6 di D pulita: Gazzetta, Camera, ISTAT, bilanci e due
+fra le restanti; regola e impronta nel laboratorio), due fascicoli per pagina (via di Apple contro via GLM, via di Apple contro via di Xiaomi), le
+letture come arrivano all'orecchio, in X e Y a caso, chiavi a parte; giudice un sotto-agente nuovo, che vede l'immagine e le due letture. È un
+modello della stessa famiglia del revisore e dei giudici dei giri precedenti; nessun lettore in gara è di quella famiglia.
+
+**Deviazioni, tutte prima delle corse** (registro del metodo): per l'ISTAT 5 pagine contigue qualunque dopo la copertina (nessuna corsa di 5
+pagine di tabelle nei capitoli scelti); il rumore al netto (la verità contro sé stessa dava 8,4 per mille di ripetizioni sulle tabelle di D);
+le immagini di W nelle larghezze fisse di Wikimedia (mio errore: le prime 40 immagini chieste a 2.200 pixel sono state respinte), con le scansioni
+più strette di 960 pixel scartate (prima prova a 1.280, che scartava quasi tutte le stampe antiche); la filigrana fra le parole da non leggere.
+Prova del metro con la verità contro sé stessa (D): zero parole perse, zero lettere e cifre, zero fuori posto (campo). Prova da capo a fondo, di
+giorno, col solo lettore di Apple su due documenti, in cartelle a parte che non entrano nelle misure (campo).
