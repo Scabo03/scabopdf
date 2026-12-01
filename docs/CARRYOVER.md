@@ -276,12 +276,13 @@ perché raggruppando per volume non reggono; la ricerca detta per quello che mis
 **Il campione pubblico** (§ 52.0-52.8; frasi 9.1-9.12; registro § 14; campo salvo dove detto): la trascrizione di Wikisource sbaglia circa una
 parola su cento (verifica alla cieca). **Parole perse sulle pagine antiche**: via di Apple 19,63 [10,03; 31,95] per documenti, classica 9,64, via
 GLM 3,40, via di Xiaomi 5,27 (GLM contro Xiaomi non sicuro); sui libri di studio stavano fra 0,76 e 1,56. La richiesta di oggi di Apple legge solo i
-titoli della pagina intera di un quotidiano e perde fra 107 e 260 parole su 12 pagine della Gazzetta; la classica perde circa la metà delle sue
-parole su tutti e tre gli insiemi.
+titoli della pagina intera di un quotidiano e perde fra 107 e 260 parole su 12 pagine della Gazzetta; la classica perde in media circa la metà
+delle parole che perde la richiesta di oggi, su tutti e tre gli insiemi (la differenza viene soprattutto da poche pagine).
 **Le tabelle dei bilanci**: la catena delle scansioni toglie come arredo di pagina dall'11 al 19 per cento delle parole estratte (538 righe su 20
 pagine nella via GLM), e anche la lettura del PDF col testo perde righe di tabella (31 per cento su un bilancio): un limite del prodotto da
-guardare dopo. Le scritte dei grafici ISTAT stanno nella verità (circa 12 per cento perso da tutti). Giudice alla cieca (12 pagine): i modelli
-preferiti alla via di Apple 10 volte su 12 sia con GLM sia con Xiaomi. Fra i lettori del laboratorio Surya resta il migliore (2,3-2,7).
+guardare dopo. Le scritte dei grafici ISTAT stanno nella verità (circa 12 per cento perso da tutti tranne la richiesta classica, 7,5). Giudice
+alla cieca (un modello di linguaggio, 12 pagine): i modelli preferiti alla via di Apple 10 volte su 12 sia con GLM sia con Xiaomi. Fra i lettori
+del laboratorio Surya resta fra i migliori, alla pari con GLM sulle pagine antiche.
 
 **Convivenza**: Mac libero dalle 11:26 alle 14:15 («usalo a priorità»; alimentatore dalle 11:28): girate le quattro vie e quasi tutti i lettori;
 dots.ocr su W fermato da me alle 14:07 per non sforare (corsa parziale fuori dalle misure). Poi il maintainer in Pages: dalle 14:17 via libera alle

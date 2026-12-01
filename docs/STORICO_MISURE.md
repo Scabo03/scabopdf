@@ -356,7 +356,10 @@ Materiale nuovo e **a parte** (BANCO_OCR § 52): strato W, 91 pagine antiche di 
 trascrizione sbaglia circa una parola su cento, § 52.0); strato D, 75 pagine di Gazzetta, Camera, ISTAT e bilanci rifatte come scansioni pulite e
 rovinate (15 documenti; la verità è la lettura dell'iPad sul PDF col testo, con due limiti dichiarati: le scritte dei grafici ISTAT e righe di
 tabella dei bilanci, § 52.2). Prima misura, senza storia; **non è omogenea con le sezioni sopra** (materiale e metro diversi: variante adattata,
-con le parole spezzate ricomposte e l'apostrofo che separa; intervalli per documenti). Campo; stato `misure/20261201_1408_20261201_0e97857_mac6_misure_p/`.
+con le parole spezzate ricomposte e l'apostrofo che separa; intervalli per documenti). Campo; stato `misure/20261201_1408_20261201_0e97857_mac6_misure_p/`
+(`metri.json` `18d5fb9b…`); materiale: manifesti W `a124b2f7…` e D `e9bad320…`; codice della build 6 (`0e97857`), officina `5445059a…`; lettori
+nelle stesse versioni e coi pesi dei giri precedenti (Surya 2.5, GLM-OCR Q8 e a piena precisione, Xiaomi-OCR-0 Q8, docling 2.150.1, Granite Docling,
+Marker 2.2, dots.ocr Q8; BANCO_OCR § 52.0 e § 52.11).
 
 | misura | via di Apple | classica | via GLM | via di Xiaomi | paragrafo |
 |---|---|---|---|---|---|
@@ -364,10 +367,11 @@ con le parole spezzate ricomposte e l'apostrofo che separa; intervalli per docum
 | idem, W senza i due documenti dalla verità dubbia | 14,16 | 9,86 | 2,45 | 5,28 | § 52.3 |
 | parole perse, D pulita | 13,04 [8,07; 18,89] | 6,59 [3,27; 11,28] | 6,05 [2,92; 10,32] | 5,22 [2,15; 9,75] | § 52.3 |
 | parole perse, D rovinata | 12,34 [7,42; 18,12] | 7,16 [3,87; 11,73] | 7,82 [4,46; 11,78] | 5,25 [2,16; 9,72] | § 52.3 |
-| *esplorativo*: Gazzetta e Camera, pulita / rovinata | 8,58 / 8,04 | 1,89 / 2,83 | 1,56 / 4,39 | 0,42 / 0,57 | § 52.4 |
+| due colonne (gruppo fissato prima: Gazzetta e Camera, 31 pagine), pulita / rovinata | 7,05 / 6,79 | 1,55 / 2,93 | 1,62 / 4,40 | 0,20 / 0,36 | § 52.4 |
+| *esplorativo*: Gazzetta e Camera intere (35 pagine), pulita / rovinata | 8,58 / 8,04 | 1,89 / 2,83 | 1,56 / 4,39 | 0,42 / 0,57 | § 52.4 |
 | stampe del Cinque e Seicento (24 pagine) | 14,44 | 14,97 | 5,42 | 10,48 | § 52.4 |
 | bilanci, D pulita (20 pagine; indicativo) | 31,03 | 23,03 | 14,29 | 14,66 | § 52.4 |
-| righe dei bilanci tolte come arredo di pagina (per cento delle parole estratte) | 657 (18,3) | 821 (19,4) | 538 (13,4) | 480 (11,5) | § 52.4 |
+| righe dei bilanci tolte come arredo di pagina (fra parentesi: per cento di parole fra estratte e rimaste) | 657 (18,3) | 821 (19,4) | 538 (13,4) | 480 (11,5) | § 52.4 |
 | plausibili inventate per mille / fuori posto per cento, W | 12,75 / 4,85 | 13,35 / 6,59 | 2,65 / 1,93 | 4,75 / 1,78 | § 52.5 |
 | giudice alla cieca, 12 pagine: vittorie contro la via di Apple | — | — | 10 su 12 (Apple 1, pari 1) | 10 su 12 (Apple 0, pari 2) | § 52.7 |
 | secondi a pagina, catena intera, W / D pulita (pomeriggio, indicativi) | 0,34 / 0,48 | 0,26 / 0,32 | 7,6 / 12,9 | 4,6 / 9,4 | § 52.8 |
