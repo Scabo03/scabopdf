@@ -323,6 +323,8 @@ lettore di Apple è rimasto lo stesso (1.195 letture su 1.196 identiche fra il 2
 | **senza il difetto delle testatine** (910 forme di pagina): solo Apple / solo Xiaomi / solo GLM | — | 2,42 / 1,16 / 1,42 | § 51.2 |
 | Xiaomi sul 30 % / sul 50 %, senza il difetto (rango medio; pari a caso 1,33 al 30 %) | 33 % / 52 % | 1,26 / 1,19 | § 51.2 |
 | GLM sul 30 % / sul 50 %, senza il difetto | 32 % / 51 % | 1,45 / 1,41 | § 51.2 |
+| Xiaomi sul 30 % / sul 50 %, senza il difetto, solo banco (Apple 2,51, Xiaomi su tutte 1,35) | 33 % / 52 % | 1,79 / 1,58 (0,62 e 0,80 del guadagno) | § 51.2 |
+| idem, solo livello B (Apple 2,51, Xiaomi su tutte 1,06) | 33 % / 52 % | 1,02 / 1,00 | § 51.2 |
 
 **Le lacune** (prima misura, senza storia):
 

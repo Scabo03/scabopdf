@@ -287,8 +287,8 @@ oggi perde da un sesto a un terzo di parole in meno (banco 1,57 → 1,00 per doc
 energia (0,233 contro 0,313 secondi a pagina, 4,4 joule), ma resta dietro ai modelli (senza il difetto delle testatine, banco: 1,83 contro GLM 1,56 e
 Xiaomi 1,32) e fa sentire più testatine — frase 4.22; (2) il lettore di Apple non è cambiato di nuovo; (3) le cifre: Apple poco meno di una su cento
 sbagliata, GLM e Xiaomi al più due su mille — 2.10; (4) **le due velocità**: il vantaggio sulle parole perse della 5.10 non regge (pari ordinati per
-posizione e soprattutto il difetto delle testatine): senza il difetto Xiaomi sul 30 per cento delle pagine prende circa nove decimi del guadagno di
-Xiaomi su tutte con un terzo del tempo, sul 50 per cento lo raggiunge — **5.10 corretta due volte**; (5) Xiaomi compresso legge come a piena precisione —
+posizione e soprattutto il difetto delle testatine): senza il difetto Xiaomi sul 30 per cento delle pagine prende da sei (banco) a nove decimi (con
+tabelle e indici) del guadagno di Xiaomi su tutte con un terzo del tempo, sul 50 per cento si avvicina senza raggiungerlo — **5.10 corretta due volte**; (5) Xiaomi compresso legge come a piena precisione —
 1.8; (6) le 14 pagine vere: metà della differenza fra Apple e i modelli viene da una pagina — 3.12, nota nella 1.4 e nella 4.20; (7) **un metro nuovo,
 l'ordine delle parole**: sulle scansioni rovinate la via di Apple fa arrivare fuori posto fra una parola vera su quattordici e una su dodici — 2.9;
 (8) **il difetto del metro trovato dalla revisione indipendente**: sulle pagine prese da sole la verità contiene le testatine, il lettore di Apple le

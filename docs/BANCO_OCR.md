@@ -4716,10 +4716,14 @@ Elenco e metodo scritti nel diario alle 23:15, prima di misurare. In ordine di u
    1,755 (contro Xiaomi su tutte −0,17 [−0,29; −0,05] per pagina, per documento [−0,36; +0,01]); GLM 1,822, 1,923, 1,954 (fra 1,870 e 2,044).
    **E il vantaggio non regge al difetto delle testatine (voce 8)**: sulle 910 forme di pagina senza il difetto (303.460 parole vere; segnale
    ricalcolato lì; `due_velocita_pulita.py`) Apple da solo 2,42, Xiaomi su tutte 1,16, GLM su tutte 1,42; Xiaomi sul 30 per cento 1,26 col rango medio e
-   1,33 coi pari a caso, +0,10 [−0,02; +0,26] contro Xiaomi su tutte (dall'86 al 92 per cento del guadagno con il 33 per cento del tempo, *dedotto*); sul
+   1,33 coi pari a caso, +0,10 [−0,02; +0,26] contro Xiaomi su tutte (dall'87 al 92 per cento del guadagno con il 33 per cento del tempo, *dedotto*); sul
    50 per cento 1,19 (+0,03 [−0,07; +0,15]); GLM sul 30 per cento 1,45 (+0,04 [−0,09; +0,20]), sul 50 per cento 1,41. Sulle 490 col difetto Xiaomi su
-   tutte perde 2,89 e Apple 1,81: è da lì che veniva il vantaggio. La prova su metà mescolava gli stessi materiali. **La 5.10 si corregge**: la
-   lettura a due velocità si avvicina al lettore lento su tutte con un terzo del suo tempo e lo raggiunge con metà; non lo batte.
+   tutte perde 2,89 e Apple 1,81: è da lì che veniva il vantaggio. La prova su metà mescolava gli stessi materiali. **Per materiale**
+   (`due_velocita_materiale.py`, stessa scelta): banco Apple 2,51, Xiaomi su tutte 1,35, al 30 per cento 1,79 (0,62 del guadagno; +0,44 [+0,32;
+   +0,57] per pagina, [+0,17; +0,71] per documento), con metà delle pagine lente 1,58 (0,80; +0,23 [+0,15; +0,31], per documento [−0,05; +0,49]); livello B
+   Apple 2,51, Xiaomi 1,06, al 30 per cento 1,02 (lì la perdita di Apple sta quasi tutta su 31 pagine di tabelle, sommari e indici, che il segnale
+   manda a Xiaomi; senza di esse, pulita, Apple 1,36, GLM 1,08, Xiaomi 1,01, campo della revisione). **La 5.10 si corregge**: la lettura a due
+   velocità recupera da sei a nove decimi del guadagno con un terzo del tempo (meno sul banco), e con metà si avvicina senza raggiungerlo; non lo batte.
 5. **Xiaomi compresso contro piena precisione** (misure del giro 2, 178 pagine del banco, metro per pagina dei lettori al banco): parole perse pulita
    1,906 contro 1,894 (−0,012 [−0,026; −0,002]), rovinata 1,930 contro 1,963 (+0,032 [−0,012; +0,114]); lettere 0,063 e 0,062; su 178 pagine 7 diverse
    nella pulita. Legge come a piena precisione.
@@ -4759,8 +4763,8 @@ Elenco e metodo scritti nel diario alle 23:15, prima di misurare. In ordine di u
 
    Senza il difetto, contro Apple: banco GLM −1,00 [−1,35; −0,64], Xiaomi −1,24 [−1,63; −0,85]; livello B GLM −1,23 [−2,49; −0,19], Xiaomi −1,49 [−2,84;
    −0,37]. Le 58 pagine dei codici e 42 delle 43 a due colonne del livello B hanno tutte il difetto: il vantaggio di Apple sui codici (§ 49.5) non si
-   può separare. Per tipo di pagina, senza il difetto, i modelli perdono meno di Apple quasi ovunque (titoli GLM 0,78, Xiaomi 0,76, Apple 3,78; note
-   presenti 1,20, 1,07, 1,48); su tabelle, sommari e indici Apple resta molto peggio. Regole delle righe di Apple senza il difetto (livello B pulita):
+   può separare. Per tipo di pagina, senza il difetto, i modelli perdono meno di Apple in molti tipi (titoli GLM 0,78, Xiaomi 0,76, Apple 3,78; note
+   presenti 1,20, 1,07, 1,48), non in tutti (elenchi, pagine dense, maiuscoletto: Apple meglio); su tabelle, sommari e indici Apple resta molto peggio. Regole delle righe di Apple senza il difetto (livello B pulita):
    GLM 1,30, tutte 1,00, nuove 1,36, fuori 1,28, Xiaomi le legge 1,29. **Cambiano**: la 5.10 (voce 4), la 4.22 (voce 1); **vanno avvertite** le frasi
    già pubblicate che confrontano Apple coi modelli sul livello B o sulle stime pesate che lo usano: 1.4, 3.10, 4.18, 5.4 (note nelle frasi, voce 7.13).
    La stima pesata sul corpus del § 48 (Apple 1,84, GLM 3,07) usa il livello B: *non verificato* quanto cambi; da rifare con una verità senza testatine.
