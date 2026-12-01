@@ -4986,7 +4986,8 @@ indipendenti e intervalli per libro; un piano scritto prima delle prove; numeri 
 
 **La rilettura delle correzioni** (stesso revisore, 11:10-11:15; laboratorio, `referto/revisione/RILETTURA_CORREZIONI.md`): le sette voci A fatte
 bene, con i valori pesati nuovi ricontati dai dati grezzi (fotografia compresa, prima lasciata non verificata) e «più di Xiaomi» non sicuro nemmeno
-sulle pagine rovinate; delle voci B otto fatte bene e quattro in parte, più due imprecisioni nuove. Ritocchi fatti prima di fondere: «fra le parole
+sulle pagine rovinate; delle voci B otto fatte bene e quattro in parte, più tre imprecisioni nuove (sei ritocchi in tutto). Ritocchi fatti prima di
+fondere, confermati dallo stesso revisore alle 11:20: «fra le parole
 che legge» nelle frasi sulle lettere (4.3, 5.4, 7.3); la 4.3 non dice più «sicuri» se non dove l'intervallo per volume c'è (via dell'app, banco: GLM
 meno Xiaomi +0,29, per volume [+0,11; +0,50]); nella 1.5 detto che anche il livello B era nella rete delle migliorie; nella 4.17 accorciata rimessi il
 «quasi» e il modello di Apple che aumenta gli errori; tolto dalla testa delle frasi l'annuncio di una sezione che non c'era ancora; la 3.2 non sta più
