@@ -4925,6 +4925,53 @@ anche se le pagine risultano convalidate. Conseguenze, decise prima delle corse:
 W senza quei due documenti; e ogni numero su W dice che la verità stessa sbaglia circa una parola su cento, un errore che il margine degli
 intervalli non copre.
 
+**Quando sono girate le corse** (campo): il maintainer ha lasciato il Mac libero dalle 11:26 alle 14:15 circa del 1° dicembre («usalo a priorità»):
+la coda della notte è partita allora, alimentatore collegato dalle 11:28 (le prove di una pagina per lettore, fuori dalle misure, in parte a
+batteria), una corsa alla volta, nessuna corsa nuova dopo le 14:05; il resto (Marker, dots.ocr su W, GLM a piena precisione sulla forma rovinata)
+dalle 23. Tutte le corse sotto `sandbox-exec` con la sonda: **zero byte verso l'esterno** in ognuna.
+
+### 52.1 Il materiale, per caratteristiche (campo)
+
+- **W**: 91 pagine di 25 documenti, 22.848 parole di verità (23.368 col secondo adattamento del metro, l'apostrofo che separa): stampe del Cinque e
+  Seicento 24 pagine (6 documenti), del Settecento 20 (5), libri dell'Ottocento 20 (5), atti, leggi, bandi e regolamenti 18 (6), giornali 5 (2: una
+  pagina intera di un quotidiano del 1922 con 1.737 parole e quattro pagine a colonne di un giornale dell'Ottocento), una rivista scientifica
+  dell'Ottocento 4 (1). Scansioni in bianco e nero o in grigio 51, a colori 40; carta ingiallita su 26 pagine (atti 10, libri 8, rivista 4, stampe
+  antiche 4); larghezza delle immagini 960 pixel per 20 pagine, 1.280 per 37, 1.920 per 21, 3.840 per 13. Fra le stampe antiche la s lunga, le legature,
+  i richiami a fondo pagina; fra gli atti manifesti e statuti, uno fotografato aperto su un fondo scuro.
+- **D**: 75 pagine di 15 documenti, 74 con la verità (una pagina ISTAT che l'iPad non legge), 43.152 parole di verità: Gazzetta Ufficiale 20 pagine
+  (16 a due colonne), Camera 15 (tutte a due colonne, corpo minuto), ISTAT 19 (testo, grafici e tavole; 3 pagine di tabelle), bilanci 20 (tutte di
+  tabelle); in tre forme: il PDF col testo, la scansione pulita, la rovinata.
+
+### 52.2 La verità e i suoi limiti (campo)
+
+- **W**: il testo convalidato di Wikisource sbaglia circa **una parola su cento** (la verifica alla cieca del § 52.0: 9,9 per mille, da zero a 21 per
+  mille secondo la pagina): sotto un punto percentuale le differenze fra lettori su W non si leggono; in due documenti (il quotidiano e una stampa del
+  Seicento) la trascrizione sembra di un'altra edizione (controllo di sensibilità nel § 52.3). Le righe che l'app non legge per scelta (testatine,
+  numero di pagina, segnatura, richiamo) sono fuori dalla verità: chi le legge prende parole in più, non perse.
+- **D**: la lettura dell'iPad sul PDF col testo, come nel banco. Due limiti trovati guardando le pagine, nessuno corretto (decisione presa dopo aver
+  visto i dati: si dichiara, non si aggiusta): nei capitoli ISTAT lo strato di testo ha come testo le **scritte dei grafici** (numeri degli assi e dei
+  dati: su una pagina 354 delle 372 parole che tutti i lettori perdono), e **27 parole spezzate dalle legature** («fi», «fl» staccati dal resto della
+  parola, circa lo 0,3 per cento delle parole ISTAT). Perciò la perdita sull'ISTAT, simile per tutti i lettori, misura soprattutto i grafici.
+
+### 52.7 Il giudice alla cieca (campo)
+
+Sotto-agente nuovo, 24 fascicoli (12 pagine fissate prima di ogni uscita, ciascuna con la via di Apple contro la via GLM e contro la via di Xiaomi,
+letture come arrivano all'orecchio, X e Y a caso, chiavi a parte; laboratorio, `semantica/cieca/`):
+
+| confronto | il modello migliore | la via di Apple migliore | pari | su W | su D |
+|---|---|---|---|---|---|
+| via di Apple contro via GLM | 10 (8 nette, 2 lievi) | 1 (lieve) | 1 | GLM 6 su 6 | GLM 4, Apple 1, pari 1 |
+| via di Apple contro via di Xiaomi | 10 (7 nette, 3 lievi) | 0 | 2 | Xiaomi 6 su 6 | Xiaomi 4, pari 2 |
+
+Motivi ricorrenti, per categorie: la via di Apple storpia molte parole delle stampe antiche (la s lunga letta come f) e salta righe; sui bilanci
+perde quasi tutte le cifre delle tabelle; sulla pagina intera del quotidiano perde quasi tutto il corpo dell'articolo. Le pari sono le pagine della
+Camera (testo identico) e due ISTAT. **Accordo col metro** (vince chi perde meno parole, pari sotto mezzo punto): 18 fascicoli su 24 pieni, 3 con un
+pari, 3 contrari (tre pagine ISTAT, dove il metro conta le scritte dei grafici, e una pagina dell'Ottocento con differenze sotto il punto). Il giudice
+segnala anche: in 8 fascicoli una lettura prosegue la frase oltre il fondo della pagina (la catena compone i capoversi fra una pagina e l'altra: non
+sono invenzioni, dedotto); in 6 mancano a tutte e due le letture le prime due o tre righe, che sono le testatine (la testatina di Wikisource di quelle
+pagine ha due o tre righe), lette dall'app per scelta come non da leggere (dedotto). *Avvertenze*: il giudice è un modello di linguaggio della stessa
+famiglia di quello che ha fatto le misure, non una persona che ascolta; 12 pagine.
+
 ### 52.9 La revisione globale indipendente (1° dicembre)
 
 **Chi e come** (campo). Un sotto-agente nuovo, che non aveva visto il lavoro, in due fasi. *Prima fase* (09:44-10:24): senza aprire il repository né
