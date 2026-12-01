@@ -4935,7 +4935,7 @@ batteria), una corsa alla volta, nessuna corsa nuova dopo le 14:05. Fra le 11:26
 del banco tranne due: dots.ocr su W, partito alle 14:02, l'ho fermato alle 14:07 (finiva verso le 14:35, oltre la finestra; 3 documenti su 25,
 cartella lasciata com'è e fuori dalle misure). Poi un secondo via libera del maintainer, solo per le corse da terminale, senza finestre («Pages ha
 bisogno di poca computazione, quindi fai pure cose più complesse e pesanti»): alle 14:19 è partito GLM a piena precisione sulla forma rovinata
-(finito alle 14:40), alle 14:41 dots.ocr su W da capo, in una cartella nuova. Corse di giorno invece che di notte, a Mac non fermo (mie analisi in
+(finito alle 14:40), alle 14:41 dots.ocr su W da capo, in una cartella nuova (finito alle 15:14). Corse di giorno invece che di notte, a Mac non fermo (mie analisi in
 parallelo, poi il maintainer al lavoro in un'applicazione leggera): voce nel registro delle deviazioni, **tempi indicativi**. Tutte le corse sotto
 `sandbox-exec` con la sonda: **zero byte verso l'esterno** in ognuna.
 
@@ -4984,15 +4984,20 @@ Per cento delle parole vere, variante adattata del metro, [intervallo al 95 per 
 | via di Xiaomi (app, voce provvisoria) | 5,27 [3,46; 7,12] | 5,22 [2,15; 9,75] | 5,25 [2,16; 9,72] |
 | Surya 2.5 | 2,28 [1,25; 3,52] | 2,55 [0,38; 5,84] | 2,72 [0,60; 5,97] |
 | GLM Q8, grezzo | 2,97 [1,30; 5,33] | 3,97 [1,49; 7,38] | 5,74 [2,72; 9,34] |
-| GLM a piena precisione | 3,06 [1,39; 5,22] | 5,55 [2,37; 9,15] | stanotte |
+| GLM a piena precisione | 3,06 [1,39; 5,22] | 5,55 [2,37; 9,15] | 5,69 [2,56; 9,36] (15:15) |
 | Xiaomi Q8, grezzo | 4,90 [3,10; 6,76] | 3,12 [0,87; 6,50] | 3,17 [0,99; 6,60] |
 | Marker 2.2 (modo veloce) | 7,02 [4,85; 9,13] | 5,08 [1,94; 9,68] | 5,51 [2,11; 10,71] |
 | docling 2.150.1 | 13,93 [9,01; 20,01] | 4,85 [2,60; 7,96] | 5,38 [3,15; 8,39] |
 | Granite Docling | 18,29 [10,03; 29,16] | 16,93 [8,84; 28,81] | 18,34 [10,46; 29,44] |
 | Apple, righe grezze | 19,41 [9,76; 31,74] | 10,71 [6,55; 15,16] | 9,88 [5,78; 14,51] |
-| dots.ocr | stanotte | — | — |
+| dots.ocr Q8 | 2,16 [1,31; 3,23] (15:15) | — | — |
 
-W 91 pagine, 25 documenti, 23.368 parole vere; D 74 pagine, 15 documenti, 43.152 parole. **Differenze appaiate** (punti, [per documenti]):
+W 91 pagine, 25 documenti, 23.368 parole vere; D 74 pagine, 15 documenti, 43.152 parole. Le due caselle segnate «(15:15)» vengono dalle misure delle
+15:15, fatte quando sono finite le due corse rimaste (§ 52.11); le altre restano quelle delle 14:08: i valori sono identici (5.634 voci in comune, tutte
+uguali), gli estremi degli intervalli cambiano di al più due decimi fra le due misure perché il ricampionamento usa un generatore solo per tutte le
+caselle. **dots.ocr su W** è alla pari con Surya (dots meno Surya −0,12 [−0,75; +0,37]); contro la via GLM −1,25 [−3,19; −0,10], di poco, e senza i
+due documenti dubbi −0,32 [−0,69; +0,01], non sicuro (dots 2,13 senza i due documenti). **GLM a piena precisione sulla rovinata** 5,69: contro Surya
++2,97 [+1,07; +5,38], contro la via di Xiaomi +0,44 [−3,65; +3,92]. **Differenze appaiate** (punti, [per documenti]):
 - **W**: contro la via di Apple, classica −9,99 [−23,03; −0,90], GLM −16,23 [−26,83; −7,46], Xiaomi −14,36 [−27,58; −4,76]; **GLM contro Xiaomi
   −1,87 [−4,05; +0,84], non sicuro** (per documento GLM perde meno in 17 documenti su 25, di più in 4); Surya meglio di tutte le vie (contro la via
   GLM −1,12 [−2,48; −0,20]), ma **non distinguibile da GLM da solo** (Surya meno GLM grezzo −0,68 [−2,07; +0,19], meno GLM a piena precisione −0,77
@@ -5038,7 +5043,8 @@ D pulita, parole perse per tipo (tutte indicative: 3 o 4 documenti per tipo):
 | ISTAT (19) | 11,93 | 7,49 | 12,90 | 12,08 | 12,87 | 11,98 | 11,00 |
 | bilanci (20) | 31,03 | 23,03 | 14,29 | 14,66 | 1,80 | 1,53 | 0,79 |
 
-- **Caratteri antichi**: le stampe del Cinque e Seicento sono le più difficili per tutti (lì GLM da solo perde 4,53, Surya 4,62, la via GLM 5,42;
+- **Caratteri antichi**: le stampe del Cinque e Seicento sono le più difficili per tutti (lì GLM da solo perde 4,53, Surya 4,62, dots.ocr 4,75, la
+  via GLM 5,42; dots.ocr per tipo: Settecento 2,04, Ottocento 0,94, atti 1,03 *, giornali 2,14 *, rivista 0,21 *;
   Surya contro la via GLM −0,80 [−2,08; +0,51], non sicuro: campo della revisione). Sulle stampe la via di Xiaomi perde **circa il doppio** della via
   GLM (rapporto 2,21 [1,64; 3,09] sulle stampe insieme), con grandi differenze da un libro all'altro (per documento più in 8 libri su 11, meno in 2,
   rapporti da 0,8 a 5,6: con così pochi documenti l'intervallo per ricampionamento è troppo stretto; campo della revisione); la via di Apple storpia
@@ -5084,7 +5090,8 @@ D pulita, parole perse per tipo (tutte indicative: 3 o 4 documenti per tipo):
 Su W le due richieste di Apple inventano parole plausibili da quasi tre a cinque volte più dei modelli (rapporti da 2,68 a 5,04; senza i due
 documenti dubbi da 2,89 a 4,90) e mettono fuori posto circa tre volte più parole (da 2,51 a 3,70; senza i due documenti da 2,64 a 2,89). Su D il rumore delle vie è fra 1,6 e 5,5 per mille (sulle tabelle la classe delle ripetizioni conta anche valori ripetuti
 davvero, dove la verità non li ripete allo stesso modo). I lettori del laboratorio danno testo con i segni d'impaginazione (tabelle e formattazione
-in HTML o in Markdown): il contatore li trova (al netto, Surya da 157 a 317 per mille, Granite da 232 a 250, GLM e Xiaomi grezzi da 53 a 118 su D) e
+in HTML o in Markdown): il contatore li trova (al netto, Surya da 157 a 317 per mille, dots.ocr 170 su W, Granite da 232 a 250, GLM e Xiaomi grezzi
+da 53 a 118 su D) e
 non sono confrontabili con le vie, che quei segni li tolgono (dedotto).
 
 ### 52.6 Contro i libri di studio (materiale e metro non identici, nessun confronto appaiato; campo i numeri, dedotto il confronto)
@@ -5143,8 +5150,8 @@ Corse del pomeriggio, con l'alimentatore, una alla volta, ma col mio lavoro d'an
 in un'applicazione leggera. Niente energia (vuole il Mac fermo). **Vie dell'app**, secondi a pagina della catena intera, dal registro della coda,
 compreso il caricamento del modello a ogni documento (un processo per documento, da 1 a 5 pagine): via di Apple W 0,34, D pulita 0,48, rovinata
 0,47; classica 0,26, 0,32, 0,29; via GLM 7,6, 12,9, 12,8; via di Xiaomi 4,6, 9,4, 9,4. **Lettori**, mediana dei secondi a pagina dove l'uscita
-li registra (W e D pulita): GLM Q8 7,31 e 11,83; Xiaomi Q8 3,78 e 7,96; GLM a piena precisione 7,27 e 15,36; Granite 2,43 e 4,70; docling 0,27 e
-0,43; dalla durata della corsa, Surya 2,7 e 6,0, Marker 0,22 e 0,31 (modo veloce). Le pagine di W, immagini più piccole, vanno più svelte di quelle
+li registra (W e D pulita): GLM Q8 7,31 e 11,83; Xiaomi Q8 3,78 e 7,96; GLM a piena precisione 7,27 e 15,36 (rovinata 16,30); dots.ocr Q8 su W
+21,17 (quartili 17,88-23,96); Granite 2,43 e 4,70; docling 0,27 e 0,43; dalla durata della corsa, Surya 2,7 e 6,0, Marker 0,22 e 0,31 (modo veloce). Le pagine di W, immagini più piccole, vanno più svelte di quelle
 di D (A4 a 300 punti per pollice).
 
 ### 52.9 La revisione globale indipendente (1° dicembre)
@@ -5232,8 +5239,9 @@ l'impronta del metodo (§ 52.0), un ricampionamento dentro i tipi, il giudice co
 
 ### 52.10 Che cosa resta
 
-- **Ancora in corsa al momento di scrivere**: GLM a piena precisione sulla forma rovinata e dots.ocr su W (rifatto da capo nella cartella
-  `…_notte_dots`); i loro numeri si aggiungono qui quando finiscono, oppure restano dichiarati mancanti.
+- **Le due corse rimaste** sono finite (GLM a piena precisione sulla forma rovinata alle 14:40, dots.ocr su W, rifatto da capo nella cartella
+  `…_notte_dots`, alle 15:14; exit 0, zero byte esterni): numeri nel § 52.3 e nel § 52.8. Coperti tutti i lettori previsti dal metodo; dots.ocr solo
+  su W, come previsto («se resta tempo»).
 - **Non fatto**: una stima pesata (il campione pubblico non ha un corpus su cui pesare); tempi ed energia a Mac fermo; la prova d'ascolto del
   maintainer; una verità di D scritta da persone per i grafici dell'ISTAT e per le tabelle dei bilanci; un giudice di un'altra famiglia.
 - **Analisi fissate nel metodo e non fatte** (revisione, fase C): la risoluzione delle immagini fra le caratteristiche; quante parole della verità di
@@ -5258,6 +5266,8 @@ Scelta e materiale: `scegli_wikisource.py` `9304b406…` (registro W `70ca930c�
 `coda_notte_v1.sh` `8a68b89d…` e `coda_notte_v2.sh` `0a6fe1ee…`, `verita_D.sh`, `diagnosi_verita_bilanci.sh` `04839976…`; registro
 `registri/coda_notte.log`; uscite in `uscite/20261201_0e97857_mac6_*` (la corsa di dots.ocr del pomeriggio, fermata, resta in `…_dots/W` fuori dalle
 misure). Misure: `misure_p.py` `c37987e2…` → `misure/20261201_1408_20261201_0e97857_mac6_misure_p/` (`metri.json` `18d5fb9b…`), `confronti_p.py`
-`91e0992e…` (`confronti.json` `c5032781…`, 3.046 voci), `tabelle_p.py` `ea16a5bd…` (`tabelle.md`), `esplora_testo_p.py` `afa2b628…` (esplorativo).
+`91e0992e…` (`confronti.json` `c5032781…`, 3.046 voci), `tabelle_p.py` `ea16a5bd…` (`tabelle.md`), `esplora_testo_p.py` `afa2b628…` (esplorativo);
+con le due corse rimaste, stessi strumenti → `misure/20261201_1515_20261201_0e97857_mac6_misure_p/` (`metri.json` `90a932d6…`, `confronti.json`
+`fbb680ac…`, 3.236 voci).
 Giudice: `fascicoli_p.py` `dbd295b8…`, chiavi `53e81cb5…`, giudizi `a6786509…`, `accordo_p.py` `bf7b6b3b…` (`semantica/cieca/ESITO.json`).
 Verifica della verità di W: `semantica/verifica_W/VERIFICA.md` `3a0265ec…`. Revisione: `referto/revisione/`.

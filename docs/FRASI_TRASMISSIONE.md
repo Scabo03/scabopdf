@@ -872,7 +872,7 @@
 
 ### 9.5 Le stampe del Cinque e Seicento sono le più difficili
 - **Frase**: «Le stampe del Cinque e Seicento, con la esse lunga e le legature, sono le pagine più difficili per tutti: i lettori migliori, fra cui GLM, il modello che l'app usa, perdono quasi cinque parole su cento, il lettore di Apple quasi quindici.»
-- **Numero**: stampe del Cinque e Seicento, 24 pagine, 6 documenti, intervallo per documenti: GLM da solo 4,53, Surya 4,62 [1,84; 7,95], via GLM 5,42 [3,08; 8,93], via di Xiaomi 10,48 [6,62; 14,87], via di Apple 14,44 [11,98; 17,81], classica 14,97 [12,48; 18,15]; Surya meno via GLM −0,80 [−2,08; +0,51], non sicuro. Sulle stampe la via di Xiaomi perde circa il doppio della via GLM (rapporto 2,21 [1,64; 3,09]), con grandi differenze da un libro all'altro (più in 8 libri su 11, meno in 2; Settecento 6,48 contro 2,24).
+- **Numero**: stampe del Cinque e Seicento, 24 pagine, 6 documenti, intervallo per documenti: GLM da solo 4,53, Surya 4,62 [1,84; 7,95], dots.ocr 4,75, via GLM 5,42 [3,08; 8,93], via di Xiaomi 10,48 [6,62; 14,87], via di Apple 14,44 [11,98; 17,81], classica 14,97 [12,48; 18,15]; Surya meno via GLM −0,80 [−2,08; +0,51], non sicuro. Sulle stampe la via di Xiaomi perde circa il doppio della via GLM (rapporto 2,21 [1,64; 3,09]), con grandi differenze da un libro all'altro (più in 8 libri su 11, meno in 2; Settecento 6,48 contro 2,24).
 - **Prova**: campo (BANCO_OCR § 52.4). Sulla stampa del Seicento verificata la verità sbaglia due parole su cento (9.2).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 52.4.
@@ -913,8 +913,8 @@
 - **Rif.**: BANCO_OCR § 52.4.
 
 ### 9.11 Il lettore migliore del laboratorio, anche qui
-- **Frase**: «Fra i lettori che non stanno nell'app, Surya resta fra i migliori anche su questo materiale: sulle pagine antiche due o tre parole perse su cento, alla pari con GLM; sul testo dei documenti d'oggi meno di una su cento.»
-- **Numero**: Surya, strato W 2,28 [1,25; 3,52]; contro la via GLM su W −1,12 [−2,48; −0,20] (di poco; senza i due documenti dubbi −0,45 [−0,88; −0,04]), contro GLM da solo −0,68 [−2,07; +0,19] e contro GLM a piena precisione −0,77 [−2,01; +0,02], non sicuri; senza i due documenti Surya 2,00, GLM da solo 1,99. Strato D pulito, per tipo: Gazzetta 0,27, Camera 0,14, bilanci 0,79 (l'ISTAT, 11,00, conta le scritte dei grafici). Su W: GLM a piena precisione 3,06, GLM compresso da solo 2,97, Xiaomi da solo 4,90, Marker 7,02, docling 13,93, Granite 18,29.
+- **Frase**: «Fra i lettori che non stanno nell'app, Surya e dots.ocr sono fra i migliori anche su questo materiale: sulle pagine antiche circa due parole perse su cento, alla pari con GLM; sul testo dei documenti d'oggi Surya meno di una su cento.»
+- **Numero**: strato W, Surya 2,28 [1,25; 3,52], dots.ocr 2,16 [1,31; 3,23] (dots meno Surya −0,12 [−0,75; +0,37]); Surya contro la via GLM −1,12 [−2,48; −0,20] (di poco; senza i due documenti dubbi −0,45 [−0,88; −0,04]), dots contro la via GLM −1,25 [−3,19; −0,10] (di poco; senza i due documenti −0,32 [−0,69; +0,01]); Surya contro GLM da solo −0,68 [−2,07; +0,19] e contro GLM a piena precisione −0,77 [−2,01; +0,02], non sicuri; senza i due documenti Surya 2,00, dots 2,13, GLM da solo 1,99. Strato D pulito, Surya per tipo: Gazzetta 0,27, Camera 0,14, bilanci 0,79 (l'ISTAT, 11,00, conta le scritte dei grafici); dots.ocr è stato provato solo su W. Su W: GLM a piena precisione 3,06, GLM compresso da solo 2,97, Xiaomi da solo 4,90, Marker 7,02, docling 13,93, Granite 18,29; GLM a piena precisione su D rovinata 5,69.
 - **Prova**: campo (BANCO_OCR § 52.3 e § 52.4; i confronti con GLM da solo: campo della revisione, fase C). La verità di W sbaglia circa una parola su cento (9.2). Surya non può entrare nello store (1.2).
 - **Esito**: nuova (conferma su materiale nuovo della 4.1); corretta dalla revisione prima della pubblicazione («il migliore» non reggeva contro GLM).
 - **Rif.**: BANCO_OCR § 52.3.

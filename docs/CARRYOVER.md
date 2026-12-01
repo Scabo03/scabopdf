@@ -282,17 +282,19 @@ delle parole che perde la richiesta di oggi, su tutti e tre gli insiemi (la diff
 pagine nella via GLM), e anche la lettura del PDF col testo perde righe di tabella (31 per cento su un bilancio): un limite del prodotto da
 guardare dopo. Le scritte dei grafici ISTAT stanno nella verità (circa 12 per cento perso da tutti tranne la richiesta classica, 7,5). Giudice
 alla cieca (un modello di linguaggio, 12 pagine): i modelli preferiti alla via di Apple 10 volte su 12 sia con GLM sia con Xiaomi. Fra i lettori
-del laboratorio Surya resta fra i migliori, alla pari con GLM sulle pagine antiche.
+del laboratorio Surya e dots.ocr (2,28 e 2,16 sulle pagine antiche) sono fra i migliori, alla pari con GLM.
 
 **Convivenza**: Mac libero dalle 11:26 alle 14:15 («usalo a priorità»; alimentatore dalle 11:28): girate le quattro vie e quasi tutti i lettori;
 dots.ocr su W fermato da me alle 14:07 per non sforare (corsa parziale fuori dalle misure). Poi il maintainer in Pages: dalle 14:17 via libera alle
-corse pesanti senza finestre, così alle 14:19 è partito GLM a piena precisione sulla forma rovinata e dopo parte dots.ocr su W da capo, in una
-cartella nuova (`coda_notte_v2.sh`).
+corse pesanti senza finestre, così alle 14:19 è partito GLM a piena precisione sulla forma rovinata (finito alle 14:40) e alle 14:41 dots.ocr su
+W da capo, in una cartella nuova (`coda_notte_v2.sh`, finito alle 15:14): tutte le corse del giro fatte di giorno, nessuna rimasta per la notte.
 
-**Da dove riprendere** (se il giro si ferma prima della fusione): (1) i numeri di GLM a piena precisione sulla rovinata e di dots.ocr su W in
-§ 52.3, § 52.10, frase 9.11 e registro § 14 (`misure_p.py`, `confronti_p.py`, `tabelle_p.py` su una cartella di misure nuova); (2) la revisione
-del § 52 e della sezione 9 da parte del revisore, le correzioni, la sua rilettura; (3) controllo del testo dei volumi letto per intero, diff che
-mostra solo `docs/`, pubblicazione con `pubblica.sh`, fusione in avanti veloce in main, ramo cancellato.
+**Revisione del campione pubblico** (fase C, § 52.9): si può fondere dopo 7 correzioni di testo, tutte fatte, con 7 avvertenze messe nelle frasi e
+11 consigli per dopo; numeri ricontati e giusti.
+
+**Da dove riprendere** (se il giro si ferma prima della fusione): la rilettura del revisore sulle correzioni e sui numeri delle due ultime corse;
+poi controllo del testo dei volumi letto per intero, diff che mostra solo `docs/`, pubblicazione con `pubblica.sh`, fusione in avanti veloce in
+main, ramo cancellato.
 
 ---
 
