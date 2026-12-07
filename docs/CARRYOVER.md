@@ -10,6 +10,11 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
+> Versione: 2.80 (7 dicembre 2026, giro «pulizia del disco», **CONCLUSO e unito in main**, laboratorio, script e documenti, nessuna build,
+> codice delle app non toccato: il disco del Mac di sviluppo, misurato e pulito lo stesso giorno, con lo spazio libero vero da 58 a 402 GB (conti nei
+> laboratori `~/Developer/scabopdf-mac-lab/mappa_disco_20261207/` e `pulizia_disco_20261207/`); la causa dei 103 GB di sfondi dei simulatori trovata
+> e fermata nelle reti con `app/ios/scripts/pulisci_sfondi_simulatore.sh`, regola fissa nuova. Build invariate: iPad 69, Mac 6. Vedi lo STATO qui
+> sotto.)
 > Versione: 2.79 (1° dicembre 2026, giro «campione pubblico e revisione globale», **CONCLUSO e unito in main**, solo laboratorio e documenti,
 > nessuna build, codice delle app non toccato: il **campione pubblico** (91 pagine antiche di Wikisource con la trascrizione convalidata, 75 pagine di Gazzetta, Camera, ISTAT e
 > bilanci rifatte come scansioni) misurato con le quattro vie dell'app e i lettori del laboratorio (`docs/BANCO_OCR.md` § 52.0-52.8 e § 52.10-52.11,
@@ -230,6 +235,16 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
   rossa con quel nome (la rete controlla per nome il passo bersaglio: un guasto senza effetto o con un nome sbagliato è rosso).
   Due cose imparate: la bash di macOS è la 3.2 (una variabile seguita da un carattere non ASCII va fra graffe); uno script bash
   che sta girando non si modifica (bash lo legge per posizione).
+- **Gli sfondi dei simulatori si puliscono dopo lo spegnimento (dal 2026-12-07).** A ogni avvio di un simulatore iOS il servizio
+  degli sfondi (PosterBoard) scrive nuove trame nelle cartelle «scratch» del suo deposito e non le toglie mai: 0,17 GB per avvio su
+  un iPhone, più di 0,4 GB sull'iPad Pro 11-inch (M5) delle reti; il 7 dicembre erano 103 GB in 32 simulatori, metà in quelli di
+  ScaboPDF. Le reti che spengono il proprio simulatore (`rete_parlato.sh --vista`, `confronto_letture_ipad_mac.sh`,
+  `rete_cure_mirate.sh`, `rete_generazioni.sh`) chiamano subito dopo `app/ios/scripts/pulisci_sfondi_simulatore.sh <UDID>`, che
+  toglie solo quelle cartelle e solo da un simulatore spento (al riavvio si rigenerano). Lo script scrive una riga con data, ora e
+  codice d'uscita in un `sfondi_simulatore.txt` della corsa (per `confronto_letture_ipad_mac.sh` sotto `logs/`, per
+  `rete_generazioni.sh` in `logs/<etichetta>_sfondi_simulatore.txt` del laboratorio); la chiamata non passa dallo schema dei passi e
+  non cambia il verdetto. Per i simulatori che Xcode lascia accesi (`validate.sh`, `fidelity.sh`) e per quelli degli altri progetti,
+  a simulatori spenti: `pulisci_sfondi_simulatore.sh --spenti`.
 - **ScaboPDF per Mac: un contenitore per due build, e il diario della diagnostica (dal 2026-11-12).** La build di sviluppo che
   Code compila (test, reti, misure) e quella che il maintainer installa da TestFlight hanno lo stesso identificativo
   (`com.scabo.scabopdf`), quindi lo stesso contenitore della sandbox sul Mac del maintainer, con la sua libreria vera, le preferenze, i
@@ -255,6 +270,40 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
   (sezioni «Convivenza con il maintainer sul Mac» e «I dati di misura non si buttano»): lavoro silenzioso sempre, lavoro che disturba col via libera o
   di notte (dalle 23 alle 8:30, salvo il file `~/Developer/scabopdf-mac-lab/MAC_IN_USO`); misure nuove in cartelle nuove con data, commit e build,
   e una riga per versione nel registro storico `docs/STORICO_MISURE.md`.
+
+---
+
+## ▶ STATO — Giro «pulizia del disco»: lo spazio del Mac di sviluppo e gli sfondi dei simulatori — 2026-12-07 — CONCLUSO e unito in main
+
+**Build:** invariate. iPad ultima **69**, prossima **70**; Mac ultima **6**, prossima **7**. Nessuna build, nessun caricamento; codice delle app non
+toccato (il diff da `b2a647d` cambia solo `app/ios/scripts/` e `docs/`). Ramo `chore/sfondi-simulatori` da `b2a647d`, fuso in avanti veloce in
+main e cancellato. Laboratori `~/Developer/scabopdf-mac-lab/mappa_disco_20261207/` (la mappa del mattino, sola lettura) e
+`pulizia_disco_20261207/` (elenco di ciò che si toglie scritto prima, elenchi letterali, un registro per blocco, spazio libero vero prima e dopo
+ogni blocco, `DIARIO.md`, `REFERTO_PULIZIA.md`, riassunto per il maintainer).
+
+**Lo spazio** (campo): libero vero da 57,98 a 402,44 GB. I blocchi più grandi: le letture identiche dei laboratori diventate cloni APFS (29.697
+file, 113,6 GB, ciascuno confrontato byte per byte prima e dopo, date e permessi conservati, registro `registri/cloni.tsv` e controllo dai soli
+metadati su tutti), le cartelle di lavoro degli sfondi dei simulatori (100,6 GB), le copie di lavoro dei modelli Core ML (55,2 GB), le
+compilazioni dei laboratori e degli altri progetti, la cache di npm. Restano: tutto dei progetti attivi, i simulatori con le loro app (tolti
+solo 9 mai avviati), la cartella di Elenthyr, gli ambienti, i dati di misura.
+
+**Gli sfondi dei simulatori** (campo, prova su un iPhone nuovo senza finestra): a ogni avvio il servizio degli sfondi aggiunge circa 0,17 GB
+di trame nelle cartelle «scratch» del suo deposito e non toglie mai le vecchie (567 file al primo avvio, 861 al terzo); tolte a simulatore
+spento si rigenerano uguali, senza crash nuovi; nei depositi nessun dato delle app. Il 7 dicembre: 103 GB in 32 simulatori, 51,6 in quelli di
+ScaboPDF. Rimedio: `pulisci_sfondi_simulatore.sh` chiamato dalle quattro reti che spengono il proprio simulatore (regola fissa sopra).
+Provato (campo):
+- sui casi d'uso sbagliato, simulatore assente, niente da togliere, cartelle finte (anche subito sotto il deposito) e `--spenti` (32
+  simulatori, exit 0);
+- da capo a fondo sull'iPad delle reti: avviato senza finestra, 883 file nelle «scratch» in un minuto, spento (stato «Shutdown» subito
+  dopo); lo script, chiamato subito, ha tolto 189 cartelle, 0,41 GB, exit 0.
+
+Revisione indipendente: «si può fondere», con sette consigli; ne ho applicati sei. Il settimo, la pulizia anche dopo lo spegnimento che
+precede la cattura in `rete_cure_mirate.sh`, non cambia niente. Le reti non sono state fatte girare (la chiamata nuova non tocca i
+verdetti): la prima corsa di ogni rete va guardata nel suo `sfondi_simulatore.txt`.
+
+**Che cosa resta**: GarageBand e iMovie, che il maintainer toglie dal Finder con la password (poi si verifica che non resti niente); la cache di
+sistema dei simulatori (3,26 GB, di root); i simulatori degli altri progetti accumulano ancora gli sfondi: `pulisci_sfondi_simulatore.sh
+--spenti` a mano, ogni tanto.
 
 ---
 
