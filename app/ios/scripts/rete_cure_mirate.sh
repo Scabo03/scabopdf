@@ -70,6 +70,8 @@ for g in "${GENS[@]}"; do
   say "[1] cattura $GEN: exit=$rc, estrazioni=$n/${#TUTTI[@]}"
   chiudi_passo_conteggio "cattura $GEN" "$rc" "${#TUTTI[@]}" "$n"
   xcrun simctl shutdown "$UDID" >/dev/null 2>&1
+  # Spento il proprio simulatore, se ne tolgono le cartelle di lavoro degli sfondi, che crescono a ogni avvio (vedi lo script).
+  bash "$SCRIPT_DIR/pulisci_sfondi_simulatore.sh" "$UDID" >> "$OUT/sfondi_simulatore.txt" 2>&1
 done
 rm -f /tmp/scabo_extraction_request.json /tmp/scabo_regions_request.json
 

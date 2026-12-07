@@ -144,6 +144,8 @@ if [ "$VISTA" = 1 ]; then
   say "[4] vista vera dell'iPad percorsa: exit=$rc, $nv descrizioni su $nr del riferimento"
   chiudi_passo_conteggio "vista percorsa" "$rc" "$nr" "$nv"
   [ "$ACCESO_PRIMA" = 0 ] && xcrun simctl shutdown "$UDID" >/dev/null 2>&1
+  # Spento il proprio simulatore, se ne tolgono le cartelle di lavoro degli sfondi, che crescono a ogni avvio (vedi lo script).
+  [ "$ACCESO_PRIMA" = 0 ] && bash "$SCRIPT_DIR/pulisci_sfondi_simulatore.sh" "$UDID" >> "$OUT/sfondi_simulatore.txt" 2>&1
   [ "$PBX_PULITO" = 0 ] && ( cd "$REPO_ROOT" && git checkout -q -- "$PBX" )   # xcodebuild riordina due righe del progetto
   esegui_passo "referti del percorso" "$PY" -I "$SCRIPT_DIR/generazioni/verifica_percorsi_vista.py" "$OUT/vista" > "$OUT/percorsi_vista.txt" 2>&1; rc=$?
   say "[4] referti del percorso: exit=$rc ($(head -1 "$OUT/percorsi_vista.txt"))"

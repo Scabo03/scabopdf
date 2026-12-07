@@ -129,6 +129,8 @@ if [ "$rc" = 0 ]; then
   chiudi_passo_conteggio "vista dell'iPad" "$rc" "$((2 * (NB + NS)))" "$NLC"
 fi
 [ "$ACCESO_PRIMA" = 0 ] && xcrun simctl shutdown "$UDID" >/dev/null 2>&1
+# Spento il proprio simulatore, se ne tolgono le cartelle di lavoro degli sfondi, che crescono a ogni avvio (vedi lo script).
+[ "$ACCESO_PRIMA" = 0 ] && bash "$SCRIPT_DIR/pulisci_sfondi_simulatore.sh" "$UDID" >> "$OUT/logs/sfondi_simulatore.txt" 2>&1
 # xcodebuild riordina due righe del progetto: si ripristina SOLO se era pulito prima (mai modifiche altrui perse).
 [ "$PBX_PULITO" = 0 ] && ( cd "$REPO_ROOT" && git checkout -q -- "$PBX" )
 # Il giudice dei referti del percorso: una corsa con un flusso percorso a metà, un layout sbagliato o un rotore interrotto è rossa.

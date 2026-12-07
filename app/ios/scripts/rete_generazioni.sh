@@ -119,7 +119,14 @@ for dev in json.loads(out)["devices"].get(key, []):
         print(dev["udid"]); break
 PYEOF2
 }
-shutdown_sim() { local u; u="$(sim_udid "$1")"; [ -n "$u" ] && xcrun simctl shutdown "$u" >/dev/null 2>&1; return 0; }
+# Spento il simulatore, se ne tolgono le cartelle di lavoro degli sfondi, che crescono a ogni avvio (pulisci_sfondi_simulatore.sh).
+shutdown_sim() {
+  local u; u="$(sim_udid "$1")"
+  [ -n "$u" ] || return 0
+  xcrun simctl shutdown "$u" >/dev/null 2>&1
+  bash "$SCRIPT_DIR/pulisci_sfondi_simulatore.sh" "$u" >> "$LAB/logs/${TAG}_sfondi_simulatore.txt" 2>&1
+  return 0
+}
 
 # ── 1. cattura ───────────────────────────────────────────────────────────────────────────────────
 if [ "$CAPTURE" = 1 ]; then
