@@ -15,7 +15,8 @@
 # impostazioni e database degli sfondi restano. Un simulatore acceso, in avvio, in spegnimento o assente si salta e lo si dice.
 # Scrive per ogni simulatore una riga con data, ora e codice d'uscita. Codici con un UDID: 0 fatto o niente da fare; 3 saltato
 # perché non spento o assente; 1 una cancellazione non riuscita, o una cartella fuori dal modello lasciata com'è; 2 uso sbagliato.
-# Con --spenti: 1 se un simulatore ha dato 1, altrimenti 0. Le reti registrano le righe ma non ne fanno dipendere il verdetto.
+# Con --spenti: 2 se ci sono altri argomenti; altrimenti 1 se un simulatore ha dato 1, e 0 negli altri casi. Le reti registrano le
+# righe ma non ne fanno dipendere il verdetto.
 set -uo pipefail
 DEVICES="$HOME/Library/Developer/CoreSimulator/Devices"
 RE_UDID='^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$'
