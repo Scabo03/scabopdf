@@ -1940,6 +1940,8 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
 41. **Il lettore preimpostato non cambia**; con i numeri del giro «chiusura, misure e correttore» si scrive una proposta. *28 novembre 2026.*
 42. **I nomi d'autore e il titolo di volume rimasti nel `CLAUDE.md` e in tre righe di ottobre del CARRYOVER si tolgono dai file di oggi**,
     senza riscrivere la storia del repo. *28 novembre 2026.*
+43. **Il sistema minimo diventa il 26 per iPhone, iPad e Mac**, perché coincide con i sistemi che le reti provano e non esclude nessun Mac capace
+    di far girare l'app. L'attuazione nel codice spetta al giro della build 7. *8 dicembre 2026.*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta
