@@ -936,9 +936,10 @@
 > metri dei giri precedenti, e le avvertenze in testa a questo documento valgono anche qui: in particolare, sulle pagine antiche una differenza
 > sotto un punto fra due lettori non si dice (9.2). Nelle corse di llama.cpp, da cui vengono tutte le frasi sulla lettura salvo dove detto, Qwen 4
 > ha visto le pagine un po' ridotte (il programma, di serie, limita l'immagine: circa 1.750 pixel sul lato lungo invece di 2.000, dedotto dai segni
-> del prompt; BANCO_OCR § 53.3): le frasi sulla lettura valgono con quel limite. InferSSD quel limite non l'ha. **Un'eccezione dichiarata** alla
-> regola del punto: la 10.6, sulle parole inventate (vedi la sua Prova). «Di poco» si dice, come nella sezione 9, quando l'intervallo arriva a
-> meno di un punto dallo zero.
+> del prompt; BANCO_OCR § 53.3): le frasi sulla lettura valgono con quel limite. InferSSD quel limite non l'ha. **Due eccezioni dichiarate**: la
+> 10.6, sulle parole inventate, alla regola del punto (vedi la sua Prova); la 10.5, alla regola che per tipo di pagina nessuna differenza si dice
+> sicura, per le stampe del Cinque e Seicento, dove Qwen 4 perde di più in tutti e sei i documenti con intervalli sicuri. «Di poco» si dice, come
+> nella sezione 9, quando l'intervallo arriva a meno di un punto dallo zero.
 
 ### 10.1 Che cosa è Qwen 4, e come l'abbiamo provato
 - **Frase**: «Abbiamo provato anche Qwen 4, il primo modello aperto della nuova famiglia Qwen 4, uscito pochi giorni prima: un modello grande, trentacinque miliardi di parametri, ma che per ogni parola ne usa solo tre. Abbiamo preso i pesi ufficiali e li abbiamo convertiti noi, senza versioni fatte da altri.»
@@ -969,14 +970,14 @@
 - **Rif.**: BANCO_OCR § 53.5.
 
 ### 10.5 Sulle pagine antiche, vicino ai lettori migliori
-- **Frase**: «Sulle pagine antiche Qwen 4 perde circa tre parole su cento: in tutto vicino a GLM e a Surya, di poco dietro a dots.ocr, di poco meglio di Xiaomi, e molto meglio del lettore di Apple. Ma la parità viene soprattutto da un giornale in cui gli altri si perdono: senza i due documenti dalla trascrizione dubbia GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno; e sulle stampe del Cinque e Seicento Qwen 4 perde di più in tutti e sei i documenti.»
+- **Frase**: «Sulle pagine antiche Qwen 4 perde circa tre parole su cento: in tutto vicino a GLM e a Surya, di poco dietro a dots.ocr, di poco meglio di Xiaomi, e molto meglio del lettore di Apple. Ma la parità viene soprattutto da un giornale in cui gli altri si perdono: senza i due documenti dalla trascrizione dubbia GLM, Surya e dots.ocr perdono, di poco, da uno a un punto e mezzo meno; e sulle stampe del Cinque e Seicento Qwen 4 perde di più in tutti e sei i documenti.»
 - **Numero**: strato W, 91 pagine, parole perse 3,18 per cento [1,97; 4,71]; contro GLM grezzo +0,22 [−2,38; +2,00] e Surya +0,90 [−0,39; +2,07] (non sicure, sotto il punto; GLM perde meno in 15 documenti su 25, Surya in 14), contro dots.ocr +1,03 [+0,24; +1,88], contro Xiaomi grezzo −1,72 [−2,78; −0,59], contro la via di Apple −16,45 [−28,81; −6,53]. Senza i due documenti dubbi (86 pagine): contro GLM grezzo +1,48 [+0,74; +2,30], Surya +1,47 [+0,69; +2,35], dots.ocr +1,34 [+0,64; +2,12]. Sul quotidiano del 1922 Qwen 4 perde 12 parole su 1.737, GLM 271, Surya 113, dots.ocr 51. Stampe del Cinque e Seicento (24 pagine, 6 documenti): Qwen 4 7,41, Surya 4,62, GLM grezzo 4,53, dots.ocr 4,76; contro Surya +2,79 [+1,23; +4,71], contro GLM +2,88 [+1,46; +4,57], di più in 6 documenti su 6.
 - **Prova**: campo (BANCO_OCR § 53.6). Per gli altri tipi (da 1 a 6 documenti) nessuna differenza si dice: sui libri dell'Ottocento 0,8 punti, sotto la soglia e non sicura; sul Settecento non sicura; i giornali sono due documenti, uno dei due dubbi. Corretta due volte dalla revisione indipendente prima della pubblicazione («come i migliori» e «su cinque tipi su sei» non reggevano).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.6.
 
 ### 10.6 Qualche parola inventata in più
-- **Frase**: «Qwen 4 inventa qualche parola plausibile in più di GLM e di Surya: poche, di poco, sulle pagine antiche, su quelle nuove del corpus e sulle digitali; il lettore di Apple ne inventa molte di più.»
+- **Frase**: «Qwen 4 inventa qualche parola plausibile in più di altri lettori, poche e di poco: più di GLM e di Surya sulle pagine antiche, più di Surya sulle pagine nuove del corpus, più di GLM su quelle digitali. Il lettore di Apple ne inventa molte di più.»
 - **Numero**: parole plausibili inventate, strato W: Qwen 4 4,71 per mille, GLM grezzo 2,57, Surya 2,82 (Xiaomi grezzo 4,66, come Qwen 4; via di Apple 12,75); contro GLM +2,1 [+0,5; +3,7], contro Surya +1,9 [+0,2; +3,5]; senza i due documenti dubbi +2,2 [+0,3; +4,0] e +2,5 [+1,0; +3,9]. Livello B: 6,42 per mille, più di Surya (+1,4 [+0,1; +3,1]). D pulita: 0,53 per mille, più di GLM (+0,37 [+0,05; +0,79]); via di Apple 8,48. Sul banco no (1 parola contro 2 di Surya).
 - **Prova**: campo (BANCO_OCR § 53.6, § 53.8, § 53.9). **Eccezione dichiarata** alla regola del punto (in testa alla sezione): sulle pagine antiche la differenza è di due decimi di punto, sotto l'errore della trascrizione di riferimento; la frase si dice, «di poco», solo perché va nello stesso verso su tre materiali. Se il maintainer preferisce la regola senza eccezioni, la frase si toglie. Le 49 parole in più delle scansioni vere (10.11) sono un'altra misura (tutte le parole in più, non solo le plausibili) e qui non contano. Corretta due volte dalla revisione indipendente.
 - **Esito**: nuova.

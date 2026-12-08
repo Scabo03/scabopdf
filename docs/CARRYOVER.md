@@ -10,7 +10,8 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
-> Versione: 2.81 (7-8 dicembre 2026, giro «Qwen 4 al banco», ‹ESITO›, solo laboratorio e documenti, nessuna build, codice delle app non
+> Versione: 2.81 (7-8 dicembre 2026, giro «Qwen 4 al banco», **CONCLUSO e unito in main** (la D rovinata letta per metà e il giudice non partito,
+> per il tetto delle 7:15), solo laboratorio e documenti, nessuna build, codice delle app non
 > toccato: Qwen4-35B-A3B, il primo modello aperto della famiglia Qwen 4, convertito da noi dai pesi ufficiali FP8 con gli strumenti di llama.cpp e
 > misurato su questo Mac per strade (tutto in memoria, esperti in parte dal disco, cache degli esperti del 6 dicembre, InferSSD) e compressioni, su
 > pagine antiche e digitali del campione pubblico, banco, livello B e scansioni vere; su un Mac da 24 GB le impostazioni di serie di llama.cpp
@@ -279,10 +280,11 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
 
 ---
 
-## ▶ STATO — Giro «Qwen 4 al banco»: Qwen4-35B-A3B misurato su questo Mac, per strade e compressioni — 2026-12-07/08 — ‹ESITO›
+## ▶ STATO — Giro «Qwen 4 al banco»: Qwen4-35B-A3B misurato su questo Mac, per strade e compressioni — 2026-12-07/08 — CONCLUSO e unito in main
 
 **Build:** invariate. iPad ultima **69**, prossima **70**; Mac ultima **6**, prossima **7**. Nessuna build, nessun caricamento; codice delle app non
-toccato (il diff da `efe9c4e` cambia solo `docs/`). Ramo `chore/banco-qwen4-20261207` da `efe9c4e`, pubblicato a ogni voce finita ‹FUSIONE›.
+toccato (il diff da `efe9c4e` cambia solo `docs/`). Ramo `chore/banco-qwen4-20261207` da `efe9c4e`, pubblicato a ogni voce finita, fuso in avanti
+veloce in main dopo la terza passata della revisione e poi cancellato.
 Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/` (`DIARIO.md`; `metodo/METODO.md` congelato alle 21:28 con l'impronta e il registro
 delle deviazioni, 19 voci; strumenti con le impronte; pesi in `pesi.noindex/` con `ORIGINALI.md` per riscaricarli; uscite e misure in cartelle
 nuove col prefisso `20261207_efe9c4e`; riepilogo per OCR Lab in `referto/RIEPILOGO_OCR_LAB.md`, solo numeri).
@@ -295,8 +297,8 @@ errori miei nello scaricamento, senza dati persi (§ 53.1).
 
 **Le strade e i costi** (§ 53.5; campo): sul Mac da 24 GB **le impostazioni di serie di llama.cpp scrivono centinaia di giga di swap** (234 GB in 11
 minuti per 12 pagine con la Q4_K_M); tre impostazioni lo fermano (`--no-repack`, un margine di 5 GB, la cache dei prompt spenta; più blocchi di
-2.048 segni per la lettura dell'immagine): da 36 a 54 s a pagina secondo il materiale, impronta del server 2,4-2,7 GB (più circa 16,6 GB nella
-GPU), nessuna pagina scambiata, 12-19 GB letti dal disco a pagina; con la cache spenta, sulle stesse 6 pagine digitali, 47,2 s contro 54,2 delle
+2.048 segni per la lettura dell'immagine): da 36 a 54 s a pagina secondo il materiale, impronta del server 2,4-2,7 GB (memoria cablata circa 16,6
+GB, quasi tutta della GPU: dedotto), nessuna pagina scambiata, 12-19 GB letti dal disco a pagina; con la cache spenta, sulle stesse 6 pagine digitali, 47,2 s contro 54,2 delle
 impostazioni di serie (sulle pagine antiche, con la cache ancora accesa, era stata più lenta). In tutta la notte il disco ha scritto 596 GB, 373 dei
 quali per lo swap delle impostazioni di serie in circa 16 minuti di corse, e letto 7,5 TB (SMART). La Q2_K, l'unica che sta tutta in
 memoria, si inceppa su 9 pagine su 12. InferSSD (compilato dal sorgente) è la strada più veloce con la Q4_K_M (36,8 s a pagina) ma legge 43 GB a
@@ -305,9 +307,9 @@ pagina; la Q8_0 con gli esperti dal disco chiede 8 minuti a pagina. Slipstream n
 **Come legge** (§ 53.6-53.11; campo; impostazione finale scelta dopo i costi, prima di vedere la qualità, voci 14-19 esplorative): sulle 91 pagine
 antiche del campione pubblico perde il **3,18 per cento** delle parole, vicino a GLM (2,97) e Surya (2,28), di poco dietro a dots.ocr, di poco
 meglio di Xiaomi (4,90), molto meglio della via di Apple (19,63); ma la parità viene soprattutto da un giornale in cui gli altri si perdono: senza i
-due documenti dalla verità dubbia GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno, e sulle stampe del Cinque e Seicento Qwen 4 perde di
-più in tutti e sei i documenti. Inventa qualche parola plausibile in più di GLM e Surya, di poco (come Xiaomi sulle pagine antiche; il lettore di
-Apple molte di più). Sul banco (10 pagine di sei documenti, indicativo) fra 0,3 e 1,2 punti più di Surya, GLM e Xiaomi, e meno numerini delle note
+due documenti dalla verità dubbia GLM, Surya e dots.ocr perdono, di poco, da uno a un punto e mezzo meno, e sulle stampe del Cinque e Seicento Qwen 4 perde di
+più in tutti e sei i documenti. Inventa qualche parola plausibile in più, di poco: di GLM e Surya sulle pagine antiche (come Xiaomi), di Surya sulle
+pagine nuove del corpus, di GLM sulle digitali; il lettore di Apple molte di più. Sul banco (10 pagine di sei documenti, indicativo) fra 0,3 e 1,2 punti più di Surya, GLM e Xiaomi, e meno numerini delle note
 di Surya e Xiaomi (sulla scansione rovinata quasi la metà); sul livello B (23 pagine) 1,09 per cento sulla forma pulita e 1,05 sulla rovinata, di
 poco dietro a Surya sulla pulita (0,15), alla pari con Xiaomi, meglio di Apple; sulle 14 scansioni vere 7 parole perse su 3.534 (come Surya, meno di GLM e Xiaomi) ma 48 parole in più su una pagina
 ruotata, dove ripete righe. Sulle 74 pagine digitali pulite con la verità (Gazzetta, Camera, ISTAT, bilanci) alla pari con Surya, di poco meglio di
@@ -318,8 +320,9 @@ riduce l'immagine a 2.116 segni di serie: nelle sue corse Qwen 4 ha visto le pag
 **Il lettore di Apple rifatto** (§ 53.4): dopo sei giorni, stesso sistema, la richiesta di oggi dà letture diverse su 18 pagine della D pulita; la
 classica identica (frase 10.9, storia nella 7.11).
 
-**Convivenza**: via libera del maintainer dalle 21 alle 8:30, Mac in esclusiva; nessun file di pausa nella notte (controllati prima di ogni blocco),
-alimentatore sempre attaccato, stato termico normale (una volta «fair» con InferSSD). Corse una alla volta, staccate, sotto sandbox senza rete: zero
+**Convivenza**: via libera del maintainer dalle 21 alle 8:30, Mac in esclusiva; nessun `MAC_IN_USO` (controllato prima di ogni blocco); la coda ha
+aspettato due volte, alle 02:28 e alle 03:05, per le pause messe da me col file delle misure (voci 17 e 18); alimentatore sempre attaccato; stato
+termico normale, salvo tre corse in parte «fair» (InferSSD per il 77 per cento, la Q8_0 rifatta per il 3, la D rovinata per l'86). Corse una alla volta, staccate, sotto sandbox senza rete: zero
 byte all'esterno in tutte. Tetto delle corse alle 7:15, fissato nel metodo.
 
 **Revisione indipendente** (sotto-agente nuovo, sola lettura, sullo stato dei commit, in due passate; referto nel laboratorio,
@@ -327,7 +330,9 @@ byte all'esterno in tutte. Tetto delle corse alle 7:15, fissato nel metodo.
 corsa sbagliata, sei documenti del banco e non cinque, «come i migliori», la velocità detta su prove brevi, quattro impostazioni dette in tre modi,
 55 documenti di Apple e non 104, l'intestazione del § 15 e altre), tutte corrette; la seconda 5 voci nuove (i tipi di pagina antica dove Qwen 4
 perde di più sono quattro e la differenza è netta solo sulle stampe del Cinque e Seicento; le parole inventate dette troppo larghe; la frase delle
-pagine digitali col totale che conta le scritte dei grafici; un conto del disco), tutte corrette; ‹TERZA PASSATA›.
+pagine digitali col totale che conta le scritte dei grafici; un conto del disco), tutte corrette; la terza, sulle parti finali, 4 ritocchi (stato
+termico, un confronto sulla Gazzetta rovinata, le pause della coda, la frase delle parole inventate detta lettore per lettore), fatti: «fatti
+quelli, si può fondere».
 
 **Che cosa resta** (§ 53.13): la D rovinata per metà (33 pagine non lette: le ultime 3 di una Gazzetta, altre 2 Gazzette, i 4 documenti ISTAT);
 Qwen 4 come giudice nei punti dubbi del correttore, non partito (solo se avanzava tempo); le varianti

@@ -5455,7 +5455,8 @@ Differenze appaiate di Qwen 4 (punti di parole perse, [intervallo per documenti]
   −0,22 [−2,67; +1,50], Surya +0,90 [−0,39; +2,07] (Surya meno in 14, Qwen 4 in 7): **non sicure**; contro dots.ocr **+1,03** [+0,24; +1,88],
   4 / 15: dots.ocr perde meno, di poco.
 - **Senza i due documenti dalla trascrizione dubbia** (86 pagine, il controllo di sensibilità del § 52.3): contro GLM grezzo +1,48 [+0,74; +2,30], la
-  via GLM +1,02 [+0,27; +1,78], Surya +1,47 [+0,69; +2,35], dots.ocr +1,34 [+0,64; +2,12]: **GLM, Surya e dots.ocr perdono meno di Qwen 4**; Xiaomi
+  via GLM +1,02 [+0,27; +1,78], Surya +1,47 [+0,69; +2,35], dots.ocr +1,34 [+0,64; +2,12]: **GLM, Surya e dots.ocr perdono meno di Qwen 4** (di
+  poco: i bordi degli intervalli stanno fra +0,27 e +0,74); Xiaomi
   grezzo resta peggiore (−1,43 [−2,57; −0,24]). La parità di tutte le pagine regge su uno dei due documenti dubbi, il quotidiano del 1922, dove gli
   altri si perdono: Qwen 4 perde 12 parole su 1.737, GLM grezzo 271, Surya 113, dots.ocr 51 (con le impostazioni di serie di P1 Qwen 4 ne perdeva 59).
 - **Per tipo** (indicativo: da 1 a 6 documenti per tipo; parole perse, Qwen 4 / Surya / dots.ocr / GLM grezzo / Xiaomi grezzo / via di Apple):
@@ -5532,9 +5533,10 @@ un'altra); **non fatte**: le ultime 3 pagine di quella Gazzetta, le altre 2 Gazz
 [−2,71; +6,00] non sicure, contro la via di Apple −9,94 [−20,05; −2,21], contro la sua classica −5,89 [−13,55; −0,36] (di poco). **Quasi tutta la
 differenza viene da una pagina di bilancio dove Qwen 4 si inceppa**: ripete una riga 1.002 volte fino al tetto di 8.192 segni e perde 440 parole su
 507 (Surya 3); nella forma pulita la stessa pagina la legge senza perdere niente. È **l'unica pagina al tetto** di tutte le corse di qualità (campo).
-Per tipo: bilanci 6,83 (Surya 0,75, GLM 2,10, Xiaomi 1,71), Camera 0,14 (come Surya), Gazzetta (7 pagine) 3,51 (Surya 0,67; una pagina con 144
-parole perse). Costi: 53,9 s a pagina (mediana), impronta 2,5 GB, nessuna pagina scambiata, 0,3 GB scritti, 17,9 GB letti a pagina, 0,77 Wh netti a
-pagina; stato termico una volta «fair».
+Per tipo: bilanci 6,83 (Surya 0,75, GLM 2,10, Xiaomi 1,71), Camera 0,14 (come Surya), Gazzetta (7 pagine di 2 documenti) 3,51 contro 0,45 di
+Surya sulle stesse pagine (+3,07 [0,00; +7,29]; una pagina con 144 parole perse). Costi: 53,9 s a pagina (mediana, più dei 48,2 della pulita), impronta
+2,5 GB, nessuna pagina scambiata, 0,3 GB scritti, 17,9 GB letti a pagina, 0,77 Wh netti a pagina; stato termico «fair» per l'86 per cento della corsa
+(causa possibile della lentezza, dedotto).
 
 ### 53.9 Il banco e il livello B (campo)
 
