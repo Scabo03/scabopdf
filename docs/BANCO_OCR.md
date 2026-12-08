@@ -5281,3 +5281,210 @@ con le due corse rimaste, stessi strumenti → `misure/20261201_1515_20261201_0e
 `fbb680ac…`, 3.236 voci).
 Giudice: `fascicoli_p.py` `dbd295b8…`, chiavi `53e81cb5…`, giudizi `a6786509…`, `accordo_p.py` `bf7b6b3b…` (`semantica/cieca/ESITO.json`).
 Verifica della verità di W: `semantica/verifica_W/VERIFICA.md` `3a0265ec…`. Revisione: `referto/revisione/`.
+
+## 53. Giro «Qwen 4 al banco» — Qwen4-35B-A3B misurato su questo Mac, per strade e compressioni (7-8 dicembre 2026)
+
+> Perimetro: solo laboratorio e documenti; il codice delle app non cambia. Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/`
+> (`DIARIO.md`; `metodo/METODO.md`, congelato alle 21:28 con l'impronta `db523ea2…`; `metodo/REGISTRO_DEVIAZIONI.md`; strumenti con le impronte in
+> `registri/impronte.txt`; uscite e misure in cartelle nuove col prefisso `20261207_efe9c4e`). Via libera del maintainer dalle 21 alle 8:30, Mac in
+> esclusiva, attaccato alla corrente. Nel repo solo numeri e descrizioni: nessun testo, titolo, autore o nome di file d'origine. Etichette:
+> campo, fonte, dedotto, non verificato.
+
+### 53.0 Il modello e la domanda
+
+Qwen4-35B-A3B è il primo modello aperto della famiglia Qwen 4 (Apache 2.0, uscito il 3 dicembre 2026; fonte: la scheda su Hugging Face, revisione
+`e45bb952…`, letta il 7 dicembre): un modello a esperti con 35 miliardi di parametri, 3 attivi per parola (256 esperti, 8 scelti più uno condiviso),
+più una tabella n-gram da circa 20 miliardi (10 milioni di voci, letta al secondo strato) e una testa MTP; 40 strati, attenzione lineare (Gated
+DeltaNet) e attenzione rada; visione con un segno ogni 32×32 pixel; ragionamento attivo per difetto, spegnibile. Le domande, fissate prima (metodo
+§ 1): come legge rispetto ai lettori del banco; come gira su questo Mac (M5 Pro, 24 GB; la GPU può tenere insieme 19.069,67 MB, campo dal registro di
+llama.cpp) per strada e compressione, compresa la lettura di parti del modello dal disco; se la compressione cambia la lettura; se fa il giudice nei
+punti dubbi del banco del correttore.
+
+### 53.1 I file: dalla versione ufficiale FP8, convertita da noi (campo)
+
+- **La linea**: circa 2,7-3,6 MB/s in tutto (lo scaricamento a più connessioni non va più forte). Il BF16 ufficiale (113,68 GB) avrebbe chiesto circa
+  otto ore: si è scaricata la versione **FP8 ufficiale di Qwen** (`Qwen/Qwen4-35B-A3B-FP8`, revisione `aeea6b31…`, 55 file, 60,20 GB), ogni file
+  controllato all'arrivo contro le impronte dell'API di Hugging Face (sha256 dei file grandi, impronta git dei piccoli). Dalle 21:14 all'1:29, exit 0,
+  55 file su 55. Nessun GGUF di terzi. Su richiesta del maintainer (22:15) la linea misurata con `networkQuality` a scaricatore fermo: 15,78 Mbps in
+  discesa, mentre lo scaricamento ne faceva 26-29: **linea al limite**, modalità ad alte prestazioni non usata.
+- **Due errori miei, senza dati persi** (`DIARIO.md`, 22:15 e 23:03): sospendere lo scaricatore per misurare la linea ha fatto chiudere quattro
+  connessioni, e lo scaricatore ha buttato 6,15 GB di parziali (mezz'ora di linea); nella correzione ho tolto per sbaglio la riga dell'impronta, e alle
+  23:03 lo scaricatore si è fermato scrivendo «nessun file fallito» con 4 file su 55: la conversione è fallita in un secondo e una corsa del giudice è
+  partita su pesi che non c'erano (fallita in 5 secondi; la cartella resta, fuori dalle misure). Corretti lo scaricatore (impronta sul file intero
+  all'arrivo, ripresa dei file corti, ogni file mancante contato come fallito) e la conversione (presenza e dimensione di ogni file prima di partire).
+- **Strumenti ufficiali di llama.cpp** al commit `8b8662c` (7 dicembre; compilato nel laboratorio, Metal, interfaccia web e scaricamenti spenti),
+  in un ambiente nuovo: quello dell'app non è toccato. Il convertitore accetta l'FP8 di Qwen (`--fp8-as-q8`; fonte: il convertitore a quel commit).
+  Un intoppo: il tokenizzatore di Qwen 4 dichiara una classe che esiste solo da transformers 5, mentre i requisiti di llama.cpp fissano la 4.57.6;
+  convertitore con transformers 5.26.0, verificato sul tokenizzatore (248.077 voci) senza codice del repository del modello.
+- **Sei file**, tutti exit 0: tronco senza tabella n-gram e senza MTP in **Q8_0** (37,31 GB, 315 s; avvisi: un tensore 8192×4 lasciato in F16,
+  «Unknown RoPE type: default»); dal Q8_0 (`--allow-requantize`, un passaggio in più, dichiarato) **Q4_K_M** (21,40 GB, 4,88 bit per peso, 83 s),
+  **Q3_K_S** (15,35 GB, 3,50 bit, 27 s) e **Q2_K** (13,08 GB, 55 s); la **tabella n-gram a parte**, Q8_0, 21,76 GB (201 s), comune a tutte le
+  compressioni: si legge dal disco solo dove serve (`--shard` con `--lazy-mode on`); il proiettore della visione F16 (0,90 GB, 5 s). La testa MTP
+  non è convertita (voce 10). Impronte in `registri/impronte.txt` (Q4_K_M `1dc3e91b…`, Q8_0 `e8c58d23…`, n-gram `d30d37ae…`, visione `2062d334…`).
+  SMART: lo scaricamento ha scritto circa 77 GB, la conversione e le compressioni circa 110.
+- Gli **originali FP8 tolti** alle 01:55:03 (exit 0) dopo la conversione e il controllo; fonte, revisione e impronte in `pesi.noindex/ORIGINALI.md`
+  per riscaricarli identici. Spazio libero mai sotto i 60 GB: 412 GB alle 21:04 (campo, `df`); con originali e GGUF insieme, prima delle 01:55,
+  circa 240 (dedotto dalle dimensioni dei file); 277 alle 04:17 (campo).
+
+### 53.2 Le strade
+
+- **S1, llama.cpp ufficiale, tutto in memoria**: la compressione più spinta che sta tutta sulla GPU lasciando almeno 3 GB al sistema. Con la Q3_K_S ne
+  restavano 2,34 (campo): **Q2_K**. Tabella n-gram dal disco.
+- **S2, llama.cpp ufficiale, esperti in parte dalla parte della CPU**: Q4_K_M con l'adattamento automatico (`--fit on`), che riempie la GPU e lascia
+  il resto degli esperti nel file mappato, letto dal disco quando serve. Configurazione principale per la qualità, nell'impostazione finale del § 53.5.
+- **S3, llama.cpp ufficiale, esperti dal disco con la cache del 6 dicembre** (#33698, `--cpu-moe --moe-cache-mib 8192`) e la Q8_0, la versione più
+  fedele: sul Mac la cache degli esperti c'è, la lettura «diretta» dal disco in anelli di buffer no (il codice la attiva solo su Linux e Windows:
+  dedotto dal sorgente al commit fissato); le letture mancanti passano dalla mappa del file.
+- **S4, InferSSD** (`wici-ai/inferssd`, commit `b42577c`, Apache-2.0): sorgente letto (script d'installazione, chiamate di rete) e compilato nel
+  laboratorio; il suo lettore prende dal disco gli esperti scelti; impostazioni del suo lanciatore, che misura la macchina. Sotto la sandbox il
+  lanciatore si ferma (non può eseguire `ps`, exit 2) dopo aver scritto il comando del server: usato quel comando, più il proiettore della visione
+  (voce 12). **Slipstream** non c'è: i due progetti con quel nome non leggono Qwen 4 (uno ricostruisce il motore da llama.cpp del 27 novembre,
+  prima del supporto del 3 dicembre; l'altro è scritto per Qwen3.6; fonte: i loro sorgenti, 7 dicembre).
+- Tutte le corse una alla volta, staccate dalla sessione, a nice 0, sotto `sandbox-exec` senza rete esterna (zero byte all'esterno in ogni corsa,
+  campo dalla sonda di rete del banco), i programmi coi nostri file soltanto; con una sonda dei costi nuova: impronta in memoria del server, byte letti
+  e scritti dal server e dal disco, swap, potenza, stato termico, contatori SMART del disco prima e dopo.
+
+### 53.3 Istruzioni al modello
+
+L'immagine della pagina col lato lungo di 2.000 pixel (come GLM, Xiaomi e dots.ocr al banco) e un'istruzione di trascrizione in inglese, fissata
+prima (fedele, in ordine di lettura, colonne una dopo l'altra, niente traduzioni né correzioni, titoli e tabelle in Markdown); ragionamento spento
+(`enable_thinking=false` insieme a `reasoning_effort="off"`: il server di llama.cpp mette da sé `enable_thinking=true` e il modello di chat rifiuta
+il conflitto, voce 9); decodifica greedy, senza penalità, al massimo 8.192 segni a pagina. Deviazione dichiarata dalla scheda, che per la
+conversazione consiglia temperature 0,7 e presence_penalty 1,5: una penalità di presenza punisce ogni parola già scritta, e una trascrizione deve
+ripeterle.
+
+**Un limite visto solo alle corse** (campo, registro del server): llama.cpp riduce l'immagine a **2.116 segni al massimo** («capped to 2116 by
+default, the model supports up to 4096»; si alza con `--image-max-tokens`, con più memoria). Le pagine a 2.000 pixel ne varrebbero circa 2.700-3.000:
+Qwen 4 le ha viste ridotte, a circa 1.750 pixel sul lato lungo (dedotto dai segni del prompt, quasi tutti fra 2.140 e 2.200, di cui circa 50
+dell'istruzione). Lasciato com'è in tutte le corse, per non cambiare a metà; la prova col limite alzato resta da fare (§ 53.13).
+
+### 53.4 Il lettore di Apple, rifatto stanotte (campo; esplorativo)
+
+La via di Apple dell'app (richiesta di oggi e classica) rifatta sul campione pubblico con la stessa officina del 1° dicembre (impronta `5445059a…`),
+104 documenti, zero byte all'esterno (21:39-21:43). Con lo stesso metro: **richiesta classica identica** sui tre insiemi; **richiesta di oggi
+identica** sulle pagine antiche (W) e sulla forma rovinata di D, **diversa su 18 pagine della forma pulita di D**, dove le parole perse passano dal
+13,04 al 19,08 per cento. Nel frattempo il sistema non è cambiato (macOS 27.0.1, 26A434, nessun riavvio dal 26 novembre): il lettore di Apple può
+cambiare risposta da una sera all'altra senza aggiornamenti del sistema (perché, non verificato: modelli scaricati a parte dal sistema, o il carico
+del Mac, che stasera scaricava i pesi); la richiesta classica no. Conferma la frase 7.11. Non c'era nel metodo come domanda.
+
+### 53.5 Come gira su un Mac da 24 GB: strade, memoria, swap e disco (campo)
+
+Mac fermo prima delle corse, 5 minuti: potenza mediana 5,17 W. Le 12 pagine di P1 (6 antiche di W, 6 digitali pulite di D), una corsa per strada:
+
+| strada (compressione) | pagine | s/pagina, mediana | lettura dell'immagine, segni/s | generazione, segni/s | impronta del server | cablata max | letti dal disco a pagina | scritti sul disco (SMART) | energia netta a pagina |
+|---|---|---|---|---|---|---|---|---|---|
+| S1, tutto in memoria (Q2_K) | 12 | 129,8 | 412 | 65,8 | 7,0 GB | 17,7 GB | 0,05 GB | 1,3 GB | 1,32 Wh |
+| S2, `--fit` di serie (Q4_K_M) | 12 | 52,1 | 68 | 39,6 | 10,5 GB | 20,9 GB | 17,6 GB | **233,9 GB** | 0,49 Wh |
+| S3, esperti dal disco, cache 8 GB (Q8_0), `--no-repack` | 3 (tetto) | 484,4 | 38 | 5,7 | 11,5 GB | 16,6 GB | 128,8 GB | 0,2 GB | 1,76 Wh |
+| S4, InferSSD (Q4_K_M) | 12 | 36,8 | 333 | 28,6 | 15,2 GB | 14,1 GB | 43,2 GB | 0,1 GB | 0,64 Wh |
+
+1. **La compressione che sta tutta in memoria non legge.** S1 con la Q2_K genera velocissima (65,8 segni al secondo) ma **finisce in ripetizioni su
+   9 pagine su 12** (al tetto di 8.192 segni): da qui i 129,8 s a pagina.
+2. **Le impostazioni di serie di llama.cpp, sul Mac da 24 GB, consumano il disco.** Con la Q4_K_M `--fit` riempie la GPU fino a un margine di 1 GB
+   (cablata 20,9 GB) e lascia una parte degli esperti alla CPU; llama.cpp li **ricopia in memoria** per riordinarli (repack) invece di lasciarli nel
+   file mappato, e quella memoria va in swap: **234 GB scritti in 11 minuti** per 12 pagine (circa 1,3 TB all'ora; 14 milioni di pagine scambiate in
+   uscita). Con la Q8_0 (S3 di serie, tutti gli esperti alla CPU) peggio: impronta del server 36,7 GB, circa 650 MB scritti al secondo, lettura
+   dell'immagine a 2,3 segni al secondo: corsa fermata da me dopo due minuti (voce 17). La causa è dedotta dal comportamento e dall'avviso del
+   programma («tensor overrides to CPU are used with mmap enabled»).
+3. **`--no-repack` toglie quasi tutto lo swap; un margine più largo il resto.** Con gli esperti lasciati nel file mappato le pagine si leggono dal
+   disco quando servono (letture, che non consumano il disco come le scritture: dedotto) e si scartano senza scritture; ma col margine di serie la GPU e
+   il server insieme superano ancora i 24 GB: 0,74 GB scritti al minuto. Con `--no-repack`, un margine di 5 GB (`--fit-target 5120`) e blocchi di
+   2.048 segni per la lettura dell'immagine (`-b 2048 -ub 2048`): **nessuna pagina scambiata in 3,5 minuti, e pagine più veloci**: sulle stesse
+   quattro pagine antiche e con gli stessi segni generati 30,8 s a pagina contro 35,6 col margine di serie; sulla stessa pagina della prova 33,2 s
+   con `--no-repack` e blocchi grandi contro 50,3 con le impostazioni di serie (prove fuori dalle misure; voci 16-18). È l'impostazione di tutte le
+   corse di qualità.
+4. **InferSSD**, lasciato scegliere (blocchi di 16.384 segni, 14 thread, esperti dal disco col suo lettore, `--no-repack`), è la strada più veloce
+   con la Q4_K_M (36,8 s a pagina in P1), senza swap, ma **legge dal disco 43 GB a pagina** (1,06 GB/s in media, punte di 7,2 GB/s).
+5. **La Q8_0 con gli esperti dal disco** (S3 rifatta con `--no-repack`): circa 8 minuti a pagina, 129 GB letti a pagina, 5,7 segni al secondo: si
+   può, ma non per leggere un libro.
+6. **Sulla corsa lunga** (le 91 pagine antiche, 65 minuti, impostazione finale): 40,5 s a pagina (mediana; quartili 35,5 e 46,5), lettura
+   dell'immagine 88,5 segni al secondo, generazione 29,5; impronta del server fino a 11,5 GB, memoria cablata 16,6 GB; **18,5 GB letti dal disco a
+   pagina** (gli esperti che non stanno nella GPU, riletti dal file mappato a ogni pagina: 1,7 TB letti in un'ora, 436 MB/s in media); 0,38 Wh netti a
+   pagina; stato termico sempre normale. Ma dopo 8 minuti lo swap è tornato: **26,5 GB scritti in 65 minuti**, circa 0,4 GB al minuto. Causa trovata
+   durante la corsa: la **cache dei prompt** del server (di serie 8 GB in memoria, `--cache-ram`), che conserva lo stato di ogni richiesta, circa 250 MiB
+   a pagina, per riusarlo se lo stesso prompt torna; qui non torna mai. Spenta (`--cache-ram 0`, voce 19) dalle corse seguenti: ‹SWAP DELLE CORSE
+   DOPO›. Non cambia il testo generato (dedotto: la cache serve solo a non rifare i conti di un prompt già visto).
+
+### 53.6 Come legge: le pagine antiche del campione pubblico (W, 91 pagine, 25 documenti; campo)
+
+Qwen 4 con S2 nell'impostazione finale (Q4_K_M), stesse pagine e stesso metro del § 52 (variante adattata, intervalli per documenti; la trascrizione
+di riferimento sbaglia circa una parola su cento, § 52.0). Misure `misure/20261208_0411_q4p/` (`metri.json` `0064c76b…`, `confronti_q4.json`
+`ab4168f8…`): i lettori già noti tornano al centesimo coi numeri del § 52.3.
+
+| lettore | parole perse % [IC doc.] | lettere % | cifre % | fuori posto % | plausibili inventate ‰ |
+|---|---|---|---|---|---|
+| **Qwen 4 (Q4_K_M)** | **3,18** [1,97; 4,71] | 1,03 | 0,61 | 1,39 | 4,71 |
+| Surya 2.5 | 2,28 [1,24; 3,47] | 0,89 | 1,22 | 1,24 | 2,82 |
+| dots.ocr Q8 | 2,16 [1,30; 3,25] | 0,99 | 0,61 | 1,57 | 3,29 |
+| GLM-OCR Q8, grezzo | 2,97 [1,28; 5,31] | 0,89 | 0,99 | 1,49 | 2,57 |
+| GLM-OCR a piena precisione | 3,06 [1,39; 5,25] | 0,86 | 0,76 | 1,42 | 2,44 |
+| Xiaomi-OCR-0 Q8, grezzo | 4,90 [3,15; 6,77] | 1,56 | 0,69 | 1,35 | 4,66 |
+| righe grezze di Apple | 19,41 [9,73; 31,85] | 2,44 | 3,12 | 4,65 | 12,54 |
+| via GLM dell'app | 3,40 | 0,89 | 0,84 | 1,93 | 2,65 |
+| via di Xiaomi dell'app | 5,27 | 1,56 | 0,53 | 1,78 | 4,75 |
+| via di Apple dell'app (rifatta stanotte, identica su W) | 19,63 | 2,43 | 3,12 | 4,85 | 12,75 |
+
+Differenze appaiate di Qwen 4 (punti di parole perse, [intervallo per documenti], documenti in cui perde meno / di più; un seme per casella):
+- contro la via di Apple **−16,45** [−28,81; −6,53], 24 / 1; contro la richiesta classica −6,45 [−9,38; −4,00], 23 / 1;
+- contro Xiaomi grezzo **−1,72** [−2,78; −0,59], 19 / 6; contro la via di Xiaomi −2,08 [−3,15; −0,97];
+- contro GLM grezzo +0,22 [−2,38; +2,00], GLM a piena precisione +0,13 [−2,35; +1,89], la via GLM −0,22 [−2,67; +1,50], Surya +0,90 [−0,39; +2,07]:
+  **non sicure**; contro dots.ocr **+1,03** [+0,24; +1,88], 4 / 15: dots.ocr perde meno, di poco.
+- **Senza i due documenti dalla trascrizione dubbia** (86 pagine, il controllo di sensibilità del § 52.3): contro GLM grezzo +1,48 [+0,74; +2,30], la
+  via GLM +1,02 [+0,27; +1,78], Surya +1,47 [+0,69; +2,35], dots.ocr +1,34 [+0,64; +2,12]: **GLM, Surya e dots.ocr perdono meno di Qwen 4**; Xiaomi
+  grezzo resta peggiore (−1,43 [−2,57; −0,24]). Il quotidiano del 1922, dove Qwen 4 legge molto meglio di GLM (59 parole perse contro 271 su 1.737),
+  pesa sul totale.
+- **Parole plausibili inventate**: Qwen 4 più di GLM (+2,1 per mille [+0,5; +3,7]) e di Surya (+1,9 [+0,2; +3,5]); come Xiaomi.
+- Lettere sbagliate fra le parole lette: 1,03 per cento, alla pari con GLM e Surya, meglio di Xiaomi (−0,53 [−1,01; −0,15]).
+
+### 53.7 Le compressioni e le strade sulle stesse pagine (P1, 12 pagine; campo, indicativo)
+
+| strada | W, 6 pagine: parole perse % | D pulita, 6 pagine: parole perse % |
+|---|---|---|
+| S1, Q2_K tutta in memoria | 88,23 | 83,13 |
+| S2, Q4_K_M, impostazione di serie | 3,69 | 3,38 |
+| S4, InferSSD, Q4_K_M | 2,35 | 6,43 |
+| S3, Q8_0 dal disco (solo 3 pagine, poi il tetto) | 1,04 (2 pagine) | 0,10 (1 pagina) |
+
+La Q2_K perde quasi tutto perché si inceppa (le parole che legge prima di incepparsi sono per lo più giuste: lettere sbagliate 1-2 per cento). Con gli
+**stessi pesi** due motori danno testi diversi: InferSSD perde 40 parole su 1.033 di una pagina della Gazzetta che llama.cpp legge con una parola
+persa, e 23 invece di 59 sul quotidiano; anche llama.cpp con due impostazioni (blocchi e margine) dà testi identici su 2 pagine antiche su 6 e diversi
+di pochi caratteri sulle altre 4: cambiano i calcoli (quali esperti girano sulla CPU e quali sulla GPU, la grandezza dei blocchi), non il modello
+(dedotto). Tre pagine della Q8_0 sono poche per sapere se la versione più fedele legga meglio.
+
+### 53.8 Le pagine digitali: D pulita e D rovinata (campo)
+
+‹IN CORSO›
+
+### 53.9 Il banco e il livello B (campo)
+
+‹IN CORSO›
+
+### 53.10 Le pagine vere, senza testatine (campo)
+
+‹IN CORSO›
+
+### 53.11 Il giudice alla cieca (campo; un modello di linguaggio)
+
+Sulle 12 pagine del campione pubblico già fissate il 1° dicembre (6 di W, 6 di D pulita), 24 fascicoli: Qwen 4 (corsa P1, S2 di serie) contro GLM-OCR
+Q8 grezzo e contro Xiaomi-OCR-0 Q8 grezzo, le letture come arrivano all'orecchio (stessi blocchi per i tre lettori), X e Y bilanciati (Qwen 4 in X
+in 6 pagine per confronto, scelte dall'impronta), nomi neutri, chiavi in una cartella a parte; giudice un sotto-agente nuovo (un modello di linguaggio
+della stessa famiglia di chi ha fatto le misure, non una persona), con le istruzioni scritte prima (`semantica/ISTRUZIONI_GIUDICE.md`); cieca tolta
+dopo i giudizi.
+
+- **Contro GLM**: Qwen 4 preferito **8 volte su 12** (4 nette), GLM 4 (una netta); prova dei segni p = 0,19: **non sicuro**.
+- **Contro Xiaomi**: Qwen 4 6, Xiaomi 5, un pari: Xiaomi vince sempre di misura, 4 volte su 6 sulle pagine digitali; Qwen 4 vince 4 a 1 sulle antiche.
+- Il vincitore sta in X 13 volte, in Y 10. Gli errori gravi citati dal giudice (caratteri cinesi nel testo, un indirizzo web inventato, una lettura
+  ferma a tre quarti della pagina di giornale, zeri aggiunti in una tabella) stanno nelle letture perdenti di GLM o di Xiaomi; la sola sconfitta netta
+  di Qwen 4 è su una stampa del Settecento, contro GLM. Il giudice segnala (non verificato) che alcune letture tengono la s lunga «ſ» della stampa.
+
+### 53.12 Qwen 4 come giudice nei punti dubbi del correttore
+
+‹IN CORSO›
+
+### 53.13 Che cosa resta
+
+‹IN CORSO›
+
+### 53.14 Riproducibilità
+
+‹IN CORSO›

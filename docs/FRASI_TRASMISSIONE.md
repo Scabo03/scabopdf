@@ -26,6 +26,8 @@
 > la ricerca detta per quello che misura (6.1, 6.2, 6.4); avvertenze nuove qui sotto e nelle voci 1.1, 3.11, 4.3, 4.13, 4.17, 4.20.*
 > *Aggiornato il 1° dicembre 2026, pomeriggio (stesso giro, codice della build 6): la sezione 9, «Il campione pubblico», materiale nuovo e a
 > parte (stampe e scritti antichi con la trascrizione di Wikisource; Gazzetta, Camera, ISTAT e bilanci rifatti come scansioni); BANCO_OCR § 52.*
+> *Aggiornato l'8 dicembre 2026 (giro «Qwen 4 al banco», solo laboratorio): la sezione 10, Qwen4-35B-A3B misurato su questo Mac, fuori
+> dall'app; una riga di storia nella 7.11; BANCO_OCR § 53.*
 >
 > **Come si legge una voce.** Ogni frase ha un titolo breve, poi: **Frase** (da dire così, senza sigle né metri tecnici); **Numero** (con
 > l'intervallo, e fra parentesi il metro tecnico e il materiale); **Prova** (fonte = un documento, col
@@ -707,7 +709,7 @@
 - **Numero**: 17 letture diverse su 2.379 fra il 28 e il 29 novembre (Apple 10, di cui 8 sul livello B pulito, GLM 7: le stesse pagine, perché anche la via di GLM usa le righe di Apple); rilette con l'officina della build 5 e della build 6, due volte ciascuna, danno le stesse righe fra loro; su 7 pagine del livello B pulito da 3 a 8 righe in meno (conteggio delle righe grezze, diario del giro); parole perse della via di Apple sul livello B pulito 2,05 → 2,24 per cento (387 parole in più su 8 pagine).
 - **Prova**: campo (BANCO_OCR § 50.0); si sono aggiornate da sole alcune risorse del sistema (dati linguistici, caratteri): che la causa sia una di quelle è *dedotto*, quale *non verificato*.
 - **Esito**: nuova.
-- **Storia**: dal 29 al 30 novembre, rifatta la base: 1.195 letture di Apple su 1.196 identiche, l'unica diversa per una lettera di una riga (BANCO_OCR § 51.0). Per ora il cambio fra il 28 e il 29 è l'unico osservato; rifare i lettori di riferimento a ogni giro resta la regola.
+- **Storia**: dal 29 al 30 novembre, rifatta la base: 1.195 letture di Apple su 1.196 identiche, l'unica diversa per una lettera di una riga (BANCO_OCR § 51.0). Per ora il cambio fra il 28 e il 29 è l'unico osservato; rifare i lettori di riferimento a ogni giro resta la regola. Il 7 dicembre, rifatto il campione pubblico dopo sei giorni: la richiesta di oggi diversa su 18 pagine della D pulita, la classica identica (BANCO_OCR § 53.4, frase 10.9).
 - **Rif.**: BANCO_OCR § 50.0, § 51.0.
 
 ### 7.12 Un comando scambiato per un programma malevolo
@@ -925,3 +927,70 @@
 - **Prova**: campo (BANCO_OCR § 52.3 e § 52.6; rapporti e conteggi per documento: campo della revisione, fase C); variante di laboratorio, nell'app spenta (decisione 28).
 - **Esito**: nuova (conferma su materiale nuovo della 4.22).
 - **Rif.**: BANCO_OCR § 52.3; LAYER2 decisione 28.
+
+## 10. Qwen 4 al banco
+
+> Giro del 7-8 dicembre 2026 (BANCO_OCR § 53): Qwen4-35B-A3B, il primo modello aperto della famiglia Qwen 4, misurato su questo Mac (24 GB) dalla
+> versione ufficiale FP8, convertita da noi con gli strumenti di llama.cpp. **Qwen 4 non è nell'app**: è una misura di laboratorio. Le frasi
+> valgono **per quel modello, su quel Mac, con quelle impostazioni**; i confronti con gli altri lettori sono sulle stesse pagine e con gli stessi
+> metri dei giri precedenti, e le avvertenze in testa a questo documento valgono anche qui: in particolare, sulle pagine antiche una differenza
+> sotto un punto fra due lettori non si dice (9.2). Qwen 4 ha visto le pagine un po' ridotte (il programma, di serie, limita l'immagine: circa
+> 1.750 pixel sul lato lungo invece di 2.000; BANCO_OCR § 53.3): le frasi sulla lettura valgono con quel limite.
+
+### 10.1 Che cosa è Qwen 4, e come l'abbiamo provato
+- **Frase**: «Abbiamo provato anche Qwen 4, il modello aperto più recente di Alibaba, uscito pochi giorni prima: un modello grande, trentacinque miliardi di parametri, ma che per ogni parola ne usa solo tre. Abbiamo preso i pesi ufficiali e li abbiamo convertiti noi, senza versioni fatte da altri.»
+- **Numero**: 35 miliardi di parametri, 3 attivi per parola, più una tabella n-gram di circa 20 miliardi; versione ufficiale FP8 (60,2 GB), scaricata e controllata file per file; convertita con gli strumenti ufficiali di llama.cpp in tronco, tabella n-gram e visione, e compressa in quattro versioni, da 13 a 37 GB.
+- **Prova**: campo (BANCO_OCR § 53.1); fonte la scheda del modello su Hugging Face (7 dicembre).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 53.0, § 53.1.
+
+### 10.2 Sul Mac da 24 GB, le impostazioni di serie consumano il disco
+- **Frase**: «Sul Mac da ventiquattro giga, con le impostazioni di serie del programma, Qwen 4 non sta tutto in memoria, e il computer comincia a scaricare sul disco quello che non ci sta: in undici minuti, per dodici pagine, ha scritto sul disco più di duecento giga. Cambiando tre impostazioni le scritture si fermano, e le pagine vanno perfino più svelte.»
+- **Numero**: dodici pagine con le impostazioni di serie (Q4_K_M): 233,9 GB scritti (contatori del disco) in 11 minuti, 14 milioni di pagine di memoria scambiate col disco. Con gli esperti lasciati nel file del modello (`--no-repack`), un margine di 5 GB per il sistema e la cache dei prompt spenta: nessuna pagina scambiata, 0,08 GB scritti su 12 pagine del banco. Sulla stessa pagina della prova 33,2 secondi invece di 50,3; su quattro pagine antiche 30,8 invece di 35,6 col solo margine di serie.
+- **Prova**: campo (BANCO_OCR § 53.5). La causa (una copia in memoria degli esperti, poi una cache che conserva ogni richiesta) è dedotta dal comportamento e dai registri del programma.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 53.5.
+
+### 10.3 La versione che sta tutta in memoria non legge
+- **Frase**: «La versione compressa abbastanza da stare tutta nella memoria del Mac è velocissima, ma su nove pagine su dodici si inceppa e ripete le stesse parole fino al limite.»
+- **Numero**: Q2_K tutta sulla GPU: 65,8 segni generati al secondo; 9 pagine su 12 al tetto di 8.192 segni; parole perse 88,2 per cento sulle 6 pagine antiche e 83,1 sulle 6 digitali (la Q4_K_M, sulle stesse pagine, fra 2,4 e 6,4 secondo il motore).
+- **Prova**: campo (BANCO_OCR § 53.5 e § 53.7); dodici pagine, indicativo.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 53.5, § 53.7.
+
+### 10.4 Leggere il modello dal disco: si può, ma costa
+- **Frase**: «Un programma fatto apposta per leggere dal disco le parti del modello che non stanno in memoria è il più veloce: poco più di mezzo minuto a pagina. Ma per ogni pagina legge dal disco più di quaranta giga. Senza quel programma, la versione più fedele del modello, letta dal disco, chiede otto minuti a pagina.»
+- **Numero**: InferSSD con la Q4_K_M: 36,8 s a pagina (mediana su 12), 43,2 GB letti a pagina, 1,06 GB al secondo in media, nessuna scrittura; llama.cpp con la Q8_0 e gli esperti dal disco: 484 s a pagina, 129 GB letti a pagina (3 pagine, poi il tetto della corsa).
+- **Prova**: campo (BANCO_OCR § 53.5). Che le letture non consumino il disco come le scritture è dedotto.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 53.5.
+
+### 10.5 Sulle pagine antiche legge come i lettori migliori
+- **Frase**: «Sulle pagine antiche Qwen 4 legge come i migliori lettori aperti che abbiamo provato: perde circa tre parole su cento, alla pari con GLM e con Surya; meglio di Xiaomi, e molto meglio del lettore di Apple.»
+- **Numero**: strato W, 91 pagine, parole perse 3,18 per cento [1,97; 4,71]; contro GLM grezzo +0,22 [−2,38; +2,00] e Surya +0,90 [−0,39; +2,07] (non sicure, sotto il punto), contro Xiaomi grezzo −1,72 [−2,78; −0,59], contro la via di Apple −16,45 [−28,81; −6,53]; dots.ocr perde di poco meno (+1,03 [+0,24; +1,88]).
+- **Prova**: campo (BANCO_OCR § 53.6). Senza i due documenti dalla trascrizione dubbia GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno di Qwen 4: per questo la frase dice «alla pari», non «meglio», e non si dice «il migliore».
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 53.6.
+
+### 10.6 Qualche parola inventata in più
+- **Frase**: «Qwen 4 inventa qualche parola plausibile in più di GLM e di Surya: circa cinque ogni mille, contro tre; quanto Xiaomi.»
+- **Numero**: parole plausibili inventate, strato W: Qwen 4 4,71 per mille, GLM grezzo 2,57, Surya 2,82, Xiaomi grezzo 4,66; contro GLM +2,1 [+0,5; +3,7], contro Surya +1,9 [+0,2; +3,5].
+- **Prova**: campo (BANCO_OCR § 53.6). ‹LE ALTRE PAGINE›
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 53.6.
+
+### 10.7 Il giudice alla cieca: pari
+- **Frase**: «Messo alla cieca davanti a due letture della stessa pagina, un giudice ha preferito Qwen 4 a GLM otto volte su dodici, e a Xiaomi sei volte su dodici: differenze che con così poche pagine non sono sicure.»
+- **Numero**: 12 pagine del campione pubblico (6 antiche, 6 digitali), 24 confronti: contro GLM 8 a 4 (prova dei segni p = 0,19); contro Xiaomi 6 a 5 con un pari (Xiaomi 4 a 2 sulle digitali, Qwen 4 4 a 1 sulle antiche).
+- **Prova**: campo (BANCO_OCR § 53.11). Il giudice è un modello di linguaggio della stessa famiglia di quello che ha fatto le misure, non una persona; ordine delle letture bilanciato.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 53.11.
+
+### 10.9 Il lettore di Apple ha cambiato risposta da una settimana all'altra
+- **Frase**: «Rifacendo le stesse pagine dopo sei giorni, con lo stesso sistema e lo stesso programma, il lettore di Apple ha dato letture diverse su diciotto pagine di documenti digitali; il suo modo classico no.»
+- **Numero**: via di Apple, campione pubblico, D pulita: 18 pagine diverse su 74, parole perse dal 13,04 al 19,08 per cento; identica sulle pagine antiche e sulla forma rovinata; richiesta classica identica ovunque; macOS 27.0.1 invariato, nessun riavvio dal 26 novembre.
+- **Prova**: campo (BANCO_OCR § 53.4); esplorativo; il perché non verificato.
+- **Esito**: nuova; conferma la 7.11.
+- **Rif.**: BANCO_OCR § 53.4.
+
+‹10.8 LE PAGINE DIGITALI, IL BANCO, LE PAGINE VERE: IN CORSO›

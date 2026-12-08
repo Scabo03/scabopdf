@@ -381,3 +381,23 @@ precisione 3,06 / 5,55 / 5,69; Xiaomi compresso da solo 4,90 / 3,12 / 3,17; Mark
 Granite 18,29 / 16,93 / 18,34; dots.ocr Q8, solo W, 2,16. Il 5,69 di GLM a piena precisione e il 2,16 di dots.ocr vengono dalle misure delle 15:15
 (`misure/20261201_1515_…_misure_p/`, `metri.json` `90a932d6…`); il resto da quelle delle 14:08, con gli stessi valori. **Contro i libri di studio** (§ 13, verità senza testatine): le stesse quattro vie
 perdevano fra 0,76 e 1,56 per documento sul banco; il confronto è affiancato, non appaiato (§ 52.6).
+
+## 15. Qwen 4 al banco (laboratorio, 7-8 dicembre)
+
+Un modello nuovo, **fuori dall'app** (BANCO_OCR § 53): Qwen4-35B-A3B dai pesi ufficiali FP8 (revisione `aeea6b31…`), convertito e compresso in
+Q4_K_M con gli strumenti di llama.cpp al commit `8b8662c` (file `1dc3e91b…`), su questo Mac (M5 Pro, 24 GB), nell'impostazione finale del § 53.5.
+Stessi materiali e stessi metri del § 14 (campione pubblico) e del § 13 (banco e livello B, verità senza testatine); i lettori di riferimento tornano
+al centesimo coi valori di quelle sezioni. Prima misura, senza storia. Campo; stato `misure/20261208_0411_q4p/` (`metri.json` `0064c76b…`) e
+‹LE ALTRE CARTELLE›; laboratorio `qwen4_banco_20261207/`, commit del repo `efe9c4e`.
+
+| misura | Qwen 4 (Q4_K_M) | GLM grezzo | Xiaomi grezzo | Surya | via di Apple | paragrafo |
+|---|---|---|---|---|---|---|
+| parole perse, W (91 pagine antiche) | 3,18 [1,97; 4,71] | 2,97 | 4,90 | 2,28 | 19,63 | § 53.6 |
+| plausibili inventate per mille, W | 4,71 | 2,57 | 4,66 | 2,82 | 12,75 | § 53.6 |
+| giudice alla cieca, 12 pagine: vittorie di Qwen 4 | — | 8 a 4 | 6 a 5, un pari | — | — | § 53.11 |
+‹LE ALTRE RIGHE›
+
+Costi per pagina sulle stesse 12 pagine (P1), per strada: Q2_K tutta in memoria 129,8 s (ripetizioni su 9 pagine), 1,3 GB scritti; Q4_K_M con le
+impostazioni di serie 52,1 s, **233,9 GB scritti** in 11 minuti; Q8_0 con gli esperti dal disco 484 s, 129 GB letti a pagina; InferSSD con la Q4_K_M
+36,8 s, 43 GB letti a pagina; impostazione finale: 40,5 s sulle 91 pagine antiche (cache dei prompt ancora accesa: 26,5 GB scritti in 65 minuti),
+‹CON LA CACHE SPENTA› (§ 53.5).
