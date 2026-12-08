@@ -5666,3 +5666,75 @@ misure_p.py`), `banco_sub_q4.py` `ccf0bf4c…`, `b_q4.py` `50617c43…`, `vere_q
 `0435_banco_sub` (`c29f5849…`); livello B `0454_livB` (solo la forma pulita, `1c5c2c80…`) e `0634_livB` (le due forme, `9a81f6b1…`); scansioni vere
 `0503_vere` (`2bac2da5…`); le cartelle `0259_q4p` e `0425_banco_sub_prova` sono prove superate, da non usare. Ogni cartella si rifà dai grezzi con
 lo strumento indicato (`strumenti/analisi.sh` li mette in fila).
+
+## 54. Giro «Qwen 4, arbitro e strade» — strade, compressioni e lettura di Qwen 4 su questo Mac (8-9 dicembre 2026)
+
+> Perimetro: solo laboratorio e documenti; il codice delle app non cambia. Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/`
+> (`DIARIO.md`; metodo congelato alle 19:11 con l'impronta `35e5f2b0…`; registro delle deviazioni; strumenti con le impronte; uscite in
+> `uscite/20261208_79799f0_*`, misure in `misure/`). Via libera del maintainer dalle 18:48 dell'8 dicembre alle 11 del 9, Mac in esclusiva, attaccato
+> alla corrente; fra le 22:49 e le 23:21 il Mac è andato a batteria con l'alimentatore collegato (spina spostata; carica tenuta all'80 per cento):
+> corse ferme dalle 23:02 alle 23:23, poi una guardia della corrente che le ferma da sola (diario). La parte sull'arbitro sta nel
+> `docs/BANCO_CORRETTORE.md` § 8. Nel repo solo numeri e descrizioni. Etichette: campo, fonte, dedotto, non verificato.
+
+### 54.0 I file e l'eccezione Unsloth (campo e fonte)
+
+- **Pesi ufficiali**: `Qwen/Qwen4-35B-A3B-FP8`, revisione `aeea6b31…` (55 file, 60,2 GB), riscaricati interi il mattino dell'8 dicembre e
+  controllati con le impronte dell'API (giro «Qwen 4, scaricamenti per il completamento», diario del giro): servono alla testa MTP e a MLX.
+- **I nostri GGUF** del § 53 (llama.cpp `8b8662c`, § 53.1) e, stasera, dallo stesso tronco Q8_0 e con gli stessi strumenti: la **mappa
+  d'importanza** (`llama-imatrix` sul tronco Q8_0, 50 pezzi da 2.048 segni = 102.400 segni di un testo di calibrazione pubblico, circa metà
+  italiano e metà inglese: *I promessi sposi* dal Progetto Gutenberg, n. 45334, e wikitext-2 grezzo, a blocchi alternati), una **IQ4_XS** e una
+  **3 bit** (IQ3_XXS) con la mappa; la **testa MTP** convertita dall'FP8 ufficiale (`convert_hf_to_gguf.py --mtp`, Q8_0).
+- **L'eccezione Unsloth** (decisione del maintainer dell'8 dicembre: solo al banco, solo nel recinto senza rete, solo per i file scaricati quel
+  mattino; mai nell'app né nel catalogo). Fonte: `https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF` (Apache 2.0), **revisione
+  `252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c`**, scaricata l'8 dicembre. File e impronte sha256, uguali a quelle dell'API all'arrivo (campo):
+  - `UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf`, 20.516.282.464 byte, `9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832`
+    (il tronco, con la testa MTP dentro, Q5_K);
+  - `UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf`, 11.520.258.240 byte, `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4`
+    (solo la tabella n-gram, IQ4_NL);
+  - `mmproj-BF16.gguf`, 902.822.144 byte, `db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e` (il proiettore della visione).
+
+  Nessun altro file della comunità: né le altre compressioni di Unsloth, né la sua mappa d'importanza, né i suoi file MTP, né il file MTP di Strata,
+  né versioni MLX della comunità.
+- **Strata 0.2.28** (`Niko1221/Strata`, MIT, tag `v0.2.28` = commit `e654c315…`) e **metal-cpp** di Apple (`release/metal-cpp_macOS26_iOS26` =
+  `f567ed83…`), sorgenti letti e compilati da noi; **mlx-vlm 0.8.4** (`Neywa-Labs/mlx-vlm`, ex `Blaizzy`, MIT) con mlx 0.32.5 da PyPI con le impronte.
+
+### 54.1 La preparazione (campo)
+
+- llama.cpp ricompilato allo stesso commit del § 53 (`8b8662c`) per avere `llama-imatrix`: il `llama-server` ricompilato ha la stessa impronta di
+  quello del § 53 (`9f82fab6…`): la compilazione è riproducibile. Le corse usano l'eseguibile del § 53.
+- **Mappa d'importanza** sul tronco Q8_0: 50 pezzi da 2.048 segni in 21,6 minuti (24 s a pezzo; gli esperti che non stanno nella grafica si leggono
+  dal disco), perplessità sul testo di calibrazione 12,58; swap 1,58 GB in tutto (una punta di circa 0,55 GB al minuto all'inizio, sotto la soglia
+  della guardia); file da 0,40 GB.
+- **IQ4_XS con la mappa**: 79 s, 18,94 GB (4,32 bit per peso). **IQ3_XXS con la mappa**: al primo tentativo llama.cpp si ferma («Missing importance
+  matrix for tensor output_hc_down.weight in a very low-bit quantization»: la mappa non raccoglie i tensori della testa d'uscita); rifatta tenendo
+  in Q8_0 i due tensori `output_hc_down` e `output_hc_up` (8.192 × 256, già Q8_0 nel tronco): 591 s, 13,78 GB (3,14 bit per peso). La IQ3_XS (più
+  grande) non si è fatta per lo spazio sul disco.
+- **Testa MTP** convertita dall'FP8 ufficiale con `convert_hf_to_gguf.py --mtp`: 19 s, 2,0 GB (Q8_0; la testa e le matrici di ingresso e d'uscita).
+- **La UD-IQ4_XS e il comando della guida di Unsloth**: con `-ot per_layer_token_embd=CPU` (la guida) llama.cpp spegne l'adattamento automatico alla
+  memoria (`--fit`), mette tutto il tronco sulla grafica e ogni calcolo finisce in «Insufficient Memory» (campo, primo tentativo). Senza quell'opzione,
+  con la lettura a richiesta della tabella n-gram (`--lazy-mode on`) e le impostazioni contro lo swap del § 53.5, funziona.
+- **La 3 bit tutta nella grafica**: la IQ3_XXS col contesto della lettura (16.384 segni) lascia 2,13 GB di memoria libera o recuperabile (cablata
+  17,30 GB), sotto i 3 GB chiesti; è la più piccola delle 3 bit. Da arbitro, col contesto a 4.096, durante le corse la memoria libera o inattiva sta
+  fra 2,4 e 3,1 GB (cablata 17,2): il margine di 3 GB non è garantito; nessuna pagina scambiata.
+
+### 54.2 Da arbitro: un segno da scrivere, un prompt da leggere (campo)
+
+L'arbitro scrive una cifra sola: il costo è la lettura del prompt (circa 1.300 segni col ritaglio ingrandito ad almeno 1.024 segni d'immagine, circa
+220 senza immagine). Prove dei costi su 20 dubbi (mediane):
+
+| strada | col ritaglio | senza immagine | rilettura del ritaglio (scrive la riga) | lettura del prompt col ritaglio | letti dal disco a dubbio | energia netta a dubbio | memoria cablata |
+|---|---|---|---|---|---|---|---|
+| Q4_K_M (nostra) | 18,5 s | 7,9 s | circa 20 s | — | — | — | — |
+| UD-IQ4_XS (Unsloth) | 13,6 s | 2,7 s | — | 97 segni/s | 7,4 GB | 231 J | 15,4 GB |
+| IQ4_XS con la mappa (nostra) | 9,2 s | 1,0 s | — | 144 segni/s | 3,9 GB | 140 J | 15,5 GB |
+| IQ3_XXS con la mappa, tutta nella grafica (nostra) | 2,1 s | 0,25 s | 2,7 s (scrittura 62,6 segni/s) | 615 segni/s | 0,01 GB | 89 J | 17,2 GB |
+
+L'energia netta è col **carico del sistema** (`SystemLoad`) meno il riposo (7,46 W): le corse pilota delle due 4 bit sono state fatte con la batteria
+ancora in carica (99-100 per cento), e con la potenza in ingresso sarebbero 409 e 175 J (campo, registro delle deviazioni del giro, voce 12). Con la
+batteria ferma le due misure coincidono entro l'1 per cento: le misure d'energia del § 53 (batteria tenuta all'80 per cento in tutte le 24 sonde) non
+sono toccate.
+
+Dove una parte degli esperti resta fuori dalla grafica (4 bit, `--fit` col margine di 5 GB), ogni pezzo di prompt li fa calcolare al processore e li
+rilegge dal disco: con i punti di ripresa del contesto accesi (di serie) il prompt di un dubbio si spezzava in tre pezzi e la Q4_K_M chiedeva 24,4 s;
+spenti (`--ctx-checkpoints 0`), 18,5. Tutta nella grafica la 3 bit non legge quasi niente dal disco e va più di quattro volte più svelta della 4 bit
+più veloce (2,1 contro 9,2 s col ritaglio; 0,25 contro 1,0 senza immagine).
