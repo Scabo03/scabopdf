@@ -294,16 +294,21 @@ Q3_K_S, Q2_K, tabella n-gram a parte (letta dal disco a richiesta) e visione; or
 errori miei nello scaricamento, senza dati persi (§ 53.1).
 
 **Le strade e i costi** (§ 53.5; campo): sul Mac da 24 GB **le impostazioni di serie di llama.cpp scrivono centinaia di giga di swap** (234 GB in 11
-minuti per 12 pagine con la Q4_K_M); `--no-repack`, un margine di 5 GB e la cache dei prompt spenta lo fermano, e le pagine vanno più svelte (circa
-37-43 s a pagina sulle pagine del banco, impronta del server 2,6 GB, 12-13 GB letti dal disco a pagina). La Q2_K, l'unica che sta tutta in
+minuti per 12 pagine con la Q4_K_M); tre impostazioni lo fermano (`--no-repack`, un margine di 5 GB, la cache dei prompt spenta; più blocchi di
+2.048 segni per la lettura dell'immagine): sulle pagine dei libri e delle scansioni vere 36-43 s a pagina, impronta del server 2,4-2,7 GB, nessuna
+pagina scambiata, 12-15 GB letti dal disco a pagina; se le pagine vadano anche più svelte, non è detto (prove brevi sì, corsa lunga con la cache
+ancora accesa no). La Q2_K, l'unica che sta tutta in
 memoria, si inceppa su 9 pagine su 12. InferSSD (compilato dal sorgente) è la strada più veloce con la Q4_K_M (36,8 s a pagina) ma legge 43 GB a
 pagina; la Q8_0 con gli esperti dal disco chiede 8 minuti a pagina. Slipstream non legge Qwen 4.
 
-**Come legge** (§ 53.6-53.11; campo): sulle 91 pagine antiche del campione pubblico perde il **3,18 per cento** delle parole, alla pari con GLM
-(2,97) e Surya (2,28), meglio di Xiaomi (4,90) e della via di Apple (19,63); dots.ocr di poco meglio; senza i due documenti dalla verità dubbia
-GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno. Sul banco (10 pagine, indicativo) circa un punto più di Surya, GLM e Xiaomi, e meno
-numerini delle note. ‹D, VERE, LIVELLO B›. Giudice alla cieca: Qwen 4 preferito a GLM 8 volte su 12 e a Xiaomi 6 su 12 (non sicuro). Llama.cpp
-riduce l'immagine a 2.116 segni di serie: Qwen 4 ha visto le pagine a circa 1.750 pixel (§ 53.3).
+**Come legge** (§ 53.6-53.11; campo; impostazione finale scelta dopo i costi, prima di vedere la qualità, voci 14-19 esplorative): sulle 91 pagine
+antiche del campione pubblico perde il **3,18 per cento** delle parole, vicino a GLM (2,97) e Surya (2,28), di poco dietro a dots.ocr, di poco
+meglio di Xiaomi (4,90), molto meglio della via di Apple (19,63); la parità regge su un quotidiano dove gli altri si perdono: senza i due documenti
+dalla verità dubbia GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno. Inventa qualche parola in più degli altri, di poco, su tutti i
+materiali. Sul banco (10 pagine di sei documenti, indicativo) fra 0,3 e 1,2 punti più di Surya, GLM e Xiaomi, e meno numerini delle note di Surya
+e Xiaomi (sulla scansione rovinata quasi la metà); sul livello B pulito (23 pagine) 1,09 per cento, dietro a Surya (0,15), alla pari con Xiaomi, meglio di Apple; sulle 14
+scansioni vere 7 parole perse su 3.534 (come Surya, meno di GLM e Xiaomi) ma 48 parole ripetute su una pagina ruotata. ‹D›. Giudice alla cieca: Qwen 4 preferito a GLM 8 volte su 12 e a Xiaomi 6 su 12 (non sicuro). Llama.cpp
+riduce l'immagine a 2.116 segni di serie: nelle sue corse Qwen 4 ha visto le pagine a circa 1.750 pixel (dedotto; InferSSD no, § 53.3).
 
 **Il lettore di Apple rifatto** (§ 53.4): dopo sei giorni, stesso sistema, la richiesta di oggi dà letture diverse su 18 pagine della D pulita; la
 classica identica (frase 10.9, storia nella 7.11).

@@ -934,70 +934,78 @@
 > versione ufficiale FP8, convertita da noi con gli strumenti di llama.cpp. **Qwen 4 non è nell'app**: è una misura di laboratorio. Le frasi
 > valgono **per quel modello, su quel Mac, con quelle impostazioni**; i confronti con gli altri lettori sono sulle stesse pagine e con gli stessi
 > metri dei giri precedenti, e le avvertenze in testa a questo documento valgono anche qui: in particolare, sulle pagine antiche una differenza
-> sotto un punto fra due lettori non si dice (9.2). Qwen 4 ha visto le pagine un po' ridotte (il programma, di serie, limita l'immagine: circa
-> 1.750 pixel sul lato lungo invece di 2.000; BANCO_OCR § 53.3): le frasi sulla lettura valgono con quel limite.
+> sotto un punto fra due lettori non si dice (9.2). Nelle corse di llama.cpp, da cui vengono tutte le frasi sulla lettura salvo dove detto, Qwen 4
+> ha visto le pagine un po' ridotte (il programma, di serie, limita l'immagine: circa 1.750 pixel sul lato lungo invece di 2.000, dedotto dai segni
+> del prompt; BANCO_OCR § 53.3): le frasi sulla lettura valgono con quel limite. InferSSD quel limite non l'ha.
 
 ### 10.1 Che cosa è Qwen 4, e come l'abbiamo provato
-- **Frase**: «Abbiamo provato anche Qwen 4, il modello aperto più recente di Alibaba, uscito pochi giorni prima: un modello grande, trentacinque miliardi di parametri, ma che per ogni parola ne usa solo tre. Abbiamo preso i pesi ufficiali e li abbiamo convertiti noi, senza versioni fatte da altri.»
-- **Numero**: 35 miliardi di parametri, 3 attivi per parola, più una tabella n-gram di circa 20 miliardi; versione ufficiale FP8 (60,2 GB), scaricata e controllata file per file; convertita con gli strumenti ufficiali di llama.cpp in tronco, tabella n-gram e visione, e compressa in quattro versioni, da 13 a 37 GB.
-- **Prova**: campo (BANCO_OCR § 53.1); fonte la scheda del modello su Hugging Face (7 dicembre).
+- **Frase**: «Abbiamo provato anche Qwen 4, il primo modello aperto della nuova famiglia Qwen 4, uscito pochi giorni prima: un modello grande, trentacinque miliardi di parametri, ma che per ogni parola ne usa solo tre. Abbiamo preso i pesi ufficiali e li abbiamo convertiti noi, senza versioni fatte da altri.»
+- **Numero**: 35 miliardi di parametri, 3 attivi per parola, più una tabella n-gram di circa 20 miliardi; uscito il 3 dicembre 2026; versione ufficiale FP8 (60,2 GB), scaricata e controllata file per file; convertita con gli strumenti ufficiali di llama.cpp in tronco, tabella n-gram e visione, e compressa in quattro versioni, da 13 a 37 GB.
+- **Prova**: campo (BANCO_OCR § 53.1); fonte la scheda del modello su Hugging Face (`https://huggingface.co/Qwen/Qwen4-35B-A3B`, letta il 7 dicembre).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.0, § 53.1.
 
 ### 10.2 Sul Mac da 24 GB, le impostazioni di serie consumano il disco
-- **Frase**: «Sul Mac da ventiquattro giga, con le impostazioni di serie del programma, Qwen 4 non sta tutto in memoria, e il computer comincia a scaricare sul disco quello che non ci sta: in undici minuti, per dodici pagine, ha scritto sul disco più di duecento giga. Cambiando tre impostazioni le scritture si fermano, e le pagine vanno perfino più svelte.»
-- **Numero**: dodici pagine con le impostazioni di serie (Q4_K_M): 233,9 GB scritti (contatori del disco) in 11 minuti, 14 milioni di pagine di memoria scambiate col disco. Con gli esperti lasciati nel file del modello (`--no-repack`), un margine di 5 GB per il sistema e la cache dei prompt spenta: nessuna pagina scambiata, 0,08 GB scritti su 12 pagine del banco. Sulla stessa pagina della prova 33,2 secondi invece di 50,3; su quattro pagine antiche 30,8 invece di 35,6 col solo margine di serie.
-- **Prova**: campo (BANCO_OCR § 53.5). La causa (una copia in memoria degli esperti, poi una cache che conserva ogni richiesta) è dedotta dal comportamento e dai registri del programma.
+- **Frase**: «Sul Mac da ventiquattro giga, con le impostazioni di serie del programma, Qwen 4 non sta tutto in memoria, e il computer comincia a scaricare sul disco quello che non ci sta: in undici minuti, per dodici pagine, ha scritto sul disco più di duecento giga. Cambiando tre impostazioni le scritture si fermano.»
+- **Numero**: dodici pagine con le impostazioni di serie (Q4_K_M): 233,9 GB scritti (contatori del disco) in 11 minuti, 14 milioni di pagine di memoria scambiate col disco. Con le tre impostazioni contro lo swap (gli esperti lasciati nel file del modello, `--no-repack`; un margine di 5 GB per il sistema; la cache dei prompt spenta), più una per la lettura dell'immagine (blocchi di 2.048 segni): nessuna pagina scambiata, da 0,05 a 0,09 GB scritti per corsa di 12 pagine del banco. ‹VELOCITÀ CON LA CACHE SPENTA›
+- **Prova**: campo (BANCO_OCR § 53.5). La causa (una copia in memoria degli esperti, poi una cache che conserva ogni richiesta) è dedotta dal comportamento e dai registri del programma. Sulla velocità non si dice niente: le prove brevi davano pagine più svelte, la corsa lunga con la cache ancora accesa più lente (BANCO_OCR § 53.5, punto 3).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.5.
 
 ### 10.3 La versione che sta tutta in memoria non legge
 - **Frase**: «La versione compressa abbastanza da stare tutta nella memoria del Mac è velocissima, ma su nove pagine su dodici si inceppa e ripete le stesse parole fino al limite.»
-- **Numero**: Q2_K tutta sulla GPU: 65,8 segni generati al secondo; 9 pagine su 12 al tetto di 8.192 segni; parole perse 88,2 per cento sulle 6 pagine antiche e 83,1 sulle 6 digitali (la Q4_K_M, sulle stesse pagine, fra 2,4 e 6,4 secondo il motore).
+- **Numero**: Q2_K tutta sulla GPU: 65,8 segni generati al secondo; 9 pagine su 12 al tetto di 8.192 segni; parole perse 88,2 per cento sulle 6 pagine antiche e 83,1 sulle 6 digitali (la Q4_K_M, sulle stesse pagine, fra 2,4 e 6,4 secondo il motore e le impostazioni).
 - **Prova**: campo (BANCO_OCR § 53.5 e § 53.7); dodici pagine, indicativo.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.5, § 53.7.
 
 ### 10.4 Leggere il modello dal disco: si può, ma costa
 - **Frase**: «Un programma fatto apposta per leggere dal disco le parti del modello che non stanno in memoria è il più veloce: poco più di mezzo minuto a pagina. Ma per ogni pagina legge dal disco più di quaranta giga. Senza quel programma, la versione più fedele del modello, letta dal disco, chiede otto minuti a pagina.»
-- **Numero**: InferSSD con la Q4_K_M: 36,8 s a pagina (mediana su 12), 43,2 GB letti a pagina, 1,06 GB al secondo in media, nessuna scrittura; llama.cpp con la Q8_0 e gli esperti dal disco: 484 s a pagina, 129 GB letti a pagina (3 pagine, poi il tetto della corsa).
+- **Numero**: InferSSD con la Q4_K_M: 36,8 s a pagina (mediana su 12; sulle 6 pagine antiche 27,5 contro 43,6 e 47,8 di llama.cpp nelle due impostazioni, anche se ha visto immagini più grandi), 43,2 GB letti a pagina, 1,06 GB al secondo in media, nessuna pagina scambiata, 0,1 GB scritti; llama.cpp con la Q8_0 e gli esperti dal disco: 484 s a pagina, 129 GB letti a pagina (3 pagine, poi il tetto della corsa).
 - **Prova**: campo (BANCO_OCR § 53.5). Che le letture non consumino il disco come le scritture è dedotto.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.5.
 
-### 10.5 Sulle pagine antiche legge come i lettori migliori
-- **Frase**: «Sulle pagine antiche Qwen 4 legge come i migliori lettori aperti che abbiamo provato: perde circa tre parole su cento, alla pari con GLM e con Surya; meglio di Xiaomi, e molto meglio del lettore di Apple.»
-- **Numero**: strato W, 91 pagine, parole perse 3,18 per cento [1,97; 4,71]; contro GLM grezzo +0,22 [−2,38; +2,00] e Surya +0,90 [−0,39; +2,07] (non sicure, sotto il punto), contro Xiaomi grezzo −1,72 [−2,78; −0,59], contro la via di Apple −16,45 [−28,81; −6,53]; dots.ocr perde di poco meno (+1,03 [+0,24; +1,88]).
-- **Prova**: campo (BANCO_OCR § 53.6). Senza i due documenti dalla trascrizione dubbia GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno di Qwen 4: per questo la frase dice «alla pari», non «meglio», e non si dice «il migliore».
+### 10.5 Sulle pagine antiche, vicino ai lettori migliori
+- **Frase**: «Sulle pagine antiche Qwen 4 perde circa tre parole su cento: vicino a GLM e a Surya, di poco dietro a dots.ocr; di poco meglio di Xiaomi, e molto meglio del lettore di Apple. La parità però regge su un giornale in cui gli altri si perdono: senza i due documenti dalla trascrizione dubbia, GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno.»
+- **Numero**: strato W, 91 pagine, parole perse 3,18 per cento [1,97; 4,71]; contro GLM grezzo +0,22 [−2,38; +2,00] e Surya +0,90 [−0,39; +2,07] (non sicure, sotto il punto; GLM perde meno in 15 documenti su 25, Surya in 14), contro dots.ocr +1,03 [+0,24; +1,88], contro Xiaomi grezzo −1,72 [−2,78; −0,59], contro la via di Apple −16,45 [−28,81; −6,53]. Senza i due documenti dubbi (86 pagine): contro GLM grezzo +1,48 [+0,74; +2,30], Surya +1,47 [+0,69; +2,35], dots.ocr +1,34 [+0,64; +2,12]. Sul quotidiano del 1922 Qwen 4 perde 12 parole su 1.737, GLM 271, Surya 113, dots.ocr 51.
+- **Prova**: campo (BANCO_OCR § 53.6). Corretta dalla revisione indipendente prima della pubblicazione («come i migliori» non reggeva).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.6.
 
 ### 10.6 Qualche parola inventata in più
-- **Frase**: «Qwen 4 inventa qualche parola plausibile in più di GLM e di Surya: circa cinque ogni mille, contro tre; quanto Xiaomi.»
-- **Numero**: parole plausibili inventate, strato W: Qwen 4 4,71 per mille, GLM grezzo 2,57, Surya 2,82, Xiaomi grezzo 4,66; contro GLM +2,1 [+0,5; +3,7], contro Surya +1,9 [+0,2; +3,5].
-- **Prova**: campo (BANCO_OCR § 53.6). ‹LE ALTRE PAGINE›
+- **Frase**: «Qwen 4 inventa qualche parola in più degli altri lettori: poche, di poco, ma su tutti i materiali che abbiamo provato.»
+- **Numero**: parole plausibili inventate, strato W: Qwen 4 4,71 per mille, GLM grezzo 2,57, Surya 2,82, Xiaomi grezzo 4,66; contro GLM +2,1 [+0,5; +3,7], contro Surya +1,9 [+0,2; +3,5]; senza i due documenti dubbi +2,2 [+0,3; +4,0] e +2,5 [+1,0; +3,9]. Livello B: 6,42 per mille, più di Surya (+1,4 [+0,1; +3,1]) e di Xiaomi (+6,2 [+3,5; +9,4]). Scansioni vere: 49 parole in più contro 6 di Surya (48 su una pagina, 10.11). ‹LE PAGINE DIGITALI›
+- **Prova**: campo (BANCO_OCR § 53.6, § 53.9, § 53.10). **Eccezione dichiarata** alla regola del punto (in testa alla sezione): sulle pagine antiche la differenza è di due decimi di punto, sotto l'errore della trascrizione di riferimento; la frase si dice solo perché ha lo stesso segno su tutti i materiali, e si dice «di poco». Se il maintainer preferisce la regola senza eccezioni, la frase si toglie.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.6.
 
 ### 10.7 Il giudice alla cieca: pari
 - **Frase**: «Messo alla cieca davanti a due letture della stessa pagina, un giudice ha preferito Qwen 4 a GLM otto volte su dodici, e a Xiaomi sei volte su dodici: differenze che con così poche pagine non sono sicure.»
-- **Numero**: 12 pagine del campione pubblico (6 antiche, 6 digitali), 24 confronti: contro GLM 8 a 4 (prova dei segni p = 0,19); contro Xiaomi 6 a 5 con un pari (Xiaomi 4 a 2 sulle digitali, Qwen 4 4 a 1 sulle antiche).
+- **Numero**: 12 pagine del campione pubblico (6 antiche, 6 digitali), 24 confronti: contro GLM 8 a 4 (prova dei segni p = 0,19 a una coda, 0,39 a due code); contro Xiaomi 6 a 5 con un pari (Xiaomi 4 a 2 sulle digitali, Qwen 4 4 a 1 sulle antiche).
 - **Prova**: campo (BANCO_OCR § 53.11). Il giudice è un modello di linguaggio della stessa famiglia di quello che ha fatto le misure, non una persona; ordine delle letture bilanciato.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.11.
 
 ### 10.9 Il lettore di Apple ha cambiato risposta da una settimana all'altra
 - **Frase**: «Rifacendo le stesse pagine dopo sei giorni, con lo stesso sistema e lo stesso programma, il lettore di Apple ha dato letture diverse su diciotto pagine di documenti digitali; il suo modo classico no.»
-- **Numero**: via di Apple, campione pubblico, D pulita: 18 pagine diverse su 74, parole perse dal 13,04 al 19,08 per cento; identica sulle pagine antiche e sulla forma rovinata; richiesta classica identica ovunque; macOS 27.0.1 invariato, nessun riavvio dal 26 novembre.
+- **Numero**: via di Apple, campione pubblico, D pulita: 18 pagine diverse fra le 74 con la verità (su 75), parole perse dal 13,04 al 19,08 per cento; identica sulle pagine antiche e sulla forma rovinata; richiesta classica identica ovunque; macOS 27.0.1 invariato, nessun riavvio dal 26 novembre.
 - **Prova**: campo (BANCO_OCR § 53.4); esplorativo; il perché non verificato.
 - **Esito**: nuova; conferma la 7.11.
 - **Rif.**: BANCO_OCR § 53.4.
 
 ### 10.10 Sui libri di studio, dietro a Surya
-- **Frase**: «Sulle pagine dei libri di studio Qwen 4 perde poco, circa una parola su cento sulle pagine nuove del corpus, ma Surya perde ancora meno; legge meno spesso degli altri i numerini delle note, e la scansione rovinata non lo disturba.»
-- **Numero**: livello B, 23 pagine pulite con la verità senza testatine: parole perse 1,09 per cento, Surya 0,15 (differenza +0,94 [+0,34; +1,65]), Xiaomi 1,51 e GLM grezzo 6,03 (differenze non sicure), righe grezze di Apple 2,82 (−1,72 [−2,71; −0,90]). Sottoinsieme fisso del banco, 10 pagine di 5 documenti, metro della pagina sola: 8,47 per cento sulla pulita e 8,03 sulla rovinata, da 0,3 a 1,2 punti più di Surya, GLM e Xiaomi (con questo metro tutti perdono circa il 7 per cento, in buona parte le stesse parole); richiami di nota letti 16 su 22 sulla pulita e 9 sulla rovinata, contro 21-22 di Surya e Xiaomi.
-- **Prova**: campo (BANCO_OCR § 53.9); campioni piccoli, indicativo (sul livello B più pagine possono venire dallo stesso volume; sul banco cinque documenti). Che i numerini spariscano per l'immagine ridotta è dedotto.
+- **Frase**: «Sulle pagine dei libri di studio Qwen 4 perde poco, circa una parola su cento sulle pagine nuove del corpus, ma Surya perde ancora meno. Legge i numerini delle note meno spesso di Surya e di Xiaomi; la scansione rovinata non gli fa perdere più parole, ma gli fa perdere quasi metà dei numerini.»
+- **Numero**: livello B, 23 pagine pulite con la verità senza testatine: parole perse 1,09 per cento, Surya 0,15 (differenza +0,94 [+0,34; +1,65]), Xiaomi 1,51 e GLM grezzo 6,03 (differenze non sicure), righe grezze di Apple 2,82 (−1,72 [−2,71; −0,90]). Sottoinsieme fisso del banco, 10 pagine di 6 documenti, metro della pagina sola: 8,47 per cento sulla pulita e 8,03 sulla rovinata, da 0,3 a 1,2 punti più di Surya, GLM e Xiaomi (sulla rovinata, contro GLM +0,33 [−0,31; +1,05] e contro Xiaomi +0,85 [−0,34; +1,82]: non sicure; con questo metro i modelli da soli perdono fra il 7 e l'8 e mezzo per cento, in buona parte le stesse parole); richiami di nota letti 16 su 22 sulla pulita (come la via GLM, uno meno di GLM grezzo, contro 21 di Surya e Xiaomi e 0 delle letture di Apple) e 9 sulla rovinata, mentre gli altri restano dove sono.
+- **Prova**: campo (BANCO_OCR § 53.9); campioni piccoli, indicativo (sul livello B più pagine possono venire dallo stesso volume; sul banco sei documenti). Che i numerini spariscano per l'immagine ridotta è dedotto. Corretta dalla revisione indipendente prima della pubblicazione.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.9.
 
-‹10.8 LE PAGINE DIGITALI, LE PAGINE VERE: IN CORSO›
+### 10.11 Sulle scansioni vere non perde quasi niente, ma su una pagina ripete
+- **Frase**: «Sulle scansioni vere delle prove di concorso Qwen 4 non perde quasi niente, come Surya, e meno di GLM e di Xiaomi; ma su una pagina messa di traverso ripete righe intere, e aggiunge così parole che sulla pagina non ci sono.»
+- **Numero**: 14 pagine di 8 documenti, 3.534 parole: perse 7 (0,20 per cento), Surya 0, Xiaomi 69, GLM grezzo 99, righe di Apple 168; contro Xiaomi −1,75 [−2,25; −1,10], contro GLM grezzo −2,60 [−3,85; −1,66]; parole in più 49, di cui 48 su una pagina sola (13 righe ripetute), contro 6 di Surya e 1 di GLM e di Xiaomi.
+- **Prova**: campo (BANCO_OCR § 53.10); otto documenti, indicativo. «Di traverso»: il PDF la fa ruotare di 90 gradi (campo); sull'altra pagina ruotata dello stesso documento le parole in più sono una sola, quindi la rotazione da sola non spiega le ripetizioni (dedotto). Che cosa contenga la pagina non è verificato a occhio.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 53.10.
+
+‹10.8 LE PAGINE DIGITALI: IN CORSO›
