@@ -10,6 +10,12 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
+> Versione: 2.81 (7-8 dicembre 2026, giro «Qwen 4 al banco», ‹ESITO›, solo laboratorio e documenti, nessuna build, codice delle app non
+> toccato: Qwen4-35B-A3B, il primo modello aperto della famiglia Qwen 4, convertito da noi dai pesi ufficiali FP8 con gli strumenti di llama.cpp e
+> misurato su questo Mac per strade (tutto in memoria, esperti in parte dal disco, cache degli esperti del 6 dicembre, InferSSD) e compressioni, su
+> pagine antiche e digitali del campione pubblico, banco, livello B e scansioni vere; su un Mac da 24 GB le impostazioni di serie di llama.cpp
+> scrivono centinaia di giga di swap, tre impostazioni lo fermano (`docs/BANCO_OCR.md` § 53, frasi sezione 10, registro § 15). Build invariate:
+> iPad 69, Mac 6. Vedi lo STATO qui sotto.)
 > Versione: 2.80 (7 dicembre 2026, giro «pulizia del disco», **CONCLUSO e unito in main**, laboratorio, script e documenti, nessuna build,
 > codice delle app non toccato: il disco del Mac di sviluppo, misurato e pulito lo stesso giorno, con lo spazio libero vero da 58 a 402 GB (conti nei
 > laboratori `~/Developer/scabopdf-mac-lab/mappa_disco_20261207/` e `pulizia_disco_20261207/`); la causa dei 103 GB di sfondi dei simulatori trovata
@@ -270,6 +276,39 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
   (sezioni «Convivenza con il maintainer sul Mac» e «I dati di misura non si buttano»): lavoro silenzioso sempre, lavoro che disturba col via libera o
   di notte (dalle 23 alle 8:30, salvo il file `~/Developer/scabopdf-mac-lab/MAC_IN_USO`); misure nuove in cartelle nuove con data, commit e build,
   e una riga per versione nel registro storico `docs/STORICO_MISURE.md`.
+
+---
+
+## ▶ STATO — Giro «Qwen 4 al banco»: Qwen4-35B-A3B misurato su questo Mac, per strade e compressioni — 2026-12-07/08 — ‹ESITO›
+
+**Build:** invariate. iPad ultima **69**, prossima **70**; Mac ultima **6**, prossima **7**. Nessuna build, nessun caricamento; codice delle app non
+toccato (il diff da `efe9c4e` cambia solo `docs/`). Ramo `chore/banco-qwen4-20261207` da `efe9c4e`, pubblicato a ogni voce finita ‹FUSIONE›.
+Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/` (`DIARIO.md`; `metodo/METODO.md` congelato alle 21:28 con l'impronta e il registro
+delle deviazioni, 19 voci; strumenti con le impronte; pesi in `pesi.noindex/` con `ORIGINALI.md` per riscaricarli; uscite e misure in cartelle
+nuove col prefisso `20261207_efe9c4e`; riepilogo per OCR Lab in `referto/RIEPILOGO_OCR_LAB.md`, solo numeri).
+
+**I file** (`docs/BANCO_OCR.md` § 53.1; campo): la linea a circa 3 MB/s (misurata anche con `networkQuality` su richiesta del maintainer: al limite)
+ha fatto scegliere la versione **FP8 ufficiale** di Qwen (60,2 GB, ogni file controllato con le impronte dell'API) invece del BF16; nessun GGUF di
+terzi. Convertita con gli strumenti ufficiali di llama.cpp (`8b8662c`, ambiente nuovo; il convertitore vuole transformers 5) in tronco Q8_0, Q4_K_M,
+Q3_K_S, Q2_K, tabella n-gram a parte (letta dal disco a richiesta) e visione; originali tolti dopo il controllo, con tutto per riscaricarli. Due
+errori miei nello scaricamento, senza dati persi (§ 53.1).
+
+**Le strade e i costi** (§ 53.5; campo): sul Mac da 24 GB **le impostazioni di serie di llama.cpp scrivono centinaia di giga di swap** (234 GB in 11
+minuti per 12 pagine con la Q4_K_M); `--no-repack`, un margine di 5 GB e la cache dei prompt spenta lo fermano, e le pagine vanno più svelte (circa
+37-43 s a pagina sulle pagine del banco, impronta del server 2,6 GB, 12-13 GB letti dal disco a pagina). La Q2_K, l'unica che sta tutta in
+memoria, si inceppa su 9 pagine su 12. InferSSD (compilato dal sorgente) è la strada più veloce con la Q4_K_M (36,8 s a pagina) ma legge 43 GB a
+pagina; la Q8_0 con gli esperti dal disco chiede 8 minuti a pagina. Slipstream non legge Qwen 4.
+
+**Come legge** (§ 53.6-53.11; campo): sulle 91 pagine antiche del campione pubblico perde il **3,18 per cento** delle parole, alla pari con GLM
+(2,97) e Surya (2,28), meglio di Xiaomi (4,90) e della via di Apple (19,63); dots.ocr di poco meglio; senza i due documenti dalla verità dubbia
+GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno. Sul banco (10 pagine, indicativo) circa un punto più di Surya, GLM e Xiaomi, e meno
+numerini delle note. ‹D, VERE, LIVELLO B›. Giudice alla cieca: Qwen 4 preferito a GLM 8 volte su 12 e a Xiaomi 6 su 12 (non sicuro). Llama.cpp
+riduce l'immagine a 2.116 segni di serie: Qwen 4 ha visto le pagine a circa 1.750 pixel (§ 53.3).
+
+**Il lettore di Apple rifatto** (§ 53.4): dopo sei giorni, stesso sistema, la richiesta di oggi dà letture diverse su 18 pagine della D pulita; la
+classica identica (frase 10.9, storia nella 7.11).
+
+‹CONVIVENZA, REVISIONE, CHE COSA RESTA›
 
 ---
 

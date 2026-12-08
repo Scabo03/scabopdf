@@ -993,4 +993,11 @@
 - **Esito**: nuova; conferma la 7.11.
 - **Rif.**: BANCO_OCR § 53.4.
 
-‹10.8 LE PAGINE DIGITALI, IL BANCO, LE PAGINE VERE: IN CORSO›
+### 10.10 Sui libri di studio, un po' sotto i lettori specializzati
+- **Frase**: «Sulle pagine dei libri di studio Qwen 4 perde un po' più parole dei lettori specializzati, circa una ogni cento in più, e legge meno spesso i numerini delle note; la scansione rovinata non lo disturba.»
+- **Numero**: sottoinsieme fisso del banco, 10 pagine di 5 documenti, metro della pagina sola: parole perse 8,47 per cento sulla pulita e 8,03 sulla rovinata, contro Surya 7,60 e 7,48, GLM grezzo 7,77 e 7,70, Xiaomi 7,31 e 7,19 (tutti perdono circa il 7 per cento con questo metro, in buona parte le stesse parole); richiami di nota letti 16 su 22 sulla pulita e 9 sulla rovinata, contro 21-22 di Surya e Xiaomi. ‹LIVELLO B›
+- **Prova**: campo (BANCO_OCR § 53.9); dieci pagine, indicativo, senza intervalli. Che i numerini spariscano per l'immagine ridotta è dedotto.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 53.9.
+
+‹10.8 LE PAGINE DIGITALI, LE PAGINE VERE: IN CORSO›

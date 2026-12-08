@@ -5457,7 +5457,32 @@ di pochi caratteri sulle altre 4: cambiano i calcoli (quali esperti girano sulla
 
 ### 53.9 Il banco e il livello B (campo)
 
-‹IN CORSO›
+**Il sottoinsieme fisso del banco** (12 pagine di 6 documenti, una per volume, già usato per le versioni vecchie; 10 pagine con la verità, 4.829
+parole), nelle tre forme del metodo: testo (il PDF col testo reso come immagine), pulita, rovinata. Metro del banco sulla pagina sola (verità = la
+lettura dell'iPad del documento, apostrofo unificato); misure `misure/20261208_0435_banco_sub/` (`metri.json` `c29f5849…`). Dieci pagine di cinque
+documenti: **indicativo**, senza intervalli.
+
+| lettore | parole perse %, pulita | rovinata | richiami di nota letti (su 22), pulita / rovinata | cifre sbagliate (su 619), pulita |
+|---|---|---|---|---|
+| **Qwen 4 (Q4_K_M)** (forma testo: 8,39; richiami 10) | **8,47** | **8,03** | 16 / 9 | 8 |
+| Surya 2.5 | 7,60 | 7,48 | 21 / 21 | 2 |
+| GLM-OCR Q8, grezzo | 7,77 | 7,70 | 17 / 17 | 4 |
+| Xiaomi-OCR-0 Q8 | 7,31 | 7,19 | 21 / 22 | 5 |
+| righe grezze di Apple | 11,62 | 11,41 | 0 / 1 | 4 |
+| via GLM dell'app | 7,89 | 9,84 | 16 / 17 | 4 |
+| via di Apple dell'app | 9,05 | 11,12 | 0 / 1 | 2 |
+
+Con questo metro tutti i lettori d'immagine perdono fra il 7 e il 9 per cento, e in buona parte sono **le stesse parole**, su tre pagine (righe che
+la verità ha e che i modelli non scrivono; la via di Apple ne perde poche): conta la differenza. **Qwen 4 perde fra 0,3 e 1,2 punti più di Surya,
+GLM e Xiaomi**, soprattutto sulla pagina con molte note e sulle pagine del codice a due colonne (circa dieci parole in più a pagina), e
+meno delle righe di Apple. La forma conta poco (rovinata 8,03, pulita 8,47, testo 8,39). **I numerini delle note** li legge meno degli altri: 16 su
+22 sulla pulita, 9 sulla rovinata, 10 sulla forma testo, contro 21-22 di Surya e Xiaomi; con l'immagine ridotta (§ 53.3) sono i primi segni a
+sparire (dedotto). Titoli: 2 su 5 (Surya 3, GLM grezzo 0). Ordine: 95,9 per cento delle parole lette in ordine, come gli altri modelli da soli e le
+righe grezze di Apple (fra 95,9 e 96,4; le due vie dell'app 97,6).
+Costi della forma rovinata: 36,9 s a pagina (mediana), impronta del server 2,7 GB, nessuna pagina scambiata, 0,05 GB scritti, 12,3 GB letti a
+pagina, 0,39 Wh netti a pagina.
+
+**Il livello B** ‹IN CORSO›
 
 ### 53.10 Le pagine vere, senza testatine (campo)
 
@@ -5483,8 +5508,28 @@ dopo i giudizi.
 
 ### 53.13 Che cosa resta
 
-‹IN CORSO›
+- **Corse non fatte entro le 7:15** (metodo § 4: si dichiarano non fatte): ‹D ROVINATA: QUALI DOCUMENTI›; **Qwen 4 come giudice** nei punti dubbi del
+  correttore (723 punti del banco del correttore, metodo § 1, domanda 4, «solo se avanza tempo»): non partito.
+- **Varianti esplorative del metodo non fatte**: i parametri della scheda (temperature 0,7, top_p 0,8, top_k 20, presence_penalty 1,5) sulle 12 pagine
+  di P1; la Q3_K_S sulla qualità (solo il controllo della memoria); la testa MTP (non convertita), che potrebbe accelerare la generazione.
+- **Il limite dell'immagine** (§ 53.3): Qwen 4 ha visto le pagine a circa 1.750 pixel; una prova con `--image-max-tokens 4096` (memoria permettendo)
+  direbbe se sulle pagine fitte (Gazzetta a due colonne, quotidiano) legge meglio.
+- **InferSSD e llama.cpp danno testi diversi con gli stessi pesi** (§ 53.7): da guardare pagina per pagina, prima di dire quale strada legge meglio.
+- **La Q8_0** (S3) letta su 3 pagine soltanto: non si sa se la compressione più fedele legga meglio della Q4_K_M.
+- Nel laboratorio restano i file parziali del BF16 (`pesi.noindex/hf_Qwen4-35B-A3B_e45bb952/`, ripresi dallo scaricatore se servisse) e i sei
+  GGUF (circa 110 GB): da tenere finché le misure sopra non sono fatte, poi da togliere con l'elenco letterale.
+- **Per l'app**: niente da fare ora; Qwen 4 non è nell'app. Su un Mac da 24 GB la Q4_K_M gira solo con le tre impostazioni del § 53.5 e legge dal
+  disco 12-18 GB a pagina (dedotto: è un costo che un'app non può chiedere a ogni pagina senza dirlo).
 
 ### 53.14 Riproducibilità
 
-‹IN CORSO›
+Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/`. Metodo `metodo/METODO_congelato_2128.md` `db523ea2…`, istruzione
+`metodo/prompt_trascrizione.txt` `b0baad43…`, registro delle deviazioni (19 voci). Pesi: originali in `pesi.noindex/ORIGINALI.md` (revisione
+`aeea6b31…`, impronte `65eae773…`); GGUF Q8_0 `e8c58d23…`, Q4_K_M `1dc3e91b…`, Q3_K_S `1079da07…`, Q2_K `6e941359…`, n-gram `d30d37ae…`, visione
+`2062d334…`. Programmi: llama.cpp `8b8662c` (`llama-server` `9f82fab6…`), InferSSD `b42577c`; profilo della sandbox `sandbox_solo_localhost.sb`
+`0e50c559…`. Strumenti: `corsa_qwen4.py` `4dc7e30a…`, `comandi.py` `39c7867f…` (con `--cache-ram 0`; `a9edef7b…` per W_b), `coda_qwen4_9.sh`
+`9f040b08…`, `sonda_costi.py` `6aade997…`, `costi_q4.py` `bee691d1…`, `misure_q4p.py` `ce358fd5…` (sopra `campione_pubblico_20261201/strumenti/
+misure_p.py`), `banco_sub_q4.py` `ccf0bf4c…`, `b_q4.py` `50617c43…`, `vere_q4.py` `35966130…`, `confronti_q4.py` `a66a9026…`, `fascicoli_q4.py`
+`b75d54ea…`; ogni corsa ha nella sua cartella `comando.json`, `impronte.txt` (eseguibili e script), `run.log`, `rete.txt` (sonda di rete), `sonda/` e
+`costi/` (costi a ogni secondo), e i contatori SMART prima e dopo in `registri/smart.log`. Uscite in `uscite/20261207_efe9c4e_*`, misure in
+`misure/20261208_*`; ‹CARTELLE E IMPRONTE DELLE MISURE FINALI›.
