@@ -295,9 +295,10 @@ errori miei nello scaricamento, senza dati persi (§ 53.1).
 
 **Le strade e i costi** (§ 53.5; campo): sul Mac da 24 GB **le impostazioni di serie di llama.cpp scrivono centinaia di giga di swap** (234 GB in 11
 minuti per 12 pagine con la Q4_K_M); tre impostazioni lo fermano (`--no-repack`, un margine di 5 GB, la cache dei prompt spenta; più blocchi di
-2.048 segni per la lettura dell'immagine): sulle pagine dei libri e delle scansioni vere 36-43 s a pagina, impronta del server 2,4-2,7 GB, nessuna
-pagina scambiata, 12-15 GB letti dal disco a pagina; se le pagine vadano anche più svelte, non è detto (prove brevi sì, corsa lunga con la cache
-ancora accesa no). La Q2_K, l'unica che sta tutta in
+2.048 segni per la lettura dell'immagine): da 36 a 54 s a pagina secondo il materiale, impronta del server 2,4-2,7 GB (più circa 16,6 GB nella
+GPU), nessuna pagina scambiata, 12-19 GB letti dal disco a pagina; con la cache spenta, sulle stesse 6 pagine digitali, 47,2 s contro 54,2 delle
+impostazioni di serie (sulle pagine antiche, con la cache ancora accesa, era stata più lenta). In tutta la notte il disco ha scritto 596 GB, 373 dei
+quali per lo swap delle impostazioni di serie in circa 16 minuti di corse, e letto 7,5 TB (SMART). La Q2_K, l'unica che sta tutta in
 memoria, si inceppa su 9 pagine su 12. InferSSD (compilato dal sorgente) è la strada più veloce con la Q4_K_M (36,8 s a pagina) ma legge 43 GB a
 pagina; la Q8_0 con gli esperti dal disco chiede 8 minuti a pagina. Slipstream non legge Qwen 4.
 
@@ -307,10 +308,11 @@ meglio di Xiaomi (4,90), molto meglio della via di Apple (19,63); ma la parità 
 due documenti dalla verità dubbia GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno, e sulle stampe del Cinque e Seicento Qwen 4 perde di
 più in tutti e sei i documenti. Inventa qualche parola plausibile in più di GLM e Surya, di poco (come Xiaomi sulle pagine antiche; il lettore di
 Apple molte di più). Sul banco (10 pagine di sei documenti, indicativo) fra 0,3 e 1,2 punti più di Surya, GLM e Xiaomi, e meno numerini delle note
-di Surya e Xiaomi (sulla scansione rovinata quasi la metà); sul livello B pulito (23 pagine) 1,09 per cento, di poco dietro a Surya (0,15), alla pari
-con Xiaomi, meglio di Apple; sulle 14 scansioni vere 7 parole perse su 3.534 (come Surya, meno di GLM e Xiaomi) ma 48 parole in più su una pagina
+di Surya e Xiaomi (sulla scansione rovinata quasi la metà); sul livello B (23 pagine) 1,09 per cento sulla forma pulita e 1,05 sulla rovinata, di
+poco dietro a Surya sulla pulita (0,15), alla pari con Xiaomi, meglio di Apple; sulle 14 scansioni vere 7 parole perse su 3.534 (come Surya, meno di GLM e Xiaomi) ma 48 parole in più su una pagina
 ruotata, dove ripete righe. Sulle 74 pagine digitali pulite con la verità (Gazzetta, Camera, ISTAT, bilanci) alla pari con Surya, di poco meglio di
-GLM e di Xiaomi, e con i migliori anche su tabelle e due colonne. ‹D ROVINATA›. Giudice alla cieca: Qwen 4 preferito a GLM 8 volte su 12 e a Xiaomi 6 su 12 (non sicuro). Llama.cpp
+GLM e di Xiaomi, e con i migliori anche su tabelle e due colonne. Sulla forma rovinata, letta per metà entro il tetto (42 pagine), Surya di poco
+meglio, per una pagina di bilancio dove Qwen 4 si inceppa e ripete una riga fino al limite: l'unica pagina al limite di tutte le corse. Giudice alla cieca: Qwen 4 preferito a GLM 8 volte su 12 e a Xiaomi 6 su 12 (non sicuro). Llama.cpp
 riduce l'immagine a 2.116 segni di serie: nelle sue corse Qwen 4 ha visto le pagine a circa 1.750 pixel (dedotto; InferSSD no, § 53.3).
 
 **Il lettore di Apple rifatto** (§ 53.4): dopo sei giorni, stesso sistema, la richiesta di oggi dà letture diverse su 18 pagine della D pulita; la
@@ -323,9 +325,12 @@ byte all'esterno in tutte. Tetto delle corse alle 7:15, fissato nel metodo.
 **Revisione indipendente** (sotto-agente nuovo, sola lettura, sullo stato dei commit, in due passate; referto nel laboratorio,
 `referto/revisione/REVISIONE.md`): la prima passata ha trovato 11 voci da correggere (InferSSD senza il limite dell'immagine, il quotidiano della
 corsa sbagliata, sei documenti del banco e non cinque, «come i migliori», la velocità detta su prove brevi, quattro impostazioni dette in tre modi,
-55 documenti di Apple e non 104, l'intestazione del § 15 e altre), tutte corrette; ‹SECONDA PASSATA›.
+55 documenti di Apple e non 104, l'intestazione del § 15 e altre), tutte corrette; la seconda 5 voci nuove (i tipi di pagina antica dove Qwen 4
+perde di più sono quattro e la differenza è netta solo sulle stampe del Cinque e Seicento; le parole inventate dette troppo larghe; la frase delle
+pagine digitali col totale che conta le scritte dei grafici; un conto del disco), tutte corrette; ‹TERZA PASSATA›.
 
-**Che cosa resta** (§ 53.13): ‹D ROVINATA›; Qwen 4 come giudice nei punti dubbi del correttore, non partito (solo se avanzava tempo); le varianti
+**Che cosa resta** (§ 53.13): la D rovinata per metà (33 pagine non lette: le ultime 3 di una Gazzetta, altre 2 Gazzette, i 4 documenti ISTAT);
+Qwen 4 come giudice nei punti dubbi del correttore, non partito (solo se avanzava tempo); le varianti
 esplorative (parametri della scheda, Q3_K_S sulla qualità, MTP); la prova col limite dell'immagine alzato (`--image-max-tokens 4096`); la Q8_0 su più
 pagine. Nel laboratorio restano i sei GGUF (circa 110 GB) e i parziali del BF16, da togliere con l'elenco letterale quando le misure sopra saranno
 fatte o abbandonate.

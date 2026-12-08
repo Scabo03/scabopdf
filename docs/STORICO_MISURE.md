@@ -387,28 +387,31 @@ perdevano fra 0,76 e 1,56 per documento sul banco; il confronto è affiancato, n
 Un modello nuovo, **fuori dall'app** (BANCO_OCR § 53): Qwen4-35B-A3B dai pesi ufficiali FP8 (revisione `aeea6b31…`), convertito e compresso in
 Q4_K_M con gli strumenti di llama.cpp al commit `8b8662c` (file `1dc3e91b…`), su questo Mac (M5 Pro, 24 GB), nell'impostazione finale del § 53.5
 (scelta dopo i costi, prima di vedere la qualità: registro del giro, voci 14-19, esplorative). Campione pubblico: stessi materiali e stesso metro del
-§ 14, e i lettori di riferimento tornano al centesimo coi valori di quella sezione. Banco (sottoinsieme fisso, metro della pagina sola con la verità
+§ 14, e i lettori di riferimento tornano al centesimo coi valori di quella sezione (W: `misure/20261208_0411_q4p/`; D pulita: `misure/20261208_0612_q4p/`, `metri.json` `f05b619f…`; D rovinata:
+`misure/20261208_0716_q4p/`, `91d52c9a…`). Banco (sottoinsieme fisso, metro della pagina sola con la verità
 dell'iPad), livello B (primo blocco di 24 pagine preso da solo, verità senza testatine) e scansioni vere (metro di `vere_g.py`): i lettori di
 riferimento dalle loro uscite dei giri precedenti sulle stesse pagine, misurati con lo stesso metro di Qwen 4 (§ 53.9, § 53.10); il § 13 non riporta
-questi sottoinsiemi, quindi non si confrontano con lui. Prima misura, senza storia. Campo; stato `misure/20261208_0411_q4p/` (`metri.json` `0064c76b…`) e
-‹LE ALTRE CARTELLE›; laboratorio `qwen4_banco_20261207/`, commit del repo `efe9c4e`.
+questi sottoinsiemi, quindi non si confrontano con lui. Prima misura, senza storia. Campo; stato `misure/20261208_0411_q4p/` (`metri.json` `0064c76b…`),
+`misure/20261208_0612_q4p/`, `misure/20261208_0716_q4p/` (`91d52c9a…`), `misure/20261208_0435_banco_sub/` (`c29f5849…`), `misure/20261208_0634_livB/` (`9a81f6b1…`),
+`misure/20261208_0503_vere/` (`2bac2da5…`); laboratorio `qwen4_banco_20261207/`, commit del repo `efe9c4e`.
 
 | misura | Qwen 4 (Q4_K_M) | GLM grezzo | Xiaomi grezzo | Surya | via di Apple | paragrafo |
 |---|---|---|---|---|---|---|
 | parole perse, W (91 pagine antiche) | 3,18 [1,97; 4,71] | 2,97 | 4,90 | 2,28 | 19,63 | § 53.6 |
 | plausibili inventate per mille, W | 4,71 | 2,57 | 4,66 | 2,82 | 12,75 | § 53.6 |
 | parole perse, D pulita (74 pagine) | 2,45 [0,47; 5,64] | 3,97 | 3,12 | 2,55 | 19,08 (stanotte; 13,04 il 1° dicembre) | § 53.8 |
+| parole perse, D rovinata, solo le 42 pagine lette entro il tetto (9 documenti; indicativo): Qwen 4, e nelle altre colonne la differenza di Qwen 4 contro quel lettore sulle stesse pagine | 3,26 (una pagina inceppata) | +1,22 | +1,92 | +2,84 [+0,02; +7,35] | −9,94 | § 53.8 |
 | parole perse, D pulita: bilanci (20 pagine) / due colonne (31) / pagine con tabelle (23) | 0,82 / 0,36 / 5,65 | 1,80 / 1,67 / 7,06 | 1,53 / 0,39 / 6,25 | 0,79 / 0,24 / 5,56 | 31,03 / 17,17 (stanotte; 7,05 il 1° dicembre) / 31,05 | § 53.8 |
 | giudice alla cieca, 12 pagine: vittorie di Qwen 4 | — | 8 a 4 | 6 a 5, un pari | — | — | § 53.11 |
 | parole perse, banco, sottoinsieme fisso, pulita / rovinata (10 pagine, metro della pagina sola; indicativo) | 8,47 / 8,03 | 7,77 / 7,70 | 7,31 / 7,19 | 7,60 / 7,48 | 9,05 / 11,12 | § 53.9 |
 | richiami di nota letti su 22, banco, pulita / rovinata | 16 / 9 | 17 / 17 | 21 / 22 | 21 / 21 | 0 / 1 | § 53.9 |
-| parole perse, livello B pulito (23 pagine, verità senza testatine; indicativo) | 1,09 | 6,03 | 1,51 | 0,15 | 2,75 | § 53.9 |
+| parole perse, livello B pulito / rovinato (23 pagine, verità senza testatine; indicativo) | 1,09 / 1,05 | 6,03 / 6,05 | 1,51 / 1,38 | 0,15 / 0,57 | 2,75 / 3,05 | § 53.9 |
 | parole perse, scansioni vere (14 pagine; indicativo) | 0,20 | 2,80 | 1,95 | 0,00 | 4,75 (righe grezze) | § 53.10 |
 | parole in più, scansioni vere (48 su una pagina sola per Qwen 4) | 49 | 1 | 1 | 6 | 25 (righe grezze) | § 53.10 |
-‹LE ALTRE RIGHE›
 
 Costi per pagina sulle stesse 12 pagine (P1), per strada: Q2_K tutta in memoria 129,8 s (ripetizioni su 9 pagine), 1,3 GB scritti; Q4_K_M con le
 impostazioni di serie 52,1 s, **233,9 GB scritti** in 11 minuti; Q8_0 con gli esperti dal disco 484 s, 129 GB letti a pagina; InferSSD con la Q4_K_M
 36,8 s, 43 GB letti a pagina; impostazione finale: 40,5 s sulle 91 pagine antiche (cache dei prompt ancora accesa: 26,5 GB scritti in 65 minuti),
-poi con la cache spenta 35,7-43,4 s a pagina sui libri e sulle scansioni vere, nessuna pagina scambiata, 0,05-0,5 GB scritti a corsa, 12-15 GB
-letti a pagina ‹D› (§ 53.5, § 53.9, § 53.10).
+poi con la cache spenta 35,7-53,9 s a pagina sui libri, sulle scansioni vere e sulle pagine digitali, nessuna pagina scambiata, 0,05-0,7 GB scritti a
+corsa, 12-19 GB letti a pagina (§ 53.5, § 53.8-53.10). Disco in tutta la notte (SMART): 596 GB scritti, 373 dei quali dallo swap delle impostazioni di
+serie, e 7,5 TB letti.

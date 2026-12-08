@@ -5424,7 +5424,8 @@ Mac fermo prima delle corse, 5 minuti: potenza mediana 5,17 W. Le 12 pagine di P
    impostazioni di serie** (prova P0 53,9; P1 con S2 233,9; il primo S3 85,3 in due minuti e mezzo), 30 le corse con le impostazioni corrette a metà
    (W fermata 3,5; W_b con la cache accesa 26,5), circa 2,5 tutte le altre corse insieme (dallo SMART di ciascuna) e circa 1,8 fra una corsa e
    l'altra, soprattutto dopo le corse con lo swap. Delle letture: InferSSD 535 GB per 12 pagine, la Q8_0 dal
-   disco 431 GB per 3 pagine, W_b 1,7 TB per 91 pagine. ‹FINO ALLA FINE›
+   disco 431 GB per 3 pagine, W_b 1,7 TB per 91 pagine. **Fino alla fine delle corse** (07:16): **596 GB scritti e 7,5 TB letti**; dalle 05:04 in poi
+   (D pulita, livello B rovinato, D rovinata: 141 pagine) appena 1,2 GB scritti, e 2,5 TB letti.
 
 ### 53.6 Come legge: le pagine antiche del campione pubblico (W, 91 pagine, 25 documenti; campo)
 
@@ -5524,7 +5525,16 @@ Costi (75 pagine, 4.130 s): 48,2 s a pagina (mediana; quartili 45,1 e 63,9), let
 del server al massimo 2,5 GB, nessuna pagina scambiata, 0,71 GB scritti, 16,7 GB letti a pagina (1,28 TB in tutto, 308 MB/s in media); 0,68 Wh netti a
 pagina; stato termico sempre normale.
 
-**D rovinata** ‹IN CORSO›
+**D rovinata, fino al tetto delle 7:15** (campo; misure `misure/20261208_0716_q4p/`, `metri.json` `91d52c9a…`, `confronti_q4.json` `35451932…`,
+con W e D pulita identiche): lette **42 pagine di 9 documenti** su 75 e 15 (i 4 bilanci, le 3 sedute della Camera, una Gazzetta intera e 2 pagine di
+un'altra); **non fatte**: le ultime 3 pagine di quella Gazzetta, le altre 2 Gazzette e i 4 documenti ISTAT (33 pagine). Sulle stesse 42 pagine (indicativo) Qwen 4 perde il 3,26 per cento
+[0,14; 7,86]; contro Surya +2,84 [+0,02; +7,35] (di poco, Surya perde meno), contro Xiaomi grezzo +1,92 [−0,78; +6,09] e contro GLM grezzo +1,22
+[−2,71; +6,00] non sicure, contro la via di Apple −9,94 [−20,05; −2,21], contro la sua classica −5,89 [−13,55; −0,36] (di poco). **Quasi tutta la
+differenza viene da una pagina di bilancio dove Qwen 4 si inceppa**: ripete una riga 1.002 volte fino al tetto di 8.192 segni e perde 440 parole su
+507 (Surya 3); nella forma pulita la stessa pagina la legge senza perdere niente. È **l'unica pagina al tetto** di tutte le corse di qualità (campo).
+Per tipo: bilanci 6,83 (Surya 0,75, GLM 2,10, Xiaomi 1,71), Camera 0,14 (come Surya), Gazzetta (7 pagine) 3,51 (Surya 0,67; una pagina con 144
+parole perse). Costi: 53,9 s a pagina (mediana), impronta 2,5 GB, nessuna pagina scambiata, 0,3 GB scritti, 17,9 GB letti a pagina, 0,77 Wh netti a
+pagina; stato termico una volta «fair».
 
 ### 53.9 Il banco e il livello B (campo)
 
@@ -5568,7 +5578,13 @@ pagine digitali con la voce 11 del registro (21:54, prima delle corse), perché 
 di Apple **−1,72** [−2,71; −0,90], contro la via di Apple −1,66 [−3,24; −0,20] e contro la via GLM −1,51 [−3,15; −0,03] (tutte e due di poco). Parole plausibili
 inventate: 6,42 per mille, come le righe di Apple (6,21) e più di Surya (+1,4 [+0,1; +3,1]) e di Xiaomi (+6,2 [+3,5; +9,4]). Parole fuori posto 1,34
 per cento, come Xiaomi e GLM, meno delle righe di Apple (−0,82 [−1,54; −0,24]). Costi: 43,4 s a pagina (mediana), impronta 2,6 GB, nessuna pagina
-scambiata, 0,5 GB scritti in 19 minuti, 14,2 GB letti a pagina, 0,58 Wh netti a pagina. ‹FORMA ROVINATA›
+scambiata, 0,5 GB scritti in 19 minuti, 14,2 GB letti a pagina, 0,58 Wh netti a pagina. **Forma rovinata** (le stesse 24 pagine; misure
+`misure/20261208_0634_livB/`, `metri.json` `9a81f6b1…`, con la forma pulita identica): Qwen 4 **1,05 per cento**; Surya 0,57; Xiaomi 1,38; GLM grezzo
+6,05; righe di Apple 2,95; via di Apple 3,05; via GLM 2,88. Contro Surya +0,48 [−0,76; +1,49], contro Xiaomi −0,33 [−1,10; +0,50] e contro GLM grezzo
+−5,00 [−15,37; +0,32] non sicure; contro le righe di Apple −1,91 [−3,14; −0,90], la via di Apple −2,00 [−3,87; −0,22] e la via GLM −1,83 [−3,70;
+−0,06] (le ultime due di poco). La scansione rovinata non gli fa perdere più parole (1,05 contro 1,09). Costi: 51,4 s a pagina (mediana), più della
+forma pulita, con le analisi a priorità minima e la seconda passata della revisione che giravano nello stesso tempo (dedotto); impronta 2,6 GB,
+nessuna pagina scambiata, 0,22 GB scritti, 19,1 GB letti a pagina, 0,54 Wh netti a pagina.
 
 ### 53.10 Le scansioni vere (campo)
 
@@ -5608,13 +5624,14 @@ dopo i giudizi.
 
 Domanda 4 del metodo, «solo se avanza tempo»: **non è partita**. La corsa era pronta (`strumenti/giudice_q4.py`: S2 con `--image-min-tokens 1024`,
 come consiglia il registro di llama.cpp per i modelli Qwen-VL, sui 723 punti dubbi del banco del correttore, con lo stesso `giudice_llama.py` di
-`docs/BANCO_CORRETTORE.md`) e aspettava in coda la fine delle corse di qualità, che hanno occupato il Mac fino al tetto delle 7:15 ‹(campo,
-`registri/coda.log`: DA RICONTROLLARE DOPO LE 7:15)›. Una prima partenza alle 23:03 era fallita in 5 secondi perché i pesi non c'erano ancora (§ 53.1): la cartella resta, fuori
+`docs/BANCO_CORRETTORE.md`) e aspettava in coda la fine delle corse di qualità, che hanno occupato il Mac fino al tetto delle 7:15: alle 07:16:10 la
+sua coda ha scritto «TETTO: nessuna corsa nuova dopo le 7:15» ed è finita (campo, `registri/coda.log`). Una prima partenza alle 23:03 era fallita in 5 secondi perché i pesi non c'erano ancora (§ 53.1): la cartella resta, fuori
 dalle misure.
 
 ### 53.13 Che cosa resta
 
-- **Corse non fatte entro le 7:15** (metodo § 4: si dichiarano non fatte): ‹D ROVINATA: QUALI DOCUMENTI›; **Qwen 4 come giudice** nei punti dubbi del
+- **Corse non fatte entro le 7:15** (metodo § 4: si dichiarano non fatte): **la D rovinata per metà** (lette 42 pagine di 9 documenti; non lette le
+  ultime 3 pagine di una Gazzetta, le altre 2 Gazzette e i 4 documenti ISTAT: 33 pagine, da riprendere con la stessa impostazione); **Qwen 4 come giudice** nei punti dubbi del
   correttore (723 punti del banco del correttore, metodo § 1, domanda 4, «solo se avanza tempo»): non partito.
 - **Varianti esplorative del metodo non fatte**: i parametri della scheda (temperature 0,7, top_p 0,8, top_k 20, presence_penalty 1,5) sulle 12 pagine
   di P1; la Q3_K_S sulla qualità (solo il controllo della memoria); la testa MTP (non convertita), che potrebbe accelerare la generazione.
@@ -5643,4 +5660,7 @@ Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/`. Metodo `metodo
 misure_p.py`), `banco_sub_q4.py` `ccf0bf4c…`, `b_q4.py` `50617c43…`, `vere_q4.py` `35966130…`, `confronti_q4.py` `a66a9026…`, `fascicoli_q4.py`
 `b75d54ea…`; ogni corsa ha nella sua cartella `comando.json`, `impronte.txt` (eseguibili e script), `run.log`, `rete.txt` (sonda di rete), `sonda/` e
 `costi/` (costi a ogni secondo), e i contatori SMART prima e dopo in `registri/smart.log`. Uscite in `uscite/20261207_efe9c4e_*`, misure in
-`misure/20261208_*`; ‹CARTELLE E IMPRONTE DELLE MISURE FINALI›.
+`misure/20261208_*`: campione pubblico `0411_q4p` (W, `metri.json` `0064c76b…`), `0612_q4p` (D pulita, `f05b619f…`), `0716_q4p` (D rovinata fino al tetto, con W e D pulita identiche, `91d52c9a…`); banco
+`0435_banco_sub` (`c29f5849…`); livello B `0454_livB` (solo la forma pulita, `1c5c2c80…`) e `0634_livB` (le due forme, `9a81f6b1…`); scansioni vere
+`0503_vere` (`2bac2da5…`); le cartelle `0259_q4p` e `0425_banco_sub_prova` sono prove superate, da non usare. Ogni cartella si rifà dai grezzi con
+lo strumento indicato (`strumenti/analisi.sh` li mette in fila).
