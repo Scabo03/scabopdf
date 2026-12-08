@@ -5402,8 +5402,10 @@ Mac fermo prima delle corse, 5 minuti: potenza mediana 5,17 W. Le 12 pagine di P
    pagina** (gli esperti che non stanno nella GPU, riletti dal file mappato a ogni pagina: 1,7 TB letti in un'ora, 436 MB/s in media); 0,38 Wh netti a
    pagina; stato termico sempre normale. Ma dopo 8 minuti lo swap è tornato: **26,5 GB scritti in 65 minuti**, circa 0,4 GB al minuto. Causa trovata
    durante la corsa: la **cache dei prompt** del server (di serie 8 GB in memoria, `--cache-ram`), che conserva lo stato di ogni richiesta, circa 250 MiB
-   a pagina, per riusarlo se lo stesso prompt torna; qui non torna mai. Spenta (`--cache-ram 0`, voce 19) dalle corse seguenti: ‹SWAP DELLE CORSE
-   DOPO›. Non cambia il testo generato (dedotto: la cache serve solo a non rifare i conti di un prompt già visto).
+   a pagina, per riusarlo se lo stesso prompt torna; qui non torna mai. Spenta (`--cache-ram 0`, voce 19) dalle corse seguenti: sulle tre forme del
+   banco (36 pagine) impronta del server al massimo 2,7 GB, **nessuna pagina scambiata**, da 0,05 a 0,09 GB scritti per 12 pagine, e lettura
+   dell'immagine e generazione più svelte (112-116 e 34,5-35,9 segni al secondo, mediane; 36,9-42,6 s a pagina; 12,2-13,3 GB letti a pagina;
+   0,39-0,51 Wh netti a pagina) ‹D›. Non cambia il testo generato (dedotto: la cache serve solo a non rifare i conti di un prompt già visto).
 
 ### 53.6 Come legge: le pagine antiche del campione pubblico (W, 91 pagine, 25 documenti; campo)
 
@@ -5475,14 +5477,24 @@ documenti: **indicativo**, senza intervalli.
 Con questo metro tutti i lettori d'immagine perdono fra il 7 e il 9 per cento, e in buona parte sono **le stesse parole**, su tre pagine (righe che
 la verità ha e che i modelli non scrivono; la via di Apple ne perde poche): conta la differenza. **Qwen 4 perde fra 0,3 e 1,2 punti più di Surya,
 GLM e Xiaomi**, soprattutto sulla pagina con molte note e sulle pagine del codice a due colonne (circa dieci parole in più a pagina), e
-meno delle righe di Apple. La forma conta poco (rovinata 8,03, pulita 8,47, testo 8,39). **I numerini delle note** li legge meno degli altri: 16 su
+meno delle righe di Apple. Differenze appaiate per documenti (cinque documenti: intervalli fragili, `confronti_q4.json` nella stessa cartella): pulita,
+contro Surya +0,87 [+0,43; +1,24], GLM grezzo +0,70 [+0,27; +1,07], Xiaomi +1,16 [+0,41; +1,93], righe di Apple −3,15 [−4,72; −1,03]; rovinata,
+contro Surya +0,56 [+0,10; +1,33], GLM +0,33 [−0,31; +1,05] e Xiaomi +0,85 [−0,34; +1,82] non sicure, righe di Apple −3,38 [−4,60; −1,44]. La forma conta poco (rovinata 8,03, pulita 8,47, testo 8,39). **I numerini delle note** li legge meno degli altri: 16 su
 22 sulla pulita, 9 sulla rovinata, 10 sulla forma testo, contro 21-22 di Surya e Xiaomi; con l'immagine ridotta (§ 53.3) sono i primi segni a
 sparire (dedotto). Titoli: 2 su 5 (Surya 3, GLM grezzo 0). Ordine: 95,9 per cento delle parole lette in ordine, come gli altri modelli da soli e le
 righe grezze di Apple (fra 95,9 e 96,4; le due vie dell'app 97,6).
 Costi della forma rovinata: 36,9 s a pagina (mediana), impronta del server 2,7 GB, nessuna pagina scambiata, 0,05 GB scritti, 12,3 GB letti a
 pagina, 0,39 Wh netti a pagina.
 
-**Il livello B** ‹IN CORSO›
+**Il livello B, forma pulita** (le 24 pagine del primo blocco dell'estensione, prese da sole, 23 con la verità, 9.341 parole, 13 volumi; metro del
+giro globale con la **verità senza testatine** del 1° dicembre; misure `misure/20261208_0454_livB/`, `metri.json` `1c5c2c80…`). Parole perse: **Qwen 4
+1,09 per cento**; Surya 0,15; Xiaomi 1,51; GLM grezzo 6,03 (si ferma su alcune pagine fitte, come al § 52.10); righe grezze di Apple 2,82; via di Apple
+2,75; via GLM 2,60. Differenze appaiate per pagina (ogni pagina un documento; più pagine possono venire dallo stesso volume: indicativo): contro Surya
+**+0,94** [+0,34; +1,65] (Surya perde meno), contro Xiaomi −0,42 [−1,27; +0,44] e contro GLM grezzo −4,94 [−15,28; +0,35] non sicure, contro le righe
+di Apple **−1,72** [−2,71; −0,90], contro la via di Apple −1,66 [−3,24; −0,20], contro la via GLM −1,51 [−3,15; −0,03] (di poco). Parole plausibili
+inventate: 6,42 per mille, come le righe di Apple (6,21) e più di Surya (+1,4 [+0,1; +3,1]) e di Xiaomi (+6,2 [+3,5; +9,4]). Parole fuori posto 1,34
+per cento, come Xiaomi e GLM, meno delle righe di Apple (−0,82 [−1,54; −0,24]). Costi: 43,4 s a pagina (mediana), impronta 2,6 GB, nessuna pagina
+scambiata, 0,5 GB scritti in 19 minuti, 14,2 GB letti a pagina, 0,58 Wh netti a pagina. ‹FORMA ROVINATA›
 
 ### 53.10 Le pagine vere, senza testatine (campo)
 
