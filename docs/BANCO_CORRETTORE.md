@@ -304,3 +304,101 @@ la prova alla cieca in `cieca_dubbi/` (chiavi a parte, giudizi in `cieca_dubbi_G
 più stretto e la rotazione vengono da lì) in `referto/REVISIONE_PARTE4.md` e `referto/revisione_parte4_strumenti/`. Pesi: Qwen in
 `pesi/qwen35_4b_ggml-org_8d43d97/`, Gemma in `pesi/gemma4_e4b_qat_google_4b4a2c1d/`, con le impronte all'arrivo e l'origine; motore llama.cpp b11429 in
 `ambienti/llama_cpp_b11429_build/`. Il testo dei dubbi e i ritagli contengono testo dei volumi: restano nel laboratorio, mai nel repo.
+
+## 8. Qwen 4 come arbitro (giro «Qwen 4, arbitro e strade», notte dell'8-9 dicembre 2026)
+
+> La domanda del maintainer: **un modello grande come Qwen 4 (Qwen4-35B-A3B), usato come arbitro fra le due letture dell'app, toglie gli errori di
+> lettura dove i giudici piccoli di novembre non ci riuscivano, senza introdurne?** Stesso impianto del § 1, campione allargato, soglie scelte su un
+> insieme e verificate su un altro. Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/` (`DIARIO.md`; metodo congelato alle
+> 19:11 con l'impronta `35e5f2b0…`, `metodo/METODO_congelato_1911.md`; registro delle deviazioni `metodo/REGISTRO_DEVIAZIONI.md`). Via libera del
+> maintainer dalle 18:48 dell'8 dicembre alle 11 del 9, Mac in esclusiva, attaccato alla corrente. Le strade e le compressioni di Qwen 4 sono nel
+> BANCO_OCR § 54. Etichette: campo, fonte, dedotto, non verificato. Nessun testo dei volumi.
+
+### 8.1 Il metodo
+
+**L'impianto è quello del § 1, senza cambiarlo.** Un dubbio è un tratto di una riga dove la via GLM (la lettura di oggi, base) e la via di Apple
+(l'alternativa) leggono parole diverse sulla stessa riga; niente cifre (un numero non si tocca mai), al più quattro parole per parte; solo il
+**filtro più stretto dei dubbi locali** (§ 3.2). La risposta ha tre valori imposti dalla grammatica (lettura 1, lettura 2, nessuna delle due o non
+sicuro, che lascia la base); l'ordine delle due letture è estratto a caso con un seme fisso. Contano la verità del flusso e quella di riga (§ 3.2).
+
+**Due insiemi.** *Sviluppo*: i 723 dubbi locali di novembre (585 base, 108 alternativa, 30 nessuna), coi ritagli di allora: **solo lì** si scelgono
+soglie e combinazioni. *Prova*: dubbi nuovi, costruiti con gli stessi strumenti di novembre (copiati; cambiano solo le fonti e il seme dell'ordine;
+controllo dello zero: i dubbi di novembre del livello B pulito e dell'estensione rovinata, rifatti così, escono identici campo per campo, 889 e 1.204)
+dalle pagine non usate a novembre: le altre 243 delle 293 pagine nuove del livello B e le 185 del banco del giro 1 (il livello B intero è di 478
+pagine), le altre 152 dell'estensione, nelle due forme; e, terreno nuovo, il campione pubblico del 1° dicembre (91 pagine antiche, 75 digitali
+pulite e 75 rovinate). Le scansioni vere con la verità sono già tutte nello sviluppo. In tutto **7.483 dubbi locali nuovi** in 415 documenti, con
+1.590 errori della lettura di oggi. La prova si fa su un prefisso di un ordine fissato prima (una pagina con le sue due forme alla volta, presa dalla
+fonte che ha meno dubbi finora; le pagine di ogni fonte in ordine casuale col seme): così le cinque fonti pesano quasi alla pari (registro, voci 2 e 4).
+
+**Qwen 4 arbitro, quattro modi**, con la domanda, la grammatica e le probabilità di novembre: A, il ritaglio della riga ingrandito ad almeno 1.024
+segni d'immagine; B, senza immagine; C, un ritaglio più alto con le righe intorno (variante); D, Qwen 4 **rilegge** il ritaglio (trascrive la riga) e
+fa da terzo lettore nel voto, al posto della lettura di Xiaomi della pagina intera (idea nuova). Ragionamento spento, temperatura 0.
+
+**Le regole** (scritte prima di vedere la prova): tenere sempre la lettura di oggi; il voto del terzo lettore (Xiaomi) di novembre; Qwen 4 così come
+risponde e con una soglia di fiducia; il voto, oppure Qwen 4 molto sicuro; il voto con Qwen 4 come terzo lettore; i giudici di novembre rifatti sulla
+prova con le loro soglie di novembre. Le soglie si scelgono sullo sviluppo (meno errori dopo, a pari la più alta) e sulla prova non si ritoccano.
+**Intervalli al 95 per cento per documenti** (si ricampionano i documenti; un seme per casella): un «meglio» o un «peggio» si dice solo se
+l'intervallo non comprende lo zero.
+
+**La misura che conta**: per le regole migliori sullo sviluppo, le scelte rientrano nella lettura (dove la regola cambia, nella riga della via GLM
+entra il tratto letto da Apple; il testo delle righe fa da cache di GLM per la stessa via dell'app della build 6) e si misura il flusso intero delle
+pagine col metro del banco, contro lo stesso testo senza cambi rifatto nella stessa notte (controllo dello zero: la cache senza cambi esce identica al bit a
+quella del 29 novembre, 1.340 pagine).
+
+**Gli strumenti dei conti**, scritti prima della prova, ridanno al numero i risultati di novembre sui 723 dubbi coi giudizi di allora (il voto 103
+corretti e 23 introdotti; Qwen3.5-4B senza immagine almeno 0,7, 50 e 13); una revisione indipendente degli strumenti (sotto-agente, 20:25-20:40) ha
+fatto correggere cinque cose prima di ogni conto sulla prova (registro, voce 9).
+
+### 8.2 Le strade e quanto costa un dubbio (campo; 20 dubbi dello sviluppo per strada, mediane)
+
+| strada (compressione) | col ritaglio (A) | senza immagine (B) | rilettura del ritaglio (D) | letti dal disco a dubbio (A) | energia netta a dubbio (A; B) |
+|---|---|---|---|---|---|
+| Q4_K_M, la nostra (riferimento) | 18,5 s | 7,9 s | circa 20 s | — | — |
+| UD-IQ4_XS di Unsloth | 13,6 s | 2,7 s | — | 7,4 GB | 231 J; 44 J |
+| IQ4_XS con la mappa d'importanza, la nostra | 9,2 s | 1,0 s | — | 3,9 GB | 140 J; 21 J |
+| **IQ3_XXS con la mappa, tutta nella grafica** | **2,1 s** | **0,25 s** | **2,7 s** | 0,01 GB | 89 J; 15,5 J |
+
+Il costo viene soprattutto dalla lettura del prompt (l'arbitro scrive una cifra sola): col ritaglio ingrandito ad almeno 1.024 segni d'immagine il
+prompt è di circa 1.300 segni, e dove una parte degli esperti sta fuori dalla grafica (le 4 bit) il processore la calcola e il disco la rilegge, a
+97-144 segni al secondo; tutta nella grafica la 3 bit legge circa 615 segni al secondo. Con la regola del metodo (sviluppo e prova in 5 ore) la strada
+principale è la 3 bit; la Q4_K_M, la UD-IQ4_XS e la IQ4_XS si misurano da arbitro su 120 dubbi fissi dello sviluppo. Le prove della Q4_K_M: la prima con
+i punti di ripresa del contesto accesi (24,4 s col ritaglio, 14 senza immagine, la rilettura circa 20), la seconda senza (18,5 e 7,9). La 3 bit tutta
+nella grafica lascia al sistema fra 2,4 e 3,1 GB di memoria libera o inattiva durante l'arbitro (contesto 4.096): il margine di 3 GB chiesto non è
+garantito (registro, voce 7); nessuna pagina scambiata.
+
+L'energia netta è il carico del sistema durante la corsa meno quello a riposo (7,46 W), per la durata, divisa per i dubbi; si usa il **carico del
+sistema** che misura la batteria (`SystemLoad`), non la potenza che entra dall'alimentatore, perché le corse pilota delle due 4 bit sono state fatte con
+la batteria ancora in carica (99-100 per cento): con la potenza in ingresso sarebbero 409 e 175 J col ritaglio. Con la batteria ferma le due misure
+coincidono entro l'1 per cento (le corse della 3 bit, e tutte quelle della notte prima, con la batteria tenuta all'80 per cento). Registro, voce 12.
+
+### 8.3 Lo sviluppo: i 723 dubbi locali di novembre (campo)
+
+Qwen 4 con la IQ3_XXS, modi A e B; intervalli al 95 per cento per documenti (80 documenti; in parentesi quadre). Errori della lettura di oggi: 138.
+
+| regola | corretti | introdotti | errori dopo | variazione [per documenti] |
+|---|---|---|---|---|
+| tenere sempre la lettura di oggi | 0 | 0 | 138 | — |
+| il voto del terzo lettore (Xiaomi) | 103 | 23 | 58 | −58 % [−73; −41] |
+| Qwen 4 col ritaglio, così come risponde | 101 | 116 | 153 | +11 % [−23; +62] |
+| Qwen 4 col ritaglio, almeno 0,8 (soglia scelta qui) | 86 | 59 | 111 | −20 % [−46; +22] |
+| Qwen 4 senza immagine, così come risponde | 86 | 80 | 132 | −4 % [−29; +30] |
+| Qwen 4 senza immagine, almeno 0,9 (soglia scelta qui) | 52 | 10 | 96 | −30 % [−41; −19] |
+| il voto, oppure Qwen 4 col ritaglio almeno 0,99 | 103 | 30 | 65 | −53 % [−69; −33] |
+| il voto, oppure Qwen 4 senza immagine almeno 0,99 | 104 | 23 | 57 | −59 % [−74; −41] |
+| (novembre) Qwen3.5-4B senza immagine, almeno 0,7 | 50 | 13 | 101 | −27 % [−36; −17] |
+| (novembre) Qwen3.5-4B con l'immagine grande, almeno 0,95 | 37 | 20 | 121 | −12 % [−25; +4] |
+| (novembre) Gemma 4 E4B senza immagine, almeno 0,6 | 60 | 28 | 106 | −23 % [−37; −7] |
+| (novembre) il modello di Apple con l'immagine | 66 | 165 | 237 | +72 % [+30; +131] |
+
+**Per fonte** (corretti / introdotti, su errori di oggi): col ritaglio almeno 0,8, livello B pulito 20 / 1 su 31, rovinato 18 / 8 su 29, estensione
+pulita 24 / 5 su 37, rovinata 19 / 13 su 35, **scansioni vere 5 / 32 su 6**; il voto, nelle stesse fonti, 23 / 4, 21 / 2, 29 / 5, 25 / 8, 5 / 4. Sulle
+pagine pulite Qwen 4 col ritaglio sopra la soglia si avvicina al voto (44 corretti e 6 introdotti, contro 52 e 9); sulle scansioni vere sbaglia nei
+tratti dove la lettura di Apple non ha parole che la trascrizione ha (31 dei 32 introdotti hanno l'alternativa vuota; a novembre lo stesso con
+Qwen3.5-4B e l'immagine grande, § 3.4). Senza immagine almeno 0,9 introduce poco ovunque (10 in tutto, 4 sulle vere) ma corregge la metà del voto.
+
+Curva della soglia (errori dopo, soglia 0,5 / 0,6 / 0,7 / 0,8 / 0,9 / 0,95 / 0,99): col ritaglio 152, 136, 124, 111, 115, 123, 128; senza immagine 119, 115,
+104, 100, 96, 102, 123. Sui 669 dubbi locali dove sulla riga è scritta una delle due letture, Qwen 4 sceglie quella scritta nell'84,6 per cento delle
+risposte col ritaglio e nell'82,7 senza immagine; chi tiene sempre GLM fa il 75,5; Qwen3.5-4B con l'immagine grande l'85,1. Posizione: col ritaglio
+sceglie la lettura messa per seconda 419 volte su 723 (58 per cento); senza immagine 408 volte la seconda, 211 la prima e 104 «nessuna delle due».
+**Soglie registrate alle 20:53, prima di guardare la prova** (registro, voce 10): 0,8 col ritaglio, 0,9 senza immagine, 0,99 per «il voto, oppure Qwen 4
+molto sicuro».
