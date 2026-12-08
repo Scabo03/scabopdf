@@ -947,8 +947,8 @@
 
 ### 10.2 Sul Mac da 24 GB, le impostazioni di serie consumano il disco
 - **Frase**: «Sul Mac da ventiquattro giga, con le impostazioni di serie del programma, Qwen 4 non sta tutto in memoria, e il computer comincia a scaricare sul disco quello che non ci sta: in undici minuti, per dodici pagine, ha scritto sul disco più di duecento giga. Cambiando tre impostazioni le scritture si fermano.»
-- **Numero**: dodici pagine con le impostazioni di serie (Q4_K_M): 233,9 GB scritti (contatori del disco) in 11 minuti, 14 milioni di pagine di memoria scambiate col disco. Con le tre impostazioni contro lo swap (gli esperti lasciati nel file del modello, `--no-repack`; un margine di 5 GB per il sistema; la cache dei prompt spenta), più una per la lettura dell'immagine (blocchi di 2.048 segni): nessuna pagina scambiata, da 0,05 a 0,09 GB scritti per corsa di 12 pagine del banco. ‹VELOCITÀ CON LA CACHE SPENTA›
-- **Prova**: campo (BANCO_OCR § 53.5). La causa (una copia in memoria degli esperti, poi una cache che conserva ogni richiesta) è dedotta dal comportamento e dai registri del programma. Sulla velocità non si dice niente: le prove brevi davano pagine più svelte, la corsa lunga con la cache ancora accesa più lente (BANCO_OCR § 53.5, punto 3).
+- **Numero**: dodici pagine con le impostazioni di serie (Q4_K_M): 233,9 GB scritti (contatori del disco) in 11 minuti, 14 milioni di pagine di memoria scambiate col disco. Con le tre impostazioni contro lo swap (gli esperti lasciati nel file del modello, `--no-repack`; un margine di 5 GB per il sistema; la cache dei prompt spenta), più una per la lettura dell'immagine (blocchi di 2.048 segni): nessuna pagina scambiata, da 0,05 a 0,09 GB scritti per corsa di 12 pagine del banco, 0,71 GB per le 75 pagine digitali. Sulle stesse 6 pagine digitali, 47,2 secondi a pagina invece di 54,2, con lo stesso testo su 5 pagine su 6.
+- **Prova**: campo (BANCO_OCR § 53.5). La causa (una copia in memoria degli esperti, poi una cache che conserva ogni richiesta) è dedotta dal comportamento e dai registri del programma. Sulla velocità la frase non dice niente: con la cache spenta le pagine digitali vanno più svelte, ma sulle pagine antiche, con la cache ancora accesa, erano state più lente (BANCO_OCR § 53.5, punto 3).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.5.
 
@@ -967,15 +967,15 @@
 - **Rif.**: BANCO_OCR § 53.5.
 
 ### 10.5 Sulle pagine antiche, vicino ai lettori migliori
-- **Frase**: «Sulle pagine antiche Qwen 4 perde circa tre parole su cento: vicino a GLM e a Surya, di poco dietro a dots.ocr; di poco meglio di Xiaomi, e molto meglio del lettore di Apple. La parità però regge su un giornale in cui gli altri si perdono: senza i due documenti dalla trascrizione dubbia, GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno.»
-- **Numero**: strato W, 91 pagine, parole perse 3,18 per cento [1,97; 4,71]; contro GLM grezzo +0,22 [−2,38; +2,00] e Surya +0,90 [−0,39; +2,07] (non sicure, sotto il punto; GLM perde meno in 15 documenti su 25, Surya in 14), contro dots.ocr +1,03 [+0,24; +1,88], contro Xiaomi grezzo −1,72 [−2,78; −0,59], contro la via di Apple −16,45 [−28,81; −6,53]. Senza i due documenti dubbi (86 pagine): contro GLM grezzo +1,48 [+0,74; +2,30], Surya +1,47 [+0,69; +2,35], dots.ocr +1,34 [+0,64; +2,12]. Sul quotidiano del 1922 Qwen 4 perde 12 parole su 1.737, GLM 271, Surya 113, dots.ocr 51.
-- **Prova**: campo (BANCO_OCR § 53.6). Corretta dalla revisione indipendente prima della pubblicazione («come i migliori» non reggeva).
+- **Frase**: «Sulle pagine antiche Qwen 4 perde circa tre parole su cento: in tutto vicino a GLM e a Surya, di poco dietro a dots.ocr, di poco meglio di Xiaomi, e molto meglio del lettore di Apple. Ma la parità viene dai giornali, dove Qwen 4 legge molto meglio di tutti; sulle stampe antiche e sui libri perde da una volta e mezza a due volte le parole che perdono Surya, GLM e dots.ocr.»
+- **Numero**: strato W, 91 pagine, parole perse 3,18 per cento [1,97; 4,71]; contro GLM grezzo +0,22 [−2,38; +2,00] e Surya +0,90 [−0,39; +2,07] (non sicure, sotto il punto; GLM perde meno in 15 documenti su 25, Surya in 14), contro dots.ocr +1,03 [+0,24; +1,88], contro Xiaomi grezzo −1,72 [−2,78; −0,59], contro la via di Apple −16,45 [−28,81; −6,53]. Senza i due documenti dubbi (86 pagine): contro GLM grezzo +1,48 [+0,74; +2,30], Surya +1,47 [+0,69; +2,35], dots.ocr +1,34 [+0,64; +2,12]. Sul quotidiano del 1922 Qwen 4 perde 12 parole su 1.737, GLM 271, Surya 113, dots.ocr 51. Per tipo, Qwen 4 / Surya / GLM grezzo: stampe del Cinque e Seicento 7,41 / 4,62 / 4,53, del Settecento 3,68 / 1,91 / 1,93, libri dell'Ottocento 1,73 / 0,89 / 0,94, atti e bandi 1,48 / 0,63 / 0,74, giornali 0,49 / 4,77 / 11,20.
+- **Prova**: campo (BANCO_OCR § 53.6). Per tipo, da 1 a 6 documenti: indicativo, ma lo stesso verso su cinque tipi su sei. Corretta dalla revisione indipendente prima della pubblicazione («come i migliori» non reggeva).
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.6.
 
 ### 10.6 Qualche parola inventata in più
 - **Frase**: «Qwen 4 inventa qualche parola in più degli altri lettori: poche, di poco, ma su tutti i materiali che abbiamo provato.»
-- **Numero**: parole plausibili inventate, strato W: Qwen 4 4,71 per mille, GLM grezzo 2,57, Surya 2,82, Xiaomi grezzo 4,66; contro GLM +2,1 [+0,5; +3,7], contro Surya +1,9 [+0,2; +3,5]; senza i due documenti dubbi +2,2 [+0,3; +4,0] e +2,5 [+1,0; +3,9]. Livello B: 6,42 per mille, più di Surya (+1,4 [+0,1; +3,1]) e di Xiaomi (+6,2 [+3,5; +9,4]). Scansioni vere: 49 parole in più contro 6 di Surya (48 su una pagina, 10.11). ‹LE PAGINE DIGITALI›
+- **Numero**: parole plausibili inventate, strato W: Qwen 4 4,71 per mille, GLM grezzo 2,57, Surya 2,82, Xiaomi grezzo 4,66; contro GLM +2,1 [+0,5; +3,7], contro Surya +1,9 [+0,2; +3,5]; senza i due documenti dubbi +2,2 [+0,3; +4,0] e +2,5 [+1,0; +3,9]. Livello B: 6,42 per mille, più di Surya (+1,4 [+0,1; +3,1]) e di Xiaomi (+6,2 [+3,5; +9,4]). Scansioni vere: 49 parole in più contro 6 di Surya (48 su una pagina, 10.11). D pulita: 0,53 per mille, contro GLM +0,37 [+0,05; +0,79] (Surya 0,30 e Xiaomi 0,26, differenze non sicure).
 - **Prova**: campo (BANCO_OCR § 53.6, § 53.9, § 53.10). **Eccezione dichiarata** alla regola del punto (in testa alla sezione): sulle pagine antiche la differenza è di due decimi di punto, sotto l'errore della trascrizione di riferimento; la frase si dice solo perché ha lo stesso segno su tutti i materiali, e si dice «di poco». Se il maintainer preferisce la regola senza eccezioni, la frase si toglie.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.6.
@@ -986,6 +986,13 @@
 - **Prova**: campo (BANCO_OCR § 53.11). Il giudice è un modello di linguaggio della stessa famiglia di quello che ha fatto le misure, non una persona; ordine delle letture bilanciato.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.11.
+
+### 10.8 Sulle pagine digitali, fra i migliori
+- **Frase**: «Sulle pagine di Gazzetta, Camera, ISTAT e bilanci rifatte come scansioni pulite, Qwen 4 perde poco più di due parole su cento: alla pari con Surya, meglio di GLM e di poco meglio di Xiaomi. Anche sulle tabelle dei bilanci e sulle pagine a due colonne sta con i migliori.»
+- **Numero**: D pulita, 74 pagine, 15 documenti: parole perse 2,45 per cento [0,47; 5,64]; Surya 2,55 (−0,10 [−0,51; +0,16]), Xiaomi grezzo 3,12 (−0,67 [−1,32; −0,18]), GLM grezzo 3,97 (−1,52 [−2,70; −0,54]); vie dell'app fra 5,22 e 19,08. Bilanci 0,82 (Surya 0,79, GLM 1,80); due colonne 0,36 (Surya 0,24, Xiaomi 0,39, GLM 1,67); pagine con tabelle 5,65 (Surya 5,56, GLM 7,06, Xiaomi 6,25). ‹ROVINATA›
+- **Prova**: campo (BANCO_OCR § 53.8). Per tipo, 3 o 4 documenti: indicativo. I totali di D comprendono le scritte dei grafici ISTAT e, per i bilanci, una verità a cui mancano già righe di tabella (9.1, BANCO_OCR § 52.2): non si dicono come «quanto si perde sui documenti ufficiali».
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 53.8.
 
 ### 10.9 Il lettore di Apple ha cambiato risposta da una settimana all'altra
 - **Frase**: «Rifacendo le stesse pagine dopo sei giorni, con lo stesso sistema e lo stesso programma, il lettore di Apple ha dato letture diverse su diciotto pagine di documenti digitali; il suo modo classico no.»
@@ -1007,5 +1014,3 @@
 - **Prova**: campo (BANCO_OCR § 53.10); otto documenti, indicativo. «Di traverso»: il PDF la fa ruotare di 90 gradi (campo); sull'altra pagina ruotata dello stesso documento le parole in più sono una sola, quindi la rotazione da sola non spiega le ripetizioni (dedotto). Che cosa contenga la pagina non è verificato a occhio.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 53.10.
-
-‹10.8 LE PAGINE DIGITALI: IN CORSO›

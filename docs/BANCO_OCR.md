@@ -5401,7 +5401,9 @@ Mac fermo prima delle corse, 5 minuti: potenza mediana 5,17 W. Le 12 pagine di P
    pagina della prova 33,2 s contro 50,3 con le impostazioni di serie; sulle stesse quattro pagine antiche, con gli stessi segni generati, 30,8 s
    contro 35,6 col margine di serie), ma sulle 6 pagine antiche di P1 rilette nella corsa lunga, con la cache dei prompt ancora accesa (punto 6),
    l'impostazione finale è stata più lenta: mediana 47,8 s contro 43,6, in tutto 369 s contro 292, la pagina del quotidiano 141 s contro 78 (campo,
-   secondi nei JSON di pagina). ‹CON LA CACHE SPENTA, SULLE 6 PAGINE DIGITALI›
+   secondi nei JSON di pagina). **Con la cache spenta**, sulle 6 pagine digitali di P1 rilette nella D pulita, l'impostazione finale è più veloce:
+   mediana 47,2 s contro 54,2, in tutto 293 s contro 347 (InferSSD 37,4), con testi identici su 5 pagine su 6 (sulla sesta 762 segni generati contro
+   794): il controllo promesso dalla voce 14 (campo).
 4. **InferSSD**, lasciato scegliere (blocchi di 16.384 segni, 14 thread, esperti dal disco col suo lettore, `--no-repack`), è la strada più veloce
    con la Q4_K_M (36,8 s a pagina in P1), senza swap, ma **legge dal disco 43 GB a pagina** (1,06 GB/s in media, punte di 7,2 GB/s).
 5. **La Q8_0 con gli esperti dal disco** (S3 rifatta con `--no-repack`): circa 8 minuti a pagina, 129 GB letti a pagina, 5,7 segni al secondo: si
@@ -5415,7 +5417,13 @@ Mac fermo prima delle corse, 5 minuti: potenza mediana 5,17 W. Le 12 pagine di P
    a pagina, per riusarlo se lo stesso prompt torna; qui non torna mai. Spenta (`--cache-ram 0`, voce 19) dalle corse seguenti: sulle tre forme del
    banco (36 pagine) impronta del server al massimo 2,7 GB, **nessuna pagina scambiata**, da 0,05 a 0,09 GB scritti per 12 pagine; lettura
    dell'immagine e generazione a 112-116 e 34,5-35,9 segni al secondo (mediane; nella corsa lunga 88,5 e 29,5, ma su pagine diverse); 36,9-42,6 s a
-   pagina; 12,2-13,3 GB letti a pagina; 0,39-0,51 Wh netti a pagina ‹D›. Non cambia il testo generato (dedotto: la cache serve solo a non rifare i conti di un prompt già visto).
+   pagina; 12,2-13,3 GB letti a pagina; 0,39-0,51 Wh netti a pagina. Sulle 75 pagine digitali pulite (69 minuti): impronta al massimo 2,5 GB, nessuna
+   pagina scambiata, 0,71 GB scritti, 48,2 s a pagina, 16,7 GB letti a pagina, 0,68 Wh netti a pagina (§ 53.8). Non cambia il testo generato (dedotto: la cache serve solo a non rifare i conti di un prompt già visto).
+7. **Il disco in tutta la notte** (contatori SMART, unità da 512.000 byte, `registri/smart_inizio_2111.txt` e `registri/smart.log`): dalle 21:11
+   alle 05:04 **595 GB scritti** e 5,0 TB letti. Delle scritture: circa 77 lo scaricamento (dalle 21:11 all'1:29), 110 la conversione e le compressioni, **373 lo swap delle
+   impostazioni di serie** (prova P0 53,9; P1 con S2 233,9; il primo S3 85,3 in due minuti e mezzo), 30 le corse con le impostazioni corrette a metà
+   (W fermata 3,5; W_b con la cache accesa 26,5), meno di 2 tutte le altre corse insieme. Delle letture: InferSSD 535 GB per 12 pagine, la Q8_0 dal
+   disco 431 GB per 3 pagine, W_b 1,7 TB per 91 pagine. ‹FINO ALLA FINE›
 
 ### 53.6 Come legge: le pagine antiche del campione pubblico (W, 91 pagine, 25 documenti; campo)
 
@@ -5448,10 +5456,19 @@ Differenze appaiate di Qwen 4 (punti di parole perse, [intervallo per documenti]
   via GLM +1,02 [+0,27; +1,78], Surya +1,47 [+0,69; +2,35], dots.ocr +1,34 [+0,64; +2,12]: **GLM, Surya e dots.ocr perdono meno di Qwen 4**; Xiaomi
   grezzo resta peggiore (−1,43 [−2,57; −0,24]). La parità di tutte le pagine regge su uno dei due documenti dubbi, il quotidiano del 1922, dove gli
   altri si perdono: Qwen 4 perde 12 parole su 1.737, GLM grezzo 271, Surya 113, dots.ocr 51 (con le impostazioni di serie di P1 Qwen 4 ne perdeva 59).
+- **Per tipo** (indicativo: da 1 a 6 documenti per tipo; parole perse, Qwen 4 / Surya / dots.ocr / GLM grezzo / Xiaomi grezzo / via di Apple):
+  stampe del Cinque e Seicento 7,41 / 4,62 / 4,76 / 4,53 / 9,82 / 14,44; stampe del Settecento 3,68 / 1,91 / 2,04 / 1,93 / 6,31 / 12,18; libri
+  dell'Ottocento 1,73 / 0,89 / 0,94 / 0,94 / 0,91 / 7,87; atti, leggi e bandi 1,48 / 0,63 / 1,03 / 0,74 / 3,78 / 24,18; giornali 0,49 / 4,77 / 2,14
+  / 11,20 / 2,51 / 62,60; rivista 0,32 / 0,43 / 0,22 / 0,11 / 0,22 / 1,94. **Su cinque tipi su sei Qwen 4 perde più di Surya, GLM e dots.ocr**
+  (sulle stampe e sui libri da una volta e mezza a due volte), meno di Xiaomi sulle stampe; **sui giornali molto meno di tutti**.
 - **Parole plausibili inventate**: Qwen 4 più di GLM (+2,1 per mille [+0,5; +3,7]) e di Surya (+1,9 [+0,2; +3,5], di poco); come Xiaomi. La
   differenza è di due decimi di punto, sotto l'errore della trascrizione di riferimento, ma ha lo stesso segno senza i due documenti dubbi (+2,2 per
   mille contro GLM [+0,3; +4,0], +2,5 contro Surya [+1,0; +3,9]), sul livello B (§ 53.9) e sulle scansioni vere (§ 53.10).
-- Lettere sbagliate fra le parole lette: 1,03 per cento, alla pari con GLM e Surya, meglio di Xiaomi (−0,53 [−1,01; −0,15]).
+- Lettere sbagliate fra le parole lette: 1,03 per cento, alla pari con GLM e Surya, meglio di Xiaomi (−0,53 [−1,01; −0,15]). Cifre sbagliate 0,61 per
+  cento, come dots.ocr, meno di Surya (1,22) e di GLM grezzo (0,99).
+- **Rumore che si sentirebbe** (metro del § 52): 18,6 per mille delle parole vere, tutti segni di formattazione (434; nelle uscite ci sono, fra
+  l'altro, 158 asterischi singoli e 372 barre di tabella: campo); GLM grezzo 0,7, Xiaomi grezzo 26,1, Surya 157 e dots.ocr 170 (che scrivono marcature e formule). Nelle vie dell'app la
+  catena li toglie (via GLM 0,04, via di Xiaomi 0,00): per Qwen 4 si suppone lo stesso, non provato (dedotto).
 
 ### 53.7 Le compressioni e le strade sulle stesse pagine (P1, 12 pagine; campo, indicativo)
 
@@ -5474,7 +5491,33 @@ fedele legga meglio.
 
 ### 53.8 Le pagine digitali: D pulita e D rovinata (campo)
 
-‹IN CORSO›
+Le 75 pagine di D (15 documenti: Gazzetta, Camera, ISTAT, bilanci; 74 con la verità) rifatte come scansioni pulite e rovinate, con lo stesso metro e
+gli stessi limiti del § 52 (la verità è la lettura dell'iPad del PDF col testo: conta come testo le scritte dei grafici ISTAT, e ai bilanci mancano
+già righe di tabella, § 52.2): i totali **non si dicono come «quanto si perde sui documenti ufficiali»**, si dicono le voci per tipo. Qwen 4 con S2
+nell'impostazione finale, cache dei prompt spenta. Misure `misure/20261208_0612_q4p/` (`metri.json` `f05b619f…`, `confronti_q4.json` `3e1b41e6…`;
+i lettori già noti tornano al centesimo col § 52.3, e W resta uguale al § 53.6).
+
+**D pulita** (74 pagine con la verità, 15 documenti), parole perse per cento [intervallo per documenti]: **Qwen 4 2,45** [0,47; 5,64]; Surya 2,55
+[0,40; 5,89]; Xiaomi grezzo 3,12 [0,85; 6,58]; GLM grezzo 3,97 [1,54; 7,32]; GLM a piena precisione 5,55; righe grezze di Apple 10,71; vie dell'app:
+Xiaomi 5,22, GLM 6,05, Apple classica 6,59, Apple 13,04 il 1° dicembre e 19,08 stanotte (§ 53.4). Differenze appaiate di Qwen 4: contro Surya
+−0,10 [−0,51; +0,16], **pari**; contro Xiaomi grezzo −0,67 [−1,32; −0,18], di poco; contro GLM grezzo **−1,52** [−2,70; −0,54] (meno in 13 documenti
+su 15, di più in 1); contro GLM a piena precisione −3,10 [−5,70; −0,97]; contro le righe di Apple −8,26 [−12,55; −4,15]; contro le vie dell'app GLM
+−3,60 [−6,62; −1,45], Xiaomi −2,77 [−5,99; −0,69], Apple classica −4,15 [−8,66; −0,80], Apple −16,63 [−25,52; −8,22].
+
+Per tipo (indicativo, 3 o 4 documenti per tipo; Qwen 4 / Surya / GLM grezzo / Xiaomi grezzo / righe di Apple): Gazzetta 0,43 / 0,27 / 2,26 / 0,80
+/ 12,22; Camera 0,14 / 0,14 / 0,23 / 0,17 / 0,37; ISTAT 10,15 / 11,00 / 12,87 / 11,98 / 11,88 (la classica di Apple 7,49: le scritte dei grafici
+stanno nella verità); bilanci 0,82 / 0,79 / 1,80 / 1,53 / 17,80 (le vie dell'app fra 14 e 31: la catena toglie righe di tabella come arredo, § 52.4).
+**Due colonne** (Gazzetta e Camera, 31 pagine): 0,36 / 0,24 / 1,67 / 0,39. **Pagine con tabelle** (23 pagine, 7 documenti): 5,65 / 5,56 / 7,06 /
+6,25 / 19,98; senza tabelle (51 pagine): 1,65 / 1,80 / 3,20 / 2,33. Ordine: parole fuori posto 4,09 per cento, come Surya (4,03) e Xiaomi (3,96).
+Parole plausibili inventate 0,53 per mille (Surya 0,30, GLM 0,16, Xiaomi 0,26: contro GLM +0,37 [+0,05; +0,79], di poco). Cifre sbagliate 0,18 per
+cento (Surya 0,10, GLM 0,24). Rumore che si sentirebbe: 110 per mille, soprattutto segni di formattazione (4.066 dei 4.746 segni contati), poi
+ripetizioni (614) e notazione (409); GLM 56, Xiaomi 118, Surya 311; nelle vie dell'app fra 3 e 5, perché la catena li toglie.
+
+Costi (75 pagine, 4.130 s): 48,2 s a pagina (mediana; quartili 45,1 e 63,9), lettura dell'immagine 110,7 segni al secondo, generazione 33,9; impronta
+del server al massimo 2,5 GB, nessuna pagina scambiata, 0,71 GB scritti, 16,7 GB letti a pagina (1,28 TB in tutto, 308 MB/s in media); 0,68 Wh netti a
+pagina; stato termico sempre normale.
+
+**D rovinata** ‹IN CORSO›
 
 ### 53.9 Il banco e il livello B (campo)
 
@@ -5552,9 +5595,13 @@ dopo i giudizi.
   ferma a tre quarti della pagina di giornale, zeri aggiunti in una tabella) stanno nelle letture perdenti di GLM o di Xiaomi; la sola sconfitta netta
   di Qwen 4 è su una stampa del Settecento, contro GLM. Il giudice segnala (non verificato) che alcune letture tengono la s lunga «ſ» della stampa.
 
-### 53.12 Qwen 4 come giudice nei punti dubbi del correttore
+### 53.12 Qwen 4 come giudice nei punti dubbi del correttore (non fatto)
 
-‹IN CORSO›
+Domanda 4 del metodo, «solo se avanza tempo»: **non è partita**. La corsa era pronta (`strumenti/giudice_q4.py`: S2 con `--image-min-tokens 1024`,
+come consiglia il registro di llama.cpp per i modelli Qwen-VL, sui 723 punti dubbi del banco del correttore, con lo stesso `giudice_llama.py` di
+`docs/BANCO_CORRETTORE.md`) e aspettava in coda la fine delle corse di qualità, che hanno occupato il Mac fino al tetto delle 7:15 (campo,
+`registri/coda.log`). Una prima partenza alle 23:03 era fallita in 5 secondi perché i pesi non c'erano ancora (§ 53.1): la cartella resta, fuori
+dalle misure.
 
 ### 53.13 Che cosa resta
 
@@ -5567,8 +5614,9 @@ dopo i giudizi.
   parte, una lettura senza limite (12 pagine, altro motore), con esito misto: pagine antiche 2,35 per cento contro 3,69, digitali 6,43 contro 3,38;
   sul quotidiano, dove i due motori hanno visto quasi la stessa immagine (1.939 segni contro 1.910), InferSSD perde 23 parole, llama.cpp di serie 59 e
   nell'impostazione finale 12: lì conta l'impostazione, non l'immagine (dedotto).
-- **InferSSD e llama.cpp danno testi diversi con gli stessi pesi** (§ 53.7): da guardare pagina per pagina, prima di dire quale strada legge meglio;
-  il controllo della voce 14 (i testi di P1 prima e dopo il cambio d'impostazione, sulle stesse 12 pagine) ‹D›.
+- **InferSSD e llama.cpp danno testi diversi con gli stessi pesi** (§ 53.7): da guardare pagina per pagina, prima di dire quale strada legge meglio.
+  Il controllo della voce 14 (i testi di P1 prima e dopo il cambio d'impostazione) è fatto: identici su 2 pagine antiche su 6 e su 5 digitali su 6
+  (§ 53.5, punto 3; § 53.7).
 - **La Q8_0** (S3) letta su 3 pagine soltanto: non si sa se la compressione più fedele legga meglio della Q4_K_M.
 - Nel laboratorio restano i file parziali del BF16 (`pesi.noindex/hf_Qwen4-35B-A3B_e45bb952/`, ripresi dallo scaricatore se servisse) e i sei
   GGUF (circa 110 GB): da tenere finché le misure sopra non sono fatte, poi da togliere con l'elenco letterale.
@@ -5579,7 +5627,7 @@ dopo i giudizi.
 
 Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/`. Metodo `metodo/METODO_congelato_2128.md` `db523ea2…`, istruzione
 `metodo/prompt_trascrizione.txt` `b0baad43…`, registro delle deviazioni (19 voci). Pesi: originali in `pesi.noindex/ORIGINALI.md` (revisione
-`aeea6b31…`, impronte `65eae773…`); GGUF Q8_0 `e8c58d23…`, Q4_K_M `1dc3e91b…`, Q3_K_S `1079da07…`, Q2_K `6e941359…`, n-gram `d30d37ae…`, visione
+`aeea6b31…`; l'elenco delle impronte dei 55 file in `pesi.noindex/ORIGINALI_impronte.tsv`, sha256 del file `65eae773…`); GGUF Q8_0 `e8c58d23…`, Q4_K_M `1dc3e91b…`, Q3_K_S `1079da07…`, Q2_K `6e941359…`, n-gram `d30d37ae…`, visione
 `2062d334…`. Programmi: llama.cpp `8b8662c` (`llama-server` `9f82fab6…`), InferSSD `b42577c`; profilo della sandbox `sandbox_solo_localhost.sb`
 `0e50c559…`. Strumenti: `corsa_qwen4.py` `4dc7e30a…`, `comandi.py` `39c7867f…` (con `--cache-ram 0`; `a9edef7b…` per W_b), `coda_qwen4_9.sh`
 `9f040b08…`, `sonda_costi.py` `6aade997…`, `costi_q4.py` `bee691d1…`, `misure_q4p.py` `ce358fd5…` (sopra `campione_pubblico_20261201/strumenti/

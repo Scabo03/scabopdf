@@ -303,11 +303,14 @@ pagina; la Q8_0 con gli esperti dal disco chiede 8 minuti a pagina. Slipstream n
 
 **Come legge** (§ 53.6-53.11; campo; impostazione finale scelta dopo i costi, prima di vedere la qualità, voci 14-19 esplorative): sulle 91 pagine
 antiche del campione pubblico perde il **3,18 per cento** delle parole, vicino a GLM (2,97) e Surya (2,28), di poco dietro a dots.ocr, di poco
-meglio di Xiaomi (4,90), molto meglio della via di Apple (19,63); la parità regge su un quotidiano dove gli altri si perdono: senza i due documenti
-dalla verità dubbia GLM, Surya e dots.ocr perdono da uno a un punto e mezzo meno. Inventa qualche parola in più degli altri, di poco, su tutti i
+meglio di Xiaomi (4,90), molto meglio della via di Apple (19,63); ma la parità viene dai giornali, dove Qwen 4 legge molto meglio di tutti: sulle
+stampe antiche e sui libri perde da una volta e mezza a due volte le parole di Surya, GLM e dots.ocr, e senza i due documenti dalla verità dubbia GLM, Surya e dots.ocr perdono
+da uno a un punto e mezzo meno. Inventa qualche parola in più degli altri, di poco, su tutti i
 materiali. Sul banco (10 pagine di sei documenti, indicativo) fra 0,3 e 1,2 punti più di Surya, GLM e Xiaomi, e meno numerini delle note di Surya
 e Xiaomi (sulla scansione rovinata quasi la metà); sul livello B pulito (23 pagine) 1,09 per cento, dietro a Surya (0,15), alla pari con Xiaomi, meglio di Apple; sulle 14
-scansioni vere 7 parole perse su 3.534 (come Surya, meno di GLM e Xiaomi) ma 48 parole ripetute su una pagina ruotata. ‹D›. Giudice alla cieca: Qwen 4 preferito a GLM 8 volte su 12 e a Xiaomi 6 su 12 (non sicuro). Llama.cpp
+scansioni vere 7 parole perse su 3.534 (come Surya, meno di GLM e Xiaomi) ma 48 parole ripetute su una pagina ruotata. Sulle 75 pagine digitali
+pulite (Gazzetta, Camera, ISTAT, bilanci) 2,45 per cento, alla pari con Surya (2,55), meglio di GLM (3,97) e di poco di Xiaomi (3,12), e con i
+migliori anche su tabelle e due colonne. ‹D ROVINATA›. Giudice alla cieca: Qwen 4 preferito a GLM 8 volte su 12 e a Xiaomi 6 su 12 (non sicuro). Llama.cpp
 riduce l'immagine a 2.116 segni di serie: nelle sue corse Qwen 4 ha visto le pagine a circa 1.750 pixel (dedotto; InferSSD no, § 53.3).
 
 **Il lettore di Apple rifatto** (§ 53.4): dopo sei giorni, stesso sistema, la richiesta di oggi dà letture diverse su 18 pagine della D pulita; la

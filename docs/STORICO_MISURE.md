@@ -397,6 +397,8 @@ questi sottoinsiemi, quindi non si confrontano con lui. Prima misura, senza stor
 |---|---|---|---|---|---|---|
 | parole perse, W (91 pagine antiche) | 3,18 [1,97; 4,71] | 2,97 | 4,90 | 2,28 | 19,63 | § 53.6 |
 | plausibili inventate per mille, W | 4,71 | 2,57 | 4,66 | 2,82 | 12,75 | § 53.6 |
+| parole perse, D pulita (74 pagine) | 2,45 [0,47; 5,64] | 3,97 | 3,12 | 2,55 | 19,08 (stanotte; 13,04 il 1° dicembre) | § 53.8 |
+| parole perse, D pulita: bilanci (20 pagine) / due colonne (31) / pagine con tabelle (23) | 0,82 / 0,36 / 5,65 | 1,80 / 1,67 / 7,06 | 1,53 / 0,39 / 6,25 | 0,79 / 0,24 / 5,56 | 31,03 / 17,17 (stanotte; 7,05 il 1° dicembre) / 31,05 | § 53.8 |
 | giudice alla cieca, 12 pagine: vittorie di Qwen 4 | — | 8 a 4 | 6 a 5, un pari | — | — | § 53.11 |
 | parole perse, banco, sottoinsieme fisso, pulita / rovinata (10 pagine, metro della pagina sola; indicativo) | 8,47 / 8,03 | 7,77 / 7,70 | 7,31 / 7,19 | 7,60 / 7,48 | 9,05 / 11,12 | § 53.9 |
 | richiami di nota letti su 22, banco, pulita / rovinata | 16 / 9 | 17 / 17 | 21 / 22 | 21 / 21 | 0 / 1 | § 53.9 |
