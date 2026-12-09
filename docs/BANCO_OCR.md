@@ -5767,19 +5767,33 @@ per le finestre di 6-9 minuti con la sonda a un minuto). Metri di `misure_strade
 | IQ4_XS con la mappa (nostra) | 37,1 / 31,1 | 127,3 | 39,9 | 8,9 GB | 16,6 GB | 0,30 Wh | 2,42 / 4,92 | 8,26 (10) |
 | IQ3_XXS con la mappa, tutta nella grafica (nostra) | 17,9 / 14,9 | 390,7 | 61,2 | 0,17 GB | 18,6 GB | 0,30 Wh | 7,86 / 4,96 | 8,24 (15) |
 
-**La stessa strada, sulle stesse pagine, cambia**: la Q4_K_M, stesso file, su P1 perdeva l'1,53 per cento delle parole la notte prima con le
-impostazioni di serie (§ 53.7) e il 3,20 in questa corsa con le impostazioni contro lo swap; la differenza sta su due pagine ISTAT con le tabelle (48
-parole perse contro 6, 64 contro 33) e su due antiche. Se venga dalle impostazioni o dalla variabilità da una corsa all'altra non si sa: la notte
-prima, cambiando le impostazioni, i testi di P1 erano già diversi su 4 pagine antiche su 6 e su una digitale (§ 53.13). Su P1, quindi, differenze
-di un paio di punti fra le strade non dicono niente (dedotto); sul banco la Q4_K_M ridà l'8,47 della notte prima.
+**Con lo stesso file e le stesse impostazioni il testo non cambia da una notte all'altra** (campo, impronte dei testi pagina per pagina; revisione
+indipendente, quarta passata, e controllo mio): la Q4_K_M di stanotte scrive, al byte, gli stessi testi delle corse della notte prima con
+l'impostazione finale (W_b e D pulita, § 53.5) sulle 12 pagine di P1, e gli stessi sulle 12 del banco (W_b aveva ancora la cache dei prompt accesa:
+il testo non cambia, come il § 53.5 deduceva). Cambia invece il conto: su P1 l'1,53 per cento della notte prima contro il 3,20 di stanotte, con testi
+identici. Il metro di P1 rimette in gioco le parole non trovate su una pagina contro le pagine vicine lette dallo stesso lettore
+(`numeri.testo_pagine` del banco); quelle corse avevano letto i documenti interi (91 e 75 pagine), quelle di stanotte solo le pagine di P1: la
+differenza sta su due pagine ISTAT con le tabelle (48 parole perse contro 6, 64 contro 33), due antiche e un'altra digitale. I numeri di P1 di
+stanotte si confrontano fra loro e con la corsa P1 del § 53.7, anch'essa sulle sole 12 pagine, non con l'1,53. Quanto cambia il testo se cambiano solo
+i calcoli, sullo stesso file: con le impostazioni di serie la Q4_K_M perdeva il 3,69 per cento sulle antiche e il 3,38 sulle digitali (§ 53.7), con
+quelle contro lo swap 2,42 e 4,00 (testi diversi su 5 pagine su 12). Su P1, quindi, differenze di un punto o due fra le strade possono venire da
+qualunque cambio nei calcoli e non dicono quale strada legga meglio (dedotto); sul banco, dove il metro guarda la pagina sola, la Q4_K_M ridà l'8,47
+della notte prima. I tempi invece variano anche a testi identici: sulle 6 pagine digitali, dal 2 all'11 per cento per pagina fra le due notti
+(campo). La 3 bit ha girato tutta sulla grafica (`--fit off -ngl 99`, con `-b 2048 -ub 2048` e `--cache-ram 0`); le altre col margine di 5 GB del
+§ 53.5. Le mediane dei tempi sono delle 11 pagine dopo la prima; le parole perse sul banco sono sulle 10 pagine con la verità.
 
-Che cosa dice. Le tre 4 bit leggono allo stesso modo, entro quella variabilità: sul banco dall'8,26 all'8,47 per cento di parole perse, sulle pagine
-antiche di P1 2,3-2,4. Le due compressioni a 4 bit più piccole leggono meno richiami di nota sul banco (10 su 22, la Q4_K_M 16). **La 3 bit tutta
-nella grafica legge il banco e le pagine digitali come le 4 bit, ma sulle pagine antiche perde molto di più** (7,86 per cento, su sei pagine:
-indicativo): quasi tutto da una pagina lunga, 165 parole perse su 1.737 (la Q4_K_M 12); una pagina della Gazzetta arriva al tetto di 8.192 segni. In
-compenso è più di due volte più svelta (17,9 s a pagina contro 42,7), legge il prompt tre volte e mezzo più in fretta, scrive 61 segni al secondo
-invece di 35 e non rilegge quasi niente dal disco. Fra le 4 bit, che tengono gli esperti in parte sul disco, va più svelta chi ne rilegge meno (da
-14,0 GB a pagina della Q4_K_M a 8,9 della IQ4_XS con la mappa). Energia a pagina: 0,30 Wh la IQ4_XS e la 3 bit, 0,52-0,54 la UD-IQ4_XS e la Q4_K_M.
+Che cosa dice. Le tre 4 bit leggono allo stesso modo, entro quanto il testo cambia con un cambio nei calcoli: sul banco dall'8,26 all'8,47 per cento
+di parole perse, sulle pagine antiche di P1 2,3-2,4. Le due compressioni a 4 bit più piccole leggono meno richiami di nota sul banco (10 su 22, la
+Q4_K_M 16): la differenza sta su due pagine di due documenti, e la stessa Q4_K_M ne legge 16, 9 e 10 nelle tre forme del banco (§ 53.9): indicativo.
+**La 3 bit tutta nella grafica legge il banco e le pagine digitali come le 4 bit, ma sulle pagine antiche perde molto di più** (7,86 per cento, su sei
+pagine: indicativo): quasi tutto da una pagina lunga, 165 parole perse su 1.737 (la Q4_K_M 12). Fra le digitali, con la 3 bit e con nessun'altra
+strada, una pagina della Gazzetta arriva al tetto di 8.192 segni, in 142 secondi, con 5 parole perse e nessuna in più. In compenso, a metà delle
+pagine, la 3 bit è più di due volte più svelta (mediana 17,9 s contro 42,7); in tutto, con la pagina al tetto, 359 s per le 12 pagine di P1 contro
+547 della Q4_K_M (sul banco 197 contro 493); legge il prompt più di tre volte più in fretta, scrive 61 segni al secondo invece di 35 e non rilegge
+quasi niente dal disco. Fra le 4 bit, che tengono gli esperti in parte sul disco, va più svelta chi ne rilegge meno (da 14,0 GB a pagina della Q4_K_M
+a 8,9 della IQ4_XS con la mappa; il nesso è dedotto). Energia a pagina (indicativa; dalla potenza in ingresso, uguale al carico del sistema entro lo
+0,3 per cento): su P1 0,30 Wh la IQ4_XS e la 3 bit (con la pagina al tetto), 0,52-0,54 la UD-IQ4_XS e la Q4_K_M; sul banco 0,19 la 3 bit, 0,30 la
+IQ4_XS, 0,36 la Q4_K_M, 0,41 la UD-IQ4_XS. La stessa Q4_K_M assorbe circa 50 W su P1 e 39 sul banco: fra le 4 bit l'ordine dell'energia non è sicuro.
 
 ### 54.4 La testa MTP: accetta l'83 per cento, ma non accelera (campo)
 
@@ -5797,8 +5811,11 @@ il file della UD-IQ4_XS; `--spec-type draft-mtp --spec-draft-n-max 2`; le stesse
 Che cosa dice. La testa indovina bene (più di otto segni proposti su dieci sono accettati), ma **su questo Mac, con gli esperti in parte sul disco,
 la MTP non accelera**: con la Q4_K_M la scrittura scende da 35 a 26 segni al secondo e la pagina chiede 18 secondi in più; con la UD-IQ4_XS la
 scrittura resta quasi uguale (37 contro 35) e la lettura del prompt rallenta. In tutte e due le strade il disco rilegge molto di più (dedotto: ogni
-passo verifica più segni insieme, e gli esperti che servono a quei segni vanno riletti dal disco). Le parole perse non cambiano oltre la variabilità
-del § 54.3 (la verifica dei segni proposti non dovrebbe cambiare il testo: dedotto). Con la 3 bit tutta nella grafica la MTP non è stata provata.
+passo verifica più segni insieme, e gli esperti che servono a quei segni vanno riletti dal disco; con la Q4_K_M anche la testa da 2 GB, nello stesso
+margine, può lasciare più esperti fuori dalla grafica: non verificato). Il testo cambia (campo, impronte dei testi): con la MTP la Q4_K_M scrive testi
+diversi su 7 pagine su 12, la UD-IQ4_XS su 6 (la verifica di più segni insieme cambia i calcoli: dedotto). Le parole perse cambiano quasi solo su una
+pagina ISTAT con le tabelle (con la Q4_K_M da 64 a 93), dentro quanto il testo cambia con le impostazioni (§ 54.3). Con la 3 bit tutta nella grafica la
+MTP non è stata provata.
 
 **Le velocità, per un confronto con un PC con una scheda Nvidia** (campo; Qwen4-35B-A3B, 35 miliardi di parametri e 3 attivi per parola; MacBook Pro
 con M5 Pro, 24 GB di memoria unificata; llama.cpp `8b8662c` col motore Metal; un utente alla volta; prompt di circa 2.160 segni, quasi tutti
@@ -5806,14 +5823,22 @@ d'immagine (al più 2.116, il limite di serie); contesto di 16.384 segni; decodi
 grafica, lettura del prompt 391 segni al secondo e scrittura 61**; IQ4_XS con la mappa 127 e 40; UD-IQ4_XS 124 e 35 (con la MTP 99 e 37); Q4_K_M 115 e
 35 (con la MTP 81 e 26). Le 4 bit non stanno nella memoria che la grafica può tenere (il «recommended working set» di Metal, circa 19 GB) e leggono a
 ogni pagina da 9 a 14 GB dal disco interno (fino a 30 con la MTP): su un PC conta quanta memoria ha la scheda, e se il modello ci sta intero (dedotto).
+Per il confronto: la lettura del prompt comprende la codifica dell'immagine (dedotto dal sorgente del server, `tools/server/server-context.cpp`);
+blocchi di 2.048 segni (`-b 2048 -ub 2048`); le 4 bit con `--fit` e un margine di 5 GB (una parte degli esperti calcolata dal processore e riletta
+dal disco a ogni pagina), la 3 bit tutta sulla grafica (`--fit off -ngl 99`); mediane delle 11 pagine dopo la prima. Quanto andrebbe una scheda
+Nvidia non è misurato; su un PC con abbastanza memoria di sistema la parte del modello che non sta nella scheda resterebbe in memoria e non sul disco
+(dedotto).
 
 ### 54.5 L'immagine senza il limite di 2.116 segni (campo)
 
-Con `--image-max-tokens 4096` la Q4_K_M vede la pagina più grande: il prompt passa da 2.164 a 2.840 segni. Sulle 12 pagine di P1: 57,6 s a pagina
-(contro 42,7), prompt 92 segni al secondo, scrittura 32, 22,4 GB letti dal disco a pagina, nessuna pagina scambiata; parole perse 2,94 per cento
-(antiche 2,51, digitali 3,38) contro 3,20 (2,42 e 4,00) con il limite di serie. **Nessuna differenza chiara**: una delle due pagine ISTAT con le
-tabelle perde meno (45 parole contro 64), le altre pagine digitali uguali, le antiche quasi; dentro la variabilità da una corsa all'altra del § 54.3
-(dedotto). Sul sottoinsieme del banco la stessa prova non è stata fatta (era in coda dopo Strata e MLX).
+Con `--image-max-tokens 4096` la Q4_K_M vede la pagina più grande: il prompt passa da 2.164 a 2.840 segni (mediane; quartili da 2.515 a 2.840).
+Sulle 12 pagine di P1: 57,6 s a pagina (contro 42,7), prompt 92 segni al secondo, scrittura 32, 22,4 GB letti dal disco a pagina, nessuna pagina
+scambiata; parole perse 2,94 per cento (antiche 2,51, digitali 3,38) contro 3,20 (2,42 e 4,00) con il limite di serie; testi diversi su 10 pagine
+su 12. **Nessuna differenza chiara**: una delle due pagine ISTAT con le tabelle perde meno (45 parole contro 64), le altre pagine digitali uguali, le
+antiche entro poche parole a pagina; dentro quanto il testo cambia con un cambio nei calcoli (§ 54.3; dedotto): la stessa pagina ISTAT perde 64
+parole col limite di serie, 45 qui e 93 con la testa MTP. Sul sottoinsieme del banco (06:48-06:58 del 9 dicembre, 581 s, conti in
+`misure/20261209_0659_strade_banco/`): 46,2 s a pagina contro 36,8, prompt di 2.778 segni (mediana), 17,7 GB letti dal disco a pagina, 0,43 Wh a
+pagina (indicativo); parole perse 8,12 per cento contro 8,47, richiami di nota 14 su 22 contro 16: anche qui nessuna differenza chiara (dedotto).
 
 ### 54.6 Strata 0.2.28: legge il prompt quasi sette volte più in fretta di llama.cpp, rileggendo il disco tre volte di più (fonte e campo)
 
@@ -5860,8 +5885,8 @@ in 2,6 secondi invece di 12,3, con meno energia a pagina (0,21 e 0,37 Wh contro 
 secondo contro 35), ma lì conta anche la previsione dal suffisso. **Legge però dal disco tre volte di più**: 30-42 GB a pagina, 14,7 GB a dubbio; in
 tutta la corsa da arbitro (7 minuti) SMART conta 2,5 TB letti (dedotto: Strata legge gli esperti a pezzi grandi e in fila, quasi alla velocità del
 disco, mentre llama.cpp li prende a pezzetti dalla mappatura in memoria). Le letture non consumano il disco come le scritture (dedotto). Nella corsa
-di P1 con la UD-IQ4_XS sono finite nello swap circa 0,44 GB in 6 minuti (sotto la guardia); nelle altre niente. Parole perse: come llama.cpp, dentro
-la variabilità del § 54.3.
+di P1 con la UD-IQ4_XS sono finite nello swap circa 0,44 GB in 6 minuti (sotto la guardia); nelle altre niente. Parole perse: vicine a quelle di
+llama.cpp con gli stessi file, dentro quanto il testo cambia con un cambio nei calcoli (§ 54.3; dedotto).
 
 ### 54.7 MLX con mlx-vlm 0.8.4: fermato dalla guardia dello swap (campo)
 

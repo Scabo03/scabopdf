@@ -656,22 +656,28 @@ sulla differenza, non è stato fatto.
 ### 8.7 Le strade da arbitro sull'insieme fisso: le compressioni scelgono come la Q4_K_M? (campo)
 
 Le stesse domande (modi A e B) su 120 dubbi dello sviluppo estratti col seme «20261208|fisso» (23 errori della lettura di oggi), con le altre
-compressioni di llama.cpp; per la IQ3_XXS i giudizi sono quelli dello sviluppo (gli stessi dubbi). Corse lunghe (da 20 a 48 minuti), quindi energia
-misurata (carico del sistema, sonda a un minuto); la batteria ferma all'80 per cento. Conti in `misure/20261209_0544_riassunto_strade/` del
-laboratorio (`accordo_strade.py`, `costi_arbitro.py`).
+compressioni di llama.cpp e con Strata. Per la IQ3_XXS giudizi, tempi, energia e letture sono quelli della corsa dello sviluppo (723 dubbi, i 120
+compresi; batteria ferma al 100 per cento, § 8.2; senza immagine una finestra di 3 minuti, e sulla prova, 6 minuti e mezzo, 14,7 J). Corse da 20 a
+48 minuti, batteria ferma all'80 per cento. L'energia (carico del sistema, sonda a un minuto) vale per modo, sulla sua finestra: col ritaglio da 18
+a 35 minuti; senza immagine 13 minuti la Q4_K_M, quasi 6 la UD-IQ4_XS, meno di 2 la IQ4_XS (i suoi 21 J sono indicativi). Conti in
+`misure/20261209_0544_riassunto_strade/` del laboratorio (`accordo_strade.py`, `costi_arbitro.py`); Strata in `misure/20261209_0648_riassunto_strade/`.
 
 | strada | stessa scelta della Q4_K_M, col ritaglio / senza immagine | così come risponde: errori dopo, su 23 | secondi a dubbio | energia netta a dubbio | letti dal disco a dubbio |
 |---|---|---|---|---|---|
 | Q4_K_M (riferimento) | — | 26 / 24 | 17,5 / 7,3 | 271 / 88 J | 12,4 / 4,6 GB |
 | UD-IQ4_XS di Unsloth | 93,3 / 83,3 per cento | 23 / 18 | 12,3 / 2,6 | 255 / 36 J | 6,1 / 1,3 GB |
-| IQ4_XS con la mappa | 90,0 / 85,0 per cento | 27 / 17 | 8,8 / 0,81 | 174 / 21 J | 3,3 / 0,16 GB |
-| IQ3_XXS con la mappa, tutta nella grafica | 82,5 / 84,2 per cento | 29 / 27 | 2,1 / 0,26 | 134 / 15 J | 0,01 GB |
+| IQ4_XS con la mappa | 90,0 / 85,0 per cento | 27 / 17 | 8,8 / 0,81 | 174 / 21 J (indicativo) | 3,3 / 0,16 GB |
+| IQ3_XXS con la mappa, tutta nella grafica (corsa dello sviluppo) | 82,5 / 84,2 per cento | 29 / 27 | 2,1 / 0,26 | 134 / 15 J | 0,01 GB |
+| Strata con la UD-IQ4_XS (BANCO_OCR § 54.6) | 95,0 / 78,3 per cento | 24 / 15 | 2,56 / 0,72 | circa 113 J (indicativo) / non vale | 14,7 / 6,3 GB |
 
 Che cosa dice. Le compressioni scelgono come la Q4_K_M in una gran parte dei dubbi: la 3 bit nell'83-84 per cento, le due 4 bit nell'83-93. Così come
-rispondono, gli errori dopo vanno da 17 a 29 su 23 di partenza: su 120 dubbi le differenze fra le strade sono di pochi dubbi e non dicono quale
-compressione giudichi meglio (dedotto). Il costo invece cambia molto: la 3 bit tutta nella grafica fa un dubbio in un ottavo del tempo della Q4_K_M e
-con metà dell'energia; fra le 4 bit, che leggono gli esperti in parte dal disco, conta quanto ne rileggono (da 12,4 GB a dubbio della Q4_K_M a 3,3
-della IQ4_XS con la mappa). Le strade di Strata e di MLX sono nel BANCO_OCR § 54.
+rispondono, gli errori dopo vanno, su 23 di partenza, da 23 a 29 col ritaglio e da 17 a 27 senza immagine (la 3 bit 27, le due 4 bit più piccole 17
+e 18, la Q4_K_M 24): senza un intervallo, su 120 dubbi e 23 errori, non si dice quale compressione giudichi meglio. Il costo invece cambia molto: col
+ritaglio la 3 bit tutta nella grafica fa un dubbio in un ottavo del tempo della Q4_K_M e con metà dell'energia (senza immagine in un ventottesimo e
+con circa un sesto); fra le 4 bit va più svelta chi rilegge meno dal disco (da 12,4 GB a dubbio della Q4_K_M a 3,3 della IQ4_XS con la mappa; il nesso
+è dedotto). Strata, con lo stesso file della UD-IQ4_XS, sceglie come llama.cpp in 116 dubbi su 120 col ritaglio e in 107 senza immagine, ed è quasi
+cinque volte più svelta col ritaglio, ma legge 14,7 GB dal disco a dubbio (BANCO_OCR § 54.6; la sua energia senza immagine, su un minuto e mezzo,
+non vale). MLX non è stato misurato: la conversione è stata fermata dalla guardia dello swap (BANCO_OCR § 54.7).
 
 ### 8.8 Che cosa non è stato fatto
 
@@ -680,12 +686,14 @@ della IQ4_XS con la mappa). Le strade di Strata e di MLX sono nel BANCO_OCR § 5
   giudicato (§ 8.6). Quanto toglierebbe il voto giudicandoli tutti è dedotto in proporzione, non misurato.
 - **Il ritaglio alto (C) solo sullo sviluppo**, per scelta: sulla prova i modi A, B e D (registro, voce 8). Sullo sviluppo non cambiava le
   conclusioni del ritaglio semplice (§ 8.3).
-- **Nessuna soglia per materiale.** Il metodo voleva una soglia per regola, uguale per libri, pagine antiche e digitali. Che il voto convenga solo sui
+- **Nessuna soglia per materiale.** Il metodo sceglie una soglia per modo sui 723 dubbi, uguale per libri, pagine antiche e digitali (§ 1.5 del
+  metodo congelato). Che il voto convenga solo sui
   libri (sulle stampe antiche introduce le «s» lunghe lette «f», § 8.4) è un'idea nata guardando la prova: andrebbe verificata su dubbi nuovi
   (dedotto).
 - **Nessun intervallo sulla differenza fra due regole** (ricampionamento appaiato), né sui dubbi né sul flusso: che il voto con due terzi lettori
   faccia meglio di Qwen 4 prudente, o il contrario, non si può dire.
-- **Lo studio esplorativo delle righe che legge solo Apple** (metodo, § 4, dopo la seconda parte): non fatto, per il tempo.
+- **Lo studio esplorativo delle righe che legge solo Apple** (metodo, § 1.7; nell'ordine del § 4, dopo la seconda parte): non fatto, per il tempo
+  (andava costruito da zero; registro, voce 21).
 - **Nelle app non cambia niente**: nessuna regola è stata portata nel codice, che il giro non toccava. La risposta alla domanda è no, e un arbitro da
   35 miliardi di parametri, usato con prudenza, fa circa quanto il piccolo di novembre usato allo stesso modo (207 e 212 errori dopo sulla prova,
   § 8.5).

@@ -474,31 +474,45 @@ segni salvo dove detto; llama.cpp `8b8662c` (`llama-server` `9f82fab6…`); il 9
 all'80 per cento; conti in `misure/20261209_0618_riassunto_strade/` del laboratorio, coi metri del § 15. File: IQ4_XS (18,94 GB) e IQ3_XXS (13,78 GB)
 con la mappa d'importanza (0,40 GB), nostri, dal tronco Q8_0 del § 15; testa MTP Q8_0 (2,0 GB), nostra, dall'FP8 ufficiale; UD-IQ4_XS di Unsloth,
 revisione `252c8a4e…`, con le impronte nel BANCO_OCR § 54.0 (eccezione dichiarata, solo al banco). Energia indicativa: finestre di 6-13 minuti con la
-sonda a un minuto.
+sonda a un minuto. Tempi: mediane delle 11 pagine dopo la prima. Impronte degli strumenti dei conti della seconda parte (in
+`misure/20261209_0648_riassunto_strade/IMPRONTE_STRUMENTI.txt`): `riassunto_strade.sh` `400ee692…`, `misure_strade.py` `b6554c08…`,
+`banco_strade.py` `1a01cf30…`, `accordo_strade.py` `44d7d941…`, `costi_arbitro.py` `3fab5bb5…`, `costi_q4.py` del § 15 `bee691d1…`; insieme fisso
+`dati/fisso_120.jsonl` `0b4bf37f…`; pesi di stanotte con le impronte in `registri/impronte_pesi.txt` (IQ3_XXS `27edf5dc…`, IQ4_XS `be80197f…`, testa
+MTP `74b846ce…`, mappa d'importanza `6ba86ff4…`).
 
 | strada | secondi a pagina, P1 | lettura del prompt / scrittura, segni al secondo | letti dal disco a pagina | energia netta a pagina | parole perse su P1 (antiche / digitali) | parole perse sul banco (richiami di nota su 22) |
 |---|---|---|---|---|---|---|
 | Q4_K_M | 42,7 | 115 / 35 | 14,0 GB | 0,54 Wh | 3,20 (2,42 / 4,00) | 8,47 (16) |
 | Q4_K_M con la testa MTP | 60,6 | 81 / 26 | 29,7 GB | 0,54 Wh | 3,63 (2,35 / 4,96) | — |
-| Q4_K_M con l'immagine fino a 4.096 segni | 57,6 | 92 / 32 | 22,4 GB | 0,55 Wh | 2,94 (2,51 / 3,38) | — |
+| Q4_K_M con l'immagine fino a 4.096 segni | 57,6 | 92 / 32 | 22,4 GB | 0,55 Wh | 2,94 (2,51 / 3,38) | 8,12 (14) |
 | UD-IQ4_XS di Unsloth | 39,4 | 124 / 35 | 10,5 GB | 0,52 Wh | 3,52 (2,32 / 4,76) | 8,39 (10) |
 | UD-IQ4_XS con la sua testa MTP | 45,0 | 99 / 37 | 16,8 GB | 0,38 Wh | 3,68 (2,48 / 4,92) | — |
 | IQ4_XS con la mappa | 37,1 | 127 / 40 | 8,9 GB | 0,30 Wh | 3,65 (2,42 / 4,92) | 8,26 (10) |
 | IQ3_XXS con la mappa, tutta nella grafica | 17,9 | 391 / 61 | 0,17 GB | 0,30 Wh | 6,43 (7,86 / 4,96) | 8,24 (15) |
 
-La Q4_K_M su P1 perdeva l'1,53 per cento la notte prima, con le impostazioni di serie (§ 15): fra corse e impostazioni le pagine di prova cambiano di
-un paio di punti, e le differenze fra le strade su P1 stanno dentro quella variabilità, salvo la 3 bit sulle pagine antiche (una pagina lunga: 165
-parole perse su 1.737). Sul banco, con lo stesso metro (§ 15): GLM grezzo 7,77, Xiaomi 7,31, Surya 7,60. La MTP accetta l'83 per cento dei segni
-proposti ma non accelera, con gli esperti in parte sul disco.
+Con lo stesso file e le stesse impostazioni la Q4_K_M scrive al byte gli stessi testi della notte prima (P1 e banco); l'1,53 per cento della notte
+prima su P1 veniva da corse sui documenti interi, dove il metro conta anche le pagine vicine, e non si confronta (BANCO_OCR § 54.3). Cambiando solo
+le impostazioni, sullo stesso file, P1 passa da 3,69 e 3,38 a 2,42 e 4,00 (antiche e digitali, BANCO_OCR § 53.7): le differenze fra le strade su P1
+stanno dentro questo, salvo la 3 bit sulle pagine antiche (una pagina lunga: 165 parole perse su 1.737). Con la MTP il testo cambia su 7 e 6 pagine su
+12, con l'immagine grande su 10. Sul banco, con lo stesso metro (§ 15): GLM grezzo 7,77, Xiaomi 7,31, Surya 7,60. La MTP accetta l'83 per cento dei
+segni proposti ma non accelera, con gli esperti in parte sul disco.
 
 **Le strade da arbitro sull'insieme fisso** (BANCO_CORRETTORE § 8.7; campo): 120 dubbi dello sviluppo (seme «20261208|fisso», 23 errori), modi col
-ritaglio e senza immagine; per la IQ3_XXS i giudizi dello sviluppo.
+ritaglio e senza immagine; per la IQ3_XXS giudizi, tempi ed energia della corsa dello sviluppo (723 dubbi, i 120 compresi); conti in
+`misure/20261209_0544_riassunto_strade/` e, per Strata, `misure/20261209_0648_riassunto_strade/`.
 
 | strada | stessa scelta della Q4_K_M, col ritaglio / senza immagine | errori dopo così come risponde, su 23 | secondi a dubbio | energia netta a dubbio |
 |---|---|---|---|---|
 | Q4_K_M | — | 26 / 24 | 17,5 / 7,3 | 271 / 88 J |
 | UD-IQ4_XS di Unsloth | 93,3 / 83,3 per cento | 23 / 18 | 12,3 / 2,6 | 255 / 36 J |
-| IQ4_XS con la mappa | 90,0 / 85,0 per cento | 27 / 17 | 8,8 / 0,81 | 174 / 21 J |
-| IQ3_XXS con la mappa | 82,5 / 84,2 per cento | 29 / 27 | 2,1 / 0,26 | 134 / 15 J |
+| IQ4_XS con la mappa | 90,0 / 85,0 per cento | 27 / 17 | 8,8 / 0,81 | 174 / 21 J (indicativo: finestra di meno di 2 minuti) |
+| IQ3_XXS con la mappa (corsa dello sviluppo) | 82,5 / 84,2 per cento | 29 / 27 | 2,1 / 0,26 | 134 / 15 J |
+| Strata con la UD-IQ4_XS | 95,0 / 78,3 per cento | 24 / 15 | 2,56 / 0,72 | circa 113 J (indicativo) / non vale |
 
-Strata 0.2.28 e MLX con mlx-vlm 0.8.4 seguono in questo stesso paragrafo.
+**Strata 0.2.28** (BANCO_OCR § 54.6; campo): compilato da noi (`strata` `08c89854…`, `strata-vision` `2af94608…`), coi nostri file e con la
+UD-IQ4_XS; MTP spenta, ma le bozze dal suffisso accese di serie (registro delle deviazioni del giro, voce 20); dalle 06:19 alle 06:48. Da lettore, con
+la UD-IQ4_XS e con la Q4_K_M: 23,4 s a pagina su P1 (llama.cpp 39,4 e 42,7), lettura del prompt 811 e 818 segni al secondo, scrittura 41, 29,7 e 41,7
+GB letti dal disco a pagina, 0,21 e 0,37 Wh a pagina (indicativo); parole perse su P1 3,84 e 3,81, sul banco 7,99 (11 richiami) e 8,57 (12). Da
+arbitro con la UD-IQ4_XS: 14,7 e 6,3 GB letti dal disco a dubbio (SMART: 2,55 TB in tutta la corsa, 7 minuti); stessa scelta di llama.cpp con lo
+stesso file in 116 e 107 dubbi su 120. **MLX** (mlx-vlm 0.8.4, BANCO_OCR § 54.7): la conversione a 4 bit è stata fermata dalla guardia dello swap
+dopo 9 secondi (1,62 GiB scritti nello swap in 10 secondi); lettore e arbitro non misurati.
