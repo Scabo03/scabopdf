@@ -6,7 +6,8 @@
 //  righe fisiche della pagina: la testatina o il piè e la prima o l'ultima riga di contenuto. La riga fusa sfugge al
 //  riconoscimento della mobilia (il suo testo non ricorre da una pagina all'altra) e la testatina si legge dentro il
 //  contenuto. Qui la riga si riporta alle sue righe fisiche. Funzione pura, solo Foundation, agganciata in
-//  `PdfKitExtractor.lines` dopo la riparazione dei confini di parola (che allinea i run a una e una sola riga di PDFKit:
+//  `PdfKitExtractor` dopo la riparazione dei confini di parola (che allinea i run a una e una sola riga di PDFKit; dal 9 dicembre 2026
+//  alla fine di `extract`, quando si sa se il documento è a testo chiaro su sfondo scuro:
 //  farla sulla riga ancora fusa ne lascia invariato l'esito): app, banco, runner e Mac partono così dalla stessa
 //  estrazione. Lettere mai aggiunte né tolte: cambia solo il confine fra le righe.
 //

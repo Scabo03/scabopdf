@@ -4,7 +4,8 @@
 //
 //  Il modello della vista del pannello: tiene il catalogo, gli stati per voce, l'ultima verifica dello
 //  spazio libero, e traduce i cambi di stato in annunci tramite `Announcing` + `AnnouncementPolicy`.
-//  È `ObservableObject` (non `@Observable`) per restare dentro macOS 14 senza macro.
+//  È `ObservableObject` (non `@Observable`): scelta nata per restare dentro macOS 14 senza macro; col sistema minimo 26 (decisione 43,
+//  9 dicembre 2026) `@Observable` sarebbe disponibile, e il codice resta com'è di proposito (stesso comportamento).
 //
 
 import Combine

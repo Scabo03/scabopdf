@@ -121,7 +121,7 @@ public struct PdfKitExtractor: PdfExtracting {
     /// della memoria: con un chunk enorme (≥ pageCount) equivale al caricamento storico "tutto insieme"
     /// (un solo documento), con un chunk piccolo si riapre un documento fresco ogni `chunkPages` pagine
     /// per svuotare la cache di PDFKit. L'output `PdfExtraction` è IDENTICO qualunque sia `chunkPages`:
-    /// la logica per-pagina (`lines`/`spanBBox`/…) è invariata e ogni pagina è estratta una sola volta,
+    /// la logica per-pagina (`preparedLines`/`spanBBox`/…) è invariata e ogni pagina è estratta una sola volta,
     /// in ordine. È la superficie che `PdfExtractionParityTests` esercita per la prova byte-identica.
     public func extract(
         fromUri uri: String,
@@ -195,20 +195,28 @@ public struct PdfKitExtractor: PdfExtracting {
         // ne hanno e si guarda lo sfondo sotto ogni span chiaro (TextBackground.swift); il documento è a testo chiaro su sfondo scuro se
         // il testo chiaro su uno sfondo che chiaro non è arriva anch'esso a un decimo (soglia `LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE`; un
         // PDF esportato da Pages con le pagine dipinte di nero e il testo bianco: quasi tutto; i 52 volumi del banco: al più 0,49 su
-        // cento). Negli altri documenti nessuna pagina si disegna e l'estrazione resta identica al byte a quella di prima.
+        // cento). Gli sfondi restano nell'estrazione SOLO in un documento a testo chiaro su sfondo scuro: negli altri, anche se le pagine
+        // sono state disegnate (testo chiaro per colore oltre il decimo, ma su carta chiara), le righe tornano quelle di prima, e
+        // l'estrazione di ogni documento non segnato resta identica al byte a quella di prima (rilievo 2 della revisione indipendente).
+        // Limite dichiarato (rilievo 5): il disegno viene dopo che l'avanzamento ha contato tutte le pagine, e lì l'indicatore resta fermo
+        // (sull'host circa 12 ms a pagina disegnata; sull'iPad A14 non misurato).
         var lightTextOnDark = false
         let counts = lightTextCounts(pending.map { $0.lines })
         if counts.total > 0, Double(counts.light) >= LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE * Double(counts.total),
            let cgDocument = CGPDFDocument(url as CFURL) {
+            var annotatedPages = pending.map { $0.lines }   // copie a scrittura: cambiano solo le pagine disegnate
             for i in pending.indices where pending[i].lines.contains(where: { $0.spans.contains { isNearWhite($0.color) } }) {
                 if isCancelled() { return nil }
                 autoreleasepool {
                     guard let cgPage = cgDocument.page(at: pending[i].index + 1) else { return }
-                    pending[i].lines = TextBackground.annotating(pending[i].lines, page: cgPage, cropBox: pending[i].cropBox)
+                    annotatedPages[i] = TextBackground.annotating(pending[i].lines, page: cgPage, cropBox: pending[i].cropBox)
                 }
             }
-            let annotated = lightTextCounts(pending.map { $0.lines })
+            let annotated = lightTextCounts(annotatedPages)
             lightTextOnDark = Double(annotated.lightOnDark) >= LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE * Double(annotated.total)
+            if lightTextOnDark {
+                for i in pending.indices { pending[i].lines = annotatedPages[i] }
+            }
         }
         if isCancelled() { return nil }
 

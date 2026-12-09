@@ -23,8 +23,16 @@
 //  (canali a 4 bit, poi la media del gruppo). Il risultato va in `PdfSpan.background`; la regola che decide se il testo è invisibile
 //  sta in ScaboCore (`isInvisibleText`), una sola per tutti i punti che scartano il testo invisibile.
 //
-//  Le pagine senza testo chiaro non si disegnano e le loro estrazioni restano identiche al byte (il campo `background` vuoto non si
-//  scrive). Nessun UIKit né AppKit: lo stesso file compila per iOS e per macOS.
+//  Le pagine senza testo chiaro non si disegnano. L'estrattore (`PdfKitExtractor`, passo 4) disegna solo nei documenti in cui il testo
+//  chiaro per colore arriva a un decimo dei caratteri, e tiene gli sfondi solo se il documento risulta a testo chiaro su sfondo scuro:
+//  negli altri le righe tornano quelle di prima e l'estrazione resta identica al byte (il campo `background` vuoto non si scrive).
+//  Nessun UIKit né AppKit: lo stesso file compila per iOS e per macOS.
+//
+//  Limite dichiarato (rilievo 4 della revisione indipendente del giro): lo sfondo si guarda per span e la regola decide per riga
+//  (`isInvisibleLine`: il colore dominante della riga e lo sfondo dominante sotto gli span di quel colore), come la regola di prima,
+//  che era per riga anch'essa. Uno span di PDFKit che copre zone diverse (una colonna scura e una parola chiara sulla carta) ha uno
+//  sfondo solo; una riga con più caratteri chiari su chiaro che chiari su scuro si toglie intera. Lo sfondo per gruppi di caratteri, o
+//  la decisione per span, spettano al giro della regola generale.
 //
 
 import CoreGraphics
@@ -53,7 +61,12 @@ public enum TextBackground {
         var out = lines
         for (li, line) in lines.enumerated() {
             for (si, span) in line.spans.enumerated() where isCandidate(span) {
-                let others = boxes.filter { !($0.line == li && $0.span == si) }.map { $0.box }
+                // Solo gli altri riquadri che toccano la zona guardata (riquadro e anello): gli altri non cambiano niente.
+                let w = window(span.bbox)
+                let others = boxes.filter {
+                    !($0.line == li && $0.span == si) && $0.box.x < w.x1 && $0.box.x + $0.box.width > w.x0
+                        && $0.box.y < w.y1 && $0.box.y + $0.box.height > w.y0
+                }.map { $0.box }
                 out[li].spans[si].background = bitmap.background(under: span.bbox, excluding: others)
             }
         }
@@ -62,7 +75,21 @@ public enum TextBackground {
 
     static func isCandidate(_ span: PdfSpan) -> Bool { isNearWhite(span.color) && hasArea(span.bbox) }
 
-    static func hasArea(_ b: BBox) -> Bool { b.width > 0 && b.height > 0 }
+    /// Un riquadro con un'area vera e coordinate finite (un PDF guasto non deve fermare l'app).
+    static func hasArea(_ b: BBox) -> Bool {
+        b.x.isFinite && b.y.isFinite && b.width.isFinite && b.height.isFinite && b.width > 0 && b.height > 0
+    }
+
+    /// La zona guardata intorno a un riquadro: il riquadro e l'anello di `ringPoints`.
+    static func window(_ box: BBox) -> (x0: Double, x1: Double, y0: Double, y1: Double) {
+        (box.x - ringPoints, box.x + box.width + ringPoints, box.y - ringPoints, box.y + box.height + ringPoints)
+    }
+
+    /// Un indice di pixel da una coordinata già in pixel, senza fermare l'app su valori non finiti o enormi.
+    static func pixelIndex(_ v: Double) -> Int {
+        guard v.isFinite else { return 0 }
+        return Int(max(-1_000_000_000, min(1_000_000_000, v)))
+    }
 
     /// La pagina disegnata in memoria, con i pixel in sRGB a 8 bit.
     struct PageBitmap {
@@ -73,7 +100,8 @@ public enum TextBackground {
 
         init?(page: CGPDFPage, cropBox: CGRect) {
             let w = Double(cropBox.width), h = Double(cropBox.height)
-            guard w > 0, h > 0, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+            guard w.isFinite, h.isFinite, cropBox.minX.isFinite, cropBox.minY.isFinite, w > 0, h > 0,
+                  let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
             let s = min(1.0, TextBackground.maxSidePixels / max(w, h))
             let pw = max(1, Int((w * s).rounded(.up))), ph = max(1, Int((h * s).rounded(.up)))
             var buffer = [UInt8](repeating: 255, count: pw * ph * 4)
@@ -94,13 +122,11 @@ public enum TextBackground {
         /// Il colore che sta sotto il riquadro `box` (punti della pagina relativi al riquadro di ritaglio, origine in basso a sinistra),
         /// guardato nel riquadro e nell'anello intorno, esclusi i riquadri `excluding` degli altri testi della pagina.
         func background(under box: BBox, excluding: [BBox]) -> String {
-            let ring = TextBackground.ringPoints
-            let wx0 = box.x - ring, wx1 = box.x + box.width + ring
-            let wy0 = box.y - ring, wy1 = box.y + box.height + ring
+            let (wx0, wx1, wy0, wy1) = TextBackground.window(box)
             let near = excluding.filter { $0.x < wx1 && $0.x + $0.width > wx0 && $0.y < wy1 && $0.y + $0.height > wy0 }
             func pixelRange(_ a: Double, _ b: Double, _ limit: Int) -> Range<Int> {
-                let lo = max(0, min(limit - 1, Int((a * scale).rounded(.down))))
-                let hi = max(lo + 1, min(limit, Int((b * scale).rounded(.up))))
+                let lo = max(0, min(limit - 1, TextBackground.pixelIndex((a * scale).rounded(.down))))
+                let hi = max(lo + 1, min(limit, TextBackground.pixelIndex((b * scale).rounded(.up))))
                 return lo..<hi
             }
             let xs = pixelRange(wx0, wx1, width), ys = pixelRange(wy0, wy1, height)

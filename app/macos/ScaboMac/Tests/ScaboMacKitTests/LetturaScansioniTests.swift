@@ -348,8 +348,8 @@ final class TempoMassimoAppleTests: XCTestCase {
         return ctx?.makeImage()
     }
 
-    /// Il tempo massimo e il nuovo tentativo valgono anche per la richiesta classica (macOS 14 e 15, e la variante A): revisione del
-    /// 29 novembre, rilievo M3.
+    /// Il tempo massimo e il nuovo tentativo valgono anche per la richiesta classica (la variante A; fino al sistema minimo 26 anche la via
+    /// di macOS 14 e 15): revisione del 29 novembre, rilievo M3.
     func test_tempoMassimo_valeAncheConLaRichiestaClassica() throws {
         let img = try XCTUnwrap(Self.immagineBianca())
         try conLetturaDiProva(tempo: 0.3, { _ in try await Task.sleep(nanoseconds: 120_000_000_000); return nil }) {

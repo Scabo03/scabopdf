@@ -114,30 +114,51 @@ final class TestoInvisibileTests: XCTestCase {
         XCTAssertTrue(cause.message.contains("scansione di immagini"))
     }
 
-    func test_frase_tuttoInvisibile_diceIlColoreDelloSfondo_nonLaScansione() {
+    func test_frase_tuttoInvisibile_diceIlColore_nonParlaDiScansioni() {
         let p = (0..<3).map { k in line([span("Riga bianca di prova \(k)", color: "#FFFFFF", background: "#FFFFFF", y: 700 - Double(k) * 20)]) }
         let cause = EmptyReadingCause.of(extraction([p, p]))
-        XCTAssertEqual(cause, EmptyReadingCause(textLines: 6, invisibleLines: 6, furnitureLines: 0, backMatterLines: 0))
+        XCTAssertEqual(cause, EmptyReadingCause(textLines: 6, invisibleLines: 6, furnitureLines: 0))
         XCTAssertTrue(cause.message.hasPrefix("Il PDF contiene del testo, ma nessuna delle sue 6 righe è rimasta nella lettura."))
-        XCTAssertTrue(cause.message.contains("stesso colore dello sfondo che ha sotto"))
-        XCTAssertFalse(cause.message.contains("scansione di immagini"))
-        XCTAssertTrue(cause.message.contains("Non è una scansione"))
+        XCTAssertTrue(cause.message.contains("ScaboPDF lo considera invisibile, come un testo bianco su una pagina bianca"), cause.message)
+        XCTAssertTrue(cause.message.hasSuffix("Se sulla pagina il testo si vede, è un difetto di ScaboPDF."), cause.message)
+        XCTAssertFalse(cause.message.contains("scansione"), "il motivo è il colore: niente scansioni, né per dire che lo è né che non lo è")
+        XCTAssertFalse(cause.message.contains("OCR"))
     }
 
-    func test_frase_causeMiste_conIConti() {
-        let cause = EmptyReadingCause(textLines: 10, invisibleLines: 4, furnitureLines: 5, backMatterLines: 1)
-        let m = cause.message
+    func test_frase_causeMiste_conIConti_eIlColoreDiceDiNonParlareDiScansioni() {
+        let m = EmptyReadingCause(textLines: 10, invisibleLines: 4, furnitureLines: 5).message
         XCTAssertTrue(m.contains("nessuna delle sue 10 righe"))
-        XCTAssertTrue(m.contains("4 righe hanno lo stesso colore dello sfondo che hanno sotto"), m)
-        XCTAssertTrue(m.contains("5 righe sono elementi di contorno della pagina"), m)
-        XCTAssertTrue(m.contains("una riga sta in pagine d'indice o di colophon"), m)
-        XCTAssertTrue(m.contains("Se sulla pagina il testo si vede, è un difetto di ScaboPDF."))
+        XCTAssertTrue(m.contains("Di queste, 4 righe sono bianche o quasi bianche, e ScaboPDF le considera invisibili; "), m)
+        XCTAssertTrue(m.contains("5 righe sono elementi di contorno della pagina, come testatine, numeri di pagina o timbri; "), m)
+        XCTAssertTrue(m.contains("e una riga non è stata riconosciuta come testo da leggere."), m)
+        XCTAssertTrue(m.hasSuffix("Se sulla pagina il testo si vede, è un difetto di ScaboPDF."), m)
+        XCTAssertFalse(m.contains("scansione"), m)
+    }
+
+    /// Rilievo 1 della revisione indipendente: una scansione con un timbro o un numero di pagina aggiunti al computer ha righe di testo,
+    /// tutte d'arredo. La frase non dice che non è una scansione: dice che, se le pagine sono immagini, serve l'OCR.
+    func test_frase_soloContorno_lIndicazioneDellOCR_maiNonEUnaScansione() {
+        let m = EmptyReadingCause(textLines: 6, invisibleLines: 0, furnitureLines: 6).message
+        XCTAssertTrue(m.contains("Di queste, 6 righe sono elementi di contorno della pagina"), m)
+        XCTAssertTrue(m.contains("Se le pagine sono immagini, per esempio una scansione con un timbro o un numero di pagina aggiunti al computer, "
+            + "serve un passaggio di OCR prima dell'importazione."), m)
+        XCTAssertTrue(m.hasSuffix("Se sulla pagina si vede altro testo, selezionabile, è un difetto di ScaboPDF."), m)
+        XCTAssertFalse(m.contains("Non è una scansione"), m)
+        let mixed = EmptyReadingCause(textLines: 4, invisibleLines: 0, furnitureLines: 3).message
+        XCTAssertTrue(mixed.contains("3 righe sono elementi di contorno") && mixed.contains("e una riga non è stata riconosciuta"), mixed)
+        XCTAssertTrue(mixed.contains("serve un passaggio di OCR"), mixed)
     }
 
     func test_frase_unaRigaSola() {
-        let m = EmptyReadingCause(textLines: 1, invisibleLines: 0, furnitureLines: 1, backMatterLines: 0).message
+        let m = EmptyReadingCause(textLines: 1, invisibleLines: 0, furnitureLines: 1).message
         XCTAssertTrue(m.hasPrefix("Il PDF contiene del testo, ma la sua unica riga non è rimasta nella lettura."), m)
         XCTAssertTrue(m.contains("La riga è un elemento di contorno della pagina"), m)
+        XCTAssertTrue(m.contains("serve un passaggio di OCR"), m)
+        let w = EmptyReadingCause(textLines: 1, invisibleLines: 1, furnitureLines: 0).message
+        XCTAssertTrue(w.contains("La riga è bianca o quasi bianca, e ScaboPDF la considera invisibile"), w)
+        XCTAssertFalse(w.contains("scansione"), w)
+        let u = EmptyReadingCause(textLines: 1, invisibleLines: 0, furnitureLines: 0).message
+        XCTAssertTrue(u.contains("La riga non è stata riconosciuta come testo da leggere."), u)
     }
 
     // ── La cura delle legature (spenta) ───────────────────────────────────────────────────────────────────────────────────

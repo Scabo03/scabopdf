@@ -47,7 +47,9 @@ public let SECTION_DIVIDER_ROLE = "SECTION_DIVIDER"
 // boundary after "Aggiornamenti". NSRegularExpression is used rather than
 // `hasPrefix` precisely to preserve that `\b` (so "Aggiornamentix" would NOT
 // match), and rather than Swift's `Regex` literal because the deployment floor
-// is iOS 15 / macOS 12 (Swift `Regex` requires iOS 16 / macOS 13).
+// was iOS 15 / macOS 12 when this was written (Swift `Regex` requires iOS 16 /
+// macOS 13). Since the minimum system 26 (decision 43, 9 December 2026) `Regex`
+// would be available; the code is unchanged on purpose (same behaviour).
 private let syntheticContainerPatterns: [NSRegularExpression] = {
     [
         "^Decreto di promulgazione",

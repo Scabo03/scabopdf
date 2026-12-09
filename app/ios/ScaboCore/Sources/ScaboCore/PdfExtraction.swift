@@ -78,11 +78,12 @@ public struct PdfSpan: Codable, Equatable, Sendable {
     public var color: String
     public var bbox: BBox
     /// LO SFONDO CHE IL TESTO HA DAVVERO SOTTO (decisione 44 del maintainer, 9 dicembre 2026, LAYER2 § 12.16): "#rrggbb", il colore che sta
-    /// sotto lo span nella pagina disegnata (`TextBackground`), oppure `nil` se l'estrattore non l'ha guardato. L'estrattore lo guarda solo
-    /// per il testo chiaro (`isNearWhite`), il solo che può confondersi con la carta, e solo nei documenti in cui il testo chiaro arriva a
-    /// un decimo dei caratteri (la terza strada scelta dal maintainer: vedi `PdfExtraction.lightTextOnDarkDocument`); per ogni altro span
-    /// resta `nil`, e un `nil` non si scrive nel JSON: le estrazioni degli altri documenti restano identiche al byte. Le catture di prima e le
-    /// costruzioni sintetiche non l'hanno: `nil` vale come la carta bianca.
+    /// sotto lo span nella pagina disegnata (`TextBackground`), oppure `nil`. L'estrattore lo guarda solo per il testo chiaro (`isNearWhite`),
+    /// il solo che può confondersi con la carta, solo nei documenti in cui il testo chiaro per colore arriva a un decimo dei caratteri, e lo
+    /// tiene solo se il documento risulta a testo chiaro su sfondo scuro (la terza strada scelta dal maintainer: vedi
+    /// `PdfExtraction.lightTextOnDarkDocument`); per ogni altro span, e in ogni altro documento, resta `nil`, e un `nil` non si scrive nel
+    /// JSON: l'estrazione di un documento non segnato resta identica al byte a quella di prima. Le catture di prima e le costruzioni
+    /// sintetiche non l'hanno: `nil` vale come la carta bianca.
     public var background: String?
 
     public init(text: String, fontSize: Double, bold: Bool, italic: Bool, color: String, bbox: BBox, background: String? = nil) {
@@ -151,10 +152,11 @@ public struct PdfExtraction: Codable, Equatable, Sendable {
     /// IL DOCUMENTO A TESTO CHIARO SU SFONDO SCURO (giro «build 7 del Mac e 70 dell'iPad», 9 dicembre 2026; decisione 44 del maintainer,
     /// terza strada): `true` se almeno un decimo dei caratteri del documento (`LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE`) è testo chiaro
     /// su uno sfondo che chiaro non è, come un PDF esportato da Pages con ogni pagina dipinta di nero e il testo bianco; `nil` altrimenti, e
-    /// un `nil` non si scrive nel JSON (le estrazioni degli altri documenti restano identiche al byte). Solo in questi documenti vale per
-    /// ora la regola nuova del testo invisibile (lo sfondo che il testo ha sotto, `isInvisibleText`); negli altri resta quella di prima.
-    /// Lo scrive l'estrattore (`PdfKitExtractor`), che solo per i documenti col testo chiaro sopra la stessa soglia disegna le pagine e guarda
-    /// lo sfondo. Le catture di prima del 9 dicembre 2026 e le costruzioni sintetiche non l'hanno: `nil`, la regola di prima.
+    /// un `nil` non si scrive nel JSON (le estrazioni dei documenti non segnati restano identiche al byte, sfondi compresi: non ne hanno).
+    /// Solo in questi documenti vale per ora la regola nuova del testo invisibile (lo sfondo che il testo ha sotto, `isInvisibleText`);
+    /// negli altri resta quella di prima. Lo scrive l'estrattore (`PdfKitExtractor`), che solo per i documenti col testo chiaro per colore
+    /// sopra la stessa soglia disegna le pagine e guarda lo sfondo. Le catture di prima del 9 dicembre 2026 e le costruzioni sintetiche non
+    /// l'hanno: `nil`, la regola di prima.
     public var lightTextOnDarkDocument: Bool?
 
     public init(

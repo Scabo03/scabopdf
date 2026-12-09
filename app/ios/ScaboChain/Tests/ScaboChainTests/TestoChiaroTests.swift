@@ -224,10 +224,90 @@ final class TestoChiaroTests: XCTestCase {
         }
         defer { try? FileManager.default.removeItem(at: url) }
         guard case .failure(let message) = run(url) else { return XCTFail("atteso fallimento: nessuna riga visibile") }
-        XCTAssertFalse(message.contains("scansione di immagini"), "il PDF ha del testo: non è una scansione")
+        XCTAssertFalse(message.contains("scansione"), "il motivo è il colore: la frase non parla di scansioni")
         XCTAssertTrue(message.contains("Il PDF contiene del testo"), message)
-        XCTAssertTrue(message.contains("stesso colore dello sfondo"), message)
+        XCTAssertTrue(message.contains("ScaboPDF lo considera invisibile, come un testo bianco su una pagina bianca"), message)
         XCTAssertTrue(message.contains("4 righe"), message)
+    }
+
+    /// Rilievo 1 della revisione indipendente: pagine fatte di sole immagini (qui riquadri disegnati) con una riga di testo aggiunta
+    /// uguale su ogni pagina, come il timbro di una banca dati su una scansione. Le righe sono tutte d'arredo: la frase dice che, se le
+    /// pagine sono immagini, serve l'OCR, e non dice mai che il PDF non è una scansione.
+    func test_scansioneConUnTimbroDiTesto_laFraseIndicaLOCR() throws {
+        let url = SyntheticPDF.make(pages: 6) { ctx, _ in
+            ctx.setFillColor(CGColor(red: 0.82, green: 0.80, blue: 0.76, alpha: 1))
+            ctx.fill(CGRect(x: 40, y: 60, width: 515, height: 740))
+            SyntheticPDF.text(ctx, "Documento di prova scaricato dal banco", x: 72, y: 24, size: 7)
+        }
+        defer { try? FileManager.default.removeItem(at: url) }
+        let ex = try PdfKitExtractor().extract(fromUri: url.absoluteString)
+        XCTAssertEqual(EmptyReadingCause.of(ex), EmptyReadingCause(textLines: 6, invisibleLines: 0, furnitureLines: 6))
+        guard case .failure(let message) = run(url) else { return XCTFail("atteso fallimento: il solo testo è il timbro, d'arredo") }
+        XCTAssertTrue(message.contains("6 righe sono elementi di contorno della pagina"), message)
+        XCTAssertTrue(message.contains("serve un passaggio di OCR prima dell'importazione"), message)
+        XCTAssertFalse(message.contains("Non è una scansione"), message)
+    }
+
+    /// Rilievo 2 della revisione indipendente: il testo chiaro per colore oltre un decimo, ma su carta chiara. Le pagine si disegnano, il
+    /// documento non risulta a testo chiaro su sfondo scuro, e l'estrazione torna quella di prima: niente sfondi, niente segno.
+    func test_chiaroSuCartaOltreUnDecimo_lEstrazioneRestaQuellaDiPrima() throws {
+        let url = SyntheticPDF.make(pages: 2) { ctx, p in
+            var y: CGFloat = 740
+            for k in 0..<6 {
+                SyntheticPDF.text(ctx, "Riga nera \(k + 1) della pagina \(p + 1), quarzo di prova.", x: 72, y: y, size: 12)
+                y -= 20
+            }
+            for k in 0..<4 {
+                SyntheticPDF.text(ctx, "Riga bianca \(k + 1) nascosta sulla carta della pagina \(p + 1).", x: 72, y: y, size: 12,
+                                  color: self.bianco)
+                y -= 20
+            }
+        }
+        defer { try? FileManager.default.removeItem(at: url) }
+        let ex = try PdfKitExtractor().extract(fromUri: url.absoluteString)
+        let counts = lightTextCounts(ex.pages.map { $0.lines })
+        XCTAssertGreaterThanOrEqual(Double(counts.light), LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE * Double(counts.total),
+                                    "il testo chiaro per colore supera il decimo: le pagine si disegnano")
+        XCTAssertNil(ex.lightTextOnDarkDocument)
+        let json = String(decoding: try JSONEncoder().encode(ex), as: UTF8.self)
+        XCTAssertFalse(json.contains("\"background\""), "nessuno sfondo nell'estrazione di un documento non segnato")
+        let testo = try XCTUnwrap(letti(run(url)))
+        XCTAssertTrue(testo.contains("Riga nera 6 della pagina 2"))
+        XCTAssertFalse(testo.contains("nascosta sulla carta"), "il bianco su carta bianca non si legge")
+    }
+
+    /// Rilievo 6 della revisione indipendente: il riquadro di ritaglio spostato. I riquadri degli span e il disegno stanno tutti e due
+    /// nello spazio relativo al riquadro di ritaglio: il bianco sulla colonna nera ha sotto il nero, quello sulla carta la carta.
+    func test_riquadroDiRitaglioSpostato_loSfondoSiGuardaNelloSpazioGiusto() throws {
+        let src = SyntheticPDF.make(pages: 1) { ctx, _ in
+            ctx.setFillColor(self.nero)
+            ctx.fill(CGRect(x: 150, y: 300, width: 160, height: 420))   // la colonna nera, dentro il ritaglio
+            var y: CGFloat = 690
+            for k in 0..<8 {
+                SyntheticPDF.text(ctx, "Bianco \(k + 1) in colonna", x: 160, y: y, size: 12, color: self.bianco)
+                y -= 30
+            }
+            SyntheticPDF.text(ctx, "Bianco su carta", x: 350, y: 440, size: 12, color: self.bianco)   // su una riga sua, fuori colonna
+            SyntheticPDF.text(ctx, "Riga nera fuori dalla colonna", x: 120, y: 200, size: 12)
+        }
+        defer { try? FileManager.default.removeItem(at: src) }
+        let doc = try XCTUnwrap(PDFDocument(url: src))
+        doc.page(at: 0)?.setBounds(CGRect(x: 100, y: 100, width: 395, height: 642), for: .cropBox)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("sintetico-ritaglio-\(UUID().uuidString).pdf")
+        XCTAssertTrue(doc.write(to: url))
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertEqual(PDFDocument(url: url)?.page(at: 0)?.bounds(for: .cropBox).minX, 100, "il ritaglio di prova è spostato")
+        let ex = try PdfKitExtractor().extract(fromUri: url.absoluteString)
+        XCTAssertEqual(ex.lightTextOnDarkDocument, true)
+        let colonna = spans(ex, "in colonna").filter { isNearWhite($0.color) }
+        let carta = spans(ex, "su carta").filter { isNearWhite($0.color) }
+        XCTAssertEqual(colonna.count, 8); XCTAssertFalse(carta.isEmpty)
+        XCTAssertTrue(colonna.allSatisfy { scuro($0.background) }, "sotto il bianco della colonna c'è il nero: \(Set(colonna.map { $0.background ?? "nil" }))")
+        XCTAssertTrue(carta.allSatisfy { isNearWhite($0.background ?? "#000000") }, "sotto l'altro c'è la carta: \(carta.map { $0.background ?? "nil" })")
+        let testo = try XCTUnwrap(letti(run(url)))
+        XCTAssertTrue(testo.contains("Bianco 8 in colonna"))
+        XCTAssertFalse(testo.contains("Bianco su carta"))
+        XCTAssertTrue(testo.contains("Riga nera fuori dalla colonna"))
     }
 
     func test_pdfSenzaTesto_restaLaFraseDellaScansione() throws {
