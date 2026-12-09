@@ -1033,7 +1033,7 @@
 > quanto pesano sulla pagina. Le soglie di fiducia sono state scelte sui 723 dubbi di novembre e verificate, senza ritoccarle, su 1.512 dubbi nuovi;
 > gli intervalli ricampionano i documenti (per il livello B e l'estensione il documento è la pagina): raggruppando per volume cambiano di un punto o
 > due e nessuna frase cambia (BANCO_CORRETTORE § 8.1). Le avvertenze in testa a questo documento valgono anche qui. Le frasi sulle strade e sulle
-> compressioni da lettore arrivano con la seconda parte del giro.
+> compressioni, da arbitro e da lettore, sono dalla 11.10 in poi.
 
 ### 11.1 Qwen 4 come arbitro: che cosa gli abbiamo chiesto
 - **Frase**: «Abbiamo chiesto a Qwen 4 di fare l'arbitro: dove le due letture dell'app non coincidono su un pezzo di riga, scegliere quale delle due
@@ -1141,3 +1141,58 @@
   prova (registro delle deviazioni del giro, voci 13 e 15). Che le parole perse non siano punti di disaccordo è dedotto (BANCO_CORRETTORE § 3.3).
 - **Esito**: nuova (conferma la 4.17: «quei punti sono pochi»).
 - **Rif.**: BANCO_CORRETTORE § 8.6.
+
+### 11.10 La versione a 3 bit fa l'arbitro in due secondi; quelle a 4 bit no
+- **Frase**: «Per fare l'arbitro, Qwen 4 deve guardare il pezzo di riga e le due letture, e scrivere una cifra sola. Nella versione a tre bit, che sta
+  tutta nella memoria della grafica, ci mette due secondi; nelle versioni a quattro bit, che non ci stanno e rileggono una parte del modello dal
+  disco, da nove a diciotto secondi. Le versioni compresse scelgono come quella a quattro bit più grande in più di otto dubbi su dieci.»
+- **Numero**: sui 120 dubbi dell'insieme fisso, col ritaglio ingrandito ad almeno 1.024 segni d'immagine (senza immagine fra parentesi): IQ3_XXS 2,1 s
+  (0,26), IQ4_XS con la mappa 8,8 s (0,81), UD-IQ4_XS di Unsloth 12,3 s (2,6), Q4_K_M 17,5 s (7,3); energia netta a dubbio 134, 174, 255, 271 J; letti
+  dal disco a dubbio 0,01, 3,3, 6,1, 12,4 GB. Stessa scelta della Q4_K_M, col ritaglio / senza immagine: IQ3_XXS 82,5 / 84,2 per cento, IQ4_XS 90,0 /
+  85,0, UD-IQ4_XS 93,3 / 83,3.
+- **Prova**: campo (BANCO_CORRETTORE § 8.2 e § 8.7, BANCO_OCR § 54.2). Su 120 dubbi le differenze di qualità fra le versioni sono di pochi dubbi:
+  quale giudichi meglio non si può dire (dedotto).
+- **Esito**: nuova.
+- **Rif.**: BANCO_CORRETTORE § 8.7.
+
+### 11.11 Da lettore le versioni a 4 bit si equivalgono; quella a 3 bit corre di più e su una pagina antica perde molto
+- **Frase**: «Come lettore delle pagine intere, le tre versioni a quattro bit di Qwen 4 leggono allo stesso modo, in circa quaranta secondi a pagina.
+  Quella a tre bit, tutta nella memoria della grafica, è più di due volte più svelta, diciotto secondi, e legge come le altre i libri e le pagine
+  digitali; su una pagina antica lunga, però, ha perso quasi dieci parole su cento.»
+- **Numero**: secondi a pagina sulle 12 pagine di prova: IQ3_XXS 17,9, IQ4_XS con la mappa 37,1, UD-IQ4_XS 39,4, Q4_K_M 42,7; parole perse sul
+  sottoinsieme del banco 8,24, 8,26, 8,39, 8,47 per cento; sulle 6 pagine antiche 7,86 contro 2,32-2,42, quasi tutto da una pagina (165 parole perse
+  su 1.737; la Q4_K_M 12).
+- **Prova**: campo (BANCO_OCR § 54.3). Sei pagine antiche: indicativo. Fra due corse della stessa versione le pagine di prova cambiano di un paio di
+  punti (la Q4_K_M 1,53 per cento la notte prima, con le impostazioni di serie, e 3,20 stanotte).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 54.3.
+
+### 11.12 La testa che indovina le parole seguenti indovina bene, ma su questo Mac non accelera
+- **Frase**: «Qwen 4 ha una piccola testa in più che prova a indovinare le parole seguenti, per scrivere più in fretta. Indovina più di otto volte su
+  dieci; ma su questo Mac, dove il modello a quattro bit non sta tutto nella memoria della grafica, non accelera: con una versione scrive come prima,
+  con l'altra rallenta, da trentacinque a ventisei segni al secondo.»
+- **Numero**: segni proposti accettati 83,2 per cento con la Q4_K_M e 83,5 con la UD-IQ4_XS; scrittura 35,1 → 26,0 e 35,4 → 36,9 segni al secondo;
+  secondi a pagina 42,7 → 60,6 e 39,4 → 45,0; letti dal disco a pagina 14,0 → 29,7 e 10,5 → 16,8 GB.
+- **Prova**: campo (BANCO_OCR § 54.4). Che rallenti perché rilegge di più dal disco è dedotto. Con la versione a tre bit non è stata provata.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 54.4.
+
+### 11.13 Le velocità di Qwen 4 su questo Mac, per un confronto con un PC
+- **Frase**: «Su questo Mac, Qwen 4 a tre bit legge l'immagine della pagina e l'istruzione a circa quattrocento segni al secondo e scrive sessanta
+  segni al secondo; le versioni a quattro bit, che rileggono una parte del modello dal disco, leggono a circa centoventi e scrivono a trentacinque-
+  quaranta.»
+- **Numero**: lettura del prompt / scrittura, segni al secondo, mediane per pagina, prompt di circa 2.160 segni quasi tutti d'immagine: IQ3_XXS 391 /
+  61, IQ4_XS con la mappa 127 / 40, UD-IQ4_XS 124 / 35, Q4_K_M 115 / 35; MacBook Pro con M5 Pro, 24 GB; llama.cpp `8b8662c`, Metal; un utente alla
+  volta; decodifica greedy.
+- **Prova**: campo (BANCO_OCR § 54.4). Su un PC conta se il modello sta tutto nella memoria della scheda (dedotto).
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 54.4.
+
+### 11.14 Guardare la pagina più in grande non cambia la lettura in modo chiaro
+- **Frase**: «Lasciando che Qwen 4 guardi la pagina più in grande, la lettura non cambia in modo chiaro, e ogni pagina chiede un terzo di tempo in
+  più.»
+- **Numero**: fino a 4.096 segni d'immagine invece dei 2.116 di serie: prompt da 2.164 a 2.840 segni; 42,7 → 57,6 s a pagina; parole perse sulle 12
+  pagine di prova 3,20 → 2,94 per cento.
+- **Prova**: campo (BANCO_OCR § 54.5); la differenza sta dentro la variabilità fra corse (dedotto). Sul banco non è stata provata.
+- **Esito**: nuova.
+- **Rif.**: BANCO_OCR § 54.5.
