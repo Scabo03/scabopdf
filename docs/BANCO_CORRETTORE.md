@@ -697,3 +697,20 @@ non vale). MLX non è stato misurato: la conversione è stata fermata dalla guar
 - **Nelle app non cambia niente**: nessuna regola è stata portata nel codice, che il giro non toccava. La risposta alla domanda è no, e un arbitro da
   35 miliardi di parametri, usato con prudenza, fa circa quanto il piccolo di novembre usato allo stesso modo (207 e 212 errori dopo sulla prova,
   § 8.5).
+
+### 8.9 Per rifare i conti
+
+Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/`: metodo `metodo/METODO_congelato_1911.md` (`35e5f2b0…`), registro delle
+deviazioni `metodo/REGISTRO_DEVIAZIONI.md` (22 voci), `DIARIO.md`. **Dati**: `dati/dev_723.jsonl` `5b2383f3…` (i 723 dubbi di novembre),
+`dati/dev_723_alto.jsonl` `fb484374…` (gli stessi, coi ritagli alti), `dati/prova_1500.jsonl` `f2586de8…` (il prefisso della prova, 1.512 dubbi),
+`dati/fisso_120.jsonl` `0b4bf37f…` (l'insieme fisso). **Motori e pesi**: llama.cpp `8b8662c` (`llama-server` `9f82fab6…`); per i giudici di novembre
+b11429 ricompilato (`f870cafd…`), coi loro pesi; Qwen 4 IQ3_XXS con la mappa d'importanza, 13.781.812.896 byte, sha256 `27edf5dc…` (le impronte degli
+altri pesi in `registri/impronte_pesi.txt` e nel BANCO_OCR §§ 53.14 e 54.0); recinto senza rete `sandbox_solo_localhost.sb` `0e50c559…`. **Strumenti
+dei conti**: `conti_arbitro.py` `c4a5418b…`, `scegli_r1.py` `ad3dab54…`, `scelte_cache.py` `4f9c5f45…`, `confronto_flusso.py` `698a709d…`,
+`intervalli_volume.py` `e3c416bf…`, `dubbi_non_giudicati.py` `89123146…`, `costi_arbitro.py` `3fab5bb5…`, `analisi_prova.sh` `0d52c83a…` (rifà i
+conti della prova dai giudizi; le impronte valgono dalle 01:14 del 9 dicembre, prima dedotte dalle ore, § 8.1). **Giudizi** in
+`uscite/20261208_79799f0_*`: ogni corsa con `comando.json`, `impronte.txt`, `run.log`, `rete.txt`, le sonde e i costi; SMART prima e dopo in
+`registri/smart.log`. **Conti** in `misure/20261209_0022_arbitro_sviluppo/`, `misure/20261209_0305_arbitro_prova/` (`conti.json` `d8a6ba1d…`),
+`misure/20261209_0300_flusso_confronto/` (`confronto.json` `927bbd3a…`), `misure/20261209_0340_intervalli_volume/`,
+`misure/20261209_0544_riassunto_strade/` e `misure/20261209_0648_riassunto_strade/` (le strade sull'insieme fisso). Per la misura sul flusso,
+l'officina della build 6 `20261129_933867f_mac5+` (la stessa del 29 novembre).

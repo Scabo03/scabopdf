@@ -5628,7 +5628,8 @@ Domanda 4 del metodo, «solo se avanza tempo»: **non è partita**. La corsa era
 come consiglia il registro di llama.cpp per i modelli Qwen-VL, sui 723 punti dubbi del banco del correttore, con lo stesso `giudice_llama.py` di
 `docs/BANCO_CORRETTORE.md`) e aspettava in coda la fine delle corse di qualità, che hanno occupato il Mac fino al tetto delle 7:15: alle 07:16:10 la
 sua coda ha scritto «TETTO: nessuna corsa nuova dopo le 7:15» ed è finita (campo, `registri/coda.log`). Una prima partenza alle 23:03 era fallita in 5 secondi perché i pesi non c'erano ancora (§ 53.1): la cartella resta, fuori
-dalle misure.
+dalle misure. *(Nota del 9 dicembre: fatto nel giro «Qwen 4, arbitro e strade», sui 723 punti e su 1.512 nuovi, con la 3 bit tutta nella grafica:
+`docs/BANCO_CORRETTORE.md` § 8, costi e strade nel § 54.)*
 
 ### 53.13 Che cosa resta
 
@@ -5636,18 +5637,22 @@ dalle misure.
   ultime 3 pagine di una Gazzetta, le altre 2 Gazzette e i 4 documenti ISTAT: 33 pagine, da riprendere con la stessa impostazione); **Qwen 4 come giudice** nei punti dubbi del
   correttore (723 punti del banco del correttore, metodo § 1, domanda 4, «solo se avanza tempo»): non partito.
 - **Varianti esplorative del metodo non fatte**: i parametri della scheda (temperature 0,7, top_p 0,8, top_k 20, presence_penalty 1,5) sulle 12 pagine
-  di P1; la Q3_K_S sulla qualità (solo il controllo della memoria); la testa MTP (non convertita), che potrebbe accelerare la generazione.
+  di P1; la Q3_K_S sulla qualità (solo il controllo della memoria); la testa MTP (non convertita), che potrebbe accelerare la generazione. *(Nota del
+  9 dicembre: la testa MTP convertita e misurata, § 54.4: accetta l'83 per cento dei segni proposti ma con gli esperti sul disco non accelera; i
+  parametri della scheda e la Q3_K_S restano da fare.)*
 - **Il limite dell'immagine** (§ 53.3): con llama.cpp Qwen 4 ha visto le pagine a circa 1.750 pixel (dedotto); una prova con `--image-max-tokens
   4096` (memoria permettendo) direbbe se sulle pagine fitte (Gazzetta a due colonne, quotidiano, note) legge meglio. La corsa di InferSSD è già, in
   parte, una lettura senza limite (12 pagine, altro motore), con esito misto: pagine antiche 2,35 per cento contro 3,69, digitali 6,43 contro 3,38;
   sul quotidiano, dove i due motori hanno visto quasi la stessa immagine (1.939 segni contro 1.910), InferSSD perde 23 parole, llama.cpp di serie 59 e
-  nell'impostazione finale 12: lì conta l'impostazione, non l'immagine (dedotto).
+  nell'impostazione finale 12: lì conta l'impostazione, non l'immagine (dedotto). *(Nota del 9 dicembre: la prova con `--image-max-tokens 4096`
+  fatta sulle 12 pagine di P1 e sul sottoinsieme del banco, § 54.5: nessuna differenza chiara, pagina più lenta di un terzo.)*
 - **InferSSD e llama.cpp danno testi diversi con gli stessi pesi** (§ 53.7): da guardare pagina per pagina, prima di dire quale strada legge meglio.
   Il controllo della voce 14 (i testi di P1 prima e dopo il cambio d'impostazione) è fatto: identici su 2 pagine antiche su 6 e su 5 digitali su 6
   (§ 53.5, punto 3; § 53.7).
 - **La Q8_0** (S3) letta su 3 pagine soltanto: non si sa se la compressione più fedele legga meglio della Q4_K_M.
 - Nel laboratorio restano i file parziali del BF16 (`pesi.noindex/hf_Qwen4-35B-A3B_e45bb952/`, ripresi dallo scaricatore se servisse) e i sei
-  GGUF (circa 110 GB): da tenere finché le misure sopra non sono fatte, poi da togliere con l'elenco letterale.
+  GGUF (circa 110 GB): da tenere finché le misure sopra non sono fatte, poi da togliere con l'elenco letterale. *(Nota del 9 dicembre: l'elenco
+  letterale dei file del modello che si possono togliere, compresi questi, è nello STATO 2.82 del CARRYOVER; non tolti.)*
 - **Per l'app**: niente da fare ora; Qwen 4 non è nell'app. Su un Mac da 24 GB la Q4_K_M gira senza swap solo con le tre impostazioni contro lo swap
   del § 53.5 e legge dal disco 12-18 GB a pagina (dedotto: è un costo che un'app non può chiedere a ogni pagina senza dirlo).
 
