@@ -12,9 +12,11 @@
 //  pagina, o non riconosciute come testo da leggere).
 //
 //  La frase non afferma mai che il PDF «non è una scansione»: una scansione può avere qualche riga di testo aggiunta al computer (un timbro,
-//  un numero di pagina, una firma), che la costruzione toglie come arredo (rilievo 1 della revisione indipendente del giro). Quando nessuna
-//  riga è stata tolta come invisibile, la frase dice che, se le pagine sono immagini, serve un passaggio di OCR; quando il motivo è il
-//  colore, parla del colore e non di scansioni.
+//  un numero di pagina, una firma), che la costruzione toglie come arredo (rilievo 1 della revisione indipendente del giro). Quando c'è
+//  almeno una riga d'arredo o non riconosciuta, la frase dice al condizionale che, se le pagine sono immagini, serve un passaggio di OCR,
+//  anche se altre righe sono state tolte per il colore (rilievo N1); quando tutto il testo è stato tolto per il colore, parla solo del
+//  colore. È un'attuazione prudente della richiesta del brief di non parlare di scansione (LAYER2 § 12.16, esito del giro della build 70):
+//  non si toglie l'indicazione dell'OCR senza una decisione del maintainer.
 //
 //  Le pagine d'apparato di coda (indici, colophon) non si contano: la costruzione le emette come nodi (`.apparatus`), quindi una loro riga
 //  visibile lascia la struttura non vuota e la guardia non scatta (rilievo 3 della revisione). Solo conti sulle righe dell'estrazione, fatti
@@ -68,9 +70,11 @@ public struct EmptyReadingCause: Equatable, Sendable {
         }
         let intro = textLines == 1 ? "Il PDF contiene del testo, ma la sua unica riga non è rimasta nella lettura. "
             : "Il PDF contiene del testo, ma nessuna delle sue \(textLines) righe è rimasta nella lettura. "
-        // Il colore: la causa della decisione 44. Si dice che cosa ScaboPDF ha considerato invisibile, senza parlare di scansioni.
+        // Tutto tolto per il colore, la causa della decisione 44: si dice che cosa ScaboPDF ha considerato invisibile, senza parlare di
+        // scansioni.
         let seen = "Se sulla pagina il testo si vede, è un difetto di ScaboPDF."
-        // Nessuna riga tolta per il colore: forse una scansione con qualche riga di testo aggiunta al computer.
+        // Almeno una riga d'arredo o non riconosciuta: forse una scansione con qualche riga di testo aggiunta al computer (anche se altre
+        // righe sono state tolte per il colore: rilievo N1 della revisione indipendente).
         let scanHint = "Se le pagine sono immagini, per esempio una scansione con un timbro o un numero di pagina aggiunti al computer, "
             + "serve un passaggio di OCR prima dell'importazione. Se sulla pagina si vede altro testo, selezionabile, è un difetto di ScaboPDF."
         if invisibleLines == textLines {
@@ -98,7 +102,8 @@ public struct EmptyReadingCause: Equatable, Sendable {
             parts.append("\(Self.righe(other)) non \(other == 1 ? "è stata riconosciuta" : "sono state riconosciute") come testo da leggere")
         }
         let body = parts.count <= 1 ? parts.joined() : parts.dropLast().joined(separator: "; ") + "; e " + parts.last!
-        return intro + "Di queste, " + body + ". " + (invisibleLines > 0 ? seen : scanHint)
+        // Qui non tutto è invisibile: c'è almeno una riga d'arredo o non riconosciuta.
+        return intro + "Di queste, " + body + ". " + scanHint
     }
 
     /// «una riga» / «N righe».

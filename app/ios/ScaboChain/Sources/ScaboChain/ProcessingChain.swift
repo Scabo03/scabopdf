@@ -194,8 +194,8 @@ public enum ProcessingChain {
     /// 70: il testo chiaro su sfondo scuro (giro «build 7 del Mac e 70 dell'iPad», 2026-12-09, decisioni 44-46 del maintainer, LAYER2
     /// § 12.16): nei documenti in cui almeno un decimo dei caratteri è testo chiaro su uno sfondo che chiaro non è
     /// (`PdfExtraction.lightTextOnDarkDocument`), quel testo si legge; prima si scartava come ancora invisibile guardando solo il suo
-    /// colore. Negli altri documenti l'estrazione e la lettura restano identiche al byte (nessuna pagina si disegna): sul banco non
-    /// cambia nessun libro. Si offre a TUTTI E SOLI i libri la cui lettura può cambiare (`booksUnchangedByCure`, misurati ai quattro
+    /// colore. Negli altri documenti l'estrazione e la lettura restano identiche al byte (le pagine si disegnano solo se il testo chiaro
+    /// per colore arriva al decimo, e gli sfondi restano solo nei documenti segnati): sul banco non cambia nessun libro. Si offre a TUTTI E SOLI i libri la cui lettura può cambiare (`booksUnchangedByCure`, misurati ai quattro
     /// livelli); come la 56-67: dal Mac per le sue letture. Non tocca i testi normativi (nessuna pagina).
     public static let cureLevel = 70
 

@@ -125,14 +125,20 @@ final class TestoInvisibileTests: XCTestCase {
         XCTAssertFalse(cause.message.contains("OCR"))
     }
 
-    func test_frase_causeMiste_conIConti_eIlColoreDiceDiNonParlareDiScansioni() {
+    /// Rilievo N1 della revisione indipendente: righe invisibili insieme a righe d'arredo (per esempio una scansione con un timbro e una riga
+    /// bianca nascosta). L'indicazione dell'OCR c'è ogni volta che c'è almeno una riga d'arredo o non riconosciuta.
+    func test_frase_causeMiste_conIConti_eLIndicazioneDellOCR() {
         let m = EmptyReadingCause(textLines: 10, invisibleLines: 4, furnitureLines: 5).message
         XCTAssertTrue(m.contains("nessuna delle sue 10 righe"))
         XCTAssertTrue(m.contains("Di queste, 4 righe sono bianche o quasi bianche, e ScaboPDF le considera invisibili; "), m)
         XCTAssertTrue(m.contains("5 righe sono elementi di contorno della pagina, come testatine, numeri di pagina o timbri; "), m)
         XCTAssertTrue(m.contains("e una riga non è stata riconosciuta come testo da leggere."), m)
-        XCTAssertTrue(m.hasSuffix("Se sulla pagina il testo si vede, è un difetto di ScaboPDF."), m)
-        XCTAssertFalse(m.contains("scansione"), m)
+        XCTAssertTrue(m.contains("serve un passaggio di OCR prima dell'importazione."), m)
+        XCTAssertTrue(m.hasSuffix("Se sulla pagina si vede altro testo, selezionabile, è un difetto di ScaboPDF."), m)
+        XCTAssertFalse(m.contains("Non è una scansione"), m)
+        let stamp = EmptyReadingCause(textLines: 7, invisibleLines: 1, furnitureLines: 6).message
+        XCTAssertTrue(stamp.contains("una riga è bianca o quasi bianca, e ScaboPDF la considera invisibile; e 6 righe sono elementi di contorno"), stamp)
+        XCTAssertTrue(stamp.contains("serve un passaggio di OCR"), stamp)
     }
 
     /// Rilievo 1 della revisione indipendente: una scansione con un timbro o un numero di pagina aggiunti al computer ha righe di testo,
