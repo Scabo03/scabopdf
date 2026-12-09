@@ -5751,3 +5751,32 @@ Dove una parte degli esperti resta fuori dalla grafica (4 bit, `--fit` col margi
 rilegge dal disco (dedotto dai tempi e dalle letture del disco, che sono misurate): con i punti di ripresa del contesto accesi (di serie) il prompt di
 un dubbio si spezzava in tre pezzi e la Q4_K_M chiedeva 24,4 s; spenti (`--ctx-checkpoints 0`), 18,5. Tutta nella grafica la 3 bit non legge quasi niente dal disco e va più di quattro volte più svelta della 4 bit
 più veloce (2,1 contro 9,2 s col ritaglio; 0,25 contro 1,0 senza immagine).
+
+### 54.3 Da lettore: le quattro compressioni di llama.cpp sulle stesse 24 pagine (campo)
+
+Le 12 pagine di P1 del § 53 (6 antiche di W, 6 digitali pulite di D) e il sottoinsieme fisso del banco (12 pagine di 6 documenti, forma pulita), con
+l'istruzione del § 53.3 e l'impostazione finale del § 53.5 (le impostazioni contro lo swap; l'immagine limitata a 2.116 segni); una corsa alla volta,
+dalle 03:54 alle 05:43 del 9 dicembre, con la batteria ferma all'80 per cento (ingresso e carico entro lo 0,3 per cento: l'energia vale, indicativa
+per le finestre di 6-9 minuti con la sonda a un minuto). Metri di `misure_strade.py` e `banco_strade.py` (gli stessi del § 53.7 e del § 53.9), costi di
+`costi_q4.py` (§ 53), in `misure/20261209_0544_riassunto_strade/` del laboratorio. Nessuna pagina scambiata in nessuna corsa.
+
+| strada | secondi a pagina, P1 / banco (mediana) | lettura del prompt, segni al secondo | scrittura, segni al secondo | letti dal disco a pagina | memoria cablata | energia netta a pagina | parole perse su P1, antiche / digitali | parole perse sul banco (richiami di nota su 22) |
+|---|---|---|---|---|---|---|---|---|
+| Q4_K_M (nostra) | 42,7 / 36,8 | 114,6 | 35,1 | 14,0 GB | 16,6 GB | 0,54 Wh | 2,42 / 4,00 | 8,47 (16) |
+| UD-IQ4_XS (Unsloth) | 39,4 / 33,2 | 124,2 | 35,4 | 10,5 GB | 16,6 GB | 0,52 Wh | 2,32 / 4,76 | 8,39 (10) |
+| IQ4_XS con la mappa (nostra) | 37,1 / 31,1 | 127,3 | 39,9 | 8,9 GB | 16,6 GB | 0,30 Wh | 2,42 / 4,92 | 8,26 (10) |
+| IQ3_XXS con la mappa, tutta nella grafica (nostra) | 17,9 / 14,9 | 390,7 | 61,2 | 0,17 GB | 18,6 GB | 0,30 Wh | 7,86 / 4,96 | 8,24 (15) |
+
+**La stessa strada, sulle stesse pagine, cambia**: la Q4_K_M, stesso file, su P1 perdeva l'1,53 per cento delle parole la notte prima con le
+impostazioni di serie (§ 53.7) e il 3,20 in questa corsa con le impostazioni contro lo swap; la differenza sta su due pagine ISTAT con le tabelle (48
+parole perse contro 6, 64 contro 33) e su due antiche. Se venga dalle impostazioni o dalla variabilità da una corsa all'altra non si sa: la notte
+prima, cambiando le impostazioni, i testi di P1 erano già diversi su 4 pagine antiche su 6 e su una digitale (§ 53.13). Su P1, quindi, differenze
+di un paio di punti fra le strade non dicono niente (dedotto); sul banco la Q4_K_M ridà l'8,47 della notte prima.
+
+Che cosa dice. Le tre 4 bit leggono allo stesso modo, entro quella variabilità: sul banco dall'8,26 all'8,47 per cento di parole perse, sulle pagine
+antiche di P1 2,3-2,4. Le due compressioni a 4 bit più piccole leggono meno richiami di nota sul banco (10 su 22, la Q4_K_M 16). **La 3 bit tutta
+nella grafica legge il banco e le pagine digitali come le 4 bit, ma sulle pagine antiche perde molto di più** (7,86 per cento, su sei pagine:
+indicativo): quasi tutto da una pagina lunga, 165 parole perse su 1.737 (la Q4_K_M 12); una pagina della Gazzetta arriva al tetto di 8.192 segni. In
+compenso è più di due volte più svelta (17,9 s a pagina contro 42,7), legge il prompt tre volte e mezzo più in fretta, scrive 61 segni al secondo
+invece di 35 e non rilegge quasi niente dal disco. Fra le 4 bit, che tengono gli esperti in parte sul disco, va più svelta chi ne rilegge meno (da
+14,0 GB a pagina della Q4_K_M a 8,9 della IQ4_XS con la mappa). Energia a pagina: 0,30 Wh la IQ4_XS e la 3 bit, 0,52-0,54 la UD-IQ4_XS e la Q4_K_M.
