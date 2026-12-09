@@ -1193,8 +1193,8 @@
 - **Rif.**: BANCO_OCR § 54.4.
 
 ### 11.14 Guardare la pagina più in grande non cambia la lettura in modo chiaro
-- **Frase**: «Lasciando che Qwen 4 guardi la pagina più in grande, la lettura non cambia in modo chiaro, e ogni pagina chiede un terzo di tempo in
-  più.»
+- **Frase**: «Lasciando che Qwen 4 guardi la pagina più in grande, la lettura non cambia in modo chiaro, e ogni pagina chiede da un quarto a un terzo
+  di tempo in più.»
 - **Numero**: fino a 4.096 segni d'immagine invece dei 2.116 di serie: prompt da 2.164 a 2.840 segni (mediane); 42,7 → 57,6 s a pagina; parole perse
   sulle 12 pagine di prova 3,20 → 2,94 per cento; sul sottoinsieme del banco 36,8 → 46,2 s a pagina e 8,47 → 8,12 per cento.
 - **Prova**: campo (BANCO_OCR § 54.5). Sulle pagine di prova la differenza sta quasi tutta su una pagina con le tabelle (64 parole perse contro 45),
@@ -1205,21 +1205,21 @@
 
 ### 11.15 Un altro programma, Strata, con gli stessi file: quasi due volte più svelto, ma legge il disco tre volte di più
 - **Frase**: «Abbiamo provato anche un altro programma per far girare Qwen 4 sul Mac, Strata, compilato da noi. Con gli stessi file finisce la pagina
-  in poco più di venti secondi invece di quaranta, con meno energia; per farlo, però, legge dal disco tre volte di più, da trenta a quaranta gigabyte a
-  pagina.»
+  in poco più di venti secondi invece di quaranta, con meno energia; per farlo, però, legge dal disco tre volte di più, da trenta a più di quaranta
+  gigabyte a pagina.»
 - **Numero**: secondi a pagina sulle 12 pagine di prova 23,4 contro 39,4 e 42,7 (UD-IQ4_XS e Q4_K_M); lettura del prompt 811-818 segni al secondo,
   presa dal suo motore senza la codifica dell'immagine (llama.cpp 115-124, con la codifica: non si confrontano direttamente); letti dal disco a pagina
   29,7 e 41,7 GB contro 10,5 e 14,0; energia netta a pagina 0,21 e 0,37 Wh contro 0,52 e 0,54 (indicativo);
   da arbitro 2,6-2,7 s a dubbio contro 12,3-17,5, con la stessa scelta di llama.cpp in 111-116 dubbi su 120 col ritaglio; parole perse vicine a quelle
   di llama.cpp.
 - **Prova**: campo (BANCO_OCR § 54.6). Le sue «bozze dal suffisso», accese di serie, erano accese: la sua scrittura comprende quella previsione, che
-  però pesa poco (senza, in una corsa in più, esplorativa: 25,4 secondi a pagina invece di 23,4, parole perse identiche). Che legga tanto dal disco
-  perché prende gli esperti a pezzi grandi e in fila è dedotto.
+  però pesa poco (senza, in una corsa in più, esplorativa: 25,4 secondi a pagina invece di 23,4, parole perse identiche). Che riesca a leggere tanto
+  in fretta perché prende gli esperti a pezzi grandi e in fila è dedotto; perché ne legga più di llama.cpp non è stato indagato.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 54.6.
 
-### 11.16 MLX non è riuscito a preparare il modello in 24 GB
-- **Frase**: «Il terzo programma, MLX nella versione per Python, non è riuscito a preparare Qwen 4 su questo Mac: la conversione faceva scrivere sul
+### 11.16 MLX, così come l'abbiamo lanciato, non ha preparato il modello senza swap
+- **Frase**: «Il terzo programma, MLX nella versione per Python, su questo Mac non è arrivato a preparare Qwen 4: la conversione faceva scrivere sul
   disco, al posto della memoria, più di un gigabyte e mezzo in dieci secondi, e la nostra guardia l'ha fermata. Non l'abbiamo potuto misurare.»
 - **Numero**: conversione dall'FP8 ufficiale a 4 bit fermata dopo 9 secondi; 1,62 GiB scritti nello swap in 10 secondi; 4 pezzi del modello su 17
   già scritti.

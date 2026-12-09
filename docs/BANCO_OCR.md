@@ -5638,14 +5638,15 @@ dalle misure. *(Nota del 9 dicembre: fatto nel giro «Qwen 4, arbitro e strade»
   correttore (723 punti del banco del correttore, metodo § 1, domanda 4, «solo se avanza tempo»): non partito.
 - **Varianti esplorative del metodo non fatte**: i parametri della scheda (temperature 0,7, top_p 0,8, top_k 20, presence_penalty 1,5) sulle 12 pagine
   di P1; la Q3_K_S sulla qualità (solo il controllo della memoria); la testa MTP (non convertita), che potrebbe accelerare la generazione. *(Nota del
-  9 dicembre: la testa MTP convertita e misurata, § 54.4: accetta l'83 per cento dei segni proposti ma con gli esperti sul disco non accelera; i
+  9 dicembre: la testa MTP convertita e misurata, § 54.4: accetta più di otto segni proposti su dieci (dall'82 all'84 per cento) ma con gli esperti
+  sul disco non accelera; i
   parametri della scheda e la Q3_K_S restano da fare.)*
 - **Il limite dell'immagine** (§ 53.3): con llama.cpp Qwen 4 ha visto le pagine a circa 1.750 pixel (dedotto); una prova con `--image-max-tokens
   4096` (memoria permettendo) direbbe se sulle pagine fitte (Gazzetta a due colonne, quotidiano, note) legge meglio. La corsa di InferSSD è già, in
   parte, una lettura senza limite (12 pagine, altro motore), con esito misto: pagine antiche 2,35 per cento contro 3,69, digitali 6,43 contro 3,38;
   sul quotidiano, dove i due motori hanno visto quasi la stessa immagine (1.939 segni contro 1.910), InferSSD perde 23 parole, llama.cpp di serie 59 e
   nell'impostazione finale 12: lì conta l'impostazione, non l'immagine (dedotto). *(Nota del 9 dicembre: la prova con `--image-max-tokens 4096`
-  fatta sulle 12 pagine di P1 e sul sottoinsieme del banco, § 54.5: nessuna differenza chiara, pagina più lenta di un terzo.)*
+  fatta sulle 12 pagine di P1 e sul sottoinsieme del banco, § 54.5: nessuna differenza chiara, pagina più lenta da un quarto a un terzo.)*
 - **InferSSD e llama.cpp danno testi diversi con gli stessi pesi** (§ 53.7): da guardare pagina per pagina, prima di dire quale strada legge meglio.
   Il controllo della voce 14 (i testi di P1 prima e dopo il cambio d'impostazione) è fatto: identici su 2 pagine antiche su 6 e su 5 digitali su 6
   (§ 53.5, punto 3; § 53.7).
@@ -5803,7 +5804,8 @@ IQ4_XS, 0,36 la Q4_K_M, 0,41 la UD-IQ4_XS. La stessa Q4_K_M assorbe circa 50 W s
 ### 54.4 La testa MTP: accetta più di otto segni su dieci, ma non accelera (campo)
 
 La previsione di più segni per passo (MTP) con la testa convertita da noi dall'FP8 ufficiale (§ 54.1, Q8_0, 2,0 GB) sulla Q4_K_M e sulla IQ4_XS con
-la mappa, e con quella dentro il file della UD-IQ4_XS; `--spec-type draft-mtp --spec-draft-n-max 2`; le stesse 12 pagine di P1 e le stesse
+la mappa (la IQ4_XS con la MTP in più rispetto al metodo, in coda dall'inizio: registro delle deviazioni del giro, voce 23), e con quella dentro il
+file della UD-IQ4_XS; `--spec-type draft-mtp --spec-draft-n-max 2`; le stesse 12 pagine di P1 e le stesse
 impostazioni del § 54.3; dalle 05:43 alle 06:06 e dalle 06:58 alle 07:07 del 9 dicembre. Le velocità sono quelle che il server scrive per ogni
 pagina (mediane delle 11 pagine dopo la prima).
 
@@ -5866,8 +5868,8 @@ pagina (indicativo); parole perse 8,12 per cento contro 8,47, richiami di nota 1
   non si usa (decisione del maintainer).
 - **Le bozze dal suffisso erano accese** (campo; fonte, il sorgente; registro delle deviazioni del giro, voce 20). Con un pacchetto nativo Strata
   vuole `--spec 2`, e con quello, di serie, propone segni copiandoli dal testo già visto, che il modello verifica; si spengono solo con
-  `--suffix-draft 0`. Sulle pagine di P1 sono stati accettati 985 segni proposti su 1.989, circa il 9 per cento dei segni scritti; sul banco 505 su
-  953, circa il 6 per cento. **La velocità di scrittura di Strata comprende quindi una previsione che llama.cpp non aveva**; il sorgente avverte che
+  `--suffix-draft 0`. Con la UD-IQ4_XS sulle pagine di P1 sono stati accettati 985 segni proposti su 1.989, circa il 9 per cento dei segni scritti,
+  sul banco 505 su 953, circa il 6 per cento; con la Q4_K_M 774 su 1.549 e 540 su 984, circa il 7 e il 6 per cento. **La velocità di scrittura di Strata comprende quindi una previsione che llama.cpp non aveva**; il sorgente avverte che
   così il testo può differire di poco da quello senza previsione (per un'altra scheda; per questo Mac non verificato).
 - **Da arbitro**: il server non ha la grammatica; la cifra si ottiene con `logit_bias` +100 sulle tre cifre e le loro probabilità con
   `allowed_token_ids`, rinormalizzate fra le tre; il ritaglio è ingrandito prima ad almeno 1.024 segni (Strata non ha un minimo di segni d'immagine).
@@ -5896,16 +5898,18 @@ così come risponde, errori dopo 30 e 22 su 23.
 `--suffix-draft 0` sulle 12 pagine di P1, 07:15-07:21, l'ultima corsa del giro): 25,4 s a pagina invece di 23,4 (in tutto 346 s invece di 333),
 scrittura 39,3 segni al secondo invece di 41,0, 31,8 GB letti dal disco a pagina, 0,24 Wh a pagina; nessuna bozza nel registro del motore; parole perse
 identiche (3,84 per cento, antiche 2,58, digitali 5,15), testo diverso su una pagina su 12. **Le bozze dal suffisso pesano poco**: senza, la
-scrittura rallenta di circa un ventesimo e il tempo a pagina cresce di meno di un decimo (mediane). Anche la lettura del prompt è cambiata (906 segni al secondo invece di 811), senza
-che le bozze c'entrino: i tempi variano anche a testi identici (§ 54.3).
+scrittura rallenta di circa un ventesimo e il tempo a pagina cresce di meno di un decimo (mediane). Anche la lettura del prompt è cambiata (906 segni
+al secondo invece di 811), senza che le bozze c'entrino (dedotto: le bozze toccano la scrittura, non la lettura del prompt): nella corsa con le bozze
+la lettura del prompt andava, pagina per pagina, da 703 a 912 segni al secondo (quartili), e 906 sta dentro (campo).
 
 Che cosa dice. **Con gli stessi file Strata va molto più svelta di llama.cpp**: una pagina in 23 secondi invece di 39-43, un dubbio da arbitro in 2,6
 secondi invece di 12,3, con meno energia a pagina (0,21 e 0,37 Wh contro 0,52 e 0,54; indicativo). Le velocità del prompt non si confrontano
 direttamente: quella di Strata (811-818 segni al secondo) viene dal suo motore e non comprende la codifica dell'immagine, che fa `strata-vision`
 prima; quella di llama.cpp la comprende (dedotto dai due sorgenti, `terminal/serve/server.py` di Strata e il server di llama.cpp, § 54.4). Il tempo a
 pagina e a dubbio, preso dal client, comprende tutto in tutti e due. Scrive un po' più in fretta (41 segni al
-secondo contro 35), ma lì conta anche la previsione dal suffisso. **Legge però dal disco tre volte di più**: 30-42 GB a pagina, 14,7 GB a dubbio; in
-tutta la corsa da arbitro (7 minuti) SMART conta 2,5 TB letti (dedotto: Strata legge gli esperti a pezzi grandi e in fila, quasi alla velocità del
+secondo contro 35), ma lì conta anche la previsione dal suffisso. **Legge però dal disco molto di più**: da lettore tre volte tanto (30-42 GB a
+pagina contro 10,5-14,0); da arbitro col ritaglio da una volta e mezza a due volte e mezza (14,7 e 17,5 GB a dubbio contro 6,1 e 12,4); in tutta la
+corsa da arbitro con la UD-IQ4_XS (7 minuti) SMART conta 2,5 TB letti (dedotto: Strata legge gli esperti a pezzi grandi e in fila, quasi alla velocità del
 disco, mentre llama.cpp li prende a pezzetti dalla mappatura in memoria); dei 16,4 TB letti in tutto il giro (SMART), 7,9 sono delle corse di
 Strata. Le letture non consumano il disco come le scritture (dedotto). Nella corsa
 di P1 con la UD-IQ4_XS sono finite nello swap circa 0,44 GB in 6 minuti (sotto la guardia); nelle altre niente. Parole perse: vicine a quelle di
@@ -5938,7 +5942,7 @@ una conversione a pezzi, un file alla volta, potrebbe evitarlo, ma non è stata 
 ### 54.9 Riproducibilità
 
 Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/`: metodo `metodo/METODO_congelato_1911.md` `35e5f2b0…`, registro delle
-deviazioni (22 voci), `DIARIO.md`. **Pesi di stanotte** (`registri/impronte_pesi.txt`, sha256): IQ4_XS con la mappa 18.937.912.992 byte `be80197f…`,
+deviazioni (23 voci), `DIARIO.md`. **Pesi di stanotte** (`registri/impronte_pesi.txt`, sha256): IQ4_XS con la mappa 18.937.912.992 byte `be80197f…`,
 IQ3_XXS con la mappa 13.781.812.896 byte `27edf5dc…`, testa MTP Q8_0 2.005.577.856 byte `74b846ce…`, mappa d'importanza 395.708.384 byte
 `6ba86ff4…`; i GGUF del § 53 con le impronte del § 53.14; la UD-IQ4_XS di Unsloth con quelle del § 54.0. **Programmi**: llama.cpp `8b8662c`
 (`llama-server` `9f82fab6…`); Strata `e654c315` con metal-cpp `f567ed83` (`strata` `08c89854…`, `strata-vision` `2af94608…`; comandi
@@ -5950,4 +5954,5 @@ IQ3_XXS con la mappa 13.781.812.896 byte `27edf5dc…`, testa MTP Q8_0 2.005.577
 stato termico in `registri/termico.log`. **Misure**: `misure/20261209_0618_riassunto_strade/` (le strade di llama.cpp, la MTP e l'immagine grande su
 P1), `misure/20261209_0648_riassunto_strade/` (con Strata), `misure/20261209_0659_strade_banco/` (il banco con l'immagine grande),
 `misure/20261209_0721_riassunto_strade/` (il riassunto finale, con tutte le corse); ogni riassunto si rifà dalle uscite con
-`strumenti/riassunto_strade.sh`.
+`strumenti/riassunto_strade.sh`. Le cartelle delle misure hanno nel nome giorno e ora (`AAAAMMGG_HHMM`); il commit del repo (`79799f0`) sta nel nome delle uscite da
+cui sono calcolate. La cartella `misure/20261209_0659_banco_img4096/` è un tentativo fallito (il Python del repo, senza numpy), da non usare.

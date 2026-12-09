@@ -291,8 +291,8 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
 **Build:** invariate. iPad ultima **69**, prossima **70**; Mac ultima **6**, prossima **7**. Nessuna build, nessun caricamento; codice delle app non
 toccato (il diff da `79799f0` cambia solo `docs/`). Ramo `chore/banco-qwen4-arbitro-20261208` da `79799f0`, pubblicato a ogni voce finita, fuso in
 avanti veloce in main dopo la revisione indipendente e poi cancellato. Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/`
-(`DIARIO.md`; `metodo/METODO_congelato_1911.md` con l'impronta `35e5f2b0…` e il registro delle deviazioni, 22 voci; strumenti con le impronte,
-quelli dei conti dall'01:14 del 9 dicembre; uscite e misure in cartelle nuove col prefisso `20261208_79799f0`; impronte dei pesi di stanotte in
+(`DIARIO.md`; `metodo/METODO_congelato_1911.md` con l'impronta `35e5f2b0…` e il registro delle deviazioni, 23 voci; strumenti con le impronte,
+quelli dei conti dall'01:14 del 9 dicembre; uscite in `uscite/20261208_79799f0_*`, misure in `misure/20261209_*`; impronte dei pesi di stanotte in
 `registri/impronte_pesi.txt`; riepilogo per OCR Lab in `referto/RIEPILOGO_OCR_LAB.md`, solo numeri, condivisibile così com'è).
 
 **La decisione 43** (all'apertura del giro, `docs/LAYER2_PRODUCT_DECISIONS.md` § 12.16): sistema minimo 26 per iPhone, iPad e Mac; l'attuazione nel
@@ -317,22 +317,23 @@ dove solo un terzo dei dubbi è stato giudicato, l'1,2 e lo 0,8. Nelle app non c
 che rileggono parte degli esperti dal disco, in 9-18 s; sui 120 dubbi fissi le compressioni scelgono come la Q4_K_M in più di otto casi su dieci. Da
 lettore le tre 4 bit leggono allo stesso modo (37-43 s a pagina); la 3 bit, a metà delle pagine, è più di due volte più svelta (18 s; in tutto una
 volta e mezza, per una pagina scritta fino al limite di 8.192 segni) e legge come le altre i libri e le pagine digitali, ma su una pagina antica lunga
-perde 165 parole su 1.737. La testa MTP (nostra, dall'FP8; provata con tre strade a 4 bit) accetta più di otto segni proposti su dieci ma non
-accelera, con gli esperti sul disco (con la Q4_K_M la scrittura scende da 35 a 26 segni al secondo; con le altre due resta uguale e la pagina chiede
-6 secondi in più); l'immagine fino a 4.096 segni non cambia la lettura in modo chiaro e allunga la pagina di un terzo. *Strata 0.2.28* (compilato da
-noi), coi file di llama.cpp, fa una pagina in 23 s invece di 39-43 e un dubbio da arbitro in 2,6-2,7 s invece di 12,3-17,5, con meno energia, ma
-rilegge il disco tre volte di più (30-42 GB a pagina; 2,5 TB in sette minuti da arbitro); le sue bozze dal suffisso, accese di serie, pesano poco
+perde 165 parole su 1.737. La testa MTP (la nostra, dall'FP8, con la Q4_K_M e la IQ4_XS; quella dentro il file di Unsloth con la UD-IQ4_XS) accetta
+più di otto segni proposti su dieci ma non accelera, con gli esperti sul disco (con la Q4_K_M la scrittura scende da 35 a 26 segni al secondo; con
+le altre due resta uguale e la pagina chiede 6 secondi in più); l'immagine fino a 4.096 segni non cambia la lettura in modo chiaro e allunga la
+pagina di un terzo su P1, di un quarto sul banco. *Strata 0.2.28* (compilato da noi), coi file di llama.cpp, fa una pagina in 23 s invece di 39-43 e
+un dubbio da arbitro in 2,6-2,7 s invece di 12,3-17,5, con meno energia, ma da lettore rilegge il disco tre volte di più (30-42 GB a pagina; da
+arbitro da una volta e mezza a due volte e mezza col ritaglio, 2,5 TB in sette minuti); le sue bozze dal suffisso, accese di serie, pesano poco
 (senza, in una corsa in più: 25,4 s a pagina invece di 23,4, parole perse identiche). *MLX* (mlx-vlm 0.8.4): la conversione è stata fermata dalla
 guardia dello swap dopo 9 secondi; lettore e arbitro non fatti. **Velocità per il confronto con un PC**: la 3 bit tutta nella grafica legge il
 prompt a 391 segni al secondo e scrive a 61; le 4 bit 115-127 e 35-40 (con llama.cpp la lettura del prompt comprende la codifica dell'immagine;
 dedotto dal sorgente); Strata con le 4 bit 811-818 e 41 (senza la codifica dell'immagine e con le bozze dal suffisso: non si confronta
-direttamente); una scheda Nvidia non l'abbiamo misurata. Le parole perse non distinguono le strade: con lo stesso file e le stesse impostazioni il
+direttamente); una scheda Nvidia non l'abbiamo misurata. Salvo quella pagina, le parole perse non distinguono le strade: con lo stesso file e le stesse impostazioni il
 testo è identico al byte da una notte all'altra, ma basta cambiare i calcoli (impostazioni, MTP, immagine) perché cambi su metà delle pagine, di un
 punto o due (revisione indipendente, quarta passata: l'1,53 per cento della notte prima contro il 3,20 di stanotte veniva dal metro, non da una
 variabilità fra corse).
 
 **Gli intoppi della notte**: (1) dalle 22:49 alle 23:21 l'alimentatore collegato non ha dato corrente (la spina spostata nella presa accanto; il
-Mac col limite di carica all'80 per cento era al 100 e scendeva verso il limite): corse ferme dalle 23:02 alle 23:23, poi una **guardia della
+Mac col limite di carica all'80 per cento era al 100 e scendeva verso il limite; quale delle due non si sa): corse ferme dalle 23:02 alle 23:23, poi una **guardia della
 corrente** che le ferma da sola; l'energia delle corse pilota delle 4 bit, fatte con la batteria in carica, ricontata col carico del sistema (409 →
 231 J, 175 → 140 J); (2) l'eseguibile di llama.cpp b11429 dei giudici di novembre era stato tolto dalla pulizia del 7 dicembre: ricompilato dalla
 stessa sorgente e con lo stesso compilatore, controllato su 100 giudizi di novembre (uguali 100 su 100); (3) la guardia dello swap ha fermato Gemma
@@ -346,19 +347,23 @@ scritta in sei punti dei documenti e corretta dopo la quarta revisione.
 **Convivenza**: via libera del maintainer dalle 18:48 alle 11, Mac in esclusiva; `MAC_IN_USO` mai presente (le attese delle 23:02-23:12 erano per
 il file di pausa delle misure, messo da me per l'episodio della corrente); il maintainer ha scritto durante quell'episodio. La guardia dello swap ha
 fermato due corse (Gemma alle 01:36, la conversione MLX alle 06:48). Stato termico «fair» (1) per circa quattro ore e mezza fra le 20:00 e l'01:46,
-durante le corse lunghe della 3 bit, mai oltre. Corse una alla volta, staccate, nel recinto senza rete: zero byte all'esterno in tutte. Spazio
+quasi tre ore e mezza durante le corse lunghe della 3 bit e quasi un'ora durante i giudici di novembre sulla prova, mai oltre. Corse una alla volta,
+staccate, nel recinto senza rete: zero byte all'esterno in tutte le corse con la sonda di rete; le sei passate della via GLM per la misura sul flusso
+e la compilazione di b11429, nel recinto, non avevano la sonda. Spazio
 libero vero mai sotto i 124 GB all'inizio delle corse. SMART: dalle 18:59 dell'8 dicembre alle 07:21 del 9 letti 16,4 TB (7,9 dalle corse di Strata)
 e scritti 120 GB (dedotto: le letture non consumano il disco come le scritture). Tetto delle 9:15 rispettato: l'ultima corsa nuova è partita alle
 07:15:30 ed è finita alle 07:21:31; dopo, solo documenti, revisione e fusione.
 
 **Revisione indipendente** (sotto-agenti nuovi, sola lettura, con le regole delle cartelle protette e della prudenza; referti in
-`referto/revisione/` del laboratorio): cinque passate, tutte le voci da correggere corrette (registro delle deviazioni, voci 16, 18, 19 e 22).
+`referto/revisione/` del laboratorio): cinque passate, tutte le voci da correggere corrette (registro delle deviazioni, voci 16, 18, 19, 22 e 23).
 La prima (fino all'01:11) sulla parte dell'arbitro: l'energia, i GiB, le etichette, il raggruppamento per famiglie, la dichiarazione dell'eccezione
 Unsloth; la seconda (fino alle 02:20): la scelta delle soglie, «sbaglia meno», la frase sulla batteria, il controllo di b11429; la terza (fino alle
 03:38): la misura sulla pagina diluita (in testa ora le pagine coi dubbi della prova), gli intervalli per volume, i confronti fra regole senza
 intervallo sulla differenza; la quarta (06:15-06:55) sulla seconda parte: la «variabilità fra corse» che non c'era (testi identici al byte; la
 differenza veniva dal metro), l'energia della IQ4_XS senza immagine, rimandi a parti non ancora scritte, la pagina al tetto, «pezzetti» nelle frasi
-per la radio, le impronte; la quinta, finale, su tutto il ramo e su questo STATO (referto `REVISIONE_5.md`).
+per la radio, le impronte; la quinta, finale, su tutto il ramo e su questo STATO (07:28-08:0x): l'elenco dei file da togliere, che nominava cartelle
+con dentro anche le schede e i registri da tenere, le letture del disco di Strata da arbitro, le bozze per file, lo stato termico, la sonda di rete
+(referto `REVISIONE_5.md`).
 
 **Che cosa resta**: lo studio delle righe che legge solo Apple (metodo, § 1.7) e la terza parte (le 33 pagine della D rovinata, i parametri della
 scheda, altre pagine della Q8_0) non fatti; MLX non misurato; i 5.971 dubbi della prova oltre il prefisso non giudicati; nessun intervallo sulla
@@ -367,14 +372,16 @@ Strata solo con due file (BANCO_OCR § 54.8, BANCO_CORRETTORE § 8.8).
 
 **Domande aperte per il maintainer**: (1) rivalutare il **panorama dei motori per Apple** — MLX in versione Swift, Core AI su macOS 27 e Strata —
 partendo dai dati di questo giro (BANCO_OCR § 54): Strata coi file di llama.cpp va quasi due volte più svelta da lettore e da cinque a sei volte da
-arbitro, ma rilegge il disco tre volte di più; la conversione di MLX in Python non sta nei 24 GB senza swap. (2) Se verificare su dubbi nuovi la
-regola «il voto solo sui libri», nata guardando la prova (BANCO_CORRETTORE § 8.8).
+arbitro col ritaglio, ma da lettore rilegge il disco tre volte di più; la conversione di MLX in Python, lanciata tutta insieme, ha scritto nello swap
+ed è stata fermata (a pezzi, un file alla volta, non provata). (2) Se verificare su dubbi nuovi la regola «il voto solo sui libri», nata guardando la
+prova (BANCO_CORRETTORE § 8.8).
 
 **I file del modello che si possono togliere** (elenco letterale, **non tolti**; dimensioni in GB da 10^9; le misure e le uscite restano):
 - inutilizzabili: `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/pesi.noindex/mlx/q4/` (8,38: la conversione MLX interrotta, 4 pezzi
-  su 17); `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/pesi.noindex/gguf_8b8662c_stasera/Qwen4-35B-A3B-tronco-IQ3_XXS-imat.gguf`
-  (0,36: il primo tentativo della 3 bit, fermato); `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/pesi.noindex/hf_Qwen4-35B-A3B_e45bb952/` (0,40:
-  pezzi di uno scaricamento interrotto del 7 dicembre);
+  su 17, nient'altro dentro); `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/pesi.noindex/gguf_8b8662c_stasera/Qwen4-35B-A3B-tronco-IQ3_XXS-imat.gguf`
+  (0,36: il primo tentativo della 3 bit, fermato); in `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/pesi.noindex/hf_Qwen4-35B-A3B_e45bb952/` i
+  quattro `model-00009-of-00033.safetensors.part`, `model-00010-of-00033.safetensors.part`, `model-00031-of-00033.safetensors.part`,
+  `model-00032-of-00033.safetensors.part` (0,40: pezzi di uno scaricamento interrotto del 7 dicembre; resta `_api_revisione.json`);
 - rifacibili in pochi minuti: `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/ambienti/strata/prep/` (21,57: la vista del tronco per
   Strata, 19,92, e i due pacchetti);
 - i modelli di stanotte, in `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/pesi.noindex/gguf_8b8662c_stasera/`:
@@ -382,12 +389,15 @@ regola «il voto solo sui libri», nata guardando la prova (BANCO_CORRETTORE § 
   `Qwen4-35B-A3B-mtp-Q8_0.gguf` (2,01), `imatrix_Q8_0_calib50x2048.gguf` (0,40; rifarla costa 22 minuti);
 - i modelli del 7 dicembre: `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/pesi.noindex/gguf_8b8662c/` (109,80: tronco Q8_0, Q4_K_M, Q3_K_S,
   Q2_K, tabella n-gram e visione; da lì si rifanno anche le compressioni di stanotte);
-- i pesi scaricati l'8 dicembre, in `~/Developer/scabopdf-mac-lab/qwen4_completamento_20261208/pesi.noindex/`: `hf_Qwen4-35B-A3B-FP8_aeea6b31/`
-  (60,20: l'FP8 ufficiale, si riscarica con le impronte), `unsloth_Qwen4-35B-A3B-GGUF_252c8a4e/` (32,94: l'eccezione Unsloth; la scheda
-  `ECCEZIONE_UNSLOTH.md`, che sta dentro, va tenuta), `unsloth_85a51187_confronto/` (0,59).
+- i pesi scaricati l'8 dicembre, in `~/Developer/scabopdf-mac-lab/qwen4_completamento_20261208/pesi.noindex/`: in `hf_Qwen4-35B-A3B-FP8_aeea6b31/` i
+  33 file da `model-00001-of-00033.safetensors` a `model-00033-of-00033.safetensors` (60,17: l'FP8 ufficiale, si riscarica con le impronte), insieme
+  alla vista `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/pesi.noindex/mlx/vista_fp8/` (collegamenti fisici agli stessi file e il config
+  rifatto per MLX: lo spazio dell'FP8 torna libero solo togliendo tutte e due); in `unsloth_Qwen4-35B-A3B-GGUF_252c8a4e/` i tre file
+  `UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf`, `UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf` e `mmproj-BF16.gguf` (32,94:
+  l'eccezione Unsloth); in `unsloth_85a51187_confronto/` il solo `UD-IQ4_XS-00001_byte_19155584096_19749470304_85a51187.bin` (0,59).
 
-In tutto circa 269 GB. La vista `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/pesi.noindex/mlx/vista_fp8/` ha collegamenti fisici ai
-file dell'FP8: da sola non occupa spazio, ma lo spazio dell'FP8 torna libero solo togliendo tutte e due.
+In tutto circa 269 GB. **Restano** in ogni cartella i registri e le schede: `ECCEZIONE_UNSLOTH.md`, i `_api_revisione*.json`, i
+`_riepilogo_*.json`, il `…85a51187.bin.esito.json` (il risultato del confronto) e i testi (licenze, README, configurazioni: pochi kB).
 
 ---
 

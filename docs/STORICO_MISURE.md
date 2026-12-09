@@ -470,9 +470,11 @@ ritaglio, indicativo); UD-IQ4_XS di Unsloth 13,6 e 2,7 s (231 J col ritaglio, in
 
 **Le strade da lettore** (BANCO_OCR §§ 54.3-54.5; campo): le 12 pagine di P1 del § 15 (6 antiche, 6 digitali pulite) e il sottoinsieme fisso del
 banco (12 pagine di libri in forma pulita, 10 con la verità), con l'istruzione del § 15, le impostazioni contro lo swap e l'immagine fino a 2.116
-segni salvo dove detto; llama.cpp `8b8662c` (`llama-server` `9f82fab6…`); il 9 dicembre dalle 03:54 alle 06:18, una corsa alla volta, batteria ferma
-all'80 per cento; conti in `misure/20261209_0618_riassunto_strade/` del laboratorio, coi metri del § 15. File: IQ4_XS (18,94 GB) e IQ3_XXS (13,78 GB)
-con la mappa d'importanza (0,40 GB), nostri, dal tronco Q8_0 del § 15; testa MTP Q8_0 (2,0 GB), nostra, dall'FP8 ufficiale; UD-IQ4_XS di Unsloth,
+segni salvo dove detto; llama.cpp `8b8662c` (`llama-server` `9f82fab6…`); il 9 dicembre dalle 03:54 alle 07:07, una corsa alla volta, batteria ferma
+all'80 per cento; conti in `misure/20261209_0618_riassunto_strade/` del laboratorio, coi metri del § 15, e, per la IQ4_XS con la testa MTP e il banco
+con l'immagine grande, in `misure/20261209_0721_riassunto_strade/` e `misure/20261209_0659_strade_banco/`. File: IQ4_XS (18,94 GB) e IQ3_XXS (13,78 GB)
+con la mappa d'importanza (0,40 GB), nostri, dal tronco Q8_0 del § 15; testa MTP Q8_0 (2,0 GB), nostra, dall'FP8 ufficiale, con la Q4_K_M e la IQ4_XS
+(la UD-IQ4_XS ha la sua); UD-IQ4_XS di Unsloth,
 revisione `252c8a4e…`, con le impronte nel BANCO_OCR § 54.0 (eccezione dichiarata, solo al banco). Energia indicativa: finestre di 6-13 minuti con la
 sonda a un minuto. Tempi: mediane delle 11 pagine dopo la prima. Impronte degli strumenti dei conti della seconda parte (in
 `misure/20261209_0648_riassunto_strade/IMPRONTE_STRUMENTI.txt`): `riassunto_strade.sh` `400ee692…`, `misure_strade.py` `b6554c08…`,
@@ -495,12 +497,14 @@ Con lo stesso file e le stesse impostazioni la Q4_K_M scrive al byte gli stessi 
 prima su P1 veniva da corse sui documenti interi, dove il metro conta anche le pagine vicine, e non si confronta (BANCO_OCR § 54.3). Cambiando solo
 le impostazioni, sullo stesso file, P1 passa da 3,69 e 3,38 a 2,42 e 4,00 (antiche e digitali, BANCO_OCR § 53.7): le differenze fra le strade su P1
 stanno dentro questo, salvo la 3 bit sulle pagine antiche (una pagina lunga: 165 parole perse su 1.737). Con la MTP il testo cambia su 7, 6 e 6 pagine
-su 12 (Q4_K_M, UD-IQ4_XS, IQ4_XS; segni proposti accettati 83,2, 83,5 e 81,9 per cento), con l'immagine grande su 10. Sul banco, con lo stesso metro (§ 15): GLM grezzo 7,77, Xiaomi 7,31, Surya 7,60. La MTP accetta l'83 per cento dei
-segni proposti ma non accelera, con gli esperti in parte sul disco.
+su 12 (Q4_K_M, UD-IQ4_XS, IQ4_XS; segni proposti accettati 83,2, 83,5 e 81,9 per cento), con l'immagine grande su 10. Sul banco, con lo stesso
+metro (§ 15): GLM grezzo 7,77, Xiaomi 7,31, Surya 7,60. La MTP accetta più di otto segni proposti su dieci ma non accelera, con gli esperti in parte
+sul disco.
 
 **Le strade da arbitro sull'insieme fisso** (BANCO_CORRETTORE § 8.7; campo): 120 dubbi dello sviluppo (seme «20261208|fisso», 23 errori), modi col
 ritaglio e senza immagine; per la IQ3_XXS giudizi, tempi ed energia della corsa dello sviluppo (723 dubbi, i 120 compresi); conti in
-`misure/20261209_0544_riassunto_strade/` e, per Strata, `misure/20261209_0648_riassunto_strade/`.
+`misure/20261209_0544_riassunto_strade/` e, per Strata, `misure/20261209_0648_riassunto_strade/` (UD-IQ4_XS) e `misure/20261209_0721_riassunto_strade/`
+(Q4_K_M).
 
 | strada | stessa scelta della Q4_K_M, col ritaglio / senza immagine | errori dopo così come risponde, su 23 | secondi a dubbio | energia netta a dubbio |
 |---|---|---|---|---|
@@ -512,7 +516,7 @@ ritaglio e senza immagine; per la IQ3_XXS giudizi, tempi ed energia della corsa 
 | Strata con la Q4_K_M | 92,5 / 95,0 per cento | 30 / 22 | 2,72 / 0,79 | circa 95 J (indicativo) / non vale |
 
 **Strata 0.2.28** (BANCO_OCR § 54.6; campo): compilato da noi (`strata` `08c89854…`, `strata-vision` `2af94608…`), coi nostri file e con la
-UD-IQ4_XS; MTP spenta, ma le bozze dal suffisso accese di serie (registro delle deviazioni del giro, voce 20); dalle 06:19 alle 06:48. Da lettore, con
+UD-IQ4_XS; MTP spenta, ma le bozze dal suffisso accese di serie (registro delle deviazioni del giro, voce 20); dalle 06:19 alle 07:21. Da lettore, con
 la UD-IQ4_XS e con la Q4_K_M: 23,4 s a pagina su P1 (llama.cpp 39,4 e 42,7), lettura del prompt 811 e 818 segni al secondo (dal motore, senza la
 codifica dell'immagine: non si confronta con quella di llama.cpp), scrittura 41, 29,7 e 41,7
 GB letti dal disco a pagina, 0,21 e 0,37 Wh a pagina (indicativo); parole perse su P1 3,84 e 3,81, sul banco 7,99 (11 richiami) e 8,57 (12). Da

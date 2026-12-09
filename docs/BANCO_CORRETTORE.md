@@ -658,8 +658,9 @@ sulla differenza, non è stato fatto.
 Le stesse domande (modi A e B) su 120 dubbi dello sviluppo estratti col seme «20261208|fisso» (23 errori della lettura di oggi), con le altre
 compressioni di llama.cpp e con Strata. Per la IQ3_XXS giudizi, tempi, energia e letture sono quelli della corsa dello sviluppo (723 dubbi, i 120
 compresi; batteria ferma al 100 per cento, § 8.2; senza immagine una finestra di 3 minuti, e sulla prova, 6 minuti e mezzo, 14,7 J). Corse da 20 a
-48 minuti, batteria ferma all'80 per cento. L'energia (carico del sistema, sonda a un minuto) vale per modo, sulla sua finestra: col ritaglio da 18
-a 35 minuti; senza immagine 13 minuti la Q4_K_M, quasi 6 la UD-IQ4_XS, meno di 2 la IQ4_XS (i suoi 21 J sono indicativi). Conti in
+48 minuti (Strata 7), batteria ferma all'80 per cento. L'energia (carico del sistema, sonda a un minuto) vale per modo, sulla sua finestra: col
+ritaglio da 18 a 35 minuti; senza immagine 13 minuti la Q4_K_M, quasi 6 la UD-IQ4_XS, meno di 2 la IQ4_XS (i suoi 21 J sono indicativi); Strata col
+ritaglio poco più di 5 minuti (indicativo), senza immagine un minuto e mezzo (non vale). Conti in
 `misure/20261209_0544_riassunto_strade/` del laboratorio (`accordo_strade.py`, `costi_arbitro.py`); Strata in `misure/20261209_0648_riassunto_strade/`
 (la UD-IQ4_XS) e `misure/20261209_0721_riassunto_strade/` (la Q4_K_M).
 
@@ -674,7 +675,8 @@ a 35 minuti; senza immagine 13 minuti la Q4_K_M, quasi 6 la UD-IQ4_XS, meno di 2
 
 Che cosa dice. Le compressioni scelgono come la Q4_K_M in una gran parte dei dubbi: la 3 bit nell'83-84 per cento, le due 4 bit nell'83-93. Così come
 rispondono, gli errori dopo vanno, su 23 di partenza, da 23 a 29 col ritaglio e da 17 a 27 senza immagine (la 3 bit 27, le due 4 bit più piccole 17
-e 18, la Q4_K_M 24): senza un intervallo, su 120 dubbi e 23 errori, non si dice quale compressione giudichi meglio. Il costo invece cambia molto: col
+e 18, la Q4_K_M 24; Strata 24 e 30 col ritaglio, 15 e 22 senza immagine): senza un intervallo, su 120 dubbi e 23 errori, non si dice quale
+compressione, o quale motore, giudichi meglio. Il costo invece cambia molto: col
 ritaglio la 3 bit tutta nella grafica fa un dubbio in un ottavo del tempo della Q4_K_M e con metà dell'energia (senza immagine in un ventottesimo e
 con circa un sesto); fra le 4 bit va più svelta chi rilegge meno dal disco (da 12,4 GB a dubbio della Q4_K_M a 3,3 della IQ4_XS con la mappa; il nesso
 è dedotto). Strata, con gli stessi file, sceglie come llama.cpp in 116 e 107 dubbi su 120 con la UD-IQ4_XS (col ritaglio e senza immagine) e in 111 e
@@ -703,7 +705,7 @@ senza immagine, su un minuto e mezzo, non vale). MLX non è stato misurato: la c
 ### 8.9 Per rifare i conti
 
 Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/`: metodo `metodo/METODO_congelato_1911.md` (`35e5f2b0…`), registro delle
-deviazioni `metodo/REGISTRO_DEVIAZIONI.md` (22 voci), `DIARIO.md`. **Dati**: `dati/dev_723.jsonl` `5b2383f3…` (i 723 dubbi di novembre),
+deviazioni `metodo/REGISTRO_DEVIAZIONI.md` (23 voci), `DIARIO.md`. **Dati**: `dati/dev_723.jsonl` `5b2383f3…` (i 723 dubbi di novembre),
 `dati/dev_723_alto.jsonl` `fb484374…` (gli stessi, coi ritagli alti), `dati/prova_1500.jsonl` `f2586de8…` (il prefisso della prova, 1.512 dubbi),
 `dati/fisso_120.jsonl` `0b4bf37f…` (l'insieme fisso). **Motori e pesi**: llama.cpp `8b8662c` (`llama-server` `9f82fab6…`); per i giudici di novembre
 b11429 ricompilato (`f870cafd…`), coi loro pesi; Qwen 4 IQ3_XXS con la mappa d'importanza, 13.781.812.896 byte, sha256 `27edf5dc…` (le impronte degli
