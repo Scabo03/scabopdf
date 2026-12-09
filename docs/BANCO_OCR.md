@@ -5814,3 +5814,61 @@ Con `--image-max-tokens 4096` la Q4_K_M vede la pagina più grande: il prompt pa
 (antiche 2,51, digitali 3,38) contro 3,20 (2,42 e 4,00) con il limite di serie. **Nessuna differenza chiara**: una delle due pagine ISTAT con le
 tabelle perde meno (45 parole contro 64), le altre pagine digitali uguali, le antiche quasi; dentro la variabilità da una corsa all'altra del § 54.3
 (dedotto). Sul sottoinsieme del banco la stessa prova non è stata fatta (era in coda dopo Strata e MLX).
+
+### 54.6 Strata 0.2.28: legge il prompt quasi sette volte più in fretta di llama.cpp, rileggendo il disco tre volte di più (fonte e campo)
+
+**Come l'abbiamo fatto girare.**
+- **Compilazione** (campo, 8 dicembre, 19:36): il motore per il Mac (`engine/metal`, forma `q4_lite`, con metal-cpp di Apple) e il lettore
+  d'immagini `strata-vision`, con CMake e Ninja del laboratorio, nel recinto senza rete; la compilazione non scarica niente (sorgente letto da un
+  sotto-agente, `fonti/REFERTO_STRATA_COMPILAZIONE.md` del laboratorio). `strata --version` «0.1.74-metal», `--geometry` «q4_lite»; esperti Q4_K,
+  Q6_K e IQ4_XS «supported». Impronte: `strata` `08c89854…`, `strata-vision` `2af94608…`.
+- **Preparazione** (campo, 9 dicembre, 06:18-06:19), con gli strumenti del repository di Strata e il Python di un nostro ambiente: per la UD-IQ4_XS
+  una vista del tronco a 40 blocchi senza la testa MTP (`qwen4_split_gguf.py`, 19,92 GB, 29 s) e il pacchetto delle parti dense (`iq_pack.py`, 0,81
+  GB); per la nostra Q4_K_M solo il pacchetto (0,81 GB); un profilo neutro degli esperti (`qwen4_neutral_profile.py`).
+- **Avvio**: il server Python del repository (`serve/server.py`, `RUN_UD.json` `758d07a3…`), motore e visione sulla GPU, immagine fino a 2.116
+  segni come llama.cpp, esperti letti dal disco a richiesta (`--mmap-experts`, una cache di 64 esperti nella grafica), contesto di 16.384 segni,
+  nessun riuso del prompt, **MTP spenta**; `STRATA_NO_ACQUIRE=1`, `STRATA_UPDATE_CHECK=0`, `STRATA_METAL_KEEP_FREE_GB=9`; casa, stato e file
+  temporanei nel laboratorio, tutto nel recinto senza rete: zero byte all'esterno in ogni corsa. Il file MTP di Strata (`.strata`, della comunità)
+  non si usa (decisione del maintainer).
+- **Le bozze dal suffisso erano accese** (campo; fonte, il sorgente; registro delle deviazioni del giro, voce 20). Con un pacchetto nativo Strata
+  vuole `--spec 2`, e con quello, di serie, propone segni copiandoli dal testo già visto, che il modello verifica; si spengono solo con
+  `--suffix-draft 0`. Sulle pagine di P1 sono stati accettati 985 segni proposti su 1.989, circa il 9 per cento dei segni scritti; sul banco 505 su
+  953, circa il 6 per cento. **La velocità di scrittura di Strata comprende quindi una previsione che llama.cpp non aveva**; il sorgente avverte che
+  così il testo può differire di poco da quello senza previsione (per un'altra scheda; per questo Mac non verificato).
+- **Da arbitro**: il server non ha la grammatica; la cifra si ottiene con `logit_bias` +100 sulle tre cifre e le loro probabilità con
+  `allowed_token_ids`, rinormalizzate fra le tre; il ritaglio è ingrandito prima ad almeno 1.024 segni (Strata non ha un minimo di segni d'immagine).
+
+**Da lettore** (campo; le stesse 24 pagine e lo stesso metro del § 54.3; dalle 06:19 alle 06:48; conti in `misure/20261209_0648_riassunto_strade/`;
+energia indicativa, finestre di 5-6 minuti):
+
+| motore e file | secondi a pagina, P1 / banco | lettura del prompt, segni al secondo | scrittura, segni al secondo | letti dal disco a pagina | memoria cablata | energia netta a pagina | parole perse su P1 (antiche / digitali) | parole perse sul banco (richiami su 22) |
+|---|---|---|---|---|---|---|---|---|
+| Strata, UD-IQ4_XS | 23,4 / 20,8 | 811 | 41,0 | 29,7 GB | 18,2 GB | 0,21 Wh | 3,84 (2,58 / 5,15) | 7,99 (11) |
+| llama.cpp, UD-IQ4_XS (§ 54.3) | 39,4 / 33,2 | 124 | 35,4 | 10,5 GB | 16,6 GB | 0,52 Wh | 3,52 (2,32 / 4,76) | 8,39 (10) |
+| Strata, Q4_K_M | 23,4 / 21,4 | 818 | 40,9 | 41,7 GB | 16,8 GB | 0,37 Wh | 3,81 (2,64 / 5,02) | 8,57 (12) |
+| llama.cpp, Q4_K_M (§ 54.3) | 42,7 / 36,8 | 115 | 35,1 | 14,0 GB | 16,6 GB | 0,54 Wh | 3,20 (2,42 / 4,00) | 8,47 (16) |
+
+**Da arbitro sull'insieme fisso** (campo; i 120 dubbi del BANCO_CORRETTORE § 8.7; 06:30-06:37), Strata con la UD-IQ4_XS: 2,56 s a dubbio col
+ritaglio e 0,72 senza immagine (llama.cpp con lo stesso file 12,3 e 2,6), lettura del prompt 798 e 329 segni al secondo, **14,7 e 6,3 GB letti dal
+disco a dubbio**, energia netta circa 113 J a dubbio col ritaglio (indicativa: finestra di 5 minuti; quella senza immagine, un minuto e mezzo, non
+vale); stessa scelta di llama.cpp con lo stesso file in 116 dubbi su 120 col ritaglio e in 107 senza immagine; stessa scelta della Q4_K_M 95,0 e
+78,3 per cento; così come risponde, errori dopo 24 e 15 su 23 (§ 8.7: su 120 dubbi non dice quale giudichi meglio).
+
+Che cosa dice. **Con gli stessi file Strata va molto più svelta di llama.cpp**: una pagina in 23 secondi invece di 39-43, il prompt letto quasi
+sette volte più in fretta (811 segni al secondo contro 124; più del doppio della 3 bit tutta nella grafica di llama.cpp, 391), un dubbio da arbitro
+in 2,6 secondi invece di 12,3, con meno energia a pagina (0,21 e 0,37 Wh contro 0,52 e 0,54; indicativo). Scrive un po' più in fretta (41 segni al
+secondo contro 35), ma lì conta anche la previsione dal suffisso. **Legge però dal disco tre volte di più**: 30-42 GB a pagina, 14,7 GB a dubbio; in
+tutta la corsa da arbitro (7 minuti) SMART conta 2,5 TB letti (dedotto: Strata legge gli esperti a pezzi grandi e in fila, quasi alla velocità del
+disco, mentre llama.cpp li prende a pezzetti dalla mappatura in memoria). Le letture non consumano il disco come le scritture (dedotto). Nella corsa
+di P1 con la UD-IQ4_XS sono finite nello swap circa 0,44 GB in 6 minuti (sotto la guardia); nelle altre niente. Parole perse: come llama.cpp, dentro
+la variabilità del § 54.3.
+
+### 54.7 MLX con mlx-vlm 0.8.4: fermato dalla guardia dello swap (campo)
+
+L'ambiente (da PyPI con le impronte: mlx 0.32.5, mlx-vlm 0.8.4, transformers 5.27.0, niente torch; scaricamenti spenti, recinto senza rete) e la
+ricetta (dalla lettura del sorgente, `fonti/REFERTO_MLX_RICETTA.md`: conversione dall'FP8 ufficiale a 4 bit, gruppo 32, da una vista con
+collegamenti fisici alle schede ufficiali e il config senza la `quantization_config`, perché altrimenti gli esperti resterebbero a 8 bit) erano
+pronti. **La conversione è stata fermata dalla guardia dello swap dopo 9 secondi** (06:48:14-06:48:23 del 9 dicembre): 1,62 GiB scritti nello swap
+in 10 secondi, con 4 dei 17 pezzi del modello convertito già scritti (8,38 GB, inutilizzabili). Come vuole il brief, fermata, scritta, e la coda è
+passata oltre: il lettore e l'arbitro MLX non si sono fatti. Perché la conversione faccia scrivere nello swap non è stato indagato (non verificato);
+una conversione a pezzi, un file alla volta, potrebbe evitarlo, ma non è stata provata.
