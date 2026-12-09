@@ -371,7 +371,7 @@ principale è la 3 bit; la Q4_K_M, la UD-IQ4_XS e la IQ4_XS si misurano da arbit
 i punti di ripresa del contesto accesi (24,4 s col ritaglio, 14 senza immagine, la rilettura circa 20), la seconda senza (18,5 e 7,9). Durante le
 corse d'arbitro della 3 bit tutta nella grafica (contesto 4.096) la memoria libera o inattiva è stata **quasi sempre sotto i 3 GB** (sopra nello 0,3
 per cento dei 13.004 campioni della sonda, sotto i 2 GB nel 9,1), con la mediana fra 2,0 e 2,7 GB secondo il modo, fino a 1,1 GB nei modi col ritaglio
-alto e di rilettura, dove anche la memoria cablata sale da 18,4 a 19,8-20,1 GB (che sia il server è dedotto): il margine di 3 GB chiesto quasi non c'è
+alto e di rilettura, dove anche la memoria cablata sale da 18,4 a 19,3-20,1 GB (che sia il server è dedotto): il margine di 3 GB chiesto quasi non c'è
 (registro, voce 7); nessuna pagina scambiata. Memoria cablata massima della UD-IQ4_XS e della IQ4_XS, con gli esperti in parte sul disco: 16,5 e 16,6
 GB (GB da 10^9, come nel BANCO_OCR § 53). Energia del ritaglio alto e della rilettura sullo sviluppo: 125,9 e 153,6 J a dubbio.
 
@@ -379,13 +379,18 @@ L'energia netta è il carico del sistema durante la corsa meno quello a riposo (
 aggiorna una volta al minuto** (come gli accumulatori di novembre, § 3.5): valgono solo le finestre di più minuti. Per questo l'energia della 3 bit è
 quella delle corse lunghe (col ritaglio 134,0 J sullo sviluppo, 723 dubbi, e 135,5 sulla prova, 1.512; senza immagine 15,1 e 14,7; la rilettura 160,1
 sulla prova): le sue prove dei costi duravano da 5 a 55 secondi a modo e davano 89 J col ritaglio, un artefatto. Le finestre col ritaglio delle due 4
-bit durano 3-4 minuti: 231 e 140 J sono indicativi, probabilmente un po' bassi (il primo minuto porta ancora il valore di prima: dedotto); quelle
-senza immagine (25 e 59 secondi) non misurano il modo. Con i tempi delle corse lunghe la 3 bit col ritaglio spende per dubbio circa quanto la IQ4_XS
+bit durano 194 e 271 secondi (3 e 4 minuti e mezzo): 231 e 140 J sono indicativi, probabilmente un po' bassi (il primo minuto porta ancora il valore
+di prima: dedotto); quelle senza immagine (25 e 59 secondi) non misurano il modo. Con l'energia delle corse lunghe la 3 bit col ritaglio spende per
+dubbio circa quanto la IQ4_XS
 (134-135 contro 140 J): è quattro volte più svelta, ma assorbe circa 70 W invece di 22 (dedotto). Si usa il **carico del sistema** che misura la
 batteria (`SystemLoad`), non la potenza che entra dall'alimentatore, perché le corse pilota della UD-IQ4_XS e della IQ4_XS sono state fatte con la
 batteria ancora in carica (al 99 e al 100 per cento): con la potenza in ingresso sarebbero 409 e 175 J col ritaglio (diario, 23:08-23:15; registro,
-voce 12). Con la batteria ferma le due misure coincidono entro l'1,5 per cento (le corse della 3 bit con la batteria piena e ferma al 100 per cento;
-quelle dopo le 23:23 e tutte quelle della notte prima ferma all'80).
+voce 12). Con la batteria ferma le due misure coincidono entro l'1,5 per cento: le corse della 3 bit fino alle 22:49, con la batteria piena al 100
+per cento, e quelle della notte prima, all'80. Dopo no: la rilettura della prova ha gli ultimi 11 minuti a batteria (160 J col carico, 132 con
+l'ingresso); nello sviluppo dei modi C e D, con la batteria al limite dell'80, un distacco di circa 10 secondi alle 23:30:25 (registro di `pmset`;
+la sonda, che si aggiorna ogni minuto, lo mostra come un minuto senza ingresso; la guardia della corrente, che aspetta due minuti, non è scattata) e
+una ricarica dal 79 fra le 00:00 e le 00:12 (ingresso contro carico −4,9 e +8,8 per cento): per questo si usa sempre il carico. Perché alle 23:30 la
+corrente sia mancata per quei secondi è non verificato.
 
 ### 8.3 Lo sviluppo: i 723 dubbi locali di novembre (campo)
 
@@ -429,8 +434,9 @@ Col **ritaglio alto** (C) la soglia scelta allo stesso modo è 0,8 (curva 143, 1
 introdotti; sceglie la lettura scritta nell'85,6 per cento. La **rilettura** del ritaglio (D) si allinea alla riga in 698 dubbi su 723; è uguale alla
 base in 369, all'alternativa in 148, alla verità del flusso in 463. **Le regole della misura sul flusso** (registro, voci 11, 13 e 15): R1, scelta da
 uno script con la regola scritta alle 21:52 (fra le regole di solo Qwen 4, meno errori dopo sullo sviluppo), è il voto con Qwen 4 come terzo lettore
-(92 contro 96); R2 il voto; R3 il voto, oppure Qwen 4 col ritaglio almeno 0,99; e due regole **esplorative, aggiunte dopo aver visto la prova**: R4,
-Qwen 4 senza immagine almeno 0,9, e R5, il voto con due terzi lettori.
+(92 contro 96); R2 il voto; R3 il voto, oppure Qwen 4 col ritaglio almeno 0,99; e due regole **aggiunte al flusso dopo aver visto la prova**: R4,
+Qwen 4 senza immagine almeno 0,9 (regola e soglia del metodo, registrate alle 20:53: esplorativa è la sua scelta per il flusso), e R5, il voto con due
+terzi lettori (esplorativa anche come regola).
 
 ### 8.4 La prova: 1.512 dubbi nuovi, con le soglie dello sviluppo (campo)
 
@@ -440,7 +446,7 @@ IQ3_XXS; soglie registrate alle 20:53 e non ritoccate; intervalli al 95 per cent
 del laboratorio (i modi A e B anche alle 21:52 e alle 21:53). Le corse sono finite alle 23:00; gli ultimi 11 minuti a batteria, perché l'alimentatore
 non dava corrente, coi tempi di prima (rilettura: mediana 2,67 s nei 1.270 dubbi prima delle 22:49:07, 2,66 nei 242 dopo; diario, 23:30). **Mancano
 qui** i giudici di novembre rifatti sulla stessa prova, ripartiti alle 00:43 dopo aver ricompilato il loro llama.cpp (tolto dalla pulizia del disco
-del 7 dicembre; registro, voce 14): § 8.5; e la misura sul flusso, in coda: § 8.6. Le conclusioni di questo paragrafo sono sui dubbi, non sulla pagina.
+del 7 dicembre; registro, voce 14): § 8.5; e la misura sul flusso, in coda, che andrà nel § 8.6. Le conclusioni di questo paragrafo sono sui dubbi, non sulla pagina.
 Nella tabella i mezzi punti (−12,5, −17,5, −19,5) si lasciano col decimale per non arrotondarli.
 
 | regola | corretti | introdotti | errori dopo | variazione [per documenti] | sullo sviluppo |
@@ -479,24 +485,25 @@ Nella tabella i mezzi punti (−12,5, −17,5, −19,5) si lasciano col decimale
 | il voto con due terzi lettori (esplorativa) | 126 / 5, −65 % [−75; −53] | 10 / 47, +49 % [−1; +121] | 15 / 0, −42 % [−74; −14] |
 
 Che cosa dice. **Sui libri** il voto del terzo lettore fa quello che faceva a novembre (−61 per cento, intervallo tutto sotto lo zero); Qwen 4 senza
-immagine sopra la soglia toglie il 43,5 per cento introducendo 12 errori su 1.512 dubbi; col ritaglio un terzo, ma introducendone 62. **Sulle pagine
+immagine sopra la soglia toglie il 43,5 per cento introducendo 12 errori, tutti sui libri (887 dubbi); col ritaglio un terzo, ma introducendone 62. **Sulle pagine
 antiche** il voto introduce 74 errori (la lettura di oggi ne ha 75 e il voto ne corregge 11): 72 in quattro documenti, 2 in altri due; **63 sono una
 sola lettera, una «s» di GLM e della trascrizione di Wikisource che Apple e Xiaomi leggono «f»** (dedotto: la s lunga delle stampe antiche; fra i
-dubbi delle pagine antiche 103 hanno solo questa differenza, e la verità dà ragione a GLM in 91); gli altri sono quasi tutti una parola contro una,
-forme vicine, nessun caso di soli accenti o di u e v. Qwen 4 col ritaglio ne introduce 39 (17 di questa lettera); **Qwen 4 senza immagine sopra la
+dubbi delle pagine antiche 103 hanno solo questa differenza, e la verità dà ragione a GLM in 91); gli altri 11 sono forme vicine (5 una parola contro
+una, 6 di due parole), nessuno di soli accenti o di u e v. Qwen 4 col ritaglio ne introduce 39 (17 di questa lettera); **Qwen 4 senza immagine sopra la
 soglia si astiene** (2 corretti, nessuno introdotto). Sulle digitali i numeri sono piccoli (36 errori in 8 documenti).
 
 **La rilettura di Qwen 4 come terzo lettore** fa circa quanto Xiaomi (161 corretti e 104 introdotti, contro 173 e 117) e sulle pagine antiche sbaglia
 come il voto (70 introdotti, contro 75 errori di oggi). **Il voto con due terzi lettori** (si cambia solo se Xiaomi e la rilettura di Qwen 4 leggono
 tutti e due come Apple) è **esplorativo**: non era fra le regole del metodo (§ 8.1) né fra le candidate di R1; lo calcola da sé lo strumento dei conti,
 e che ci fosse già prima della prova è dedotto (l'impronta dello strumento non era stata scritta; registro, voci 15 e 16); fra le circa dieci regole
-confrontate, l'ho scelta da guardare dopo aver visto la prova. Sui libri toglie quasi due terzi degli errori con 5 introdotti, sulle digitali 15 e
+confrontate, è stata scelta da guardare dopo aver visto la prova. Sui libri toglie quasi due terzi degli errori con 5 introdotti, sulle digitali 15 e
 nessuno, sulle antiche ne introduce ancora 47 (non sicuro); sullo sviluppo era la migliore di tutte (50 errori dopo, contro 58 del voto).
 
 In totale, sulla prova, **la regola registrata prima, Qwen 4 senza immagine sopra 0,9, ha l'intervallo tutto sotto lo zero (−30 per cento [−42;
 −20])**, e così la regola esplorativa del voto con due terzi lettori (−33 [−56; −10]). Il voto di novembre e le altre combinazioni no: sui libri sì,
 ma le pagine antiche, che nella prova pesano un quinto dei dubbi e un quarto degli errori per la scelta del metodo di far pesare le fonti quasi alla
-pari (registro, voce 4), le riportano sopra lo zero (dedotto dai conti per famiglia).
+pari (registro, voce 4), allargano il loro intervallo fin sopra lo zero (la stima resta sotto, da −17,5 a −19,5 per cento; dedotto dai conti per
+famiglia).
 
 **Dove sbaglia col ritaglio.** Dei 116 errori introdotti col ritaglio (almeno 0,8), 52 sono tratti in cui GLM non legge niente e Apple legge parole:
 in 28 di questi le parole sono davvero scritte su quella riga (verità di riga), ma nella verità del flusso in quel punto non vanno, e guardando il
@@ -517,22 +524,28 @@ e 703 dubbi), senza immagine 96,1 contro 80,6 (647 e 619); sullo sviluppo 89,3 c
 
 ### 8.5 I giudici di novembre sulla stessa prova (campo)
 
-Gli stessi 1.512 dubbi giudicati coi modelli, i comandi e il client di novembre (`corsa_giudice_nov.py` con `giudice_llama.py` di allora;
-llama.cpp b11429 ricompilato alle 00:42 dalla stessa sorgente e controllato: sui primi 100 dubbi dello sviluppo risposte e probabilità uguali a
-novembre in 100 casi su 100; registro, voce 14). Soglie scelte sullo sviluppo con la stessa griglia di Qwen 4: per Qwen3.5-4B senza immagine 0,7 e
-con l'immagine piccola 0,8 (le stesse del § 3.3), con l'immagine grande 0,95 (quella del § 3.4); per Gemma con l'immagine 0,99 (sullo sviluppo 137
-errori dopo, contro 140 con 0,8). Il modello di Apple non dà probabilità: con la soglia non cambia niente; i suoi 43 rifiuti contano come lettura
-lasciata. Conti in `misure/20261209_0146_arbitro_prova/` (con le impronte degli strumenti). **Gemma senza immagine**: la guardia dello swap ha
-fermato il suo server alle 01:36:45, a 371 giudizi su 1.512, per la cache dei prompt di llama.cpp accesa di serie; si rifà con la cache spenta,
-che non cambia i giudizi, dopo la misura sul flusso (registro, voce 17); il suo esito si aggiungerà qui.
+Gli stessi 1.512 dubbi giudicati coi modelli e il client di novembre (`corsa_giudice_nov.py` con `giudice_llama.py` di allora). llama.cpp b11429
+ricompilato alle 00:42 dalla stessa sorgente e controllato con Qwen3.5-4B senza immagine: sui primi 100 dubbi dello sviluppo risposte uguali a novembre
+in 100 casi su 100 e probabilità dell'alternativa uguali al millesimo; per le immagini e per Gemma l'equivalenza è dedotta (stessa sorgente, stesso
+compilatore; registro, voce 14). Qwen3.5-4B senza immagine ha girato sul server dell'immagine grande (con `--image-min-tokens 1024`), che tocca solo le
+immagini (dedotto). **Le soglie**: il metodo voleva quelle di novembre (regola 8); lo strumento le ha prese invece con la stessa griglia di Qwen 4, già
+alle 20:52, prima di ogni conto della prova. Per Qwen3.5-4B la griglia ridà le soglie di novembre del metodo (0,7 senza immagine; 0,95 e 0,7 con
+l'immagine grande); il giudice con l'immagine piccola (0,8) e «Gemma con l'immagine almeno 0,99» (sullo sviluppo 137 errori dopo, contro 140 con 0,8)
+sono **aggiunte al metodo** (registro, voce 18). Il modello di Apple non dà probabilità: con la soglia non cambia niente; i suoi 43 rifiuti contano come
+lettura lasciata. Conti in `misure/20261209_0146_arbitro_prova/` (con le impronte degli strumenti). Anche qui le conclusioni sono sui dubbi, non sulla
+pagina. **Gemma senza immagine**: la guardia dello swap ha fermato il suo server alle 01:36:45, a 371 giudizi su 1.512, probabilmente per la cache dei
+prompt di llama.cpp, accesa di serie, che il registro del server mostra piena (dedotto); si rifà con la cache spenta, che non dovrebbe cambiare i
+giudizi (il client chiede già di non riusarla; si controlla sui 371 validi), dopo la misura sul flusso (registro, voce 17); il suo esito si aggiungerà
+qui.
 
 | giudice e regola | corretti | introdotti | errori dopo, su 297 | variazione [per documenti] | sullo sviluppo, su 138 |
 |---|---|---|---|---|---|
 | Qwen 4 senza immagine, almeno 0,9 (per confronto, § 8.4) | 102 | 12 | 207 | −30 % [−42; −20] | 96 |
 | **Qwen3.5-4B senza immagine, almeno 0,7** | **101** | **16** | **212** | **−29 % [−40; −19]** | 101 |
 | Qwen3.5-4B con l'immagine grande, almeno 0,95 | 65 | 63 | 295 | −1 % [−13; +15] | 121 |
-| Qwen3.5-4B con l'immagine piccola, almeno 0,8 | 58 | 50 | 289 | −3 % [−16; +13] | 117 |
-| Gemma 4 E4B con l'immagine, almeno 0,99 | 11 | 7 | 293 | −1 % [−5; +3] | 137 |
+| Qwen3.5-4B con l'immagine grande, almeno 0,7 | 142 | 248 | 403 | +36 % [−7; +85] | 135 |
+| Qwen3.5-4B con l'immagine piccola, almeno 0,8 (aggiunta al metodo) | 58 | 50 | 289 | −3 % [−16; +13] | 117 |
+| Gemma 4 E4B con l'immagine, almeno 0,99 (aggiunta al metodo) | 11 | 7 | 293 | −1 % [−5; +3] | 137 |
 | il modello di Apple con l'immagine | 117 | 319 | 499 | +68 % [+36; +106] | 237 |
 | il modello di Apple senza immagine | 103 | 341 | 535 | +80 % [+47; +118] | 262 |
 | *così come rispondono*: Qwen 4 col ritaglio | 170 | 259 | 386 | +30 % [−9; +74] | 153 |
@@ -546,11 +559,14 @@ Per famiglia, le due regole migliori (corretti / introdotti; variazione [per doc
 ([−51; −26]), sulle pagine antiche 5 / 1 ([−15; −1]), sulle digitali 10 / 2 ([−46; +7]); Qwen 4 senza immagine almeno 0,9, nello stesso ordine,
 93 / 12 ([−54; −31]), 2 / 0 ([−6; 0]), 7 / 0 ([−48; −3]).
 
-Che cosa dice. **Usato con prudenza, Qwen 4 fa quanto il miglior giudice piccolo di novembre**: senza immagine e sopra la soglia, 207 errori dopo
-contro 212 di Qwen3.5-4B, con intervalli quasi uguali, e lo stesso per famiglia. **Dove i giudici piccoli non ci riuscivano**, cioè guardando
-l'immagine e così come rispondono, Qwen 4 sbaglia meno (col ritaglio +30 per cento, contro +42 di Gemma e +50 e +51 di Qwen3.5-4B; senza immagine
-−12,5 contro +12,5), ma nemmeno lui migliora con sicurezza. Il modello di Apple peggiora sempre. Lettura scritta (risposte che scelgono una delle
-due, sui 1.317 dubbi dove la riga ne ha una): Qwen 4 88,4 senza immagine e 85,1 col ritaglio; Qwen3.5-4B 83,2 senza immagine, 80,9 con l'immagine
-grande, 80,0 con la piccola; Gemma con l'immagine 82,3; Apple 74,5 e 67,9; chi tiene sempre GLM 78,0. Posizione (quante volte
-viene scelta la lettura messa per prima e quella messa per seconda, su 1.512): i modelli aperti preferiscono la seconda (Qwen3.5-4B senza immagine 567 e 944, Gemma con l'immagine 695 e 777), il modello di
-Apple la prima (971 e 498 con l'immagine, 1.184 e 328 senza).
+Che cosa dice. **Usato con prudenza, Qwen 4 fa circa quanto Qwen3.5-4B senza immagine**, il migliore dei giudici piccoli di novembre sullo sviluppo:
+207 errori dopo contro 212, con intervalli quasi uguali e simili per famiglia (sulle antiche l'intervallo di Qwen3.5-4B è tutto sotto lo zero e quello
+di Qwen 4 arriva a zero; sulle digitali il contrario); un intervallo sulla differenza fra i due non c'è, e manca ancora Gemma senza immagine.
+**Dove i giudici piccoli non ci riuscivano**, cioè guardando l'immagine e così come rispondono, i tre giudici piccoli peggiorano con sicurezza (Gemma
++42 per cento, Qwen3.5-4B +50 e +51, intervalli tutti sopra lo zero), Qwen 4 col ritaglio non peggiora con sicurezza (+30 [−9; +74]) e nemmeno migliora;
+senza immagine −12,5 [−31; +7] contro +12,5 [−11; +40]. I suoi errori dopo sono di meno (386 contro 423-449), ma un intervallo sulla differenza fra i
+giudici non c'è. Il modello di Apple peggiora sempre. Lettura scritta (risposte che scelgono una delle due, sui 1.317 dubbi dove la riga ne ha una):
+Qwen 4 88,4 senza immagine e 85,1 col ritaglio; Qwen3.5-4B 83,2 senza immagine, 80,9 con l'immagine grande, 80,0 con la piccola; Gemma con l'immagine
+82,3; Apple 74,5 con l'immagine e 67,9 senza; chi tiene sempre GLM 78,0. Posizione (quante volte viene scelta la lettura messa per prima e quella
+messa per seconda, su 1.512; contato per risposte, senza intervallo): Qwen3.5-4B senza immagine preferisce la seconda (567 e 944), Gemma con l'immagine
+appena (695 e 777), il modello di Apple la prima (971 e 498 con l'immagine, 1.184 e 328 senza).

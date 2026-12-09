@@ -5670,11 +5670,12 @@ lo strumento indicato (`strumenti/analisi.sh` li mette in fila).
 ## 54. Giro «Qwen 4, arbitro e strade» — strade, compressioni e lettura di Qwen 4 su questo Mac (8-9 dicembre 2026)
 
 > Perimetro: solo laboratorio e documenti; il codice delle app non cambia. Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/`
-> (`DIARIO.md`; metodo congelato alle 19:11 con l'impronta `35e5f2b0…`; registro delle deviazioni; strumenti con le impronte; uscite in
-> `uscite/20261208_79799f0_*`, misure in `misure/`). Via libera del maintainer dalle 18:48 dell'8 dicembre alle 11 del 9, Mac in esclusiva, attaccato
-> alla corrente; fra le 22:49 e le 23:21 il Mac è andato a batteria con l'alimentatore collegato (la spina era stata spostata e la carica è tenuta
-> all'80 per cento; quale delle due cose abbia tolto e ridato la corrente non si sa): corse ferme dalle 23:02 alle 23:23, poi una guardia della
-> corrente che le ferma da sola (diario). La parte sull'arbitro sta nel
+> (`DIARIO.md`; metodo congelato alle 19:11 con l'impronta `35e5f2b0…`; registro delle deviazioni; strumenti con le impronte, quelli dei conti e dei
+> costi solo dall'01:14 del 9 dicembre, BANCO_CORRETTORE § 8.1; uscite in `uscite/20261208_79799f0_*`, misure in `misure/`). Via libera del
+> maintainer dalle 18:48 dell'8 dicembre alle 11 del 9, Mac in esclusiva, attaccato alla corrente; fra le 22:49 e le 23:21 il Mac è andato a batteria
+> con l'alimentatore collegato (la spina era stata spostata e la carica è tenuta all'80 per cento; quale delle due cose abbia tolto e ridato la
+> corrente non si sa): corse ferme dalle 23:02 alle 23:23, poi una guardia della corrente che le ferma da sola; e di nuovo per circa 10 secondi alle
+> 23:30:25 (registro di `pmset`; la guardia, che aspetta due minuti, non è scattata) (diario). La parte sull'arbitro sta nel
 > `docs/BANCO_CORRETTORE.md` § 8. Nel repo solo numeri e descrizioni. Etichette: campo, fonte, dedotto, non verificato.
 
 ### 54.0 I file e l'eccezione Unsloth (campo e fonte)
@@ -5720,7 +5721,7 @@ lo strumento indicato (`strumenti/analisi.sh` li mette in fila).
 - **La 3 bit tutta nella grafica**: la IQ3_XXS col contesto della lettura (16.384 segni) lascia 2,28 GB di memoria libera o recuperabile (2,13 GiB;
   cablata 18,6 GB), sotto i 3 GB chiesti; è la più piccola delle 3 bit. Da arbitro, col contesto a 4.096, durante le corse la memoria libera o
   inattiva è stata quasi sempre sotto i 3 GB (sopra nello 0,3 per cento dei 13.004 campioni della sonda, sotto i 2 GB nel 9,1), con la mediana fra
-  2,0 e 2,7 GB secondo il modo, fino a 1,1 GB nei modi col ritaglio alto e di rilettura, dove anche la memoria cablata sale da 18,4 a 19,8-20,1 GB
+  2,0 e 2,7 GB secondo il modo, fino a 1,1 GB nei modi col ritaglio alto e di rilettura, dove anche la memoria cablata sale da 18,4 a 19,3-20,1 GB
   (che sia il server, con le immagini più grandi e le risposte più lunghe, è dedotto): il margine di 3 GB quasi non c'è; nessuna pagina scambiata.
   (GB da 10^9 in tutto il paragrafo, come nel § 53.)
 
@@ -5739,7 +5740,7 @@ L'arbitro scrive una cifra sola: il costo è la lettura del prompt (circa 1.300 
 L'energia netta è il **carico del sistema** (`SystemLoad`) durante la corsa meno il riposo (7,46 W), per la durata, divisa per i dubbi. **La sonda del
 carico si aggiorna una volta al minuto**: valgono solo le finestre di più minuti. Per la 3 bit la tabella dà quindi le corse lunghe (134,0 J sullo
 sviluppo, 723 dubbi, e 135,5 sulla prova, 1.512; senza immagine circa 15 J, la rilettura 160 J): la sua prova dei costi, da 5 a 55 secondi a modo,
-dava 89 J, un artefatto. Le finestre col ritaglio delle due 4 bit durano 3-4 minuti: 231 e 140 J sono indicativi, probabilmente un po' bassi (il
+dava 89 J, un artefatto. Le finestre col ritaglio delle due 4 bit durano 194 e 271 secondi: 231 e 140 J sono indicativi, probabilmente un po' bassi (il
 primo minuto porta ancora il valore di prima: dedotto). Con i numeri delle corse lunghe la 3 bit spende per dubbio circa quanto la IQ4_XS: è quattro
 volte più svelta, ma assorbe circa 70 W invece di 22 (dedotto). Si usa il carico del sistema e non la potenza in ingresso perché le corse pilota della
 UD-IQ4_XS e della IQ4_XS sono state fatte con la batteria ancora in carica (al 99 e al 100 per cento): con la potenza in ingresso sarebbero 409 e 175
