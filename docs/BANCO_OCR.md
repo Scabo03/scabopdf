@@ -5780,3 +5780,37 @@ indicativo): quasi tutto da una pagina lunga, 165 parole perse su 1.737 (la Q4_K
 compenso è più di due volte più svelta (17,9 s a pagina contro 42,7), legge il prompt tre volte e mezzo più in fretta, scrive 61 segni al secondo
 invece di 35 e non rilegge quasi niente dal disco. Fra le 4 bit, che tengono gli esperti in parte sul disco, va più svelta chi ne rilegge meno (da
 14,0 GB a pagina della Q4_K_M a 8,9 della IQ4_XS con la mappa). Energia a pagina: 0,30 Wh la IQ4_XS e la 3 bit, 0,52-0,54 la UD-IQ4_XS e la Q4_K_M.
+
+### 54.4 La testa MTP: accetta l'83 per cento, ma non accelera (campo)
+
+La previsione di più segni per passo (MTP) con la testa convertita da noi dall'FP8 ufficiale (§ 54.1, Q8_0, 2,0 GB) sulla Q4_K_M, e con quella dentro
+il file della UD-IQ4_XS; `--spec-type draft-mtp --spec-draft-n-max 2`; le stesse 12 pagine di P1 e le stesse impostazioni del § 54.3; dalle 05:43 alle
+06:06 del 9 dicembre. Le velocità sono quelle che il server scrive per ogni pagina (mediane).
+
+| strada | MTP | secondi a pagina | lettura del prompt, segni al secondo | scrittura, segni al secondo | segni proposti accettati | letti dal disco a pagina | parole perse su P1 |
+|---|---|---|---|---|---|---|---|
+| Q4_K_M | spenta | 42,7 | 114,6 | 35,1 | — | 14,0 GB | 3,20 |
+| Q4_K_M | accesa | 60,6 | 81,4 | 26,0 | 83,2 per cento (7.097 su 8.528) | 29,7 GB | 3,63 |
+| UD-IQ4_XS | spenta | 39,4 | 124,2 | 35,4 | — | 10,5 GB | 3,52 |
+| UD-IQ4_XS | accesa | 45,0 | 99,0 | 36,9 | 83,5 per cento (7.180 su 8.596) | 16,8 GB | 3,68 |
+
+Che cosa dice. La testa indovina bene (più di otto segni proposti su dieci sono accettati), ma **su questo Mac, con gli esperti in parte sul disco,
+la MTP non accelera**: con la Q4_K_M la scrittura scende da 35 a 26 segni al secondo e la pagina chiede 18 secondi in più; con la UD-IQ4_XS la
+scrittura resta quasi uguale (37 contro 35) e la lettura del prompt rallenta. In tutte e due le strade il disco rilegge molto di più (dedotto: ogni
+passo verifica più segni insieme, e gli esperti che servono a quei segni vanno riletti dal disco). Le parole perse non cambiano oltre la variabilità
+del § 54.3 (la verifica dei segni proposti non dovrebbe cambiare il testo: dedotto). Con la 3 bit tutta nella grafica la MTP non è stata provata.
+
+**Le velocità, per un confronto con un PC con una scheda Nvidia** (campo; Qwen4-35B-A3B, 35 miliardi di parametri e 3 attivi per parola; MacBook Pro
+con M5 Pro, 24 GB di memoria unificata; llama.cpp `8b8662c` col motore Metal; un utente alla volta; prompt di circa 2.160 segni, quasi tutti
+d'immagine (al più 2.116, il limite di serie); contesto di 16.384 segni; decodifica greedy; mediane per pagina): **IQ3_XXS tutta nella memoria della
+grafica, lettura del prompt 391 segni al secondo e scrittura 61**; IQ4_XS con la mappa 127 e 40; UD-IQ4_XS 124 e 35 (con la MTP 99 e 37); Q4_K_M 115 e
+35 (con la MTP 81 e 26). Le 4 bit non stanno nella memoria che la grafica può tenere (il «recommended working set» di Metal, circa 19 GB) e leggono a
+ogni pagina da 9 a 14 GB dal disco interno (fino a 30 con la MTP): su un PC conta quanta memoria ha la scheda, e se il modello ci sta intero (dedotto).
+
+### 54.5 L'immagine senza il limite di 2.116 segni (campo)
+
+Con `--image-max-tokens 4096` la Q4_K_M vede la pagina più grande: il prompt passa da 2.164 a 2.840 segni. Sulle 12 pagine di P1: 57,6 s a pagina
+(contro 42,7), prompt 92 segni al secondo, scrittura 32, 22,4 GB letti dal disco a pagina, nessuna pagina scambiata; parole perse 2,94 per cento
+(antiche 2,51, digitali 3,38) contro 3,20 (2,42 e 4,00) con il limite di serie. **Nessuna differenza chiara**: una delle due pagine ISTAT con le
+tabelle perde meno (45 parole contro 64), le altre pagine digitali uguali, le antiche quasi; dentro la variabilità da una corsa all'altra del § 54.3
+(dedotto). Sul sottoinsieme del banco la stessa prova non è stata fatta (era in coda dopo Strata e MLX).
