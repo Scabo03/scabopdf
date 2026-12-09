@@ -514,3 +514,43 @@ rilettura del ritaglio si allinea in 1.463 dubbi; è uguale alla base in 730, al
 quando la lettura giusta è la seconda Qwen 4 la sceglie più spesso di quando è la prima (contato per dubbi, senza intervallo). Sulla prova col ritaglio 85,1 contro 75,2 per cento (690
 e 703 dubbi), senza immagine 96,1 contro 80,6 (647 e 619); sullo sviluppo 89,3 contro 74,7 e 96,5 contro 70,0. Nelle risposte: col ritaglio la seconda
 834 volte, la prima 668, «nessuna» 10; senza immagine 804, 548 e 160.
+
+### 8.5 I giudici di novembre sulla stessa prova (campo)
+
+Gli stessi 1.512 dubbi giudicati coi modelli, i comandi e il client di novembre (`corsa_giudice_nov.py` con `giudice_llama.py` di allora;
+llama.cpp b11429 ricompilato alle 00:42 dalla stessa sorgente e controllato: sui primi 100 dubbi dello sviluppo risposte e probabilità uguali a
+novembre in 100 casi su 100; registro, voce 14). Soglie scelte sullo sviluppo con la stessa griglia di Qwen 4: per Qwen3.5-4B senza immagine 0,7 e
+con l'immagine piccola 0,8 (le stesse del § 3.3), con l'immagine grande 0,95 (quella del § 3.4); per Gemma con l'immagine 0,99 (sullo sviluppo 137
+errori dopo, contro 140 con 0,8). Il modello di Apple non dà probabilità: con la soglia non cambia niente; i suoi 43 rifiuti contano come lettura
+lasciata. Conti in `misure/20261209_0146_arbitro_prova/` (con le impronte degli strumenti). **Gemma senza immagine**: la guardia dello swap ha
+fermato il suo server alle 01:36:45, a 371 giudizi su 1.512, per la cache dei prompt di llama.cpp accesa di serie; si rifà con la cache spenta,
+che non cambia i giudizi, dopo la misura sul flusso (registro, voce 17); il suo esito si aggiungerà qui.
+
+| giudice e regola | corretti | introdotti | errori dopo, su 297 | variazione [per documenti] | sullo sviluppo, su 138 |
+|---|---|---|---|---|---|
+| Qwen 4 senza immagine, almeno 0,9 (per confronto, § 8.4) | 102 | 12 | 207 | −30 % [−42; −20] | 96 |
+| **Qwen3.5-4B senza immagine, almeno 0,7** | **101** | **16** | **212** | **−29 % [−40; −19]** | 101 |
+| Qwen3.5-4B con l'immagine grande, almeno 0,95 | 65 | 63 | 295 | −1 % [−13; +15] | 121 |
+| Qwen3.5-4B con l'immagine piccola, almeno 0,8 | 58 | 50 | 289 | −3 % [−16; +13] | 117 |
+| Gemma 4 E4B con l'immagine, almeno 0,99 | 11 | 7 | 293 | −1 % [−5; +3] | 137 |
+| il modello di Apple con l'immagine | 117 | 319 | 499 | +68 % [+36; +106] | 237 |
+| il modello di Apple senza immagine | 103 | 341 | 535 | +80 % [+47; +118] | 262 |
+| *così come rispondono*: Qwen 4 col ritaglio | 170 | 259 | 386 | +30 % [−9; +74] | 153 |
+| Qwen 4 senza immagine | 157 | 120 | 260 | −12,5 % [−31; +7] | 132 |
+| Qwen3.5-4B con l'immagine grande | 160 | 312 | 449 | +51 % [+4; +109] | 156 |
+| Qwen3.5-4B con l'immagine piccola | 142 | 290 | 445 | +50 % [+9; +98] | 180 |
+| Qwen3.5-4B senza immagine | 150 | 187 | 334 | +12,5 % [−11; +40] | 198 |
+| Gemma 4 E4B con l'immagine | 144 | 270 | 423 | +42 % [+4; +86] | 173 |
+
+Per famiglia, le due regole migliori (corretti / introdotti; variazione [per documenti]): Qwen3.5-4B senza immagine almeno 0,7 sui libri 86 / 13
+([−51; −26]), sulle pagine antiche 5 / 1 ([−15; −1]), sulle digitali 10 / 2 ([−46; +7]); Qwen 4 senza immagine almeno 0,9, nello stesso ordine,
+93 / 12 ([−54; −31]), 2 / 0 ([−6; 0]), 7 / 0 ([−48; −3]).
+
+Che cosa dice. **Usato con prudenza, Qwen 4 fa quanto il miglior giudice piccolo di novembre**: senza immagine e sopra la soglia, 207 errori dopo
+contro 212 di Qwen3.5-4B, con intervalli quasi uguali, e lo stesso per famiglia. **Dove i giudici piccoli non ci riuscivano**, cioè guardando
+l'immagine e così come rispondono, Qwen 4 sbaglia meno (col ritaglio +30 per cento, contro +42 di Gemma e +50 e +51 di Qwen3.5-4B; senza immagine
+−12,5 contro +12,5), ma nemmeno lui migliora con sicurezza. Il modello di Apple peggiora sempre. Lettura scritta (risposte che scelgono una delle
+due, sui 1.317 dubbi dove la riga ne ha una): Qwen 4 88,4 senza immagine e 85,1 col ritaglio; Qwen3.5-4B 83,2 senza immagine, 80,9 con l'immagine
+grande, 80,0 con la piccola; Gemma con l'immagine 82,3; Apple 74,5 e 67,9; chi tiene sempre GLM 78,0. Posizione (quante volte
+viene scelta la lettura messa per prima e quella messa per seconda, su 1.512): i modelli aperti preferiscono la seconda (Qwen3.5-4B senza immagine 567 e 944, Gemma con l'immagine 695 e 777), il modello di
+Apple la prima (971 e 498 con l'immagine, 1.184 e 328 senza).
