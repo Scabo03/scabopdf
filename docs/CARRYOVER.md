@@ -361,7 +361,7 @@ Unsloth; la seconda (fino alle 02:20): la scelta delle soglie, «sbaglia meno»,
 03:38): la misura sulla pagina diluita (in testa ora le pagine coi dubbi della prova), gli intervalli per volume, i confronti fra regole senza
 intervallo sulla differenza; la quarta (06:15-06:55) sulla seconda parte: la «variabilità fra corse» che non c'era (testi identici al byte; la
 differenza veniva dal metro), l'energia della IQ4_XS senza immagine, rimandi a parti non ancora scritte, la pagina al tetto, «pezzetti» nelle frasi
-per la radio, le impronte; la quinta, finale, su tutto il ramo e su questo STATO (07:28-08:0x): l'elenco dei file da togliere, che nominava cartelle
+per la radio, le impronte; la quinta, finale, su tutto il ramo e su questo STATO (07:28-07:45): l'elenco dei file da togliere, che nominava cartelle
 con dentro anche le schede e i registri da tenere, le letture del disco di Strata da arbitro, le bozze per file, lo stato termico, la sonda di rete
 (referto `REVISIONE_5.md`).
 
