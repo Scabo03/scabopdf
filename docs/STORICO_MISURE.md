@@ -488,13 +488,14 @@ MTP `74b846ce…`, mappa d'importanza `6ba86ff4…`).
 | UD-IQ4_XS di Unsloth | 39,4 | 124 / 35 | 10,5 GB | 0,52 Wh | 3,52 (2,32 / 4,76) | 8,39 (10) |
 | UD-IQ4_XS con la sua testa MTP | 45,0 | 99 / 37 | 16,8 GB | 0,38 Wh | 3,68 (2,48 / 4,92) | — |
 | IQ4_XS con la mappa | 37,1 | 127 / 40 | 8,9 GB | 0,30 Wh | 3,65 (2,42 / 4,92) | 8,26 (10) |
+| IQ4_XS con la mappa e la testa MTP | 43,0 | 95 / 40 | 14,3 GB | 0,47 Wh | 3,62 (2,35 / 4,92) | — |
 | IQ3_XXS con la mappa, tutta nella grafica | 17,9 | 391 / 61 | 0,17 GB | 0,30 Wh | 6,43 (7,86 / 4,96) | 8,24 (15) |
 
 Con lo stesso file e le stesse impostazioni la Q4_K_M scrive al byte gli stessi testi della notte prima (P1 e banco); l'1,53 per cento della notte
 prima su P1 veniva da corse sui documenti interi, dove il metro conta anche le pagine vicine, e non si confronta (BANCO_OCR § 54.3). Cambiando solo
 le impostazioni, sullo stesso file, P1 passa da 3,69 e 3,38 a 2,42 e 4,00 (antiche e digitali, BANCO_OCR § 53.7): le differenze fra le strade su P1
-stanno dentro questo, salvo la 3 bit sulle pagine antiche (una pagina lunga: 165 parole perse su 1.737). Con la MTP il testo cambia su 7 e 6 pagine su
-12, con l'immagine grande su 10. Sul banco, con lo stesso metro (§ 15): GLM grezzo 7,77, Xiaomi 7,31, Surya 7,60. La MTP accetta l'83 per cento dei
+stanno dentro questo, salvo la 3 bit sulle pagine antiche (una pagina lunga: 165 parole perse su 1.737). Con la MTP il testo cambia su 7, 6 e 6 pagine
+su 12 (Q4_K_M, UD-IQ4_XS, IQ4_XS; segni proposti accettati 83,2, 83,5 e 81,9 per cento), con l'immagine grande su 10. Sul banco, con lo stesso metro (§ 15): GLM grezzo 7,77, Xiaomi 7,31, Surya 7,60. La MTP accetta l'83 per cento dei
 segni proposti ma non accelera, con gli esperti in parte sul disco.
 
 **Le strade da arbitro sull'insieme fisso** (BANCO_CORRETTORE § 8.7; campo): 120 dubbi dello sviluppo (seme «20261208|fisso», 23 errori), modi col
@@ -508,6 +509,7 @@ ritaglio e senza immagine; per la IQ3_XXS giudizi, tempi ed energia della corsa 
 | IQ4_XS con la mappa | 90,0 / 85,0 per cento | 27 / 17 | 8,8 / 0,81 | 174 / 21 J (indicativo: finestra di meno di 2 minuti) |
 | IQ3_XXS con la mappa (corsa dello sviluppo) | 82,5 / 84,2 per cento | 29 / 27 | 2,1 / 0,26 | 134 / 15 J |
 | Strata con la UD-IQ4_XS | 95,0 / 78,3 per cento | 24 / 15 | 2,56 / 0,72 | circa 113 J (indicativo) / non vale |
+| Strata con la Q4_K_M | 92,5 / 95,0 per cento | 30 / 22 | 2,72 / 0,79 | circa 95 J (indicativo) / non vale |
 
 **Strata 0.2.28** (BANCO_OCR § 54.6; campo): compilato da noi (`strata` `08c89854…`, `strata-vision` `2af94608…`), coi nostri file e con la
 UD-IQ4_XS; MTP spenta, ma le bozze dal suffisso accese di serie (registro delle deviazioni del giro, voce 20); dalle 06:19 alle 06:48. Da lettore, con
@@ -515,5 +517,8 @@ la UD-IQ4_XS e con la Q4_K_M: 23,4 s a pagina su P1 (llama.cpp 39,4 e 42,7), let
 codifica dell'immagine: non si confronta con quella di llama.cpp), scrittura 41, 29,7 e 41,7
 GB letti dal disco a pagina, 0,21 e 0,37 Wh a pagina (indicativo); parole perse su P1 3,84 e 3,81, sul banco 7,99 (11 richiami) e 8,57 (12). Da
 arbitro con la UD-IQ4_XS: 14,7 e 6,3 GB letti dal disco a dubbio (SMART: 2,55 TB in tutta la corsa, 7 minuti); stessa scelta di llama.cpp con lo
-stesso file in 116 e 107 dubbi su 120. **MLX** (mlx-vlm 0.8.4, BANCO_OCR § 54.7): la conversione a 4 bit è stata fermata dalla guardia dello swap
+stesso file in 116 e 107 dubbi su 120 (con la Q4_K_M 111 e 114). Senza le bozze dal suffisso (`--suffix-draft 0`, UD-IQ4_XS su P1, esplorativa):
+25,4 s a pagina invece di 23,4, scrittura 39,3 invece di 41,0, parole perse identiche (3,84), testo diverso su una pagina su 12: le bozze pesano poco.
+In tutto il giro SMART conta 16,4 TB letti, 7,9 dei quali dalle corse di Strata, e 120 GB scritti; conti finali in
+`misure/20261209_0721_riassunto_strade/`. **MLX** (mlx-vlm 0.8.4, BANCO_OCR § 54.7): la conversione a 4 bit è stata fermata dalla guardia dello swap
 dopo 9 secondi (1,62 GiB scritti nello swap in 10 secondi); lettore e arbitro non misurati.

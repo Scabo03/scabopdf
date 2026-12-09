@@ -5800,11 +5800,12 @@ a 8,9 della IQ4_XS con la mappa; il nesso è dedotto). Energia a pagina (indicat
 0,3 per cento): su P1 0,30 Wh la IQ4_XS e la 3 bit (con la pagina al tetto), 0,52-0,54 la UD-IQ4_XS e la Q4_K_M; sul banco 0,19 la 3 bit, 0,30 la
 IQ4_XS, 0,36 la Q4_K_M, 0,41 la UD-IQ4_XS. La stessa Q4_K_M assorbe circa 50 W su P1 e 39 sul banco: fra le 4 bit l'ordine dell'energia non è sicuro.
 
-### 54.4 La testa MTP: accetta l'83 per cento, ma non accelera (campo)
+### 54.4 La testa MTP: accetta più di otto segni su dieci, ma non accelera (campo)
 
-La previsione di più segni per passo (MTP) con la testa convertita da noi dall'FP8 ufficiale (§ 54.1, Q8_0, 2,0 GB) sulla Q4_K_M, e con quella dentro
-il file della UD-IQ4_XS; `--spec-type draft-mtp --spec-draft-n-max 2`; le stesse 12 pagine di P1 e le stesse impostazioni del § 54.3; dalle 05:43 alle
-06:06 del 9 dicembre. Le velocità sono quelle che il server scrive per ogni pagina (mediane).
+La previsione di più segni per passo (MTP) con la testa convertita da noi dall'FP8 ufficiale (§ 54.1, Q8_0, 2,0 GB) sulla Q4_K_M e sulla IQ4_XS con
+la mappa, e con quella dentro il file della UD-IQ4_XS; `--spec-type draft-mtp --spec-draft-n-max 2`; le stesse 12 pagine di P1 e le stesse
+impostazioni del § 54.3; dalle 05:43 alle 06:06 e dalle 06:58 alle 07:07 del 9 dicembre. Le velocità sono quelle che il server scrive per ogni
+pagina (mediane delle 11 pagine dopo la prima).
 
 | strada | MTP | secondi a pagina | lettura del prompt, segni al secondo | scrittura, segni al secondo | segni proposti accettati | letti dal disco a pagina | parole perse su P1 |
 |---|---|---|---|---|---|---|---|
@@ -5812,21 +5813,24 @@ il file della UD-IQ4_XS; `--spec-type draft-mtp --spec-draft-n-max 2`; le stesse
 | Q4_K_M | accesa | 60,6 | 81,4 | 26,0 | 83,2 per cento (7.097 su 8.528) | 29,7 GB | 3,63 |
 | UD-IQ4_XS | spenta | 39,4 | 124,2 | 35,4 | — | 10,5 GB | 3,52 |
 | UD-IQ4_XS | accesa | 45,0 | 99,0 | 36,9 | 83,5 per cento (7.180 su 8.596) | 16,8 GB | 3,68 |
+| IQ4_XS con la mappa | spenta | 37,1 | 127,3 | 39,9 | — | 8,9 GB | 3,65 |
+| IQ4_XS con la mappa | accesa | 43,0 | 94,7 | 39,9 | 81,9 per cento (7.048 su 8.604) | 14,3 GB | 3,62 |
 
 Che cosa dice. La testa indovina bene (più di otto segni proposti su dieci sono accettati), ma **su questo Mac, con gli esperti in parte sul disco,
-la MTP non accelera**: con la Q4_K_M la scrittura scende da 35 a 26 segni al secondo e la pagina chiede 18 secondi in più; con la UD-IQ4_XS la
-scrittura resta quasi uguale (37 contro 35) e la lettura del prompt rallenta. In tutte e due le strade il disco rilegge molto di più (dedotto: ogni
-passo verifica più segni insieme, e gli esperti che servono a quei segni vanno riletti dal disco; con la Q4_K_M anche la testa da 2 GB, nello stesso
-margine, può lasciare più esperti fuori dalla grafica: non verificato). Il testo cambia (campo, impronte dei testi): con la MTP la Q4_K_M scrive testi
-diversi su 7 pagine su 12, la UD-IQ4_XS su 6 (la verifica di più segni insieme cambia i calcoli: dedotto). Le parole perse cambiano quasi solo su una
+la MTP non accelera**: con la Q4_K_M la scrittura scende da 35 a 26 segni al secondo e la pagina chiede 18 secondi in più; con la UD-IQ4_XS e con la
+IQ4_XS la scrittura resta quasi uguale (37 contro 35, 40 contro 40), la lettura del prompt rallenta e la pagina chiede 6 secondi in più. In tutte e
+tre le strade il disco rilegge molto di più (dedotto: ogni passo verifica più segni insieme, e gli esperti che servono a quei segni vanno riletti dal
+disco; con la Q4_K_M e la IQ4_XS anche la testa da 2 GB, nello stesso margine, può lasciare più esperti fuori dalla grafica: non verificato). Il testo
+cambia (campo, impronte dei testi): con la MTP la Q4_K_M scrive testi diversi su 7 pagine su 12, la UD-IQ4_XS e la IQ4_XS su 6 (la verifica di più
+segni insieme cambia i calcoli: dedotto). Le parole perse cambiano quasi solo su una
 pagina ISTAT con le tabelle (con la Q4_K_M da 64 a 93), dentro quanto il testo cambia con le impostazioni (§ 54.3). Con la 3 bit tutta nella grafica la
 MTP non è stata provata.
 
 **Le velocità, per un confronto con un PC con una scheda Nvidia** (campo; Qwen4-35B-A3B, 35 miliardi di parametri e 3 attivi per parola; MacBook Pro
 con M5 Pro, 24 GB di memoria unificata; llama.cpp `8b8662c` col motore Metal; un utente alla volta; prompt di circa 2.160 segni, quasi tutti
 d'immagine (al più 2.116, il limite di serie); contesto di 16.384 segni; decodifica greedy; mediane per pagina): **IQ3_XXS tutta nella memoria della
-grafica, lettura del prompt 391 segni al secondo e scrittura 61**; IQ4_XS con la mappa 127 e 40; UD-IQ4_XS 124 e 35 (con la MTP 99 e 37); Q4_K_M 115 e
-35 (con la MTP 81 e 26). Le 4 bit non stanno nella memoria che la grafica può tenere (il «recommended working set» di Metal, circa 19 GB) e leggono a
+grafica, lettura del prompt 391 segni al secondo e scrittura 61**; IQ4_XS con la mappa 127 e 40 (con la MTP 95 e 40); UD-IQ4_XS 124 e 35 (con la MTP
+99 e 37); Q4_K_M 115 e 35 (con la MTP 81 e 26). Le 4 bit non stanno nella memoria che la grafica può tenere (il «recommended working set» di Metal, circa 19 GB) e leggono a
 ogni pagina da 9 a 14 GB dal disco interno (fino a 30 con la MTP): su un PC conta quanta memoria ha la scheda, e se il modello ci sta intero (dedotto).
 Per il confronto: la lettura del prompt comprende la codifica dell'immagine (dedotto dal sorgente del server, `tools/server/server-context.cpp`);
 blocchi di 2.048 segni (`-b 2048 -ub 2048`); le 4 bit con `--fit` e un margine di 5 GB (una parte degli esperti calcolata dal processore e riletta
@@ -5883,7 +5887,17 @@ ritaglio e 0,72 senza immagine (llama.cpp con lo stesso file 12,3 e 2,6), lettur
 codifica dell'immagine), **14,7 e 6,3 GB letti dal
 disco a dubbio**, energia netta circa 113 J a dubbio col ritaglio (indicativa: finestra di 5 minuti; quella senza immagine, un minuto e mezzo, non
 vale); stessa scelta di llama.cpp con lo stesso file in 116 dubbi su 120 col ritaglio e in 107 senza immagine; stessa scelta della Q4_K_M 95,0 e
-78,3 per cento; così come risponde, errori dopo 24 e 15 su 23 (§ 8.7: su 120 dubbi non dice quale giudichi meglio).
+78,3 per cento; così come risponde, errori dopo 24 e 15 su 23 (§ 8.7: su 120 dubbi non dice quale giudichi meglio). Strata con la nostra Q4_K_M
+(07:07-07:15): 2,72 s a dubbio col ritaglio e 0,79 senza immagine (llama.cpp con lo stesso file 17,5 e 7,3), 17,5 e 7,8 GB letti dal disco a dubbio,
+energia netta circa 95 J col ritaglio (indicativa; senza immagine non vale); stessa scelta di llama.cpp con lo stesso file in 111 e 114 dubbi su 120;
+così come risponde, errori dopo 30 e 22 su 23.
+
+**Senza le bozze dal suffisso** (campo; corsa in più, esplorativa, registro delle deviazioni del giro, voce 21; Strata con la UD-IQ4_XS e
+`--suffix-draft 0` sulle 12 pagine di P1, 07:15-07:21, l'ultima corsa del giro): 25,4 s a pagina invece di 23,4 (in tutto 346 s invece di 333),
+scrittura 39,3 segni al secondo invece di 41,0, 31,8 GB letti dal disco a pagina, 0,24 Wh a pagina; nessuna bozza nel registro del motore; parole perse
+identiche (3,84 per cento, antiche 2,58, digitali 5,15), testo diverso su una pagina su 12. **Le bozze dal suffisso pesano poco**: senza, la
+scrittura rallenta di circa un ventesimo e il tempo a pagina cresce di meno di un decimo (mediane). Anche la lettura del prompt è cambiata (906 segni al secondo invece di 811), senza
+che le bozze c'entrino: i tempi variano anche a testi identici (§ 54.3).
 
 Che cosa dice. **Con gli stessi file Strata va molto più svelta di llama.cpp**: una pagina in 23 secondi invece di 39-43, un dubbio da arbitro in 2,6
 secondi invece di 12,3, con meno energia a pagina (0,21 e 0,37 Wh contro 0,52 e 0,54; indicativo). Le velocità del prompt non si confrontano
@@ -5892,7 +5906,8 @@ prima; quella di llama.cpp la comprende (dedotto dai due sorgenti, `terminal/ser
 pagina e a dubbio, preso dal client, comprende tutto in tutti e due. Scrive un po' più in fretta (41 segni al
 secondo contro 35), ma lì conta anche la previsione dal suffisso. **Legge però dal disco tre volte di più**: 30-42 GB a pagina, 14,7 GB a dubbio; in
 tutta la corsa da arbitro (7 minuti) SMART conta 2,5 TB letti (dedotto: Strata legge gli esperti a pezzi grandi e in fila, quasi alla velocità del
-disco, mentre llama.cpp li prende a pezzetti dalla mappatura in memoria). Le letture non consumano il disco come le scritture (dedotto). Nella corsa
+disco, mentre llama.cpp li prende a pezzetti dalla mappatura in memoria); dei 16,4 TB letti in tutto il giro (SMART), 7,9 sono delle corse di
+Strata. Le letture non consumano il disco come le scritture (dedotto). Nella corsa
 di P1 con la UD-IQ4_XS sono finite nello swap circa 0,44 GB in 6 minuti (sotto la guardia); nelle altre niente. Parole perse: vicine a quelle di
 llama.cpp con gli stessi file, dentro quanto il testo cambia con un cambio nei calcoli (§ 54.3; dedotto).
 
@@ -5905,3 +5920,34 @@ pronti. **La conversione è stata fermata dalla guardia dello swap dopo 9 second
 in 10 secondi, con 4 dei 17 pezzi del modello convertito già scritti (8,38 GB, inutilizzabili). Come vuole il brief, fermata, scritta, e la coda è
 passata oltre: il lettore e l'arbitro MLX non si sono fatti. Perché la conversione faccia scrivere nello swap non è stato indagato (non verificato);
 una conversione a pezzi, un file alla volta, potrebbe evitarlo, ma non è stata provata.
+
+### 54.8 Che cosa resta
+
+- **MLX** non misurato: la conversione a 4 bit fermata dalla guardia dello swap (§ 54.7); una conversione a pezzi, un file alla volta, non provata.
+- **La terza parte del metodo** non fatta: le 33 pagine rimaste della D rovinata (§ 53.13), i parametri della scheda sulle 12 pagine di P1 (il
+  lettore del § 53 ha temperatura e penalità scritte nel codice: ne servirebbe uno nuovo), altre pagine per la Q8_0 dal disco. Nemmeno la
+  perplessità su un testo tenuto da parte (metodo, § 2) né InferSSD da arbitro.
+- **La MTP con la 3 bit tutta nella grafica** non provata (la testa da 2 GB toglierebbe memoria a una strada che ha già il margine stretto, § 54.1:
+  dedotto).
+- **Strata** provato solo con la UD-IQ4_XS e la nostra Q4_K_M, sulle 24 pagine e sull'insieme fisso; il suo file MTP non usato (decisione del
+  maintainer).
+- **Il confronto con una scheda Nvidia** non è misurato: il § 54.4 dà le velocità di questo Mac con le condizioni per confrontarle.
+- Lo studio delle righe che legge solo Apple: BANCO_CORRETTORE § 8.8.
+- **Per l'app**: niente; Qwen 4 non è nell'app (§ 53.13).
+
+### 54.9 Riproducibilità
+
+Laboratorio `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/`: metodo `metodo/METODO_congelato_1911.md` `35e5f2b0…`, registro delle
+deviazioni (22 voci), `DIARIO.md`. **Pesi di stanotte** (`registri/impronte_pesi.txt`, sha256): IQ4_XS con la mappa 18.937.912.992 byte `be80197f…`,
+IQ3_XXS con la mappa 13.781.812.896 byte `27edf5dc…`, testa MTP Q8_0 2.005.577.856 byte `74b846ce…`, mappa d'importanza 395.708.384 byte
+`6ba86ff4…`; i GGUF del § 53 con le impronte del § 53.14; la UD-IQ4_XS di Unsloth con quelle del § 54.0. **Programmi**: llama.cpp `8b8662c`
+(`llama-server` `9f82fab6…`); Strata `e654c315` con metal-cpp `f567ed83` (`strata` `08c89854…`, `strata-vision` `2af94608…`; comandi
+`ambienti/strata/RUN_UD.json` `758d07a3…`, `RUN_Q4KM.json` `380ba7df…`, `RUN_UD_NOSUF.json` `d54b9172…`); recinto senza rete
+`sandbox_solo_localhost.sb` `0e50c559…`. **Strumenti**: il lettore del § 53 (`corsa_qwen4.py` `4dc7e30a…`, istruzione `b0baad43…`), `comandi_q4.py`
+`427272e5…` (`b298130d…` per l'ultima corsa, con la riga di Strata senza bozze), `corsa_arbitro_strata.py` `4bd7bd64…`, `arbitro_strata.py`
+`c17914a4…`; i conti con le impronte in `misure/20261209_0648_riassunto_strade/IMPRONTE_STRUMENTI.txt`. Ogni corsa ha nella sua cartella
+(`uscite/20261208_79799f0_*`) `comando.json`, `impronte.txt`, `run.log`, `rete.txt`, le sonde e i costi; SMART prima e dopo in `registri/smart.log`;
+stato termico in `registri/termico.log`. **Misure**: `misure/20261209_0618_riassunto_strade/` (le strade di llama.cpp, la MTP e l'immagine grande su
+P1), `misure/20261209_0648_riassunto_strade/` (con Strata), `misure/20261209_0659_strade_banco/` (il banco con l'immagine grande),
+`misure/20261209_0721_riassunto_strade/` (il riassunto finale, con tutte le corse); ogni riassunto si rifà dalle uscite con
+`strumenti/riassunto_strade.sh`.

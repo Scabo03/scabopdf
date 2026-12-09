@@ -1170,11 +1170,12 @@
 
 ### 11.12 La testa che indovina le parole seguenti indovina bene, ma su questo Mac non accelera
 - **Frase**: «Qwen 4 ha una piccola testa in più che prova a indovinare le parole seguenti, per scrivere più in fretta. Indovina più di otto volte su
-  dieci; ma su questo Mac, dove il modello a quattro bit non sta tutto nella memoria della grafica, non accelera: con una versione scrive come prima,
-  con l'altra rallenta, da trentacinque a ventisei pezzetti di parola al secondo.»
-- **Numero**: segni proposti accettati 83,2 per cento con la Q4_K_M e 83,5 con la UD-IQ4_XS; scrittura 35,1 → 26,0 e 35,4 → 36,9 segni al secondo;
-  secondi a pagina 42,7 → 60,6 e 39,4 → 45,0; letti dal disco a pagina 14,0 → 29,7 e 10,5 → 16,8 GB.
-- **Prova**: campo (BANCO_OCR § 54.4). Che rallenti perché rilegge di più dal disco è dedotto. Con la testa il testo cambia su 7 e 6 pagine su 12,
+  dieci; ma su questo Mac, dove il modello a quattro bit non sta tutto nella memoria della grafica, non accelera: con due versioni scrive come prima,
+  con la terza rallenta, da trentacinque a ventisei pezzetti di parola al secondo; e in tutte e tre la pagina chiede più tempo.»
+- **Numero**: segni proposti accettati 83,2 per cento con la Q4_K_M, 83,5 con la UD-IQ4_XS, 81,9 con la IQ4_XS; scrittura 35,1 → 26,0, 35,4 → 36,9 e
+  39,9 → 39,9 segni al secondo; secondi a pagina 42,7 → 60,6, 39,4 → 45,0 e 37,1 → 43,0; letti dal disco a pagina 14,0 → 29,7, 10,5 → 16,8 e
+  8,9 → 14,3 GB.
+- **Prova**: campo (BANCO_OCR § 54.4). Che rallenti perché rilegge di più dal disco è dedotto. Con la testa il testo cambia su 7, 6 e 6 pagine su 12,
   con le parole perse quasi uguali. Con la versione a tre bit non è stata provata.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 54.4.
@@ -1209,10 +1210,11 @@
 - **Numero**: secondi a pagina sulle 12 pagine di prova 23,4 contro 39,4 e 42,7 (UD-IQ4_XS e Q4_K_M); lettura del prompt 811-818 segni al secondo,
   presa dal suo motore senza la codifica dell'immagine (llama.cpp 115-124, con la codifica: non si confrontano direttamente); letti dal disco a pagina
   29,7 e 41,7 GB contro 10,5 e 14,0; energia netta a pagina 0,21 e 0,37 Wh contro 0,52 e 0,54 (indicativo);
-  da arbitro 2,6 s a dubbio contro 12,3, con la stessa scelta di llama.cpp in 116 dubbi su 120 col ritaglio; parole perse vicine a quelle di
-  llama.cpp.
-- **Prova**: campo (BANCO_OCR § 54.6). Le sue «bozze dal suffisso», accese di serie, erano accese: la sua scrittura comprende quella previsione.
-  Che legga tanto dal disco perché prende gli esperti a pezzi grandi e in fila è dedotto.
+  da arbitro 2,6-2,7 s a dubbio contro 12,3-17,5, con la stessa scelta di llama.cpp in 111-116 dubbi su 120 col ritaglio; parole perse vicine a quelle
+  di llama.cpp.
+- **Prova**: campo (BANCO_OCR § 54.6). Le sue «bozze dal suffisso», accese di serie, erano accese: la sua scrittura comprende quella previsione, che
+  però pesa poco (senza, in una corsa in più, esplorativa: 25,4 secondi a pagina invece di 23,4, parole perse identiche). Che legga tanto dal disco
+  perché prende gli esperti a pezzi grandi e in fila è dedotto.
 - **Esito**: nuova.
 - **Rif.**: BANCO_OCR § 54.6.
 

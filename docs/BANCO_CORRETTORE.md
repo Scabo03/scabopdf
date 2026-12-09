@@ -660,7 +660,8 @@ compressioni di llama.cpp e con Strata. Per la IQ3_XXS giudizi, tempi, energia e
 compresi; batteria ferma al 100 per cento, § 8.2; senza immagine una finestra di 3 minuti, e sulla prova, 6 minuti e mezzo, 14,7 J). Corse da 20 a
 48 minuti, batteria ferma all'80 per cento. L'energia (carico del sistema, sonda a un minuto) vale per modo, sulla sua finestra: col ritaglio da 18
 a 35 minuti; senza immagine 13 minuti la Q4_K_M, quasi 6 la UD-IQ4_XS, meno di 2 la IQ4_XS (i suoi 21 J sono indicativi). Conti in
-`misure/20261209_0544_riassunto_strade/` del laboratorio (`accordo_strade.py`, `costi_arbitro.py`); Strata in `misure/20261209_0648_riassunto_strade/`.
+`misure/20261209_0544_riassunto_strade/` del laboratorio (`accordo_strade.py`, `costi_arbitro.py`); Strata in `misure/20261209_0648_riassunto_strade/`
+(la UD-IQ4_XS) e `misure/20261209_0721_riassunto_strade/` (la Q4_K_M).
 
 | strada | stessa scelta della Q4_K_M, col ritaglio / senza immagine | così come risponde: errori dopo, su 23 | secondi a dubbio | energia netta a dubbio | letti dal disco a dubbio |
 |---|---|---|---|---|---|
@@ -669,15 +670,16 @@ a 35 minuti; senza immagine 13 minuti la Q4_K_M, quasi 6 la UD-IQ4_XS, meno di 2
 | IQ4_XS con la mappa | 90,0 / 85,0 per cento | 27 / 17 | 8,8 / 0,81 | 174 / 21 J (indicativo) | 3,3 / 0,16 GB |
 | IQ3_XXS con la mappa, tutta nella grafica (corsa dello sviluppo) | 82,5 / 84,2 per cento | 29 / 27 | 2,1 / 0,26 | 134 / 15 J | 0,01 GB |
 | Strata con la UD-IQ4_XS (BANCO_OCR § 54.6) | 95,0 / 78,3 per cento | 24 / 15 | 2,56 / 0,72 | circa 113 J (indicativo) / non vale | 14,7 / 6,3 GB |
+| Strata con la Q4_K_M (BANCO_OCR § 54.6) | 92,5 / 95,0 per cento | 30 / 22 | 2,72 / 0,79 | circa 95 J (indicativo) / non vale | 17,5 / 7,8 GB |
 
 Che cosa dice. Le compressioni scelgono come la Q4_K_M in una gran parte dei dubbi: la 3 bit nell'83-84 per cento, le due 4 bit nell'83-93. Così come
 rispondono, gli errori dopo vanno, su 23 di partenza, da 23 a 29 col ritaglio e da 17 a 27 senza immagine (la 3 bit 27, le due 4 bit più piccole 17
 e 18, la Q4_K_M 24): senza un intervallo, su 120 dubbi e 23 errori, non si dice quale compressione giudichi meglio. Il costo invece cambia molto: col
 ritaglio la 3 bit tutta nella grafica fa un dubbio in un ottavo del tempo della Q4_K_M e con metà dell'energia (senza immagine in un ventottesimo e
 con circa un sesto); fra le 4 bit va più svelta chi rilegge meno dal disco (da 12,4 GB a dubbio della Q4_K_M a 3,3 della IQ4_XS con la mappa; il nesso
-è dedotto). Strata, con lo stesso file della UD-IQ4_XS, sceglie come llama.cpp in 116 dubbi su 120 col ritaglio e in 107 senza immagine, ed è quasi
-cinque volte più svelta col ritaglio, ma legge 14,7 GB dal disco a dubbio (BANCO_OCR § 54.6; la sua energia senza immagine, su un minuto e mezzo,
-non vale). MLX non è stato misurato: la conversione è stata fermata dalla guardia dello swap (BANCO_OCR § 54.7).
+è dedotto). Strata, con gli stessi file, sceglie come llama.cpp in 116 e 107 dubbi su 120 con la UD-IQ4_XS (col ritaglio e senza immagine) e in 111 e
+114 con la Q4_K_M, ed è da cinque a sei volte più svelta col ritaglio, ma legge 14,7-17,5 GB dal disco a dubbio (BANCO_OCR § 54.6; la sua energia
+senza immagine, su un minuto e mezzo, non vale). MLX non è stato misurato: la conversione è stata fermata dalla guardia dello swap (BANCO_OCR § 54.7).
 
 ### 8.8 Che cosa non è stato fatto
 
@@ -712,5 +714,6 @@ conti della prova dai giudizi; le impronte valgono dalle 01:14 del 9 dicembre, p
 `uscite/20261208_79799f0_*`: ogni corsa con `comando.json`, `impronte.txt`, `run.log`, `rete.txt`, le sonde e i costi; SMART prima e dopo in
 `registri/smart.log`. **Conti** in `misure/20261209_0022_arbitro_sviluppo/`, `misure/20261209_0305_arbitro_prova/` (`conti.json` `d8a6ba1d…`),
 `misure/20261209_0300_flusso_confronto/` (`confronto.json` `927bbd3a…`), `misure/20261209_0340_intervalli_volume/`,
-`misure/20261209_0544_riassunto_strade/` e `misure/20261209_0648_riassunto_strade/` (le strade sull'insieme fisso). Per la misura sul flusso,
+`misure/20261209_0544_riassunto_strade/`, `misure/20261209_0648_riassunto_strade/` e `misure/20261209_0721_riassunto_strade/` (le strade sull'insieme
+fisso). Per la misura sul flusso,
 l'officina della build 6 `20261129_933867f_mac5+` (la stessa del 29 novembre).
