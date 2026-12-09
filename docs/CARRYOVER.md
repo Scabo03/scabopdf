@@ -10,6 +10,10 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
+> Versione: 2.83 (9 dicembre 2026, giro «pulizia dopo Qwen 4», **CONCLUSO e unito in main**, solo laboratorio e documenti, nessuna build, codice
+> delle app non toccato: tolti i pesi di Qwen 4 dell'elenco del 2.82, 232 GB, tranne il **kit dell'arbitro veloce** — la 3 bit con la mappa
+> d'importanza, la tabella n-gram, la visione e la mappa — spostato in `~/Developer/scabopdf-mac-lab/qwen4_kit_arbitro/` con la sua scheda; spazio
+> libero vero da 135 a 368 GB. Build invariate: iPad 69, Mac 6. Vedi lo STATO qui sotto.)
 > Versione: 2.82 (8-9 dicembre 2026, giro «Qwen 4, arbitro e strade», **CONCLUSO e unito in main**, solo laboratorio e documenti, nessuna build,
 > codice delle app non toccato: Qwen4-35B-A3B come **arbitro** fra le due letture dell'app, nei punti dove discordano — risposta no: dove i giudici
 > piccoli di novembre non ci riuscivano non migliora nemmeno lui, e usato con prudenza fa circa quanto il piccolo (`docs/BANCO_CORRETTORE.md` § 8) —
@@ -286,6 +290,52 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
 
 ---
 
+## ▶ STATO — Giro «pulizia del 9 dicembre»: i pesi di Qwen 4 tolti, tranne il kit dell'arbitro veloce — 2026-12-09 — CONCLUSO e unito in main
+
+**Build:** invariate. iPad ultima **69**, prossima **70**; Mac ultima **6**, prossima **7**. Nessuna build; codice delle app non toccato (il diff da
+`d8dda95` cambia solo questo file). Lavoro silenzioso di giorno. Ramo `chore/pulizia-qwen4-20261209` da `d8dda95`, fuso in avanti veloce dopo la
+revisione indipendente e poi cancellato. Laboratorio `~/Developer/scabopdf-mac-lab/pulizia_qwen4_20261209_d8dda95/` (`DIARIO.md`; elenchi di
+percorsi letterali scritti prima di togliere, in `elenchi/`; un registro per blocco in `registri/`; lo spazio in `misure/spazio_libero.tsv`).
+
+**Prima di cominciare** (campo): dei giri su Qwen 4 non girava più niente (la sonda termica e un'attesa in sottofondo del giro della notte, rimaste
+accese, fermate alle 10:42-10:47) e nessun processo teneva aperti i file da togliere (`lsof`, zero righe). Il `caffeinate -dimsu` acceso dal 28
+novembre, partito da un Terminale prima di questi giri, non è stato toccato. Nessuna istantanea locale di Time Machine sul volume dati.
+
+**Il kit dell'arbitro veloce** (decisione del maintainer; campo): `~/Developer/scabopdf-mac-lab/qwen4_kit_arbitro/`, pesi in `pesi.noindex/`
+(36,84 GB), accanto la `SCHEDA.md`: che cos'è ogni file; fonte, revisione e impronte; come è nato, coi comandi di llama.cpp `8b8662c` e il testo di
+calibrazione; il comando dell'arbitro con le sue impostazioni; l'avvertenza sul margine di memoria; dove stanno le misure (BANCO_CORRETTORE § 8,
+BANCO_OCR § 54). Dentro: `Qwen4-35B-A3B-tronco-IQ3_XXS-imat-b.gguf` (13,78 GB, `27edf5dc…`, la 3 bit tutta nella grafica),
+`Qwen4-35B-A3B-ngram-Q8_0.gguf` (21,76 GB, `d30d37ae…`, la tabella n-gram del 7 dicembre), `Qwen4-35B-A3B-visione-F16.gguf` (0,90 GB, `2062d334…`,
+il proiettore della visione del 7 dicembre), `imatrix_Q8_0_calib50x2048.gguf` (0,40 GB, `6ba86ff4…`, la mappa d'importanza da cui è nata la 3 bit).
+Spostati con `mv` sullo stesso volume, quindi senza copia; impronte rifatte dopo lo spostamento, uguali tutte e quattro. Gli strumenti dei
+laboratori puntano ancora ai percorsi di prima: il comando giusto è nella scheda. Nei diari dei tre laboratori una voce su dove sono finiti i pesi.
+
+**Tolto** (campo; `togli.py` della pulizia del 7 dicembre, solo percorsi letterali, prima a vuoto; GB da 10^9 allocati; tutto exit 0, nessuna voce
+saltata): (A) le compressioni del tronco del 7 dicembre Q8_0, Q4_K_M, Q3_K_S e Q2_K e i quattro pezzi dello scaricamento interrotto, 87,54 GB; (B)
+i 33 file dell'FP8 dell'8 dicembre insieme ai loro collegamenti fisici nella vista per MLX, 60,17 GB; (C) i due pezzi della UD-IQ4_XS e il
+`mmproj-BF16` di Unsloth, e il pezzo del confronto, 33,53 GB; (D) la IQ4_XS con la mappa, la testa MTP Q8_0, il primo tentativo della 3 bit, i
+quattro pezzi della conversione MLX interrotta, la vista del tronco e i due `dense.bin` di Strata, 51,23 GB. In tutto **232,47 GB**. Fuori
+dall'elenco, come avanzi chiaramente di questi giri e rifacibili: (E) le due cache di scaricamento di uv dentro i laboratori del 7 e dell'8
+dicembre, 1,51 GB come `du` ma solo 0,06 GB liberati, perché i file degli ambienti ne condividevano i blocchi (dedotto); gli ambienti ripartono.
+Quattro cartelle rimaste vuote tolte con `rmdir`. **Restano**, come diceva il 2.82, in ogni cartella i registri, le schede e i testi
+(`ECCEZIONE_UNSLOTH.md`, `_api_revisione`, `_riepilogo`, l'esito del confronto, licenze, README, configurazioni, anche quella rifatta per MLX, e i
+file piccoli dei pacchetti di Strata); restano tutte le misure, le uscite, i dati, i diari, i metodi e gli strumenti, e gli ambienti dei programmi
+(llama.cpp, Strata compilato, gli ambienti di conversione e di MLX). Col kit non si rifanno le strade a 4 bit, la MTP, Strata e MLX: le voci rimaste
+del 2.82 che le usano chiedono di riscaricare l'FP8 (60,2 GB, con le impronte della revisione `aeea6b31`) e di riconvertirlo (dedotto).
+
+**Spazio libero vero** (campo; la capacità disponibile del volume dati, quella di `df`): **135,28 GB** all'inizio (10:53), **367,81 GB** alla fine
+(11:05), +232,53 GB; per il Finder da 183,98 a 416,52 GB.
+
+**Avanzi dubbi, lasciati al maintainer** (non toccati; campo): due cartelle di lavoro di Claude Code, delle sessioni del 7-8 e dell'8 dicembre, in
+`/private/tmp/claude-501/s/` (0,06 GB e 16 kB: messaggi dei commit, il brief di una revisione, una copia del sorgente di llama.cpp, gli elenchi dei
+tensori del confronto; non so se ogni file ha una copia nel laboratorio); la cache di Metal di macOS (0,35 GB, di cui 0,33 aggiornati all'ora
+dell'ultima corsa di Strata; condivisa con tutte le app). Niente di Qwen 4 nella cache di Hugging Face, nella cartella Download, nelle cartelle
+temporanee del sistema e fra le cache degli strumenti; Strata teneva casa, stato e file temporanei dentro il laboratorio.
+
+**Revisione indipendente**: in corso.
+
+---
+
 ## ▶ STATO — Giro «Qwen 4, arbitro e strade»: Qwen4-35B-A3B come arbitro fra le due letture, e per strade e compressioni — 2026-12-08/09 — CONCLUSO e unito in main
 
 **Build:** invariate. iPad ultima **69**, prossima **70**; Mac ultima **6**, prossima **7**. Nessuna build, nessun caricamento; codice delle app non
@@ -376,7 +426,8 @@ arbitro col ritaglio, ma da lettore rilegge il disco tre volte di più; la conve
 ed è stata fermata (a pezzi, un file alla volta, non provata). (2) Se verificare su dubbi nuovi la regola «il voto solo sui libri», nata guardando la
 prova (BANCO_CORRETTORE § 8.8).
 
-**I file del modello che si possono togliere** (elenco letterale, **non tolti**; dimensioni in GB da 10^9; le misure e le uscite restano):
+**I file del modello che si possono togliere** (elenco letterale, **non tolti**; dimensioni in GB da 10^9; le misure e le uscite restano; *tolti il
+9 dicembre, tranne i quattro file del kit dell'arbitro veloce: STATO 2.83*):
 - inutilizzabili: `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/pesi.noindex/mlx/q4/` (8,38: la conversione MLX interrotta, 4 pezzi
   su 17, nient'altro dentro); `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/pesi.noindex/gguf_8b8662c_stasera/Qwen4-35B-A3B-tronco-IQ3_XXS-imat.gguf`
   (0,36: il primo tentativo della 3 bit, fermato); in `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/pesi.noindex/hf_Qwen4-35B-A3B_e45bb952/` i
