@@ -314,25 +314,37 @@ laboratori puntano ancora ai percorsi di prima: il comando giusto è nella sched
 saltata): (A) le compressioni del tronco del 7 dicembre Q8_0, Q4_K_M, Q3_K_S e Q2_K e i quattro pezzi dello scaricamento interrotto, 87,54 GB; (B)
 i 33 file dell'FP8 dell'8 dicembre insieme ai loro collegamenti fisici nella vista per MLX, 60,17 GB; (C) i due pezzi della UD-IQ4_XS e il
 `mmproj-BF16` di Unsloth, e il pezzo del confronto, 33,53 GB; (D) la IQ4_XS con la mappa, la testa MTP Q8_0, il primo tentativo della 3 bit, i
-quattro pezzi della conversione MLX interrotta, la vista del tronco e i due `dense.bin` di Strata, 51,23 GB. In tutto **232,47 GB**. Fuori
-dall'elenco, come avanzi chiaramente di questi giri e rifacibili: (E) le due cache di scaricamento di uv dentro i laboratori del 7 e dell'8
-dicembre, 1,51 GB come `du` ma solo 0,06 GB liberati, perché i file degli ambienti ne condividevano i blocchi (dedotto); gli ambienti ripartono.
-Quattro cartelle rimaste vuote tolte con `rmdir`. **Restano**, come diceva il 2.82, in ogni cartella i registri, le schede e i testi
-(`ECCEZIONE_UNSLOTH.md`, `_api_revisione`, `_riepilogo`, l'esito del confronto, licenze, README, configurazioni, anche quella rifatta per MLX, e i
-file piccoli dei pacchetti di Strata); restano tutte le misure, le uscite, i dati, i diari, i metodi e gli strumenti, e gli ambienti dei programmi
-(llama.cpp, Strata compilato, gli ambienti di conversione e di MLX). Col kit non si rifanno le strade a 4 bit, la MTP, Strata e MLX: le voci rimaste
-del 2.82 che le usano chiedono di riscaricare l'FP8 (60,2 GB, con le impronte della revisione `aeea6b31`) e di riconvertirlo (dedotto).
+quattro pezzi della conversione MLX interrotta, la vista del tronco e i due `dense.bin` di Strata, 51,23 GB; (F, dopo la revisione) il resto della
+cartella di preparazione di Strata, che l'elenco nominava intera (descrizioni dei pacchetti, due copie del tokenizzatore e un profilo neutro scritto
+da uno strumento di Strata in 0,03 s: niente misure), 0,02 GB. In tutto **232,49 GB** dall'elenco del 2.82. Fuori dall'elenco, come avanzi
+chiaramente di questi giri e rifacibili: (E) le due cache di scaricamento di uv dentro i laboratori del 7 e dell'8 dicembre, 1,51 GB come `du` ma
+solo 0,06 GB liberati, perché i file degli ambienti ne condividevano i blocchi (dedotto); gli ambienti ripartono. Quattro cartelle rimaste vuote
+tolte con `rmdir`. **Restano**, come diceva il 2.82, in ogni cartella i registri, le schede e i testi (`ECCEZIONE_UNSLOTH.md`, `_api_revisione`,
+`_riepilogo`, l'esito del confronto, licenze, README, configurazioni, anche quella rifatta per MLX; i registri della preparazione di Strata); restano
+tutte le misure, le uscite, i dati, i diari, i metodi e gli strumenti, e gli ambienti dei programmi (llama.cpp, Strata compilato, gli ambienti di
+conversione e di MLX). Col kit non si rifanno le altre strade, e le voci rimaste del 2.82 che le usano chiedono altro (dedotto): le nostre (le 4 bit,
+la nostra testa MTP, Strata con la Q4_K_M, MLX) di riscaricare l'FP8 (60,2 GB, con le impronte della revisione `aeea6b31`) e di riconvertirlo;
+quelle di Unsloth (la UD-IQ4_XS con la testa MTP che ha dentro, Strata con la UD-IQ4_XS) di riscaricare i suoi tre file (32,94 GB, revisione
+`252c8a4e`), che l'eccezione non copre più: era solo per quei file e solo al banco (`ECCEZIONE_UNSLOTH.md`), e il brief della notte la limitava ai
+file scaricati la mattina dell'8 dicembre. Per quelle serve una decisione nuova del maintainer.
 
 **Spazio libero vero** (campo; la capacità disponibile del volume dati, quella di `df`): **135,28 GB** all'inizio (10:53), **367,81 GB** alla fine
-(11:05), +232,53 GB; per il Finder da 183,98 a 416,52 GB.
+della pulizia (11:05), +232,53 GB; per il Finder da 183,98 a 416,52 GB. Alle 11:31, dopo il blocco F, 367,75 GB: lo spazio libero cambia di qualche
+centesimo di GB col lavoro del sistema.
 
-**Avanzi dubbi, lasciati al maintainer** (non toccati; campo): due cartelle di lavoro di Claude Code, delle sessioni del 7-8 e dell'8 dicembre, in
-`/private/tmp/claude-501/s/` (0,06 GB e 16 kB: messaggi dei commit, il brief di una revisione, una copia del sorgente di llama.cpp, gli elenchi dei
-tensori del confronto; non so se ogni file ha una copia nel laboratorio); la cache di Metal di macOS (0,35 GB, di cui 0,33 aggiornati all'ora
-dell'ultima corsa di Strata; condivisa con tutte le app). Niente di Qwen 4 nella cache di Hugging Face, nella cartella Download, nelle cartelle
-temporanee del sistema e fra le cache degli strumenti; Strata teneva casa, stato e file temporanei dentro il laboratorio.
+**Avanzi dubbi, lasciati al maintainer** (non toccati; campo): tre cartelle di lavoro di Claude Code in `/private/tmp/claude-501/s/`, delle sessioni
+del 7-8 dicembre, dell'8 dicembre e di questa, nata col giro della notte (0,06 GB, 16 kB e 0,7 MB: messaggi dei commit, il brief di una revisione,
+una copia del sorgente di llama.cpp, gli elenchi dei tensori del confronto, script d'occasione; non so se ogni file ha una copia nel laboratorio); la
+cache di Metal di macOS (0,35 GB, di cui 0,33 aggiornati all'ora dell'ultima corsa di Strata) e, nella cache utente del sistema, quelle di `clang`
+(0,03 GB) e di Python (68 kB), nate durante i giri (fonte, il referto della revisione; dedotto dalle date): cache condivise con tutte le app, che non
+si toccano. Niente di Qwen 4 nella cache di Hugging Face, nella cartella Download, nelle cartelle temporanee del sistema e fra le cache degli
+strumenti; la cache di InferSSD citata il 7 dicembre non esiste; Strata teneva casa, stato e file temporanei dentro il laboratorio.
 
-**Revisione indipendente**: in corso.
+**Revisione indipendente** (sotto-agente nuovo, sola lettura, con le cartelle protette e le regole di prudenza; referto `referto/REVISIONE.md` del
+laboratorio), 11:12-11:27: «non si può ancora fondere» per tre frasi (questa voce, che diceva la revisione «in corso»; le strade di Unsloth, che non
+ripartono dall'FP8; nella scheda del kit la memoria col contesto lungo in GiB chiamati GB), più cinque voci da precisare (fra cui il resto della
+cartella di preparazione di Strata, poi tolto col blocco F, e prove che mancavano nel diario) e sei di gusto: corrette tutte. Per il resto i numeri
+tornano, il kit è integro e non manca niente di quello che doveva restare.
 
 ---
 
@@ -426,8 +438,8 @@ arbitro col ritaglio, ma da lettore rilegge il disco tre volte di più; la conve
 ed è stata fermata (a pezzi, un file alla volta, non provata). (2) Se verificare su dubbi nuovi la regola «il voto solo sui libri», nata guardando la
 prova (BANCO_CORRETTORE § 8.8).
 
-**I file del modello che si possono togliere** (elenco letterale, **non tolti**; dimensioni in GB da 10^9; le misure e le uscite restano; *tolti il
-9 dicembre, tranne i quattro file del kit dell'arbitro veloce: STATO 2.83*):
+**I file del modello che si possono togliere** (elenco letterale, **non tolti** in questo giro; dimensioni in GB da 10^9; le misure e le uscite
+restano). *Il 9 dicembre sono stati tolti, tranne i quattro file del kit dell'arbitro veloce: STATO 2.83.*
 - inutilizzabili: `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/pesi.noindex/mlx/q4/` (8,38: la conversione MLX interrotta, 4 pezzi
   su 17, nient'altro dentro); `~/Developer/scabopdf-mac-lab/qwen4_arbitro_strade_20261208/pesi.noindex/gguf_8b8662c_stasera/Qwen4-35B-A3B-tronco-IQ3_XXS-imat.gguf`
   (0,36: il primo tentativo della 3 bit, fermato); in `~/Developer/scabopdf-mac-lab/qwen4_banco_20261207/pesi.noindex/hf_Qwen4-35B-A3B_e45bb952/` i
