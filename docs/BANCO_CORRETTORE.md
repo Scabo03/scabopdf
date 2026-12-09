@@ -532,11 +532,11 @@ immagini (dedotto). **Le soglie**: il metodo voleva quelle di novembre (regola 8
 alle 20:52, prima di ogni conto della prova. Per Qwen3.5-4B la griglia ridà le soglie di novembre del metodo (0,7 senza immagine; 0,95 e 0,7 con
 l'immagine grande); il giudice con l'immagine piccola (0,8) e «Gemma con l'immagine almeno 0,99» (sullo sviluppo 137 errori dopo, contro 140 con 0,8)
 sono **aggiunte al metodo** (registro, voce 18). Il modello di Apple non dà probabilità: con la soglia non cambia niente; i suoi 43 rifiuti contano come
-lettura lasciata. Conti in `misure/20261209_0146_arbitro_prova/` (con le impronte degli strumenti). Anche qui le conclusioni sono sui dubbi, non sulla
-pagina. **Gemma senza immagine**: la guardia dello swap ha fermato il suo server alle 01:36:45, a 371 giudizi su 1.512, probabilmente per la cache dei
-prompt di llama.cpp, accesa di serie, che il registro del server mostra piena (dedotto); si rifà con la cache spenta, che non dovrebbe cambiare i
-giudizi (il client chiede già di non riusarla; si controlla sui 371 validi), dopo la misura sul flusso (registro, voce 17); il suo esito si aggiungerà
-qui.
+lettura lasciata. Conti in `misure/20261209_0305_arbitro_prova/` (con le impronte degli strumenti; quelli delle 01:46, senza Gemma senza immagine,
+danno gli stessi numeri per gli altri giudici). Anche qui le conclusioni sono sui dubbi, non sulla pagina. **Gemma senza immagine**: la guardia dello
+swap ha fermato il suo server alle 01:36:45, a 371 giudizi su 1.512, probabilmente per la cache dei prompt di llama.cpp, accesa di serie, che il
+registro del server mostra piena (dedotto); rifatto dalle 02:59:58 alle 03:05:28 con la cache spenta (`--cache-ram 0`; registro, voce 17), senza swap:
+sui 371 giudizi validi della corsa fermata risposte e probabilità uguali in 371 casi su 371 (campo).
 
 | giudice e regola | corretti | introdotti | errori dopo, su 297 | variazione [per documenti] | sullo sviluppo, su 138 |
 |---|---|---|---|---|---|
@@ -546,6 +546,7 @@ qui.
 | Qwen3.5-4B con l'immagine grande, almeno 0,7 | 142 | 248 | 403 | +36 % [−7; +85] | 135 |
 | Qwen3.5-4B con l'immagine piccola, almeno 0,8 (aggiunta al metodo) | 58 | 50 | 289 | −3 % [−16; +13] | 117 |
 | Gemma 4 E4B con l'immagine, almeno 0,99 (aggiunta al metodo) | 11 | 7 | 293 | −1 % [−5; +3] | 137 |
+| Gemma 4 E4B senza immagine, almeno 0,6 | 109 | 41 | 229 | −23 % [−35; −12] | 106 |
 | il modello di Apple con l'immagine | 117 | 319 | 499 | +68 % [+36; +106] | 237 |
 | il modello di Apple senza immagine | 103 | 341 | 535 | +80 % [+47; +118] | 262 |
 | *così come rispondono*: Qwen 4 col ritaglio | 170 | 259 | 386 | +30 % [−9; +74] | 153 |
@@ -554,22 +555,25 @@ qui.
 | Qwen3.5-4B con l'immagine piccola | 142 | 290 | 445 | +50 % [+9; +98] | 180 |
 | Qwen3.5-4B senza immagine | 150 | 187 | 334 | +12,5 % [−11; +40] | 198 |
 | Gemma 4 E4B con l'immagine | 144 | 270 | 423 | +42 % [+4; +86] | 173 |
+| Gemma 4 E4B senza immagine | 133 | 114 | 278 | −6 % [−23; +12] | 144 |
 
 Per famiglia, le due regole migliori (corretti / introdotti; variazione [per documenti]): Qwen3.5-4B senza immagine almeno 0,7 sui libri 86 / 13
 ([−51; −26]), sulle pagine antiche 5 / 1 ([−15; −1]), sulle digitali 10 / 2 ([−46; +7]); Qwen 4 senza immagine almeno 0,9, nello stesso ordine,
 93 / 12 ([−54; −31]), 2 / 0 ([−6; 0]), 7 / 0 ([−48; −3]).
 
-Che cosa dice. **Usato con prudenza, Qwen 4 fa circa quanto Qwen3.5-4B senza immagine**, il migliore dei giudici piccoli di novembre sullo sviluppo:
-207 errori dopo contro 212, con intervalli quasi uguali e simili per famiglia (sulle antiche l'intervallo di Qwen3.5-4B è tutto sotto lo zero e quello
-di Qwen 4 arriva a zero; sulle digitali il contrario); un intervallo sulla differenza fra i due non c'è, e manca ancora Gemma senza immagine.
+Che cosa dice. **Usato con prudenza, Qwen 4 fa circa quanto Qwen3.5-4B senza immagine**, il migliore dei giudici piccoli di novembre sullo sviluppo e
+anche sulla prova (Gemma senza immagine almeno 0,6: 229 errori dopo, −23 [−35; −12]): 207 errori dopo contro 212, con intervalli quasi uguali e simili
+per famiglia (sulle antiche l'intervallo di Qwen3.5-4B è tutto sotto lo zero e quello di Qwen 4 arriva a zero; sulle digitali il contrario); un
+intervallo sulla differenza fra i due non c'è.
 **Dove i giudici piccoli non ci riuscivano**, cioè guardando l'immagine e così come rispondono, i tre giudici piccoli peggiorano con sicurezza (Gemma
 +42 per cento, Qwen3.5-4B +50 e +51, intervalli tutti sopra lo zero), Qwen 4 col ritaglio non peggiora con sicurezza (+30 [−9; +74]) e nemmeno migliora;
 senza immagine −12,5 [−31; +7] contro +12,5 [−11; +40]. I suoi errori dopo sono di meno (386 contro 423-449), ma un intervallo sulla differenza fra i
 giudici non c'è. Il modello di Apple peggiora sempre. Lettura scritta (risposte che scelgono una delle due, sui 1.317 dubbi dove la riga ne ha una):
-Qwen 4 88,4 senza immagine e 85,1 col ritaglio; Qwen3.5-4B 83,2 senza immagine, 80,9 con l'immagine grande, 80,0 con la piccola; Gemma con l'immagine
-82,3; Apple 74,5 con l'immagine e 67,9 senza; chi tiene sempre GLM 78,0. Posizione (quante volte viene scelta la lettura messa per prima e quella
-messa per seconda, su 1.512; contato per risposte, senza intervallo): Qwen3.5-4B senza immagine preferisce la seconda (567 e 944), Gemma con l'immagine
-appena (695 e 777), il modello di Apple la prima (971 e 498 con l'immagine, 1.184 e 328 senza).
+Qwen 4 88,4 senza immagine e 85,1 col ritaglio; Qwen3.5-4B 83,2 senza immagine, 80,9 con l'immagine grande, 80,0 con la piccola; Gemma 87,1 senza
+immagine e 82,3 con l'immagine; Apple 74,5 con l'immagine e 67,9 senza; chi tiene sempre GLM 78,0. Posizione (quante volte viene scelta la lettura messa
+per prima e quella messa per seconda, su 1.512; contato per risposte, senza intervallo): Qwen3.5-4B senza immagine preferisce la seconda (567 e 944),
+Gemma con l'immagine appena (695 e 777), Gemma senza immagine no (695 e 675, 142 «nessuna»), il modello di Apple la prima (971 e 498 con l'immagine,
+1.184 e 328 senza).
 
 ### 8.6 La misura che conta: le scelte rimesse nella lettura delle pagine (campo)
 
