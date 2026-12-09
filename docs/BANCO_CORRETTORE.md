@@ -28,6 +28,22 @@ nessuno dei tre modelli locali provati (il modello di Apple del sistema, Qwen3.5
 4. **E quei punti pesano poco**: gli errori dei dubbi locali sono fra il 4 e il 6 per cento degli errori di lettura delle stesse pagine. Il grosso
    sono parole perse, che stanno soprattutto in righe lette solo da Apple e non diventano dubbi (*dedotto*, § 3.3).
 
+**E un modello grande, Qwen 4? (§ 8, notte dell'8-9 dicembre 2026; campo salvo dove detto.)** La domanda: Qwen4-35B-A3B come arbitro fra le due
+letture toglie gli errori dove i giudici piccoli non ci riuscivano, senza introdurne? **No, non più dei piccoli.**
+1. **Usato con prudenza** (senza immagine, solo quando è sicuro) **toglie il 30 per cento degli errori dei dubbi locali** introducendone pochissimi
+   (sulla prova di 1.512 dubbi nuovi: 102 corretti, 12 introdotti, −30 [−42; −20] per documenti), **circa quanto Qwen3.5-4B** di novembre rifatto
+   sulla stessa prova (−29 [−40; −19]), quasi nove volte più piccolo (§ 8.4, § 8.5).
+2. **Guardando il ritaglio della riga e rispondendo sempre peggiora** (+30 per cento, non sicuro), meno dei giudici piccoli, che peggiorano con
+   sicurezza; con la soglia non migliora con sicurezza. Preferisce la seconda delle due letture, come Qwen3.5-4B (Gemma senza immagine no); il
+   modello di Apple la prima.
+3. **Il voto del terzo lettore resta il più forte sui libri** (−61 per cento) ma sulle stampe antiche introduce errori: quasi tutti una «s» letta «f»
+   da Apple e da Xiaomi insieme (dedotto: la s lunga). La regola migliore, esplorativa, è il voto con due terzi lettori, Xiaomi e Qwen 4 che rilegge
+   il ritaglio (−33 per cento [−56; −10]), ma vuole due modelli in più.
+4. **Sulla pagina intera** (le scelte rimesse nella lettura delle 1.328 pagine del banco, del livello B e dell'estensione) tutte le regole
+   migliorano con sicurezza ma di circa l'1 per cento degli errori (il voto da 17.211 a 17.011): quei punti pesano poco, come a novembre (§ 8.6).
+5. **Il costo**: con la versione a 3 bit tutta nella grafica 2 secondi a dubbio guardando il ritaglio e un quarto di secondo senza immagine; con le
+   versioni a 4 bit, che rileggono una parte del modello dal disco, da 9 a 18 secondi (§ 8.2).
+
 ## 1. Il metodo (gli strumenti scritti prima delle corse dei giudici; ciò che è venuto dopo è detto)
 
 Gli strumenti dei dubbi, della verità e della valutazione e i due giudici sono del 28 novembre sera, prima di ogni corsa sui 4.153 dubbi (campo,
