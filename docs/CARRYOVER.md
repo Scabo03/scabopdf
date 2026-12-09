@@ -325,8 +325,8 @@ tutte le misure, le uscite, i dati, i diari, i metodi e gli strumenti, e gli amb
 conversione e di MLX). Col kit non si rifanno le altre strade, e le voci rimaste del 2.82 che le usano chiedono altro (dedotto): le nostre (le 4 bit,
 la nostra testa MTP, Strata con la Q4_K_M, MLX) di riscaricare l'FP8 (60,2 GB, con le impronte della revisione `aeea6b31`) e di riconvertirlo;
 quelle di Unsloth (la UD-IQ4_XS con la testa MTP che ha dentro, Strata con la UD-IQ4_XS) di riscaricare i suoi tre file (32,94 GB, revisione
-`252c8a4e`), che l'eccezione non copre più: era solo per quei file e solo al banco (`ECCEZIONE_UNSLOTH.md`), e il brief della notte la limitava ai
-file scaricati la mattina dell'8 dicembre. Per quelle serve una decisione nuova del maintainer.
+`252c8a4e`), che l'eccezione non copre più: valeva solo al banco, solo nel recinto senza rete e solo per i file scaricati la mattina dell'8
+dicembre (fonte: `ECCEZIONE_UNSLOTH.md`, il metodo congelato della notte § 5, BANCO_OCR § 54.0). Per quelle serve una decisione nuova del maintainer.
 
 **Spazio libero vero** (campo; la capacità disponibile del volume dati, quella di `df`): **135,28 GB** all'inizio (10:53), **367,81 GB** alla fine
 della pulizia (11:05), +232,53 GB; per il Finder da 183,98 a 416,52 GB. Alle 11:31, dopo il blocco F, 367,75 GB: lo spazio libero cambia di qualche
@@ -344,7 +344,8 @@ strumenti; la cache di InferSSD citata il 7 dicembre non esiste; Strata teneva c
 laboratorio), 11:12-11:27: «non si può ancora fondere» per tre frasi (questa voce, che diceva la revisione «in corso»; le strade di Unsloth, che non
 ripartono dall'FP8; nella scheda del kit la memoria col contesto lungo in GiB chiamati GB), più cinque voci da precisare (fra cui il resto della
 cartella di preparazione di Strata, poi tolto col blocco F, e prove che mancavano nel diario) e sei di gusto: corrette tutte. Per il resto i numeri
-tornano, il kit è integro e non manca niente di quello che doveva restare.
+tornano, il kit è integro e non manca niente di quello che doveva restare. Seconda passata, sulle correzioni: **«si può fondere»**, con cinque
+ritocchi di gusto, fatti.
 
 ---
 
