@@ -196,8 +196,11 @@ struct MonoStyleKey: Hashable { let size: Double; let bold: Bool; let italic: Bo
 struct MonoStyleCensus {
     var chars: [MonoStyleKey: Int] = [:]
     var pages: [MonoStyleKey: Set<Int>] = [:]
+    /// Il documento a testo chiaro su sfondo scuro (decisione 44, terza strada): decide come si giudica il testo invisibile.
+    var lightTextOnDarkDocument = false
     mutating func add(_ sm: LineSummary, page: Int) {
-        guard !sm.text.isEmpty, !isNearWhite(sm.color), isSubstantial(sm.text) else { return }
+        guard !sm.text.isEmpty, !isInvisibleLine(sm, lightTextOnDarkDocument: lightTextOnDarkDocument),
+              isSubstantial(sm.text) else { return }
         let k = MonoStyleKey(size: (sm.fontSize * 2).rounded() / 2, bold: sm.bold, italic: sm.italic, color: sm.color)
         chars[k, default: 0] += sm.text.utf16.count
         pages[k, default: []].insert(page)
@@ -224,11 +227,12 @@ func isMonotypographic(_ census: MonoStyleCensus, pageCount: Int) -> Bool {
 func monotypographicCalibration(_ extraction: PdfExtraction) -> MonoCalibration? {
     // ── calibrazione sulle righe fisiche (niente numeri nudi: i folii non sono testo) ──
     var rowsByPage: [Int: [MonoRow]] = [:]
+    let lightOnDark = extraction.lightTextOnDarkDocument == true
     for page in extraction.pages {
         var lines: [LineSummary] = []
         for line in page.lines {
             let sm = summarizeLine(line)
-            if sm.text.isEmpty || isNearWhite(sm.color) { continue }
+            if sm.text.isEmpty || isInvisibleLine(sm, lightTextOnDarkDocument: lightOnDark) { continue }
             if jsTrim(normalizeDigits(sm.text)) == BARE_NUMBER_NORM { continue }
             lines.append(sm)
         }

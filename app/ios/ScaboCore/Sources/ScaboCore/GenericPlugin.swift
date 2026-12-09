@@ -289,6 +289,9 @@ struct Profile {
     /// Calibrazione del canale dei titoli di sezione isolati (IsolatedSectionTitles.swift, voce 2.3): passo di riga,
     /// bordi della colonna e rientro di capoverso del corpo, misurati sul documento. `nil` dove il canale non si applica.
     var isolatedTitles: IsolatedTitleCalibration? = nil
+    /// Il documento a testo chiaro su sfondo scuro (`PdfExtraction.lightTextOnDarkDocument`, decisione 44, terza strada): solo dove è vero il
+    /// testo invisibile si giudica con lo sfondo che il testo ha sotto (`isInvisibleText`). Falso su ogni volume del banco (misurato).
+    var lightTextOnDarkDocument: Bool = false
 }
 
 // MARK: - The plugin
@@ -485,7 +488,7 @@ func estimateProfile(_ extraction: PdfExtraction) -> Profile {
     var linesBySize: [Double: Int] = [:]
     var colorCounts: [String: Int] = [:]
     var colorOrder: [String] = []
-    var styleCensus = MonoStyleCensus()
+    var styleCensus = MonoStyleCensus(lightTextOnDarkDocument: extraction.lightTextOnDarkDocument == true)
 
     for page in extraction.pages {
         for line in page.lines {
@@ -608,7 +611,9 @@ func estimateProfile(_ extraction: PdfExtraction) -> Profile {
         // Titoli di sezione isolati da stacchi (IsolatedSectionTitles.swift): fuori dai monotipografici (hanno il loro
         // canale) e dai rami con regole proprie.
         isolatedTitles: mono == nil && !isRivistaDpc && !isCodici && !isEstratto && !extractionIsDejure(extraction)
-            ? isolatedTitleCalibration(extraction, body: bodySize) : nil)
+            ? isolatedTitleCalibration(extraction, body: bodySize) : nil,
+        // Il documento a testo chiaro su sfondo scuro (decisione 44, terza strada): lo decide l'estrattore, che ha disegnato le pagine.
+        lightTextOnDarkDocument: extraction.lightTextOnDarkDocument == true)
 }
 
 /// Il formato di pagina più frequente del documento (pt), arrotondato per il conteggio.
@@ -1385,13 +1390,14 @@ func detectBackMatterApparatus(
     // pagina della sezione; lo si propaga in avanti finché una pagina di prosa
     // (non-indice) chiude la regione, così non si entra mai in una appendice/corpo.
     var region: BackMatterIndexKind?
+    let lightOnDark = extraction.lightTextOnDarkDocument == true
     for pageIndex in start..<n {
         let page = extraction.pages[pageIndex]
         var content: [LineSummary] = []
         for (lineIndex, line) in page.lines.enumerated() {
             if furniture.contains("\(page.pageIndex):\(lineIndex)") { continue }
             let sm = summarizeLine(line)
-            if isNearWhite(sm.color) { continue }
+            if isInvisibleLine(sm, lightTextOnDarkDocument: lightOnDark) { continue }   // testo invisibile (decisione 44)
             content.append(sm)
         }
         if content.isEmpty { continue }   // pagina vuota: nessun nodo, regione invariata
@@ -1466,6 +1472,7 @@ public func officinaAnalyticalIndexPages(_ extraction: PdfExtraction) -> [Int] {
     let start = backMatterRegionStart(n)
     guard start < n else { return [] }
     let furniture = detectFurniture(extraction)
+    let lightOnDark = extraction.lightTextOnDarkDocument == true
     var out: [Int] = []
     for i in start..<n {
         let page = extraction.pages[i]
@@ -1473,7 +1480,7 @@ public func officinaAnalyticalIndexPages(_ extraction: PdfExtraction) -> [Int] {
         var heading = false
         for (lineIndex, line) in page.lines.enumerated() {
             let sm = summarizeLine(line)
-            if isNearWhite(sm.color) { continue }
+            if isInvisibleLine(sm, lightTextOnDarkDocument: lightOnDark) { continue }   // testo invisibile (decisione 44)
             let t = jsTrim(sm.text)
             if t.utf16.count <= 60, regexHits(officinaAnalyticalHeadingRegex, t) { heading = true }
             if furniture.contains("\(page.pageIndex):\(lineIndex)") { continue }
@@ -1570,13 +1577,14 @@ func detectFrontMatterNoLeaderIndex(
 ) -> Set<Int> {
     var result: Set<Int> = []
     var inRegion = false
+    let lightOnDark = extraction.lightTextOnDarkDocument == true
     for pageIndex in 0..<min(fmMax, extraction.pageCount) {
         let page = extraction.pages[pageIndex]
         var content: [LineSummary] = []
         for (lineIndex, line) in page.lines.enumerated() {
             if furniture.contains("\(page.pageIndex):\(lineIndex)") { continue }
             let sm = summarizeLine(line)
-            if isNearWhite(sm.color) { continue }
+            if isInvisibleLine(sm, lightTextOnDarkDocument: lightOnDark) { continue }   // testo invisibile (decisione 44)
             content.append(sm)
         }
         if content.isEmpty { continue }   // pagina vuota: regione invariata
@@ -1830,9 +1838,12 @@ func pageItems(
     for (lineIndex, line) in page.lines.enumerated() {
         if furniture.contains("\(page.pageIndex):\(lineIndex)") { continue }
         let sm = summarizeLine(line)
-        // Testo bianco: ancore invisibili (bianco su bianco) → tolte. Nella DPC il bianco è il testo della
-        // fascia verde (titoli, autori, gerenza): si legge (foglia struttura DPC, RivistaDpcStructure.swift).
-        if isNearWhite(sm.color), !(profile.isRivistaDpc && sm.fontSize >= DPC_WHITE_MIN_SIZE) { continue }
+        // Testo invisibile (decisione 44, `isInvisibleText`). Nei documenti a testo chiaro su sfondo scuro si toglie solo il testo chiaro
+        // su uno sfondo chiaro come lui; il testo chiaro su un fondo scuro o colorato si legge. Negli altri documenti la regola di prima:
+        // il testo bianco (ancore invisibili, bianco su bianco) si toglie; nella DPC il bianco è il testo della fascia verde (titoli, autori,
+        // gerenza) e si legge (foglia struttura DPC, RivistaDpcStructure.swift).
+        if isInvisibleLine(sm, lightTextOnDarkDocument: profile.lightTextOnDarkDocument),
+           !(profile.isRivistaDpc && sm.fontSize >= DPC_WHITE_MIN_SIZE) { continue }
         content.append(sm)
     }
     // CURE MIRATE sulle righe, prima della classificazione (TargetedRules.swift): solo sui documenti del registro. Dove il
@@ -2576,9 +2587,81 @@ func furnitureNorm(_ s: String) -> String {
 
 // MARK: - Colour helpers
 
-func isNearWhite(_ color: String) -> Bool {
+/// Colore chiaro: tutti e tre i canali sopra 230. È la soglia del testo che PUÒ confondersi con la carta: l'estrattore guarda lo sfondo
+/// solo sotto questo testo (`TextBackground`, ScaboChain), e la regola del testo invisibile parte da qui (`isInvisibleText`). Come classe
+/// di colore la usano anche la DPC (testo bianco della fascia) e le sue traduzioni grigie.
+public func isNearWhite(_ color: String) -> Bool {
     let (r, g, b) = rgb(color)
     return r > 230 && g > 230 && b > 230
+}
+
+/// La quota dei caratteri (non spazio) di un documento da cui comincia il «documento a testo chiaro su sfondo scuro» (giro «build 7 del
+/// Mac e 70 dell'iPad», 9 dicembre 2026, scelta del maintainer). Misura del giro sulle catture vere dei 52 volumi del banco (iOS 26.5 e 27):
+/// il testo chiaro su sfondo non chiaro vi è al massimo lo 0,49 per cento dei caratteri (copertine, linguette, fasce, cerchietti); in un
+/// PDF esportato da Pages con le pagine dipinte di nero e il testo bianco è quasi il 100. La stessa soglia decide anche quando l'estrattore
+/// disegna le pagine: solo se il testo chiaro, per colore, è almeno questa quota.
+public let LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE = 0.10
+
+/// IL TESTO INVISIBILE (decisione 44 del maintainer, 9 dicembre 2026, LAYER2 § 12.16: un testo si considera invisibile solo quando il suo
+/// colore è vicino a quello dello sfondo che ha davvero sotto). Attuata per ora, per scelta del maintainer (la «terza strada»), nei soli
+/// documenti a testo chiaro su sfondo scuro (`PdfExtraction.lightTextOnDarkDocument`): lì il testo chiaro (`isNearWhite`) su uno sfondo
+/// chiaro come lui è invisibile, quello su uno sfondo scuro o colorato si legge (lo sfondo lo scrive l'estrattore, `PdfSpan.background`;
+/// senza sfondo vale la carta bianca). Negli altri documenti resta la regola di prima: il testo chiaro è invisibile, qualunque sfondo
+/// abbia sotto; così il banco dei 52 volumi resta identico, perché il testo bianco su fondo colorato che vi si trova (linguette dei codici,
+/// copertine, pagine promozionali, cerchietti di rimando) aspetta le sue foglie in un giro dedicato alla regola generale. Il testo che non
+/// è chiaro non è mai invisibile, come prima. È la regola unica di tutti i punti che scartano il testo invisibile: righe di contenuto della
+/// pagina, ricerca delle pagine d'indice e di sommario, censimento e calibrazione dei monotipografici, separazione delle righe fuse.
+public func isInvisibleText(color: String, background: String?, lightTextOnDarkDocument: Bool) -> Bool {
+    guard isNearWhite(color) else { return false }
+    guard lightTextOnDarkDocument else { return true }
+    return isNearWhite(background ?? "#FFFFFF")
+}
+
+/// La regola di `isInvisibleText` per una riga: il suo colore dominante, e lo sfondo dominante sotto i suoi caratteri di quel colore.
+func isInvisibleLine(_ sm: LineSummary, lightTextOnDarkDocument: Bool) -> Bool {
+    guard isNearWhite(sm.color) else { return false }
+    return isInvisibleText(color: sm.color, background: dominantBackground(sm.spans, color: sm.color),
+                           lightTextOnDarkDocument: lightTextOnDarkDocument)
+}
+
+/// Caratteri non spazio delle righe di un documento (pagina per pagina): in tutto, chiari per colore, e chiari su uno sfondo che chiaro
+/// non è (lo sfondo c'è solo dove l'estrattore l'ha guardato). Servono all'estrattore per le due decisioni della soglia
+/// (`LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE`): se disegnare le pagine, e se il documento è a testo chiaro su sfondo scuro.
+public func lightTextCounts(_ pages: [[PdfTextLine]]) -> (total: Int, light: Int, lightOnDark: Int) {
+    var total = 0, light = 0, lightOnDark = 0
+    for lines in pages {
+        for line in lines {
+            for span in line.spans {
+                var n = 0
+                for u in span.text.unicodeScalars where !CharacterSet.whitespacesAndNewlines.contains(u) { n += 1 }
+                if n == 0 { continue }
+                total += n
+                guard isNearWhite(span.color) else { continue }
+                light += n
+                if let bg = span.background, !isNearWhite(bg) { lightOnDark += n }
+            }
+        }
+    }
+    return (total, light, lightOnDark)
+}
+
+/// Lo sfondo più frequente (per caratteri UTF-16; a parità il primo visto, come il colore di `summarizeLine`) sotto gli span del colore
+/// dato; `nil` se nessuno di quegli span porta lo sfondo.
+func dominantBackground(_ spans: [PdfSpan], color: String) -> String? {
+    var counts: [String: Int] = [:]
+    var order: [String] = []
+    for span in spans where span.color == color {
+        guard let b = span.background else { continue }
+        if counts[b] == nil { order.append(b) }
+        counts[b, default: 0] += span.text.utf16.count
+    }
+    var best: String?
+    var bestCount = -1
+    for b in order where counts[b]! > bestCount {
+        best = b
+        bestCount = counts[b]!
+    }
+    return best
 }
 
 /// A saturated colour (clearly not a grey/near-grey) reads as structural.

@@ -364,14 +364,12 @@ public enum ProcessingChain {
             return .failure(message: proseMessage(from: error))
         }
 
-        // Guardia di contenuto minima (§ 12.10/12.11): se il PDF ha pagine ma non se ne è ricavato ALCUN testo (tipico
-        // delle scansioni di sole immagini senza livello di testo), aprire un lettore vuoto ingannerebbe l'utente.
+        // Guardia di contenuto minima (§ 12.10/12.11): se il PDF ha pagine ma non se ne è ricavato ALCUN testo, aprire un lettore
+        // vuoto ingannerebbe l'utente. La frase dice che cosa è successo (giro «build 7 del Mac e 70 dell'iPad», 9 dicembre 2026):
+        // la scansione solo se il PDF non ha testo; se il testo c'era ed è stato scartato tutto, quante righe e perché
+        // (`EmptyReadingCause`, ScaboCore).
         if pageCount > 0 && document.structure.isEmpty {
-            return .failure(message:
-                "Il PDF è stato aperto, ma non contiene testo leggibile: con ogni probabilità "
-                + "è una scansione di immagini priva del livello di testo. ScaboPDF non può "
-                + "renderlo accessibile. Serve un PDF con testo selezionabile (o un passaggio "
-                + "di OCR prima dell'importazione).")
+            return .failure(message: EmptyReadingCause.of(extraction).message)
         }
 
         if isCancelled() { return .cancelled }

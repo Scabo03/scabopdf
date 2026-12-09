@@ -95,7 +95,7 @@ public let GENERIC_TAXONOMY_ENTRIES: [GenericCategoryContract] = [
     GenericCategoryContract(.ARTIFACT_FILIGREE, .detectedSuppressed, [.recurrence, .colour],
         "detectFurniture: a normalised line recurring on a MAJORITY (≥50%) of pages anywhere (watermark/copyright), or a saturated per-page colour marker recurring ≥15% of pages. Dropped, not tagged."),
     GenericCategoryContract(.BOOK_PAGE_ANCHOR, .detectedSuppressed, [.colour],
-        "Near-white invisible text (every RGB channel >230, isNearWhite) and saturated per-page colour markers are skipped in appendPageNodes. Dropped, never emitted as a node."),
+        "Invisible text and saturated per-page colour markers are skipped in appendPageNodes. Dropped, never emitted as a node. Invisible = near-white text (every RGB channel >230, isNearWhite); in a light-text-on-dark document (at least 10% of the characters light on a non-light background, PdfExtraction.lightTextOnDarkDocument) only near-white text whose real background, sampled by the extractor under the span (PdfSpan.background), is near-white too (isInvisibleText, decision 44 of 2026-12-09, third way chosen by the maintainer); there near-white text on a dark or coloured background is read."),
 
     // ── Reserved for corpus-specific plugins / non-PDF backends ──────────────────
     GenericCategoryContract(.ARTICLE_HEADER, .reserved, [],

@@ -14,7 +14,10 @@
 //  la stessa regola, fuori dalla DPC, toglie solo mobilia o copertina (linguette «CODICE …» dei codici,
 //  copertine e prezzi, il riquadro promozionale UTET, la testata di Rivisteweb, i cerchietti numerati di
 //  Costituzionale) e le ancore invisibili: per questo la regola del tronco resta com'è e la cura vive
-//  qui, sotto la porta `isRivistaDpc`.
+//  qui, sotto la porta `isRivistaDpc`. [Dal 9 dicembre 2026 (decisione 44) la regola del tronco guarda lo
+//  sfondo che il testo ha davvero sotto (`isInvisibleText`), per ora solo nei documenti a testo chiaro su
+//  sfondo scuro; il censimento rifatto sui 52 volumi con lo sfondo è nel giro «build 7 del Mac e 70
+//  dell'iPad», CARRYOVER 2.84.]
 //
 //  Intorno al titolo mancante la gerarchia della DPC era appiattita (la misura dei titoli lo segnala):
 //  le traduzioni grigie dei titoli erano intestazioni di livello 1-3 riga per riga, i titoli di
@@ -27,7 +30,10 @@
 //
 //  ── Le regole (solo dove la porta DPC è vera; altrove nessun effetto per costruzione) ────────────
 //
-//  1. Il testo bianco a taglia ≥ 6 pt si legge (`pageItems` non lo scarta).
+//  1. Il testo bianco a taglia ≥ 6 pt si legge (`pageItems` non lo scarta). [Dal 9 dicembre 2026 la regola del testo invisibile
+//     guarda lo sfondo che il testo ha sotto (decisione 44), ma per ora solo nei documenti a testo chiaro su sfondo scuro (la terza
+//     strada scelta dal maintainer); la DPC non lo è (testo chiaro su sfondo non chiaro: 0,3 per cento dei caratteri), e questa
+//     eccezione resta com'era.]
 //  2. TITOLO: riga bianca a taglia ≥ 1,3 × corpo, con almeno 4 lettere, nella metà alta della pagina. Le
 //     righe consecutive del titolo diventano UN titolo. Livello dalla posizione della fascia: la pagina
 //     d'apertura di SEZIONE ha il titolo a ~26 % dall'alto (fascia alta), l'articolo a 8-15 %.
@@ -48,7 +54,7 @@
 
 import Foundation
 
-/// Taglia minima del testo bianco che la DPC legge (le ancore invisibili di Marrone sono a 1 pt).
+/// Taglia minima del testo bianco che la DPC legge (le ancore invisibili dei volumi accessibili sono a 1 pt).
 let DPC_WHITE_MIN_SIZE = 6.0
 /// Titolo della fascia: taglia ≥ 1,3 × corpo (18 pt di norma, 14 pt per i titoli lunghi; corpo 10).
 let DPC_TITLE_MIN_RATIO = 1.3

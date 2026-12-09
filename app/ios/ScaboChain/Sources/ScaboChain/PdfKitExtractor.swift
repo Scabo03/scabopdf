@@ -151,8 +151,10 @@ public struct PdfKitExtractor: PdfExtracting {
         let sourceSha256 = try? DocumentFingerprint.sha256Hex(ofFileAt: url)
 
         let pageCount = probe.pageCount
-        var pages: [PdfPageExtraction] = []
-        pages.reserveCapacity(pageCount)
+        // Le pagine estratte, con le righe come le danno PDFKit e le cure di ScaboCore fino alla riparazione dei confini di parola; la
+        // separazione delle righe fuse viene alla fine, quando si sa se il documento è a testo chiaro su sfondo scuro (sotto).
+        var pending: [(index: Int, cropBox: CGRect, lines: [PdfTextLine])] = []
+        pending.reserveCapacity(pageCount)
 
         let step = max(1, chunkPages)
         var start = 0
@@ -179,13 +181,7 @@ public struct PdfKitExtractor: PdfExtracting {
                 autoreleasepool {
                     guard let page = doc.page(at: index) else { return }
                     let cropBox = page.bounds(for: .cropBox)
-                    let lines = Self.lines(for: page, cropBox: cropBox)
-                    pages.append(PdfPageExtraction(
-                        pageIndex: index,
-                        width: Double(cropBox.width),
-                        height: Double(cropBox.height),
-                        lines: lines
-                    ))
+                    pending.append((index, cropBox, Self.preparedLines(for: page, cropBox: cropBox)))
                 }
                 onPageExtracted(index + 1, pageCount)
             }
@@ -194,9 +190,39 @@ public struct PdfKitExtractor: PdfExtracting {
         }
         if isCancelled() { return nil }
 
+        // (4) Giro «build 7 del Mac e 70 dell'iPad» (9 dicembre 2026, decisione 44, terza strada scelta dal maintainer): IL DOCUMENTO A
+        // TESTO CHIARO SU SFONDO SCURO. Solo se il testo chiaro, per colore, arriva a un decimo dei caratteri si disegnano le pagine che
+        // ne hanno e si guarda lo sfondo sotto ogni span chiaro (TextBackground.swift); il documento è a testo chiaro su sfondo scuro se
+        // il testo chiaro su uno sfondo che chiaro non è arriva anch'esso a un decimo (soglia `LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE`; un
+        // PDF esportato da Pages con le pagine dipinte di nero e il testo bianco: quasi tutto; i 52 volumi del banco: al più 0,49 su
+        // cento). Negli altri documenti nessuna pagina si disegna e l'estrazione resta identica al byte a quella di prima.
+        var lightTextOnDark = false
+        let counts = lightTextCounts(pending.map { $0.lines })
+        if counts.total > 0, Double(counts.light) >= LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE * Double(counts.total),
+           let cgDocument = CGPDFDocument(url as CFURL) {
+            for i in pending.indices where pending[i].lines.contains(where: { $0.spans.contains { isNearWhite($0.color) } }) {
+                if isCancelled() { return nil }
+                autoreleasepool {
+                    guard let cgPage = cgDocument.page(at: pending[i].index + 1) else { return }
+                    pending[i].lines = TextBackground.annotating(pending[i].lines, page: cgPage, cropBox: pending[i].cropBox)
+                }
+            }
+            let annotated = lightTextCounts(pending.map { $0.lines })
+            lightTextOnDark = Double(annotated.lightOnDark) >= LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE * Double(annotated.total)
+        }
+        if isCancelled() { return nil }
+
+        // (5) La riga che PDFKit fonde con la testatina o il piè torna alle sue righe fisiche (RowSplit.swift), con la regola del testo
+        // invisibile del documento; poi la cura delle legature, SPENTA (LigatureExpansion.swift: decide il maintainer).
+        let pages = pending.map { p -> PdfPageExtraction in
+            let split = splittingFusedBandRows(p.lines, pageHeight: Double(p.cropBox.height), lightTextOnDarkDocument: lightTextOnDark)
+            return PdfPageExtraction(pageIndex: p.index, width: Double(p.cropBox.width), height: Double(p.cropBox.height),
+                                     lines: LIGATURE_EXPANSION_ENABLED ? expandingLigatureCharacters(split) : split)
+        }
         return PdfExtraction(
             version: 2, pageCount: pageCount, pages: pages,
-            producer: producer, creator: creator, sourceSha256: sourceSha256)
+            producer: producer, creator: creator, sourceSha256: sourceSha256,
+            lightTextOnDarkDocument: lightTextOnDark ? true : nil)
     }
 
     // MARK: - Line / span extraction
@@ -204,8 +230,9 @@ public struct PdfKitExtractor: PdfExtracting {
     /// Walks a page's attributed string, grouping uniform-attribute runs into
     /// spans and breaking spans into lines at laid-out "\n" boundaries. Falls
     /// back to the plain page string (one span, no font/colour/bbox) for scanned
-    /// / image-only PDFs.
-    private static func lines(for page: PDFPage, cropBox: CGRect) -> [PdfTextLine] {
+    /// / image-only PDFs. Le righe tornano PRIMA della separazione delle righe fuse, che `extract` fa alla fine, quando sa se il
+    /// documento è a testo chiaro su sfondo scuro (passi 4 e 5).
+    private static func preparedLines(for page: PDFPage, cropBox: CGRect) -> [PdfTextLine] {
         guard let attributed = page.attributedString, attributed.length > 0 else {
             return plainLines(for: page)
         }
@@ -217,10 +244,11 @@ public struct PdfKitExtractor: PdfExtracting {
         // CoreGraphics: solo spazi inseriti, allineamento esatto, mai altro. Su iOS 26.5 entrambe
         // sono identità (nessun U+FFFC; gli spazi ci sono già). (3) Giro finale 2026-10-08: la riga che
         // PDFKit fonde con la testatina o il piè torna alle sue righe fisiche (RowSplit.swift), DOPO la
-        // riparazione, che allinea i run a una e una sola riga di PDFKit. Lettere mai aggiunte né tolte.
+        // riparazione, che allinea i run a una e una sola riga di PDFKit. Lettere mai aggiunte né tolte. Dal 9 dicembre 2026 la
+        // separazione delle righe fuse (3) si fa in `extract`, dopo lo sfondo sotto il testo chiaro (4); i risultati, per i documenti
+        // che non sono a testo chiaro su sfondo scuro, sono gli stessi di prima.
         let cleaned = removingObjectReplacementCharacters(raw)
-        let repaired = page.pageRef.map { repairWordBoundaries(cleaned, runs: PdfContentGlyphRuns.runs(for: $0)).lines } ?? cleaned
-        return splittingFusedBandRows(repaired, pageHeight: Double(cropBox.height))
+        return page.pageRef.map { repairWordBoundaries(cleaned, runs: PdfContentGlyphRuns.runs(for: $0)).lines } ?? cleaned
     }
 
     /// Le righe come le dà PDFKit (il cuore trapiantato, verbatim): run uniformi → span, "\n" → riga.

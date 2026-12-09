@@ -98,15 +98,18 @@ func physicalRows(_ line: PdfTextLine, pageHeight: Double) -> [PdfTextLine] {
 
 /// Le righe di una pagina con le fusioni di BANDA spezzate. Una riga si spezza solo se (1) le sue righe fisiche sono
 /// almeno due; (2) almeno una sta nella banda alta o bassa della pagina (TOP_BAND / BOTTOM_BAND sulla sommità, come la
-/// mobilia): una fusione a metà pagina resta com'è; (3) se la riga intera non è quasi bianca, nessuna riga fisica lo
-/// diventa (`pageItems` la scarterebbe: testo che oggi si legge andrebbe perso).
-public func splittingFusedBandRows(_ lines: [PdfTextLine], pageHeight: Double) -> [PdfTextLine] {
+/// mobilia): una fusione a metà pagina resta com'è; (3) se la riga intera non è invisibile, nessuna riga fisica lo
+/// diventa (`pageItems` la scarterebbe: testo che oggi si legge andrebbe perso). Invisibile con la regola unica del testo
+/// invisibile (`isInvisibleText`, decisione 44): nei documenti a testo chiaro su sfondo scuro (`lightTextOnDarkDocument`, che
+/// l'estrattore decide prima di chiamare qui) col colore dello sfondo che il testo ha sotto; negli altri con la regola di prima.
+public func splittingFusedBandRows(_ lines: [PdfTextLine], pageHeight: Double, lightTextOnDarkDocument: Bool = false) -> [PdfTextLine] {
     var out: [PdfTextLine] = []
     out.reserveCapacity(lines.count)
     for line in lines {
         let rows = physicalRows(line, pageHeight: pageHeight)
         if rows.count < 2 { out.append(line); continue }
-        if !isNearWhite(summarizeLine(line).color), rows.contains(where: { isNearWhite(summarizeLine($0).color) }) {
+        if !isInvisibleLine(summarizeLine(line), lightTextOnDarkDocument: lightTextOnDarkDocument),
+           rows.contains(where: { isInvisibleLine(summarizeLine($0), lightTextOnDarkDocument: lightTextOnDarkDocument) }) {
             out.append(line); continue
         }
         let inBand = rows.contains { r in
