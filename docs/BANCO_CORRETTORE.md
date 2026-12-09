@@ -570,3 +570,35 @@ Qwen 4 88,4 senza immagine e 85,1 col ritaglio; Qwen3.5-4B 83,2 senza immagine, 
 82,3; Apple 74,5 con l'immagine e 67,9 senza; chi tiene sempre GLM 78,0. Posizione (quante volte viene scelta la lettura messa per prima e quella
 messa per seconda, su 1.512; contato per risposte, senza intervallo): Qwen3.5-4B senza immagine preferisce la seconda (567 e 944), Gemma con l'immagine
 appena (695 e 777), il modello di Apple la prima (971 e 498 con l'immagine, 1.184 e 328 senza).
+
+### 8.6 La misura che conta: le scelte rimesse nella lettura delle pagine (campo)
+
+Per ogni regola, le scelte sui dubbi dello sviluppo e della prova sono rimesse nella via GLM dell'app della build 6 (l'officina `933867f_mac5+`, la
+stessa del 29 novembre), con la cache del testo di GLM cambiata solo nelle righe dei dubbi (`scelte_cache.py`); le pagine sono quelle del banco, del
+livello B e dell'estensione nelle due forme (1.340, di cui 1.328 con la verità: 515.304 parole vere); il metro è quello del banco (`misure_m.py`). Le
+pagine antiche e digitali del campione pubblico non sono in questa misura (il metodo la fa su quei tre insiemi, col metro del banco): qui contano i
+libri, dove il voto non ha il problema delle stampe antiche. **Il
+controllo dello zero**: la stessa lettura senza cambi, rifatta stanotte, è identica allo stato del 29 novembre (`20261129_0e97857_mac6_m_base`) su
+tutte le 1.328 pagine: 17.211 errori della pagina in tutti e due (12.690 parole perse, 1.415 lette male, 3.106 in più). Sei passate, dalle 01:44:58 alle
+02:59:48, tutte intere; conti in `misure/20261209_0300_flusso_confronto/`. Errori della pagina = parole perse + lette male + in più, come nel § 3.3;
+differenza in punti per cento delle parole vere, con l'intervallo al 95 per cento per pagine (la pagina con le sue due forme) e per documenti.
+
+| regola (registro, voci 11, 13 e 15) | cambi nei dubbi | errori della pagina, su 17.211 (3,34 per cento delle parole) | differenza [per documenti] | parole perse / lette male / in più |
+|---|---|---|---|---|
+| R1, il voto con Qwen 4 come terzo lettore | 426 | 17.035 (−176) | −0,034 punti [−0,048; −0,022] | 12.700 / 1.244 / 3.091 |
+| R2, il voto del terzo lettore (Xiaomi) | 427 | 17.011 (−200) | −0,039 punti [−0,053; −0,027] | 12.677 / 1.233 / 3.101 |
+| R3, il voto, oppure Qwen 4 col ritaglio almeno 0,99 | 442 | 17.010 (−201) | −0,039 punti [−0,053; −0,027] | 12.676 / 1.233 / 3.101 |
+| R4, Qwen 4 senza immagine almeno 0,9 (scelta per il flusso dopo la prova) | 183 | 17.080 (−131) | −0,025 punti [−0,035; −0,017] | 12.673 / 1.312 / 3.095 |
+| R5, il voto con due terzi lettori (esplorativa) | 303 | 17.012 (−199) | −0,039 punti [−0,051; −0,028] | 12.670 / 1.250 / 3.092 |
+
+I cambi contati sono dello sviluppo e della prova insieme; nella lettura delle pagine dei tre insiemi ne entra una parte (col voto 294 su 427, in 153
+pagine). Sulle 179 pagine della prova (82.723 parole vere, 2.087 errori, 2,52 per cento): R1 −0,139 punti [−0,198; −0,091], il voto
+−0,146 [−0,209; −0,092], la combinazione −0,147, R4 −0,102 [−0,147; −0,064], R5 −0,144 [−0,202; −0,096]; sulle 129 dello sviluppo da −0,073 (R4) a −0,125
+(R5), tutti con l'intervallo sotto lo zero. Sulle sole pagine dove la regola ha cambiato qualcosa (da 103 a 154): da −0,226 (R1) a −0,306 (R5) punti.
+
+Che cosa dice. **Rimesse nella lettura, tutte e cinque le regole migliorano la pagina con sicurezza, ma di poco**: il voto e le sue varianti tolgono
+circa 200 errori su 17.211 (l'1,2 per cento: da 3,34 a 3,30 errori ogni cento parole), Qwen 4 da solo, prudente, 131 (lo 0,8 per cento). Quasi tutto
+viene dalle parole lette male (col voto da 1.415 a 1.233); le parole perse, tre quarti degli errori della pagina, restano dove sono (12.690 → 12.677):
+non sono punti in cui le due letture discordano, quindi nessun arbitro le vede (§ 3.3; dedotto). Su queste pagine il voto e il voto con due terzi
+lettori tolgono lo stesso numero di errori (200 e 199); la variante coi due terzi lettori cambia meno
+(303 dubbi contro 427). Un confronto diretto fra le regole, con l'intervallo sulla differenza, non è stato fatto.
