@@ -29,7 +29,6 @@ final class ReprocessOfferUITests: XCTestCase {
 
     /// Apre l'offerta, la rifiuta al secondo gesto, la accetta, verifica l'esito e torna alla lettura precedente.
     func testOffer_isTwoStep_resultDeclaresOrphans_andRevertRestores() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = launchSeeded()
 
         let row = app.cells["home.offer"]
@@ -82,7 +81,6 @@ final class ReprocessOfferUITests: XCTestCase {
     /// globale dei segnalibri per tag (raggiungibile dalla Home; il pannello del lettore è un contenitore
     /// chiuso che XCUI non apre senza i gesti di VoiceOver: la finestra del lettore ha il suo test unitario).
     func testOrphanBookmark_isDeclaredInTheGlobalBookmarksView() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = launchSeeded()
         XCTAssertTrue(app.cells["home.offer"].waitForExistence(timeout: 10))
         app.cells["home.offer"].tap()
@@ -125,7 +123,6 @@ final class ReprocessOfferUITests: XCTestCase {
     /// ricevono, la lettura arrivata dal Mac no. Il testo normativo si rielabora davvero, con la catena dei testi normativi
     /// (con quella dei PDF fallirebbe), e si torna alla lettura precedente.
     func testThreeKindsOfBook_pdfAndNormativeTextReceiveTheOffer_macReadingDoesNot() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = XCUIApplication()
         app.launchArguments += ["-uiTestSeedReprocessKinds"]
         app.launch()
@@ -164,7 +161,6 @@ final class ReprocessOfferUITests: XCTestCase {
 
     // MARK: - Audit (stesso criterio di AccessibilityAuditUITests)
 
-    @available(iOS 17.0, *)
     private func audit(_ app: XCUIApplication, screen: String) {
         var report: [String] = []
         let systemRule = SystemAuditRule(app: app, screen: screen)

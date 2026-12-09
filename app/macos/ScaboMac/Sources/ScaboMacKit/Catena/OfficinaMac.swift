@@ -75,7 +75,6 @@ public struct OfficinaReport: Codable, Equatable, Sendable {
 }
 
 /// I verdetti del modello per le pagine chieste, con il testo delle righe solo in memoria (ancoraggio del fusore).
-@available(macOS 14.0, *)
 final class HeronVerdictSource {
     private let analyzer: PageStructureAnalyzer
     private let pdf: PDFDocument
@@ -158,7 +157,7 @@ public final class OfficinaGraft: ChainGraft {
         guard !modelPages.isEmpty else { report.notes.append("nessuna pagina candidata"); return unchanged }
 
         // 2. Il modello sulle sole pagine candidate (testo delle righe solo in memoria).
-        guard #available(macOS 14.0, *), let pdf = PDFDocument(url: pdfURL),
+        guard let pdf = PDFDocument(url: pdfURL),
               let model = try? HeronLayoutModel.bundled(computeUnits: computeUnits) else {
             report.modelUnavailable = true
             report.notes.append("modello d'impaginazione non disponibile: nessun innesto")

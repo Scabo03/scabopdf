@@ -341,8 +341,7 @@ final class VerificheRealiTests: XCTestCase {
         _ = AppleSystemTools.visionTextAvailable()
         _ = AppleSystemTools.visionDocumentsAvailable()
         _ = AppleSystemTools.systemLanguageModelAvailable()
-        if #available(macOS 26.0, *) {
-            XCTAssertTrue(AppleSystemTools.visionDocumentsAvailable(), "su macOS 26+ la struttura dei documenti di Vision c'è")
-        }
+        // Col sistema minimo 26 (decisione 43) la struttura dei documenti di Vision c'è sempre.
+        XCTAssertTrue(AppleSystemTools.visionDocumentsAvailable(), "su macOS 26+ la struttura dei documenti di Vision c'è")
     }
 }

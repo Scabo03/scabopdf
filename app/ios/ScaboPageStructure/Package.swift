@@ -15,10 +15,10 @@
 // PDFKit e CoreGraphics. ScaboCore NON lo importa: i verdetti arrivano a ScaboCore come dati semplici
 // (`VisualRegionCandidate`), convertiti dall'app.
 //
-// Piattaforme: il pavimento dichiarato è quello dell'app (iOS 15) per poterlo collegare senza alzare
-// il minimo dell'app; il modello Core ML (mlprogram, bersaglio di conversione macOS 14) si carica solo
-// da iOS 17 / macOS 14, perciò l'API che lo usa è marcata `@available(iOS 17, macOS 14, *)` e l'app
-// degrada senza risorse visive sui sistemi più vecchi.
+// Piattaforme: quelle dell'app e del Mac, sistema minimo 26 (decisione 43, attuata il 9 dicembre 2026). Fino ad allora il
+// pavimento era iOS 15 e il modello Core ML (mlprogram, bersaglio di conversione macOS 14), che si carica da iOS 17 /
+// macOS 14, stava dietro `@available(iOS 17, macOS 14, *)`, con l'app senza risorse visive sui sistemi più vecchi: col
+// minimo 26 quel ramo non esiste più, e i controlli di versione sono tolti.
 //
 // Licenze: il modello è un'opera derivata di `docling-project/docling-layout-heron` (Apache-2.0); i
 // porti Swift derivano da docling e docling-ibm-models (MIT). Testi e attribuzioni accanto al modello, in
@@ -29,8 +29,8 @@ import PackageDescription
 let package = Package(
     name: "ScaboPageStructure",
     platforms: [
-        .iOS(.v15),
-        .macOS(.v12),
+        .iOS("26.0"),
+        .macOS("26.0"),
     ],
     products: [
         .library(name: "ScaboPageStructure", targets: ["ScaboPageStructure"]),

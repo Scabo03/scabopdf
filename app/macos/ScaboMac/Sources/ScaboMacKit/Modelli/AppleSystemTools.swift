@@ -37,31 +37,31 @@ public enum AppleSystemTools {
         }
     }
 
+    // Col sistema minimo 26 (decisione 43, attuata il 9 dicembre 2026) i controlli di versione di macOS 15 e 26 sono tolti: le
+    // richieste esistono sempre. Restano i controlli veri, che dipendono da altro: le lingue che la richiesta dichiara, e per il
+    // modello di sistema la sua disponibilità, che varia con lingua, regione e Apple Intelligence.
     public static func visionDocumentsAvailable() -> Bool {
         #if canImport(Vision)
-        if #available(macOS 26.0, *) {
-            // La richiesta esiste e dichiara le lingue: basta per dire «disponibile».
-            return !RecognizeDocumentsRequest().supportedRecognitionLanguages.isEmpty
-        }
-        #endif
+        // La richiesta dichiara le lingue: basta per dire «disponibile».
+        return !RecognizeDocumentsRequest().supportedRecognitionLanguages.isEmpty
+        #else
         return false
+        #endif
     }
 
     public static func visionTextAvailable() -> Bool {
         #if canImport(Vision)
-        if #available(macOS 15.0, *) {
-            return !RecognizeTextRequest().supportedRecognitionLanguages.isEmpty
-        }
-        #endif
+        return !RecognizeTextRequest().supportedRecognitionLanguages.isEmpty
+        #else
         return false
+        #endif
     }
 
     public static func systemLanguageModelAvailable() -> Bool {
         #if canImport(FoundationModels)
-        if #available(macOS 26.0, *) {
-            return SystemLanguageModel.default.isAvailable
-        }
-        #endif
+        return SystemLanguageModel.default.isAvailable
+        #else
         return false
+        #endif
     }
 }

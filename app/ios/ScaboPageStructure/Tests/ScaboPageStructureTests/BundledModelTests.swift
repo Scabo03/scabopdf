@@ -23,7 +23,6 @@ final class BundledModelTests: XCTestCase {
     }
 
     func test_modelloIncorporato_uscitaPrivaDiTestoECoerente() throws {
-        guard #available(iOS 17.0, macOS 14.0, *) else { throw XCTSkip("serve iOS 17 / macOS 14") }
         guard HeronLayoutModel.bundledModelURL != nil else { throw XCTSkip("pesi del modello assenti (clone senza Git LFS)") }
         let model = try HeronLayoutModel.bundled()
         let words = ["Xylofonia", "Quarzomelo", "Brindabella"]

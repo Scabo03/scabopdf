@@ -17,17 +17,17 @@
 //     sandbox can run it today, exactly like the existing non-UI
 //     `ScaboPDFExtractionTests` unit layer).
 //
-// Deployment floor matches the app's target (iOS 15.0, the real minimum: the
-// app and reading view use only APIs available at iOS 15, and ScaboCore is pure
-// Foundation). No iOS 17 constructs are used here (Fase 1 is pure logic). macOS
-// is declared so the test suite runs on the host.
+// Sistema minimo: 26 per iPhone, iPad e Mac (decisione 43 del maintainer, 8 dicembre 2026, LAYER2 § 12.16; attuata nel
+// giro «build 7 del Mac e 70 dell'iPad», 9 dicembre 2026: prima iOS 15 e macOS 12). Forma con la stringa perché
+// `swift-tools-version: 5.9` non conosce `.v26`, e alzare la versione degli strumenti cambierebbe il modo del linguaggio.
+// macOS è dichiarato anche perché le prove girano sull'host.
 import PackageDescription
 
 let package = Package(
     name: "ScaboCore",
     platforms: [
-        .iOS(.v15),
-        .macOS(.v12),
+        .iOS("26.0"),
+        .macOS("26.0"),
     ],
     products: [
         .library(name: "ScaboCore", targets: ["ScaboCore"]),

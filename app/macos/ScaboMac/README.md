@@ -128,10 +128,16 @@ provato con `-ScaboMacProvaPannello` (sopra).
 
 ## Sistema minimo
 
-macOS 14 (Sonoma), solo Apple Silicon. Motivi: le API di annuncio con priorità e i rotori SwiftUI richiedono
-macOS 13/14; gli strumenti di sistema Apple del catalogo richiedono macOS 26 ma sono verificati a runtime (su
-macOS 14/15 l'app apre e dice «non disponibile su questo Mac»); i modelli locali hanno senso solo su processore
-Apple; macOS 14 copre chi non aggiorna spesso (tre versioni maggiori indietro rispetto a macOS 27).
+macOS 26, solo Apple Silicon: il minimo è il 26 per iPhone, iPad e Mac (LAYER2 § 12.16, decisione 43 del maintainer,
+8 dicembre 2026), perché coincide con i sistemi che le reti provano (26 e 27) e non esclude nessun Mac capace di far
+girare l'app. Attuata nel giro «build 7 del Mac e 70 dell'iPad» (9 dicembre 2026): pacchetti, progetti e
+`LSMinimumSystemVersion` a 26; tolti i controlli di versione diventati sempre veri (la richiesta dei documenti di Vision
+c'è sempre, e con lei è tolto il ramo della richiesta classica per macOS 14 e 15; il modello d'impaginazione si carica
+sempre). Restano i controlli che dipendono da altro: le lingue che le richieste di Vision dichiarano e la disponibilità
+del modello di sistema di Apple, che varia con lingua, regione e Apple Intelligence; e i modelli locali hanno senso solo
+su processore Apple. *Fino al 9 dicembre 2026 il minimo era macOS 14 (Sonoma)*: le API di annuncio con priorità e i rotori
+SwiftUI richiedono macOS 13/14, e su macOS 14/15 gli strumenti di sistema Apple del catalogo dicevano «non disponibile su
+questo Mac».
 
 ## Identificativo e distribuzione
 

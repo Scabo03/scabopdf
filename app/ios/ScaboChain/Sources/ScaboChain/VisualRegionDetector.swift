@@ -13,9 +13,9 @@
 //     ricava i candidati (tabelle e figure, con didascalia e vicini nell'ordine di lettura) per la guardia di
 //     ScaboCore, che decide che cosa diventa risorsa visiva.
 //
-//  Il modello si carica solo se il prefiltro sceglie almeno una pagina, e si rilascia alla fine (memoria). Su iOS
-//  anteriori al 17 il modello non si carica: nessuna risorsa, l'elaborazione prosegue come prima. Qualunque errore
-//  del modello su una pagina salta quella pagina: il riconoscimento non deve mai fermare un'importazione.
+//  Il modello si carica solo se il prefiltro sceglie almeno una pagina, e si rilascia alla fine (memoria). Qualunque
+//  errore del modello su una pagina salta quella pagina: il riconoscimento non deve mai fermare un'importazione. [Fino al
+//  9 dicembre 2026 su iOS anteriori al 17 il modello non si caricava; col sistema minimo 26 (decisione 43) quel ramo è tolto.]
 //
 //  PROTEZIONE DELLA MEMORIA (giro «costruzione della linea Mac», 2026-10-16). Prima di caricare il modello si guarda
 //  quanta memoria il sistema concede ancora all'app (`os_proc_available_memory`, iOS): sotto la soglia il modello non
@@ -44,7 +44,7 @@ nonisolated public enum VisualRegionDetector {
         public var probeSeconds = 0.0
         public var modelLoadSeconds = 0.0
         public var modelSeconds = 0.0
-        /// Perché il modello non è girato (nessuna pagina scelta, sistema anteriore a iOS 17, modello assente, errore).
+        /// Perché il modello non è girato (nessuna pagina scelta, modello assente, errore, memoria, annullato).
         public var skippedReason: String?
         /// Pagine scelte dal prefiltro ma ruotate: il modello non le vede. Dalla cura 67 resa e ritaglio del modulo sono sulla
         /// pagina come si mostra, ma le righe del testo della catena restano nello spazio non ruotato: regioni e righe starebbero
@@ -67,8 +67,8 @@ nonisolated public enum VisualRegionDetector {
     public static let minimumAvailableMemoryPerPage: UInt64 = 250 * 1024 * 1024
 
     /// Le ragioni per cui il riconoscimento non è avvenuto (o non del tutto) e conviene riprovarlo più avanti: il libro
-    /// si segna e l'offerta di rielaborazione glielo propone. Le altre (nessuna pagina con grafica, sistema anteriore a
-    /// iOS 17, annullato, PDF non leggibile) non si riprovano.
+    /// si segna e l'offerta di rielaborazione glielo propone. Le altre (nessuna pagina con grafica, annullato, PDF non
+    /// leggibile) non si riprovano.
     public static let memoryBeforeLoadReason = "memoria insufficiente per il modello"
     public static let memoryDuringModelReason = "memoria insufficiente durante il riconoscimento"
     public static let modelUnavailableReason = "modello non disponibile"
@@ -121,8 +121,6 @@ nonisolated public enum VisualRegionDetector {
         guard let cgDoc = CGPDFDocument(pdfURL as CFURL) else { result.skippedReason = "PDF non leggibile"; return result }
         let n = cgDoc.numberOfPages
         result.pageCount = n
-        // Sotto iOS 17 il modello non gira: nemmeno la sonda (sarebbe lavoro inutile a ogni importazione).
-        guard #available(iOS 17.0, macOS 14.0, *) else { result.skippedReason = "sistema anteriore a iOS 17"; return result }
         // 1-2. Sonda dell'intero documento e prefiltro.
         let t0 = Date()
         var profiles: [PageGraphicsProfile] = []

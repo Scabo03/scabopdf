@@ -39,8 +39,9 @@ let package = Package(
     name: "ScaboMac",
     defaultLocalization: "it",
     platforms: [
-        // Sistema minimo: macOS 14 (Sonoma). Motivazione in README.md § «Sistema minimo».
-        .macOS(.v14),
+        // Sistema minimo: macOS 26 (decisione 43 del maintainer, attuata il 9 dicembre 2026; prima macOS 14). Forma con la
+        // stringa perché `swift-tools-version: 5.9` non conosce `.v26`. Motivazione in README.md § «Sistema minimo».
+        .macOS("26.0"),
     ],
     products: [
         .library(name: "ScaboMacKit", targets: ["ScaboMacKit"]),

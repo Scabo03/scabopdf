@@ -82,7 +82,6 @@ extension XCUIApplication {
 ///    passano l'audit senza nessuna eccezione. Accettati solo sull'iPad, senza elemento, con un foglio aperto
 ///    (`XCUIApplication.isShowingSheet`) e al più `maxSheetText` per audit (il massimo osservato): un testo inaccessibile
 ///    nuovo dentro un foglio dell'iPad passerebbe se resta sotto il tetto, ma l'audit dell'iPhone lo troverebbe.
-@available(iOS 17.0, *)
 final class SystemAuditRule {
     /// Il massimo di rilievi «testo potenzialmente inaccessibile» accettati sotto un foglio (osservato: 5, «Libro già presente»).
     static let maxSheetText = 5

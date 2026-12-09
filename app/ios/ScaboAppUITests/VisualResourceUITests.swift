@@ -27,7 +27,6 @@ final class VisualResourceUITests: XCTestCase {
     }
 
     func testVisualResource_isAnnounced_textStaysReachable_andAuditAddsNothing() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = XCUIApplication()
         app.launchArguments += ["-uiTestSeedVisualResource"]
         app.launch()
@@ -70,7 +69,6 @@ final class VisualResourceUITests: XCTestCase {
 
     /// I rilievi dell'audit sulla schermata, contati per (tipo, descrizione completa, etichetta dell'elemento).
     private func auditIssues(_ app: XCUIApplication) -> [String: Int] {
-        guard #available(iOS 17.0, *) else { return [:] }
         var issues: [String: Int] = [:]
         do {
             try app.performAccessibilityAudit { issue in

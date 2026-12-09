@@ -27,8 +27,9 @@ enum ReprocessOffer {
 
     /// Generazioni validate dalla doppia rete della build in uso, e l'ultima build che porta una cura da
     /// offrire. Da aggiornare nel giro che valida una nuova generazione o introduce una cura.
-    /// La cura della build 53 (risorse visive) richiede iOS 17 (il modello d'impaginazione): sotto, l'ultima cura
-    /// resta la 50 e l'offerta non promette ciò che il dispositivo non può fare. Dal 2026-10-16 il numero della cura vive
+    /// La cura della build 53 (risorse visive) chiedeva iOS 17 (il modello d'impaginazione), e sotto l'ultima cura restava la
+    /// 50: col sistema minimo 26 (decisione 43, attuata il 9 dicembre 2026) ogni dispositivo la può fare, e il controllo è
+    /// tolto. Dal 2026-10-16 il numero della cura vive
     /// in un posto solo, il livello di cure della catena condivisa (`ProcessingChain.cureLevel`, ScaboChain), che porta
     /// anche il pacchetto del Mac.
     /// Le cure MIRATE su singoli documenti di studio (LAYER2 § 0-ter, giro del 2026-11-06) entrano con il registro della
@@ -38,7 +39,7 @@ enum ReprocessOffer {
     /// (`ProcessingChain.booksUnchangedByCure`) non la ricevono; ogni altro libro sì. Dalla cura 66 (giro «prova 4, segnalibri e
     /// sigle», 2026-11-11) anche i testi normativi seguono questa regola (`ProcessingChain.aknActsUnchangedByCure`).
     static var policy: ReprocessingPolicy {
-        let latest = visualResourcesAvailable ? ProcessingChain.cureLevel : 50
+        let latest = ProcessingChain.cureLevel
         return ReprocessingPolicy(validatedSystemMajors: [26, 27], latestCureBuild: latest,
                                   latestCureBuildForMacReadings: latestCureForMacReadings(upTo: latest),
                                   latestCureBuildForAknActs: latestCureForAknActs,
@@ -68,12 +69,6 @@ enum ReprocessOffer {
     /// Una cura che non si promette né si offre a una lettura arrivata dal Mac.
     static func isNotOfferedToMacReadings(_ build: Int) -> Bool {
         ProcessingChain.curesAlwaysInMacReadings.contains(build) || ProcessingChain.curesFromTheMacOnly.contains(build)
-    }
-
-    /// Vero se il dispositivo può riconoscere tabelle e figure (iOS 17 o successivo).
-    static var visualResourcesAvailable: Bool {
-        if #available(iOS 17.0, *) { return true }
-        return false
     }
 
     /// Le cure portate dalle build, in parole semplici, per dire «cosa cambia».

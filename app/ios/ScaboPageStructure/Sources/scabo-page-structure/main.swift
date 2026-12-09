@@ -39,7 +39,6 @@ let encoder: JSONEncoder = { let e = JSONEncoder(); e.outputFormatting = [.sorte
 
 let mode = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
 
-@available(macOS 14.0, *)
 func loadModel() -> HeronLayoutModel {
     guard let m = arg("model") else { fail("manca --model") }
     let units = LayoutComputeUnits(rawValue: arg("compute") ?? "all") ?? .all
@@ -54,7 +53,6 @@ struct VolumeRecord: Codable { let file: String; let pageCount: Int; let modelLo
 
 switch mode {
 case "pages":
-    guard #available(macOS 14.0, *) else { fail("serve macOS 14") }
     guard let outDir = arg("out") else { fail("manca --out") }
     try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
     let model = loadModel()
@@ -75,7 +73,6 @@ case "pages":
     try? encoder.encode(rec).write(to: URL(fileURLWithPath: outDir).appendingPathComponent("_timings.json"))
 
 case "volume":
-    guard #available(macOS 14.0, *) else { fail("serve macOS 14") }
     guard let out = arg("out"), let path = positional().first else { fail("uso: volume --model M --out FILE pdf") }
     let model = loadModel()
     let analyzer = PageStructureAnalyzer(model: model)
@@ -155,7 +152,6 @@ case "render-png":
     }
 
 case "detect-images":
-    guard #available(macOS 14.0, *) else { fail("serve macOS 14") }
     let model = loadModel()
     var out: [String: [[String: Any]]] = [:]
     for path in positional() {

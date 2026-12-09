@@ -42,7 +42,6 @@ final class BenchFromRequestTests: XCTestCase {
         guard let data = FileManager.default.contents(atPath: path) else {
             throw XCTSkip("nessuna richiesta in \(path): banco saltato (i PDF del corpus non stanno nel repo)")
         }
-        guard #available(iOS 17.0, macOS 14.0, *) else { throw XCTSkip("serve iOS 17 / macOS 14") }
         let req = try JSONDecoder().decode(Request.self, from: data)
         let units = LayoutComputeUnits(rawValue: req.compute ?? "all") ?? .all
         let cache = URL(fileURLWithPath: req.outDir).appendingPathComponent("_cache_modello")

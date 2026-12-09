@@ -63,7 +63,7 @@ final class MotorAccessibilityTests: XCTestCase {
         let host = UIView(frame: CGRect(x: 0, y: 0, width: width, height: 600))
         let bar = ReadingInterfaceBar()
         bar.translatesAutoresizingMaskIntoConstraints = false
-        if #available(iOS 17.0, *) { host.traitOverrides.preferredContentSizeCategory = category }
+        host.traitOverrides.preferredContentSizeCategory = category
         host.addSubview(bar)
         NSLayoutConstraint.activate([
             bar.topAnchor.constraint(equalTo: host.topAnchor),
@@ -85,7 +85,6 @@ final class MotorAccessibilityTests: XCTestCase {
     /// sull'iPad: ora la barra va su due righe quando serve e il titolo va a capo. Mai troncato, a ogni larghezza e
     /// dimensione del testo; sull'iPad 11 col testo normale la barra resta su una riga alta 44.
     func test_selettoreDelLayout_maiTroncato_aOgniLarghezzaEDimensioneDelTesto() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("traitOverrides richiede iOS 17") }
         for width in [320.0, 375.0, 393.0, 440.0, 744.0, 834.0, 1024.0] {
             for category in [UIContentSizeCategory.large, .extraExtraExtraLarge, .accessibilityExtraExtraExtraLarge] {
                 let bar = hostedBar(width: width, category: category)

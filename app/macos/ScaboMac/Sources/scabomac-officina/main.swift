@@ -159,7 +159,6 @@ case "verdetti-confronta":
     guard let pdfPath = arg("pdf"), let dir = arg("dir"), let prefix = arg("prefisso") else {
         fail("uso: verdetti-confronta --pdf VOLUME.pdf --dir CARTELLA --prefisso P")
     }
-    guard #available(macOS 14.0, *) else { fail("serve macOS 14") }
     guard let pdf = PDFDocument(url: URL(fileURLWithPath: pdfPath)) else { fail("PDF illeggibile") }
     let model: HeronLayoutModel
     do { model = try HeronLayoutModel.bundled(computeUnits: .all) } catch { fail("modello non caricato: \(error)") }

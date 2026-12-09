@@ -66,7 +66,6 @@ public struct PageTimings: Codable, Sendable {
     public var total: Double, render: Double, infer: Double, cells: Double, post: Double, order: Double
 }
 
-@available(iOS 17.0, macOS 14.0, *)
 public final class PageStructureAnalyzer {
     public let model: HeronLayoutModel
 

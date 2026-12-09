@@ -344,7 +344,6 @@ final class VisualResourceTests: XCTestCase {
     // MARK: - Offerta della lettura migliore
 
     func test_offer_listsTheVisualResourcesCure_onDevicesThatCanRecognise() {
-        guard ReprocessOffer.visualResourcesAvailable else { return }
         // L'ultima cura è quella della catena (58 dal 2026-10-18: la ricucitura vicino alle glosse a margine); la cura delle
         // risorse visive (53) resta nell'elenco ed è l'ultima che l'iPad offre a una lettura arrivata dal Mac: la 55 il Mac la
         // fa da sempre, la 56, la 57 e la 58 il Mac le porta con una lettura nuova (rielaborare sull'iPad toglierebbe
@@ -398,7 +397,6 @@ final class VisualResourceTests: XCTestCase {
     /// rielaborarli. Un libro misurato al banco che le cure lasciano identico non la riceve; un libro che solo una delle due
     /// cambia la riceve con la frase di quella sola; un libro sconosciuto sì, con le frasi; le letture del Mac la ricevono dal Mac.
     func test_offer_capabilityCure_reachesAllAndOnlyTheBooksItChanges() {
-        guard ReprocessOffer.visualResourcesAvailable else { return }
         XCTAssertEqual(ProcessingChain.cureLevel, 67)
         XCTAssertTrue(ProcessingChain.curesFromTheMacOnly.isSuperset(of: [64, 66, 67]))
         guard let major = ReprocessingPolicy.major(of: SystemGeneration.current),
@@ -564,7 +562,6 @@ final class VisualResourcesMemoryTests: XCTestCase {
     }
 
     func test_modelloNonCaricato_eMemoriaScarsa_ilRiconoscimentoSalta_eLoDice() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("il modello d'impaginazione richiede iOS 17") }
         let url = try tenPagesOneTable()
         let normal = VisualRegionDetector.detect(pdfURL: url)
         XCTAssertEqual(normal.modelPages, [9], "il prefiltro manda al modello solo la pagina con la tabella")
@@ -594,7 +591,6 @@ final class VisualResourcesMemoryTests: XCTestCase {
     /// Il percorso dell'app: l'elaborazione senza modello PROSEGUE (nessuna chiusura, lettura completa), il libro si
     /// segna, l'offerta di rielaborazione glielo propone con la spiegazione; una rielaborazione riuscita toglie il segno.
     func test_elaborazioneSenzaModello_prosegue_segnaIlLibro_eLOffertaRiprova() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("il modello d'impaginazione richiede iOS 17") }
         let url = try tenPagesOneTable()
         func process() throws -> (outcome: DocumentProcessor.Outcome, missing: String?) {
             let processor = DocumentProcessor()
@@ -616,12 +612,10 @@ final class VisualResourcesMemoryTests: XCTestCase {
                                       visualResourcesSkipped: first.missing)
         let marked = try XCTUnwrap(service.store.document(id: doc.id))
         XCTAssertEqual(marked.visualResourcesSkipped, VisualRegionDetector.modelUnavailableReason)
-        if ReprocessOffer.visualResourcesAvailable {
-            XCTAssertEqual(ReprocessOffer.policy.reason(for: marked, currentSystemVersion: SystemGeneration.current,
-                                                        currentAppBuild: SystemGeneration.appBuild), .cure,
-                           "anche elaborato da questa build, il libro riceve l'offerta di riprovare")
-            XCTAssertTrue(ReprocessOffer.whatChanges(marked, reason: .cure).contains("tabelle e figure"))
-        }
+        XCTAssertEqual(ReprocessOffer.policy.reason(for: marked, currentSystemVersion: SystemGeneration.current,
+                                                    currentAppBuild: SystemGeneration.appBuild), .cure,
+                       "anche elaborato da questa build, il libro riceve l'offerta di riprovare")
+        XCTAssertTrue(ReprocessOffer.whatChanges(marked, reason: .cure).contains("tabelle e figure"))
 
         VisualRegionDetector.testing = .init()
         let second = try process()

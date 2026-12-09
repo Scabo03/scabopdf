@@ -37,7 +37,6 @@ final class ReadingFromMacUITests: XCTestCase {
 
     /// Il percorso intero: Home → elenco → offerta → conferma in due gesti → esito → «Tieni» in due gesti → Home senza la riga.
     func test_ricezione_offerta_dueGesti_esito_tieni() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = launch("-uiTestSeedMacReading")
         XCTAssertTrue(app.cells["home.fromMac"].waitForExistence(timeout: 10))
         audit(app, screen: "Home con la lettura arrivata dal Mac", inTabOnPad: true)
@@ -128,7 +127,6 @@ final class ReadingFromMacUITests: XCTestCase {
     /// «Togli questa lettura dall'iPad…»: due gesti (la conferma nella stessa scheda, «Annulla» non toglie nulla), poi la
     /// lettura sparisce e con lei la riga della Home; il libro resta com'era (nessun vicolo cieco: revisione del giro).
     func test_togliLaLettura_conConferma_laRigaSparisce() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = launch("-uiTestSeedMacReading")
         openArrival(app)
         let discard = app.buttons["receive.discard"]
@@ -168,7 +166,6 @@ final class ReadingFromMacUITests: XCTestCase {
 
     /// Due copie dello stesso libro: si chiede a quale, la più recente aperta per prima.
     func test_dueCopie_chiedeAQuale_laPiuRecentePerPrima() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = launch("-uiTestSeedMacReadingTwoCopies")
         openArrival(app)
         let first = app.buttons["copies.0"]
@@ -184,7 +181,6 @@ final class ReadingFromMacUITests: XCTestCase {
 
     /// Il libro non c'è: lo dice e propone di importare prima il PDF.
     func test_libroAssente_prosa_eImporta() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = launch("-uiTestSeedMacReadingMissingBook")
         openArrival(app)
         XCTAssertTrue(app.staticTexts["Il libro non è in libreria"].waitForExistence(timeout: 10))
@@ -202,7 +198,6 @@ final class ReadingFromMacUITests: XCTestCase {
     /// apre con l'app (`XCUIApplication.open`, che RILANCIA l'app: è il percorso dell'avvio con un file; quello ad app in
     /// corsa con un libro aperto è nel test seguente); l'app lo accoglie fra le letture arrivate e propone subito l'offerta.
     func test_consegnaDalSistema_apriCon_proponeSubitoLOfferta() throws {
-        guard #available(iOS 16.4, *) else { throw XCTSkip("XCUIApplication.open(URL) richiede iOS 16.4+") }
         let app = launch("-uiTestSeedMacReadingOutside")
         XCTAssertTrue(app.navigationBars.buttons["Tag"].waitForExistence(timeout: 10), "Home")
         XCTAssertFalse(app.cells["home.fromMac"].exists, "prima della consegna non c'è nessuna lettura arrivata")
@@ -242,7 +237,6 @@ final class ReadingFromMacUITests: XCTestCase {
 
     /// File danneggiato e forma più recente: prosa, nulla cambia; il file si può togliere.
     func test_fileDanneggiato_eFormaPiuRecente_inProsa() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         var app = launch("-uiTestSeedMacReadingDamaged")
         openArrival(app)
         let problem = app.staticTexts["received.problem"]
@@ -273,7 +267,6 @@ final class ReadingFromMacUITests: XCTestCase {
     /// «testo potenzialmente inaccessibile» senza elemento hanno una causa misurata — le etichette della barra delle schede
     /// di sistema, il testo della schermata sotto un foglio — e li accetta `SystemAuditRule`, con condizioni e tetti, stampandoli.
     /// `inTabOnPad` resta per dire quali schermate stanno dentro la scheda (documentazione: non cambia più l'audit).
-    @available(iOS 17.0, *)
     private func audit(_ app: XCUIApplication, screen: String, inTabOnPad: Bool = false) {
         // Le transizioni (pagina che entra nella scheda, scheda che si apre) lasciano per qualche istante un'istantanea
         // della pagina di prima, con il suo testo dentro un'immagine: l'audit la segnalerebbe. Si attende che finiscano.

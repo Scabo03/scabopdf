@@ -25,9 +25,6 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     /// Audit di ogni schermata raggiungibile dalla navigazione a tab + il chooser.
     func testAccessibilityAudit_reachableScreens() throws {
-        guard #available(iOS 17.0, *) else {
-            throw XCTSkip("performAccessibilityAudit richiede iOS 17+")
-        }
         let app = XCUIApplication()
         app.launchArguments += ["-uiTestFreshStart"]
         app.launch()
@@ -83,7 +80,6 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     // MARK: - Helper
 
-    @available(iOS 17.0, *)
     private func audit(_ app: XCUIApplication, screen: String) {
         var report: [String] = []
         let systemRule = SystemAuditRule(app: app, screen: screen)

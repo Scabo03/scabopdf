@@ -16,8 +16,9 @@ l'uscita identica sulle 34 pagine del banco (563 regioni su 563, ordine identico
 - `RegionCropper` — il ritaglio PNG di una regione (mai la pagina intera) per «Estrai come immagine».
 - `scabo-page-structure` — riga di comando per le reti sul Mac (non entra nell'app).
 
-ScaboCore **non** importa questo modulo: resta solo Foundation (+ CryptoKit). L'API che usa Core ML richiede iOS 17 /
-macOS 14 (`@available`); sui sistemi più vecchi l'app semplicemente non riconosce risorse visive.
+ScaboCore **non** importa questo modulo: resta solo Foundation (+ CryptoKit). Il sistema minimo è il 26 per iPhone, iPad e
+Mac (LAYER2 § 12.16, decisione 43, attuata il 9 dicembre 2026): i controlli `@available(iOS 17, macOS 14, *)` dell'API che usa
+Core ML, e il ramo «senza risorse visive sui sistemi più vecchi», sono tolti.
 
 Licenze e attribuzioni: `Sources/ScaboPageStructure/Resources/` (`LICENSE-Apache-2.0.txt`, `LICENSE-docling-MIT.txt`,
 `NOTICE-HeronLayout.md`). Misure e reti: `docs/RISORSE_VISIVE.md`.

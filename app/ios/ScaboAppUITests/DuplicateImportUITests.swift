@@ -57,7 +57,6 @@ final class DuplicateImportUITests: XCTestCase {
     }
 
     func testDuplicateScreen_isAccessible_andCancelLeavesTheLibraryAsItWas() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = launchSeeded()
         waitForDuplicateScreen(app)
         audit(app, screen: "Libro già presente")
@@ -99,7 +98,6 @@ final class DuplicateImportUITests: XCTestCase {
 
     // MARK: - Audit (stesso criterio di AccessibilityAuditUITests)
 
-    @available(iOS 17.0, *)
     private func audit(_ app: XCUIApplication, screen: String) {
         var report: [String] = []
         let systemRule = SystemAuditRule(app: app, screen: screen)

@@ -76,7 +76,6 @@ struct Detection { let label: String; let confidence: Double; let bbox: LayoutBo
 public enum LayoutComputeUnits: String, CaseIterable, Sendable {
     case all, cpuOnly, cpuAndGPU, cpuAndNeuralEngine
 
-    @available(iOS 17.0, macOS 14.0, *)
     var coreML: MLComputeUnits {
         switch self {
         case .all: return .all
@@ -87,8 +86,8 @@ public enum LayoutComputeUnits: String, CaseIterable, Sendable {
     }
 }
 
-/// Il modello caricato. Un'istanza per elaborazione: si rilascia alla fine (memoria).
-@available(iOS 17.0, macOS 14.0, *)
+/// Il modello caricato. Un'istanza per elaborazione: si rilascia alla fine (memoria). (Fino al 9 dicembre 2026 dietro
+/// `@available(iOS 17, macOS 14, *)`; col sistema minimo 26, decisione 43, il controllo è tolto.)
 public final class HeronLayoutModel {
     let model: MLModel
     /// Secondi spesi per caricare (ed eventualmente compilare) il modello.
@@ -169,7 +168,6 @@ public func _renderedInputDigest(page: PDFPage) -> String? {
     return hasher.finalize().map { String(format: "%02x", $0) }.joined()
 }
 
-@available(iOS 17.0, macOS 14.0, *)
 extension HeronLayoutModel {
     /// Solo per le reti: rilevazioni grezze (sopra la soglia base) su un'immagine 640×640 già pronta, per
     /// confrontare il CALCOLO fra ambienti a parità d'immagine. `(etichetta, confidenza, [l, t, r, b])` in

@@ -261,7 +261,6 @@ final class BookSearchAppTests: XCTestCase {
     /// testo, e nessun pulsante si sovrappone a un altro (la barra va su più righe quando serve); ogni pulsante della
     /// ricerca è ≥ 44×44.
     func test_bar_withTheSearchControls_neverTruncates_andKeepsTargetsAt44() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("traitOverrides richiede iOS 17") }
         for width in [320.0, 375.0, 393.0, 440.0, 744.0, 834.0, 1024.0] {
             for category in [UIContentSizeCategory.large, .extraExtraExtraLarge, .accessibilityExtraExtraExtraLarge] {
                 let host = UIView(frame: CGRect(x: 0, y: 0, width: width, height: 700))

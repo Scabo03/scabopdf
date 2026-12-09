@@ -23,16 +23,16 @@
 // si prova sull'host senza simulatore; qui si importano PDFKit e CoreGraphics. Perché non dentro ScaboPageStructure:
 // quel modulo non conosce ScaboCore (i verdetti escono come dati semplici), e la catena ne ha bisogno.
 //
-// Piattaforme: quelle dell'app (iOS 15) e del Mac (macOS 14, il minimo dello scheletro ScaboMac). L'estrattore usa
-// UIFont/UIColor su iOS e NSFont/NSColor su macOS (stessa lettura dei tratti e dei colori: provato dalla rete di
-// parità del primo giro Mac e da quella di questo giro).
+// Piattaforme: quelle dell'app e del Mac, sistema minimo 26 (decisione 43, attuata il 9 dicembre 2026; prima iOS 15 e
+// macOS 14; forma con la stringa, come in ScaboCore). L'estrattore usa UIFont/UIColor su iOS e NSFont/NSColor su macOS
+// (stessa lettura dei tratti e dei colori: provato dalla rete di parità del primo giro Mac e da quella di questo giro).
 import PackageDescription
 
 let package = Package(
     name: "ScaboChain",
     platforms: [
-        .iOS(.v15),
-        .macOS(.v14),
+        .iOS("26.0"),
+        .macOS("26.0"),
     ],
     products: [
         .library(name: "ScaboChain", targets: ["ScaboChain"]),

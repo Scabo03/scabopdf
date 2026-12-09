@@ -279,7 +279,6 @@ final class BookSearchUITests: XCTestCase {
     /// L'audit d'accessibilità della finestra con i risultati (iPhone e iPad; sull'iPad i rilievi di sistema sotto un foglio
     /// sono quelli dichiarati e accettati con tetto in `SystemAuditRule`).
     func testAccessibilityAudit_ofTheSearchWindowWithResults() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = launch()
         open(app, "Libro tastiera due", showing: "Capitolo primo del libro due")
         openSearch(app)
@@ -459,7 +458,6 @@ final class LibrarySearchUITests: XCTestCase {
     }
 
     func testLibrary_accessibilityAudit_ofTheResults() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("performAccessibilityAudit richiede iOS 17+") }
         let app = launch()
         searchLibrary(app, "libro", expect: "2 libri")
         app.typeKey(XCUIKeyboardKey.shift, modifierFlags: [])

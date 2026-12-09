@@ -272,17 +272,18 @@ public enum LetturaScansioni {
     }
 
     /// La lettura di Apple con le tabelle che la richiesta dei documenti vede (la catena oggi non le usa: le guarda solo il
-    /// laboratorio). `classica` è la variante A del laboratorio (spenta nell'app): la richiesta classica anche sui sistemi nuovi.
-    /// Tutte e due le richieste, quella dei documenti (macOS 26 e dopo) e quella classica (macOS 14 e 15, e la variante A), hanno
-    /// il tempo massimo e il nuovo tentativo (decisione 38): `AppleNonRisponde` se nessuno dei due torna; una lettura tornata in
-    /// tempo dà le stesse righe di prima. `annullata` interrompe l'attesa a tratti brevi (l'«Annulla» dell'importazione).
+    /// laboratorio). `classica` è la variante A del laboratorio (spenta nell'app): la richiesta classica al posto di quella dei
+    /// documenti. Tutte e due le richieste hanno il tempo massimo e il nuovo tentativo (decisione 38): `AppleNonRisponde` se nessuno
+    /// dei due torna; una lettura tornata in tempo dà le stesse righe di prima. `annullata` interrompe l'attesa a tratti brevi
+    /// (l'«Annulla» dell'importazione). Col sistema minimo 26 (decisione 43, attuata il 9 dicembre 2026) la richiesta dei documenti
+    /// c'è sempre: tolto il controllo di versione, e con lui il ramo della richiesta classica per macOS 14 e 15.
     static func letturaApple(_ img: CGImage, larghezza W: Double, altezza H: Double, classica: Bool = false,
                              annullata: () -> Bool = { false }) throws -> (righe: [RigaLetta], tabelle: [BBox]) {
         for _ in 0..<tentativiApple {
             let n = prossimaChiamata()
             let prova = letturaAppleDiProva
             do {
-                if !classica, #available(macOS 26.0, *) {
+                if !classica {
                     return try attendi(limite: tempoMassimoApple, annullata: annullata) {
                         if let prova, let r = try await prova(n) { return r }
                         return try await righeDocumento(img, W: W, H: H)
@@ -297,7 +298,6 @@ public enum LetturaScansioni {
         throw AppleNonRisponde()
     }
 
-    @available(macOS 26.0, *)
     private static func righeDocumento(_ img: CGImage, W: Double, H: Double) async throws -> (righe: [RigaLetta], tabelle: [BBox]) {
         let req = RecognizeDocumentsRequest()
         let osservazioni = try await req.perform(on: img)
