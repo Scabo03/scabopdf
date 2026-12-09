@@ -1203,11 +1203,12 @@
 - **Rif.**: BANCO_OCR § 54.5.
 
 ### 11.15 Un altro programma, Strata, con gli stessi file: quasi due volte più svelto, ma legge il disco tre volte di più
-- **Frase**: «Abbiamo provato anche un altro programma per far girare Qwen 4 sul Mac, Strata, compilato da noi. Con gli stessi file legge l'immagine
-  della pagina quasi sette volte più in fretta e finisce la pagina in poco più di venti secondi invece di quaranta, con meno energia; per farlo, però,
-  legge dal disco tre volte di più, da trenta a quaranta gigabyte a pagina.»
-- **Numero**: secondi a pagina sulle 12 pagine di prova 23,4 contro 39,4 e 42,7 (UD-IQ4_XS e Q4_K_M); lettura del prompt 811-818 segni al secondo
-  contro 115-124; letti dal disco a pagina 29,7 e 41,7 GB contro 10,5 e 14,0; energia netta a pagina 0,21 e 0,37 Wh contro 0,52 e 0,54 (indicativo);
+- **Frase**: «Abbiamo provato anche un altro programma per far girare Qwen 4 sul Mac, Strata, compilato da noi. Con gli stessi file finisce la pagina
+  in poco più di venti secondi invece di quaranta, con meno energia; per farlo, però, legge dal disco tre volte di più, da trenta a quaranta gigabyte a
+  pagina.»
+- **Numero**: secondi a pagina sulle 12 pagine di prova 23,4 contro 39,4 e 42,7 (UD-IQ4_XS e Q4_K_M); lettura del prompt 811-818 segni al secondo,
+  presa dal suo motore senza la codifica dell'immagine (llama.cpp 115-124, con la codifica: non si confrontano direttamente); letti dal disco a pagina
+  29,7 e 41,7 GB contro 10,5 e 14,0; energia netta a pagina 0,21 e 0,37 Wh contro 0,52 e 0,54 (indicativo);
   da arbitro 2,6 s a dubbio contro 12,3, con la stessa scelta di llama.cpp in 116 dubbi su 120 col ritaglio; parole perse vicine a quelle di
   llama.cpp.
 - **Prova**: campo (BANCO_OCR § 54.6). Le sue «bozze dal suffisso», accese di serie, erano accese: la sua scrittura comprende quella previsione.

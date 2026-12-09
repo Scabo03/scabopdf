@@ -511,7 +511,8 @@ ritaglio e senza immagine; per la IQ3_XXS giudizi, tempi ed energia della corsa 
 
 **Strata 0.2.28** (BANCO_OCR § 54.6; campo): compilato da noi (`strata` `08c89854…`, `strata-vision` `2af94608…`), coi nostri file e con la
 UD-IQ4_XS; MTP spenta, ma le bozze dal suffisso accese di serie (registro delle deviazioni del giro, voce 20); dalle 06:19 alle 06:48. Da lettore, con
-la UD-IQ4_XS e con la Q4_K_M: 23,4 s a pagina su P1 (llama.cpp 39,4 e 42,7), lettura del prompt 811 e 818 segni al secondo, scrittura 41, 29,7 e 41,7
+la UD-IQ4_XS e con la Q4_K_M: 23,4 s a pagina su P1 (llama.cpp 39,4 e 42,7), lettura del prompt 811 e 818 segni al secondo (dal motore, senza la
+codifica dell'immagine: non si confronta con quella di llama.cpp), scrittura 41, 29,7 e 41,7
 GB letti dal disco a pagina, 0,21 e 0,37 Wh a pagina (indicativo); parole perse su P1 3,84 e 3,81, sul banco 7,99 (11 richiami) e 8,57 (12). Da
 arbitro con la UD-IQ4_XS: 14,7 e 6,3 GB letti dal disco a dubbio (SMART: 2,55 TB in tutta la corsa, 7 minuti); stessa scelta di llama.cpp con lo
 stesso file in 116 e 107 dubbi su 120. **MLX** (mlx-vlm 0.8.4, BANCO_OCR § 54.7): la conversione a 4 bit è stata fermata dalla guardia dello swap

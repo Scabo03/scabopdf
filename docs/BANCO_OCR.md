@@ -5845,7 +5845,7 @@ parole col limite di serie, 45 qui e 93 con la testa MTP. Sul sottoinsieme del b
 `misure/20261209_0659_strade_banco/`): 46,2 s a pagina contro 36,8, prompt di 2.778 segni (mediana), 17,7 GB letti dal disco a pagina, 0,43 Wh a
 pagina (indicativo); parole perse 8,12 per cento contro 8,47, richiami di nota 14 su 22 contro 16: anche qui nessuna differenza chiara (dedotto).
 
-### 54.6 Strata 0.2.28: legge il prompt quasi sette volte più in fretta di llama.cpp, rileggendo il disco tre volte di più (fonte e campo)
+### 54.6 Strata 0.2.28: con gli stessi file una pagina in 23 secondi invece di 39-43, rileggendo il disco tre volte di più (fonte e campo)
 
 **Come l'abbiamo fatto girare.**
 - **Compilazione** (campo, 8 dicembre, 19:36): il motore per il Mac (`engine/metal`, forma `q4_lite`, con metal-cpp di Apple) e il lettore
@@ -5871,7 +5871,7 @@ pagina (indicativo); parole perse 8,12 per cento contro 8,47, richiami di nota 1
 **Da lettore** (campo; le stesse 24 pagine e lo stesso metro del § 54.3; dalle 06:19 alle 06:48; conti in `misure/20261209_0648_riassunto_strade/`;
 energia indicativa, finestre di 5-6 minuti):
 
-| motore e file | secondi a pagina, P1 / banco | lettura del prompt, segni al secondo | scrittura, segni al secondo | letti dal disco a pagina | memoria cablata | energia netta a pagina | parole perse su P1 (antiche / digitali) | parole perse sul banco (richiami su 22) |
+| motore e file | secondi a pagina, P1 / banco | lettura del prompt, segni al secondo (Strata senza la codifica dell'immagine) | scrittura, segni al secondo | letti dal disco a pagina | memoria cablata | energia netta a pagina | parole perse su P1 (antiche / digitali) | parole perse sul banco (richiami su 22) |
 |---|---|---|---|---|---|---|---|---|
 | Strata, UD-IQ4_XS | 23,4 / 20,8 | 811 | 41,0 | 29,7 GB | 18,2 GB | 0,21 Wh | 3,84 (2,58 / 5,15) | 7,99 (11) |
 | llama.cpp, UD-IQ4_XS (§ 54.3) | 39,4 / 33,2 | 124 | 35,4 | 10,5 GB | 16,6 GB | 0,52 Wh | 3,52 (2,32 / 4,76) | 8,39 (10) |
@@ -5879,14 +5879,17 @@ energia indicativa, finestre di 5-6 minuti):
 | llama.cpp, Q4_K_M (§ 54.3) | 42,7 / 36,8 | 115 | 35,1 | 14,0 GB | 16,6 GB | 0,54 Wh | 3,20 (2,42 / 4,00) | 8,47 (16) |
 
 **Da arbitro sull'insieme fisso** (campo; i 120 dubbi del BANCO_CORRETTORE § 8.7; 06:30-06:37), Strata con la UD-IQ4_XS: 2,56 s a dubbio col
-ritaglio e 0,72 senza immagine (llama.cpp con lo stesso file 12,3 e 2,6), lettura del prompt 798 e 329 segni al secondo, **14,7 e 6,3 GB letti dal
+ritaglio e 0,72 senza immagine (llama.cpp con lo stesso file 12,3 e 2,6), lettura del prompt 798 e 329 segni al secondo (dal motore, senza la
+codifica dell'immagine), **14,7 e 6,3 GB letti dal
 disco a dubbio**, energia netta circa 113 J a dubbio col ritaglio (indicativa: finestra di 5 minuti; quella senza immagine, un minuto e mezzo, non
 vale); stessa scelta di llama.cpp con lo stesso file in 116 dubbi su 120 col ritaglio e in 107 senza immagine; stessa scelta della Q4_K_M 95,0 e
 78,3 per cento; così come risponde, errori dopo 24 e 15 su 23 (§ 8.7: su 120 dubbi non dice quale giudichi meglio).
 
-Che cosa dice. **Con gli stessi file Strata va molto più svelta di llama.cpp**: una pagina in 23 secondi invece di 39-43, il prompt letto quasi
-sette volte più in fretta (811 segni al secondo contro 124; più del doppio della 3 bit tutta nella grafica di llama.cpp, 391), un dubbio da arbitro
-in 2,6 secondi invece di 12,3, con meno energia a pagina (0,21 e 0,37 Wh contro 0,52 e 0,54; indicativo). Scrive un po' più in fretta (41 segni al
+Che cosa dice. **Con gli stessi file Strata va molto più svelta di llama.cpp**: una pagina in 23 secondi invece di 39-43, un dubbio da arbitro in 2,6
+secondi invece di 12,3, con meno energia a pagina (0,21 e 0,37 Wh contro 0,52 e 0,54; indicativo). Le velocità del prompt non si confrontano
+direttamente: quella di Strata (811-818 segni al secondo) viene dal suo motore e non comprende la codifica dell'immagine, che fa `strata-vision`
+prima; quella di llama.cpp la comprende (dedotto dai due sorgenti, `terminal/serve/server.py` di Strata e il server di llama.cpp, § 54.4). Il tempo a
+pagina e a dubbio, preso dal client, comprende tutto in tutti e due. Scrive un po' più in fretta (41 segni al
 secondo contro 35), ma lì conta anche la previsione dal suffisso. **Legge però dal disco tre volte di più**: 30-42 GB a pagina, 14,7 GB a dubbio; in
 tutta la corsa da arbitro (7 minuti) SMART conta 2,5 TB letti (dedotto: Strata legge gli esperti a pezzi grandi e in fila, quasi alla velocità del
 disco, mentre llama.cpp li prende a pezzetti dalla mappatura in memoria). Le letture non consumano il disco come le scritture (dedotto). Nella corsa
