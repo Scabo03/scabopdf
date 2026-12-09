@@ -10,8 +10,9 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
-> Versione: 2.84 (9 dicembre 2026, giro «build 7 del Mac e 70 dell'iPad», **CONCLUSO e unito in main**, con la **build 70 dell'iPad** e la
-> **build 7 del Mac** da caricare su TestFlight da questo main (esito nello STATO dopo i caricamenti), solo tester interni: tre correzioni decise dal maintainer — il testo chiaro su
+> Versione: 2.84 (9 dicembre 2026, giro «build 7 del Mac e 70 dell'iPad», **CONCLUSO e unito in main** con la **build 70 dell'iPad** e la
+> **build 7 del Mac** su TestFlight (tutte e due VALID, «Cosa testare» impostato e riletto, solo tester interni; per la 70 i dettagli beta non ancora
+> creati da App Store Connect all'ultima lettura): tre correzioni decise dal maintainer — il testo chiaro su
 > sfondo scuro si legge nei documenti in cui almeno un decimo dei caratteri è chiaro su uno sfondo non chiaro, con la frase nuova quando un PDF col
 > testo non lascia niente da leggere (decisioni 44-46 di LAYER2 § 12.16; cura 70 con l'offerta «tutti e soli», 55 libri misurati identici; la cura
 > delle legature spenta), il sistema minimo 26 per iPhone, iPad e Mac (decisione 43), la cura della memoria delle scansioni del Mac (§ 49.7 del
@@ -299,13 +300,15 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
 
 ## ▶ STATO — Giro «build 7 del Mac e 70 dell'iPad»: il testo chiaro su sfondo scuro, il sistema minimo 26, la memoria delle scansioni del Mac, build 70 e 7 — 2026-12-09 — CONCLUSO e unito in main
 
-**Build:** si caricano da main dopo la fusione, prima l'iPad (70) e poi il Mac (7), solo per i tester interni; l'esito, con gli identificativi e le
-note, si scrive qui dopo i caricamenti. Il gruppo esterno non si tocca.
+**Build:** iPad ultima **70** (main `1d046fa`, il codice dell'app da `1196c4c`; VALID, «Cosa testare» impostato e riletto; i dettagli beta, e con loro
+lo stato dei tester interni, non ancora creati da App Store Connect all'ultima lettura delle 18:59), prossima **71**; Mac
+ultima **7** (stesso commit; VALID, tester interni IN_BETA_TESTING, note impostate e rilette; pacchetto controllato e riusato), prossima **8**. Solo
+tester interni; il gruppo esterno non è toccato (la build 2 del Mac resta quella con la revisione beta esterna approvata).
 
 **Partenza e rami:** main `5db10b2` (con lo STATO 2.83), mercoledì 9 dicembre alle 11:47, albero pulito. Ramo `feat/build7-mac-build70-ipad`,
 pubblicato a ogni voce conclusa con lo script del laboratorio che spinge a controlli zero (testo dei volumi e segreti), fuso in main in avanti veloce
-dopo la revisione indipendente; dopo i caricamenti, l'ultima voce dei documenti (l'esito delle build) passa dallo stesso ramo, con un'altra fusione in
-avanti veloce, e il ramo si cancella, in locale e su origin. Il ramo `feat/memoria-scansioni` (`3e7de15`,
+dopo la revisione indipendente (main `1d046fa`, da cui le due build); dopo i caricamenti, l'ultima voce dei documenti (l'esito delle build) è passata
+dallo stesso ramo, con un'altra fusione in avanti veloce dopo il controllo del revisore, e il ramo è cancellato, in locale e su origin. Il ramo `feat/memoria-scansioni` (`3e7de15`,
 `cc034ff`) è entrato con `git cherry-pick -x` (`648d48a`, `888918d`) ed è cancellato anche su origin (verificato con `git ls-remote`). Resta solo in
 locale, non toccato, `backup/scansioni-mac-965c233`. Laboratorio `~/Developer/scabopdf-mac-lab/giro_build7_build70_20261209_5db10b2/`: `DIARIO.md`,
 `referto/` (il brief e i messaggi dell'interlocutore, le istruzioni e il referto della revisione, il referto finale), `strumenti/`, `registri/`,
@@ -419,8 +422,22 @@ fondere»**; due minori (il perché dei tempi della bianca sui simulatori, che �
 prova d'interfaccia del Mac, occasionale e da tenere d'occhio) e due di gusto (sette corse staccate, non cinque; un rimando sotto la decisione 44),
 corretti prima del commit dei documenti. L'ultimo commit dei documenti, dopo i caricamenti, passa anche lui dal revisore.
 
-**Le build:** dopo la fusione, da main, secondo `docs/RELEASE_TESTFLIGHT.md` (script del laboratorio `strumenti/build_70_7.sh`); esito qui dopo i
-caricamenti.
+**Le build** (campo; da main `1d046fa`, secondo `docs/RELEASE_TESTFLIGHT.md`, script del laboratorio `strumenti/build_70_7.sh` e `note_70_7.sh`;
+registri `registri/build_70_7.log`, `note_70_7.log`, uscite `uscite/20261209_build_70_7/`). Prima: Mac ultima 6, iPad ultima 69. **Caricamento per
+iPad, build 70**: note 3.652 caratteri, archivio verificato prima dell'invio (iphoneos, `com.scabo.scabopdf`, 1.0, build 70, commit `1d046fa`, albero
+pulito), «UPLOAD SUCCEEDED with no errors» alle 18:37:19, Delivery UUID `090bc3f3-2651-442a-b942-1b19cbe50439`, poi l'errore atteso del file di ripresa
+(corsia exit 1); subito dopo, l'ultima del Mac ancora 6. **Caricamento per Mac, build 7**: firma di prova del pacchetto senza finestre (1 s), `valida`
+«VERIFY SUCCEEDED» alle 18:39:13, pacchetto riusato, carta d'identità (build 7, commit `1d046fa`, albero pulito), «UPLOAD SUCCEEDED with no errors» alle
+18:42:43, Delivery UUID `10be115f-d947-4d14-a2b2-e7beb6a66037`, poi lo stesso errore atteso (exit 1). Nessun rilancio. Verifica con l'API filtrata per
+piattaforma: iPad 70 IOS 1.0 VALID (caricata alle 18:38:09; cifratura dichiarata esente; scade il 9 marzo 2027), Mac 7 MAC_OS 1.0 VALID (18:43:45),
+tester interni IN_BETA_TESTING ed esterni READY_FOR_BETA_SUBMISSION (non data al gruppo esterno); «Cosa testare» (it) impostato e riletto identico ai
+file, 3.651 e 3.833 caratteri (senza il ritorno a capo finale). Per la 70 dell'iPad i dettagli beta (stato dei tester interni ed esterni) non erano
+ancora creati da App Store Connect all'ultima lettura, alle 18:59, venti minuti dopo l'elaborazione (per la 69 e per la 7 del Mac c'erano subito): che
+i tester interni la vedano non è verificato; nessun errore segnalato. Nell'IPA `MinimumOSVersion` 26.0; nell'app del Mac e nel servizio di scaricamento
+`LSMinimumSystemVersion` 26.0. I due `log stream` nati durante le corsie fermati per PID; i due di prima delle corsie (12039, di altool, di prima del
+giro, e 86172) spariti da sé. Le quattro righe «write: Permission denied» all'inizio del registro della firma di prova vengono da `pkgbuild` nella
+corsa staccata e c'erano uguali nel giro della build 69: il pacchetto di prova è stato scritto e firmato (dedotto). dSYM dell'iPad e simboli del Mac
+copiati nel laboratorio. Conteggio dopo: ultima dell'iPad 70, ultima del Mac 7.
 
 **Strade prudenti nei conflitti del brief** (regola del maintainer del 9 dicembre, messaggio 7: due richieste che si scontrano, la strada più prudente,
 avanti, e lo si scrive). (1) La regola alla lettera e «il corpus non deve cambiare» non stavano insieme: prima della regola sui conflitti, domanda al

@@ -7,8 +7,8 @@ comune** (da leggere sempre), **la parte iPad**, **la parte Mac**. Il caricament
 chiede o lo conferma, ogni volta (`CLAUDE.md`, «Commit & push workflow»).
 
 **Stato delle build** (da aggiornare a ogni caricamento, insieme alla riga di stato del CARRYOVER):
-**iPad** — ultima build **69** (2026-11-29, commit `27fcecb`), prossima **70**. **Mac** — ultima build **6** (2026-11-29, commit
-`27fcecb`; solo tester interni), prossima **7**; la build 2 (2026-11-18, commit `d4d4d60`) ha la revisione beta per il gruppo esterno
+**iPad** — ultima build **70** (2026-12-09, commit `1d046fa`), prossima **71**. **Mac** — ultima build **7** (2026-12-09, commit
+`1d046fa`; solo tester interni), prossima **8**; la build 2 (2026-11-18, commit `d4d4d60`) ha la revisione beta per il gruppo esterno
 «ScaboPDF Prova esterna» approvata (campo 2026-11-22, riverificata il 2026-11-28: BETA_APPROVED).
 *[Fino al 21 novembre questa riga diceva ancora «ultima 1, prossima 2» per il Mac: una svista del giro della build 2, corretta.]*
 
@@ -223,7 +223,7 @@ solo `CURRENT_PROJECT_VERSION` e `DEVELOPMENT_TEAM`. Prima stavano negli argomen
 il bundle di risorse del pacchetto `ScaboPageStructure` (il modello Core ML): un bundle di risorse non accetta profili e
 l'archiviazione si fermava con «does not support provisioning profiles» (commit `dc2305f`).
 
-## Numero di build dell'iPad (prossima: 70)
+## Numero di build dell'iPad (prossima: 71)
 
 - La lane usa `ENV["SCABO_BUILD_NUMBER"]` **se presente** (anche stringa vuota = valore!), altrimenti
   `latest_testflight_build_number + 1`. Per questo si fa `unset SCABO_BUILD_NUMBER` (auto-calcolo).
@@ -390,6 +390,28 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   caricata al secondo tentativo dopo l'accordo accettato. I rami delle 39-41 sono stati poi fusi in main (CARRYOVER). Nessuna
   voce registrata per la 42.
 
+- **Build 70 — 2026-12-09, commit `1d046fa` di main (il codice dell'app da `1196c4c`; giro «build 7 del Mac e 70 dell'iPad»: il testo chiaro su
+  sfondo scuro si legge nei documenti in cui almeno un decimo dei caratteri è chiaro su uno sfondo non chiaro, con la frase nuova quando un PDF col
+  testo non lascia niente da leggere, e la cura 70 nell'offerta di rielaborazione; il sistema minimo 26; LAYER2 § 12.16 decisioni 43-46 e § 12.13;
+  `docs/CARRYOVER.md` STATO del 2026-12-09).** Xcode 27.2. Note committate prima della corsia (`fastlane note_tester` exit 0, 3.652 caratteri col
+  ritorno a capo finale). `fastlane beta` da main: commit di partenza `1d046fa`, «Latest upload for version 1.0 on ios platform is build: 69»,
+  `CURRENT_PROJECT_VERSION` 70, EXPORT SUCCEEDED alle 18:33:43, carta d'identità dell'archivio prima dell'invio (iphoneos, `com.scabo.scabopdf`,
+  versione 1.0, build 70, commit d'origine `1d046fa`, albero pulito), altool «UPLOAD SUCCEEDED with no errors» alle 18:37:19, Delivery UUID
+  `090bc3f3-2651-442a-b942-1b19cbe50439`; subito dopo l'errore del file di ripresa del caricatore, corsia uscita con exit 1 prima dell'elaborazione
+  e delle note (atteso dalla build 62). Nessun rilancio: verifica con la chiave API filtrata per piattaforma (build 70 IOS 1.0, VALID, caricata alle
+  18:38:09, cifratura dichiarata esente, scade il 9 marzo 2027; i dettagli beta della build, cioè lo stato dei tester interni ed esterni, non erano
+  ancora creati da App Store Connect all'ultima lettura, alle 18:59, venti minuti dopo l'elaborazione, mentre per la 69 e per la 7 del Mac c'erano
+  subito: che i tester interni vedano la 70 non è verificato; nessun errore segnalato), impostato il solo «Cosa testare» (it) col testo del file
+  (`studio_mirato/build62/asc_imposta_note.rb`) e riletto: 3.651 caratteri, identico al file. Ultima build del Mac invariata (6) fino al caricamento
+  della build 7, venuto subito dopo. Nell'IPA `MinimumOSVersion` 26.0 e `CFBundleVersion` 70 (campo). I due `log stream` nati durante le due corsie
+  (18:33 per Xcode e 18:39 per altool) fermati per PID; i due che c'erano prima delle corsie (12039, di altool, di prima del giro, e 86172) sono spariti
+  da sé durante la corsa. dSYM
+  copiati nel laboratorio del giro (`uscite/20261209_build_70_7/ScaboApp_70.app.dSYM.zip`). Nessun tester aggiunto; la build non è data al gruppo
+  esterno. Elenco delle cure dell'offerta (`ReprocessOffer.swift`): la cura 70, che i 55 libri misurati identici (i 52 volumi del banco e i tre
+  documenti della rete delle cure mirate) non ricevono. Reti prima del caricamento (CARRYOVER 2.84): generazioni identiche al byte alla base `mds2`
+  sulle due generazioni, con la cattura vera e le risorse visive (`tc1209c`) e sul codice finale senza ricattura (`tc1209d`); cure mirate verdi;
+  parlato con la vista verde (192 su 192 al byte); suite sui quattro simulatori, 1.054 passate e 0 fallite; `validate.sh` 1.215 prove, tutto verde;
+  sul codice dell'app di `1196c4c`, prove di unità dell'app e prove dell'offerta sull'iPad iOS 27, 0 fallite; revisione indipendente «si può fondere».
 - **Build 69 — 2026-11-29, commit `27fcecb` di main (giro «chiusura, misure e correttore», parte 2: nella ricerca nella libreria il
   predefinito «prima la frase esatta», «Lo stesso articolo di sopra.» sulla riga esatta che ripete l'intestazione del salto, «Passi pertinenti:» sulla
   prima riga dei passi con l'annuncio breve, tutte le parole contate in una passata sola; LAYER2 § 12.16 decisioni 34-37; `docs/BANCO_EMBEDDING.md`
@@ -824,7 +846,7 @@ caricata col riuso (sotto, «Storia delle build del Mac»).
   la build 1 14 ore di attesa). La regola provvisoria «nessun commit nel codice dell'app fra `valida` e `beta`» è tolta: il controllo
   ora la fa da sé, più stretta (qualunque commit).]*
 
-## Numero di build del Mac (prossima: 7)
+## Numero di build del Mac (prossima: 8)
 
 - **Numero di versione e di build:** versione 1.0, come la versione macOS del record. La build del Mac ha la sua serie, distinta
   da quella dell'iPad (App Store Connect Help sull'acquisto universale: le app degli altri sistemi «may each have different
@@ -891,6 +913,26 @@ usa «Esporta il diario…» e lo salva nella cartella Download, che è libera.
 
 ## Storia delle build del Mac
 
+- **Build 7 del Mac (versione 1.0) — 2026-12-09, commit `1d046fa` di main** (il codice dell'app da `1196c4c`; giro «build 7 del Mac e 70 dell'iPad»:
+  il testo chiaro su sfondo scuro e la frase nuova, con la stessa catena dell'iPad; la cura della memoria delle scansioni, la riapertura del PDF ogni 16
+  pagine; il sistema minimo macOS 26; LAYER2 § 12.16 decisioni 43-46; `docs/BANCO_OCR.md` § 49.7; `docs/CARRYOVER.md` STATO del 2026-12-09). Note
+  committate prima della corsia (`fastlane mac note_tester` exit 0, 3.834 caratteri col ritorno a capo finale). Firma di prova del pacchetto col
+  certificato del pacchetto prima della corsia: nessuna finestra del portachiavi (1 s). `fastlane mac valida` exit 0, «VERIFY SUCCEEDED with no
+  errors» alle 18:39:13 (build 7, commit `1d046fa`, albero pulito per tutta la costruzione). `SCABOMAC_RIUSA_PACCHETTO=1 fastlane mac beta` da main,
+  dopo il caricamento della build 70 dell'iPad: build 7 calcolata dal record («Latest upload for version 1.0 on osx platform is build: 6»), pacchetto
+  riusato, carta d'identità del pacchetto prima dell'invio (`com.scabo.scabopdf`, versione 1.0, build 7, commit d'origine `1d046fa`, albero pulito),
+  altool «UPLOAD SUCCEEDED with no errors» alle 18:42:43, Delivery UUID `10be115f-d947-4d14-a2b2-e7beb6a66037`; subito dopo l'errore del file di
+  ripresa, corsia uscita con exit 1 prima dell'elaborazione e delle note (atteso). Nessun rilancio: verifica con la chiave API filtrata per
+  piattaforma (build 7 MAC_OS 1.0, VALID, caricata alle 18:43:45, tester interni IN_BETA_TESTING), impostato il solo «Cosa testare» (it) dal file
+  `app/macos/ScaboMac/fastlane/COSA_TESTARE.txt` (`asc_build_mac.rb … imposta`) e riletto: 3.833 caratteri, identico al file. Ultima build dell'iPad
+  invariata (70, VALID, note di 3.651 caratteri); conteggio dopo: ultima dell'iPad 70, ultima del Mac 7. Nell'app `LSMinimumSystemVersion` 26.0 e
+  `CFBundleVersion` 7, 26.0 anche nel servizio di scaricamento (campo). Simboli in `build/distribuzione/simboli_1.0_7`, copiati nel laboratorio
+  (`lettura_mac/mac_testflight/simboli/`). Nessun tester aggiunto; la build 7 non è data al gruppo esterno. Verifiche (CARRYOVER 2.84): banco delle
+  scansioni identico al byte alla build 6 (234 letture su 234, con Apple, e GLM dalla cache, sul codice `760dadb`: rispetto a `1196c4c` cambia solo la frase della
+  guardia, che scatta solo quando un PDF non lascia niente da leggere); il libro scansionato di 300 pagine col lettore di Apple in 94 s con picco residente
+  1,23 GB (build 6: 2,57); gli appunti col testo bianco letti dall'officina, identici agli azzurri; sul codice dell'app di `1196c4c`, prove del pacchetto
+  del Mac 150 e 83 (0 fallite) e prove d'interfaccia 19 (6 saltate, 0 fallite; una corsa precedente con un rilievo di contrasto occasionale
+  dell'audit, residuo da tenere d'occhio); vista del Mac verde; revisione indipendente «si può fondere».
 - **Build 6 del Mac (versione 1.0) — 2026-11-29, commit `27fcecb` di main** (giro «chiusura, misure e correttore», parte 2: la lettura di Apple
   delle scansioni con un tempo massimo di 30 secondi per pagina, un nuovo tentativo e la pagina detta come non letta in tutti i percorsi; una lettura
   migliore con pagine non lette non si offre; la stima del tempo del libro intero con ogni lettore; la memoria chiesta per Xiaomi rivista; LAYER2
