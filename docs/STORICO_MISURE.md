@@ -424,10 +424,16 @@ Mac (M5 Pro, 24 GB). **Le misure dell'arbitro non sono le parole perse della pag
 discordano davvero (i dubbi locali, § 11 e BANCO_CORRETTORE § 3.2), con la verità del flusso; a novembre erano fra il 4 e il 6 per cento degli errori
 di lettura delle stesse pagine (dedotto, § 11). Soglie scelte sui 723 dubbi di novembre (sviluppo) e verificate senza ritoccarle sui 1.512 dubbi
 nuovi (prova: 99 documenti; livello B, estensione e banco nelle due forme, pagine antiche, digitali pulite e rovinate). Intervalli al 95 per cento per
-documenti. Prima misura per Qwen 4; i giudici di novembre (§ 11) rifatti sulla stessa prova coi loro modelli e il loro client (llama.cpp b11429
-ricompilato e controllato), soglie scelte sullo sviluppo con la stessa griglia. Campo; conti in `misure/20261209_0022_arbitro_sviluppo/`,
-`misure/20261209_0305_arbitro_prova/` e `misure/20261209_0300_flusso_confronto/` del laboratorio `qwen4_arbitro_strade_20261208/`, commit del repo
-`79799f0`; codice dell'app della build 6 per la misura sul flusso.
+documenti (per il livello B e l'estensione il documento è la pagina; raggruppando per volume cambiano di un punto o due, BANCO_CORRETTORE § 8.1).
+Prima misura per Qwen 4; i giudici di novembre (§ 11) rifatti sulla stessa prova coi loro modelli e il loro client (llama.cpp b11429 ricompilato,
+`f870cafd…`, e controllato con Qwen3.5-4B senza immagine), con le soglie di novembre, che la griglia sullo sviluppo ridà uguali (l'immagine piccola e
+Gemma con l'immagine, aggiunte al metodo, con quelle della griglia). Campo; conti in `misure/20261209_0022_arbitro_sviluppo/`,
+`misure/20261209_0305_arbitro_prova/` (`conti.json` `d8a6ba1d…`) e `misure/20261209_0300_flusso_confronto/` (`confronto.json` `927bbd3a…`) del
+laboratorio `qwen4_arbitro_strade_20261208/`, commit del repo `79799f0`. Impronte: metodo congelato `35e5f2b0…`; prefisso della prova
+`prova_1500.jsonl` `f2586de8…`; dubbi dello sviluppo `dev_723_alto.jsonl` `fb484374…` (i 723 di novembre, `dev_723.jsonl` `5b2383f3…`, coi
+ritagli alti); `conti_arbitro.py` `c4a5418b…` e `confronto_flusso.py`
+`698a709d…` (le versioni dei conti di prima delle 01:14 senza impronta, BANCO_CORRETTORE § 8.1); officina della build 6 `20261129_933867f_mac5+`
+per la misura sul flusso.
 
 | regola | sviluppo: errori dopo, su 138 | prova: corretti / introdotti | prova: errori dopo, su 297 | prova: variazione [per documenti] | paragrafo |
 |---|---|---|---|---|---|
@@ -451,10 +457,12 @@ Per materiale, sulla prova (corretti / introdotti): **libri** (186 errori, 81 do
 almeno 0,9 93 / 12 (−43,5 % [−54; −31]); **pagine antiche** (75, 10 documenti) il voto 11 / 74 (+84 % [+13; +194]; 63 dei 74 sono una «s» letta «f»,
 la s lunga: dedotto), Qwen 4 2 / 0; **digitali** (36, 8 documenti) il voto 17 / 11 (non sicuro), Qwen 4 7 / 0 (−19 % [−48; −3]).
 
-**Sulla pagina intera** (le scelte rimesse nella via GLM dell'app, 1.328 pagine del banco, del livello B e dell'estensione, 515.304 parole vere; la
-lettura senza cambi rifatta stanotte è identica a quella del 29 novembre, § 12): 17.211 errori della pagina (3,34 per cento delle parole); col voto
-17.011 (−0,039 punti [−0,053; −0,027]), col voto con due terzi lettori 17.012, col voto con Qwen 4 come terzo lettore 17.035, con Qwen 4 senza immagine
-almeno 0,9 17.080 (−0,025 [−0,035; −0,017]): tutte meglio con sicurezza, di circa l'1 per cento (BANCO_CORRETTORE § 8.6).
+**Sulla pagina** (le scelte rimesse nella via GLM dell'app; la lettura senza cambi rifatta nella notte dell'8-9 dicembre è uguale nel metro, pagina per
+pagina, a quella del 29 novembre, § 12): sulle 179 pagine-forma con i dubbi della prova, dove tutti i dubbi locali sono stati giudicati (82.723 parole
+vere, 2.087 errori della pagina, il 2,52 per cento), il voto ne toglie 121 (il 5,8 per cento; −0,146 punti [−0,209; −0,092]), il voto con due terzi
+lettori 119, il voto con Qwen 4 come terzo lettore 115, Qwen 4 senza immagine almeno 0,9 84 (il 4,0 per cento; −0,102 [−0,147; −0,064]): tutte meglio
+con sicurezza. Su tutte le 1.328 pagine-forma dei tre insiemi (515.304 parole vere, 17.211 errori), dove solo i dubbi di 308 pagine-forma sono stati
+giudicati, l'1,2 per cento col voto (17.011) e lo 0,8 con Qwen 4 (17.080) (BANCO_CORRETTORE § 8.6).
 
 Costo di un dubbio da arbitro, per strada (20 dubbi, mediane; energia col carico del sistema, che si aggiorna una volta al minuto): IQ3_XXS 2,1 s col
 ritaglio e 0,25 senza immagine (134-135,5 J e circa 15 J nelle corse lunghe dello sviluppo e della prova); IQ4_XS con la mappa 9,2 e 1,0 s (140 J col

@@ -29,7 +29,7 @@
 > *Aggiornato l'8 dicembre 2026 (giro «Qwen 4 al banco», solo laboratorio): la sezione 10, Qwen4-35B-A3B misurato su questo Mac, fuori
 > dall'app; una riga di storia nella 7.11; BANCO_OCR § 53.*
 > *Aggiornato il 9 dicembre 2026 (giro «Qwen 4, arbitro e strade», solo laboratorio): la sezione 11, Qwen 4 come arbitro fra le due letture dell'app
-> e per strade e compressioni su questo Mac; una nota nella 4.17; BANCO_CORRETTORE § 8, BANCO_OCR § 54.*
+> e per strade e compressioni su questo Mac (la 11.7 esplorativa); una nota nella 4.17; BANCO_CORRETTORE § 8, BANCO_OCR § 54.*
 >
 > **Come si legge una voce.** Ogni frase ha un titolo breve, poi: **Frase** (da dire così, senza sigle né metri tecnici); **Numero** (con
 > l'intervallo, e fra parentesi il metro tecnico e il materiale); **Prova** (fonte = un documento, col
@@ -54,7 +54,7 @@
 > nelle parole lette male e accoppiate a una parola vera; non è il tasso d'errore sui caratteri dei banchi pubblici, e si dice «fra le parole che
 > legge». *Intervalli*: dove non è detto altrimenti ricampionano le pagine, che dentro uno stesso volume non sono indipendenti; dal 1° dicembre il
 > numero dice dove la differenza regge **anche raggruppando per volume**; dove non è verificato, in onda «una differenza piccola, che su queste pagine
-> non è sicura». *Esplorativo*: le frasi così segnate (1.8, 2.9, 2.10, 3.12, 4.17, 4.22, 5.10, la verità senza testatine della 7.13, la conferma della 9.7) vengono da
+> non è sicura». *Esplorativo*: le frasi così segnate (1.8, 2.9, 2.10, 3.12, 4.17, 4.22, 5.10, la verità senza testatine della 7.13, la conferma della 9.7, 11.7) vengono da
 > misure scelte dopo aver visto i dati; si dicono precedute, una volta, da «Questi conti li abbiamo fatti dopo, con misure nuove: sono una prima
 > indicazione». *Giudici*: i giudici alla cieca (3.11, 4.5, 4.13, 4.19, 6.12, 9.8), chi ha verificato la trascrizione del campione pubblico (9.2) e chi ha trascritto e verificato la verità delle scansioni vere sono
 > modelli di linguaggio della stessa famiglia di quello che ha fatto le misure, non persone. *Migliorie*: le correzioni dell'app (la 1.5, le frasi
@@ -412,10 +412,10 @@
 - **Rif.**: `docs/BANCO_CORRETTORE.md`, § 3 e § 4 (la proposta). *Nota del 30 novembre*: il voto sulla lettura intera è nella 4.20; la spiegazione
   *dedotta* del BANCO_CORRETTORE § 3.3 sulle righe lette solo da Apple è precisata nella 4.21. La frase non cambia. *Nota del 1° dicembre*
   (revisione globale): gli intervalli ricampionano i dubbi, che stanno su circa cento pagine, e non tengono conto della soglia scelta dopo; frase
-  accorciata (sopra), contenuto invariato. *Nota del 9 dicembre*: sui dubbi nuovi, con le soglie scelte prima e gli intervalli per documenti, il
-  migliore dei modelli piccoli (Qwen3.5-4B senza immagine) toglie il 29 per cento e un modello grande, Qwen 4, prudente, il 30; il voto sui libri si
-  conferma, sulle stampe antiche no; sulla pagina intera tutto questo pesa circa l'1 per cento (frasi 11.2-11.9, BANCO_CORRETTORE § 8). La frase non
-  cambia.
+  accorciata (sopra), contenuto invariato. *Nota del 9 dicembre*: sui dubbi nuovi, con le soglie scelte prima e gli intervalli per documenti,
+  Qwen3.5-4B senza immagine toglie il 29 per cento, Gemma senza immagine il 23, un modello grande, Qwen 4, prudente, il 30 (non fino a «quasi quattro
+  decimi»); il voto sui libri si conferma, sulle stampe antiche no; sulla pagina, dove tutti i dubbi sono stati giudicati, il voto toglie circa il 6
+  per cento degli errori e Qwen 4 il 4 (frasi 11.2-11.9, BANCO_CORRETTORE § 8). La frase non cambia.
 
 ### 4.18 Quale lettore per quale pagina
 - **Frase**: «Sulle pagine scansionate dei due codici del nostro corpus, che sono a due colonne, il lettore di Apple perde meno della metà delle parole di GLM. Su tabelle, sommari e indici è il peggiore, e lì il migliore è Xiaomi.»
@@ -1031,11 +1031,14 @@
 > svelta per migliaia di dubbi). Gli «errori» delle frasi da 11.2 a 11.8 sono quelli dei punti in cui le due letture dell'app discordano davvero (i
 > dubbi locali, BANCO_CORRETTORE § 3.2), che a novembre erano fra il 4 e il 6 per cento degli errori di lettura delle stesse pagine; la 11.9 dice
 > quanto pesano sulla pagina. Le soglie di fiducia sono state scelte sui 723 dubbi di novembre e verificate, senza ritoccarle, su 1.512 dubbi nuovi;
-> gli intervalli ricampionano i documenti. Le avvertenze in testa a questo documento valgono anche qui.
+> gli intervalli ricampionano i documenti (per il livello B e l'estensione il documento è la pagina): raggruppando per volume cambiano di un punto o
+> due e nessuna frase cambia (BANCO_CORRETTORE § 8.1). Le avvertenze in testa a questo documento valgono anche qui. Le frasi sulle strade e sulle
+> compressioni da lettore arrivano con la seconda parte del giro.
 
 ### 11.1 Qwen 4 come arbitro: che cosa gli abbiamo chiesto
-- **Frase**: «Abbiamo chiesto a Qwen 4 di fare l'arbitro: dove le due letture dell'app non coincidono su una parola, guardare la riga e dire quale delle
-  due è scritta, o nessuna. Non scrive niente, sceglie soltanto, e i numeri non li tocca mai.»
+- **Frase**: «Abbiamo chiesto a Qwen 4 di fare l'arbitro: dove le due letture dell'app non coincidono su un pezzo di riga, scegliere quale delle due
+  è giusta, o nessuna; in un modo guardando anche l'immagine della riga, in un altro solo le due letture. Non scrive niente, sceglie soltanto, e i
+  numeri non li tocca mai.»
 - **Numero**: 723 dubbi di novembre per scegliere le soglie, 1.512 dubbi nuovi per verificarle (pagine di libri di studio rifatte come scansioni pulite e
   rovinate, pagine antiche con la trascrizione di Wikisource, pagine digitali pubbliche); una cifra sola per risposta, imposta dalla grammatica;
   l'ordine delle due letture estratto a caso.
@@ -1049,7 +1052,8 @@
   stampe antiche quasi non tocca niente, ma non peggiora.»
 - **Numero**: sulla prova 297 errori → 207, −30 per cento [−42; −20]; 102 corretti, 12 introdotti, tutti sui libri; libri −43,5 per cento [−54; −31];
   pagine antiche 2 corretti e nessuno introdotto ([−6; 0]); sullo sviluppo −30 per cento [−41; −19].
-- **Prova**: campo (BANCO_CORRETTORE § 8.4).
+- **Prova**: campo (BANCO_CORRETTORE § 8.4). «Sicuro al novanta per cento»: il modello stesso dà all'altra lettura una probabilità di almeno 0,9; non è una
+  frequenza di risposte giuste misurata.
 - **Esito**: nuova.
 - **Rif.**: BANCO_CORRETTORE § 8.3, § 8.4.
 
@@ -1058,14 +1062,16 @@
 - **Numero**: sulla prova 170 corretti e 259 introdotti, da 297 a 386 errori (+30 per cento [−9; +74], non sicuro); con la soglia di 0,8 −10 per
   cento [−31; +14], non sicuro.
 - **Prova**: campo (BANCO_CORRETTORE § 8.4). Quasi metà degli introdotti con la soglia (52 su 116) sono tratti dove Apple legge parole che GLM non
-  ha: in 28 sono scritte su quella riga ma nella verità del flusso non vanno lì (perché, dedotto).
+  ha: in 28 sono scritte su quella riga ma nella verità del flusso non vanno lì (perché, dedotto); 3 dei 28 vengono dal banco rovinato, dove la
+  verità di riga è incerta.
 - **Esito**: nuova.
 - **Rif.**: BANCO_CORRETTORE § 8.4.
 
-### 11.4 Sui libri il voto di un terzo lettore resta il più forte; sulle stampe antiche sbaglia su una lettera
-- **Frase**: «Sulle pagine dei libri il voto di un terzo lettore, senza nessun modello di linguaggio, toglie ancora sei errori su dieci, più di Qwen 4.
-  Ma sulle stampe antiche il terzo lettore e il lettore di Apple sbagliano insieme, quasi sempre su una lettera: dove la trascrizione ha una "s",
-  leggono una "f", con ogni probabilità la "s" lunga delle stampe di allora. Lì il voto peggiora la lettura, e Qwen 4, prudente, si astiene.»
+### 11.4 Sui libri il voto di un terzo lettore toglie ancora sei errori su dieci; sulle stampe antiche sbaglia su una lettera
+- **Frase**: «Sulle pagine dei libri il voto di un terzo lettore, senza nessun modello di linguaggio, toglie ancora sei errori su dieci; Qwen 4,
+  prudente, ne toglie quattro. Ma sulle stampe antiche il terzo lettore e il lettore di Apple sbagliano insieme, quasi sempre su una lettera: dove la
+  trascrizione ha una «s», leggono una «f», con ogni probabilità la «s» lunga delle stampe di allora. Lì il voto peggiora la lettura, e Qwen 4,
+  prudente, si astiene.»
 - **Numero**: libri (186 errori): voto −61 per cento [−77; −35], Qwen 4 senza immagine almeno 0,9 −43,5 per cento [−54; −31]; pagine antiche (75 errori,
   10 documenti): voto +84 per cento [+13; +194] (74 introdotti, 72 in quattro documenti e 2 in altri due; 63 sono una «s» letta «f»), Qwen 4 −3 per
   cento [−6; 0] (nessuno introdotto).
@@ -1075,17 +1081,18 @@
 - **Rif.**: BANCO_CORRETTORE § 8.4.
 
 ### 11.5 Un modello grande, prudente, non fa meglio di uno piccolo
-- **Frase**: «Abbiamo rifatto la stessa prova coi giudici piccoli di novembre. Usato con prudenza, Qwen 4 fa circa quanto il migliore di loro, un
-  modello quasi nove volte più piccolo: tutti e due tolgono circa tre errori su dieci. Dove i piccoli peggioravano, guardando l'immagine e
-  rispondendo sempre, Qwen 4 non peggiora di sicuro, ma nemmeno migliora. Il modello di Apple peggiora sempre.»
+- **Frase**: «Abbiamo rifatto la stessa prova coi giudici piccoli di novembre. Usato con prudenza, Qwen 4 fa circa quanto uno di loro, Qwen 3.5, che
+  ha quasi nove volte meno parametri in tutto: tutti e due tolgono circa tre errori su dieci. Dove i piccoli peggioravano di sicuro, guardando
+  l'immagine e rispondendo sempre, anche Qwen 4 aggiunge più errori di quanti ne toglie: che peggiori non è sicuro, ma non migliora. Il modello di
+  Apple peggiora sempre.»
 - **Numero**: sulla prova (297 errori nei 1.512 dubbi): Qwen 4 senza immagine almeno 0,9 da 297 a 207 (−30 per cento [−42; −20]); Qwen3.5-4B senza
   immagine almeno 0,7 a 212 (−29 [−40; −19]); Gemma 4 E4B senza immagine almeno 0,6 a 229 (−23 [−35; −12]); così come rispondono, guardando
   l'immagine: Qwen 4 +30 per cento [−9; +74], Gemma +42 [+4; +86], Qwen3.5-4B +50 e +51; il modello di Apple +68 e +80. Qwen 4 ha 35 miliardi di
   parametri (3 attivi per parola), Qwen3.5-4B 4 miliardi.
-- **Prova**: campo (BANCO_CORRETTORE § 8.5). Le soglie dei giudici di novembre sono scelte sullo sviluppo con la stessa griglia di Qwen 4. «Circa
-  quanto»: 207 contro 212, intervalli quasi uguali, un intervallo sulla differenza non c'è. «Non peggiora di sicuro»: i piccoli hanno l'intervallo
-  tutto sopra lo zero, Qwen 4 no. «Quasi nove volte più piccolo» è detto sui parametri totali; per parola Qwen 4 ne usa 3, meno del piccolo (fonte:
-  la scheda del modello, BANCO_OCR § 53.0).
+- **Prova**: campo (BANCO_CORRETTORE § 8.5). Le soglie dei giudici di novembre sono quelle di novembre, che la griglia sullo sviluppo ridà uguali.
+  «Circa quanto»: 207 contro 212, intervalli quasi uguali, un intervallo sulla differenza non c'è. «Peggioravano di sicuro»: i piccoli hanno
+  l'intervallo tutto sopra lo zero, anche raggruppando per volume (BANCO_CORRETTORE § 8.1); Qwen 4 no (+30 [−9; +74]). «Quasi nove volte meno
+  parametri in tutto»: 35 miliardi contro 4; per ogni parola Qwen 4 ne usa 3, meno del piccolo (fonte: la scheda del modello, BANCO_OCR § 53.0).
 - **Esito**: nuova (precisa la 4.17).
 - **Rif.**: BANCO_CORRETTORE § 8.5.
 
@@ -1094,24 +1101,26 @@
   Xiaomi, che legge la pagina intera: sui libri toglie più della metà degli errori, sulle stampe antiche peggiora.»
 - **Numero**: sulla prova 161 corretti e 104 introdotti, da 297 a 240 errori (−19 per cento [−46; +11], non sicuro), contro 173 e 117 del voto di
   Xiaomi (241); libri 131 e 24 (−58 per cento [−69; −43]); pagine antiche 12 e 70 (+77 per cento [+10; +168]).
-- **Prova**: campo (BANCO_CORRETTORE § 8.4).
+- **Prova**: campo (BANCO_CORRETTORE § 8.4). «Circa quanto»: 240 errori dopo contro 241, senza intervallo sulla differenza.
 - **Esito**: nuova.
 - **Rif.**: BANCO_CORRETTORE § 8.4.
 
-### 11.7 Due terzi lettori d'accordo tolgono più errori di tutti, ma vogliono due modelli in più
-- **Frase**: «La regola che ha tolto più errori, sui dubbi di novembre e su quelli nuovi, cambia una parola solo se due lettori in più, Xiaomi e Qwen
-  4 che rilegge la riga, sono tutti e due d'accordo con Apple. Sulle pagine dei libri toglie quasi due errori su tre e ne aggiunge pochissimi; sulle
-  stampe antiche sbaglia ancora. E vuole due modelli in più, uno dei quali grandissimo.»
+### 11.7 Due terzi lettori d'accordo: pochissimi errori aggiunti, ma due modelli in più (esplorativa)
+- **Frase**: «Una regola che abbiamo guardato dopo, e che quindi è solo una prima indicazione, cambia una parola solo se due lettori in più, Xiaomi e
+  Qwen 4 che rilegge la riga, sono tutti e due d'accordo con Apple. Sulle pagine dei libri toglie quasi due errori su tre e ne aggiunge pochissimi;
+  sui dubbi nuovi, in tutto, circa un terzo; sulle stampe antiche aggiunge ancora errori. E vuole due modelli in più, uno dei quali grandissimo.»
 - **Numero**: prova 151 corretti e 52 introdotti, da 297 a 198 errori (−33 per cento [−56; −10]); libri 126 e 5 (−65 per cento [−75; −53]); pagine
   antiche 10 e 47 (+49 per cento [−1; +121], non sicuro); digitali 15 e 0; sullo sviluppo 91 e 3 (da 138 a 50).
 - **Prova**: campo (BANCO_CORRETTORE § 8.4). **Esplorativa**: la regola non era fra quelle del metodo ed è stata scelta da guardare dopo aver visto la
-  prova (registro delle deviazioni del giro, voce 15). «Più errori di tutti» è detto sugli errori dopo, senza intervallo sulla differenza fra le regole.
+  prova (registro delle deviazioni del giro, voce 15). Sui dubbi della prova è la regola con meno errori dopo (198, contro 207 di Qwen 4 prudente),
+  senza intervallo sulla differenza fra le regole: per questo la frase non lo dice.
 - **Esito**: nuova.
 - **Rif.**: BANCO_CORRETTORE § 8.4.
 
 ### 11.8 Preferisce la seconda delle due letture
-- **Frase**: «Qwen 4 tende a preferire la seconda delle due letture che gli diamo: quando la lettura giusta è la seconda la sceglie quasi sempre,
-  quando è la prima sbaglia una volta su quattro o cinque. Per questo l'ordine delle due letture, nelle nostre prove, è sempre estratto a caso.»
+- **Frase**: «Qwen 4 tende a preferire la seconda delle due letture che gli diamo: senza immagine, quando la lettura giusta è la seconda la sceglie
+  quasi sempre, quando è la prima sbaglia una volta su cinque. Anche per questo l'ordine delle due letture, nelle nostre prove, è sempre estratto a
+  caso.»
 - **Numero**: sulla prova, senza immagine: giusta in seconda posizione scelta nel 96,1 per cento (647 dubbi), in prima nell'80,6 (619); col ritaglio
   85,1 e 75,2 (690 e 703); sullo sviluppo 96,5 e 70,0, 89,3 e 74,7. Solo i dubbi con la giusta fra le due e una risposta 1 o 2; contato per dubbi.
 - **Prova**: campo (BANCO_CORRETTORE § 8.4); come Qwen3.5-4B a novembre e stanotte; il modello di Apple preferisce la prima (§ 8.5).
@@ -1119,12 +1128,16 @@
 - **Rif.**: BANCO_CORRETTORE § 8.4, § 8.5.
 
 ### 11.9 Sulla pagina intera, l'arbitro pesa poco
-- **Frase**: «Rimesse nella lettura delle pagine, le scelte dell'arbitro migliorano la pagina con sicurezza, ma poco: tolgono circa un errore su cento.
-  Gli errori della pagina sono soprattutto parole perse: lì le due letture non discordano e un arbitro non ha niente da scegliere.»
-- **Numero**: 1.328 pagine del banco, del livello B e dell'estensione (515.304 parole vere), 17.211 errori della pagina (3,34 per cento delle parole):
-  col voto 17.011 (−200, −0,039 punti [−0,053; −0,027]), col voto con due terzi lettori 17.012, con Qwen 4 senza immagine almeno 0,9 17.080 (−131);
-  le parole perse, 12.690, restano quasi ferme (12.677 col voto).
-- **Prova**: campo (BANCO_CORRETTORE § 8.6; la lettura senza cambi rifatta stanotte è identica a quella del 29 novembre). Che le parole perse non
-  siano punti di disaccordo è dedotto (BANCO_CORRETTORE § 3.3).
+- **Frase**: «Rimesse nella lettura delle pagine dei libri, le scelte dell'arbitro migliorano la pagina con sicurezza, ma poco: dove ha giudicato tutti
+  i punti in cui le due letture discordano, il voto toglie circa sei errori della pagina su cento, Qwen 4 da solo circa quattro. Gli errori della
+  pagina sono soprattutto parole perse: lì le due letture non discordano e un arbitro non ha niente da scegliere.»
+- **Numero**: sulle pagine con i dubbi della prova (179 pagine-forma del banco, del livello B e dell'estensione, 82.723 parole vere, 2.087 errori
+  della pagina): col voto 1.966 (−121, il 5,8 per cento; −0,146 punti [−0,209; −0,092]), col voto con due terzi lettori 1.968 (5,7 per cento), con
+  Qwen 4 senza immagine almeno 0,9 2.003 (−84, il 4,0 per cento; −0,102 punti [−0,147; −0,064]); le parole perse restano quasi ferme (1.770 → 1.766
+  col voto).
+  Su tutte le 1.328 pagine-forma dei tre insiemi, dove solo un terzo dei dubbi è stato giudicato, l'1,2 e lo 0,8 per cento.
+- **Prova**: campo (BANCO_CORRETTORE § 8.6; la lettura senza cambi rifatta nella notte dell'8-9 dicembre è uguale nel metro, pagina per pagina, a
+  quella del 29 novembre). Le regole del voto con due terzi lettori e di Qwen 4 senza immagine sono state messe in questa misura dopo aver visto la
+  prova (registro delle deviazioni del giro, voci 13 e 15). Che le parole perse non siano punti di disaccordo è dedotto (BANCO_CORRETTORE § 3.3).
 - **Esito**: nuova (conferma la 4.17: «quei punti sono pochi»).
 - **Rif.**: BANCO_CORRETTORE § 8.6.

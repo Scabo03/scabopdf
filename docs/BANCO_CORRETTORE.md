@@ -29,20 +29,26 @@ nessuno dei tre modelli locali provati (il modello di Apple del sistema, Qwen3.5
    sono parole perse, che stanno soprattutto in righe lette solo da Apple e non diventano dubbi (*dedotto*, § 3.3).
 
 **E un modello grande, Qwen 4? (§ 8, notte dell'8-9 dicembre 2026; campo salvo dove detto.)** La domanda: Qwen4-35B-A3B come arbitro fra le due
-letture toglie gli errori dove i giudici piccoli non ci riuscivano, senza introdurne? **No, non più dei piccoli.**
+letture toglie gli errori dove i giudici piccoli non ci riuscivano, senza introdurne? **No.** Dove i piccoli non ci riuscivano, guardando
+l'immagine, non migliora nemmeno lui; usato con prudenza fa circa quanto il piccolo di novembre usato allo stesso modo.
 1. **Usato con prudenza** (senza immagine, solo quando è sicuro) **toglie il 30 per cento degli errori dei dubbi locali** introducendone pochissimi
    (sulla prova di 1.512 dubbi nuovi: 102 corretti, 12 introdotti, −30 [−42; −20] per documenti), **circa quanto Qwen3.5-4B** di novembre rifatto
-   sulla stessa prova (−29 [−40; −19]), quasi nove volte più piccolo (§ 8.4, § 8.5).
-2. **Guardando il ritaglio della riga e rispondendo sempre peggiora** (+30 per cento, non sicuro), meno dei giudici piccoli, che peggiorano con
-   sicurezza; con la soglia non migliora con sicurezza. Preferisce la seconda delle due letture, come Qwen3.5-4B (Gemma senza immagine no); il
+   sulla stessa prova (−29 [−40; −19]), che ha quasi nove volte meno parametri in tutto (Qwen 4 per ogni parola ne usa 3 miliardi, meno di lui)
+   (§ 8.4, § 8.5).
+2. **Guardando il ritaglio della riga e rispondendo sempre non migliora**: aggiunge più errori di quanti ne toglie (170 corretti, 259 introdotti; +30
+   per cento [−9; +74], non sicuro), mentre i giudici piccoli, nello stesso modo, peggiorano con sicurezza; un intervallo sulla differenza fra i
+   giudici non c'è. Con la soglia non migliora con sicurezza. Preferisce la seconda delle due letture, come Qwen3.5-4B (Gemma senza immagine no); il
    modello di Apple la prima.
-3. **Il voto del terzo lettore resta il più forte sui libri** (−61 per cento) ma sulle stampe antiche introduce errori: quasi tutti una «s» letta «f»
-   da Apple e da Xiaomi insieme (dedotto: la s lunga). La regola migliore, esplorativa, è il voto con due terzi lettori, Xiaomi e Qwen 4 che rilegge
-   il ritaglio (−33 per cento [−56; −10]), ma vuole due modelli in più.
-4. **Sulla pagina intera** (le scelte rimesse nella lettura delle 1.328 pagine del banco, del livello B e dell'estensione) tutte le regole
-   migliorano con sicurezza ma di circa l'1 per cento degli errori (il voto da 17.211 a 17.011): quei punti pesano poco, come a novembre (§ 8.6).
+3. **Il voto del terzo lettore, sui libri, fa quello che faceva a novembre** (−61 per cento [−77; −35]), ma sulle stampe antiche introduce errori:
+   quasi tutti una «s» letta «f» da Apple e da Xiaomi insieme (dedotto: la s lunga). La regola esplorativa del voto con due terzi lettori, Xiaomi e
+   Qwen 4 che rilegge il ritaglio, è quella con meno errori dopo sui dubbi della prova (198; −33 per cento [−56; −10]; senza intervallo sulla
+   differenza con le altre), ma vuole due modelli in più.
+4. **Sulla pagina** (le scelte rimesse nella lettura del banco, del livello B e dell'estensione): sulle pagine della prova, dove tutti i dubbi locali
+   sono stati giudicati, il voto toglie il 5,8 per cento degli errori della pagina e Qwen 4 prudente il 4,0, con l'intervallo sotto lo zero: quei
+   punti pesano poco, come a novembre (dal 4 al 6 per cento sulle pagine coi dubbi). Su tutte le 1.328 pagine-forma dei tre insiemi il guadagno è
+   dell'1,2 e dello 0,8 per cento, perché su 646 di esse ci sono dubbi mai giudicati (§ 8.6).
 5. **Il costo**: con la versione a 3 bit tutta nella grafica 2 secondi a dubbio guardando il ritaglio e un quarto di secondo senza immagine; con le
-   versioni a 4 bit, che rileggono una parte del modello dal disco, da 9 a 18 secondi (§ 8.2).
+   versioni a 4 bit, che rileggono una parte del modello dal disco (dedotto), da 9 a 18,5 secondi guardando il ritaglio e da 1 a 8 senza immagine (§ 8.2).
 
 ## 1. Il metodo (gli strumenti scritti prima delle corse dei giudici; ciò che è venuto dopo è detto)
 
@@ -354,7 +360,10 @@ fa da terzo lettore nel voto, al posto della lettura di Xiaomi della pagina inte
 risponde e con una soglia di fiducia; il voto, oppure Qwen 4 molto sicuro; il voto con Qwen 4 come terzo lettore; i giudici di novembre rifatti sulla
 prova con le loro soglie di novembre. Le soglie si scelgono sullo sviluppo (meno errori dopo, a pari la più alta) e sulla prova non si ritoccano.
 **Intervalli al 95 per cento per documenti** (si ricampionano i documenti; un seme per casella): un «meglio» o un «peggio» si dice solo se
-l'intervallo non comprende lo zero.
+l'intervallo non comprende lo zero. Per il livello B e l'estensione il «documento» è la pagina, che può venire dallo stesso volume di un'altra:
+raggruppando per volume (sulla prova 65 grappoli invece di 99) gli intervalli delle regole principali cambiano di un punto o due e nessuna
+conclusione cambia (campo, 9 dicembre 03:40, `strumenti/intervalli_volume.py`, `misure/20261209_0340_intervalli_volume/`; per esempio Qwen 4 senza
+immagine almeno 0,9 [−42; −19], il voto con due terzi lettori [−54; −9], Qwen3.5-4B con l'immagine grande così come risponde [+4; +110]).
 
 **La misura che conta**: per le regole migliori sullo sviluppo, le scelte rientrano nella lettura (dove la regola cambia, nella riga della via GLM
 entra il tratto letto da Apple; il testo delle righe fa da cache di GLM per la stessa via dell'app della build 6) e si misura il flusso intero delle
@@ -462,7 +471,7 @@ IQ3_XXS; soglie registrate alle 20:53 e non ritoccate; intervalli al 95 per cent
 del laboratorio (i modi A e B anche alle 21:52 e alle 21:53). Le corse sono finite alle 23:00; gli ultimi 11 minuti a batteria, perché l'alimentatore
 non dava corrente, coi tempi di prima (rilettura: mediana 2,67 s nei 1.270 dubbi prima delle 22:49:07, 2,66 nei 242 dopo; diario, 23:30). **Mancano
 qui** i giudici di novembre rifatti sulla stessa prova, ripartiti alle 00:43 dopo aver ricompilato il loro llama.cpp (tolto dalla pulizia del disco
-del 7 dicembre; registro, voce 14): § 8.5; e la misura sul flusso, in coda, che andrà nel § 8.6. Le conclusioni di questo paragrafo sono sui dubbi, non sulla pagina.
+del 7 dicembre; registro, voce 14): § 8.5; e la misura sul flusso: § 8.6. Le conclusioni di questo paragrafo sono sui dubbi, non sulla pagina.
 Nella tabella i mezzi punti (−12,5, −17,5, −19,5) si lasciano col decimale per non arrotondarli.
 
 | regola | corretti | introdotti | errori dopo | variazione [per documenti] | sullo sviluppo |
@@ -551,8 +560,9 @@ sono **aggiunte al metodo** (registro, voce 18). Il modello di Apple non dà pro
 lettura lasciata. Conti in `misure/20261209_0305_arbitro_prova/` (con le impronte degli strumenti; quelli delle 01:46, senza Gemma senza immagine,
 danno gli stessi numeri per gli altri giudici). Anche qui le conclusioni sono sui dubbi, non sulla pagina. **Gemma senza immagine**: la guardia dello
 swap ha fermato il suo server alle 01:36:45, a 371 giudizi su 1.512, probabilmente per la cache dei prompt di llama.cpp, accesa di serie, che il
-registro del server mostra piena (dedotto); rifatto dalle 02:59:58 alle 03:05:28 con la cache spenta (`--cache-ram 0`; registro, voce 17), senza swap:
-sui 371 giudizi validi della corsa fermata risposte e probabilità uguali in 371 casi su 371 (campo).
+registro del server mostra piena (dedotto); rifatto dalle 02:59:58 alle 03:05:28 con la cache spenta (`--cache-ram 0`; registro, voce 17), senza
+scritture nello swap: sui 371 giudizi validi della corsa fermata risposte uguali in 371 casi su 371 e probabilità dell'alternativa uguali al millesimo
+(campo).
 
 | giudice e regola | corretti | introdotti | errori dopo, su 297 | variazione [per documenti] | sullo sviluppo, su 138 |
 |---|---|---|---|---|---|
@@ -577,9 +587,9 @@ Per famiglia, le due regole migliori (corretti / introdotti; variazione [per doc
 ([−51; −26]), sulle pagine antiche 5 / 1 ([−15; −1]), sulle digitali 10 / 2 ([−46; +7]); Qwen 4 senza immagine almeno 0,9, nello stesso ordine,
 93 / 12 ([−54; −31]), 2 / 0 ([−6; 0]), 7 / 0 ([−48; −3]).
 
-Che cosa dice. **Usato con prudenza, Qwen 4 fa circa quanto Qwen3.5-4B senza immagine**, il migliore dei giudici piccoli di novembre sullo sviluppo e
-anche sulla prova (Gemma senza immagine almeno 0,6: 229 errori dopo, −23 [−35; −12]): 207 errori dopo contro 212, con intervalli quasi uguali e simili
-per famiglia (sulle antiche l'intervallo di Qwen3.5-4B è tutto sotto lo zero e quello di Qwen 4 arriva a zero; sulle digitali il contrario); un
+Che cosa dice. **Usato con prudenza, Qwen 4 fa circa quanto Qwen3.5-4B senza immagine**, il giudice piccolo con meno errori dopo sullo sviluppo e
+sulla prova (101 e 212, contro 106 e 229 di Gemma senza immagine almeno 0,6; senza intervallo sulla differenza): 207 errori dopo contro 212, con
+intervalli quasi uguali e simili per famiglia (sulle antiche l'intervallo di Qwen3.5-4B è tutto sotto lo zero e quello di Qwen 4 arriva a zero; sulle digitali il contrario); un
 intervallo sulla differenza fra i due non c'è.
 **Dove i giudici piccoli non ci riuscivano**, cioè guardando l'immagine e così come rispondono, i tre giudici piccoli peggiorano con sicurezza (Gemma
 +42 per cento, Qwen3.5-4B +50 e +51, intervalli tutti sopra lo zero), Qwen 4 col ritaglio non peggiora con sicurezza (+30 [−9; +74]) e nemmeno migliora;
@@ -595,30 +605,50 @@ Gemma con l'immagine appena (695 e 777), Gemma senza immagine no (695 e 675, 142
 
 Per ogni regola, le scelte sui dubbi dello sviluppo e della prova sono rimesse nella via GLM dell'app della build 6 (l'officina `933867f_mac5+`, la
 stessa del 29 novembre), con la cache del testo di GLM cambiata solo nelle righe dei dubbi (`scelte_cache.py`); le pagine sono quelle del banco, del
-livello B e dell'estensione nelle due forme (1.340, di cui 1.328 con la verità: 515.304 parole vere); il metro è quello del banco (`misure_m.py`). Le
-pagine antiche e digitali del campione pubblico non sono in questa misura (il metodo la fa su quei tre insiemi, col metro del banco): qui contano i
-libri, dove il voto non ha il problema delle stampe antiche. **Il
-controllo dello zero**: la stessa lettura senza cambi, rifatta stanotte, è identica allo stato del 29 novembre (`20261129_0e97857_mac6_m_base`) su
-tutte le 1.328 pagine: 17.211 errori della pagina in tutti e due (12.690 parole perse, 1.415 lette male, 3.106 in più). Sei passate, dalle 01:44:58 alle
-02:59:48, tutte intere; conti in `misure/20261209_0300_flusso_confronto/`. Errori della pagina = parole perse + lette male + in più, come nel § 3.3;
-differenza in punti per cento delle parole vere, con l'intervallo al 95 per cento per pagine (la pagina con le sue due forme) e per documenti.
+livello B e dell'estensione nelle due forme (1.340 pagine-forma, cioè 670 pagine nelle due forme; 1.328 con la verità, 515.304 parole vere); il metro
+è quello del banco (`misure_m.py`); i conti di `confronto_flusso.py` (impronta `698a709d…`), in `misure/20261209_0300_flusso_confronto/`. Le pagine
+antiche e digitali del campione pubblico non sono in questa misura (il metodo la fa su quei tre insiemi, col metro del banco): qui contano i libri,
+dove il voto non ha il problema delle stampe antiche. **Il controllo dello zero**: la stessa lettura senza cambi, rifatta nella notte dell'8-9
+dicembre, è uguale nel metro, pagina per pagina, allo stato del 29 novembre (`20261129_0e97857_mac6_m_base`) su tutte le 1.328 pagine-forma: 17.211
+errori della pagina in tutti e due (12.690 parole perse, 1.415 lette male, 3.106 in più). Sei passate, dalle 01:44:58 alle 02:59:48, tutte intere.
+Errori della pagina = parole perse + lette male + in più, come nel § 3.3; differenza in punti per cento delle parole vere, con l'intervallo al 95 per
+cento per documenti.
 
-| regola (registro, voci 11, 13 e 15) | cambi nei dubbi | errori della pagina, su 17.211 (3,34 per cento delle parole) | differenza [per documenti] | parole perse / lette male / in più |
+**La misura del metodo** (§ 1.6 del metodo congelato): le pagine-forma che hanno dubbi della prova, dove tutti i dubbi locali sono stati giudicati
+(179, con 82.723 parole vere e 2.087 errori della pagina, il 2,52 per cento):
+
+| regola (registro, voci 11, 13 e 15) | errori della pagina, su 2.087 | quanto ne toglie | differenza [per documenti] | parole perse / lette male / in più |
 |---|---|---|---|---|
-| R1, il voto con Qwen 4 come terzo lettore | 426 | 17.035 (−176) | −0,034 punti [−0,048; −0,022] | 12.700 / 1.244 / 3.091 |
-| R2, il voto del terzo lettore (Xiaomi) | 427 | 17.011 (−200) | −0,039 punti [−0,053; −0,027] | 12.677 / 1.233 / 3.101 |
-| R3, il voto, oppure Qwen 4 col ritaglio almeno 0,99 | 442 | 17.010 (−201) | −0,039 punti [−0,053; −0,027] | 12.676 / 1.233 / 3.101 |
-| R4, Qwen 4 senza immagine almeno 0,9 (scelta per il flusso dopo la prova) | 183 | 17.080 (−131) | −0,025 punti [−0,035; −0,017] | 12.673 / 1.312 / 3.095 |
-| R5, il voto con due terzi lettori (esplorativa) | 303 | 17.012 (−199) | −0,039 punti [−0,051; −0,028] | 12.670 / 1.250 / 3.092 |
+| R1, il voto con Qwen 4 come terzo lettore | 1.972 | 115, il 5,5 per cento | −0,139 punti [−0,198; −0,091] | 1.769 / 135 / 68 |
+| R2, il voto del terzo lettore (Xiaomi) | 1.966 | 121, il 5,8 per cento | −0,146 punti [−0,209; −0,092] | 1.766 / 124 / 76 |
+| R3, il voto, oppure Qwen 4 col ritaglio almeno 0,99 | 1.965 | 122, il 5,8 per cento | −0,147 punti [−0,211; −0,092] | 1.765 / 124 / 76 |
+| R4, Qwen 4 senza immagine almeno 0,9 (scelta per il flusso dopo la prova) | 2.003 | 84, il 4,0 per cento | −0,102 punti [−0,147; −0,064] | 1.764 / 168 / 71 |
+| R5, il voto con due terzi lettori (esplorativa) | 1.968 | 119, il 5,7 per cento | −0,144 punti [−0,202; −0,096] | 1.762 / 137 / 69 |
+
+Sulle 129 pagine-forma dello sviluppo (2.530 errori) da −0,073 punti (R4, l'1,9 per cento) a −0,125 (R5), tutte con l'intervallo sotto lo zero.
+
+**Su tutte le 1.328 pagine-forma** il guadagno si diluisce, perché le regole hanno giudicato solo i dubbi di 308 di esse (179 della prova e 129 dello
+sviluppo); su altre 646 ci sono 3.282 dubbi locali nuovi, con 786 errori della lettura di oggi, che nessuno ha giudicato (fuori dal prefisso della
+prova; campo, `strumenti/dubbi_non_giudicati.py`), e 374 non hanno dubbi locali:
+
+| regola | cambi nei dubbi | errori della pagina, su 17.211 (3,34 per cento delle parole) | differenza [per documenti] | parole perse / lette male / in più |
+|---|---|---|---|---|
+| R1 | 426 | 17.035 (−176) | −0,034 punti [−0,048; −0,022] | 12.700 / 1.244 / 3.091 |
+| R2, il voto | 427 | 17.011 (−200) | −0,039 punti [−0,053; −0,027] | 12.677 / 1.233 / 3.101 |
+| R3 | 442 | 17.010 (−201) | −0,039 punti [−0,053; −0,027] | 12.676 / 1.233 / 3.101 |
+| R4 | 183 | 17.080 (−131) | −0,025 punti [−0,035; −0,017] | 12.673 / 1.312 / 3.095 |
+| R5 | 303 | 17.012 (−199) | −0,039 punti [−0,051; −0,028] | 12.670 / 1.250 / 3.092 |
 
 I cambi contati sono dello sviluppo e della prova insieme; nella lettura delle pagine dei tre insiemi ne entra una parte (col voto 294 su 427, in 153
-pagine). Sulle 179 pagine della prova (82.723 parole vere, 2.087 errori, 2,52 per cento): R1 −0,139 punti [−0,198; −0,091], il voto
-−0,146 [−0,209; −0,092], la combinazione −0,147, R4 −0,102 [−0,147; −0,064], R5 −0,144 [−0,202; −0,096]; sulle 129 dello sviluppo da −0,073 (R4) a −0,125
-(R5), tutti con l'intervallo sotto lo zero. Sulle sole pagine dove la regola ha cambiato qualcosa (da 103 a 154): da −0,226 (R1) a −0,306 (R5) punti.
+pagine-forma). Sulle sole pagine dove la regola ha cambiato qualcosa (da 103 a 154): da −0,226 (R1) a −0,306 (R5) punti.
 
-Che cosa dice. **Rimesse nella lettura, tutte e cinque le regole migliorano la pagina con sicurezza, ma di poco**: il voto e le sue varianti tolgono
-circa 200 errori su 17.211 (l'1,2 per cento: da 3,34 a 3,30 errori ogni cento parole), Qwen 4 da solo, prudente, 131 (lo 0,8 per cento). Quasi tutto
-viene dalle parole lette male (col voto da 1.415 a 1.233); le parole perse, tre quarti degli errori della pagina, restano dove sono (12.690 → 12.677):
-non sono punti in cui le due letture discordano, quindi nessun arbitro le vede (§ 3.3; dedotto). Su queste pagine il voto e il voto con due terzi
-lettori tolgono lo stesso numero di errori (200 e 199); la variante coi due terzi lettori cambia meno
-(303 dubbi contro 427). Un confronto diretto fra le regole, con l'intervallo sulla differenza, non è stato fatto.
+Che cosa dice. **Rimesse nella lettura, tutte e cinque le regole migliorano la pagina con sicurezza, ma di poco**: dove tutti i punti in cui le due
+letture discordano sono stati giudicati, il voto e le sue varianti col terzo lettore tolgono dal 5,5 al 5,8 per cento degli errori della pagina (col
+voto da 2,52 a 2,38 errori ogni cento parole), Qwen 4 da solo, prudente, il 4,0: quei punti pesano poco, come a novembre (dal 4 al 6 per cento sulle
+pagine coi dubbi, § 3.3). Su tutte le pagine dei tre insiemi, dove solo un terzo dei dubbi è stato giudicato, l'1,2 e lo 0,8 per cento; giudicandoli
+tutti, il voto toglierebbe circa 700 errori su 17.211, il 4 per cento (dedotto, in proporzione agli errori dei dubbi giudicati; non misurato). Quasi
+tutto viene dalle parole lette male (sulle pagine della prova col voto da 241 a 124); le parole perse, più di tre quarti degli errori della pagina,
+restano dove sono (1.770 → 1.766): non sono punti in cui le due letture discordano, quindi nessun arbitro le vede (§ 3.3; dedotto). Il voto, la
+combinazione e il voto con due terzi lettori tolgono quasi lo stesso numero di errori (121, 122 e 119 sulle pagine della prova), il voto con la
+rilettura di Qwen 4 115; la variante coi due terzi lettori cambia meno (303 dubbi contro 427). Un confronto diretto fra le regole, con l'intervallo
+sulla differenza, non è stato fatto.
