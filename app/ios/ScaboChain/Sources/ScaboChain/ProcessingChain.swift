@@ -191,7 +191,13 @@ public enum ProcessingChain {
     /// sommario escluso dalla lettura (`hasIndexLeader`); cambia la lettura dei libri con quelle pagine, nessuna del banco. Si
     /// offre a TUTTI E SOLI i libri la cui lettura cambia (`booksUnchangedByCure`, misurati ai quattro livelli); come la 56-66:
     /// dal Mac per le sue letture. Non tocca i testi normativi (nessuna pagina, nessuna risorsa visiva).
-    public static let cureLevel = 67
+    /// 70: il testo chiaro su sfondo scuro (giro «build 7 del Mac e 70 dell'iPad», 2026-12-09, decisioni 44-46 del maintainer, LAYER2
+    /// § 12.16): nei documenti in cui almeno un decimo dei caratteri è testo chiaro su uno sfondo che chiaro non è
+    /// (`PdfExtraction.lightTextOnDarkDocument`), quel testo si legge; prima si scartava come ancora invisibile guardando solo il suo
+    /// colore. Negli altri documenti l'estrazione e la lettura restano identiche al byte (nessuna pagina si disegna): sul banco non
+    /// cambia nessun libro. Si offre a TUTTI E SOLI i libri la cui lettura può cambiare (`booksUnchangedByCure`, misurati ai quattro
+    /// livelli); come la 56-67: dal Mac per le sue letture. Non tocca i testi normativi (nessuna pagina).
+    public static let cureLevel = 70
 
     /// Il livello delle cure da cui i riquadri delle risorse visive di una lettura stanno sulla pagina COME SI MOSTRA (la resa
     /// corretta del modulo dell'impaginazione, cura 67). Una lettura preparata prima ha i riquadri nello spazio della resa di prima,
@@ -215,8 +221,10 @@ public enum ProcessingChain {
     /// capacità del giro «rifiniture e cure per capacità» (2026-11-07), con la stessa regola (la catena del Mac le contiene
     /// dalla sua versione con questo livello di cure). 66: le frasi dopo le sigle (giro «prova 4, segnalibri e sigle»,
     /// 2026-11-11), con la stessa regola. 67: la resa del modulo dell'impaginazione (giro «modulo e sommario», 2026-11-21), con
-    /// la stessa regola (il Mac usa lo stesso modulo e la stessa catena: la sua lettura nuova la contiene).
-    public static let curesFromTheMacOnly: Set<Int> = [56, 57, 58, 64, 66, 67]
+    /// la stessa regola (il Mac usa lo stesso modulo e la stessa catena: la sua lettura nuova la contiene). 70: il testo chiaro su
+    /// sfondo scuro (giro «build 7 del Mac e 70 dell'iPad», 2026-12-09), con la stessa regola (stessa catena: la lettura nuova del
+    /// Mac la contiene).
+    public static let curesFromTheMacOnly: Set<Int> = [56, 57, 58, 64, 66, 67, 70]
 
     /// Le cure che cambiano anche la lettura dei TESTI NORMATIVI (AKN): solo queste si offrono a un testo normativo già
     /// importato (decisione 1 del maintainer, 2026-10-17). La catena AKN non passa dall'estrazione dei PDF; la tocca solo

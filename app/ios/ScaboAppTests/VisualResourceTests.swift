@@ -392,21 +392,24 @@ final class VisualResourceTests: XCTestCase {
     }
 
     /// Cure misurate della build 64 (giro «rifiniture e cure per capacità», 2026-11-07), della build 66 (giro «prova 4,
-    /// segnalibri e sigle», 2026-11-11) e della build 67 (giro «modulo e sommario», 2026-11-21: la resa della pagina come si
-    /// mostra nel modulo dell'impaginazione): l'offerta va a tutti e soli i libri la cui lettura cambia, per quanto si sa senza
+    /// segnalibri e sigle», 2026-11-11), della build 67 (giro «modulo e sommario», 2026-11-21: la resa della pagina come si
+    /// mostra nel modulo dell'impaginazione) e della build 70 (giro «build 7 del Mac e 70 dell'iPad», 2026-12-09: il testo chiaro
+    /// su sfondo scuro): l'offerta va a tutti e soli i libri la cui lettura cambia, per quanto si sa senza
     /// rielaborarli. Un libro misurato al banco che le cure lasciano identico non la riceve; un libro che solo una delle due
     /// cambia la riceve con la frase di quella sola; un libro sconosciuto sì, con le frasi; le letture del Mac la ricevono dal Mac.
     func test_offer_capabilityCure_reachesAllAndOnlyTheBooksItChanges() {
-        XCTAssertEqual(ProcessingChain.cureLevel, 67)
-        XCTAssertTrue(ProcessingChain.curesFromTheMacOnly.isSuperset(of: [64, 66, 67]))
+        XCTAssertEqual(ProcessingChain.cureLevel, 70)
+        XCTAssertTrue(ProcessingChain.curesFromTheMacOnly.isSuperset(of: [64, 66, 67, 70]))
+        XCTAssertTrue(ReprocessOffer.isNotOfferedToMacReadings(70), "la cura 70 arriva alle letture del Mac dal Mac")
         guard let major = ReprocessingPolicy.major(of: SystemGeneration.current),
               let by64 = ProcessingChain.booksUnchangedByCure[64]?[major],
               let by66 = ProcessingChain.booksUnchangedByCure[66]?[major],
               let by67 = ProcessingChain.booksUnchangedByCure[67]?[major],
-              let unchanged = by64.intersection(by66).intersection(by67).sorted().first,
+              let by70 = ProcessingChain.booksUnchangedByCure[70]?[major],
+              let unchanged = by64.intersection(by66).intersection(by67).intersection(by70).sorted().first,
               let only64 = by64.subtracting(by66).sorted().first,
               let changedBy67 = by66.union(by64).subtracting(by67).sorted().first else {
-            return XCTFail("nessuna misura delle cure 64, 66 e 67 per questa generazione")
+            return XCTFail("nessuna misura delle cure 64, 66, 67 e 70 per questa generazione")
         }
         func pdf(_ sha: String?, build: String, origin: String? = nil) -> ArchivedDocument {
             ArchivedDocument(id: "c", title: "t", sourceFileName: "t.pdf", importedAt: Date(), sourcePageCount: 10,
@@ -459,6 +462,25 @@ final class VisualResourceTests: XCTestCase {
         let unknown66Text = ReprocessOffer.whatChanges(unknown66, reason: .cure)
         XCTAssertTrue(unknown66Text.contains(cure67) && !unknown66Text.contains(cure66) && !unknown66Text.contains(cure64), unknown66Text)
         XCTAssertNil(reason67(pdf(changedBy67, build: "67")), "già elaborato con la 67: niente")
+        // Cura 70 (giro «build 7 del Mac e 70 dell'iPad», 2026-12-09: il testo chiaro su sfondo scuro). Elaborato con la 69, il libro
+        // misurato identico non riceve nulla, anche se la 67 lo cambiava; lo sconosciuto la riceve, con la sola frase della 70; già
+        // elaborato con la 70, niente; una lettura arrivata dal Mac la riceve dal Mac, non dall'iPad.
+        func reason70(_ d: ArchivedDocument) -> ReprocessingReason? {
+            ReprocessOffer.policy.reason(for: d, currentSystemVersion: SystemGeneration.current, currentAppBuild: "70")
+        }
+        let cure70 = ReprocessOffer.cures.first { $0.build == 70 }?.text ?? ""
+        XCTAssertFalse(cure70.isEmpty)
+        XCTAssertFalse(olderText.contains(cure70), "misurato identico per la 70: la frase non la promette")
+        XCTAssertNil(reason70(pdf(unchanged, build: "69")), "misurato identico per la 70: nessuna offerta")
+        XCTAssertTrue(by70.isSuperset(of: by67) && by70.contains(changedBy67), "la 70 non cambia nessun libro misurato")
+        XCTAssertNil(reason70(pdf(changedBy67, build: "69")), "cambiato dalla 67 ma identico per la 70: niente")
+        let unknown69 = pdf(String(repeating: "d", count: 64), build: "69")
+        XCTAssertEqual(reason70(unknown69), .cure, "sconosciuto: l'offerta c'è")
+        let unknown69Text = ReprocessOffer.whatChanges(unknown69, reason: .cure)
+        XCTAssertTrue(unknown69Text.contains(cure70) && !unknown69Text.contains(cure67) && !unknown69Text.contains(cure66), unknown69Text)
+        XCTAssertNil(reason70(pdf(String(repeating: "d", count: 64), build: "70")), "già elaborato con la 70: niente")
+        XCTAssertNil(reason70(pdf(String(repeating: "d", count: 64), build: "67", origin: ReadingOrigin.mac)),
+                     "lettura arrivata dal Mac: la 70 arriva dal Mac")
     }
 
     /// Decisione 1 del maintainer (giro «pulizia e rifinitura finale del capitolo note», 2026-10-17): un testo normativo già

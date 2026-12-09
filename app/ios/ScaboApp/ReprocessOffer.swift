@@ -114,6 +114,8 @@ enum ReprocessOffer {
             + "nel punto giusto e, estratte come immagine, mostrano la parte giusta della pagina; qualche figura che prima non "
             + "era annunciata ora lo è; le pagine di quesiti con gli spazi da completare fra parentesi non sono più scambiate "
             + "per un sommario, e si leggono"),
+        (70, "nei documenti scritti in buona parte con lettere chiare su uno sfondo scuro, come gli appunti esportati da Pages "
+            + "con le pagine nere e il testo bianco, il testo chiaro si legge: prima andava perso"),
     ]
 
     /// Le cure che cambiano la lettura dei testi normativi, in parole semplici (la parte che li riguarda).
