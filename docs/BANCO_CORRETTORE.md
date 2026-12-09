@@ -672,3 +672,20 @@ rispondono, gli errori dopo vanno da 17 a 29 su 23 di partenza: su 120 dubbi le 
 compressione giudichi meglio (dedotto). Il costo invece cambia molto: la 3 bit tutta nella grafica fa un dubbio in un ottavo del tempo della Q4_K_M e
 con metà dell'energia; fra le 4 bit, che leggono gli esperti in parte dal disco, conta quanto ne rileggono (da 12,4 GB a dubbio della Q4_K_M a 3,3
 della IQ4_XS con la mappa). Le strade di Strata e di MLX sono nel BANCO_OCR § 54.
+
+### 8.8 Che cosa non è stato fatto
+
+- **I dubbi della prova oltre il prefisso.** Dei 7.483 dubbi locali nuovi ne sono stati giudicati 1.512, il prefisso fissato alle 20:17 col tempo
+  della notte (registro, voce 8); gli altri 5.971 no, e fra questi i 3.282 delle 646 pagine-forma della misura sul flusso dove nessun dubbio è stato
+  giudicato (§ 8.6). Quanto toglierebbe il voto giudicandoli tutti è dedotto in proporzione, non misurato.
+- **Il ritaglio alto (C) solo sullo sviluppo**, per scelta: sulla prova i modi A, B e D (registro, voce 8). Sullo sviluppo non cambiava le
+  conclusioni del ritaglio semplice (§ 8.3).
+- **Nessuna soglia per materiale.** Il metodo voleva una soglia per regola, uguale per libri, pagine antiche e digitali. Che il voto convenga solo sui
+  libri (sulle stampe antiche introduce le «s» lunghe lette «f», § 8.4) è un'idea nata guardando la prova: andrebbe verificata su dubbi nuovi
+  (dedotto).
+- **Nessun intervallo sulla differenza fra due regole** (ricampionamento appaiato), né sui dubbi né sul flusso: che il voto con due terzi lettori
+  faccia meglio di Qwen 4 prudente, o il contrario, non si può dire.
+- **Lo studio esplorativo delle righe che legge solo Apple** (metodo, § 4, dopo la seconda parte): non fatto, per il tempo.
+- **Nelle app non cambia niente**: nessuna regola è stata portata nel codice, che il giro non toccava. La risposta alla domanda è no, e un arbitro da
+  35 miliardi di parametri, usato con prudenza, fa circa quanto il piccolo di novembre usato allo stesso modo (207 e 212 errori dopo sulla prova,
+  § 8.5).
