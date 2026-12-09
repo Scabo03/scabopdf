@@ -415,3 +415,48 @@ impostazioni di serie 52,1 s, **233,9 GB scritti** in 11 minuti; Q8_0 con gli es
 poi con la cache spenta 35,7-53,9 s a pagina sui libri, sulle scansioni vere e sulle pagine digitali, nessuna pagina scambiata, 0,05-0,7 GB scritti a
 corsa, 12-19 GB letti a pagina (§ 53.5, § 53.8-53.10). Disco in tutta la notte (SMART): 596 GB scritti, 373 dei quali dallo swap delle impostazioni di
 serie, e 7,5 TB letti.
+
+## 16. Qwen 4 come arbitro, strade e compressioni (laboratorio, 8-9 dicembre)
+
+Un modello **fuori dall'app** (BANCO_CORRETTORE § 8, BANCO_OCR § 54): Qwen4-35B-A3B dai pesi ufficiali FP8 (revisione `aeea6b31…`), compresso da noi con
+gli strumenti di llama.cpp (`8b8662c`); l'arbitro principale è la IQ3_XXS con la mappa d'importanza, tutta nella grafica (file da 13,78 GB), su questo
+Mac (M5 Pro, 24 GB). **Le misure dell'arbitro non sono le parole perse della pagina**: contano gli errori nei punti in cui le due letture dell'app
+discordano davvero (i dubbi locali, § 11 e BANCO_CORRETTORE § 3.2), con la verità del flusso; a novembre erano fra il 4 e il 6 per cento degli errori
+di lettura delle stesse pagine (dedotto, § 11). Soglie scelte sui 723 dubbi di novembre (sviluppo) e verificate senza ritoccarle sui 1.512 dubbi
+nuovi (prova: 99 documenti; livello B, estensione e banco nelle due forme, pagine antiche, digitali pulite e rovinate). Intervalli al 95 per cento per
+documenti. Prima misura per Qwen 4; i giudici di novembre (§ 11) rifatti sulla stessa prova coi loro modelli e il loro client (llama.cpp b11429
+ricompilato e controllato), soglie scelte sullo sviluppo con la stessa griglia. Campo; conti in `misure/20261209_0022_arbitro_sviluppo/`,
+`misure/20261209_0305_arbitro_prova/` e `misure/20261209_0300_flusso_confronto/` del laboratorio `qwen4_arbitro_strade_20261208/`, commit del repo
+`79799f0`; codice dell'app della build 6 per la misura sul flusso.
+
+| regola | sviluppo: errori dopo, su 138 | prova: corretti / introdotti | prova: errori dopo, su 297 | prova: variazione [per documenti] | paragrafo |
+|---|---|---|---|---|---|
+| tenere sempre la lettura di oggi | 138 | 0 / 0 | 297 | — | BANCO_CORRETTORE § 8.4 |
+| il voto del terzo lettore (Xiaomi) | 58 | 173 / 117 | 241 | −19 % [−49; +16] | § 8.4 |
+| Qwen 4 col ritaglio, così come risponde | 153 | 170 / 259 | 386 | +30 % [−9; +74] | § 8.4 |
+| Qwen 4 col ritaglio, almeno 0,8 | 111 | 147 / 116 | 266 | −10 % [−31; +14] | § 8.4 |
+| Qwen 4 senza immagine, così come risponde | 132 | 157 / 120 | 260 | −12,5 % [−31; +7] | § 8.4 |
+| **Qwen 4 senza immagine, almeno 0,9** | 96 | **102 / 12** | **207** | **−30 % [−42; −20]** | § 8.4 |
+| il voto, oppure Qwen 4 col ritaglio almeno 0,99 | 65 | 174 / 122 | 245 | −17,5 % [−48; +16] | § 8.4 |
+| il voto con Qwen 4 come terzo lettore (rilettura del ritaglio) | 92 | 161 / 104 | 240 | −19 % [−46; +11] | § 8.4 |
+| il voto con due terzi lettori (Xiaomi e la rilettura di Qwen 4; esplorativa) | 50 | 151 / 52 | 198 | −33 % [−56; −10] | § 8.4 |
+| (novembre) Qwen3.5-4B senza immagine, almeno 0,7 | 101 | 101 / 16 | 212 | −29 % [−40; −19] | § 8.5 |
+| (novembre) Qwen3.5-4B con l'immagine grande, almeno 0,95 | 121 | 65 / 63 | 295 | −1 % [−13; +15] | § 8.5 |
+| (novembre) Qwen3.5-4B con l'immagine grande, almeno 0,7 | 135 | 142 / 248 | 403 | +36 % [−7; +85] | § 8.5 |
+| (novembre) Gemma 4 E4B con l'immagine, almeno 0,99 (aggiunta al metodo) | 137 | 11 / 7 | 293 | −1 % [−5; +3] | § 8.5 |
+| (novembre) Gemma 4 E4B senza immagine, almeno 0,6 | 106 | 109 / 41 | 229 | −23 % [−35; −12] | § 8.5 |
+| (novembre) il modello di Apple con l'immagine | 237 | 117 / 319 | 499 | +68 % [+36; +106] | § 8.5 |
+
+Per materiale, sulla prova (corretti / introdotti): **libri** (186 errori, 81 documenti) il voto 145 / 32 (−61 % [−77; −35]), Qwen 4 senza immagine
+almeno 0,9 93 / 12 (−43,5 % [−54; −31]); **pagine antiche** (75, 10 documenti) il voto 11 / 74 (+84 % [+13; +194]; 63 dei 74 sono una «s» letta «f»,
+la s lunga: dedotto), Qwen 4 2 / 0; **digitali** (36, 8 documenti) il voto 17 / 11 (non sicuro), Qwen 4 7 / 0 (−19 % [−48; −3]).
+
+**Sulla pagina intera** (le scelte rimesse nella via GLM dell'app, 1.328 pagine del banco, del livello B e dell'estensione, 515.304 parole vere; la
+lettura senza cambi rifatta stanotte è identica a quella del 29 novembre, § 12): 17.211 errori della pagina (3,34 per cento delle parole); col voto
+17.011 (−0,039 punti [−0,053; −0,027]), col voto con due terzi lettori 17.012, col voto con Qwen 4 come terzo lettore 17.035, con Qwen 4 senza immagine
+almeno 0,9 17.080 (−0,025 [−0,035; −0,017]): tutte meglio con sicurezza, di circa l'1 per cento (BANCO_CORRETTORE § 8.6).
+
+Costo di un dubbio da arbitro, per strada (20 dubbi, mediane; energia col carico del sistema, che si aggiorna una volta al minuto): IQ3_XXS 2,1 s col
+ritaglio e 0,25 senza immagine (134-135,5 J e circa 15 J nelle corse lunghe dello sviluppo e della prova); IQ4_XS con la mappa 9,2 e 1,0 s (140 J col
+ritaglio, indicativo); UD-IQ4_XS di Unsloth 13,6 e 2,7 s (231 J col ritaglio, indicativo); Q4_K_M 18,5 e 7,9 s (BANCO_CORRETTORE § 8.2). Le strade da
+lettore e da arbitro sull'insieme fisso seguono in questo stesso paragrafo, quando le corse della seconda parte del giro saranno finite.
