@@ -347,33 +347,51 @@ quella del 29 novembre, 1.340 pagine).
 
 **Gli strumenti dei conti**, scritti prima della prova, ridanno al numero i risultati di novembre sui 723 dubbi coi giudizi di allora (il voto 103
 corretti e 23 introdotti; Qwen3.5-4B senza immagine almeno 0,7, 50 e 13); una revisione indipendente degli strumenti (sotto-agente, 20:25-20:40) ha
-fatto correggere cinque cose prima di ogni conto sulla prova (registro, voce 9).
+fatto correggere cinque cose nello strumento dei conti e altre quattro negli strumenti della misura sul flusso, prima di ogni conto sulla prova
+(registro, voce 9). Delle versioni degli strumenti dei conti usate fino all'01:14 del 9 dicembre non è stata scritta l'impronta, e lo strumento dei
+conti è cambiato alle 21:5x e alle 00:24 (registro, voci 13 e 16): quale versione abbia prodotto ogni conto è dedotto dalle ore; da allora l'impronta
+sta in ogni cartella delle misure.
 
-### 8.2 Le strade e quanto costa un dubbio (campo; 20 dubbi dello sviluppo per strada, mediane)
+### 8.2 Le strade e quanto costa un dubbio (campo; 20 dubbi dello sviluppo per strada)
 
-| strada (compressione) | col ritaglio (A) | senza immagine (B) | rilettura del ritaglio (D) | letti dal disco a dubbio (A) | energia netta a dubbio (A; B) |
+Tempi: mediane delle 19 richieste dopo la prima (per la Q4_K_M, del client su tutte e 20: le sue due corse pilota non hanno l'ora d'inizio dei
+dubbi). Energia: vedi sotto; per la 3 bit è quella delle corse lunghe dello sviluppo e della prova.
+
+| strada (compressione) | col ritaglio (A) | senza immagine (B) | rilettura del ritaglio (D) | letti dal disco a dubbio (A) | energia netta a dubbio (A; B; D) |
 |---|---|---|---|---|---|
-| Q4_K_M, la nostra (riferimento) | 18,5 s | 7,9 s | circa 20 s | — | — |
-| UD-IQ4_XS di Unsloth | 13,6 s | 2,7 s | — | 7,4 GB | 231 J; 44 J |
-| IQ4_XS con la mappa d'importanza, la nostra | 9,2 s | 1,0 s | — | 3,9 GB | 140 J; 21 J |
-| **IQ3_XXS con la mappa, tutta nella grafica** | **2,1 s** | **0,25 s** | **2,7 s** | 0,01 GB | 89 J; 15,5 J |
+| Q4_K_M, la nostra (riferimento) | 18,5 s | 7,9 s | circa 20 s (coi punti di ripresa accesi) | — | — |
+| UD-IQ4_XS di Unsloth | 13,6 s | 2,7 s | — | 7,4 GB | 231 J (indicativo); — |
+| IQ4_XS con la mappa d'importanza, la nostra | 9,2 s | 1,0 s | — | 3,9 GB | 140 J (indicativo); — |
+| **IQ3_XXS con la mappa, tutta nella grafica** | **2,1 s** | **0,25 s** | **2,75 s** | 0,01 GB | 134-135,5 J; circa 15 J; 160 J |
 
 Il costo viene soprattutto dalla lettura del prompt (l'arbitro scrive una cifra sola): col ritaglio ingrandito ad almeno 1.024 segni d'immagine il
 prompt è di circa 1.300 segni, e dove una parte degli esperti sta fuori dalla grafica (le 4 bit) il processore la calcola e il disco la rilegge, a
 97-144 segni al secondo; tutta nella grafica la 3 bit legge circa 615 segni al secondo. Con la regola del metodo (sviluppo e prova in 5 ore) la strada
 principale è la 3 bit; la Q4_K_M, la UD-IQ4_XS e la IQ4_XS si misurano da arbitro su 120 dubbi fissi dello sviluppo. Le prove della Q4_K_M: la prima con
-i punti di ripresa del contesto accesi (24,4 s col ritaglio, 14 senza immagine, la rilettura circa 20), la seconda senza (18,5 e 7,9). La 3 bit tutta
-nella grafica lascia al sistema fra 2,4 e 3,1 GB di memoria libera o inattiva durante l'arbitro (contesto 4.096): il margine di 3 GB chiesto non è
-garantito (registro, voce 7); nessuna pagina scambiata.
+i punti di ripresa del contesto accesi (24,4 s col ritaglio, 14 senza immagine, la rilettura circa 20), la seconda senza (18,5 e 7,9). Durante le
+corse d'arbitro della 3 bit tutta nella grafica (contesto 4.096) la memoria libera o inattiva è stata **quasi sempre sotto i 3 GB** (sopra nello 0,3
+per cento dei 13.004 campioni della sonda, sotto i 2 GB nel 9,1), con la mediana fra 2,0 e 2,7 GB secondo il modo, fino a 1,1 GB nei modi col ritaglio
+alto e di rilettura, dove anche la memoria cablata sale da 18,4 a 19,8-20,1 GB (che sia il server è dedotto): il margine di 3 GB chiesto quasi non c'è
+(registro, voce 7); nessuna pagina scambiata. Memoria cablata massima della UD-IQ4_XS e della IQ4_XS, con gli esperti in parte sul disco: 16,5 e 16,6
+GB (GB da 10^9, come nel BANCO_OCR § 53). Energia del ritaglio alto e della rilettura sullo sviluppo: 125,9 e 153,6 J a dubbio.
 
-L'energia netta è il carico del sistema durante la corsa meno quello a riposo (7,46 W), per la durata, divisa per i dubbi; si usa il **carico del
-sistema** che misura la batteria (`SystemLoad`), non la potenza che entra dall'alimentatore, perché le corse pilota delle due 4 bit sono state fatte con
-la batteria ancora in carica (99-100 per cento): con la potenza in ingresso sarebbero 409 e 175 J col ritaglio. Con la batteria ferma le due misure
-coincidono entro l'1 per cento (le corse della 3 bit, e tutte quelle della notte prima, con la batteria tenuta all'80 per cento). Registro, voce 12.
+L'energia netta è il carico del sistema durante la corsa meno quello a riposo (7,46 W), per la durata, divisa per i dubbi. **La sonda del carico si
+aggiorna una volta al minuto** (come gli accumulatori di novembre, § 3.5): valgono solo le finestre di più minuti. Per questo l'energia della 3 bit è
+quella delle corse lunghe (col ritaglio 134,0 J sullo sviluppo, 723 dubbi, e 135,5 sulla prova, 1.512; senza immagine 15,1 e 14,7; la rilettura 160,1
+sulla prova): le sue prove dei costi duravano da 5 a 55 secondi a modo e davano 89 J col ritaglio, un artefatto. Le finestre col ritaglio delle due 4
+bit durano 3-4 minuti: 231 e 140 J sono indicativi, probabilmente un po' bassi (il primo minuto porta ancora il valore di prima: dedotto); quelle
+senza immagine (25 e 59 secondi) non misurano il modo. Con i tempi delle corse lunghe la 3 bit col ritaglio spende per dubbio circa quanto la IQ4_XS
+(134-135 contro 140 J): è quattro volte più svelta, ma assorbe circa 70 W invece di 22 (dedotto). Si usa il **carico del sistema** che misura la
+batteria (`SystemLoad`), non la potenza che entra dall'alimentatore, perché le corse pilota della UD-IQ4_XS e della IQ4_XS sono state fatte con la
+batteria ancora in carica (al 99 e al 100 per cento): con la potenza in ingresso sarebbero 409 e 175 J col ritaglio (diario, 23:08-23:15; registro,
+voce 12). Con la batteria ferma le due misure coincidono entro l'1,5 per cento (le corse della 3 bit con la batteria piena e ferma al 100 per cento;
+quelle dopo le 23:23 e tutte quelle della notte prima ferma all'80).
 
 ### 8.3 Lo sviluppo: i 723 dubbi locali di novembre (campo)
 
-Qwen 4 con la IQ3_XXS, modi A e B; intervalli al 95 per cento per documenti (80 documenti; in parentesi quadre). Errori della lettura di oggi: 138.
+Qwen 4 con la IQ3_XXS, modi A e B, poi C e D (finiti alle 00:22 del 9 dicembre); intervalli al 95 per cento per documenti (80 documenti; in parentesi
+quadre). Errori della lettura di oggi: 138. **t_C (23:49) e R1 (00:22) sono stati scelti dopo aver visto i conti della prova dei modi A e B** (21:52),
+con regole meccaniche scritte prima (la griglia del metodo; la voce 11 del registro, delle 21:52) e sui soli conti dello sviluppo.
 
 | regola | corretti | introdotti | errori dopo | variazione [per documenti] |
 |---|---|---|---|---|
@@ -385,6 +403,10 @@ Qwen 4 con la IQ3_XXS, modi A e B; intervalli al 95 per cento per documenti (80 
 | Qwen 4 senza immagine, almeno 0,9 (soglia scelta qui) | 52 | 10 | 96 | −30 % [−41; −19] |
 | il voto, oppure Qwen 4 col ritaglio almeno 0,99 | 103 | 30 | 65 | −53 % [−69; −33] |
 | il voto, oppure Qwen 4 senza immagine almeno 0,99 | 104 | 23 | 57 | −59 % [−74; −41] |
+| Qwen 4 col ritaglio alto (C), così come risponde | 101 | 109 | 146 | +6 % [−28; +59] |
+| Qwen 4 col ritaglio alto, almeno 0,8 (soglia scelta qui) | 76 | 49 | 111 | −20 % [−42; +16] |
+| il voto con Qwen 4 come terzo lettore (D: rilettura del ritaglio, al posto di Xiaomi) | 94 | 48 | 92 | −33 % [−59; +5] |
+| il voto con due terzi lettori (Xiaomi e la rilettura di Qwen 4 leggono tutti e due come Apple; esplorativa: non era fra le regole del metodo) | 91 | 3 | 50 | −64 % [−74; −53] |
 | (novembre) Qwen3.5-4B senza immagine, almeno 0,7 | 50 | 13 | 101 | −27 % [−36; −17] |
 | (novembre) Qwen3.5-4B con l'immagine grande, almeno 0,95 | 37 | 20 | 121 | −12 % [−25; +4] |
 | (novembre) Gemma 4 E4B senza immagine, almeno 0,6 | 60 | 28 | 106 | −23 % [−37; −7] |
@@ -402,3 +424,93 @@ risposte col ritaglio e nell'82,7 senza immagine; chi tiene sempre GLM fa il 75,
 sceglie la lettura messa per seconda 419 volte su 723 (58 per cento); senza immagine 408 volte la seconda, 211 la prima e 104 «nessuna delle due».
 **Soglie registrate alle 20:53, prima di guardare la prova** (registro, voce 10): 0,8 col ritaglio, 0,9 senza immagine, 0,99 per «il voto, oppure Qwen 4
 molto sicuro».
+
+Col **ritaglio alto** (C) la soglia scelta allo stesso modo è 0,8 (curva 143, 126, 116, 111, 115, 118, 129): come il ritaglio semplice, con meno
+introdotti; sceglie la lettura scritta nell'85,6 per cento. La **rilettura** del ritaglio (D) si allinea alla riga in 698 dubbi su 723; è uguale alla
+base in 369, all'alternativa in 148, alla verità del flusso in 463. **Le regole della misura sul flusso** (registro, voci 11, 13 e 15): R1, scelta da
+uno script con la regola scritta alle 21:52 (fra le regole di solo Qwen 4, meno errori dopo sullo sviluppo), è il voto con Qwen 4 come terzo lettore
+(92 contro 96); R2 il voto; R3 il voto, oppure Qwen 4 col ritaglio almeno 0,99; e due regole **esplorative, aggiunte dopo aver visto la prova**: R4,
+Qwen 4 senza immagine almeno 0,9, e R5, il voto con due terzi lettori.
+
+### 8.4 La prova: 1.512 dubbi nuovi, con le soglie dello sviluppo (campo)
+
+Il prefisso fissato prima (registro, voce 8): 1.512 dubbi locali in 99 documenti (livello B 290, estensione 301, banco 296, pagine antiche 308,
+digitali 317), **297 errori della lettura di oggi** (188 dove ha ragione l'alternativa, 109 dove non ha ragione nessuna delle due). Qwen 4 con la
+IQ3_XXS; soglie registrate alle 20:53 e non ritoccate; intervalli al 95 per cento per documenti (99). Conti in `misure/20261209_0027_arbitro_prova_q4/`
+del laboratorio (i modi A e B anche alle 21:52 e alle 21:53). Le corse sono finite alle 23:00; gli ultimi 11 minuti a batteria, perché l'alimentatore
+non dava corrente, coi tempi di prima (rilettura: mediana 2,67 s nei 1.270 dubbi prima delle 22:49:07, 2,66 nei 242 dopo; diario, 23:30). **Mancano
+qui** i giudici di novembre rifatti sulla stessa prova, ripartiti alle 00:43 dopo aver ricompilato il loro llama.cpp (tolto dalla pulizia del disco
+del 7 dicembre; registro, voce 14): § 8.5; e la misura sul flusso, in coda: § 8.6. Le conclusioni di questo paragrafo sono sui dubbi, non sulla pagina.
+Nella tabella i mezzi punti (−12,5, −17,5, −19,5) si lasciano col decimale per non arrotondarli.
+
+| regola | corretti | introdotti | errori dopo | variazione [per documenti] | sullo sviluppo |
+|---|---|---|---|---|---|
+| tenere sempre la lettura di oggi | 0 | 0 | 297 | — | — |
+| il voto del terzo lettore (Xiaomi) | 173 | 117 | 241 | −19 % [−49; +16] | −58 % |
+| Qwen 4 col ritaglio, così come risponde | 170 | 259 | 386 | +30 % [−9; +74] | +11 % |
+| Qwen 4 col ritaglio, almeno 0,8 | 147 | 116 | 266 | −10 % [−31; +14] | −20 % |
+| Qwen 4 senza immagine, così come risponde | 157 | 120 | 260 | −12,5 % [−31; +7] | −4 % |
+| **Qwen 4 senza immagine, almeno 0,9** | **102** | **12** | **207** | **−30 % [−42; −20]** | −30 % |
+| il voto, oppure Qwen 4 col ritaglio almeno 0,99 | 174 | 122 | 245 | −17,5 % [−48; +16] | −53 % |
+| il voto, oppure Qwen 4 senza immagine almeno 0,99 | 175 | 117 | 239 | −19,5 % [−49; +14] | −59 % |
+| il voto con Qwen 4 come terzo lettore (D) | 161 | 104 | 240 | −19 % [−46; +11] | −33 % |
+| il voto con due terzi lettori (Xiaomi e la rilettura di Qwen 4 leggono tutti e due come Apple; **esplorativa**: non era fra le regole del metodo, registro, voce 15) | 151 | 52 | 198 | −33 % [−56; −10] | −64 % |
+
+**I gruppi del metodo** (pagine pulite: la forma pulita; rumorose: la forma rovinata, le pagine antiche; variazione [per documenti]):
+
+| regola | pulite (116 errori, 86 documenti) | rumorose (181 errori, 88 documenti) |
+|---|---|---|
+| il voto | −57 % [−77; −31] | +5,5 % [−36; +49] |
+| Qwen 4 col ritaglio, almeno 0,8 | −36 % [−56; −9] | +6 % [−20; +31] |
+| Qwen 4 senza immagine, almeno 0,9 | −44 % [−57; −30] | −21,5 % [−33; −13] |
+| il voto con Qwen 4 come terzo lettore | −53 % [−68; −35] | +3 % [−35; +40] |
+| il voto con due terzi lettori (esplorativa) | −64 % [−76; −50] | −14 % [−45; +15] |
+
+**Per famiglia di materiale** (corretti / introdotti; variazione [per documenti]). Questo raggruppamento delle fonti del metodo è stato aggiunto alle
+21:53, dopo il primo conto della prova (registro, voce 16); non tocca soglie né regole.
+
+| regola | libri (livello B, estensione, banco: 186 errori, 81 documenti) | pagine antiche (75 errori, 10 documenti) | digitali (36 errori, 8 documenti) |
+|---|---|---|---|
+| il voto | 145 / 32, −61 % [−77; −35] | 11 / 74, +84 % [+13; +194] | 17 / 11, −17 % [−68; +85] |
+| Qwen 4 col ritaglio, almeno 0,8 | 127 / 62, −35 % [−54; −10] | 6 / 39, +44 % [+7; +91] | 14 / 15, +3 % [−34; +138] |
+| Qwen 4 senza immagine, almeno 0,9 | 93 / 12, −43,5 % [−54; −31] | 2 / 0, −3 % [−6; 0] | 7 / 0, −19 % [−48; −3] |
+| il voto, oppure Qwen 4 col ritaglio almeno 0,99 | 145 / 34, −60 % [−76; −34] | 11 / 74, +84 % [+12; +200] | 18 / 14, −11 % [−64; +100] |
+| il voto con Qwen 4 come terzo lettore | 131 / 24, −58 % [−69; −43] | 12 / 70, +77 % [+10; +168] | 18 / 10, −22 % [−35; 0] |
+| il voto con due terzi lettori (esplorativa) | 126 / 5, −65 % [−75; −53] | 10 / 47, +49 % [−1; +121] | 15 / 0, −42 % [−74; −14] |
+
+Che cosa dice. **Sui libri** il voto del terzo lettore fa quello che faceva a novembre (−61 per cento, intervallo tutto sotto lo zero); Qwen 4 senza
+immagine sopra la soglia toglie il 43,5 per cento introducendo 12 errori su 1.512 dubbi; col ritaglio un terzo, ma introducendone 62. **Sulle pagine
+antiche** il voto introduce 74 errori (la lettura di oggi ne ha 75 e il voto ne corregge 11): 72 in quattro documenti, 2 in altri due; **63 sono una
+sola lettera, una «s» di GLM e della trascrizione di Wikisource che Apple e Xiaomi leggono «f»** (dedotto: la s lunga delle stampe antiche; fra i
+dubbi delle pagine antiche 103 hanno solo questa differenza, e la verità dà ragione a GLM in 91); gli altri sono quasi tutti una parola contro una,
+forme vicine, nessun caso di soli accenti o di u e v. Qwen 4 col ritaglio ne introduce 39 (17 di questa lettera); **Qwen 4 senza immagine sopra la
+soglia si astiene** (2 corretti, nessuno introdotto). Sulle digitali i numeri sono piccoli (36 errori in 8 documenti).
+
+**La rilettura di Qwen 4 come terzo lettore** fa circa quanto Xiaomi (161 corretti e 104 introdotti, contro 173 e 117) e sulle pagine antiche sbaglia
+come il voto (70 introdotti, contro 75 errori di oggi). **Il voto con due terzi lettori** (si cambia solo se Xiaomi e la rilettura di Qwen 4 leggono
+tutti e due come Apple) è **esplorativo**: non era fra le regole del metodo (§ 8.1) né fra le candidate di R1; lo calcola da sé lo strumento dei conti,
+e che ci fosse già prima della prova è dedotto (l'impronta dello strumento non era stata scritta; registro, voci 15 e 16); fra le circa dieci regole
+confrontate, l'ho scelta da guardare dopo aver visto la prova. Sui libri toglie quasi due terzi degli errori con 5 introdotti, sulle digitali 15 e
+nessuno, sulle antiche ne introduce ancora 47 (non sicuro); sullo sviluppo era la migliore di tutte (50 errori dopo, contro 58 del voto).
+
+In totale, sulla prova, **la regola registrata prima, Qwen 4 senza immagine sopra 0,9, ha l'intervallo tutto sotto lo zero (−30 per cento [−42;
+−20])**, e così la regola esplorativa del voto con due terzi lettori (−33 [−56; −10]). Il voto di novembre e le altre combinazioni no: sui libri sì,
+ma le pagine antiche, che nella prova pesano un quinto dei dubbi e un quarto degli errori per la scelta del metodo di far pesare le fonti quasi alla
+pari (registro, voce 4), le riportano sopra lo zero (dedotto dai conti per famiglia).
+
+**Dove sbaglia col ritaglio.** Dei 116 errori introdotti col ritaglio (almeno 0,8), 52 sono tratti in cui GLM non legge niente e Apple legge parole:
+in 28 di questi le parole sono davvero scritte su quella riga (verità di riga), ma nella verità del flusso in quel punto non vanno, e guardando il
+ritaglio Qwen 4 le aggiunge (perché non vadano lì è dedotto: già lette altrove, o arredo della pagina). È il nodo del § 3.2 fra la verità del flusso e
+quella di riga (dedotto: un arbitro che vede una riga sola non sa se quelle parole stanno già altrove nel flusso). Senza immagine (almeno 0,9) gli
+introdotti sono 12, tutti sui libri. (La verità di riga dei dubbi dei documenti A_ del banco rovinato è incerta, registro, voce 9: 10 dei 52 e 3 dei
+28 vengono da lì.)
+
+**Lettura scritta** (verità di riga, 1.317 dubbi dove è scritta una delle due): Qwen 4 senza immagine sceglie la lettura scritta nell'88,4 per cento
+delle risposte che scelgono una delle due (1.221 su 1.317; contando le astensioni come lettura lasciata, 87,2), col ritaglio nell'85,1 (1.314 risposte),
+chi tiene sempre GLM nel 78,0 (su tutti i 1.317). La verità di riga di 102 di questi dubbi, nel banco rovinato, è incerta (registro, voce 9). La
+rilettura del ritaglio si allinea in 1.463 dubbi; è uguale alla base in 730, all'alternativa in 278, alla verità del flusso in 889.
+
+**La posizione conta** (l'ordine delle due letture è estratto a caso), come per Qwen3.5-4B e per il modello di Apple a novembre (In breve, punto 2):
+quando la lettura giusta è la seconda Qwen 4 la sceglie più spesso di quando è la prima (contato per dubbi, senza intervallo). Sulla prova col ritaglio 85,1 contro 75,2 per cento (690
+e 703 dubbi), senza immagine 96,1 contro 80,6 (647 e 619); sullo sviluppo 89,3 contro 74,7 e 96,5 contro 70,0. Nelle risposte: col ritaglio la seconda
+834 volte, la prima 668, «nessuna» 10; senza immagine 804, 548 e 160.
