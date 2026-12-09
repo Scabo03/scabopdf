@@ -1,20 +1,21 @@
-Build 69 — la ricerca: tre ritocchi d'ascolto e la libreria con prima la frase esatta
+Build 70 — i PDF col testo chiaro su sfondo scuro si leggono, e il sistema minimo è il 26
 
 Che cosa cambia
-- Nella ricerca nella libreria, per le ricerche di due o più parole, di serie vengono prima i libri che contengono esattamente la frase che hai scritto, poi gli altri, i più pertinenti per primi. Nelle Impostazioni, sezione «Ricerca», «Prima la frase esatta» è ora la prima scelta della domanda «Ricerca nella libreria». Se nella build 68 avevi già cambiato una qualsiasi scelta della ricerca, quella domanda resta com'era: per il nuovo ordine, sceglilo lì.
-- Quando cerchi un articolo o un paragrafo per numero, per esempio «art. 7», l'intestazione arriva in testa all'elenco come salto. Prima la stessa intestazione si sentiva di nuovo fra le corrispondenze esatte; ora quella riga dice «Lo stesso articolo di sopra.», oppure «Lo stesso paragrafo di sopra.». La riga resta, e porta allo stesso punto. Con Controllo vocale la puoi chiamare anche col testo che si vede.
-- Con l'annuncio breve, la prima riga dei passi pertinenti comincia con «Passi pertinenti:». Con l'ordine di serie, prima le corrispondenze esatte, così senti dove finiscono le corrispondenze e dove cominciano i passi. Le altre righe dei passi cominciano subito col testo, come prima.
-- La ricerca nella libreria conta tutte le parole cercate in una passata sola sul testo di ogni libro, invece di una passata per parola: i risultati sono gli stessi.
+- I PDF con le pagine scure e il testo chiaro si leggono: per esempio gli appunti esportati da Pages con ogni pagina nera e le lettere bianche. Prima l'iPad diceva che il PDF non conteneva testo leggibile e che era forse una scansione. Ora un testo si scarta come invisibile solo se ha lo stesso colore dello sfondo che ha sotto: il bianco su una pagina bianca resta fuori, il bianco su una pagina nera si legge. Per ora la regola nuova vale solo nei documenti in cui almeno un decimo del testo è chiaro su uno sfondo scuro; negli altri libri non cambia niente.
+- Se un PDF ha del testo ma non ne resta niente da leggere, l'avviso non dice più che è forse una scansione: dice quante righe di testo c'erano e perché nessuna è rimasta. Se quelle righe sono solo di contorno, come il timbro che a volte si aggiunge a una scansione, ricorda che per una scansione serve un passaggio di OCR. L'avviso della scansione resta per i PDF che il testo non ce l'hanno.
+- Il sistema minimo diventa il 26: iPadOS 26 sull'iPad, iOS 26 sull'iPhone. Un dispositivo con un sistema più vecchio non può installare questa build.
 
 Le frasi nuove che VoiceOver dice
-- «Lo stesso articolo di sopra.» e «Lo stesso paragrafo di sopra.». Con l'annuncio completo: «Corrispondenza esatta: lo stesso articolo di sopra.».
-- «Passi pertinenti:» in testa alla prima riga dei passi, con l'annuncio breve.
+- Quando tutto il testo è invisibile: «Il PDF contiene del testo, ma nessuna delle sue 120 righe è rimasta nella lettura. Tutto il testo è bianco o quasi bianco, e ScaboPDF lo considera invisibile, come un testo bianco su una pagina bianca: per questo non lo legge. Se sulla pagina il testo si vede, è un difetto di ScaboPDF.» Il numero delle righe è quello del documento.
+- Negli altri casi, dopo «Di queste,» vengono i motivi, per esempio «90 righe sono elementi di contorno della pagina, come testatine, numeri di pagina o timbri», e poi: «Se le pagine sono immagini, per esempio una scansione con un timbro o un numero di pagina aggiunti al computer, serve un passaggio di OCR prima dell'importazione. Se sulla pagina si vede altro testo, selezionabile, è un difetto di ScaboPDF.»
+- Nella proposta «Lettura migliore disponibile», fra le cose che cambiano: «nei documenti in cui almeno un decimo del testo è chiaro su uno sfondo scuro, per esempio quelli esportati da Pages con le pagine nere e le lettere bianche, il testo chiaro si legge: prima andava perso».
 
 Che cosa non cambia
-- Il testo dei libri e la loro lettura: nessun libro riceve la proposta di rielaborazione con questa build.
-- Il rotore, Comando G e i valori «risultato N di M»: restano quelli di prima.
+- La lettura dei libri: sui 52 volumi del nostro banco è identica a quella della build 69, con iPadOS 26.5 e con iPadOS 27.
+- La proposta di rielaborazione con la cura di questa build non arriva ai libri del banco né ai documenti di studio, che abbiamo misurato identici; arriva agli altri PDF elaborati sull'iPad, perché senza rielaborarli non si sa se hanno testo chiaro su sfondo scuro. Un libro che non ne ha, rielaborato, resta com'è. Le letture arrivate dal Mac la ricevono dal Mac, con una lettura nuova; i testi normativi non la ricevono.
+- Le legature «ff», «ffi» e «ffl», come in «difficile», restano scritte come un segno solo, come prima: la cura che le scrive con le lettere è pronta ma spenta, perché cambierebbe la lettura di 5 libri del banco. «fi» era già scritto con le due lettere.
 
 Tre cose da provare
-- In un codice cerca «art.» seguito da un numero: dopo il primo risultato, sulla riga che ripete l'intestazione dovresti sentire «Lo stesso articolo di sopra.».
-- In un libro cerca un argomento con tre o quattro parole tue: dopo le corrispondenze esatte, sulla prima riga dei passi dovresti sentire «Passi pertinenti:». Dicci se il segnale ti basta.
-- Nella libreria cerca due o tre parole: dovrebbero venire prima i libri che hanno la frase esatta.
+- Importa la versione bianca dei tuoi appunti, quella che con la build 69 non si apriva: ora deve leggersi tutta, uguale alla versione azzurra. Dicci anche se l'importazione ti sembra più lenta di quella dell'azzurra: per leggere il testo chiaro l'app guarda le pagine una per una.
+- Apri un libro già nella libreria e ascoltane un pezzo che conosci: non deve essere cambiato niente.
+- Ascolta qualche parola con «ff» o «ffi», come «differenza» o «difficile», e dicci se VoiceOver le dice bene.

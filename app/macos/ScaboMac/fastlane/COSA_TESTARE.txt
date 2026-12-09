@@ -1,26 +1,25 @@
-Sesta versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Settima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
-Che cosa c'è di nuovo, nelle scansioni
-- Una pagina che la lettura del testo di Apple non restituisce non blocca più la lettura. Prima l'app poteva restare ferma per sempre su quella pagina. Ora dopo mezzo minuto riprova una volta; se anche il secondo tentativo non torna, la pagina resta senza testo e il libro va avanti. Prima di aprire il libro un avviso dice quali pagine non sono state lette, all'importazione e quando una scansione già nella libreria si rilegge; la riga del libro lo ricorda. Se il lettore non risponde su tre pagine di fila, o su nessuna pagina di una scansione breve, la lettura si ferma e dice perché. Una lettura migliore con pagine non lette non si offre: il libro resta com'è.
-- Nella schermata della scansione, sotto ogni lettore, c'è la stima del tempo per le pagine da leggere, dalle nostre misure su un Mac fermo (su un Mac occupato può volerci di più). Per 300 pagine: circa 2 minuti con la lettura del testo di Apple, circa un'ora con GLM lettura pagine, che ora dice «circa dodici secondi a pagina».
+Che cosa c'è di nuovo
+- I PDF con le pagine scure e il testo chiaro si leggono: per esempio gli appunti esportati da Pages con ogni pagina nera e le lettere bianche, che prima il Mac diceva senza testo leggibile. Ora un testo si scarta come invisibile solo se ha lo stesso colore dello sfondo che ha sotto. Per ora vale solo nei documenti in cui almeno un decimo del testo è chiaro su uno sfondo scuro; negli altri libri non cambia niente. È la stessa catena dell'iPad.
+- Se un PDF ha del testo ma non ne resta niente da leggere, l'avviso non dice più che è forse una scansione: dice quante righe di testo c'erano e perché nessuna è rimasta. Se quelle righe sono solo di contorno, come il timbro che a volte si aggiunge a una scansione, ricorda che per una scansione serve un passaggio di OCR. L'avviso della scansione resta per i PDF che il testo non ce l'hanno.
+- Nelle scansioni lunghe la lettura usa molta meno memoria: ogni 16 pagine l'app riapre il PDF, ma solo se il file è ancora lo stesso; se è stato sostituito, continua col documento dell'inizio. Su un libro scansionato di 300 pagine, col lettore di Apple, il picco di memoria scende da circa 2,6 a circa 1,2 gigabyte, nello stesso tempo, circa un minuto e mezzo.
+- Il sistema minimo diventa macOS 26 (prima era macOS 14). Un Mac con un sistema più vecchio non può installare questa versione.
 
 Le frasi nuove che VoiceOver dice
-- Sulla scelta del lettore: «Per le 300 pagine da leggere: circa un'ora.»
-- L'avviso: «Una pagina non è stata letta», poi per esempio «La pagina 12 di «titolo» non è stata letta: la lettura del testo di Apple non ha risposto, nemmeno al secondo tentativo. Il resto del libro è letto; quella pagina resta senza testo.» Con più pagine: «3 pagine non sono state lette» e l'elenco; oltre cinque, le prime quattro e «altre».
-- Nella riga del libro: «; la pagina 12 non è stata letta», oppure «; 3 pagine non sono state lette».
-- Se la lettura si ferma: «La lettura del testo di Apple non ha risposto su 3 pagine di fila, nemmeno al secondo tentativo, e la lettura si è fermata. Può succedere quando il Mac è molto occupato: chiudi gli altri programmi pesanti, oppure chiudi e riapri ScaboPDF, poi riprova.» Per una scansione breve comincia con «La lettura del testo di Apple non ha restituito la pagina di questa scansione».
-- Lettura migliore: «La lettura migliore di «titolo» non si offre: la pagina 12 non è stata letta e resterebbe senza testo…».
-- Officina, dopo «è pronta da mandare all'iPad o all'iPhone.»: «La pagina 12 non è stata letta: nella lettura resta senza testo.»
+- Quando tutto il testo è invisibile: «Il PDF contiene del testo, ma nessuna delle sue 120 righe è rimasta nella lettura. Tutto il testo è bianco o quasi bianco, e ScaboPDF lo considera invisibile, come un testo bianco su una pagina bianca: per questo non lo legge. Se sulla pagina il testo si vede, è un difetto di ScaboPDF.» Il numero delle righe è quello del documento.
+- Negli altri casi, dopo «Di queste,» vengono i motivi, per esempio «90 righe sono elementi di contorno della pagina, come testatine, numeri di pagina o timbri», e poi: «Se le pagine sono immagini, per esempio una scansione con un timbro o un numero di pagina aggiunti al computer, serve un passaggio di OCR prima dell'importazione. Se sulla pagina si vede altro testo, selezionabile, è un difetto di ScaboPDF.»
 
 Che cosa non cambia
-- Quando la lettura del testo di Apple risponde, cioè quasi sempre, il testo letto è identico a quello della quinta versione. I libri già nella libreria restano come sono; le annotazioni non si spostano mai in silenzio.
-- «Xiaomi lettura pagine» resta una voce provvisoria: per ora non si scarica. La memoria che dice di chiedere scende a circa 4 gigabyte, rivista sulle nostre misure.
+- Il testo letto nelle scansioni è identico a quello della sesta versione, sul nostro banco delle scansioni e dei suoi estratti. I libri già nella libreria restano come sono; le annotazioni non si spostano mai in silenzio.
+- Le legature «ff», «ffi» e «ffl», come in «difficile», restano scritte come un segno solo, come prima: la cura che le scrive con le lettere è pronta ma spenta.
+- «Xiaomi lettura pagine» resta una voce provvisoria: per ora non si scarica.
 
 Che cosa manca ancora
-La ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della quinta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
+La ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
 
 Da provare per primo
-Importare una scansione e ascoltare la scelta del lettore: dicci se la stima del tempo per il libro intero ti è utile e se si capisce.
+Importare la versione bianca dei tuoi appunti, quella che con la sesta versione non si apriva: ora deve leggersi tutta, uguale alla versione azzurra.
 
 La diagnostica, per le prove
 1. Comando virgola apre le Impostazioni. In fondo, sotto «Per chi sviluppa ScaboPDF», c'è «Mostra la diagnostica nel menu Finestra»: va accesa.

@@ -10,6 +10,13 @@
 > della reading view va presa senza averlo davanti. È fonte di verità di prodotto;
 > il dettaglio "React Native" del suo § 1.1 è superato dalla migrazione Swift/UIKit
 > (`docs/SWIFT_MIGRATION_PLAN.md`), ma la specifica di comportamento resta vincolante.
+> Versione: 2.84 (9 dicembre 2026, giro «build 7 del Mac e 70 dell'iPad», **CONCLUSO e unito in main**, con la **build 70 dell'iPad** e la
+> **build 7 del Mac** da caricare su TestFlight da questo main (esito nello STATO dopo i caricamenti), solo tester interni: tre correzioni decise dal maintainer — il testo chiaro su
+> sfondo scuro si legge nei documenti in cui almeno un decimo dei caratteri è chiaro su uno sfondo non chiaro, con la frase nuova quando un PDF col
+> testo non lascia niente da leggere (decisioni 44-46 di LAYER2 § 12.16; cura 70 con l'offerta «tutti e soli», 55 libri misurati identici; la cura
+> delle legature spenta), il sistema minimo 26 per iPhone, iPad e Mac (decisione 43), la cura della memoria delle scansioni del Mac (§ 49.7 del
+> BANCO_OCR) — con le reti piene: banco dei 52 volumi identico al byte sulle due generazioni, banco delle scansioni identico alla build 6. Gli appunti
+> del maintainer col testo bianco si leggono su iPad e Mac. Vedi lo STATO qui sotto.)
 > Versione: 2.83 (9 dicembre 2026, giro «pulizia dopo Qwen 4», **CONCLUSO e unito in main**, solo laboratorio e documenti, nessuna build, codice
 > delle app non toccato: tolti i pesi di Qwen 4 dell'elenco del 2.82, 232 GB, tranne il **kit dell'arbitro veloce** — la 3 bit con la mappa
 > d'importanza, la tabella n-gram, la visione e la mappa — spostato in `~/Developer/scabopdf-mac-lab/qwen4_kit_arbitro/` con la sua scheda; spazio
@@ -287,6 +294,154 @@ Allego i seguenti file che devi acquisire e tenere come riferimento permanente:
   (sezioni «Convivenza con il maintainer sul Mac» e «I dati di misura non si buttano»): lavoro silenzioso sempre, lavoro che disturba col via libera o
   di notte (dalle 23 alle 8:30, salvo il file `~/Developer/scabopdf-mac-lab/MAC_IN_USO`); misure nuove in cartelle nuove con data, commit e build,
   e una riga per versione nel registro storico `docs/STORICO_MISURE.md`.
+
+---
+
+## ▶ STATO — Giro «build 7 del Mac e 70 dell'iPad»: il testo chiaro su sfondo scuro, il sistema minimo 26, la memoria delle scansioni del Mac, build 70 e 7 — 2026-12-09 — CONCLUSO e unito in main
+
+**Build:** si caricano da main dopo la fusione, prima l'iPad (70) e poi il Mac (7), solo per i tester interni; l'esito, con gli identificativi e le
+note, si scrive qui dopo i caricamenti. Il gruppo esterno non si tocca.
+
+**Partenza e rami:** main `5db10b2` (con lo STATO 2.83), mercoledì 9 dicembre alle 11:47, albero pulito. Ramo `feat/build7-mac-build70-ipad`,
+pubblicato a ogni voce conclusa con lo script del laboratorio che spinge a controlli zero (testo dei volumi e segreti), fuso in main in avanti veloce
+dopo la revisione indipendente; dopo i caricamenti, l'ultima voce dei documenti (l'esito delle build) passa dallo stesso ramo, con un'altra fusione in
+avanti veloce, e il ramo si cancella, in locale e su origin. Il ramo `feat/memoria-scansioni` (`3e7de15`,
+`cc034ff`) è entrato con `git cherry-pick -x` (`648d48a`, `888918d`) ed è cancellato anche su origin (verificato con `git ls-remote`). Resta solo in
+locale, non toccato, `backup/scansioni-mac-965c233`. Laboratorio `~/Developer/scabopdf-mac-lab/giro_build7_build70_20261209_5db10b2/`: `DIARIO.md`,
+`referto/` (il brief e i messaggi dell'interlocutore, le istruzioni e il referto della revisione, il referto finale), `strumenti/`, `registri/`,
+`uscite/`, `misure/`, `diagnosi/`, `elenchi/`, `officine/`; i due PDF degli appunti del maintainer in `materiale/` (spostati dalla Scrivania alla
+fine, niente cancellato). Il Mac: via libera del maintainer anche di giorno per questa settimana, salvo `MAC_IN_USO` (mai comparso); sette corse
+staccate (la cura della memoria; due corse della rete delle generazioni sulla regola alla lettera; tre code finali; la diagnosi della prova
+d'interfaccia del Mac), le code con un caffeinate legato a ciascuna e spento con lei (la diagnosi, di un minuto, senza); `pmset` all'inizio di ogni
+coda e anche a metà delle tre lunghe: il Mac non poteva andare in stop («sleep prevented by caffeinate»), alimentatore collegato. Una suite intera anticipata (13:58-14:24) è partita invece come comando in sottofondo della sessione, non
+staccata: è finita senza danni, ma la regola vuole le corse lunghe staccate. Il caffeinate del maintainer (pid 2125) non toccato.
+
+**Prima correzione, il testo chiaro su sfondo scuro** (decisioni 44, 45 e 46; LAYER2 § 12.16 e § 12.13). *La causa*: il tronco scartava come
+«ancora invisibile» ogni riga quasi bianca guardando solo il colore del testo (`isNearWhite`, canali sopra 230), in sette punti (righe di contenuto,
+pagine d'indice di coda e d'inizio, segnale dell'officina per l'indice analitico, censimento e calibrazione dei monotipografici, separazione delle
+righe fuse); gli appunti esportati da Pages (111 pagine, ogni pagina dipinta di nero, testo bianco) perdevano tutte le righe. *La misura prima di
+scegliere* (campo): 12 volumi su 52 hanno righe quasi bianche (4.111 righe); applicata alla lettera, la regola nuova cambiava 6 volumi nei
+segmenti e 7 al byte (rete `tc1209b`: 46 su 52 identici nei segmenti e 45 al byte, 8.528 segmenti cambiati, oltre 1.300 segmenti in più in
+ciascuno dei due codici tascabili per le linguette
+laterali bianche su grigio, più copertine, pagine promozionali, cifre bianche nei cerchietti neri e una riga di tabella della DPC). Il testo chiaro
+su sfondo non chiaro vale al più lo 0,485 per cento dei caratteri di un volume (v02), negli appunti quasi tutto. Due domande al maintainer; scelta la
+**terza strada, con la soglia a un decimo dei caratteri** (decisione 45). *Il disegno*: l'estrattore (`PdfKitExtractor`) raccoglie prima le righe di tutte le
+pagine; se il testo chiaro per colore arriva a un decimo dei caratteri (non spazi), disegna con CoreGraphics le sole pagine che ne hanno
+(`TextBackground.swift`: spazio della pagina non ruotato e relativo al riquadro di ritaglio, scala al più 1, tetto di 2.000 pixel per lato, una
+pagina alla volta) e per ogni span chiaro guarda il riquadro e un anello di 2 punti, esclusi i riquadri degli altri testi (sotto un quarto di pixel non
+chiari c'è chiaro, se no il gruppo più frequente dei non chiari); il documento è **a testo chiaro su sfondo scuro** se anche il testo chiaro su
+sfondo non chiaro arriva al decimo (`PdfExtraction.lightTextOnDarkDocument`); solo allora gli sfondi restano nell'estrazione e la regola
+(`isInvisibleText`/`isInvisibleLine`, ScaboCore) guarda lo sfondo, nei sette punti; negli altri documenti la regola di prima e l'estrazione identica
+al byte. L'eccezione della DPC (bianco ≥ 6 pt letto) resta. *La frase* (`EmptyReadingCause.swift`): se il PDF ha testo ma non ne resta niente, dice
+quante righe c'erano e perché (bianche o quasi bianche e considerate invisibili, d'arredo, non riconosciute); col colore non parla di scansioni; con
+righe d'arredo o non riconosciute dice che, se le pagine sono immagini, serve l'OCR; non afferma mai che il PDF non è una scansione; la frase della
+scansione resta per i PDF senza testo. *Le legature*: «fi» esce già con le due lettere (252 parole intere negli appunti); «ff», «ffi», «ffl» escono
+come segno unico: la cura che le scrive con le lettere (`LigatureExpansion.swift`) cambierebbe 5 volumi (347 segni) ed entra spenta (decisione 46).
+*Memoria e tempo* (campo): sull'host disegnare le 111 pagine costa circa 5 MB di picco e 1,3 s (circa 12 ms a pagina), e la revisione ha provato
+che la memoria non cresce con le pagine; sui simulatori dell'iPad la bianca ha richiesto 9,6 s con iOS 27 e 10,6 s con iOS 26.5, contro 0,6 e 0,7
+dell'azzurra: la differenza è soprattutto il disegno delle 111 pagine in configurazione Debug, senza ottimizzazioni (il modello d'impaginazione non si
+carica per nessuna delle due: il suo prefiltro non sceglie nessuna pagina, verificato dalla revisione); nelle build di TestFlight il codice è
+ottimizzato, come quello misurato sull'host (dedotto). Sull'iPad A14 non misurato. *Prove*: `TestoChiaroTests` (13, PDF sintetici: bianco su pagina nera, ancora bianca su
+carta, ancora dentro una riga nera, fascia colorata in un documento normale e in uno segnato, misto, pagina ruotata, riquadro di ritaglio spostato,
+chiaro su carta oltre il decimo, solo testo invisibile, scansione con un timbro di testo, PDF senza testo, nessuno sfondo senza testo chiaro) e
+`TestoInvisibileTests` (regola, conti, campi nel JSON, frasi, legature). *Prova sul campo* (campo; gli appunti solo nel laboratorio): col codice della
+build 69 la versione bianca fallisce con la frase della scansione (catena dell'iPad sull'host e officina della build 6), l'azzurra (testo `#05A89D`) si
+legge, 416 segmenti; col codice finale la bianca si legge sull'iPad (simulatori iOS 27 e 26.5, elaborazione vera dell'app) e sul Mac (officina),
+416 segmenti, 125.515 caratteri, **identica all'azzurra**, che resta identica a quella della build 69 e della build 6.
+
+**Seconda correzione, il sistema minimo 26** (decisione 43; `181bafa`). Pacchetti ScaboCore, ScaboChain, ScaboPageStructure e ScaboMac a
+`.iOS("26.0")` e `.macOS("26.0")` (la forma con la stringa: `swift-tools-version` 5.9 non ha `.v26`, e alzarla porterebbe al modo Swift 6); progetto
+dell'iPad, otto configurazioni a 26.0; progetto dei test d'interfaccia del Mac; `LSMinimumSystemVersion` 26.0 nell'app del Mac e nel servizio di
+scaricamento; README del Mac («Sistema minimo») e di ScaboPageStructure (RELEASE_TESTFLIGHT, parte comune, nel commit dei documenti). Tolti i
+controlli di versione diventati sempre veri, 34 `#available` e 12 attributi `@available` (campo, `git show 181bafa`), e i loro rami morti: il modello
+d'impaginazione «sotto iOS 17» (VisualRegionDetector, ScaboPageStructure, e nell'offerta di
+rielaborazione `visualResourcesAvailable`, con l'ultima cura per i dispositivi senza il modello), la richiesta dei documenti di Vision dietro macOS 26
+e la classica per macOS 14 e 15, gli strumenti di sistema di Apple dietro macOS 15 e 26, le guardie di iOS 16.4 e 17 dei test. Restano i controlli su
+iOS 27 e quelli che dipendono da altro (lingue di Vision, `SystemLanguageModel`, compatibilità dei modelli del catalogo, Apple Silicon). Due attrezzi
+del laboratorio che le reti del repo costruiscono e che dipendono da ScaboCore per percorso portati a macOS 26 (il runner di `ultrafocus_bench`, la
+catena dell'iPad di `frazionamento`): senza, il runner della rete non compilava (prima corsa `tc1209a`). Avvisi del compilatore dell'app dell'iPad:
+da 37 (19 diversi) a 69 (34 diversi), tutti per funzioni superate che col minimo 15 non si segnalavano (`UIBarButtonItem.Style.done`, `UIScreen.main`,
+`traitCollectionDidChange`); comportamento invariato, non toccati (residuo). Pacchetto del Mac: 32 avvisi prima e dopo.
+
+**Terza correzione, la memoria delle scansioni del Mac** (§ 49.7 del BANCO_OCR; `648d48a` e `888918d`, contenuto identico a `cc034ff`, verificato
+anche dalla revisione con `patch-id`). Rifatta sull'albero pulito a `888918d` (main, minimo 26 e la cura, senza la prima correzione): prove del
+pacchetto del Mac 150 eseguite, 4 saltate, 0 fallite (le 4 di `RiaperturaDocumentoTests` passate) e ScaboMacLetturaTests 83, 10 saltate, 0 fallite;
+il libro scansionato di 300 pagine col lettore di Apple in 94 s, picco residente 1,23 GB, impronta di picco 1,34 GB (build 6: 2,57 e 2,34 GB, 96 s),
+letture identiche alla build 6 (6 file su 6); il banco delle scansioni (Apple su banco ed estratti, due forme; GLM dalla cache) identico alla build 6
+in 234 letture su 234. Sul codice finale (`760dadb`): le stesse prove del Mac e lo stesso banco, identico in 234 letture su 234 (sotto).
+
+**La cura 70** (`760dadb`; decisione 46): `ProcessingChain.cureLevel` 70; la 70 fra le cure che le letture del Mac ricevono dal Mac; non fra quelle
+dei testi normativi; frase dell'offerta nuova; `CureInvariance.booksUnchangedByCure[70]` con 55 impronte, le stesse su iOS 26 e 27. Misura (campo,
+`uscite/20261209_ffa037e_inv70/`): le cinque forme della lettura a tutte e quattro le granularità, la catena della build 69 sulle catture `mds2` contro
+quella del ramo sulle catture vere del giro (`tc1209c`, `cm1209c`): **identici 55 su 55** su entrambe le generazioni (i 52 volumi e i tre documenti
+della rete delle cure mirate). La revisione ha ricontato 2.200 file su 2.200 e confermato che la misura vale per il codice finale.
+
+**Reti e suite** (campo; il codice di ogni corsa nel suo registro). Sul codice della prima correzione (`ffa037e`): **rete delle generazioni `tc1209c`
+verde** (19 passi), cattura vera con le regioni sulle due generazioni, 52/52 letture per generazione, contro la base `mds2` identiche 52 su 52 e al
+byte 104 su 104 (lettura e lettura con le risorse visive) su iOS 26.5 (224.329 segmenti) e su iOS 27 (224.284), risorse visive 111 su 111 al loro
+posto (86 tabelle, 25 figure), il controllo sul volume di riferimento identico, oracolo dei confini di parola come la base; **rete delle cure mirate `cm1209c` verde** (11
+passi). Sul codice `760dadb` (la cura 70 e le correzioni del primo passaggio della revisione; seconda coda, 15:42-18:08): **suite sui quattro
+simulatori propri** verdi, ScaboAppTests 241 eseguite e 18 saltate su ognuno, ScaboAppUITests 44 con 0, 5, 2 e 7 saltate: passate 267 (iPad iOS 27),
+262 (iPad iOS 26.5), 265 (iPhone iOS 27) e 260 (iPhone iOS 26.5), 1.054 in tutto, 0 fallite; **validate.sh** (iPhone 16 iOS 26.5) «tutto verde», 1.215
+prove (ScaboCore 1.171, app 44), 0 fallite; **rete del parlato con la vista vera dell'iPad `pa1209` verde** (10 passi), 192 descrizioni su 192 identiche
+al byte al riferimento, 630.124 elementi confrontati, nessuna anomalia, prova al contrario riuscita; **rete della vista del Mac `vm1209` verde** (banco
+pulito, tutti i libri attesi, vista identica), con le 36 differenze d'estrattore fra iPad e Mac identiche, numero per numero, a quelle della corsa
+della build 69; **rete delle generazioni senza ricattura `tc1209d` verde** (15 passi; estrazioni e regioni di `tc1209c`): identiche al byte 104 su 104
+per generazione, risorse visive 111 su 111 al posto, prova al contrario 203 su 203; **prove d'interfaccia del Mac**: 19 eseguite, 6 saltate, **1
+fallita**, `test_auditAccessibilita_officinaEPannello` («Contrast failed» dell'audit di sistema su una riga descrittiva del pannello dei modelli),
+rifatta da sola sulla stessa app due volte: passata due volte, e passata anche nella serie intera della terza coda (una corsa fallita su quattro);
+fallimento occasionale, non legato alle modifiche del giro (che non toccano quella finestra), da tenere d'occhio: lo stesso tipo di rilievo su un
+testo del pannello era già comparso l'8 novembre (residuo, sotto);
+prove del pacchetto del Mac 150 (4 saltate) e 83 (10 saltate), 0 fallite; prove sul campo sull'iPad e sul Mac e banco delle scansioni come detto sopra;
+**l'app della build 69 sul simulatore** (codice di `5db10b2`, iOS 27): la bianca non si apre, l'azzurra sì (416 segmenti), e la bianca della build 70 è
+identica all'azzurra della build 69. Sul **codice finale delle app** (`1196c4c`: le ultime correzioni della revisione, cioè la frase della guardia nel
+caso misto, la frase dell'offerta e un commento; terza coda, 18:10-18:19): ScaboCore 1.171 e ScaboChain 36, 0 fallite; sull'iPad iOS 27 tutte le prove
+di unità dell'app (241, 18 saltate) e le prove d'interfaccia dell'offerta (3), 226 passate, 0 fallite; l'app del Mac ricostruita e **tutte le sue
+prove d'interfaccia, 19 eseguite, 6 saltate, 0 fallite**; prove del pacchetto del Mac 150 (4 saltate) e 83 (10 saltate), 0 fallite; prova sul campo
+sull'host: bianca e azzurra 416 segmenti, identiche fra loro e all'azzurra letta col codice della build 69. Le suite, le reti e le prove sul campo sui
+simulatori non sono rifatte su `1196c4c`: rispetto a `760dadb` cambiano solo la frase della guardia (che scatta solo quando un PDF non lascia niente
+da leggere), la frase dell'offerta della cura 70 e un commento, provati qui sopra.
+
+**Revisione indipendente** (sotto-agente nuovo, con le cartelle protette e le regole di prudenza; referto `referto/REVISIONE.md` del laboratorio).
+Primo passaggio sul codice delle tre correzioni: «non si può ancora fondere», grave 0, medio 1, minore 5, di gusto 2. Il medio: la frase nuova diceva
+«Non è una scansione» anche per una scansione con un timbro di testo ripetuto (righe tutte d'arredo), dove la build 69 diceva giustamente di fare
+l'OCR. Corretti (`f0db0da`): la frase; gli sfondi solo nei documenti segnati (estrazione identica al byte per gli altri, anche quando le pagine si
+disegnano); il conto irraggiungibile delle pagine d'apparato tolto; coordinate non finite protette nel disegno; commenti superati; tre prove nuove.
+Dichiarati nei commenti: lo sfondo per span e la decisione per riga; l'indicatore fermo durante il disegno. Secondo passaggio, codice delle correzioni
+e della cura 70: «per il codice si può fondere» (le 55 impronte ricontate: 2.200 file su 2.200); un minore e due di gusto nuovi, corretti in `1196c4c`:
+la frase dà l'indicazione dell'OCR ogni volta che c'è almeno una riga d'arredo o non riconosciuta, anche con righe tolte per il colore (una scansione
+con un timbro e una riga bianca nascosta non riceve più la causa sbagliata); un commento della cura 70; la frase dell'offerta, che ora dice la soglia
+vera («almeno un decimo del testo») e non presuppone gli appunti. Ultima parte, i documenti: nessun grave né medio, quattro minori e due di gusto
+(le code staccate erano cinque, non due; l'esito del § 12.16 allineato alla frase finale; i tempi dei simulatori; chi riceve l'offerta; tre numeri;
+una frase superata nel § 7 di LAYER2, la riga delle build nello STORICO_MISURE, le build nei nomi delle cartelle del laboratorio, con un indice
+`elenchi/INDICE_CARTELLE.md`): corretti. Verifica finale (codice `1196c4c`, documenti, numeri delle code ricontati sui registri): **«si può
+fondere»**; due minori (il perché dei tempi della bianca sui simulatori, che è il disegno in Debug e non il modello d'impaginazione; il giudizio sulla
+prova d'interfaccia del Mac, occasionale e da tenere d'occhio) e due di gusto (sette corse staccate, non cinque; un rimando sotto la decisione 44),
+corretti prima del commit dei documenti. L'ultimo commit dei documenti, dopo i caricamenti, passa anche lui dal revisore.
+
+**Le build:** dopo la fusione, da main, secondo `docs/RELEASE_TESTFLIGHT.md` (script del laboratorio `strumenti/build_70_7.sh`); esito qui dopo i
+caricamenti.
+
+**Strade prudenti nei conflitti del brief** (regola del maintainer del 9 dicembre, messaggio 7: due richieste che si scontrano, la strada più prudente,
+avanti, e lo si scrive). (1) La regola alla lettera e «il corpus non deve cambiare» non stavano insieme: prima della regola sui conflitti, domanda al
+maintainer, che ha scelto la terza strada. (2) «Se il PDF ha testo, l'app non deve parlare di scansione» e la verità della frase su una scansione
+con un timbro di testo: la frase non dice mai «non è una scansione»; col colore non parla di scansioni; con righe d'arredo o non riconosciute dice,
+al condizionale, che se le pagine sono immagini serve l'OCR. (3) La cura delle legature cambia 5 volumi: spenta, come il brief prevede.
+
+**Residui** (dedotto, salvo dove detto): la regola generale della decisione 44 nei documenti normali, con le sue foglie (la foglia delle linguette dei
+codici è pronta come patch nel laboratorio, `elenchi/foglia_linguette_codici_20261209.patch`; restano copertine, cifre bianche nei cerchietti, pagine
+promozionali, la riga bianca della tabella DPC), il contrasto al posto della classe di colore e lo sfondo per gruppi di caratteri; l'indicatore fermo
+durante il disegno; tempo e memoria sull'iPad A14 non misurati; i 32 avvisi nuovi del compilatore col minimo 26; gli attrezzi del laboratorio con un
+minimo più basso, da portare a 26 quando servono; il catalogo dei modelli del Mac che dichiara macOS 14 e 15 (dati, mostrati nel pannello); i nomi
+d'autore preesistenti nel codice e nei documenti, usati come etichette (una pulizia a parte); le catture di prima del 9 dicembre senza sfondi (solo per
+gli strumenti che le riusano); l'offerta della cura 70 arriva anche ai libri non misurati che non cambiano (limite dichiarato del § 12.13); la pronuncia
+di VoiceOver dei segni «ff» e «ffi» non verificata; il rilievo di contrasto occasionale dell'audit d'accessibilità sulla finestra «Modelli e officina»
+del Mac (`test_auditAccessibilita_officinaEPannello`: una corsa fallita su quattro in questo giro, lo stesso tipo di rilievo l'8 novembre), da tenere
+d'occhio.
+
+**Decisioni aperte per il maintainer:** quando fare il giro della regola generale (con le foglie e il contrasto); se accendere la cura delle legature,
+dopo una prova d'ascolto delle parole con «ff» e «ffi»; se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della
+revisione, fuori da questo giro).
 
 ---
 

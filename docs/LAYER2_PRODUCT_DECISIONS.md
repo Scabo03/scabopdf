@@ -600,7 +600,9 @@ ferma prima di un segmento che ne contiene più di una decina di parole di fila)
 L'elemento dice anche, come valore, la pagina del file originale e, se la pagina ha più risorse, quale («2 di 5»). «Copia titolo» non è implementato: la didascalia si
 legge nell'annuncio e nel flusso. I rotori di sistema «Tabelle» e «Immagini» saltano da una risorsa all'altra. I libri
 già aperti ricevono la novità con l'offerta «Lettura migliore disponibile» (§ 12.13). Su iOS anteriore al 17 il modello
-non gira: nessuna risorsa visiva, la lettura resta quella di prima.
+non girava (nessuna risorsa visiva, la lettura restava quella di prima); col sistema minimo 26 (decisione 43 del § 12.16, attuata il
+9 dicembre 2026) il controllo di versione e quel ramo sono tolti; resta il caso del modello che non si carica o della memoria che non basta,
+che l'app dice e per cui propone di riprovare (§ 12.13).
 
 ### 7.10 Casi pratici e box di approfondimento
 
@@ -1425,6 +1427,16 @@ ricevono. Limite dichiarato: una lettura preparata dal Mac con la cura 67, apert
 nello spazio nuovo e l'iPad vecchio li ritaglierebbe spostati sulle pagine spostate; per questo la build dell'iPad esce prima di
 quella del Mac.
 
+**La cura 70 (2026-12-09, decisioni 44-46 del § 12.16):** il testo chiaro su sfondo scuro. Nei documenti in cui almeno un decimo
+dei caratteri è testo chiaro su uno sfondo che chiaro non è, quel testo si legge; prima si scartava come ancora invisibile,
+guardando solo il suo colore. Negli altri documenti l'estrazione resta identica al byte: le pagine si disegnano solo se il testo chiaro
+per colore arriva al decimo, e gli sfondi restano solo nei documenti a testo chiaro su sfondo scuro. Si offre
+con la regola «tutti e soli»: i libri misurati che la cura lascia identici a tutti e quattro i livelli e sulle due generazioni (i
+52 volumi del banco e i tre documenti della rete delle cure mirate) non la ricevono; ogni libro sconosciuto sì, con la frase che dice
+che, se il libro non è fra quelli che la cura riguarda, la nuova lettura resta uguale. Un PDF che con le build di prima non si apriva
+affatto (tutto il testo chiaro su pagine scure, come il PDF di appunti della decisione 44) non è nella libreria: si importa di nuovo. Le letture
+arrivate dal Mac la ricevono dal Mac; i testi normativi non la ricevono.
+
 ### 12.14 Un'annotazione non si sposta mai in silenzio (principio, 2026-10-07)
 
 Segnalibri, sottolineature e posizione di lettura sono ancorati al **contenuto** (impronte del testo normalizzato, mai il
@@ -1942,6 +1954,20 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     senza riscrivere la storia del repo. *28 novembre 2026.*
 43. **Il sistema minimo diventa il 26 per iPhone, iPad e Mac**, perché coincide con i sistemi che le reti provano e non esclude nessun Mac capace
     di far girare l'app. L'attuazione nel codice spetta al giro della build 7. *8 dicembre 2026.*
+44. **Un testo è invisibile solo se ha il colore dello sfondo sotto di lui.** Un testo bianco su una pagina bianca si scarta ancora; un testo
+    bianco su uno sfondo scuro si legge. Una regola sola vale in tutti i punti che prima scartavano il testo quasi bianco guardando solo il suo
+    colore. Se un PDF ha del testo ma è stato scartato tutto, l'app non parla di scansione: dice in prosa che cosa è successo. *9 dicembre 2026*,
+    dal brief del giro «build 7 del Mac e 70 dell'iPad», dopo un PDF di appunti esportato da Pages con ogni pagina dipinta di nero e il testo
+    bianco, che l'iPad e il Mac dicevano «senza testo leggibile». *[Attuazione prudente della frase, nell'esito del giro qui sotto: quando fra le
+    righe scartate c'è anche una sola riga d'arredo o non riconosciuta, la frase dice al condizionale che, se le pagine sono immagini, serve l'OCR.]*
+45. **Per ora la regola della decisione 44 vale solo nei documenti a testo chiaro su sfondo scuro**: quelli in cui almeno un decimo dei caratteri
+    è testo chiaro su uno sfondo che chiaro non è. Negli altri documenti resta la regola di prima (il testo quasi bianco si scarta guardando il
+    suo colore), così il banco dei 52 volumi non cambia. La regola generale, con le foglie che le servono (le linguette laterali dei codici, le
+    copertine, le cifre bianche nei cerchietti neri, le pagine promozionali), spetta a un giro dedicato. *9 dicembre 2026*, la «terza strada»
+    proposta dal giro, dopo la misura: applicata alla lettera, la regola cambiava la lettura di 6 volumi su 52 nei segmenti e di 7 al byte (oltre
+    1.300 segmenti in più in ciascuno dei due codici tascabili, dalle linguette).
+46. **La cura del testo chiaro entra come cura 70, con l'offerta di rielaborazione; la cura che scrive con le lettere i segni di legatura «ff»,
+    «ffi» e «ffl» entra spenta.** Accesa cambierebbe la lettura di 5 volumi del banco; «fi» esce già con le due lettere. *9 dicembre 2026.*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta
@@ -1958,6 +1984,34 @@ Restano proposte per un giro: un tetto complessivo alle pagine non lette, e le p
 del deposito in `docs/DEPOSITO_XIAOMI.md`. **Decisione 40**: nella scelta del lettore la stima del tempo del libro intero con ogni lettore, la frase
 di GLM «circa dodici secondi a pagina», la memoria chiesta per Xiaomi a 4 gigabyte (sui picchi misurati; il picco cresce con le pagine del libro,
 BANCO_OCR § 49.2). **Decisione 41**: il preimpostato non cambia; la proposta è nel BANCO_OCR § 49.6. **Decisione 42**: fatta il 28 novembre (`6c459f1`).
+
+*Esito del giro (9 dicembre 2026, build 70 dell'iPad e 7 del Mac, da main `5db10b2`; misure nel laboratorio
+`~/Developer/scabopdf-mac-lab/giro_build7_build70_20261209_5db10b2/` e nello STATO 2.84 del CARRYOVER).* **Decisione 43**: sistema minimo 26 in
+tutti i pacchetti, nei progetti e nel `LSMinimumSystemVersion` del Mac; tolti i controlli di versione diventati sempre veri e i loro rami morti (fra
+cui il modello d'impaginazione «sotto iOS 17», con l'ultima cura per i dispositivi che non potevano riconoscere tabelle e figure, e la richiesta
+classica di Vision per macOS 14 e 15); restano i controlli su iOS 27 e quelli che dipendono da altro (lingue di Vision, modello di sistema di Apple,
+compatibilità dei modelli del catalogo). La lettura non cambia: i 52 volumi identici al byte sulle due generazioni. **Decisioni 44 e 45**: lo
+sfondo si prende disegnando la pagina con CoreGraphics, solo nei documenti in cui il testo chiaro per colore arriva a un decimo dei caratteri e solo
+sulle pagine che ne hanno (il riquadro dello span e un anello di 2 punti, esclusi i riquadri degli altri testi; una pagina A4 a scala 1, circa 2 MB,
+una alla volta); il documento è a testo chiaro su sfondo scuro se anche il testo chiaro su sfondo non chiaro arriva al decimo, e solo allora la
+regola guarda lo sfondo, la stessa in tutti i punti che scartavano il testo quasi bianco; negli altri documenti l'estrazione resta identica al byte.
+Gli appunti col testo bianco, che la build 69 diceva «senza testo leggibile», si leggono tutti sull'iPad (iOS 26.5 e 27) e sul Mac: 416 segmenti,
+identici a quelli della versione col testo azzurro, che si leggeva già con la build 69 e resta uguale; le parole con «fi» escono intere. La frase
+quando un PDF col testo non lascia niente da leggere dice quante righe c'erano e perché: se tutto il testo è stato tolto per il colore, parla solo
+del colore; se fra le righe ce n'è anche una sola d'arredo o non riconosciuta (per esempio il timbro che si aggiunge al computer a una scansione),
+dice al condizionale che, se le pagine sono immagini, serve l'OCR; non afferma mai che il PDF non è una scansione. È un'attuazione prudente della
+richiesta del brief («l'app non deve parlare di scansione»), decisa nel giro dopo la revisione indipendente: presa alla lettera, la frase avrebbe
+detto il falso proprio su una scansione con un timbro di testo, dove la build 69 diceva giustamente di fare l'OCR; un giro futuro non tolga
+l'indicazione dell'OCR senza una decisione del maintainer. Limiti dichiarati: lo sfondo si guarda per span e la regola decide per riga, come prima;
+«vicino al colore dello sfondo» è una classe di colore (testo e sfondo chiari), non ancora il contrasto; durante il disegno l'indicatore
+d'avanzamento resta fermo; tempo e memoria sull'iPad A14 non sono misurati. Sull'host il disegno costa circa 12 ms a pagina e la memoria non cresce
+con le pagine; sui simulatori dell'iPad la bianca ha richiesto 9,6 s con iOS 27 e 10,6 s con iOS 26.5, contro 0,6 e 0,7 dell'azzurra: la
+differenza è soprattutto il disegno delle 111 pagine in configurazione Debug, senza ottimizzazioni (il modello d'impaginazione non si carica per
+nessuna delle due); le build di TestFlight sono ottimizzate come il codice misurato sull'host. **Decisione 46**: la cura 70 si offre con la regola «tutti e soli» (§ 12.13): misurati identici a tutti e quattro i
+livelli i 52 volumi e i tre documenti della rete delle cure mirate, sulle due generazioni; la cura delle legature «ff», «ffi», «ffl» resta spenta.
+**La cura della memoria delle scansioni del Mac** (BANCO_OCR § 49.7) è nella build 7: il libro scansionato di 300 pagine col lettore di Apple in 94
+s, picco residente 1,23 GB (2,57 con la build 6), letture identiche; il banco delle scansioni identico alla build 6 in 234 letture su 234, anche sul
+codice finale della build.
 
 ---
 

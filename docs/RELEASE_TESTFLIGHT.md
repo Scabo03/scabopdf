@@ -28,6 +28,11 @@ chiede o lo conferma, ogni volta (`CLAUDE.md`, «Commit & push workflow»).
   piattaforme, acquisto universale (`LAYER2_PRODUCT_DECISIONS.md` § 12.16, decisione 15). Piattaforme del record: **IOS** e
   **MAC_OS**; la piattaforma macOS è stata aggiunta il 2026-11-12 con l'API (parte Mac, «Errori noti e lezioni») e, dopo il primo
   caricamento di una build del Mac, non si toglie più.
+- **Sistema minimo: 26 per iPhone, iPad e Mac**, dalla build 70 dell'iPad e dalla build 7 del Mac (LAYER2 § 12.16, decisione 43, attuata il
+  9 dicembre 2026 nel giro «build 7 del Mac e 70 dell'iPad»; prima iOS 15 e macOS 14). Nell'archivio dell'iPad `MinimumOSVersion` viene da
+  `IPHONEOS_DEPLOYMENT_TARGET = 26.0` del progetto; nel pacchetto del Mac `LSMinimumSystemVersion` è 26.0 nell'app e nel servizio di
+  scaricamento (`app/macos/ScaboMac/scripts/Info.plist`, `ScaboMacScaricatore-Info.plist`). Un dispositivo con un sistema più vecchio non può
+  installare queste build; come lo mostra TestFlight non è verificato (i dispositivi del maintainer hanno il 27).
 - **Due serie di numeri di build, distinte** (App Store Connect Help, acquisto universale: le app degli altri sistemi «may each
   have different version numbers and build strings than the iOS app»). La corsia dell'iPad conta solo le build iOS
   (`latest_testflight_build_number` senza piattaforma; campo, 2026-11-13, dopo la build 1 del Mac: «Latest upload for version 1.0
