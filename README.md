@@ -1,32 +1,38 @@
 # ScaboPDF
 
-Pipeline e app iOS/iPadOS per leggere PDF giuridici complessi con VoiceOver, in modo accessibile e strutturato.
+Pipeline e app per iPad, iPhone e Mac per leggere PDF giuridici complessi con VoiceOver, in modo accessibile e strutturato.
 
-## Status
+## Status (12 December 2026)
 
-Layer 1 (Python pipeline) complete: 13 PDF corpus plugins plus three Layer-1
-backends — PDF-native, Akoma Ntoso XML, and EPUB IPZS — emitting the schema
-0.7.0 contract. Layer 2 is now a **pure Swift/UIKit** iOS/iPadOS app (the
-TypeScript/React Native scaffold was demolished — the logic was translated to
-the `ScaboCore` SwiftPM library): import → processing → "Lettura Continua"
-reading view, with a single continuous VoiceOver container over the body and
-discursive-body granularity. The app is on TestFlight (build 5); on-device
-VoiceOver confirmation is the remaining step.
+- **ScaboPDF for iPad and iPhone** — a pure Swift/UIKit app (`app/ios`): import → processing chain → reading views (Lettura
+  Continua and the other layouts of the product document), with a single continuous VoiceOver container over the body. On
+  TestFlight: last build 70, next 71.
+- **ScaboPDF for Mac** — in the same App Store record (`app/macos/ScaboMac`): the same processing chain as the iPad, a native
+  reading view, and the «Modelli e officina» window with local models for scanned pages. On TestFlight: last build 7, next 8.
+- **Minimum system** — iOS and iPadOS 26, macOS 26.
+- **Layer 1** (`pipeline/`, Python) — 13 PDF corpus plugins and three backends (PDF-native, Akoma Ntoso XML, EPUB IPZS) emitting
+  the schema 0.7.0 contract. Largely dormant since May 2026: the apps read the PDFs on device with the Swift processing chain.
 
 ## Layout
 
+- `app/ios/ScaboApp` — the iPad and iPhone app target
+- `app/ios/ScaboCore` — SwiftPM library: document model, reading, plugins, spoken text
+- `app/ios/ScaboChain` — SwiftPM library: the processing chain shared by iPad and Mac, with the PDFKit extractor
+- `app/ios/ScaboPageStructure` — SwiftPM library: the page-structure model in Core ML (weights in Git LFS)
+- `app/macos/ScaboMac` — the Mac app package
+- `app/ios/scripts` — tests and nets (`validate.sh`, `rete_*.sh`, `confronto_letture_ipad_mac.sh`)
 - `pipeline/` — Layer 1, Python extraction pipeline (PyMuPDF + Pydantic)
-- `app/ios/` — Layer 2, Swift/UIKit iOS/iPadOS app (`ScaboApp` target + `ScaboCore` SwiftPM library)
-- `shared/schema.json` — canonical JSON contract Layer 1 ↔ Layer 2
-- `docs/` — architecture, specs, carryover, typographic analyses
+- `shared/schema.json` — canonical JSON contract, version 0.7.0
+- `docs/` — documents, mapped in `docs/INDICE.md`
 
 ## Documents
 
-- `docs/SPECS.md` — product specifications
-- `docs/ARCHITECTURE.md` — technical architecture (Layer 1 + Layer 2)
-- `docs/CARRYOVER.md` — project state and session log
-- `docs/DEVELOPMENT.md` — local bootstrap and pre-commit setup
-- `docs/analysis/ANALYSIS_*.md` — typographic analysis of supported document profiles
+- `docs/INDICE.md` — the map of every document, active or historical
+- `docs/CARRYOVER.md` — the current project state (3.0); the history is in `docs/archivio/CARRYOVER_STORICO.md`
+- `docs/LAYER2_PRODUCT_DECISIONS.md` — the product document and the maintainer's decisions
+- `docs/RELEASE_TESTFLIGHT.md` — the TestFlight release procedure for iPad and Mac
+- `CLAUDE.md` — the rules for Claude Code sessions
+- `docs/VALIDATION_LOOP.md` — the app tests (`validate.sh`); `docs/DEVELOPMENT.md` — the Layer 1 (Python) bootstrap
 
 ## License
 
