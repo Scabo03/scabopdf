@@ -80,7 +80,8 @@ public enum CatenaScansioni {
         }
         if isCancelled() { return .cancelled }
         // Fase 1: l'estrazione, con l'avanzamento che la catena darebbe (apertura, poi pagina per pagina; e, con un estrattore che lo
-        // sa dire, il controllo dello sfondo del testo chiaro, con la barra dov'è arrivata: giro «manutenzione», 12 dicembre 2026).
+        // sa dire, il controllo dello sfondo del testo chiaro, con la barra dov'è arrivata: giro «manutenzione», 12 dicembre 2026). Con
+        // l'estrattore delle scansioni, che tiene muto l'avanzamento per pagina di PDFKit, il controllo arriva prima delle pagine, a 0.
         onProgress(ChainProgress(phase: .opening, unitsDone: 0, unitsTotal: 0, fraction: 0))
         let estrazione: PdfExtraction
         var frazioneEstrazione = 0.0

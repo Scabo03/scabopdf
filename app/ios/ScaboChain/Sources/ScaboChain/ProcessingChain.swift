@@ -61,6 +61,8 @@ public enum ChainPhase: Equatable, Sendable {
     case extraction
     /// Controllo dello sfondo sotto il testo chiaro (le pagine con testo chiaro disegnate, decisione 44): solo nei documenti in cui il
     /// testo chiaro arriva a un decimo dei caratteri. La barra resta alla fine dell'estrazione; l'unità è la pagina disegnata.
+    /// Eccezione: sulla via delle scansioni del Mac l'avanzamento per pagina di PDFKit è muto, quindi la fase viene subito dopo
+    /// l'apertura, con la barra a 0, prima della lettura delle pagine (la monotonia resta).
     case textBackground
     /// Riconoscimento di tabelle e figure (risorse visive).
     case visualResources

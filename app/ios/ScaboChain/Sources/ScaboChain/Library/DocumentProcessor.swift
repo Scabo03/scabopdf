@@ -94,7 +94,8 @@ public final class DocumentProcessor {
         public let phase: Phase
         /// Pagine elaborate nella fase corrente (0 in apertura/impaginazione).
         public let unitsDone: Int
-        /// Pagine totali del documento (0 finché non note).
+        /// Pagine totali della fase (0 finché non note): di solito le pagine del documento; nel controllo dello sfondo del testo
+        /// chiaro le pagine da disegnare, nelle risorse visive quelle mandate al modello.
         public let unitsTotal: Int
         /// Frazione complessiva 0…1 (vedi nota di testata).
         public let fraction: Double

@@ -12,7 +12,9 @@
 //  category_counts, and a few corpora have no full-document structural snapshot);
 //  those set `baselineFile = nil` and the comparison degrades to a one-sided
 //  report. The slug and corpus id are content-free: since 12 December 2026 they are the bank's neutral labels v01-v52
-//  (decision 42; the names live only in the lab's correspondence), and the baselines carry the same labels.
+//  (decision 42; the names live only in the lab's correspondence), and the baselines carry the same labels. The dormant
+//  capture flow (`app/ios/scripts/seed_fixtures.sh`, `pull_captures.sh`) names each capture after the seeded PDF file: if it is
+//  ever revived, seed from the private fixtures' sigla-named links (`v24.pdf`, …) so the slugs below match.
 //
 
 import Foundation

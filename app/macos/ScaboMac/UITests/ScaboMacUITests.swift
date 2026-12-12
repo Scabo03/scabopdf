@@ -72,12 +72,15 @@ final class ScaboMacUITests: XCTestCase {
             print("RISULTATO audit_\(nome) {\"tipo\": \"\(issue.auditType.rawValue)\", \"descrizione\": \"\(issue.compactDescription)\", \"elemento\": \"\(e.map { "\($0.elementType.rawValue) id=\($0.identifier) label=\($0.label.prefix(40)) cornice=\($0.frame)" } ?? "-")\"}")
             // Il contesto del rilievo, per capirne la causa quando capita di rado (giro «manutenzione», 12 dicembre 2026): la
             // descrizione intera, lo stato dell'app, le finestre con la loro cornice, la cornice dell'elemento rimisurata poco
-            // dopo (se cambia, l'elemento si stava muovendo) e la fotografia dello schermo, conservata nel risultato del test.
+            // dopo (se cambia, l'elemento si stava muovendo) e la fotografia del riquadro della finestra in primo piano (ciò che
+            // c'è davvero sullo schermo in quel riquadro, sovrapposizioni comprese, e niente del resto dello schermo), conservata
+            // nel risultato del test. La descrizione si ripulisce di virgolette e a capo perché la riga resti leggibile.
             let finestre = app.windows.allElementsBoundByIndex.map { "\($0.identifier)=\($0.frame)" }.joined(separator: "; ")
             let prima = e?.frame ?? .zero
             Thread.sleep(forTimeInterval: 0.3)
-            print("RISULTATO audit_\(nome)_contesto {\"dettaglio\": \"\(issue.detailedDescription)\", \"stato_app\": \(app.state.rawValue), \"finestre\": \"\(finestre)\", \"cornice_prima\": \"\(prima)\", \"cornice_dopo\": \"\(e?.frame ?? .zero)\", \"colpibile\": \(e?.isHittable ?? false)}")
-            let foto = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            let dettaglio = issue.detailedDescription.replacingOccurrences(of: "\"", with: "'").replacingOccurrences(of: "\n", with: " ")
+            print("RISULTATO audit_\(nome)_contesto {\"dettaglio\": \"\(dettaglio)\", \"stato_app\": \(app.state.rawValue), \"finestre\": \"\(finestre)\", \"cornice_prima\": \"\(prima)\", \"cornice_dopo\": \"\(e?.frame ?? .zero)\", \"colpibile\": \(e?.isHittable ?? false)}")
+            let foto = XCTAttachment(screenshot: app.windows.element(boundBy: 0).screenshot())
             foto.name = "audit_\(nome)_rilievo"
             foto.lifetime = .keepAlways
             self.add(foto)

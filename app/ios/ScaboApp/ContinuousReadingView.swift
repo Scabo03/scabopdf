@@ -125,8 +125,9 @@ final class PageMarkerView: UIView {
 /// La larghezza dello schermo su cui sta l'app, trovata attraverso la scena: prende il posto di `UIScreen.main`, superato in
 /// iOS 26 (giro «manutenzione, ordine e doppi controlli», 12 dicembre 2026). Serve solo come valore di partenza, finché la
 /// collezione non ha una larghezza sua. Prima la scena della vista, se è già in una finestra; poi la scena attiva in primo
-/// piano; poi una qualunque scena di finestre collegata. Su iPad e iPhone tutte le scene dell'app stanno sullo schermo del
-/// dispositivo, quindi il valore è lo stesso che dava `UIScreen.main`.
+/// piano; poi una qualunque scena di finestre collegata. Ovunque l'app costruisca una cella (una scena sola, collegata, sullo
+/// schermo del dispositivo) il valore coincide con quello di `UIScreen.main`; differisce solo senza nessuna scena (0) o con la
+/// finestra su uno schermo esterno (la larghezza di quello schermo), e la misura delle altezze non ne dipende (revisione del giro).
 @MainActor
 func larghezzaSchermoDellApp(per vista: UIView? = nil) -> CGFloat {
     if let schermo = vista?.window?.windowScene?.screen { return schermo.bounds.width }

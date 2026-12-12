@@ -76,8 +76,9 @@ final class RealPdfBenchTests: XCTestCase {
 
     /// Il nome del file d'origine di un volume del banco, dalla sua sigla (decisione 42 del maintainer: nel repo le sigle
     /// v01-v52, i nomi dei file solo nella corrispondenza del laboratorio, fuori dal repo; override via env
-    /// `SCABO_CORRISPONDENZA_VOLUMI`). `XCTSkip` se la corrispondenza non c'è (checkout senza laboratorio), come per il
-    /// corpus assente.
+    /// `SCABO_CORRISPONDENZA_VOLUMI`, che con `xcodebuild` arriva al processo dei test solo col prefisso `TEST_RUNNER_`, come
+    /// `SCABO_CORPUS_DIR`). `XCTSkip` se la corrispondenza non c'è (checkout senza laboratorio), come per il corpus assente: dove c'è
+    /// il corpus ma non la corrispondenza, questi test ora saltano.
     private func fileDelBanco(_ sigla: String) throws -> String {
         let percorso = ProcessInfo.processInfo.environment["SCABO_CORRISPONDENZA_VOLUMI"]
             ?? "/Users/lucascabini/Developer/scabopdf-gen-lab/banco/corrispondenza_volumi.json"
