@@ -103,7 +103,7 @@ final class RaffaelloCortinaPluginTests: XCTestCase {
     }
 
     func test_build_promotesNumberedCapsSection() {
-        // Il maiuscoletto numerato di Pubblico ministero ("6. QUARZI…", testo di prova) va promosso.
+        // Il maiuscoletto numerato di v40 ("6. QUARZI…", testo di prova) va promosso.
         let doc = raffaelloCortinaPlugin.build(
             extraction([cortinaBodyPage(0, head: "6. QUARZI BLU DEL BANCO DI PROVA")]),
             sourceName: "pm.pdf")

@@ -6,8 +6,8 @@
 //
 //  Scopo: FOTOGRAFARE cosa l'estrattore on-device `PdfKitExtractor` (PDFKit)
 //  cattura davvero, a livello di segnale grezzo, su tre documenti reali del
-//  corpus privato (patriarca_benazzo, marrone_istituzioni,
-//  mandrioli_carratta_vol_iii). Non è un test con verdetto: non asserisce nulla
+//  corpus privato (v27, v24,
+//  v19). Non è un test con verdetto: non asserisce nulla
 //  oltre "l'estrazione non lancia". Produce dump leggibili in
 //  /tmp/scabo_pdfkit_exploration/ che la sessione legge per redigere il report.
 //
@@ -21,7 +21,7 @@
 //    (B) Estrazione reale via `PdfKitExtractor().extract(...)` su un PDF-CAMPIONE
 //        di pagine consecutive (ricavato con PDFKit dall'originale): fornisce i
 //        fatti che richiedono il bbox (geometria via PDFSelection) e l'apparato
-//        note, incluso il confine cross-page sul Mandrioli.
+//        note, incluso il confine cross-page su v19.
 //
 //  Il campione (B) è un sottoinsieme RI-SERIALIZZATO: la palette autoritativa
 //  resta (A) sull'originale; (B) serve per bbox/note/dump per-span e per
@@ -301,21 +301,21 @@ final class PdfKitExplorationTests: XCTestCase {
 
     // MARK: - Test (un metodo per documento, così uno lento non blocca gli altri)
 
-    func test_explore_patriarca_benazzo() throws {
+    func test_explore_v27() throws {
         // 504 pagine, caso base. Finestra mid-body.
-        try explore(slug: "patriarca_benazzo", window: Array(40...47), noteSize: 8.0)
+        try explore(slug: "v27", window: Array(40...47), noteSize: 8.0)
     }
 
-    func test_explore_marrone_istituzioni() throws {
+    func test_explore_v24() throws {
         // 684 pagine. Stress COLORE: censimento whole-doc decide se PDFKit vede
         // la palette. Finestra ampia per intercettare § maroon, marcatori rossi
         // e, con un po' di fortuna, un capo verde.
-        try explore(slug: "marrone_istituzioni", window: Array(60...84), noteSize: 9.0)
+        try explore(slug: "v24", window: Array(60...84), noteSize: 9.0)
     }
 
-    func test_explore_mandrioli_vol_iii() throws {
+    func test_explore_v19() throws {
         // 498 pagine. Crash test NOTE cross-page (PyMuPDF: 1161 NOTE, 951 sintetiche
         // dal body+note splitter). Finestra densa di corpo+note.
-        try explore(slug: "mandrioli_carratta_vol_iii", window: Array(70...94), noteSize: 9.0)
+        try explore(slug: "v19", window: Array(70...94), noteSize: 9.0)
     }
 }

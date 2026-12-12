@@ -3,8 +3,7 @@
 //  ScaboCore
 //
 //  Ramo "appunti e dispense" generati dall'utente (campioni di calibrazione: gli
-//  export Google Docs "Appunti Teoria generale", "Istituzioni privato II", "Diritto
-//  processuale civile vol. 3", "Voce Imprenditore EdD").
+//  export Google Docs v03, v15, v22, v31).
 //
 //  ── Perché un ramo separato e non il tronco ─────────────────────────────────────
 //

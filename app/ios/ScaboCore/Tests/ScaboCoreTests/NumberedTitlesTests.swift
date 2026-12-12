@@ -123,7 +123,7 @@ final class NumberedTitlesTests: XCTestCase {
     }
 
     func test_bodySize_depth2_fullWidthProse_isNotTitle() {
-        // Paragrafo di prosa numerato a tutta giustezza (Rivista DPC 4-2020, Lineamenti p.482).
+        // Paragrafo di prosa numerato a tutta giustezza (v29, v36 p.482).
         let items = run([
             bodyLine("…fine del paragrafo.", yTop: 500),
             bodyLine("1.1. Le osservazioni che qui raccolgo riguardano questioni della", yTop: 480, width: 296),
@@ -148,7 +148,7 @@ final class NumberedTitlesTests: XCTestCase {
     }
 
     func test_bodySize_multiline_hangingIndentAfterGap_isTitle() {
-        // Forma di Rizzo p.260 (testo inventato): stacco 20,7 pt, continuazioni rientrate di 14,2 pt, chiusura su riga corta.
+        // Forma di v52 p.260 (testo inventato): stacco 20,7 pt, continuazioni rientrate di 14,2 pt, chiusura su riga corta.
         let items = run([
             bodyLine("…nel processo penale.", yTop: 520, width: 120),
             line([("2.1.1. Speranze e timori fondati: la portata della piena da parte", body)], yTop: 488, width: 296),
@@ -223,7 +223,7 @@ final class NumberedTitlesTests: XCTestCase {
     }
 
     func test_runningHeaderWithBigFolioAndSmallName_isNotTitle() {
-        // «2. Roberto Sacchi» (rivista 1720-951X): folio 14 pt, nome 9 pt su corpo 11.
+        // «2. Roberto Sacchi» (rivista v01-v02): folio 14 pt, nome 9 pt su corpo 11.
         let items = run([line([("2.", 14), (" Roberto Sacchi", 9)], yTop: 780, width: 116)])
         XCTAssertTrue(titles(items).isEmpty)
     }

@@ -128,7 +128,7 @@ final class RunningHeaderFurnitureTests: XCTestCase {
 
     /// Una testatina che APRE una regione d'apparato esclusa (indice dei nomi/sentenze) NON
     /// va rimossa: il rilevatore d'apparato la usa per aprire la regione (pagine escluse dal
-    /// flusso). Toglierla farebbe LEGGERE l'indice (regressione Mosconi INDEX_ENTRY 26→1).
+    /// flusso). Toglierla farebbe LEGGERE l'indice (regressione v26 INDEX_ENTRY 26→1).
     func test_excludedApparatusRegionHeader_notRemovedAsFurniture() {
         var sp: [Int: [PdfTextLine]] = [:]
         for p in 0..<4 {  // 4 pagine < minPages(6): solo il nuovo canale potrebbe prenderla,

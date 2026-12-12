@@ -89,7 +89,7 @@ final class GlossRecognitionTests: XCTestCase {
 
     // stima colonna ROBUSTA: una riga corpo-larga con x0 anomalo (bordo pagina) NON
     // deve collassare il bordo-colonna e far sfuggire la glossa (causa reale delle
-    // sfuggite del Torrente: colX0 stimato a ~9 col min invece di ~100 con la mediana).
+    // sfuggite di v30: colX0 stimato a ~9 col min invece di ~100 con la mediana).
     func test_outlierBodyLine_doesNotHideGloss() {
         var lines = bodyLines(6)  // colonna a x0=100, x1=450
         // outlier: riga corpo-larga che parte dal bordo sinistro (x0=9)

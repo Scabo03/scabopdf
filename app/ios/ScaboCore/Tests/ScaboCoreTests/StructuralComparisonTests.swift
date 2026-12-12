@@ -261,7 +261,7 @@ final class StructuralComparisonTests: XCTestCase {
 
     /// TS: "resolves a known slug and rejects an unknown one".
     func test_registry_resolveSlug() {
-        XCTAssertEqual(corpusEntryForSlug("manuale_del_marrone_pdf")?.corpusId, "marrone")
+        XCTAssertEqual(corpusEntryForSlug("v24_pdf")?.corpusId, "v24")
         XCTAssertNil(corpusEntryForSlug("nope"))
     }
 
@@ -305,9 +305,9 @@ final class StructuralComparisonTests: XCTestCase {
     /// NSNumber JSONSerialization path) and feeds it into a well-formed comparison
     /// against a real Layer-1 document (the on-device-capture side is POST-MAC).
     func test_endToEnd_realCategoryCounts_extractAndCompare() throws {
-        let url = SNAPSHOTS_DIR.appendingPathComponent("p014_baseline_marrone.json")
+        let url = SNAPSHOTS_DIR.appendingPathComponent("p014_baseline_v24.json")
         guard FileManager.default.fileExists(atPath: url.path) else {
-            throw XCTSkip("p014_baseline_marrone.json not present under pipeline/tests/snapshots/")
+            throw XCTSkip("p014_baseline_v24.json not present under pipeline/tests/snapshots/")
         }
         let data = try Data(contentsOf: url)
         let parsed = try JSONSerialization.jsonObject(with: data)
@@ -318,9 +318,9 @@ final class StructuralComparisonTests: XCTestCase {
         let doc = try loadBaselineDocument("xml_akn_baseline_legge_capitali.json")
         let report = buildStructuralComparison(
             document: doc,
-            fixtureSlug: "marrone",
-            corpusId: "marrone",
-            baselineFile: "p014_baseline_marrone.json",
+            fixtureSlug: "v24",
+            corpusId: "v24",
+            baselineFile: "p014_baseline_v24.json",
             baselineCategoryCounts: counts
         )
         XCTAssertTrue(report.baselineAvailable)

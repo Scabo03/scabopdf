@@ -343,7 +343,7 @@ func noteContinuation(_ s: String) -> Bool {
 /// sempre cifre di pagina/volume), queste aprono SOLO se la coda è una data — la
 /// restrizione neutralizza per costruzione la sentinella "39 van den Aardweg" (una nota
 /// NUOVA non inizia mai con una data nuda) e confina la fusione ai richiami spezzati dal
-/// salto pagina delle note dei manuali (misurato: 16 casi, tutti su Mandrioli 3/4; zero
+/// salto pagina delle note dei manuali (misurato: 16 casi, tutti su v19-v20; zero
 /// sugli altri 39 volumi, Estratto e codici compresi).
 let NOTE_CONT_COURT_ABBR: Set<String> = ["cass", "cost"]
 
@@ -464,8 +464,8 @@ func noteFollowsInOrigin(_ seg: ContentSegment, headLast: String) -> Bool {
 // in-corpo lo gestisce NoteBinding, qui non si tocca). Riconoscimento per PATTERN: cognome in
 // MAIUSCOLETTO (o AA.VV./ID. o iniziali+cognome) + virgola in testa, E uno stilema bibliografico
 // (", in ", "cit.", "a cura di", "p. N", "N ss.", rivista/enciclopedia, luogo di pubblicazione).
-// Stress su 0 falsi-positivi: Cortina (Delitti/PM), codici, DeJure, box Costituzionale,
-// Patriarca, Mosconi, Marotta → ZERO match (verificato sul campione). Gira DOPO
+// Stress su 0 falsi-positivi: Cortina (v34/v40), codici, DeJure, box v38,
+// v27, v26, v23 → ZERO match (verificato sul campione). Gira DOPO
 // `granularizeBody` (e quindi dopo `mergeNoteContinuations`): le bibliografie spezzate dal
 // salto pagina sono già ricucite in un'unica NOTE, che qui viene riconosciuta intera — le due
 // foglie non si pestano i piedi.
@@ -517,7 +517,7 @@ private let BIBLIO_INLINE_NOTE_MARKER = try! NSRegularExpression(
 /// parola in Title-case (maiuscola + minuscole) e altra prosa in minuscolo. È il segnale che il
 /// blocco PORTA CONTENUTO: una nota di piè che comincia con una citazione d'autore ma prosegue
 /// con un periodo discorsivo (forma inventata: "… cit., p. 1203. Una regola simile valeva …";
-/// Mandrioli vol. 3 nota 58, che il salto-pagina spezza dai suoi "(59)…(63)" perdendo così il
+/// v19 nota 58, che il salto-pagina spezza dai suoi "(59)…(63)" perdendo così il
 /// marcatore in linea). Una LISTA di bibliografia è nominale: i suoi punti sono abbreviazioni o
 /// fine-voce, e dopo un ";" o un "." viene un cognome in MAIUSCOLETTO (tutte maiuscole) — che
 /// questo pattern NON cattura (richiede minuscole dopo la maiuscola iniziale). Guardia di
@@ -534,7 +534,7 @@ private let BIBLIO_DISCURSIVE_PROSE = try! NSRegularExpression(
 /// (storico e particella), a differenza della guardia di prosa-discorsiva (che è ambigua con i
 /// SOTTOTITOLI dei libri — es. inventato "L'acqua pubblica. Storia e teoria" — e resta perciò confinata al
 /// solo ramo particella). Empiricamente, sul corpus di 40 volumi, colpisce SOLO le note-contenuto
-/// di Mandrioli vol. 3 con rinvio interno; ZERO su ogni altro volume, incluse le 97 voci
+/// di v19 con rinvio interno; ZERO su ogni altro volume, incluse le 97 voci
 /// genuine di bibliografia di Lezioni.
 private let BIBLIO_INTERNAL_XREF = try! NSRegularExpression(
     pattern: "(?:\\bv\\.|\\bcfr\\.|\\bvedi|\\bsi\\s+veda)\\s+(?:anche\\s+)?(?:oltre|retro|supra|infra)\\b"
@@ -547,7 +547,7 @@ private let BIBLIO_INTERNAL_XREF = try! NSRegularExpression(
 /// una nota con richiamo (marcatore in testa → esclusa) né una NOTA DISCORSIVA con rinvio interno
 /// (guardia di contenuto universale `BIBLIO_INTERNAL_XREF`). Due rami d'autore: (1) il predicato
 /// STORICO — ogni voce già riconosciuta resta accettata, ma ora protetta anch'essa dalla guardia
-/// universale di rinvio-interno (chiude le note-contenuto di Mandrioli vol. 3 che iniziavano con
+/// universale di rinvio-interno (chiude le note-contenuto di v19 che iniziavano con
 /// una citazione ma rinviano a "la nota N"); (2) il RECUPERO con particella staccata
 /// ("DE NICTOLIS"), con in più le due guardie del giro precedente (nessun marcatore in linea
 /// "(59) …"; nessuna prosa discorsiva) confinate a questo ramo perché la prosa-discorsiva è

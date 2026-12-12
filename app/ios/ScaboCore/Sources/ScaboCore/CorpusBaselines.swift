@@ -11,7 +11,8 @@
 //  fixture has a structural baseline (some snapshot families carry no
 //  category_counts, and a few corpora have no full-document structural snapshot);
 //  those set `baselineFile = nil` and the comparison degrades to a one-sided
-//  report. The slug and corpus id are content-free.
+//  report. The slug and corpus id are content-free: since 12 December 2026 they are the bank's neutral labels v01-v52
+//  (decision 42; the names live only in the lab's correspondence), and the baselines carry the same labels.
 //
 
 import Foundation
@@ -40,42 +41,42 @@ public struct CorpusBaselineEntry: Equatable, Sendable {
 /// snapshot is chosen. Verbatim from corpusBaselines.ts.
 public let CORPUS_BASELINES: [CorpusBaselineEntry] = [
     CorpusBaselineEntry(
-        captureSlug: "compendio_di_diritto_tributario_9788859825753_pdf",
-        corpusId: "tesauro",
+        captureSlug: "v32_pdf",
+        corpusId: "v32",
         baselineFile: nil,
-        note: "only a p040 matches-score snapshot exists for Tesauro; no category_counts baseline."
+        note: "only a p040 matches-score snapshot exists for v32; no category_counts baseline."
     ),
     CorpusBaselineEntry(
-        captureSlug: "corso_di_diritto_processuale_civile_i_9791221112382_pdf",
-        corpusId: "mandrioli_vol_i",
-        baselineFile: "p018_baseline_mandrioli_vol_i.json"
+        captureSlug: "v17_pdf",
+        corpusId: "v17",
+        baselineFile: "p018_baseline_v17.json"
     ),
     CorpusBaselineEntry(
-        captureSlug: "corso_di_diritto_processuale_civile_ii_9791221112399_pdf",
-        corpusId: "mandrioli_vol_ii",
+        captureSlug: "v18_pdf",
+        corpusId: "v18",
         baselineFile: nil,
         note: "no Vol. II structural snapshot in pipeline/tests/snapshots (only Vol. I and Vol. III)."
     ),
     CorpusBaselineEntry(
-        captureSlug: "diritto_internazionale_privato_e_processuale_i_9788859826859_pdf",
-        corpusId: "mosconi",
-        baselineFile: "p019_baseline_mosconi.json"
+        captureSlug: "v26_pdf",
+        corpusId: "v26",
+        baselineFile: "p019_baseline_v26.json"
     ),
     CorpusBaselineEntry(
-        captureSlug: "diritto_processuale_civile_vol_iv_9791221112924_pdf",
-        corpusId: "mandrioli_vol_iv",
+        captureSlug: "v20_pdf",
+        corpusId: "v20",
         baselineFile: nil,
         note: "no Vol. IV structural snapshot in pipeline/tests/snapshots (only Vol. I and Vol. III)."
     ),
     CorpusBaselineEntry(
-        captureSlug: "manuale_del_marrone_pdf",
-        corpusId: "marrone",
-        baselineFile: "p014_baseline_marrone.json"
+        captureSlug: "v24_pdf",
+        corpusId: "v24",
+        baselineFile: "p014_baseline_v24.json"
     ),
     CorpusBaselineEntry(
-        captureSlug: "manuale_di_diritto_privato_9788828829546_pdf",
-        corpusId: "torrente",
-        baselineFile: "p019_baseline_torrente.json"
+        captureSlug: "v30_pdf",
+        corpusId: "v30",
+        baselineFile: "p019_baseline_v30.json"
     ),
 ]
 

@@ -63,7 +63,7 @@ private let MANUAL_NUMBERED_STRICT_RE = try! NSRegularExpression(
     pattern: "^\\s*(?:§\\s*)?(\\d{1,3}(?:\\.\\d{1,2})*)\\.\\s+[A-ZÀ-Ý«“\"‘'(]")
 /// Titolo numerato in senso largo: solo su nodi che sono già intestazioni.
 private let MANUAL_NUMBERED_ANY_RE = try! NSRegularExpression(pattern: "^\\s*(?:§\\s*)?(\\d{1,3}(?:\\.\\d{1,2})*)\\.\\s+\\S")
-/// «§ N.» in grassetto (Torrente), anche «-bis/-ter».
+/// «§ N.» in grassetto (v30), anche «-bis/-ter».
 private let MANUAL_BOLD_PARAGRAPH_RE = try! NSRegularExpression(
     pattern: "^\\s*§\\s*\\d{1,4}(?:\\s?[-–]\\s?(?:bis|ter|quater|quinquies|sexies|septies|octies|novies|decies))?\\.\\s+\\S")
 /// Voce d'enumerazione: «A) …», «IV. …», «3) …».
@@ -293,7 +293,7 @@ func normalizeManualLevels(_ nodes: inout [NodeDict]) -> Int {
             while let top = stack.last {
                 if top.depth == nil {
                     // un titolo non numerato che non è un'unità e sta SOTTO il numerato (tipograficamente più piccolo) non è
-                    // né genitore né fratello: il numerato lo chiude (Marrone: il falso titolo «Nota» fra due «§» faceva
+                    // né genitore né fratello: il numerato lo chiude (v24: il falso titolo «Nota» fra due «§» faceva
                     // scendere tutti i «§» seguenti del capitolo, contro i segnalibri dell'editore).
                     if !top.unit, top.level > current { stack.removeLast(); continue }
                     // allo STESSO livello tipografico è un suo FRATELLO, non il genitore: è il titolo numerato a cui il

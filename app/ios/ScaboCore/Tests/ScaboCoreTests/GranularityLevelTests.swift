@@ -70,15 +70,15 @@ final class GranularityLevelTests: XCTestCase {
     func test_perDocument_overridesGlobal_andFallsBack() {
         let store = InMemoryKeyValueStore()
         // niente impostato → default
-        XCTAssertEqual(getDocumentGranularityLevel(store, documentId: "marotta"),
+        XCTAssertEqual(getDocumentGranularityLevel(store, documentId: "v23"),
                        DEFAULT_GRANULARITY_LEVEL)
         // globale impostato, doc no → eredita il globale
         setStoredGranularityLevel(store, .medium)
-        XCTAssertEqual(getDocumentGranularityLevel(store, documentId: "marotta"), .medium)
+        XCTAssertEqual(getDocumentGranularityLevel(store, documentId: "v23"), .medium)
         // override per-doc → vince sul globale, ma solo per quel documento
-        setDocumentGranularityLevel(store, documentId: "marotta", .veryCoarse)
-        XCTAssertEqual(getDocumentGranularityLevel(store, documentId: "marotta"), .veryCoarse)
-        XCTAssertEqual(getDocumentGranularityLevel(store, documentId: "torrente"), .medium,
+        setDocumentGranularityLevel(store, documentId: "v23", .veryCoarse)
+        XCTAssertEqual(getDocumentGranularityLevel(store, documentId: "v23"), .veryCoarse)
+        XCTAssertEqual(getDocumentGranularityLevel(store, documentId: "v30"), .medium,
                        "l'override è scoped al documento, gli altri ereditano il globale")
     }
 

@@ -19,7 +19,7 @@
 //    del back-matter dell'app, ma la testatina conta anche se è mobilia e il titolo anche se porta il richiamo di una
 //    nota), con nodi NOTE; il modello gira su quelle pagine; dove non vede alcuna nota, i nodi NOTE senza marcatore
 //    diventano corpo (rietichettatura slot-preserving, guardia-marcatore).
-//  * Nota che scavalca la pagina (banco: MULTIPAGE di Lineamenti) — SPENTA nella politica del giro (`.giro`), dopo la
+//  * Nota che scavalca la pagina (banco: MULTIPAGE di v36) — SPENTA nella politica del giro (`.giro`), dopo la
 //    rete sui 52 volumi. La scelta delle coppie col predicato di ricucitura dell'app (`officinaNoteTailContinuesHead`)
 //    seleziona proprio le note che l'app GIÀ ricuce da sé nell'aggancio delle note (`NoteBinding`): lì l'innesto non
 //    serve. E il riconoscimento delle righe della coda per contenimento del testo normalizzato (porto fedele del banco,

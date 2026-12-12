@@ -475,10 +475,10 @@ final class ContinuousReadingViewTests: XCTestCase {
         }
     }
 
-    // MARK: - 10. Fixture reale patriarca_benazzo (skip se assente)
+    // MARK: - 10. Fixture reale v27 (skip se assente)
 
-    func test_realFixture_patriarca_rendersBodyInReadingOrder() throws {
-        let fixture = Self.privateFixtureURL("patriarca_benazzo")
+    func test_realFixture_v27_rendersBodyInReadingOrder() throws {
+        let fixture = Self.privateFixtureURL("v27")
         try XCTSkipUnless(
             FileManager.default.fileExists(atPath: fixture.path),
             "Fixture privato assente: \(fixture.path) — vedi pipeline/tests/fixtures/README.md")
@@ -486,7 +486,7 @@ final class ContinuousReadingViewTests: XCTestCase {
         addTeardownBlock { try? FileManager.default.removeItem(at: sample) }
 
         let extraction = try PdfKitExtractor().extract(fromUri: sample.absoluteString)
-        let document = buildDocumentFromPdf(extraction, sourceName: "patriarca_benazzo.pdf")
+        let document = buildDocumentFromPdf(extraction, sourceName: "v27.pdf")
         let bodySegments = ContinuousBodyBuilder.bodySegments(from: document)
         let content = try ContinuousBodyBuilder.bodyPaginatedContent(from: document)
 
@@ -494,7 +494,7 @@ final class ContinuousReadingViewTests: XCTestCase {
         view.render(content)
         view.layoutIfNeeded()
 
-        XCTAssertGreaterThan(view.renderedSegmentCount, 0, "patriarca (monocolonna) deve produrre corpo")
+        XCTAssertGreaterThan(view.renderedSegmentCount, 0, "v27 (monocolonna) deve produrre corpo")
         XCTAssertEqual(view.currentSegments.map { $0.id }, bodySegments.map { $0.id },
                        "ordine di lettura preservato dal modello alla view")
         for i in view.currentSegments.indices {

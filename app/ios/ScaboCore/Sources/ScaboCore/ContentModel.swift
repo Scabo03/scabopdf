@@ -64,7 +64,7 @@ public struct ContentSegment: Codable, Equatable, Sendable {
     /// flusso un paragrafo viene ricucito attraverso il salto pagina e poi affettato in blocchi di
     /// lettura (`node_X#k`): tutte le fette ereditavano la pagina della TESTA del paragrafo, così
     /// l'indicatore restava indietro di tutte le pagine attraversate (misurato: fino a 12 pagine
-    /// su «Lezioni di giustizia amministrativa»). Portando la pagina sul segmento, ogni fetta
+    /// su v16). Portando la pagina sul segmento, ogni fetta
     /// dichiara la pagina su cui il suo testo comincia davvero.
     public var sourcePage: Int?
     /// Questo segmento di CORPO apre un PARAGRAFO dell'editor (documento monotipografico: Pages, Word,

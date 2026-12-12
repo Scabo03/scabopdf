@@ -69,8 +69,8 @@ let RIVISTA_DPC_TRIM_TOLERANCE = 12.0
 /// Firma della famiglia Giappichelli/Photoshop (foglia-pacchetto gated
 /// `isGiappichelliPhotoshop`). Il producer è la chiave portante: "Adobe Photoshop …
 /// Image Conversion" è unico nel corpus a questa filiera e separa la famiglia dai
-/// volumi che condividono la sola geometria 482×680 (Torrente/Elementi UE = PDFsharp,
-/// Patriarca = producer vuoto, 1720-951X = itext) e dall'Estratto (Acrobat). Il
+/// volumi che condividono la sola geometria 482×680 (v30/v12 = PDFsharp,
+/// v27 = producer vuoto, v01-v02 = itext) e dall'Estratto (Acrobat). Il
 /// frammento "Adobe Photoshop" copre sia la variante "for Windows" sia "for Macintosh".
 let GIAPPICHELLI_PS_PRODUCER_FRAGMENT = "Adobe Photoshop"
 /// Geometria della famiglia (pt): corroborazione della firma producer.
@@ -94,8 +94,8 @@ let COLOR_SATURATION_MIN = 40
 let COLOR_HEADING_MIN_RATIO = 0.95
 /// Page bands (fraction of height) where running furniture lives. `TOP_BAND` è
 /// 0.85 (non 0.9) perché molte testatine correnti siedono appena sotto il decile
-/// più alto: su "Delitti in prima pagina" il titolo-libro corre a yFrac≈0.883 e su
-/// Mosconi la testatina "Il diritto internazionale privato N" è analoga; col 0.9
+/// più alto: su v34 il titolo-libro corre a yFrac≈0.883 e su
+/// v26 la testatina col titolo del libro e il numero di pagina è analoga; col 0.9
 /// sfuggivano alla banda e finivano lette (annuncio "Nota." + intrusione del titolo
 /// in mezzo al primo paragrafo — collaudo d'orecchio, bug 1/2). La discriminazione
 /// resta per NORMA RICORRENTE (stesso testo normalizzato su ≥ 15% delle pagine): una
@@ -163,17 +163,17 @@ let FURNITURE_BOTTOM_BAND = 0.28
 
 // ── Riga del folio + testatine lunghe (giro «testatine», 2026-10-07, docs/TESTATINE_MISURA_STRUTTURA.md) ──
 // La misura di struttura (verità PyMuPDF indipendente) ha censito 1.853 righe-mobilia lette come
-// contenuto sui 52 volumi (iOS 27; 1.977 su 26.5): Rizzo 90 testatine di capitolo lette «Nota.», Marrone
-// 154 piè di pagina «Pag. N-M» letti come intestazioni di primo livello (148), Mandrioli 3 197 testatine
+// contenuto sui 52 volumi (iOS 27; 1.977 su 26.5): v52 90 testatine di capitolo lette «Nota.», v24
+// 154 piè di pagina «Pag. N-M» letti come intestazioni di primo livello (148), v19 197 testatine
 // di paragrafo lette NOTE/HEADING_4. Tre cause, tutte nel tronco: (a) il tetto di 60 caratteri è un `continue` che
 // precede ANCHE i canali ancorati (σ≈0 su ≥3 pagine), così una testatina di capitolo lunga 66-70
 // caratteri non è mai candidata; (b) la testatina che porta il TITOLO DEL PARAGRAFO cambia ogni 1-2
 // pagine e nessun canale di ricorrenza può prenderla; (c) il piè di pagina più grande del corpo
-// (Marrone, 16 pt blu) frammentato in quattro norme da PDFKit (con/senza folio fuso, con/senza
+// (v24, 16 pt blu) frammentato in quattro norme da PDFKit (con/senza folio fuso, con/senza
 // intervallo) resta sotto il pavimento del 15 % e il canale ancorato lo rifiuta per taglia.
 // Il segnale che le unisce è il FOLIO: la testatina sta sulla stessa riga del numero di pagina (fuso
-// come primo/ultimo token — Rizzo, Mandrioli, Marrone su iOS 27 — oppure come riga a parte alla stessa
-// quota — Marrone su iOS 26.5, Patriarca, Nomofanie, Elementi UE). Il folio è riconosciuto per
+// come primo/ultimo token — v52, v17-v20, v24 su iOS 27 — oppure come riga a parte alla stessa
+// quota — v24 su iOS 26.5, v27, v39, v12). Il folio è riconosciuto per
 // PROGRESSIONE (v = pagina + scarto stabile su ≥ `FOLIO_ROW_MIN_PAGES`) e la sua quota è ANCORATA
 // (σ < LOCK fra le pagine): una riga di corpo non condivide mai la quota ancorata del folio (censito
 // sul corpus: zero righe lunghe di corpo sulla riga del folio; le sole righe > 90 caratteri sono fusioni
@@ -249,10 +249,10 @@ struct Profile {
     var isCodici: Bool = false
     /// Gate della foglia-pacchetto famiglia Giappichelli/Photoshop: vero SOLO sui volumi
     /// prodotti dalla filiera "Adobe Photoshop -- Image Conversion" a geometria ~482×680
-    /// (Lezioni di giustizia amministrativa, Mandrioli 1-4, Mercato finanziario/unico,
-    /// Diritto penale Appunti/Lineamenti, Costituzionale, Nomofanie). La firma producer
+    /// (v16, v17-v20, v14/v25,
+    /// v35/v36, v38, v39). La firma producer
     /// esclude per costruzione l'Estratto (Acrobat) e i volumi PDFsharp/itext/empty che
-    /// condividono la sola geometria 482×680 (Torrente, Elementi UE, Patriarca, 1720-951X).
+    /// condividono la sola geometria 482×680 (v30, v12, v27, v01-v02).
     /// Quando vero, `pageItems` promuove i titoli di paragrafo "§ N. Titolo" a HEADING_4 e
     /// `assembleDocument` toglie dal parlato le testatine correnti "§ N. Titolo <pagina>".
     /// Le regole sono keyed sul marcatore § (presente solo su Lezioni nella famiglia) →
@@ -525,7 +525,7 @@ func estimateProfile(_ extraction: PdfExtraction) -> Profile {
 
     // Gate foglia titoli-Estratto: firma "CAPITOLO N" seguito (entro poche righe) da un
     // titolo TUTTO MAIUSCOLO a taglia distintamente > corpo (≈ corpo×1.04). È la co-occorrenza
-    // specifica dell'Estratto: Mandrioli ha CAPITOLO N ma il titolo è a corpo×1.0 (e già
+    // specifica dell'Estratto: v17-v20 ha CAPITOLO N ma il titolo è a corpo×1.0 (e già
     // HEADING_3); gli altri non hanno il titolo-maiuscolo-più-grande. Co-occorrenza, non la
     // sola taglia: confina la foglia a quel volume/famiglia.
     var isEstratto = false
@@ -574,8 +574,8 @@ func estimateProfile(_ extraction: PdfExtraction) -> Profile {
     // Gate della foglia-pacchetto famiglia Giappichelli/Photoshop: producer
     // "Adobe Photoshop … Image Conversion" (unico nel corpus a questa filiera) +
     // geometria ~482×680. Il producer è portante: da solo separa la famiglia dai
-    // volumi che condividono la sola geometria (Torrente/Elementi UE = PDFsharp,
-    // Patriarca = empty, 1720-951X = itext) e dall'Estratto (Acrobat). La geometria è
+    // volumi che condividono la sola geometria (v30/v12 = PDFsharp,
+    // v27 = empty, v01-v02 = itext) e dall'Estratto (Acrobat). La geometria è
     // corroborazione. Il font (SimonciniGaramondStd) NON è usabile: on-device PDFKit
     // ripiega su "Helvetica" per ogni span (vedi debt-lowlevel-font-extraction).
     let isGiappichelliPhotoshop =
@@ -661,7 +661,7 @@ private func opensExcludedApparatusRegion(_ text: String) -> Bool {
 
 /// La riga di PDFKit unisce due righe FISICHE: gli span con testo stanno su fasce verticali disgiunte (nessuna
 /// sovrapposizione oltre mezzo punto). Succede quando PDFKit fonde la testatina o il piè con una riga di contenuto
-/// (Marrone su iOS 26.5: l'ultima riga di corpo + «Pag.» + folio; Costituzionale: la testatina + un titolo vero).
+/// (v24 su iOS 26.5: l'ultima riga di corpo + «Pag.» + folio; v38: la testatina + un titolo vero).
 /// Un richiamo in apice o un capolettera si sovrappongono alla fascia della riga e non contano.
 func lineJoinsDisjointRows(_ line: PdfTextLine) -> Bool {
     let bands = line.spans.filter { !jsTrim($0.text).isEmpty }
@@ -771,7 +771,7 @@ func detectFurniture(_ extraction: PdfExtraction) -> Set<String> {
                     }
                 }
                 // Regola d'oro: una riga di banda che porta CONTENUTO in più — qui le lettere di un elenco del
-                // corpo che PDFKit ha fuso con la testatina (Nomofanie) — resta, anche se è sulla riga del folio:
+                // corpo che PDFKit ha fuso con la testatina (v39) — resta, anche se è sulla riga del folio:
                 // meglio una testatina letta che una lettera d'elenco persa.
                 bandRows.append(BandRow(key: key, page: page.pageIndex, yFrac: yFrac, substantial: isSubstantial(sm.text),
                                         excluded: opensExcludedApparatusRegion(sm.text)
@@ -863,7 +863,7 @@ func detectFurniture(_ extraction: PdfExtraction) -> Set<String> {
     // non apre una regione d'apparato.
     // Lo scarto folio−pagina della riga del folio ha il pavimento dello SLOT (5 %), non quello del canale
     // folio (15 %): la quota ancorata è già la guardia. Serve quando il folio stampato riparte più volte nel
-    // volume (Marrone: ristampa in cinque tomi, cinque scarti da ~45-77 pagine, sotto il 15 % su iOS 26.5).
+    // volume (v24: ristampa in cinque tomi, cinque scarti da ~45-77 pagine, sotto il 15 % su iOS 26.5).
     let slotMinPages = max(FOLIO_ROW_MIN_PAGES, Int((Double(extraction.pageCount) * FOLIO_ROW_MIN_FRACTION).rounded(.up)))
     let rowOffsets = Set(offsetPages.compactMap { $0.value.count >= slotMinPages ? $0.key : nil })
     let folioRows = (bareFolioRows + fusedFolioLines).filter { rowOffsets.contains($0.value - $0.page) }
@@ -882,11 +882,11 @@ func detectFurniture(_ extraction: PdfExtraction) -> Set<String> {
         for folio in slotRows {
             // La riga-folio che APRE una regione d'apparato esclusa («Indice della giurisprudenza 587») resta: il
             // rilevatore d'apparato la usa per aprire la regione (le cui pagine sono escluse dalla lettura); toglierla
-            // qui farebbe LEGGERE l'indice (regressione vista su Mosconi: +325 segmenti di indice).
+            // qui farebbe LEGGERE l'indice (regressione vista su v26: +325 segmenti di indice).
             // Regola d'oro (giro «titoli e testatine»): una riga che PDFKit ha fuso con una riga di CONTENUTO (fasce
             // verticali disgiunte, `lineJoinsDisjointRows`) non si toglie mai — toglierla intera cancellava il
-            // contenuto (Marrone su iOS 26.5: 64 righe di corpo col «Pag.» in coda; Costituzionale: cinque titoli
-            // veri sotto la testatina; Elementi UE: un numero di paragrafo). Meglio la testatina letta.
+            // contenuto (v24 su iOS 26.5: 64 righe di corpo col «Pag.» in coda; v38: cinque titoli
+            // veri sotto la testatina; v12: un numero di paragrafo). Meglio la testatina letta.
             if !excludedKeys.contains(folio.key), !folio.joinsRows { furniture.insert(folio.key) }
             for r in rowsByPage[folio.page] ?? [] where r.key != folio.key && r.substantial && !r.excluded && !r.joinsRows
                 && abs(r.yFrac - folio.yFrac) < RUNNING_HEADER_POSITION_LOCK {
@@ -984,7 +984,7 @@ private let LIST_MARKER_TOKEN_RE = try! NSRegularExpression(pattern: "^(?:[a-z]|
 
 /// Vero se la riga ha uno span alla TAGLIA DEL CORPO (±0,3) fatto solo di marcatori d'elenco («a)», «b)»,
 /// «iv)»): è la firma di una fusione di PDFKit fra la testatina (più piccola) e le lettere di un elenco
-/// del corpo che stanno alla stessa quota (giro «ancore», Nomofanie pp. 62-63). Guardia la più stretta
+/// del corpo che stanno alla stessa quota (giro «ancore», v39 pp. 62-63). Guardia la più stretta
 /// possibile: serve lo span a taglia di corpo E che contenga soltanto marcatori.
 func carriesBodyListMarkers(_ line: PdfTextLine, bodySize: Double) -> Bool {
     guard bodySize > 0 else { return false }
@@ -1102,7 +1102,7 @@ func coloredParagraphLineIndices(_ lines: [LineSummary], _ profile: Profile, pag
 }
 
 /// Riga che è SOLO un indirizzo web o di posta (colophon, retro di copertina): mai un titolo, anche se grande o
-/// colorata (giro «titoli e testatine»: cinque titoli falsi così su Mandrioli 3-4, due Riviste, Costituzionale).
+/// colorata (giro «titoli e testatine»: cinque titoli falsi così su v19-v20, due Riviste, v38).
 private let URL_OR_MAIL_LINE_RE = try! NSRegularExpression(
     pattern: "^\\s*(?:(?:https?://|www\\.)\\S+|[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+)\\s*$", options: [.caseInsensitive])
 
@@ -1274,12 +1274,12 @@ let BACK_MATTER_REGION_FLOOR = 30
 /// scartare un'intera pagina di corpo (densa) che citasse un marcatore di colophon.
 let COLOPHON_MAX_CONTENT_LINES = 20
 /// Frazione minima di righe-voce (che finiscono in un riferimento di pagina) perché
-/// una pagina conti come "FORTEMENTE strutturata a indice": indice fonti Marotta
-/// ~0.5, corpo Marotta ≤0.28. È la soglia per la continuazione di regione senza
+/// una pagina conti come "FORTEMENTE strutturata a indice": indice fonti v23
+/// ~0.5, corpo v23 ≤0.28. È la soglia per la continuazione di regione senza
 /// testatina (le pagine successive dell'indice fonti, senza titolo).
 let INDEX_PAGE_MIN_ENTRY_FRACTION = 0.35
 /// "DEBOLMENTE strutturata a indice": frazione bassa MA con un numero assoluto alto
-/// di righe-voce — le voci multi-riga (Mosconi sentenze: frac ~0.27, ma ~30 righe-voce
+/// di righe-voce — le voci multi-riga (v26 sentenze: frac ~0.27, ma ~30 righe-voce
 /// per pagina). Distingue una pagina d'indice da una pagina di corpo con un titolo
 /// ambiguo ("Le fonti" di un capitolo: frac 0.04, 2 righe-voce). Serve a CONFERMARE
 /// la testatina/titolo prima di aprire la regione o scartare: un titolo da solo non basta.
@@ -1305,7 +1305,7 @@ enum BackMatterHeading { case nameIndex, analytical, bibliography }
 
 // `(?:\d{1,4}\s+)?` tollera il FOLIO incollato a inizio testatina ("554 Indice
 // cronologico delle sentenze citate"): la testatina RIPETUTA sulle pagine d'indice è
-// il segnale più robusto quando le voci sono multi-riga (Mosconi sentenze: ogni voce
+// il segnale più robusto quando le voci sono multi-riga (v26 sentenze: ogni voce
 // si avvolge su 3-6 righe, solo l'ultima finisce nel riferimento → frazione di
 // righe-voce bassa, ~0.27, sotto la soglia di struttura; la testatina la riconosce).
 /// Titolo di un indice DEI NOMI / DELLE FONTI / DELLE SENTENZE (apparato, scartabile).
@@ -1361,7 +1361,7 @@ func isBackMatterIndexStructured(_ content: [LineSummary]) -> Bool {
     return Double(entries) / Double(content.count) >= INDEX_PAGE_MIN_ENTRY_FRACTION
 }
 
-/// DEBOLE: frazione bassa ma molte righe-voce in assoluto (voci multi-riga, Mosconi
+/// DEBOLE: frazione bassa ma molte righe-voce in assoluto (voci multi-riga, v26
 /// sentenze). CONFERMA che una pagina col titolo/testatina di indice è davvero un
 /// indice, non un capitolo che si apre con un titolo ambiguo ("Le fonti": frac 0.04,
 /// 2 righe-voce → fallisce → NON è apparato, resta letto).
@@ -1423,10 +1423,10 @@ func detectBackMatterApparatus(
             continue
         }
         // 2) Regione indice-nomi → INDEX_ENTRY se la pagina è CONFERMATA indice: titolo/
-        //    testatina + debolmente strutturata (voci multi-riga, Mosconi sentenze ~0.27
-        //    ma ~30 righe-voce), OPPURE fortemente strutturata (indice fonti Marotta ~0.5,
+        //    testatina + debolmente strutturata (voci multi-riga, v26 sentenze ~0.27
+        //    ma ~30 righe-voce), OPPURE fortemente strutturata (indice fonti v23 ~0.5,
         //    pagine di continuazione senza testatina). La struttura da sola NON distingue
-        //    l'indice dal corpo fitto di note (Mosconi corpo ~0.45 > indice ~0.27): è la
+        //    l'indice dal corpo fitto di note (v26 corpo ~0.45 > indice ~0.27): è la
         //    regione (titolo esplicito + conferma per-pagina) il discriminatore.
         if region == .nameIndex, (headingThisPage == .nameIndex && weak) || strong {
             result[pageIndex] = .INDEX_ENTRY
@@ -1500,7 +1500,7 @@ public func officinaAnalyticalIndexPages(_ extraction: PdfExtraction) -> [Int] {
 // Rifinitura trasversale (riusa il riconoscitore-indici del back-matter sullo scope
 // iniziale). Il front-matter già scarta gli indici a leader puntinato (TOC_GENERAL) e
 // il colophon; restavano LETTI per astensione gli indici/sommari iniziali SENZA leader
-// ("Titolo … pag. NN": Mandrioli, Marotta). Li si recupera con lo STESSO principio del
+// ("Titolo … pag. NN": v17-v20, v23). Li si recupera con lo STESSO principio del
 // back-matter: ancoraggio al TITOLO di sezione (INDICE/SOMMARIO) + guardia di struttura
 // (≥ righe-voce: `isWeaklyBackMatterIndexStructured`). Un titolo da solo NON apre la
 // regione (lezione "Le fonti"): la PREFAZIONE/INTRODUZIONE/PREMESSA è prosa piena,
@@ -1662,7 +1662,7 @@ enum GenItem {
 // condivisa con NoteBinding e build) così la struttura è coerente per entrambi.
 
 // Banda capitolo STRETTA attorno alla firma esatta dell'Estratto (12.48/12.0 = 1.040). Stretta
-// per ESCLUDERE i Giappichelli con CAPITOLO N ma titolo ad altra taglia: Mandrioli ha i titoli a
+// per ESCLUDERE i Giappichelli con CAPITOLO N ma titolo ad altra taglia: v17-v20 ha i titoli a
 // 13.02/10.98 = 1.186 e sotto-titoli a 1.093 — entrambi fuori da [1.03, 1.06]. La co-occorrenza
 // CAPITOLO + titolo-maiuscolo-IN-QUESTA-BANDA è la firma confinante (gate isEstrattoChrome).
 let ESTRATTO_CHAPTER_RATIO_LO = 1.03
@@ -2010,7 +2010,7 @@ func pageItems(
     // profilo non porta regole mirate (ogni altro documento) gli item tornano invariati e il codice delle regole non gira.
     // Note col numero emesso prima del testo (giro «rifiniture e cure per capacità», voce 2.4): la colonna dei richiami
     // rimessa in ordine di posizione accanto ai suoi testi. No-op dove le note sono già in ordine; sul banco cambia due
-    // volumi (Mosconi, Compendio di procedura penale), con le note giuste contro il PDF.
+    // volumi (v26, v06), con le note giuste contro il PDF.
     let withNoteOrder = reorderMarkerColumnNoteRuns(fused)
     // Titoli in grassetto alla taglia del corpo delle dispense Word (WordBoldTitles.swift): solo dove la firma regge.
     let withWordBold = profile.wordBoldTitles ? recognizeWordBoldTitles(withNoteOrder, profile) : withNoteOrder
@@ -2242,8 +2242,8 @@ private func structHeadingLevel(_ keyword: String) -> Int {
 
 // ── Sezioni in maiuscoletto (giro «titoli e testatine», 2026-10-07) ──
 //
-// «Sezione prima – I PROCEDIMENTI …» (Mandrioli, 12 pt su corpo 11: sotto la soglia di taglia dei titoli) e
-// «SEZ. I: …» (Magnani, a volte letta come nota) restavano corpo: `STRUCT_HEADING_RE` vuole la parola-chiave
+// «Sezione prima – I PROCEDIMENTI …» (v17-v20, 12 pt su corpo 11: sotto la soglia di taglia dei titoli) e
+// «SEZ. I: …» (v51, a volte letta come nota) restavano corpo: `STRUCT_HEADING_RE` vuole la parola-chiave
 // tutta maiuscola e non conosce «SEZ.». Un nodo di corpo o di nota che apre con «Sezione»/«Sez.» (maiuscole o
 // minuscole) + un ordinale (romano, cifra, ordinale in lettere) + il titolo, lungo al più 140 caratteri e col
 // titolo almeno al 60 % in maiuscolo, è l'intestazione della sezione: HEADING_3. Il titolo in maiuscolo esclude
@@ -2283,7 +2283,7 @@ func promoteSectionLabels(_ nodes: inout [NodeDict]) -> Int {
 /// Dal giro «testatine» (2026-10-07) il ramo dell'intestazione di struttura vale anche per i nodi
 /// BODY: l'etichetta di capitolo in maiuscoletto («CAPITOLO II», «PARTE PRIMA», taglia 13-14 pt ma
 /// spezzata in tre span) finiva BODY e, una volta tolta la testatina corrente che la precedeva, la
-/// granularità la accodava senza punto alla frase precedente (Mandrioli 1 e 3). Come intestazione
+/// granularità la accodava senza punto alla frase precedente (v17 e v19). Come intestazione
 /// resta un elemento proprio e navigabile. Stessa firma e stessa guardia di lunghezza del ramo NOTE.
 func reclassifyCleanFamilies(_ nodes: inout [NodeDict]) -> (summary: Int, heading: Int) {
     var summaryCount = 0
@@ -2354,8 +2354,8 @@ func reclassifyEstrattoRunningHeaders(_ nodes: inout [NodeDict], _ profile: Prof
 // MARK: - Foglia-pacchetto famiglia Giappichelli/Photoshop (GATED isGiappichelliPhotoshop)
 //
 // Filiera "Adobe Photoshop -- Image Conversion" a geometria ~482×680 (Lezioni di giustizia
-// amministrativa, Mandrioli 1-4, Mercato finanziario/unico, Diritto penale Appunti/Lineamenti,
-// Costituzionale, Nomofanie). Due foglie indipendenti, entrambe keyed sul marcatore § (che nel
+// amministrativa, v17-v20, v14/v25, v35/v36,
+// v38, v39). Due foglie indipendenti, entrambe keyed sul marcatore § (che nel
 // corpus della famiglia compare SOLO su Lezioni → gli altri volumi restano byte-identici per
 // assenza di occorrenze, verificato al banco):
 //   • furniture: la testatina corrente "§ N. Titolo … <pagina>" (ripetuta in cima a ogni pagina,
@@ -2387,7 +2387,7 @@ func giappichelliIsSectionHeader(_ text: String) -> Bool {
 /// Guardie di precisione: NON una testatina (niente numero di pagina in coda), un SOLO
 /// marcatore § (esclude la testatina raddoppiata nel corpo "§ N. … § N. …"), NIENTE
 /// virgolette caporali «…» (una frase di corpo che CITA un "§ N" di legge apre una
-/// citazione tra caporali — es. Mandrioli "§ 8. In accoglimento…, «il giudice…» —; un
+/// citazione tra caporali — es. v17-v20 "§ 8. In accoglimento…, «il giudice…» —; un
 /// titolo di sezione non cita mai), lunghezza da titolo (≤ HEADING_MAX_CHARS), incipit
 /// MAIUSCOLO/apice.
 func giappichelliIsSectionTitle(_ text: String) -> Bool {

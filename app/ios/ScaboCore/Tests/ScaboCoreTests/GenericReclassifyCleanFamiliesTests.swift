@@ -38,7 +38,7 @@ final class GenericReclassifyCleanFamiliesTests: XCTestCase {
         XCTAssertEqual(out[0].type, .CHAPTER_SUMMARY)
     }
 
-    // MARK: - variante SENZA due punti ("SOMMARIO" secco, isolato): Estratto/Patriarca
+    // MARK: - variante SENZA due punti ("SOMMARIO" secco, isolato): Estratto/v27
 
     func test_sommario_noColon_uppercase_isolated_becomesChapterSummary() {
         let out = reclass([note("SOMMARIO")])
@@ -73,7 +73,7 @@ final class GenericReclassifyCleanFamiliesTests: XCTestCase {
         XCTAssertEqual(out[0].type, .NOTE)
     }
     func test_guard_sommarioWithPeriod_notReclassified() {
-        let out = reclass([note("Sommario.")])      // etichetta col punto (Nomofanie) → ambigua
+        let out = reclass([note("Sommario.")])      // etichetta col punto (v39) → ambigua
         XCTAssertEqual(out[0].type, .NOTE)
     }
     func test_guard_sommarioInSentence_notReclassified() {

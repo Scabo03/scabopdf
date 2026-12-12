@@ -28,7 +28,7 @@
 //
 //  ── File copyright FUORI dal repo ───────────────────────────────────────────────
 //
-//  I PDF veri (Marotta, Torrente, …) sono materiali protetti e NON entrano mai in
+//  I PDF veri (v23, v30, …) sono materiali protetti e NON entrano mai in
 //  git (`.gitignore` esclude `*.pdf` globalmente). Il banco li legge da una cartella
 //  LOCALE FUORI dal repo, configurabile via env `SCABO_CORPUS_DIR` (default: il
 //  workspace dev-time `scabopdf-triple-take/originals`). Su un checkout pulito senza
@@ -74,6 +74,21 @@ final class RealPdfBenchTests: XCTestCase {
             ?? "/Users/lucascabini/Developer/scabopdf-triple-take/originals"
     }
 
+    /// Il nome del file d'origine di un volume del banco, dalla sua sigla (decisione 42 del maintainer: nel repo le sigle
+    /// v01-v52, i nomi dei file solo nella corrispondenza del laboratorio, fuori dal repo; override via env
+    /// `SCABO_CORRISPONDENZA_VOLUMI`). `XCTSkip` se la corrispondenza non c'è (checkout senza laboratorio), come per il
+    /// corpus assente.
+    private func fileDelBanco(_ sigla: String) throws -> String {
+        let percorso = ProcessInfo.processInfo.environment["SCABO_CORRISPONDENZA_VOLUMI"]
+            ?? "/Users/lucascabini/Developer/scabopdf-gen-lab/banco/corrispondenza_volumi.json"
+        guard let dati = FileManager.default.contents(atPath: percorso),
+              let radice = try? JSONSerialization.jsonObject(with: dati) as? [String: Any],
+              let volumi = radice["volumi"] as? [String: String], let relativo = volumi[sigla] else {
+            throw XCTSkip("corrispondenza delle sigle del banco assente o senza \(sigla): \(percorso)")
+        }
+        return URL(fileURLWithPath: relativo).lastPathComponent
+    }
+
     /// Esegue la pipeline REALE su un PDF del corpus e ritorna documento + corpo
     /// paginato. `XCTSkip` se il file non c'è (checkout senza corpus).
     private func runRealPipeline(_ fileName: String) throws
@@ -103,17 +118,17 @@ final class RealPdfBenchTests: XCTestCase {
         return c
     }
 
-    // MARK: - Marotta (folio fuori-banda + indice due-colonne) — il minimo richiesto
+    // MARK: - v23 (folio fuori-banda + indice due-colonne) — il minimo richiesto
 
-    func test_marotta_realPipeline_loadsAndExposesStructure() throws {
-        let (doc, content) = try runRealPipeline("Marotta.pdf")
+    func test_v23_realPipeline_loadsAndExposesStructure() throws {
+        let (doc, content) = try runRealPipeline(try fileDelBanco("v23"))
         let cat = counts(doc)
         let bodySegments = content.pages.flatMap { $0.segments }.count
         let furnitureWarning = doc.warnings.first { $0.hasPrefix("plugin:generic:furniture_lines_removed_") } ?? "—"
 
-        // Reperto a terminale: i numeri reali che la pipeline produce su Marotta.
+        // Reperto a terminale: i numeri reali che la pipeline produce su v23.
         print("""
-            [BANCO Marotta — pipeline reale su simulatore iPad]
+            [BANCO v23 — pipeline reale su simulatore iPad]
               pagine PDF: \(doc.metadata.pages_pdf)
               nodi totali: \(doc.structure.count)  per categoria: \
             \(cat.map { "\($0.key.rawValue)=\($0.value)" }.sorted().joined(separator: " "))
@@ -125,18 +140,18 @@ final class RealPdfBenchTests: XCTestCase {
         // non banale. Le verifiche specifiche di folio/indice arrivano coi mattoni
         // A e B; qui si pinna che il banco SAPPIA caricare un PDF vero e leggere la
         // reading view risultante.
-        XCTAssertEqual(doc.metadata.pages_pdf, 206, "Marotta ha 206 pagine")
+        XCTAssertEqual(doc.metadata.pages_pdf, 206, "v23 ha 206 pagine")
         XCTAssertGreaterThan(doc.structure.count, 0, "la classificazione produce nodi")
         XCTAssertGreaterThan(bodySegments, 0, "la reading view espone segmenti di corpo")
     }
 
     // MARK: - Secondo volume denso (indice analitico) — se presente nel corpus
 
-    func test_torrente_realPipeline_loadsIfPresent() throws {
-        let (doc, content) = try runRealPipeline("Torrente.pdf")
+    func test_v30_realPipeline_loadsIfPresent() throws {
+        let (doc, content) = try runRealPipeline(try fileDelBanco("v30"))
         let bodySegments = content.pages.flatMap { $0.segments }.count
         print("""
-            [BANCO Torrente — pipeline reale su simulatore iPad]
+            [BANCO v30 — pipeline reale su simulatore iPad]
               pagine PDF: \(doc.metadata.pages_pdf)  nodi: \(doc.structure.count)  \
             segmenti di corpo: \(bodySegments)
             """)
@@ -725,10 +740,10 @@ final class RealPdfBenchTests: XCTestCase {
     /// resta valido della lezione della build 20, ora che la tolleranza al formato 3 è stata
     /// ritirata di proposito (vedi `minReadableCacheFormatVersion`).
     func test_cache_obsoleteFormat_degradesToReprocess_neverCrashes() throws {
-        let path = corpusDir + "/Marotta.pdf"
+        let path = corpusDir + "/" + (try fileDelBanco("v23"))
         guard FileManager.default.fileExists(atPath: path) else { throw XCTSkip("corpus assente") }
         let ex = try PdfKitExtractor().extract(fromUri: URL(fileURLWithPath: path).absoluteString)
-        let document = bindAndPlaceNotes(buildDocumentFromPdf(ex, sourceName: "Marotta.pdf"), ex).document
+        let document = bindAndPlaceNotes(buildDocumentFromPdf(ex, sourceName: "v23.pdf"), ex).document
         let content = try ContinuousBodyBuilder.bodyPaginatedContent(from: document)
         let tree = buildQuickConsultTree(document)
         let svc = LibraryService.shared
@@ -773,19 +788,19 @@ final class RealPdfBenchTests: XCTestCase {
 
     // MARK: - Aggancio note sulla pipeline reale: precisione + non-distruttività
 
-    /// Su Marotta (regime SMALLER): l'aggancio produce legami same-page, le note
+    /// Su v23 (regime SMALLER): l'aggancio produce legami same-page, le note
     /// restano LETTE (presenti) e il piazzamento non perde né duplica testo.
-    func test_marotta_noteBinding_boundAndNonDestructive() throws {
-        let path = corpusDir + "/Marotta.pdf"
+    func test_v23_noteBinding_boundAndNonDestructive() throws {
+        let path = corpusDir + "/" + (try fileDelBanco("v23"))
         guard FileManager.default.fileExists(atPath: path) else {
             throw XCTSkip("corpus assente: \(path) (vedi convenzione fixture).")
         }
         let ex = try PdfKitExtractor().extract(fromUri: URL(fileURLWithPath: path).absoluteString)
-        let raw = buildDocumentFromPdf(ex, sourceName: "Marotta.pdf")
+        let raw = buildDocumentFromPdf(ex, sourceName: "v23.pdf")
         let (placed, stats) = bindAndPlaceNotes(raw, ex)
 
         // Aggancio: qualche legame nella stessa pagina, nessun cross-page sospetto in eccesso.
-        XCTAssertGreaterThan(stats.boundSamePage, 0, "su Marotta alcuni richiami si agganciano alla nota della pagina")
+        XCTAssertGreaterThan(stats.boundSamePage, 0, "su v23 alcuni richiami si agganciano alla nota della pagina")
         XCTAssertGreaterThan(stats.footnotes, 0, "le note vengono spezzate in voci individuali")
         // Contabilità: ogni nota o è piazzata (breve/lunga) o resta in posizione.
         XCTAssertEqual(stats.placedShort + stats.placedLong + stats.unboundNotes, stats.footnotes,

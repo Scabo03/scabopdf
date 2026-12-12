@@ -65,7 +65,7 @@ final class GiappichelliFamilyTests: XCTestCase {
         // NON titolo: troppo lungo per essere un titolo di sezione
         XCTAssertFalse(giappichelliIsSectionTitle("§ 1. " + String(repeating: "A parola lunga ", count: 12)))
         // NON titolo: frase di corpo che CITA un "§ N" di legge e apre una citazione tra
-        // caporali «…» (il falso-positivo trovato su Mandrioli vol. 2 al banco). Un titolo di
+        // caporali «…» (il falso-positivo trovato su v18 al banco). Un titolo di
         // sezione non cita mai tra caporali.
         XCTAssertFalse(giappichelliIsSectionTitle(
             "§ 8. In accoglimento della domanda di proroga, «il custode delle chiuse"))

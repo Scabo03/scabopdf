@@ -44,7 +44,7 @@ final class BackMatterTests: XCTestCase {
     }
     /// `n` voci MULTI-RIGA (corte + citazione + riferimento): solo 1 riga su 3 finisce
     /// nel riferimento → frazione bassa (~0.3) ma ≥`n` righe-voce in assoluto. Riproduce
-    /// l'indice cronologico delle sentenze (Mosconi): la struttura forte da sola fallisce,
+    /// l'indice cronologico delle sentenze (v26): la struttura forte da sola fallisce,
     /// lo riconosce la testatina + struttura DEBOLE.
     private func citedSentenceEntries(_ n: Int, _ salt: String = "") -> [PdfTextLine] {
         (0..<n).flatMap { i in
@@ -100,7 +100,7 @@ final class BackMatterTests: XCTestCase {
     }
 
     // ── indice cronologico sentenze (voci MULTI-RIGA, frazione bassa) → via testatina ─
-    // Riproduce Mosconi: la struttura forte fallisce (~0.3 < 0.35), ma testatina +
+    // Riproduce v26: la struttura forte fallisce (~0.3 < 0.35), ma testatina +
     // struttura debole (≥10 righe-voce) lo riconoscono; anche la testatina col FOLIO.
     func test_citedSentencesMultiLine_caughtViaHeadingAndWeak() {
         let p1 = page(34, [line("INDICE CRONOLOGICO DELLE SENTENZE CITATE", 9)] + citedSentenceEntries(12))
@@ -208,7 +208,7 @@ final class BackMatterTests: XCTestCase {
     func test_midDocumentColophonLike_notInBackRegion_isRead() {
         // N=100: fmMax=30, backStart=max(30, 100-25)=75 → p50 è nel gap (non trattato).
         var pages = (0..<100).map { bodyPage($0) }
-        pages[50] = page(50, [line("ISBN 9788828829546", 9), line("© Copyright 2021 Editore S.p.A.", 9)])
+        pages[50] = page(50, [line("ISBN 9780000000002", 9), line("© Copyright 2021 Editore S.p.A.", 9)])
         let d = buildDocumentFromPdf(PdfExtraction(version: 2, pageCount: 100, pages: pages), sourceName: "bm.pdf")
         XCTAssertEqual(nodes(d, .ARTIFACT_STAMP).count, 0, "a metà (gap) il colophon-like NON è trattato")
     }

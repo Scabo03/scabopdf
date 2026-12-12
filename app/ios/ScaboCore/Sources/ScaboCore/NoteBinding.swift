@@ -12,17 +12,17 @@
 //
 //  Il marcatore di richiamo in-corpo esiste in tre regimi tipografici distinti; su
 //  PDFKit solo due sono recuperabili e vengono agganciati qui:
-//    • REGIME SMALLER (Mosconi, Marotta, …): il numerino è uno span a dimensione
+//    • REGIME SMALLER (v26, v23, …): il numerino è uno span a dimensione
 //      ridotta (≈0.55–0.65× il corpo). PDFKit espone la dimensione → rilevabile.
-//    • REGIME PAREN (Mandrioli, DeJure, …): il marcatore è "(N)" a dimensione del
+//    • REGIME PAREN (v17-v20, DeJure, …): il marcatore è "(N)" a dimensione del
 //      corpo dentro il testo. PDFKit dà il testo → rilevabile per regex.
 //  Esclusi by design perché PDFKit non li distingue (lo dichiariamo, non lo
 //  fingiamo — vedi docs/NOTES_BINDING.md):
-//    • REGIME RAISED/FLAT (Marrone, Torrente): numerino a STESSA dimensione del
+//    • REGIME RAISED/FLAT (v24, v30): numerino a STESSA dimensione del
 //      corpo, apice solo geometrico che PDFKit non riporta (yDelta=0). Le cifre
 //      nude a dimensione-corpo NON si agganciano MAI (sarebbero anni, quantità,
 //      numeri d'articolo): una nota agganciata male è peggio di una non agganciata.
-//    • Note marginali senza richiamo numerico in-testo (Torrente): nessun segnale.
+//    • Note marginali senza richiamo numerico in-testo (v30): nessun segnale.
 //
 //  Le note non agganciate NON vengono perse: restano lette nella loro posizione
 //  d'origine (fondo pagina), soltanto non spostate. Il metro `fedeltà-lettura` le
@@ -160,7 +160,7 @@ public struct AdjacentPageStitchCandidate: Codable, Equatable, Sendable {
 
 // MARK: - Costanti del segnale (calibrate in Fase 1b su PDFKit reale)
 
-/// Il marcatore SMALLER è sotto questa frazione del corpo (Mosconi ≈0.58, Marotta
+/// Il marcatore SMALLER è sotto questa frazione del corpo (v26 ≈0.58, v23
 /// ≈0.64; PDFKit a volte riporta dimensioni degeneri ~0.06pt — sempre < soglia).
 let MARKER_MAX_SIZE_RATIO = 0.75
 /// Un numero di nota plausibile sta in 1–3 cifre (≤ 999). Esclude per costruzione
@@ -201,7 +201,7 @@ public func bindAndPlaceNotes(
 ) -> (document: ScabopdfDocument, stats: NotePlacementStats) {
     var stats = NotePlacementStats()
 
-    // Niente note → niente da fare (Patriarca, Tesauro, atti puri).
+    // Niente note → niente da fare (v27, v32, atti puri).
     guard document.structure.contains(where: { $0.type == .NOTE || $0.type == .EDITORIAL_NOTE }) else {
         return (document, stats)
     }
@@ -690,7 +690,7 @@ func nonNoteContentBottom(_ items: [GenItem]) -> Double? {
 /// maiuscoletto (cognomi a corpo minore) né dei richiami in apice.
 func noteLineMaxSpanSize(_ line: LineSummary) -> Double {
     // solo gli span con lettere o cifre: una virgola o un trattino composti al corpo del testo dentro una riga di nota
-    // non sono il corpo della riga (giro «pulizia delle note», 2026-10-17: una continuazione vera di Magnani era respinta)
+    // non sono il corpo della riga (giro «pulizia delle note», 2026-10-17: una continuazione vera di v51 era respinta)
     line.spans.filter { $0.fontSize > 0 && $0.text.contains(where: { $0.isLetter || $0.isNumber }) }
         .map { $0.fontSize }.max() ?? 0
 }
@@ -858,7 +858,7 @@ func stitchAdjacentPageFootnotes(
         else if let bottom = tailBottom, !(tailFirst!.yTop < bottom) { reason = "coda non sotto il corpo" }
         else if let bottom = headBottom, !(headFirst!.yTop < bottom) { reason = "testa non sotto il corpo" }
         else if abs(noteLineMaxSpanSize(tailFirst!) - noteLineMaxSpanSize(headLast!)) > BODY_SIZE_TOLERANCE { reason = "corpo tipografico diverso" }
-        // La coda è aperta da una glossa a margine, o è la glossa da sola (Mandrioli: la glossa stampata nel margine accanto
+        // La coda è aperta da una glossa a margine, o è la glossa da sola (v17-v20: la glossa stampata nel margine accanto
         // alle note, che l'estrazione mette in testa al nodo o legge come un nodo di note a sé). Ricucirla porterebbe la
         // glossa dentro la nota: la nota resta aperta.
         else if tailStartsWithMarginGloss(
@@ -1060,7 +1060,7 @@ func noteColumnLeft(_ nodes: [[LineSummary]]) -> Double? {
 }
 
 /// Vero se il nodo di note comincia con una GLOSSA A MARGINE, o è fatto della sola glossa (giro «pulizia delle note»,
-/// 2026-10-17; misurato sui Mandrioli: 25 code così, con la glossa stampata nel margine sinistro accanto alle note, che
+/// 2026-10-17; misurato su v17-v20: 25 code così, con la glossa stampata nel margine sinistro accanto alle note, che
 /// l'estrazione mette in testa al nodo o legge come un nodo di note a sé). La firma: le righe in testa al nodo stanno a una
 /// stessa ascissa, a sinistra della colonna del corpo della pagina (`bodyLeft`) di più di `NOTE_COLUMN_OUTSIDE_TOLERANCE`
 /// (nel margine), e poi
@@ -1094,7 +1094,7 @@ enum MarginGlossSeparation: Equatable {
 /// Separa le righe della glossa a margine in testa a un nodo di note (la firma di `tailStartsWithMarginGloss`, che il
 /// chiamante ha già verificato: righe in testa alla stessa ascissa, nel margine a sinistra della colonna del corpo) dal
 /// resto della PRIMA nota individuale del nodo, con la stessa regola di `splitFootnotes` (`footnoteLineRanges`): giro
-/// «chiusura del capitolo note» (2026-10-18, decisione 2 del maintainer). Misurato sui Mandrioli: delle 25 code fermate
+/// «chiusura del capitolo note» (2026-10-18, decisione 2 del maintainer). Misurato su v17-v20: delle 25 code fermate
 /// dalla guardia della glossa, 10 sono glossa più il seguito della nota della pagina A (note davvero spezzate) e 15 sono la
 /// sola glossa (dopo la quale viene il seguito vero in 3 casi, la nota seguente in 12).
 func marginGlossSeparation(_ lines: [LineSummary], bodyLeft: Double?) -> MarginGlossSeparation {

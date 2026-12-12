@@ -184,7 +184,7 @@ public enum ProcessingChain {
     /// primo elemento (giro «pulizia e rifinitura finale del capitolo note», 2026-10-17). Come la 56: dal Mac per le sue
     /// letture, offerta ai testi normativi per la parte che li riguarda (decisione 1 del maintainer).
     /// 58: le note spezzate fra pagine contigue vicino a una glossa a margine ricucite, con la glossa al suo posto nel
-    /// flusso (giro «chiusura del capitolo note», 2026-10-18, decisione 2 del maintainer: 13 note dei manuali Mandrioli).
+    /// flusso (giro «chiusura del capitolo note», 2026-10-18, decisione 2 del maintainer: 13 note dei manuali v17-v20).
     /// Come la 56 e la 57: dal Mac per le sue letture. Non tocca i testi normativi (la loro catena non ricuce note fra
     /// pagine: 14 atti su 14 identici), quindi non entra in `curesForAknActs`.
     /// 64: le cure per capacità del giro «rifiniture e cure per capacità» (2026-11-07): titoli di capitolo che si

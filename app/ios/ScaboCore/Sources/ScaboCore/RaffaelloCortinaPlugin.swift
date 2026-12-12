@@ -3,7 +3,7 @@
 //  ScaboCore
 //
 //  Corpus plugin per la collana "Saggi" di Raffaello Cortina Editore (campioni di
-//  calibrazione: "Delitti in prima pagina" e "Pubblico ministero" di Bruti Liberati).
+//  calibrazione: v34 e v40).
 //
 //  ── Perché un plugin dedicato e non il Generic ───────────────────────────────────
 //
@@ -17,17 +17,17 @@
 //  non-regressione cross-volume su ~24 volumi, che un riconoscitore di sotto-titoli
 //  NON può vivere nel Generic senza cambiare la classificazione di altri volumi: il
 //  segnale tipografico (maiuscoletto piccolo) e il pattern di numerazione promuovono
-//  a titolo righe legittime di altri corpora — titoli-capitolo maiuscoli (Torrente
-//  "CAPITOLO II"), titoli-paragrafo numerati (Costituzionale: una riga come "1. CHE COS'È UNA
-//  NORMA?"), voci d'elenco/citazioni/sentenze numerate (Tesauro, Nomofanie, Il
-//  mercato finanziario). La condizione del maintainer è ZERO regressione altrove;
+//  a titolo righe legittime di altri corpora — titoli-capitolo maiuscoli (v30
+//  "CAPITOLO II"), titoli-paragrafo numerati (v38: una riga col numero e il titolo in
+//  maiuscolo), voci d'elenco/citazioni/sentenze numerate (v32, v39,
+//  v14). La condizione del maintainer è ZERO regressione altrove;
 //  quindi il riconoscitore vive QUI, recintato dalla famiglia editoriale, e il
 //  Generic resta intatto byte-per-byte.
 //
 //  ── La porta (`matches`) ─────────────────────────────────────────────────────────
 //
 //  La collana "Saggi" ha una firma univoca nel corpus di calibrazione: il formato
-//  tascabile ≈453×694 pt (nessun altro volume lo ha — Mosconi 457×684, i manuali
+//  tascabile ≈453×694 pt (nessun altro volume lo ha — v26 457×684, i manuali
 //  482×680, le monografie 595×842), il nero "ricco" #231f20 (non #000000), e la
 //  presenza di sotto-titoli in maiuscoletto piccolo nel flusso del corpo. La porta
 //  è GATED sul formato (necessario): nessun volume non-Cortina supera la soglia 0.6,
@@ -41,10 +41,10 @@
 //  nota nel flusso del corpo (non nelle fasce testatina/piè, non apparato), tutta in
 //  MAIUSCOLO (caps ≥ 0.85) e CORTA in larghezza (< 0.85 della colonna), è promossa a
 //  HEADING_4. Dentro Cortina la precisione è ~100% (verificata su entrambi i volumi:
-//  41 sezioni su Delitti, 15 su Pubblico ministero, zero righe di corpo/nota/
+//  41 sezioni su v34, 15 su v40, zero righe di corpo/nota/
 //  citazione promosse per errore). L'ISOLAMENTO verticale NON è richiesto: serviva
 //  solo come guardia anti-falso-positivo cross-volume nel Generic; qui la porta
-//  editoriale È la guardia, e i sotto-titoli di Pubblico ministero non sono isolati
+//  editoriale È la guardia, e i sotto-titoli di v40 non sono isolati
 //  (gap ≈0.8) — richiederlo perderebbe metà delle sezioni. La numerazione iniziale
 //  ("6. STRATEGIE…") NON squalifica: il maiuscoletto già esclude le note (che sono a
 //  caso misto). I sotto-titoli multi-riga sono già una sola `run` (righe consecutive
@@ -65,13 +65,13 @@
 
 import Foundation
 
-// MARK: - Costanti calibrate (campioni Delitti + Pubblico ministero)
+// MARK: - Costanti calibrate (campioni v34 + v40)
 
 /// Formato tascabile della collana "Saggi" (pt). Univoco nel corpus di calibrazione.
 let CORTINA_TRIM_WIDTH = 453.0
 let CORTINA_TRIM_HEIGHT = 694.0
-/// Tolleranza sul formato (pt). Stretta abbastanza da escludere 457×684 (Mosconi/
-/// Tesauro) via l'altezza, generosa abbastanza per la deriva dell'estrattore.
+/// Tolleranza sul formato (pt). Stretta abbastanza da escludere 457×684 (v26/
+/// v32) via l'altezza, generosa abbastanza per la deriva dell'estrattore.
 let CORTINA_TRIM_TOLERANCE = 8.0
 /// Il nero "ricco" della collana (non #000000): conferma, non discrimina da solo.
 let CORTINA_BODY_COLOR = "#231f20"

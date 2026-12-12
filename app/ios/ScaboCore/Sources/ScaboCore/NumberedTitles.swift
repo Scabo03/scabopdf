@@ -12,7 +12,7 @@
 //  grassetto sulle filiere editoriali dei manuali. Sui manuali italiani il titolo di
 //  paragrafo sta a +4…+9% del corpo («2. Il quadro dei fatti…» 12,48 su 11,5): resta corpo,
 //  inghiottito nel blocco, invisibile alla navigazione, e le note lunghe — differite al
-//  prossimo nodo intestazione — scivolano fino al capitolo (Rizzo: mediana 37,5 pagine).
+//  prossimo nodo intestazione — scivolano fino al capitolo (v52: mediana 37,5 pagine).
 //
 //  ── Il canale ──────────────────────────────────────────────────────────────────
 //
@@ -22,7 +22,7 @@
 //  Componenti oltre il primo di 1-2 cifre (esclude importi «1.000» e anni «12.3.2010»).
 //
 //  Segnale di SUPPORTO, la taglia del NUMERO (primo span, non la media di riga: un titolo
-//  in maiuscoletto ha la media più bassa — Costituzionale: una riga come «1. LA REGOLA…» 11,52 vs media
+//  in maiuscoletto ha la media più bassa — v38: una riga come «1. LA REGOLA…» 11,52 vs media
 //  9,63), con soglia bassa:
 //   • numero ≥ corpo×1.03 → titolo (qualunque profondità), con le sue righe di
 //     continuazione alla stessa taglia;
@@ -33,7 +33,7 @@
 //     seguono…», a tutta giustezza) resta corpo;
 //   • numero alla taglia del corpo, ≥ 2 livelli, titolo su PIÙ righe → solo se preceduto da uno
 //     stacco verticale, composto a rientro sporgente (righe successive rientrate rispetto al
-//     numero) e chiuso da una riga corta entro 4 righe (Rizzo: una riga come «2.1.1. Ipotesi e verifiche…»).
+//     numero) e chiuso da una riga corta entro 4 righe (v52: una riga come «2.1.1. Ipotesi e verifiche…»).
 //
 //  GUARDIE (ognuna nata da un caso che il canale potrebbe rovinare, verificato sul corpus):
 //   • apertura di blocco: la riga precedente del run chiude con punteggiatura forte, o c'è
@@ -90,7 +90,7 @@ private let NUMBERED_TITLE_LEADER_RE = try! NSRegularExpression(
 /// Punteggiatura forte che chiude un blocco (la riga dopo può aprire un titolo).
 private let BLOCK_END_RE = try! NSRegularExpression(pattern: "[.!?:;»”)\\]]\\s*$")
 
-/// Titolo di paragrafo «§ N.» composto INTERAMENTE IN GRASSETTO a taglia di corpo (Torrente: «§ » a 10,98,
+/// Titolo di paragrafo «§ N.» composto INTERAMENTE IN GRASSETTO a taglia di corpo (v30: «§ » a 10,98,
 /// numero e titolo a 11,47 grassetto corsivo, corpo 11,5). Il canale numerato lo rifiuta (profondità 1 a taglia
 /// di corpo: mai); qui il segnale è il grassetto pieno, conservato sul dispositivo per questa pipeline. Ammette
 /// «-bis»/«-ter»… e la minuscola dopo il numero.
@@ -193,7 +193,7 @@ func recognizeNumberedTitles(
 ) -> [GenItem] {
     /// Riga CORTA = finita per scelta: il suo bordo destro resta lontano dal bordo destro della
     /// colonna (misurato sul margine destro, non sulla larghezza: le righe a rientro sporgente
-    /// sono più strette anche quando sono piene — Elementi UE «34.2. …», rientro 35 pt).
+    /// sono più strette anche quando sono piene — v12 «34.2. …», rientro 35 pt).
     func endsBeforeMargin(_ l: LineSummary) -> Bool {
         colX1 - l.x1 > (1 - NUMBERED_TITLE_SHORT_LINE_FRACTION) * colWidth
     }
@@ -237,7 +237,7 @@ func recognizeNumberedTitles(
                   opensBlock(sm, after: prev),
                   // Il TESTO dopo il numero arriva almeno alla taglia del corpo (in maiuscoletto,
                   // le maiuscole): una testatina con folio grande e nome piccolo («2. Roberto
-                  // Sacchi», numero 14 pt, nome 9 su corpo 11 — rivista 1720-951X) non è titolo.
+                  // Sacchi», numero 14 pt, nome 9 su corpo 11 — rivista v01-v02) non è titolo.
                   textReachesBody(sm, body: body)
             else { buf.append(sm); i += 1; continue }
             let size = leadingSpanSize(sm)
@@ -276,7 +276,7 @@ func recognizeNumberedTitles(
                 i += 1
                 continue
             }
-            // Titolo a numerazione multipla, taglia-corpo, su PIÙ righe (Rizzo: una riga come «2.1.1. Ipotesi
+            // Titolo a numerazione multipla, taglia-corpo, su PIÙ righe (v52: una riga come «2.1.1. Ipotesi
             // e verifiche possibili: …», 4 righe): preceduto da uno STACCO verticale e composto a
             // RIENTRO SPORGENTE (le righe dopo la prima rientrano rispetto al numero), chiuso da una
             // riga corta entro NUMBERED_TITLE_MAX_LINES righe. Un paragrafo di prosa numerato fa il
@@ -303,7 +303,7 @@ func recognizeNumberedTitles(
                 }
                 let last = jsTrim(parts.last?.text ?? "")
                 // Il blocco-titolo è staccato anche DOPO (o chiude il run): una riga d'apertura di
-                // paragrafo rientrata come una continuazione non viene inghiottita (Mercato unico: una riga
+                // paragrafo rientrata come una continuazione non viene inghiottita (v25: una riga
                 // come «2.3. Sentenza CG … | Nel corso di un giudizio…»). E mai una parola spezzata.
                 let gapAfter: Bool = {
                     guard j < lines.count, let lastPart = parts.last else { return true }

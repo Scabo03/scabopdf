@@ -87,7 +87,7 @@ final class TaxonomyTests: XCTestCase {
         func body(_ i: Int) -> PdfPageExtraction {
             p(i, (0..<6).map { l("Riga di corpo \($0) abbastanza lunga da formare un paragrafo reale.", 10) })
         }
-        let colo = p(1, [l("ISBN 9788828829546", 9), l("© Copyright 2021 Editore S.p.A.", 9), l("Tutti i diritti sono riservati", 9)])
+        let colo = p(1, [l("ISBN 9780000000002", 9), l("© Copyright 2021 Editore S.p.A.", 9), l("Tutti i diritti sono riservati", 9)])
         let idx = p(2, [
             l("Capitolo I L’introduzione ................................. 3", 10),
             l("Sezione II Le fonti normative ........................... 12", 10),

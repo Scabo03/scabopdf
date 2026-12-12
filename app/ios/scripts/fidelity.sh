@@ -13,7 +13,7 @@
 #      referto leggibile (completezza, struttura, ordine vs docling).
 #
 # Uso:  app/ios/scripts/fidelity.sh <NomePDF> [START:END]
-#   <NomePDF>    file nel corpus (es. Marotta.pdf)
+#   <NomePDF>    file nel corpus (es. il file d'origine di v23)
 #   [START:END]  intervallo pagine 0-based della zona a 2 colonne (indice) per
 #                l'asse ORDINE/STRUTTURA vs docling (cautela 3). Omesso → asse saltato.
 #

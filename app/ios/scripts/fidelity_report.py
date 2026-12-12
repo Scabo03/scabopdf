@@ -151,7 +151,7 @@ def completeness(ref_text: str, out_text: str, recurring: set[str]) -> dict:
 # (NOTE/EDITORIAL_NOTE): quel testo è nel documento (quindi conta come "comune" e NON
 # come "perso" nell'asse COMPLETEZZA) ma l'utente non lo sente mai. Senza questo asse
 # il metro è CIECO all'esclusione: dà ~99% mentre la reading view può star leggendo
-# il 75% del libro (volumi a forte apparato, es. Mosconi-Campiglio).
+# il 75% del libro (volumi a forte apparato, es. v26).
 #
 # Proxy fedele (perché non serve rieseguire il Builder): l'UNICA trasformazione della
 # reading view che TOGLIE contenuto è il filtro dell'apparato. La granularità (§7.6)

@@ -317,10 +317,10 @@ final class GenericPluginTests: XCTestCase {
 
     /// Una testatina appena SOTTO il decile più alto (yFrac≈0.87, fra `TOP_BAND` 0.85
     /// e 0.9) è furniture: col vecchio 0.9 sfuggiva alla banda e veniva letta (annuncio
-    /// "Nota." + intrusione nel primo paragrafo — bug 1/2 di "Delitti in prima pagina").
+    /// "Nota." + intrusione nel primo paragrafo — bug 1/2 di v34).
     func test_detectFurniture_runningHeaderJustBelowTopDecileRemoved() {
         // yTop = 720 + 12 = 732 su pagina 842 → yFrac ≈ 0.869 (fra 0.85 e 0.9).
-        let header = placedLine("Delitti in prima pagina", size: 7, y: 720)
+        let header = placedLine("Titolo corrente del libro di prova", size: 7, y: 720)
         func body(_ w: String) -> [PdfTextLine] {
             ["uno", "due", "tre"].map { placedLine("Riga \($0) di corpo della sezione \(w).", size: 12, y: 400) }
         }
@@ -328,7 +328,7 @@ final class GenericPluginTests: XCTestCase {
         let doc = genericPlugin.build(extraction(words.map { [header] + body($0) }), sourceName: "x.pdf")
 
         XCTAssertFalse(
-            doc.structure.contains { ($0.text ?? "").contains("Delitti in prima pagina") },
+            doc.structure.contains { ($0.text ?? "").contains("Titolo corrente del libro di prova") },
             "la testatina a yFrac 0.87 ora cade nella banda alta ed è furniture")
         XCTAssertTrue(doc.warnings.contains { $0.hasPrefix("plugin:generic:furniture_lines_removed_") })
     }
@@ -336,7 +336,7 @@ final class GenericPluginTests: XCTestCase {
     /// Discriminazione per NORMA, non per posizione: una riga corta nella stessa banda
     /// alta ma di TESTO DIVERSO ogni pagina (tipica prima-riga-di-corpo sotto la
     /// testatina) NON ricorre per norma e NON è furniture — la garanzia che abbassare
-    /// la banda non tolga contenuto (rete A su Mosconi: prime righe di corpo salve).
+    /// la banda non tolga contenuto (rete A su v26: prime righe di corpo salve).
     func test_detectFurniture_topBandUniqueTextLinesAreKept() {
         let words = ["alfa", "beta", "gamma", "delta", "epsilon", "zeta"]
         let pages = words.map { w -> [PdfTextLine] in

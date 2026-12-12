@@ -109,7 +109,7 @@ public let GENERIC_TAXONOMY_ENTRIES: [GenericCategoryContract] = [
     GenericCategoryContract(.NOTE_CONTINUATION, .reserved, [],
         "The Generic merges note runs into a single NOTE node; it has no cross-page note-continuation model."),
     GenericCategoryContract(.MARGINAL_HEADING, .reserved, [],
-        "Marginal apparatus keyed on corpus-specific font + margin geometry (e.g. Mandrioli Vol. I/II). Outside the Generic signal set."),
+        "Marginal apparatus keyed on corpus-specific font + margin geometry (e.g. v17/v18). Outside the Generic signal set."),
     GenericCategoryContract(.EXAMPLE_BOX, .reserved, [],
         "Boxed worked example; needs a corpus-specific layout signal the Generic does not measure."),
     GenericCategoryContract(.CHAPTER_SUMMARY, .reserved, [],

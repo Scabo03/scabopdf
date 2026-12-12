@@ -9,7 +9,7 @@
 //  ── Il difetto (diagnosi riprodotta su PDF sintetici) ───────────────────────────────────────
 //
 //  Da iOS/macOS 27 PDFKit IGNORA la spaziatura dei caratteri `Tc` quando decide dove cadono gli spazi
-//  fra le parole. Nei PDF composti da InDesign con tracking (es. Patriarca-Benazzo, Zanichelli) lo
+//  fra le parole. Nei PDF composti da InDesign con tracking (es. v27, Zanichelli) lo
 //  spazio fra due parole è spesso prodotto dal SOLO `Tc` positivo (≈0,2 em dopo ogni glifo), mentre
 //  dentro le parole il `Tc` è annullato da rinculi TJ: niente glifo-spazio, niente scarto TJ. Risultato
 //  su iOS 27: due, tre o anche otto parole lette come una sola. iOS 26.5 leggeva bene.
@@ -244,7 +244,7 @@ public func repairWordBoundaries(
 
 /// U+FFFC OBJECT REPLACEMENT CHARACTER: da iOS/macOS 27 PDFKit ne emette uno per ogni IMMAGINE della
 /// pagina (13 occorrenze su 10 pagine di 8 volumi del corpus; iOS 26.5: zero). Non è testo: in lettura
-/// diventava un'«Intestazione di livello 1» vuota (Marotta p.3, Mandrioli 3/4 colophon, Breve storia
+/// diventava un'«Intestazione di livello 1» vuota (v23 p.3, v19-v20 colophon, v33
 /// p.7) o un titolo con segnaposto («17￼»). Si toglie; le righe che restano vuote cadono.
 public let OBJECT_REPLACEMENT_CHARACTER: Character = "\u{FFFC}"
 

@@ -821,11 +821,11 @@ final class PdfExtractionParityTests: XCTestCase {
         XCTAssertNil(out, "cancellazione a metà flusso → nil, nessuna estrazione parziale spacciata per completa")
     }
 
-    func test_streamingParity_onRealFixture_patriarca() throws {
+    func test_streamingParity_onRealFixture_v27() throws {
         let fixture = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("pipeline/tests/fixtures/private/patriarca_benazzo.pdf")
+            .appendingPathComponent("pipeline/tests/fixtures/private/v27.pdf")
         try XCTSkipUnless(FileManager.default.fileExists(atPath: fixture.path),
                           "Fixture privato assente: \(fixture.path)")
         let streamed = try extract(fixture, chunk: 10)

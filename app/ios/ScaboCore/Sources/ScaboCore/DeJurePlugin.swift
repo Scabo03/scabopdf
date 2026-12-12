@@ -3,8 +3,8 @@
 //  ScaboCore
 //
 //  Ramo "DeJure" (export Giuffrè Francis Lefebvre via Aspose.PDF): dottrina (DT), massime (MM),
-//  misto sentenza+massime (ST+MM). Campioni di calibrazione: "DeJure DT - Concause…", "DeJure DT -
-//  …Cartabia", "DeJure MM - Responsabilità civile…", "DeJure ST + MM - Danni punitivi".
+//  misto sentenza+massime (ST+MM). Campioni di calibrazione: v07, v08,
+//  v09, v10.
 //
 //  ── La porta (`matches`): firma ROBUSTA a tre segnali, non un asse fragile ───────────────────
 //
@@ -13,7 +13,7 @@
 //  Letter 612×792 + piè di pagina "Pagina N di M" su ogni pagina. Si richiedono TUTTI E TRE (gate
 //  congiunto): è la lezione anti-Cortina — non un singolo segnale che crolla, ma tre corroboranti.
 //  Il marker "DOTTRINA" è RUMORE confermato (compare nelle riviste, nell'Estratto, nei manuali come
-//  citazione "in dottrina") e NON è usato come segnale di porta. Le riviste (DPC InDesign, 1720-951X
+//  citazione "in dottrina") e NON è usato come segnale di porta. Le riviste (DPC InDesign, v01-v02
 //  itext) NON sono DeJure: producer/geometria/font diversi, nessun piè "Pagina N di M" → restano un
 //  ramo a sé, fuori da questa porta.
 //
@@ -142,7 +142,7 @@ public final class DeJurePlugin: ExtractionPlugin {
 /// Etichetta di apertura della sezione-note: "Note:" / "Note :" NON preceduta da una lettera (così
 /// non si confonde con un "note:" interno a una parola/frase). È il segnale che Layer-1 Python usa
 /// (SECTION_LABEL "Note:"), qui presente nel testo del nodo (incollato dal generico). Misurato:
-/// compare ESATTAMENTE una volta per articolo (Concause 1, Cartabia 7 = i 7 banner DOTTRINA).
+/// compare ESATTAMENTE una volta per articolo (v07 1, v08 7 = i 7 banner DOTTRINA).
 private let DEJURE_NOTE_LABEL_REGEX = try! NSRegularExpression(
     pattern: "(?<!\\p{L})Note\\s?:\\s*", options: [])
 
@@ -244,7 +244,7 @@ private func splitDejureNotes(_ text: String) -> [String] {
 /// Due casi (misurati sui volumi reali):
 ///   • furniture AUTONOMA (banner "DOTTRINA" su riga a sé; timbro come nodo proprio, es. MM):
 ///     il nodo intero passa ad `ARTIFACT_STAMP`;
-///   • timbro INCOLLATO IN CODA a un nodo di corpo (Concause, Cartabia: il Generic appende il
+///   • timbro INCOLLATO IN CODA a un nodo di corpo (v07, v08: il Generic appende il
 ///     colophon all'ultimo nodo BODY) → si SPACCA: il contenuto reale prima del timbro resta nel
 ///     nodo originale, il colophon va in un nuovo nodo `ARTIFACT_STAMP` fratello subito dopo.
 ///

@@ -105,7 +105,7 @@ final class DeJurePluginTests: XCTestCase {
     }
 
     func test_retag_splitsGluedStampSuffix_keepingContent() {
-        // Caso Concause/Cartabia: il colophon è incollato in coda a un nodo BODY di contenuto.
+        // Caso v07/v08: il colophon è incollato in coda a un nodo BODY di contenuto.
         var nodes = [
             NodeDict(id: "node_0", type: .BODY, page_index: 5,
                      text: "Il seguito della vicenda resta da scrivere. "

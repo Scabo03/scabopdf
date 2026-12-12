@@ -10,10 +10,10 @@
 //  gerenza e alcune intestazioni di tabella sono TESTO BIANCO su una fascia verde (riempimento
 //  vettoriale disegnato prima del testo: verità PyMuPDF). PDFKit li estrae, con il colore bianco; il
 //  tronco li scartava tutti con la regola delle «ancore invisibili» (`isNearWhite`), nata per le
-//  ancore di pagina a 1 pt di Marrone (bianco su bianco). Il censimento sui 52 volumi ha mostrato che
+//  ancore di pagina a 1 pt di v24 (bianco su bianco). Il censimento sui 52 volumi ha mostrato che
 //  la stessa regola, fuori dalla DPC, toglie solo mobilia o copertina (linguette «CODICE …» dei codici,
 //  copertine e prezzi, il riquadro promozionale UTET, la testata di Rivisteweb, i cerchietti numerati di
-//  Costituzionale) e le ancore invisibili: per questo la regola del tronco resta com'è e la cura vive
+//  v38) e le ancore invisibili: per questo la regola del tronco resta com'è e la cura vive
 //  qui, sotto la porta `isRivistaDpc`. [Dal 9 dicembre 2026 (decisione 44) la regola del tronco guarda lo
 //  sfondo che il testo ha davvero sotto (`isInvisibleText`), per ora solo nei documenti a testo chiaro su
 //  sfondo scuro; il censimento rifatto sui 52 volumi con lo sfondo è nel giro «build 7 del Mac e 70

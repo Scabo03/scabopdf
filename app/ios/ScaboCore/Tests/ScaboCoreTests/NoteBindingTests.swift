@@ -264,7 +264,7 @@ final class NoteBindingTests: XCTestCase {
 
     // MARK: - richiamo su una CITAZIONE A BLOCCO (collaudo d'orecchio — bug 3)
     //
-    // Su "Delitti in prima pagina" il richiamo della nota breve sedeva in coda alla
+    // Su v34 il richiamo della nota breve sedeva in coda alla
     // citazione della Genesi (10.3pt), sotto il corpo (11.5pt) ma sopra la soglia-nota.
     // La guardia stretta "riga a taglia-corpo ± 0.6" saltava la riga e il richiamo non
     // si trovava: la nota breve restava non agganciata, finendo a fine paragrafo.

@@ -66,7 +66,7 @@ final class BibliographyReclassifyTests: XCTestCase {
     // MARK: - GUARDIA DI CONTENUTO: blocco di note incollate che porta contenuto ≠ bibliografia
 
     func test_biblio_contentGuard_gluedMultiNote_notBibliography() {
-        // Forma di un caso reale (Mandrioli vol. 3), testo inventato: incipit-citazione d'autore
+        // Forma di un caso reale (v19), testo inventato: incipit-citazione d'autore
         // ("DE VALLE, …, in Giusto proc. civ., 2014, p. 61; …") MA il blocco prosegue con note
         // numerate che portano contenuto ("… (59) … (60) …"): NON è bibliografia.
         let glued = "DE VALLE, Profili attuali dei consorzi, in Giusto proc. civ., 2014, p. 61; "
@@ -88,7 +88,7 @@ final class BibliographyReclassifyTests: XCTestCase {
     }
 
     func test_biblio_contentGuard_splitFootnoteWithProse_notBibliography() {
-        // Forma di un caso reale (Mandrioli vol. 3, una nota COME LA VEDE LA LETTURA), testo
+        // Forma di un caso reale (v19, una nota COME LA VEDE LA LETTURA), testo
         // inventato: il blocco incollato è spezzato dal salto-pagina, così la coda "(59)…(63)"
         // non è più in questo segmento (niente marcatore in linea) MA resta prosa discorsiva.
         // La guardia di prosa ("… p. 1203. Una regola simile valeva …") lo esclude.
@@ -118,7 +118,7 @@ final class BibliographyReclassifyTests: XCTestCase {
     // MARK: - GUARDIA DI CONTENUTO UNIVERSALE: rinvio interno a un'altra nota/paragrafo ≠ bibliografia
 
     func test_biblio_internalXref_contentNote_notBibliography() {
-        // Forma dei casi reali di Mandrioli vol. 3 (testo inventato): note discorsive che iniziano con una citazione ma rinviano
+        // Forma dei casi reali di v19 (testo inventato): note discorsive che iniziano con una citazione ma rinviano
         // all'apparato interno del volume ("v. oltre, la nota N", "In proposito v. … alla nota N").
         // Una voce di bibliografia non rinvia MAI a "la nota N" del proprio volume. → mai biblio.
         XCTAssertFalse(looksLikeBibliographyEntry(

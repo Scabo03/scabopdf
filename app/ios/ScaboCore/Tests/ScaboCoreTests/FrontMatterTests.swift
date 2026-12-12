@@ -48,7 +48,7 @@ final class FrontMatterTests: XCTestCase {
     // ── colophon/legale (ISBN, ©) → ARTIFACT_STAMP, fuori dal flusso ─────────────────
     func test_colophonPage_becomesArtifactStamp_excludedFromFlow() {
         let colo = page(1, [
-            line("ISBN 9788828829546", size: 9),
+            line("ISBN 9780000000002", size: 9),
             line("© Copyright 2021 Giuffrè Francis Lefebvre S.p.A. Milano", size: 9),
             line("Tutti i diritti sono riservati", size: 9),
         ])
@@ -128,7 +128,7 @@ final class FrontMatterTests: XCTestCase {
         XCTAssertTrue(readText(d).contains("Questo lavoro nasce"), "la prosa è LETTA (contenuto protetto)")
     }
 
-    // ── sommario col NUMERO DI PAGINA IN TESTA (Patriarca): decisione 3 del manutentore, giro finale 2026-10-08 ─
+    // ── sommario col NUMERO DI PAGINA IN TESTA (v27): decisione 3 del manutentore, giro finale 2026-10-08 ─
     // Prima la forma era lasciata letta per astensione; ora numeri in testa crescenti dopo il titolo «Sommario» fanno
     // della pagina un sommario non letto. L'astensione resta per la pagina con un blocco di prosa
     // (LeadingPageNumberTocTests).

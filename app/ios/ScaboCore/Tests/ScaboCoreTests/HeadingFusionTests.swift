@@ -32,7 +32,7 @@ final class HeadingFusionTests: XCTestCase {
 
     // MARK: - predicato geometrico (positivi/negativi)
 
-    // MARK: - rientro sporgente e parola spezzata (i due modi aggiunti per «Il mercato finanziario»)
+    // MARK: - rientro sporgente e parola spezzata (i due modi aggiunti per v14)
 
     /// Rientro sporgente: il numero del paragrafo sporge a sinistra, la continuazione rientra di un
     /// filo. Né il margine sinistro né il centro tornano (la riga 2 è molto più corta), ma è la
@@ -84,7 +84,7 @@ final class HeadingFusionTests: XCTestCase {
     }
 
     /// E la riga 1 che chiude con punto forte non si fonde nemmeno col rientro: è la guardia che
-    /// tiene separati due titoli distinti, e resta intatta (caso archiviato del volume Lener).
+    /// tiene separati due titoli distinti, e resta intatta (caso archiviato del volume v14).
     func test_shouldNotFuse_hangingIndentButLine1Terminates() {
         let a = hl("5. La crisi del modello della razionalità del mugnaio informato.",
                    x0: 65, x1: 400, yTop: 300)

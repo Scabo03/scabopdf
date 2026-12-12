@@ -4,7 +4,7 @@
 This is the documented home of the VALIDATED conservative two-column-index
 recognizer. It is dev-time tooling, NOT wired into the production Generic: the
 Mattone B finding is that the real PDFKit pipeline ALREADY reads two-column
-indices in correct column-major order (Torrente 97.8 %, Marotta 99.9 %, Mosconi
+indices in correct column-major order (v30 97.8 %, v23 99.9 %, v26
 99.6 % vs docling), so a production reorder would be the identity on real indices
 (zero benefit) while adding false-positive corruption risk — see
 docs/ANALYSIS_INDICE_DUE_COLONNE_ORDINE.md. The recognizer is kept here, ready

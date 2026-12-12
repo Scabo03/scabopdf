@@ -143,7 +143,7 @@ final class FurnitureFrontMatterTests: XCTestCase {
         // intestazioni a TAGLIA-CORPO (maiuscoletto, non più grandi) che ricorrono identiche in
         // più parti ("CAPITOLO QUINTO" / "SEZIONE SECONDA") e ancorate → la guardia struttura
         // del NUOVO canale (si auto-dichiarano intestazioni) le esclude → NON rimosse. (size
-        // guard non basta: sono a corpo). È il FP residuo di Estratto/Lineamenti. Sono NON-topmost
+        // guard non basta: sono a corpo). È il FP residuo di v13/v36. Sono NON-topmost
         // (una riga unica sopra), così il test isola il nuovo canale dal mattone 1 (topmost).
         var sp: [Int: [PdfTextLine]] = [:]
         for p in 0..<3 { sp[p] = [ln("Pag. \(p) testatina unica del volume", yTop: 660),
