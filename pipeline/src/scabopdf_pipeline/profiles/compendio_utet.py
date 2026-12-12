@@ -86,7 +86,9 @@ pair, so that ``refine_reconstruction`` can fuse the two consecutive
 and both ``block_indices``.
 
 The closed warning vocabulary uses the ``plugin:utet:`` prefix and
-is documented in ``docs/SCHEMA_v0.4.0.md`` § 6.
+is documented in ``docs/SCHEMA_v0.4.0.md`` § 6. Always match the prefix
+with its trailing colon: ``plugin:utet_wolterskluwer:`` belongs to a
+different plugin and starts with the same characters.
 """
 
 from __future__ import annotations
