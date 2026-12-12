@@ -67,7 +67,10 @@ Dal più importante, con lo stato al 12 dicembre:
   le pagine promozionali, la riga bianca di una tabella della famiglia DPC; il contrasto al posto della classe di colore; lo sfondo per
   gruppi di caratteri.
 - **Il rilievo di contrasto occasionale** dell'audit d'accessibilità sulla finestra «Modelli e officina» del Mac: dal 12 dicembre il
-  test registra contesto e fotografia del rilievo; la causa resta da trovare (sezione 8).
+  test registra contesto e fotografia del rilievo. La sera del 12 è fallito una volta, in una corsa intera: il rilievo cade su un
+  elemento di testo in basso nella finestra (la descrizione di un modello), con la cornice ferma dopo 0,3 secondi e colpibile, quindi
+  non è un'animazione. Ipotesi da verificare sulla fotografia: il testo tagliato dal bordo della zona che scorre, che cambia con
+  l'altezza della finestra restaurata (dedotto). Il risultato della prova è nel laboratorio del giro (sezione 8).
 - **Misure sull'iPad A14**: tempo e memoria del disegno delle pagine col testo chiaro.
 - **Gli avvisi del compilatore rimasti**: tre `contentEdgeInsets` (superati da iOS 15) nei pulsanti di tre viste; si tolgono solo
   rifacendo i pulsanti con `UIButton.Configuration`, con una verifica visiva.
@@ -178,6 +181,13 @@ Mac 8). Il referto intero è nel laboratorio, `giro_manutenzione_20261212_652d32
   `plugin:utet_wolterskluwer:` è un altro plugin). La fixture privata della raccolta DeJure NS si chiama ora `dejure_ns_raccolta.pdf`:
   chi la tiene col nome di prima la rinomini, altrimenti i tre test di non promozione che la usano si saltano.
 - Il CARRYOVER diventa la 3.0 e la storia passa nell'archivio; nuovo `docs/INDICE.md`.
+- **Reti e suite**, sul codice del ramo (numeri nel referto): generazioni `mo1212a` verde (52 volumi su 52 identici su iOS 26.5 e 27,
+  risorse visive comprese); annotazioni verde (52 su 52); cure mirate `cm1212a` verde; parlato con la vista `pa1212` verde (192
+  descrizioni su 192 identiche al byte); confronto iPad-Mac `cf1212` verde (192 su 192 al byte); vista del Mac `vm1212` verde; banco
+  delle scansioni identico alle build 6 e 7 (234 letture su 234); swift test del pacchetto del Mac 150 prove, 0 errori; suite dell'app
+  senza errori sui quattro simulatori (iPad e iPhone, iOS 27 e 26.5). Prove d'interfaccia del Mac: 19, un errore, il rilievo di
+  contrasto intermittente (sezione 4). Non lanciati `validate.sh` (i suoi test sono già nelle suite) e la prova al contrario dello
+  schema dei passi (gli script delle reti non sono cambiati). Il laboratorio del giro: `giro_manutenzione_20261212_652d323`.
 - **Domande aperte (residui della decisione 42)**, con l'elenco preciso nel laboratorio (`elenchi/decisione42_docs.md` § 6,
   `elenchi/decisione42_archivio.md`, `elenchi/decisione42_pipeline.md` § 7):
   - se rinominare i sei file di `docs/analysis/` col nome d'autore nel nome, con i riferimenti nelle docstring di cinque plugin e in
