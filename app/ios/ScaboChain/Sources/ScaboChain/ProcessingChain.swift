@@ -21,8 +21,9 @@
 //
 //  ── Percentuale REALE, mai finta (§ 12.9) ─────────────────────────────────────────────────────────────────────
 //  L'unità è la PAGINA: estrazione [1…M], classificazione [M+1…2M], impaginazione (2M+1); la frazione è
-//  `done / (2M+1)`, monotòna per costruzione. Le risorse visive e l'innesto non spostano la barra (restano «parcheggiati»
-//  alla fine dell'estrazione o della classificazione): il loro avanzamento si legge nelle unità della loro fase.
+//  `done / (2M+1)`, monotòna per costruzione. Il controllo dello sfondo del testo chiaro (dal 12 dicembre 2026), le risorse
+//  visive e l'innesto non spostano la barra (restano «parcheggiati» alla fine dell'estrazione o della classificazione): il loro
+//  avanzamento si legge nelle unità della loro fase.
 //
 
 import Foundation
@@ -40,10 +41,27 @@ public protocol ProgressReportingPdfExtractor {
 
 extension PdfKitExtractor: ProgressReportingPdfExtractor {}
 
+/// L'estrattore che dice anche l'avanzamento del controllo dello sfondo del testo chiaro (giro «manutenzione, ordine e doppi
+/// controlli», 12 dicembre 2026): `PdfKitExtractor` lo disegna dopo aver contato le pagine (passo 4), e prima l'indicatore restava
+/// fermo. Protocollo a parte, così gli estrattori di prova e quelli che non disegnano restano come sono: la catena lo usa se c'è.
+public protocol BackgroundCheckReportingPdfExtractor: ProgressReportingPdfExtractor {
+    func extract(
+        fromUri uri: String,
+        onPageExtracted: (_ done: Int, _ total: Int) -> Void,
+        onBackgroundPage: (_ done: Int, _ total: Int) -> Void,
+        isCancelled: () -> Bool
+    ) throws -> PdfExtraction?
+}
+
+extension PdfKitExtractor: BackgroundCheckReportingPdfExtractor {}
+
 /// La fase della catena (per l'etichetta annunciabile dell'involucro).
 public enum ChainPhase: Equatable, Sendable {
     case opening
     case extraction
+    /// Controllo dello sfondo sotto il testo chiaro (le pagine con testo chiaro disegnate, decisione 44): solo nei documenti in cui il
+    /// testo chiaro arriva a un decimo dei caratteri. La barra resta alla fine dell'estrazione; l'unità è la pagina disegnata.
+    case textBackground
     /// Riconoscimento di tabelle e figure (risorse visive).
     case visualResources
     case classification
@@ -255,18 +273,29 @@ public enum ProcessingChain {
         onProgress(ChainProgress(phase: .opening, unitsDone: 0, unitsTotal: 0, fraction: 0))
 
         // ── Fase 1: estrazione (per pagina) ────────────────────────────────────────────────────────────────────
+        // Con un estrattore che lo sa dire, anche il controllo dello sfondo del testo chiaro (fase `textBackground`): la barra resta
+        // dov'è arrivata l'estrazione, l'avanzamento si legge nelle pagine disegnate.
         var extraction: PdfExtraction
+        var extractionFraction = 0.0
+        func pageExtracted(_ done: Int, _ total: Int) {
+            let denom = Double(2 * total + 1)
+            extractionFraction = denom > 0 ? Double(done) / denom : 0
+            onProgress(ChainProgress(phase: .extraction, unitsDone: done, unitsTotal: total, fraction: extractionFraction))
+        }
         do {
-            guard let extracted = try extractor.extract(
-                fromUri: uri,
-                onPageExtracted: { done, total in
-                    let denom = Double(2 * total + 1)
-                    onProgress(ChainProgress(
-                        phase: .extraction, unitsDone: done, unitsTotal: total,
-                        fraction: denom > 0 ? Double(done) / denom : 0))
-                },
-                isCancelled: isCancelled
-            ) else { return .cancelled }
+            let extracted: PdfExtraction?
+            if let reporting = extractor as? BackgroundCheckReportingPdfExtractor {
+                extracted = try reporting.extract(
+                    fromUri: uri,
+                    onPageExtracted: pageExtracted,
+                    onBackgroundPage: { done, total in
+                        onProgress(ChainProgress(phase: .textBackground, unitsDone: done, unitsTotal: total, fraction: extractionFraction))
+                    },
+                    isCancelled: isCancelled)
+            } else {
+                extracted = try extractor.extract(fromUri: uri, onPageExtracted: pageExtracted, isCancelled: isCancelled)
+            }
+            guard let extracted else { return .cancelled }
             extraction = extracted
         } catch {
             return .failure(message: proseMessage(from: error))

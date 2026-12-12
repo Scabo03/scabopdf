@@ -223,6 +223,7 @@ public enum Testi {
         switch p {
         case .opening: return "Apertura del documento"
         case .extraction: return "Estrazione del testo"
+        case .textBackground: return "Controllo dello sfondo del testo chiaro"
         case .visualResources: return "Riconoscimento di tabelle e figure"
         case .classification: return "Riconoscimento della struttura"
         case .graft: return "Controllo delle pagine con il modello d'impaginazione"

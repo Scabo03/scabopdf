@@ -77,6 +77,9 @@ public final class DocumentProcessor {
     public enum Phase {
         case opening
         case extraction
+        /// Controllo dello sfondo sotto il testo chiaro (decisione 44): solo nei documenti in cui il testo chiaro arriva a un decimo
+        /// dei caratteri, subito dopo l'estrazione (giro «manutenzione, ordine e doppi controlli», 12 dicembre 2026).
+        case textBackground
         /// Riconoscimento di tabelle e figure (risorse visive, `VisualRegionDetector`): la sonda di tutte le pagine
         /// e il modello sulle sole pagine scelte dal prefiltro. Fra estrazione e classificazione.
         case visualResources
@@ -105,6 +108,7 @@ public final class DocumentProcessor {
             switch phase {
             case .opening: return "Apertura del documento"
             case .extraction: return "Estrazione del testo"
+            case .textBackground: return "Controllo dello sfondo del testo chiaro"
             case .visualResources: return "Riconoscimento di tabelle e figure"
             case .classification: return "Riconoscimento della struttura"
             case .graft: return "Riconoscimento della struttura delle pagine"
@@ -200,6 +204,7 @@ extension DocumentProcessor.Progress {
         switch p.phase {
         case .opening: phase = .opening
         case .extraction: phase = .extraction
+        case .textBackground: phase = .textBackground
         case .visualResources: phase = .visualResources
         case .classification: phase = .classification
         case .graft: phase = .graft

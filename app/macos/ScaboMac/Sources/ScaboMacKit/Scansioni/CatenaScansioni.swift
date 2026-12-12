@@ -79,18 +79,30 @@ public enum CatenaScansioni {
                                        onProgress: onProgress, onVisualDetection: onVisualDetection, isCancelled: isCancelled)
         }
         if isCancelled() { return .cancelled }
-        // Fase 1: l'estrazione, con l'avanzamento che la catena darebbe (apertura, poi pagina per pagina).
+        // Fase 1: l'estrazione, con l'avanzamento che la catena darebbe (apertura, poi pagina per pagina; e, con un estrattore che lo
+        // sa dire, il controllo dello sfondo del testo chiaro, con la barra dov'è arrivata: giro «manutenzione», 12 dicembre 2026).
         onProgress(ChainProgress(phase: .opening, unitsDone: 0, unitsTotal: 0, fraction: 0))
         let estrazione: PdfExtraction
+        var frazioneEstrazione = 0.0
+        func paginaEstratta(_ done: Int, _ total: Int) {
+            let denom = Double(2 * total + 1)
+            frazioneEstrazione = denom > 0 ? Double(done) / denom : 0
+            onProgress(ChainProgress(phase: .extraction, unitsDone: done, unitsTotal: total, fraction: frazioneEstrazione))
+        }
         do {
-            guard let e = try extractor.extract(
-                fromUri: fileURL.absoluteString,
-                onPageExtracted: { done, total in
-                    let denom = Double(2 * total + 1)
-                    onProgress(ChainProgress(phase: .extraction, unitsDone: done, unitsTotal: total,
-                                             fraction: denom > 0 ? Double(done) / denom : 0))
-                },
-                isCancelled: isCancelled) else { return .cancelled }
+            let estratta: PdfExtraction?
+            if let conSfondo = extractor as? BackgroundCheckReportingPdfExtractor {
+                estratta = try conSfondo.extract(
+                    fromUri: fileURL.absoluteString,
+                    onPageExtracted: paginaEstratta,
+                    onBackgroundPage: { done, total in
+                        onProgress(ChainProgress(phase: .textBackground, unitsDone: done, unitsTotal: total, fraction: frazioneEstrazione))
+                    },
+                    isCancelled: isCancelled)
+            } else {
+                estratta = try extractor.extract(fromUri: fileURL.absoluteString, onPageExtracted: paginaEstratta, isCancelled: isCancelled)
+            }
+            guard let e = estratta else { return .cancelled }
             estrazione = e
         } catch {
             return ProcessingChain.run(fileURL: fileURL, sourceName: sourceName, extractor: EstrazioneFallita(errore: error),

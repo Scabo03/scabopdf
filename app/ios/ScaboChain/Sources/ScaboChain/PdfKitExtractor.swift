@@ -113,7 +113,22 @@ public struct PdfKitExtractor: PdfExtracting {
         onPageExtracted: (_ done: Int, _ total: Int) -> Void,
         isCancelled: () -> Bool
     ) throws -> PdfExtraction? {
-        try extract(fromUri: uri, onPageExtracted: onPageExtracted, isCancelled: isCancelled,
+        try extract(fromUri: uri, onPageExtracted: onPageExtracted, onBackgroundPage: { _, _ in }, isCancelled: isCancelled,
+                    chunkPages: Self.STREAM_CHUNK_PAGES)
+    }
+
+    /// Come sopra, con in più l'avanzamento del controllo dello sfondo del testo chiaro (passo 4, giro «manutenzione, ordine e doppi
+    /// controlli», 12 dicembre 2026): `onBackgroundPage(done, total)` scatta solo nei documenti in cui le pagine si disegnano davvero,
+    /// una volta con `done` = 0 all'inizio del disegno e poi una volta per pagina disegnata (`total` = pagine da disegnare). Prima di
+    /// questo il disegno veniva dopo che l'avanzamento aveva contato tutte le pagine e l'indicatore restava fermo senza dire niente.
+    /// L'estrazione è la stessa al byte con o senza questo avanzamento.
+    public func extract(
+        fromUri uri: String,
+        onPageExtracted: (_ done: Int, _ total: Int) -> Void,
+        onBackgroundPage: (_ done: Int, _ total: Int) -> Void,
+        isCancelled: () -> Bool
+    ) throws -> PdfExtraction? {
+        try extract(fromUri: uri, onPageExtracted: onPageExtracted, onBackgroundPage: onBackgroundPage, isCancelled: isCancelled,
                     chunkPages: Self.STREAM_CHUNK_PAGES)
     }
 
@@ -126,6 +141,18 @@ public struct PdfKitExtractor: PdfExtracting {
     public func extract(
         fromUri uri: String,
         onPageExtracted: (_ done: Int, _ total: Int) -> Void,
+        isCancelled: () -> Bool,
+        chunkPages: Int
+    ) throws -> PdfExtraction? {
+        try extract(fromUri: uri, onPageExtracted: onPageExtracted, onBackgroundPage: { _, _ in }, isCancelled: isCancelled,
+                    chunkPages: chunkPages)
+    }
+
+    /// La variante completa: `chunkPages` (sopra) e l'avanzamento del controllo dello sfondo del testo chiaro (`onBackgroundPage`).
+    public func extract(
+        fromUri uri: String,
+        onPageExtracted: (_ done: Int, _ total: Int) -> Void,
+        onBackgroundPage: (_ done: Int, _ total: Int) -> Void,
         isCancelled: () -> Bool,
         chunkPages: Int
     ) throws -> PdfExtraction? {
@@ -198,19 +225,23 @@ public struct PdfKitExtractor: PdfExtracting {
         // cento). Gli sfondi restano nell'estrazione SOLO in un documento a testo chiaro su sfondo scuro: negli altri, anche se le pagine
         // sono state disegnate (testo chiaro per colore oltre il decimo, ma su carta chiara), le righe tornano quelle di prima, e
         // l'estrazione di ogni documento non segnato resta identica al byte a quella di prima (rilievo 2 della revisione indipendente).
-        // Limite dichiarato (rilievo 5): il disegno viene dopo che l'avanzamento ha contato tutte le pagine, e lì l'indicatore resta fermo
-        // (sull'host circa 12 ms a pagina disegnata; sull'iPad A14 non misurato).
+        // Il disegno viene dopo che l'avanzamento ha contato tutte le pagine (sull'host circa 12 ms a pagina disegnata; sull'iPad A14 non
+        // misurato): dal 12 dicembre 2026 ha un avanzamento suo, `onBackgroundPage` (prima l'indicatore restava fermo, rilievo 5 della
+        // revisione del 9 dicembre). Le pagine da disegnare e il loro ordine sono quelli di prima.
         var lightTextOnDark = false
         let counts = lightTextCounts(pending.map { $0.lines })
         if counts.total > 0, Double(counts.light) >= LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE * Double(counts.total),
            let cgDocument = CGPDFDocument(url as CFURL) {
             var annotatedPages = pending.map { $0.lines }   // copie a scrittura: cambiano solo le pagine disegnate
-            for i in pending.indices where pending[i].lines.contains(where: { $0.spans.contains { isNearWhite($0.color) } }) {
+            let toDraw = pending.indices.filter { i in pending[i].lines.contains(where: { $0.spans.contains { isNearWhite($0.color) } }) }
+            onBackgroundPage(0, toDraw.count)
+            for (drawn, i) in toDraw.enumerated() {
                 if isCancelled() { return nil }
                 autoreleasepool {
                     guard let cgPage = cgDocument.page(at: pending[i].index + 1) else { return }
                     annotatedPages[i] = TextBackground.annotating(pending[i].lines, page: cgPage, cropBox: pending[i].cropBox)
                 }
+                onBackgroundPage(drawn + 1, toDraw.count)
             }
             let annotated = lightTextCounts(annotatedPages)
             lightTextOnDark = Double(annotated.lightOnDark) >= LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE * Double(annotated.total)

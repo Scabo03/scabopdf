@@ -356,4 +356,51 @@ final class TestoChiaroTests: XCTestCase {
         let json = String(decoding: try JSONEncoder().encode(ex), as: UTF8.self)
         XCTAssertFalse(json.contains("\"background\""))
     }
+
+    // ── L'avanzamento del controllo dello sfondo (giro «manutenzione, ordine e doppi controlli», 12 dicembre 2026) ─────────
+
+    /// Mentre si disegnano le pagine col testo chiaro, la catena dice una fase sua, con le pagine disegnate come unità e la barra ferma
+    /// dov'è arrivata l'estrazione; prima l'indicatore restava fermo senza dire niente. L'estrazione è la stessa al byte.
+    func test_testoChiaro_ilControlloDelloSfondoHaUnAvanzamentoSuo() throws {
+        let url = paginaNera()
+        defer { try? FileManager.default.removeItem(at: url) }
+        var sfondo: [(Int, Int)] = []
+        let conAvanzamento = try XCTUnwrap(PdfKitExtractor().extract(
+            fromUri: url.absoluteString, onPageExtracted: { _, _ in }, onBackgroundPage: { sfondo.append(($0, $1)) }, isCancelled: { false }))
+        XCTAssertEqual(sfondo.map { $0.0 }, [0, 1, 2, 3], "una volta all'inizio del disegno, poi una per pagina disegnata")
+        XCTAssertTrue(sfondo.allSatisfy { $0.1 == 3 }, "tre pagine da disegnare")
+        let senza = try PdfKitExtractor().extract(fromUri: url.absoluteString)
+        let codifica = JSONEncoder()
+        codifica.outputFormatting = [.sortedKeys]
+        XCTAssertEqual(try codifica.encode(conAvanzamento), try codifica.encode(senza), "l'avanzamento non cambia l'estrazione")
+        // La catena: la fase viene dopo l'ultima pagina estratta e prima della struttura, con la barra ferma alla fine dell'estrazione.
+        var passi: [ChainProgress] = []
+        _ = ProcessingChain.run(fileURL: url, sourceName: "prova.pdf", extractor: PdfKitExtractor(),
+                                options: ChainOptions(detectVisualResources: false), onProgress: { passi.append($0) }, isCancelled: { false })
+        let fasi = passi.map { $0.phase }
+        let primo = try XCTUnwrap(fasi.firstIndex(of: .textBackground))
+        let ultimo = try XCTUnwrap(fasi.lastIndex(of: .textBackground))
+        XCTAssertEqual(fasi[primo - 1], .extraction)
+        XCTAssertEqual(passi[primo - 1].unitsDone, 3, "il controllo comincia dopo l'ultima pagina estratta")
+        XCTAssertTrue(fasi[(ultimo + 1)...].allSatisfy { $0 != .extraction && $0 != .textBackground })
+        XCTAssertEqual(passi[primo...ultimo].map { $0.unitsDone }, [0, 1, 2, 3])
+        XCTAssertTrue(passi[primo...ultimo].allSatisfy { $0.fraction == passi[primo - 1].fraction }, "la barra resta dov'è arrivata l'estrazione")
+        XCTAssertEqual(passi.map { $0.fraction }, passi.map { $0.fraction }.sorted(), "l'avanzamento non torna mai indietro")
+        XCTAssertEqual(DocumentProcessor.Progress(passi[primo]).phaseLabel, "Controllo dello sfondo del testo chiaro")
+    }
+
+    /// Nei documenti senza testo chiaro le pagine non si disegnano: nessuna fase in più, l'avanzamento è quello di prima.
+    func test_senzaTestoChiaro_nessunaFaseDelloSfondo() throws {
+        let url = SyntheticPDF.smallBook(pages: 2)
+        defer { try? FileManager.default.removeItem(at: url) }
+        var sfondo = 0
+        _ = try PdfKitExtractor().extract(fromUri: url.absoluteString, onPageExtracted: { _, _ in }, onBackgroundPage: { _, _ in sfondo += 1 },
+                                          isCancelled: { false })
+        XCTAssertEqual(sfondo, 0, "nessuna pagina disegnata")
+        var fasi: [ChainPhase] = []
+        _ = ProcessingChain.run(fileURL: url, sourceName: "prova.pdf", extractor: PdfKitExtractor(),
+                                options: ChainOptions(detectVisualResources: false), onProgress: { fasi.append($0.phase) }, isCancelled: { false })
+        XCTAssertFalse(fasi.contains(.textBackground))
+        XCTAssertTrue(fasi.contains(.extraction))
+    }
 }

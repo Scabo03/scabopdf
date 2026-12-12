@@ -18,7 +18,7 @@ import ScaboCore
 import ScaboMacOCR
 import ScaboPageStructure
 
-public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRisorseScansioni {
+public final class EstrattoreScansioni: BackgroundCheckReportingPdfExtractor, FonteRisorseScansioni {
 
     /// Perché la lettura delle scansioni non è partita (il testo è quello che l'importazione mostra).
     public enum Problema: Error, LocalizedError, Equatable, Sendable {
@@ -274,6 +274,13 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
     private var primaPaginaLetta = false
 
     public func extract(fromUri uri: String, onPageExtracted: (Int, Int) -> Void, isCancelled: () -> Bool) throws -> PdfExtraction? {
+        try extract(fromUri: uri, onPageExtracted: onPageExtracted, onBackgroundPage: { _, _ in }, isCancelled: isCancelled)
+    }
+
+    /// Come sopra, passando avanti l'avanzamento del controllo dello sfondo del testo chiaro di PDFKit (giro «manutenzione, ordine e
+    /// doppi controlli», 12 dicembre 2026): prima l'indicatore restava fermo mentre le pagine col testo chiaro si disegnavano.
+    public func extract(fromUri uri: String, onPageExtracted: (Int, Int) -> Void, onBackgroundPage: (Int, Int) -> Void,
+                        isCancelled: () -> Bool) throws -> PdfExtraction? {
         problema = nil
         rapporto = nil
         glmFermo = false
@@ -287,7 +294,8 @@ public final class EstrattoreScansioni: ProgressReportingPdfExtractor, FonteRiso
         regioniPerPagina = [:]
         ultimoInnesto = nil
         let t0 = Date()
-        guard var ex = try PdfKitExtractor().extract(fromUri: uri, onPageExtracted: { _, _ in }, isCancelled: isCancelled) else {
+        guard var ex = try PdfKitExtractor().extract(fromUri: uri, onPageExtracted: { _, _ in }, onBackgroundPage: onBackgroundPage,
+                                                     isCancelled: isCancelled) else {
             return nil
         }
         let vuote = ex.pages.filter(Self.senzaTesto).map { $0.pageIndex }
