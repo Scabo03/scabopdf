@@ -1,6 +1,6 @@
 {
   "schemaVersione": 1,
-  "aggiornatoIl": "2026-11-18",
+  "aggiornatoIl": "2026-12-12",
   "voci": [
     {
       "id": "apple-vision-testo",
@@ -11,7 +11,7 @@
       "licenza": "Incluso in macOS, senza costi aggiuntivi.",
       "motore": "sistema_apple",
       "requisiti": {
-        "macOSMinimo": "15.0",
+        "macOSMinimo": "26.0",
         "richiedeAppleSilicon": false,
         "memoriaConsigliataGB": 0,
         "nota": ""
@@ -24,7 +24,7 @@
       },
       "provenienza": {
         "indirizzo": "https://developer.apple.com/documentation/vision/recognizetextrequest",
-        "versione": "macOS 15 e successivi",
+        "versione": "macOS 26 e successivi",
         "editore": "Apple"
       },
       "provvisoria": false
@@ -38,7 +38,7 @@
       "licenza": "Codice libero; i pesi sono gratuiti per uso personale e per realtà sotto 5 milioni di dollari, con una clausola che vieta prodotti concorrenti dell'editore.",
       "motore": "accanto_all_app",
       "requisiti": {
-        "macOSMinimo": "14.0",
+        "macOSMinimo": "26.0",
         "richiedeAppleSilicon": true,
         "memoriaConsigliataGB": 16,
         "nota": ""
@@ -65,7 +65,7 @@
       "licenza": "Apache 2.0: libero anche per uso commerciale.",
       "motore": "nativo_nell_app",
       "requisiti": {
-        "macOSMinimo": "14.0",
+        "macOSMinimo": "26.0",
         "richiedeAppleSilicon": true,
         "memoriaConsigliataGB": 8,
         "nota": ""
@@ -90,7 +90,7 @@
       "licenza": "MIT: libero anche per uso commerciale.",
       "motore": "nativo_nell_app",
       "requisiti": {
-        "macOSMinimo": "14.0",
+        "macOSMinimo": "26.0",
         "richiedeAppleSilicon": true,
         "memoriaConsigliataGB": 8,
         "nota": ""
@@ -137,7 +137,7 @@
       "licenza": "Apache 2.0: libero anche per uso commerciale.",
       "motore": "nativo_nell_app",
       "requisiti": {
-        "macOSMinimo": "14.0",
+        "macOSMinimo": "26.0",
         "richiedeAppleSilicon": true,
         "memoriaConsigliataGB": 4,
         "nota": ""
@@ -191,7 +191,7 @@
       "licenza": "MIT per il programma; Apache 2.0 e CDLA per i modelli: liberi anche per uso commerciale.",
       "motore": "accanto_all_app",
       "requisiti": {
-        "macOSMinimo": "14.0",
+        "macOSMinimo": "26.0",
         "richiedeAppleSilicon": true,
         "memoriaConsigliataGB": 16,
         "nota": ""
@@ -218,7 +218,7 @@
       "licenza": "Apache 2.0: libero anche per uso commerciale.",
       "motore": "incluso_nell_app",
       "requisiti": {
-        "macOSMinimo": "14.0",
+        "macOSMinimo": "26.0",
         "richiedeAppleSilicon": true,
         "memoriaConsigliataGB": 8,
         "nota": ""
@@ -272,7 +272,7 @@
       "licenza": "Apache 2.0: libero anche per uso commerciale.",
       "motore": "nativo_nell_app",
       "requisiti": {
-        "macOSMinimo": "14.0",
+        "macOSMinimo": "26.0",
         "richiedeAppleSilicon": true,
         "memoriaConsigliataGB": 8,
         "nota": ""
@@ -299,7 +299,7 @@
       "licenza": "Apache 2.0: libero anche per uso commerciale.",
       "motore": "nativo_nell_app",
       "requisiti": {
-        "macOSMinimo": "14.0",
+        "macOSMinimo": "26.0",
         "richiedeAppleSilicon": true,
         "memoriaConsigliataGB": 16,
         "nota": ""
@@ -324,7 +324,7 @@
       "licenza": "MIT: libero anche per uso commerciale.",
       "motore": "nativo_nell_app",
       "requisiti": {
-        "macOSMinimo": "14.0",
+        "macOSMinimo": "26.0",
         "richiedeAppleSilicon": true,
         "memoriaConsigliataGB": 16,
         "nota": ""
