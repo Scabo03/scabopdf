@@ -4,6 +4,9 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
+> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
+> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
+> di qualche campione DeJure).
 
 > Riferimento narrativo dello schema JSON che fa da contratto fra Layer 1 (pipeline Python) e Layer 2 (app React Native).
 > Versione: 0.4.0, instabile (pre-1.0).
@@ -191,7 +194,7 @@ Il pattern operativo da seguire è chiaro e va memorizzato. La sequenza canonica
 - `plugin:zanichelli:chapter_summary_without_chapter_node_<id>_page_<p>` — un `CHAPTER_SUMMARY` è stato emesso ma non era preceduto da nessun `HEADING_1` ancora aperto nello stack. Anomalia strutturale rara: tipicamente il `CHAPTER_SUMMARY` segue immediatamente l'heading del capitolo.
 - `plugin:zanichelli:heading_19pt_pattern_unmatched_block_<idx>_page_<p>` — un blocco con la signature tipica del heading capitolo (TimesNewRomanPSMT 19pt) non matcha né il pattern `^Capitolo [IVXLCDM]+` né `^Sezione [ABC]`. Il blocco viene lasciato `UNCLASSIFIED` con questo warning.
 
-`compendio_utet` usa il prefisso `plugin:utet:` e un vocabolario chiuso analogo:
+`compendio_utet` usa il prefisso `plugin:utet:` (si chiama così dal 12 dicembre 2026, decisione 42: alla 0.4.0 il prefisso portava il nome d'autore del volume) e un vocabolario chiuso analogo:
 
 - `plugin:utet:chapter_summary_unparseable_node_<id>` — un `CHAPTER_SUMMARY` riconosciuto per signature (TimesTen-Roman 8.0pt + small caps) il cui testo non è stato decomponibile in voci.
 - `plugin:utet:toc_general_unparseable_node_<id>` — un `TOC_GENERAL` riconosciuto per signature (TimesTen-Roman 8.5pt + simbolo `»`) il cui testo non è stato decomponibile in voci `(number, title, page_number)`.

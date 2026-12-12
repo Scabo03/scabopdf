@@ -1956,7 +1956,9 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     «circa dodici secondi a pagina»; la soglia di memoria di Xiaomi si rivede sui picchi misurati. *28 novembre 2026.*
 41. **Il lettore preimpostato non cambia**; con i numeri del giro «chiusura, misure e correttore» si scrive una proposta. *28 novembre 2026.*
 42. **I nomi d'autore e il titolo di volume rimasti nel `CLAUDE.md` e in tre righe di ottobre del CARRYOVER si tolgono dai file di oggi**,
-    senza riscrivere la storia del repo. *28 novembre 2026.*
+    senza riscrivere la storia del repo. *28 novembre 2026.* *[12 dicembre 2026: il brief del giro «manutenzione, ordine e doppi
+    controlli» l'ha estesa a tutto il repo, anche ai nomi dei file d'origine e agli ISBN, con le sigle v01-v52 del banco al posto dei
+    nomi; i residui da decidere sono nel CARRYOVER 3.0, sezione 8.]*
 43. **Il sistema minimo diventa il 26 per iPhone, iPad e Mac**, perché coincide con i sistemi che le reti provano e non esclude nessun Mac capace
     di far girare l'app. L'attuazione nel codice spetta al giro della build 7. *8 dicembre 2026.*
 44. **Un testo è invisibile solo se ha il colore dello sfondo sotto di lui.** Un testo bianco su una pagina bianca si scarta ancora; un testo

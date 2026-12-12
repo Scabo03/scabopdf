@@ -4,6 +4,9 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
+> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
+> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
+> di qualche campione DeJure).
 
 > Documento di sintesi che raccoglie la conoscenza accumulata dall'analisi dei sei manuali del progetto.
 > Affianca (non sostituisce) i sei file di analisi singoli: `ANALYSIS_MARRONE.md`, `ANALYSIS_TORRENTE_SCHLESINGER.md`, `ANALYSIS_MOSCONI_CAMPIGLIO.md`, `ANALYSIS_PATRIARCA_BENAZZO.md`, `ANALYSIS_MANDRIOLI_CARRATTA.md`, `ANALYSIS_TESAURO_COMPENDIO.md`.

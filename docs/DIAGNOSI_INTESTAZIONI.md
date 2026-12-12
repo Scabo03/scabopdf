@@ -4,6 +4,9 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
+> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
+> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
+> di qualche campione DeJure).
 
 > **✅ CURATO (voci 1, 3, 6 della proposta) il 2026-10-05** — vedi `docs/CURA_INTESTAZIONI.md`:
 > canale dei titoli numerati nel tronco (richiamo 0 → ~100% dei numerati, 0 falsi su 2.519 nuovi
@@ -198,8 +201,8 @@ geometria 482×680 ± 8):
 L'ipotesi è vera nei fatti (DPC e v52 cadono fuori) ma **non spiega il paradosso**: v51
 è dentro il cancello e ha comunque **0/72** titoli promossi, perché la foglia di famiglia
 (`recognizeGiappichelliParaTitles`, `GenericPlugin.swift:1809`) riconosce SOLO il marcatore
-«§ N.», che nel corpus compare solo su v16. Spiegazione del fatto che «l'editore più rodato dà il
-risultato peggiore» è che di rodato c'è **un volume** (v16), non l'editore: la foglia è
+«§ N.», che nel corpus compare solo su v16. Che «l'editore più rodato dà il risultato
+peggiore» si spiega così: di rodato c'è **un volume** (v16), non l'editore: la foglia è
 tarata sulla convenzione tipografica di quel volume. Trasformare il cancello in firma di
 formato non restituirebbe nulla da solo. La leva è il canale di riconoscimento, non il cancello.
 (Nota a margine: un salvataggio da iPad riscrive il producer e fa uscire un volume da ogni

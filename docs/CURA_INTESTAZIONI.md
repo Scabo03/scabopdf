@@ -4,6 +4,9 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
+> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
+> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
+> di qualche campione DeJure).
 
 > Giro di cura del 2026-10-05, dopo `docs/DIAGNOSI_INTESTAZIONI.md` (causa prima: riconoscimento
 > dei titoli solo tipografico). Codice: `ScaboCore/NumberedTitles.swift` (canale), `NoteJump.swift`
@@ -42,7 +45,7 @@ media di riga (il maiuscoletto abbassa la media: v38 «1. [titolo in maiuscolett
 apertura di blocco (riga precedente chiusa da punteggiatura forte **non** dopo un'abbreviazione di
 citazione, oppure stacco verticale); niente voce d'indice (numero di pagina in coda alla taglia
 del testo; il richiamo in apice è ammesso); niente leader puntinato; lettere vere; testo dopo il
-numero almeno alla taglia del corpo (testatina «2. Roberto Sacchi», folio 14 pt + nome 9 pt);
+numero almeno alla taglia del corpo (testatina «2. [nome dell'autore di v01]», folio 14 pt + nome 9 pt);
 **gate** spento su codici e Rivista DPC. Precisione prima del richiamo, come da regola d'oro.
 
 **Livello**, relativo alla gerarchia già emessa (`numberedTitleLevel`): fratello alla stessa
@@ -53,8 +56,8 @@ capitolo non numerato → + profondità; tetto HEADING_4 (il formato ha quattro 
 
 **Precisione.** Titoli nuovi su 52 volumi: **2.519**, tutti verificati — 1.923 confermati dalla
 verità a stampa (PyMuPDF sul PDF), 596 letti a mano uno per uno. **Falsi: 0** nella versione
-finale. I soli falsi incontrati in corso d'opera (2 testatine «N. Roberto Sacchi» sulla rivista
-1720-951X) sono stati eliminati con la guardia sulla taglia del testo; tre versioni intermedie
+finale. I soli falsi incontrati in corso d'opera (2 testatine «N. [nome dell'autore di v01]» sulla rivista
+v01-v02) sono stati eliminati con la guardia sulla taglia del testo; tre versioni intermedie
 scartate perché toglievano titoli veri (guardia sulla sporgenza a sinistra, misura del margine
 destro senza la via a una riga) o inghiottivano la prima riga del paragrafo seguente (via
 multi-riga senza stacco dopo).

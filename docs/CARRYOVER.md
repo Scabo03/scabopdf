@@ -37,12 +37,14 @@
 Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, le decisioni numerate della lettura e dei giri dal 20
 ottobre 2026 nel **§ 12.16** (da 1 a **46**, l'ultima del 9 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
 
-- 33-41 (28 novembre): un difetto nuovo solo su testo che prima non si sentiva non è un peggioramento; nella ricerca nella libreria
+- 33-41 (28 novembre): un difetto nuovo solo su testo che prima non si sentiva non è un peggioramento, ma va elencato per un giro
+  futuro; nella ricerca nella libreria
   prima la frase esatta; nelle ricerche per numero «lo stesso articolo di sopra»; un segnale solo sulla prima riga dei passi pertinenti;
   la ricerca sull'iPad conta tutte le parole in una passata; tempo massimo per pagina nella lettura di Vision sul Mac; Xiaomi-OCR-0
   resta provvisorio; la stima del tempo prima di leggere una scansione; il lettore preimpostato non cambia.
-- 42: niente nomi d'autore, titoli o nomi dei file d'origine nei file di oggi (al loro posto le sigle v01-v52), senza riscrivere la
-  storia; applicata a tutto il repo in questo giro (sezione 8).
+- 42 (28 novembre): i nomi d'autore e il titolo di volume rimasti nel `CLAUDE.md` e in tre righe del CARRYOVER si tolgono dai file di
+  oggi, senza riscrivere la storia. Il giro del 12 dicembre, per il suo brief, l'ha estesa a tutto il repo e anche ai nomi dei file
+  d'origine, con le sigle v01-v52 al posto dei nomi (sezione 8; annotato in LAYER2 sotto la decisione).
 - 43: sistema minimo 26.
 - 44-46: un testo è invisibile solo se ha il colore dello sfondo sotto di lui; per ora la regola vale solo nei documenti a testo
   chiaro su sfondo scuro (soglia: un decimo dei caratteri); il testo chiaro entra come cura 70 con l'offerta di rielaborazione, la cura
@@ -54,7 +56,7 @@ ottobre 2026 nel **§ 12.16** (da 1 a **46**, l'ultima del 9 dicembre). Le più 
   classe di colore (dal 9 dicembre).
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
-- Le domande di questo giro sono nel suo blocco, sezione 8.
+- Le domande del giro del 12 dicembre (i residui della decisione 42) sono in fondo al suo blocco, sezione 8.
 
 ## 4. La coda dei lavori
 
@@ -119,12 +121,16 @@ Queste sono le regole di lavoro venute dai giri, com'erano nel CARRYOVER 2.84 (l
   che si ferma col codice 2 se manca o se un'impronta non torna.
 - **Niente testo dei volumi** nel repo, nei commit, nei test, nei referti e nella memoria; niente nomi d'autore, titoli o nomi dei file
   d'origine (decisione 42). Prima di ogni push: `controllo_testo_studio.py <base>..HEAD` e `controllo_segreti.sh <base>..HEAD`, letti per
-  intero (i riscontri stanno sopra il riassunto); il push solo con tutti e due a zero, in un comando a parte.
+  intero (i riscontri stanno sopra il riassunto); il push solo con tutti e due a zero, in un comando a parte (dal 1° dicembre 2026:
+  fino alla 2.84 il CARRYOVER diceva ancora che il push poteva partire nello stesso comando del controllo, se il riassunto diceva zero).
+- **Binari scaricati (2026-10-05).** Nessun binario scaricato si esegue senza fonte ufficiale e impronta pubblicata (o compilazione dal
+  tag), con la firma dove esiste (STATO «Linea Mac aperta» nell'archivio). Vale anche per l'aggiornamento di llama.cpp (sezione 4).
 - **Commit e push a fine voce** (`CLAUDE.md`); caricamento su TestFlight **solo se il maintainer lo chiede** (`docs/RELEASE_TESTFLIGHT.md`).
 - **ScaboPDF per Mac: un contenitore per due build (2026-11-12).** La build di sviluppo e quella di TestFlight hanno lo stesso
   identificativo e lo stesso contenitore: le build di sviluppo si aprono **solo** con `--libreria-di-prova`; la prova di laboratorio del
   pannello dei modelli non si lancia senza chiedere. Il diario della «Diagnostica» si legge solo nella sua cartella
-  (`…/Containers/com.scabo.scabopdf/Data/Library/Application Support/ScaboPDF per Mac/Diagnostica/`), mai altrove nel contenitore.
+  (`…/Containers/com.scabo.scabopdf/Data/Library/Application Support/ScaboPDF per Mac/Diagnostica/`), mai altrove nel contenitore,
+  nemmeno con ricerche che lo attraversano: contiene collegamenti verso cartelle personali protette.
 - **Due piattaforme nello stesso record (2026-11-14).** Ogni caricamento dichiara la piattaforma all'inizio; prima dell'invio si
   verificano sull'archivio piattaforma, identificativo, versione, numero di build e commit d'origine; dopo l'invio, con l'API filtrata per
   piattaforma, che la build sia sulla piattaforma giusta e che l'ultima dell'altra non sia cambiata.
@@ -141,8 +147,10 @@ Queste sono le regole di lavoro venute dai giri, com'erano nel CARRYOVER 2.84 (l
 ## 7. La storia: dove sta
 
 [`docs/archivio/CARRYOVER_STORICO.md`](archivio/CARRYOVER_STORICO.md) è il CARRYOVER fino alla versione **2.84** compresa, passato com'era
-il 12 dicembre 2026 (rinomina pura, `git log --follow` ne segue la storia), con un solo cambiamento: i nomi d'autore, i titoli e i nomi
-dei file d'origine sostituiti dalle sigle (decisione 42). Contiene, nell'ordine: la testata con le righe di versione dalla 2.84 alle
+il 12 dicembre 2026 (rinomina pura, `git log --follow` ne segue la storia), con i soli cambiamenti che la sua testata dichiara: i nomi
+d'autore, i titoli e i nomi dei file d'origine sostituiti dalle sigle (decisione 42), anche dentro i nomi di file e d'identificatori
+citati, che ora si leggono come nel codice di oggi; qualche citazione di legge e qualche frase comune riformulate di poco, perché il
+controllo del testo dei volumi non le scambiasse per testo di un volume. Contiene, nell'ordine: la testata con le righe di versione dalla 2.84 alle
 precedenti; il contesto del progetto e i file allegati delle prime sessioni; le regole fisse com'erano; gli **STATI** dei giri dal più
 recente (9 dicembre 2026) al più vecchio (maggio 2026), ciascuno con un titolo che comincia con «▶ STATO — Giro «…» — data»; lo stato
 dell'avanzamento del Layer 1; i tipi di documento analizzati; la cronologia delle sessioni dalla 2.35 alla 0.x; lo stato decisionale del
@@ -164,6 +172,21 @@ Mac 8). Il referto intero è nel laboratorio, `giro_manutenzione_20261212_652d32
   come ogni cambio di fase, con la barra ferma alla fine dell'estrazione.
 - Il test del contrasto della finestra «Modelli e officina» registra il contesto e la fotografia del rilievo; 36 corse della sola prova,
   tutte verdi: la causa non è ancora trovata.
-- Decisione 42 applicata al codice, ai test, alle baseline della pipeline e ai documenti; i file di `docs/analysis/` con un nome d'autore
-  nel nome del file non si sono rinominati (il brief vietava di spostare documenti).
+- Decisione 42 applicata al codice, ai test, alle baseline della pipeline e ai documenti, compresi gli ISBN dei volumi e l'ISSN della
+  rivista di v01-v02; i file di `docs/analysis/` con un nome d'autore nel nome del file non si sono rinominati (il brief vietava di
+  spostare documenti). Il prefisso degli avvisi del compendio della pipeline è ora `plugin:utet:` (si confronta sempre coi due punti:
+  `plugin:utet_wolterskluwer:` è un altro plugin). La fixture privata della raccolta DeJure NS si chiama ora `dejure_ns_raccolta.pdf`:
+  chi la tiene col nome di prima la rinomini, altrimenti i tre test di non promozione che la usano si saltano.
 - Il CARRYOVER diventa la 3.0 e la storia passa nell'archivio; nuovo `docs/INDICE.md`.
+- **Domande aperte (residui della decisione 42)**, con l'elenco preciso nel laboratorio (`elenchi/decisione42_docs.md` § 6,
+  `elenchi/decisione42_archivio.md`, `elenchi/decisione42_pipeline.md` § 7):
+  - se rinominare i sei file di `docs/analysis/` col nome d'autore nel nome, con i riferimenti nelle docstring di cinque plugin e in
+    quattro documenti (propendo per sì, in un giro che può spostare file);
+  - se le forme brevi usate come nomi di volume nell'archivio («Estratto», «Lezioni», «Compendio», «Appunti») diventano sigle: negli
+    altri documenti di oggi le prime tre sono già v13, v16 e v06; nell'archivio sono ambigue (per esempio «Estratto» può essere v13 o
+    v48, «Appunti» uno di quattro volumi) e vanno guardate una per una (propendo per sì);
+  - se i soprannomi dei campioni DeJure del banco (v07-v10) diventano sigle;
+  - se togliere anche i nomi d'autore che non sono fra i 52 volumi (autori delle voci EdD, autori citati in LAYER2 e nelle analisi
+    DeJure, manualisti fuori dal corpus): la decisione 42 non li tocca;
+  - la corsa di controllo delle baseline P-014, P-018, P-019 e P-021 della pipeline (`capture_p0NN_baseline.py --mode check`, circa
+    undici corse intere sui volumi locali) non è stata fatta: le baseline sono state solo rinominate, e la pipeline è dormiente.

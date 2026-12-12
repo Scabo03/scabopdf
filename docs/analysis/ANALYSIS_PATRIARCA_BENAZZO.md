@@ -4,6 +4,9 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
+> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
+> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
+> di qualche campione DeJure).
 
 > Editore: Zanichelli editore S.p.A. — Divisione Editoria Giuridica (Torino)
 > Pipeline editoriale: PDF 1.4 (creator/producer stripped)
@@ -30,7 +33,7 @@ Tutti i dati sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/uploa
 | Autori | [autori di v27] |
 | Edizione | Prima edizione, ottobre 2022 |
 | Editore | **Zanichelli editore S.p.A.** (Bologna) — Divisione Editoria Giuridica (Torino) |
-| ISBN/codice | 69997 |
+| ISBN/codice | (tolto: identifica il volume come il titolo, decisione 42) |
 | Ristampe registrate | 2022, 2023, 2024, 2025 |
 
 **Nota editoriale**: la Divisione Editoria Giuridica di Zanichelli (ex-Giappichelli, Torino, Via Vittorio Amedeo II 9) si occupa specificatamente del catalogo giuridico. È plausibile che altri manuali di questa divisione condividano la stessa pipeline editoriale del manuale v27.

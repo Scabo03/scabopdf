@@ -4,6 +4,9 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
+> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
+> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
+> di qualche campione DeJure).
 
 > Editore: Wolters Kluwer Italia (marchio UTET GIURIDICA®)
 > Pipeline editoriale: Adobe InDesign CS6 (Macintosh) + Adobe PDF Library 10.0.1
@@ -32,7 +35,7 @@ Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/upl
 | Editore | Wolters Kluwer Italia S.r.l. — marchio **UTET GIURIDICA®** (concesso in licenza da De Agostini Editore) |
 | Stamperia | L.E.G.O. S.p.A., Vicenza |
 | Composizione tipografica | Integra Software Services Pvt.Ltd (servizio di composizione) |
-| ISBN | 9788859826859 |
+| ISBN | (tolto: identifica il volume come il titolo, decisione 42) |
 | Servizio digitale associato | La Mia Biblioteca (www.lamiabiblioteca.com) — biblioteca digitale Wolters Kluwer |
 
 **Implicazione editoriale**: questo manuale è parte dell'ecosistema digitale Wolters Kluwer (CEDAM, IPSOA, UTET Giuridica e Wolters Kluwer come marchi). Manuali di altri marchi del gruppo (CEDAM in particolare, storicamente forte nel diritto privato) potrebbero condividere la stessa pipeline editoriale. Da verificare con i campioni successivi.

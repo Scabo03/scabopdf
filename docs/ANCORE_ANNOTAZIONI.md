@@ -162,7 +162,7 @@ verdi per generazione. iOS 27: catena attuale 2.771/2.846 segnalibri ricollocati
 2.762/2.833, **0**; b44 2.528/2.833, **0**; prove 7.046/8.499, **0**. Orfani della catena attuale per ruolo (27): NOTE 54/434
 e HEADING_1 12/174 — le testatine che la cura delle build 47-48 ha tolto (testo che non c'è più), BODY 3/615, HEADING_2/3
 1-2, ARTICLE_HEADER 0/24, HEADING_4 0/294. «Evitabili» 10 (stima per eccesso: testo ancora presente in B, unico): 7 righe
-ricorrenti di 1720-951X tolte come testatina salvo la prima occorrenza (l'orfana è giusta), un LIBRO del Codice penale
+ricorrenti di v01-v02 tolte come testatina salvo la prima occorrenza (l'orfana è giusta), un LIBRO del Codice penale
 ritrovato 1.400 pagine dopo, un gemello di v37, una nota di 5 lettere di v39.
 
 ## 5. L'offerta di rielaborazione (`ScaboApp/ReprocessOffer.swift`, `ScaboCore/Reprocessing.swift`)

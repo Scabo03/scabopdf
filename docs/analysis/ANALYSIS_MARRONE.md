@@ -4,6 +4,9 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
+> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
+> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
+> di qualche campione DeJure).
 
 > Editore originale: G.B. Palumbo & C. Editore S.P.A. (2006) · Adattamento: Biblioteca Italiana per i Ciechi "Regina Margherita" - Monza (2009)
 > Pipeline di esportazione: iLovePDF (passaggio web finale, 4 ott 2022)
@@ -27,7 +30,7 @@ Tutti i numeri di questa analisi sono **misurati direttamente** con PyMuPDF sul 
 |---|---|
 | Titolo cartaceo | [titolo e autore di v24] |
 | Editore originale | G.B. Palumbo & C. Editore S.P.A., 2006 |
-| ISBN | 9788860170224 |
+| ISBN | (tolto: identifica il volume come il titolo, decisione 42) |
 | Adattamento | Biblioteca Italiana per i Ciechi "Regina Margherita" - Monza, anno 2009, Servizio Nazionale del Libro Informatico |
 | Quadro normativo | legge 9.1.2004 n. 4 e D.P.R. 1.3.2005 n. 75 sull'accessibilità |
 | Pagine PDF | 684 (5 volumi BIC concatenati in un unico file) |

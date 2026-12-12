@@ -4,6 +4,9 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
+> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
+> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
+> di qualche campione DeJure).
 
 > Editore: Giuffrè Francis Lefebvre · Pipeline editoriale: PDFsharp 1.31.1789-g (la stessa dei Codici e degli Annali/Tematici EdD)
 > Versione: PRIMA — basata su un solo campione, NON consolidata
@@ -31,7 +34,7 @@ Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/upl
 | Editore | Giuffrè Francis Lefebvre S.p.A., Milano |
 | Stamperia | Galli Edizioni S.r.l. - Varese |
 | Collana | "MANUALI GIURIDICI INTERATTIVI" a cura di F. Anelli, M. Confortini, C. Granelli |
-| ISBN | 9788828829546 |
+| ISBN | (tolto: identifica il volume come il titolo, decisione 42) |
 | Versione PDF | "Versione riservata Biblioteca It. Ciechi - Monza" (filigrana di copyright BIC su ogni pagina) |
 
 **Implicazione collana**: il fatto che faccia parte di una collana coordinata (Manuali Giuridici Interattivi, n. 1) significa che **altri manuali della stessa collana caricati dall'utente avranno lo stesso profilo tipografico**. Da verificare con i campioni successivi.

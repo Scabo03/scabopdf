@@ -4,8 +4,11 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
+> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
+> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
+> di qualche campione DeJure).
 
-> Editore: **UTET Giuridica** (gruppo Wolters Kluwer Italia) · 9ª edizione · ISBN 9788859825753 · 542 pp.
+> Editore: **UTET Giuridica** (gruppo Wolters Kluwer Italia) · 9ª edizione · 542 pp. (l'ISBN è tolto: identifica il volume come il titolo, decisione 42)
 > Autore: [autore di v32] · Aggiornato da [tre curatori]
 > Sottotitolo: [sottotitolo di v32]
 > Profilo: **`compendio_utet`** (nuovo, distinto dal profilo `manuale_utet_wolterskluwer` del manuale v26)
