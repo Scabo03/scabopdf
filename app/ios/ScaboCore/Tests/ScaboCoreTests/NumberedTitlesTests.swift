@@ -223,8 +223,9 @@ final class NumberedTitlesTests: XCTestCase {
     }
 
     func test_runningHeaderWithBigFolioAndSmallName_isNotTitle() {
-        // «2. Roberto Sacchi» (rivista v01-v02): folio 14 pt, nome 9 pt su corpo 11.
-        let items = run([line([("2.", 14), (" Roberto Sacchi", 9)], yTop: 780, width: 116)])
+        // «2. [nome dell'autore]» (rivista v01-v02): folio 14 pt, nome 9 pt su corpo 11. Il nome
+        // qui sotto è inventato, della stessa lunghezza di quello vero.
+        let items = run([line([("2.", 14), (" Marcello Rossi", 9)], yTop: 780, width: 116)])
         XCTAssertTrue(titles(items).isEmpty)
     }
 

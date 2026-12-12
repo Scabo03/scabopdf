@@ -236,8 +236,8 @@ func recognizeNumberedTitles(
                   !matches(NUMBERED_TITLE_LEADER_RE, sm.text),
                   opensBlock(sm, after: prev),
                   // Il TESTO dopo il numero arriva almeno alla taglia del corpo (in maiuscoletto,
-                  // le maiuscole): una testatina con folio grande e nome piccolo («2. Roberto
-                  // Sacchi», numero 14 pt, nome 9 su corpo 11 — rivista v01-v02) non è titolo.
+                  // le maiuscole): una testatina con folio grande e nome piccolo («2. [nome
+                  // dell'autore]», numero 14 pt, nome 9 su corpo 11 — rivista v01-v02) non è titolo.
                   textReachesBody(sm, body: body)
             else { buf.append(sm); i += 1; continue }
             let size = leadingSpanSize(sm)
