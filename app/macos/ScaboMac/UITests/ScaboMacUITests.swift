@@ -70,6 +70,17 @@ final class ScaboMacUITests: XCTestCase {
                 return true
             }
             print("RISULTATO audit_\(nome) {\"tipo\": \"\(issue.auditType.rawValue)\", \"descrizione\": \"\(issue.compactDescription)\", \"elemento\": \"\(e.map { "\($0.elementType.rawValue) id=\($0.identifier) label=\($0.label.prefix(40)) cornice=\($0.frame)" } ?? "-")\"}")
+            // Il contesto del rilievo, per capirne la causa quando capita di rado (giro «manutenzione», 12 dicembre 2026): la
+            // descrizione intera, lo stato dell'app, le finestre con la loro cornice, la cornice dell'elemento rimisurata poco
+            // dopo (se cambia, l'elemento si stava muovendo) e la fotografia dello schermo, conservata nel risultato del test.
+            let finestre = app.windows.allElementsBoundByIndex.map { "\($0.identifier)=\($0.frame)" }.joined(separator: "; ")
+            let prima = e?.frame ?? .zero
+            Thread.sleep(forTimeInterval: 0.3)
+            print("RISULTATO audit_\(nome)_contesto {\"dettaglio\": \"\(issue.detailedDescription)\", \"stato_app\": \(app.state.rawValue), \"finestre\": \"\(finestre)\", \"cornice_prima\": \"\(prima)\", \"cornice_dopo\": \"\(e?.frame ?? .zero)\", \"colpibile\": \(e?.isHittable ?? false)}")
+            let foto = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            foto.name = "audit_\(nome)_rilievo"
+            foto.lifetime = .keepAlways
+            self.add(foto)
             return false
         }
         try rimisuraInVista(app, nome, tagliati, descrizioniTagliate)
