@@ -85,7 +85,7 @@ final class UnderlineSelectionViewController: UIViewController {
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             title: "Annulla", style: .plain, target: self, action: #selector(cancelTapped))
         navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: "Conferma", style: .done, target: self, action: #selector(confirmTapped))
+            title: "Conferma", style: .prominent, target: self, action: #selector(confirmTapped))
         navigationItem.rightBarButtonItem?.isEnabled = false
 
         instructionLabel.font = .preferredFont(forTextStyle: .subheadline)

@@ -99,6 +99,6 @@ enum ScreenReadingOrder {
 
     private static func containsTabBarTrait(_ v: UIView) -> Bool {
         if v.accessibilityTraits.contains(.tabBar) { return true }
-        return v.subviews.contains(where: containsTabBarTrait)
+        return v.subviews.contains(where: { containsTabBarTrait($0) })
     }
 }

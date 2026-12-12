@@ -65,7 +65,7 @@ final class DestinationChooserViewController: UIViewController, UITableViewDataS
                 barButtonSystemItem: .cancel, target: self, action: #selector(cancelTapped))
         }
         if currentRef != nil {
-            let collocate = UIBarButtonItem(title: "Colloca qui", style: .done, target: self, action: #selector(collocateHere))
+            let collocate = UIBarButtonItem(title: "Colloca qui", style: .prominent, target: self, action: #selector(collocateHere))
             collocate.accessibilityHint = "Colloca il file in questo contenitore"
             navigationItem.rightBarButtonItem = collocate
         }

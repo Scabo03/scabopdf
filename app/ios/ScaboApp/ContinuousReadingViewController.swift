@@ -291,6 +291,12 @@ final class ContinuousReadingViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        // Cambio chiaro/scuro di sistema (posizione «Segui il sistema»): ri-risolve la palette. Al posto di
+        // `traitCollectionDidChange`, superato in iOS 17 (giro «manutenzione», 12 dicembre 2026): stesso tratto osservato,
+        // stessa reazione.
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: ContinuousReadingViewController, _: UITraitCollection) in
+            controller.applyReadingAppearance(live: true)
+        }
         buildAnchorIndexAsync()
         view.backgroundColor = .systemBackground
         embedContainers()
@@ -410,14 +416,6 @@ final class ContinuousReadingViewController: UIViewController {
         // `keyCommands` sono attivi (anche al rientro da un push). Full-screen soltanto: nello split
         // il first responder unico lo coordina il padre. Non ridefinisce nessun gesto VoiceOver.
         if !embedded { becomeFirstResponder() }
-    }
-
-    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
-        super.traitCollectionDidChange(previous)
-        // Cambio chiaro/scuro di sistema (posizione «Segui il sistema»): ri-risolve la palette.
-        if traitCollection.userInterfaceStyle != previous?.userInterfaceStyle {
-            applyReadingAppearance(live: true)
-        }
     }
 
     /// Risolve lo stile di lettura dai valori memorizzati + i trait correnti e lo applica alla reading

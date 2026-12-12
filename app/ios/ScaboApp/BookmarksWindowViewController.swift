@@ -65,7 +65,7 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: "Chiudi", style: .done, target: self, action: #selector(closeTapped))
+            title: "Chiudi", style: .prominent, target: self, action: #selector(closeTapped))
 
         tagGrid.translatesAutoresizingMaskIntoConstraints = false
         tagGrid.configure(tags: store.tags(), selected: [])

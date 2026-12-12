@@ -320,6 +320,11 @@ final class ReadingInterfaceBar: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         setUp()
+        // Al posto di `traitCollectionDidChange`, superato in iOS 17 (giro «manutenzione», 12 dicembre 2026): stesso tratto
+        // osservato, stessa reazione. Il testo più grande può non starci più in una riga (o starci di nuovo).
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (bar: ReadingInterfaceBar, _: UITraitCollection) in
+            bar.setNeedsLayout()
+        }
     }
 
     @available(*, unavailable)
@@ -493,13 +498,6 @@ final class ReadingInterfaceBar: UIView {
                 use(multi)
             }
             super.layoutSubviews()
-        }
-    }
-
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
-            setNeedsLayout()   // il testo più grande può non starci più in una riga (o starci di nuovo)
         }
     }
 

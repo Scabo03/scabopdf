@@ -84,7 +84,7 @@ enum ReceivedReadings {
     static func pending() -> [URL] {
         let fm = FileManager.default
         let items = (try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
-        return items.filter(isPackage).sorted {
+        return items.filter { isPackage($0) }.sorted {
             let a = (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
             let b = (try? $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
             return a > b

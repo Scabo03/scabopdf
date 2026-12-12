@@ -149,7 +149,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// un'altra scheda — NON si chiude nulla: un'elaborazione interrotta andrebbe persa e un libro aperto non si strappa
     /// all'utente (revisione indipendente del giro, 2026-10-16). La lettura aspetta nella Home e l'app lo dice.
     private func receive(_ urls: [URL]) {
-        let accepted = urls.filter(ReceivedReadings.isPackage).compactMap(ReceivedReadings.accept)
+        let accepted = urls.filter { ReceivedReadings.isPackage($0) }.compactMap { ReceivedReadings.accept($0) }
         NotificationCenter.default.post(name: ReceivedReadings.didChange, object: nil)
         guard let first = accepted.first else { return }
         guard let root = window?.rootViewController as? RootTabBarController, root.presentedViewController == nil else {

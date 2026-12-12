@@ -427,7 +427,8 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         buttonElement.accessibilityHint = "Crea un nuovo workspace"
         buttonElement.accessibilityTraits = .button
         buttonElement.onActivate = { [weak self] in self?.onNewWorkspace?() }
-        accessibilityElements = [titleElement, buttonElement]
+        // `as Any` esplicito: è la stessa conversione di prima (il valore resta com'è), detta apertamente (avviso del compilatore).
+        accessibilityElements = [titleElement as Any, buttonElement as Any]
     }
 
     override func layoutSubviews() {

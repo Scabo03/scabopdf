@@ -122,6 +122,19 @@ final class PageMarkerView: UIView {
     }
 }
 
+/// La larghezza dello schermo su cui sta l'app, trovata attraverso la scena: prende il posto di `UIScreen.main`, superato in
+/// iOS 26 (giro «manutenzione, ordine e doppi controlli», 12 dicembre 2026). Serve solo come valore di partenza, finché la
+/// collezione non ha una larghezza sua. Prima la scena della vista, se è già in una finestra; poi la scena attiva in primo
+/// piano; poi una qualunque scena di finestre collegata. Su iPad e iPhone tutte le scene dell'app stanno sullo schermo del
+/// dispositivo, quindi il valore è lo stesso che dava `UIScreen.main`.
+@MainActor
+func larghezzaSchermoDellApp(per vista: UIView? = nil) -> CGFloat {
+    if let schermo = vista?.window?.windowScene?.screen { return schermo.bounds.width }
+    let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    let scena = scene.first { $0.activationState == .foregroundActive } ?? scene.first
+    return scena?.screen.bounds.width ?? 0
+}
+
 // MARK: - Cella-segmento (l'elemento di accessibilità riciclabile)
 
 /// La cella che rende UN segmento. È l'elemento di accessibilità foglia (etichetta parlata, tratto
@@ -158,7 +171,7 @@ final class SegmentCell: UICollectionViewCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
 
-        widthConstraint = contentView.widthAnchor.constraint(equalToConstant: UIScreen.main.bounds.width)
+        widthConstraint = contentView.widthAnchor.constraint(equalToConstant: larghezzaSchermoDellApp())
         widthConstraint.priority = .required - 1  // evita conflitti coi vincoli transitori del self-sizing
         widthConstraint.isActive = true
 
@@ -1313,9 +1326,9 @@ final class ContinuousReadingView: UIView {
         let intervals = underlineRangesBySegmentId[segment.id]
         let pageStart = isPageStart(index)
         let pageNumber = pageProvider?(segment.id)
-        // Piena larghezza: la cella occupa tutta la riga (solo l'altezza varia). Fallback a UIScreen
-        // finché il collection non ha bounds (es. cella costruita a mano nei test prima del layout).
-        let width = collectionView.bounds.width > 0 ? collectionView.bounds.width : UIScreen.main.bounds.width
+        // Piena larghezza: la cella occupa tutta la riga (solo l'altezza varia). Fallback alla larghezza
+        // dello schermo finché il collection non ha bounds (es. cella costruita a mano nei test prima del layout).
+        let width = collectionView.bounds.width > 0 ? collectionView.bounds.width : larghezzaSchermoDellApp(per: self)
         cell.configure(
             segment: segment, index: index, host: self,
             underlineIntervals: intervals, pageStart: pageStart, pageNumber: pageNumber, width: width,
