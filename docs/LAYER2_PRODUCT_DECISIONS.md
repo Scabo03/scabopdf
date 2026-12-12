@@ -1,5 +1,10 @@
 # ScaboPDF Layer 2 — Decisioni di prodotto
 
+> **Nota del 12 dicembre 2026.** La testata qui sotto è quella della versione 0.4 di maggio 2026 e resta per storia. Da allora il
+> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 46 (9
+> dicembre 2026, § 12.16); l'app è in Swift e UIKit, per iPad e per Mac; `SPECS.md` e `ARCHITECTURE.md` sono storici e lo stato del
+> progetto sta in `CARRYOVER.md` (la mappa dei documenti è `INDICE.md`).
+>
 > Versione 0.4 (sessione fulcro 10, maggio 2026 — aggiunta sezione Libreria, organizzazione e importazione)
 > Stato: documento di lavoro in evoluzione, da riversare a Code quando le decisioni di prodotto saranno mature per la prima sessione di sviluppo Layer 2.
 > Sostituisce nulla: affianca SPECS.md, ARCHITECTURE.md, CARRYOVER.md, CLAUDE.md, handout della chat fulcro corrente.
@@ -606,9 +611,9 @@ che l'app dice e per cui propone di riprovare (§ 12.13).
 
 ### 7.10 Casi pratici e box di approfondimento
 
-A distinzione delle risorse visive complesse trattate in sezione 7.9, i **box di approfondimento** (categoria EXAMPLE_BOX del Mosconi) sono testuali, in prosa continua, e funzionalmente sono note molto lunghe che il tipografo ha promosso a blocchi autonomi. Vanno letti come note lunghe: differiti a fine paragrafo numerato, annunciati con etichetta propria (per esempio *"Box di approfondimento: 864 caratteri, swipe per saltare"*), con memory refresh se rilevante.
+A distinzione delle risorse visive complesse trattate in sezione 7.9, i **box di approfondimento** (categoria EXAMPLE_BOX del manuale v26) sono testuali, in prosa continua, e funzionalmente sono note molto lunghe che il tipografo ha promosso a blocchi autonomi. Vanno letti come note lunghe: differiti a fine paragrafo numerato, annunciati con etichetta propria (per esempio *"Box di approfondimento: 864 caratteri, swipe per saltare"*), con memory refresh se rilevante.
 
-I **casi pratici** (esempi narrativi annunciati in maiuscolo da *"IL CASO:"* e un titolo, come nel manuale di Bin e Pitruzzella; esempio inventato: *"IL CASO: LA LITE SUL CONFINE"*) sono ugualmente testuali e narrativi. Vanno letti nel flusso normalmente, annunciati con un'etichetta leggera (*"Caso pratico"*), e non sono saltabili in blocco per default — sono parte essenziale dello studio. L'utente che vuole saltarli può farlo manualmente con i gesti, ma l'annuncio non suggerisce il salto attivo.
+I **casi pratici** (esempi narrativi annunciati in maiuscolo da *"IL CASO:"* e un titolo, come nel manuale v38; esempio inventato: *"IL CASO: LA LITE SUL CONFINE"*) sono ugualmente testuali e narrativi. Vanno letti nel flusso normalmente, annunciati con un'etichetta leggera (*"Caso pratico"*), e non sono saltabili in blocco per default — sono parte essenziale dello studio. L'utente che vuole saltarli può farlo manualmente con i gesti, ma l'annuncio non suggerisce il salto attivo.
 
 
 ### 7.11 Categorie semantiche secondarie: trattamento per famiglia
@@ -871,7 +876,7 @@ Questa scelta è coerente con la filosofia del Layout: l'utente che sceglie Dott
 
 ### 10.3 Disabilitazione automatica per documenti senza note
 
-Quando il documento aperto non contiene alcuna nota a piè di pagina (per esempio: un manuale tipo Patriarca, un compendio Tesauro, un atto normativo Normattiva puro), il Layout Dottrina Inline è **automaticamente disabilitato**. Il selettore di Layout in barra strumenti lo mostra come non selezionabile, con motivazione esplicita annunciata da VoiceOver (analogamente al meccanismo `layouts_disabled` già previsto a livello di Layer 1).
+Quando il documento aperto non contiene alcuna nota a piè di pagina (per esempio: un manuale tipo v27, un compendio come v32, un atto normativo Normattiva puro), il Layout Dottrina Inline è **automaticamente disabilitato**. Il selettore di Layout in barra strumenti lo mostra come non selezionabile, con motivazione esplicita annunciata da VoiceOver (analogamente al meccanismo `layouts_disabled` già previsto a livello di Layer 1).
 
 L'utente che apre uno di questi documenti vedrà solo Lettura Continua e Consultazione Rapida come Layout selezionabili.
 
@@ -1281,7 +1286,7 @@ decisione 2, il conteggio (`docs/CONTEGGIO_NOTE_SPEZZATE.md`, giudicato contro l
 casi) mostra circa 930 note spezzate fra pagine che l'iPad lascia aperte, circa 710 fuori dai codici: la condizione della
 decisione è quindi raggiunta. Il conteggio mostra però anche che circa tre quarti dei casi veri fuori dai codici sono coppie
 di pagine contigue che il predicato dell'app già accetta (35 veri su 36 giudicati), e che la ricucitura per identità prima
-del piazzamento esiste già sull'iPad, accesa solo sull'Estratto: la scelta fra riaccendere la ricucitura sul Mac e un
+del piazzamento esiste già sull'iPad, accesa solo su v13: la scelta fra riaccendere la ricucitura sul Mac e un
 percorso sull'iPad (che serve anche chi non ha il Mac) torna al maintainer; la ricucitura del Mac intanto resta spenta.
 
 **Tre decisioni del maintainer (2026-10-16 sera, registrate all'apertura del giro «cura delle note»).**
@@ -1295,7 +1300,7 @@ percorso sull'iPad (che serve anche chi non ha il Mac) torna al maintainer; la r
    materia del giro che registra queste decisioni.
 
 **Esito del giro per le decisioni 1 e 2 (build 56).** (1) Ricucitura fra pagine contigue nel codice condiviso
-(`stitchAdjacentPageFootnotes`, dopo l'aggancio, esclusi i codici, l'Estratto sul suo percorso storico): 534 punti di
+(`stitchAdjacentPageFootnotes`, dopo l'aggancio, esclusi i codici, v13 sul suo percorso storico): 534 punti di
 giunzione in 533 note di 16 volumi, tutti giudicati veri contro la pagina stampata (e 30 rigiudicati veri dalla revisione
 indipendente); zero fusioni fra note diverse o con il corpo; guardie: predicato dell'app, successione dei numeri, coda e
 testa sotto il corpo della loro pagina, stesso corpo tipografico, mai una testa senza numero. Il Mac la riceve identica
@@ -1334,7 +1339,7 @@ respinte dal predicato con la successione confermata sono ricucite: 534 → 659 
 vere; fermate da due guardie nuove, e dichiarate, 25 coppie con una glossa a margine (13 note davvero spezzate, 12 note
 complete dove la guardia evita una fusione nota-glossa) e una coppia col marcatore spostato. (3) Separate tutte le 42
 fusioni fuori dall'ordine d'origine nel flusso (ora un pezzo si unisce solo a ciò che lo precede subito nell'origine; una,
-nel Costituzionale, aveva il contenuto giusto ma una parola fabbricata) e ricomposte 16 teste-frammento (12 delle 15 della
+nel manuale v38, aveva il contenuto giusto ma una parola fabbricata) e ricomposte 16 teste-frammento (12 delle 15 della
 build 56, 3 dichiarate, e 4 nate con le ricuciture nuove). In più, rifiniture minori: salto
 «Vai al testo del richiamo» anche per i richiami fra parentesi; richiamo alla memoria sempre a inizio parola; nelle
 note-elenco l'etichetta fra parentesi resta col primo elemento del suo elenco; la guardia delle risorse visive misura le
@@ -1347,7 +1352,7 @@ repo», build 58).**
 1. **Nessun tetto alla distanza delle note lunghe.** Una nota lunga si legge alla fine della sezione, quanto lontano sia
    dal suo richiamo: se la sezione è lunga, il libro è fatto così. Per raggiungerla prima c'è il salto fra nota e richiamo
    (§ 7.12). La voce, aperta dal bilancio della fase mobile, si chiude (§ 7.3).
-2. **Si curano le 13 note dei Mandrioli spezzate fra pagine vicino a una glossa a margine** (le 13 delle 25 coppie fermate
+2. **Si curano le 13 note dei volumi v17-v20 spezzate fra pagine vicino a una glossa a margine** (le 13 delle 25 coppie fermate
    dalla guardia della glossa nella build 57 che sono note davvero spezzate). La glossa resta nel flusso come oggi; le 12
    note complete restano separate.
 3. **Nei codici la ricucitura delle note aspetta una cura vera dell'ordine delle colonne**: prima l'estrazione, poi la
@@ -1356,7 +1361,7 @@ repo», build 58).**
    riquadro).
 
 **Esito del giro (2026-10-18, build 58).** (1) Registrata in § 7.3: nessun tetto; la voce è chiusa. (2) Le 13 note dei
-Mandrioli spezzate vicino a una glossa a margine si leggono intere: la glossa resta nel flusso, allo stesso posto, e il
+volumi v17-v20 spezzate vicino a una glossa a margine si leggono intere: la glossa resta nel flusso, allo stesso posto, e il
 seguito della nota si ricuce alla sua testa solo con la successione confermata e le guardie geometriche; le 12 note
 complete restano separate; tutte e 25 le coppie giudicate contro la pagina stampata, su iOS 27 e 26.5 (ricuciture fra
 pagine contigue 659 → 672). La cura vale per i PDF elaborati sull'iPad (offerta «Lettura migliore disponibile», cura 58);
@@ -1466,10 +1471,10 @@ Decisioni del maintainer per l'ultimo giro su titoli e testatine prima della fas
    **resta una riga letta**, non un titolo: al primo livello farebbe scendere gli atti al secondo e farebbe collidere le loro
    divisioni interne (Titolo, Capo, Sezione) col tetto dei quattro livelli. Una Parte o un Libro interni a un atto stanno
    sotto il loro atto.
-3. **Sommari col numero di pagina in testa** (Patriarca e ogni manuale con la stessa forma): il sommario iniziale è un
+3. **Sommari col numero di pagina in testa** (v27 e ogni manuale con la stessa forma): il sommario iniziale è un
    **sommario non letto**, come i sommari a puntini; le sue voci non sono titoli. Una pagina del sommario che porta anche
    contenuto vero (un riquadro di prosa) resta letta: nel dubbio non si toglie.
-4. **Marrone su iOS 26.5**: il piè «Pag. N-M» che PDFKit fonde con l'ultima riga di corpo è un **residuo accettato**, da
+4. **v24 su iOS 26.5**: il piè «Pag. N-M» che PDFKit fonde con l'ultima riga di corpo è un **residuo accettato**, da
    documentare e non da inseguire con regole sul testo. (Esito del giro: vedi `TESTATINE_MISURA_STRUTTURA.md` § 6, la
    separazione delle righe fuse nell'estrattore lo tocca senza regole sul testo.)
 

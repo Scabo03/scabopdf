@@ -4,7 +4,7 @@
 Fonte di verità: il codice Swift a HEAD di `feature/accessibility-conformance` + il profilo
 empirico del corpus (`~/Developer/scabopdf-triple-take/bench_out/corpus_map/profiles.json`, 40
 volumi) + i dump di fedeltà/lettura del giro precedente. Verificato contro il codice, non contro
-la documentazione. Vincolo assoluto di ogni proposta: **Estratto byte‑identico al freeze build‑19**
+la documentazione. Vincolo assoluto di ogni proposta: **v13 byte‑identico al freeze build‑19**
 (sha256 `c0e9877…`). Metro: rete A (nessuna parola persa), rete B (byte‑identità dei non‑bersaglio),
 rete C (nessuna fabbricazione).
 
@@ -34,7 +34,7 @@ dalla **precisione del predicato + una rete di delta per‑fenomeno** che dimost
 di blocchi che una foglia cambia. La migrazione è perciò **un fenomeno per volta, ciascuno con la
 sua rete**, mai un big‑bang. La prima fase‑gate proposta prende il fenomeno "bibliografia" (che è
 già il difetto aperto) e lo trasforma in capacità‑di‑blocco con predicato rigoroso + rete di delta:
-dimostra la tesi sul caso più piccolo e reale, chiude il difetto Mandrioli/EdD **muovendo
+dimostra la tesi sul caso più piccolo e reale, chiude il difetto v19/EdD **muovendo
 esattamente 9 blocchi difettosi e nient'altro**.
 
 ---
@@ -91,7 +91,7 @@ uno solo, usato come identificatore di famiglia.
 Questo è il fatto architetturale n.2, e il più importante per la diagnosi.
 
 **Stadio di classificazione** (dentro `plugin.build` → nodi). Foglie **gated per flag di famiglia**:
-- `recognizeEstrattoTitles` (gated `isEstrattoChrome`) — capitoli/paragrafi Estratto → HEADING.
+- `recognizeEstrattoTitles` (gated `isEstrattoChrome`) — capitoli/paragrafi di v13 → HEADING.
 - `recognizeGiappichelliParaTitles` / `splitGiappichelliBodyRun` (gated `isGiappichelliPhotoshop`) —
   titoli § → HEADING_4.
 - `recognizeCodiciArticles` (gated `isCodici`) — articoli → HEADING_4.
@@ -107,7 +107,7 @@ documento, qualunque plugin l'abbia prodotto:
 - brokenWordTail (mattone 3) — coda di parola spezzata incollata a un numero di richiamo.
 - **`reclassifyBibliographyEntries`** — NOTE‑senza‑marcatore + autore + stilema → LETTERATURA.
 - L'unica gated: `holdGiappichelliSectionBibliography` (gated `editorial_family`) — tiene la
-  bibliografia a fine sezione (solo Lezioni, per presenza dei titoli §).
+  bibliografia a fine sezione (solo v16, per presenza dei titoli §).
 
 **Stadio di segmento** (`BuildSegments`): `suppressCollapsedHeadingNoteIntros` (gated
 `profile_id == "generic"`) — il **cerotto** che zittisce il "Nota." davanti alle testatine collassate
@@ -133,17 +133,17 @@ solo per completezza (e perché è il modello di "input strutturato = niente eur
 | Trattamento | # | Volumi |
 |---|---|---|
 | **Codici** (plugin) | 2 | Codice civile, Codice penale |
-| **Cortina** (plugin) | 2 | Delitti in prima pagina, Pubblico ministero |
+| **Cortina** (plugin) | 2 | v34, v40 |
 | **DeJure** (plugin) | 4 | DT Concause, DT Cartabia, MM Resp. civile, ST+MM Danni punitivi |
-| **RivistaDPC** (plugin) | 2 | Rivista DPC 2‑2018, 4‑2020 |
-| **UserNotes** (plugin) | 4 | Appunti Teoria gen., Appunti Torrente (Ist. priv. II), Appunti Mandrioli (Proc. civ. vol.3), Voce Imprenditore |
-| **Generic + foglie Giappichelli** | 7 | Mercato finanziario, **Lezioni giustizia**, Mandrioli 1, Mandrioli 2, Mercato unico UE, Diritto penale Appunti, Costituzionale |
-| **Generic + foglie Estratto** | 1 | Estratto (blindato) |
-| **Generic puro** | ~16 | **Mandrioli 3, Mandrioli 4, Lineamenti, Nomofanie** (famiglia ma fuori‑gate!), Compendio, Mosconi, tesauro (UTET), Torrente (Giuffrè), Patriarca (Zanichelli), Marrone (BIC), EdD azienda (OCR), Elementi UE, Società quotate (Word), Breve storia, Storia codificazione, 1720‑951X×2, Marotta |
+| **RivistaDPC** (plugin) | 2 | Rivista DPC v28, v29 |
+| **UserNotes** (plugin) | 4 | v03, v15, v22, v31 |
+| **Generic + foglie Giappichelli** | 7 | v14, **v16**, v17, v18, v25, v35, v38 |
+| **Generic + foglie v13** | 1 | v13 (blindato) |
+| **Generic puro** | ~16 | **v19, v20, v36, v39** (famiglia ma fuori‑gate!), v06, v26, v32 (UTET), v30 (Giuffrè), v27 (Zanichelli), v24 (BIC), EdD azienda (OCR), v12, v21 (Word), v33, v37, 1720‑951X×2, v23 |
 
 **Il buco di copertura del gate (verificato numericamente):** il gate Giappichelli chiede 482×680 **±8**
-= larghezza [474,490] × altezza [672,688]. Ma **Mandrioli 3 (485×703)**, **Mandrioli 4 (487×706)**,
-**Lineamenti (492×680)**, **Nomofanie (473×673, "for Macintosh")** sono **la stessa filiera editoriale
+= larghezza [474,490] × altezza [672,688]. Ma **v19 (485×703)**, **v20 (487×706)**,
+**v36 (492×680)**, **v39 (473×673, "for Macintosh")** sono **la stessa filiera editoriale
 Adobe‑Photoshop/SimonciniGaramond** e **cadono FUORI** (altezza/larghezza appena diverse) → finiscono
 Generic puro, **senza foglie di famiglia**. Il gate è insieme *troppo stretto* (perde membri della
 famiglia) e — per quelli che prende — *uniforme* (li tratta tutti uguali).
@@ -158,16 +158,16 @@ Producer/font/geometria identificano un **editore/filiera**. Ma "bibliografia", 
 **fenomeni tipografici** che **attraversano gli editori**. Numeri dal corpus (dump di fedeltà, §
 conteggi verificati):
 
-- **Nota lunga che porta contenuto** (>600 char, la "hard core"): Estratto 400, **Mandrioli 3 434**,
-  Compendio 207, Mosconi 180, Mercato fin 131, Lezioni 68, Torrente 51 — cioè in **Acrobat, UTET,
+- **Nota lunga che porta contenuto** (>600 char, la "hard core"): v13 400, **v19 434**,
+  v06 207, v26 180, v14 131, v16 68, v30 51 — cioè in **Acrobat, UTET,
   Giappichelli, PDFsharp**: quattro famiglie, lo stesso fenomeno.
-- **Note incollate** (marcatore in linea "(N) …"): Codice penale 2376, **Mandrioli 3 454**, DeJure 96,
-  EdD 85, Mercato fin 3 — quattro gate diversi.
-- **Voci di bibliografia senza richiamo**: Lezioni 90, **Mandrioli 3 9**, Estratto 7, Mercato fin 3,
-  Mandrioli 1 2, EdD 1 — trasversale, benché concentrato.
+- **Note incollate** (marcatore in linea "(N) …"): Codice penale 2376, **v19 454**, DeJure 96,
+  EdD 85, v14 3 — quattro gate diversi.
+- **Voci di bibliografia senza richiamo**: v16 90, **v19 9**, v13 7, v14 3,
+  v17 2, EdD 1 — trasversale, benché concentrato.
 
 Un gate‑di‑famiglia **non può** curare un fenomeno "ovunque si presenti": o lo lega a una famiglia
-(stretto: cura Lezioni, non Compendio) o lo mette nel tronco universale (largo: cura tutti e degrada
+(stretto: cura v16, non v06) o lo mette nel tronco universale (largo: cura tutti e degrada
 chi ha lo stesso *aspetto* ma non lo stesso *contenuto*).
 
 ### 2.2 I due stadi hanno regimi opposti e nessun regime intermedio
@@ -201,10 +201,10 @@ componibile **deve sostituire "garanzia‑per‑gate" con "garanzia‑per‑rete
 
 ### 2.6 Il caso reale che riassume tutto: la bibliografia
 `reclassifyBibliographyEntries` è foglia di **lettura, universale**. Sul suo predicato storico
-(autore‑maiuscoletto + stilema, niente marcatore) degrada a LETTERATURA **8 blocchi di Mandrioli 3 +
+(autore‑maiuscoletto + stilema, niente marcatore) degrada a LETTERATURA **8 blocchi di v19 +
 1 di EdD** che **sono note incollate che portano contenuto** (iniziano con una citazione ma proseguono
 con prosa e marcatori "(59)…"). Correggerlo "col sistema attuale" avrebbe due strade, entrambe
-sbagliate: **family‑gate** (ma Mandrioli 3 non è nemmeno nel gate Giappichelli — §1.8 — e comunque
+sbagliate: **family‑gate** (ma v19 non è nemmeno nel gate Giappichelli — §1.8 — e comunque
 gaterebbe un fenomeno che è di‑blocco); **universale più severo** (muove i volumi non‑bersaglio, e la
 garanzia‑per‑gate non c'è a livello lettura). Nel giro precedente la soluzione è stata **affinare il
 predicato per‑blocco** (guardia contenuto: niente marcatore in linea, niente prosa discorsiva) e
@@ -255,7 +255,7 @@ foglie "troppo larghe" irrobustendo il loro predicato interno (come la guardia�
 bibliografia), caso per caso.
 - *Pro*: rischio minimo, byte‑identità intatta, nessuna infrastruttura nuova.
 - *Contro*: non risolve la condivisione trasversale in modo strutturale; ogni fix è artigianale e
-  ripetuto; il difetto Mandrioli/EdD resta finché non lo tocchi a mano; le foglie restano nei due
+  ripetuto; il difetto v19/EdD resta finché non lo tocchi a mano; le foglie restano nei due
   stadi rigidi.
 - *Rischio*: basso tecnico, **alto di deriva** (si continua a mettere pezze; fra 10 volumi nuovi si
   ripresenta identico).
@@ -282,7 +282,7 @@ per firma‑di‑fenomeno. Ibrido fra 0 e A.
 - *Pro*: mantiene l'ancora di byte‑identità per costruzione a livello volume; introduce condivisione
   solo dove serve; transizione più dolce.
 - *Contro*: le capacità restano *scoperte dalla famiglia* → un fenomeno resta legato al gate che lo
-  ospita; non risolve del tutto la trasversalità (Compendio e Lezioni non condividono la foglia se
+  ospita; non risolve del tutto la trasversalità (v06 e v16 non condividono la foglia se
   stanno in gate diversi).
 - *Rischio*: medio; è un compromesso che può cristallizzarsi e non arrivare mai ad A.
 
@@ -315,9 +315,9 @@ byte‑diff prima/dopo, come nel giro bibliografia‑particella).
 
 Come si preserva la garanzia di oggi: per i fenomeni di‑volume resta **byte‑identità per costruzione**
 (gate cheap); per i fenomeni di‑blocco diventa **byte‑identità‑tranne‑il‑delta‑provato** — ogni foglia
-dimostra che muove solo i blocchi‑fenomeno e nient'altro. **L'Estratto**: le sue capacità restano dietro
+dimostra che muove solo i blocchi‑fenomeno e nient'altro. **v13**: le sue capacità restano dietro
 la firma `isEstrattoChrome` (di‑volume, cheap) → per costruzione byte‑identico; nessuna capacità
-di‑blocco nuova può toccarlo senza comparire nella sua rete di delta (che deve essere vuota sull'Estratto).
+di‑blocco nuova può toccarlo senza comparire nella sua rete di delta (che deve essere vuota su v13).
 
 ---
 
@@ -325,7 +325,7 @@ di‑blocco nuova può toccarlo senza comparire nella sua rete di delta (che dev
 
 Gravità: **A** = contenuto/parola a rischio; **B** = ruolo/lettura sbagliati (earcon, ordine); **C** = cosmetico/residuo.
 
-1. **[B] Bibliografia degrada note‑contenuto** — Mandrioli 3 (8 blocchi), EdD azienda (1). Sono note
+1. **[B] Bibliografia degrada note‑contenuto** — v19 (8 blocchi), EdD azienda (1). Sono note
    incollate/spezzate che iniziano con citazione ma portano contenuto: prendono l'earcon "bibliografia"
    sbagliato. *Diffusione*: 2 volumi, 9 blocchi (misurati). *Fix con nuova arch*: la capacità
    "bibliografia" ha un predicato per‑blocco = (autore+stilema) **AND** guardia‑contenuto (niente
@@ -335,18 +335,18 @@ Gravità: **A** = contenuto/parola a rischio; **B** = ruolo/lettura sbagliati (e
    È il caso‑scuola: *correggibile con precisione senza muovere ciò che sta bene*, perché la garanzia è
    la rete di delta, non il family‑gate.
 
-2. **[B] Membri di famiglia fuori dal gate** — Mandrioli 3/4, Lineamenti, Nomofanie sono
+2. **[B] Membri di famiglia fuori dal gate** — v19/v20, v36, v39 sono
    Adobe‑Photoshop/SimonciniGaramond ma cadono Generic‑puro (trim 703/706/492/473 fuori 482×680±8): non
    ricevono le foglie di famiglia (niente pulizia testatine §/verso, niente §‑titoli → HEADING_4 se
-   presenti, niente hold‑bibliografia). *Diffusione*: 4 volumi. *Gravità*: B (per Mandrioli 3/4 impatto
-   piccolo — note numerate, niente §; per Lineamenti/Nomofanie da misurare). *Fix con nuova arch*: la
+   presenti, niente hold‑bibliografia). *Diffusione*: 4 volumi. *Gravità*: B (per v19/v20 impatto
+   piccolo — note numerate, niente §; per v36/v39 da misurare). *Fix con nuova arch*: la
    capacità "testatine §/verso" e "§‑titoli" diventano **firme di formato** (riconosco il *pattern*
    "§ N. Titolo …pagina") con predicato per‑blocco/per‑ricorrenza, non un gate di geometria: si attivano
    su chi ha quel formato, a prescindere dal trim. *Rischio*: allargare la geometria del gate attuale
    sarebbe la pezza sbagliata (rischia falsi positivi su altri 482×~700).
 
-3. **[A→B] "Hard core": nota lunga che porta contenuto, ovunque** — Estratto 400, Mandrioli 3 434,
-   Compendio 207, Mosconi 180, Mercato fin 131, Torrente 51, Lezioni 68 (>600 char). Il size‑only le
+3. **[A→B] "Hard core": nota lunga che porta contenuto, ovunque** — v13 400, v19 434,
+   v06 207, v26 180, v14 131, v30 51, v16 68 (>600 char). Il size‑only le
    chiama NOTE; se non aprono con marcatore, il cerotto le zittisce (lette in silenzio, ok come rete A ma
    senza segnale acustico e potenzialmente frammiste al corpo). *Diffusione*: **tutte le famiglie
    manuali** (≈8 volumi, migliaia di blocchi). *Gravità*: prevalentemente B (ruolo/segnale), con code A
@@ -355,7 +355,7 @@ Gravità: **A** = contenuto/parola a rischio; **B** = ruolo/lettura sbagliati (e
    di marcatore = contenuto, non apparato). È la foglia che, crescendo, fa **ritirare il cerotto** (§1.6).
 
 4. **[C/B] Note incollate cross‑famiglia** — marcatore "(N) …" in un unico blocco: Codice penale 2376,
-   Mandrioli 3 454, DeJure 96, EdD 85. Lo stadio di lettura le spezza in parte; la qualità dello split è
+   v19 454, DeJure 96, EdD 85. Lo stadio di lettura le spezza in parte; la qualità dello split è
    disomogenea per famiglia. *Fix con nuova arch*: capacità "splitter note incollate" con predicato
    per‑blocco (il marcatore in linea è il segnale), condivisa — oggi ogni plugin la reinventa o non ce l'ha.
 
@@ -372,7 +372,7 @@ lavoro di misura, non di codice, e va pianificata.)*
 
 ## 5. Il piano a fasi (incrementale, non big‑bang)
 
-Principio: **una capacità per volta, ciascuna con la sua rete di delta; nessuna tocca l'Estratto se non
+Principio: **una capacità per volta, ciascuna con la sua rete di delta; nessuna tocca v13 se non
 comparendo — vuota — nella sua rete; il tronco condiviso resta.**
 
 **Fase 0 — Il gate di rischio (la più piccola, valida la tesi).** Prendere il fenomeno **bibliografia**
@@ -380,10 +380,10 @@ comparendo — vuota — nella sua rete; il tronco condiviso resta.**
 - rendere la guardia‑contenuto (niente marcatore in linea, niente prosa discorsiva) parte del predicato
   "è‑una‑voce‑di‑bibliografia" per **entrambi** i rami;
 - costruire la **rete di delta**: dump di lettura before/after su **tutto** il corpus disponibile,
-  elencare i blocchi che cambiano ruolo. Atteso: Lezioni +3 (già), Mandrioli 3 −8 e EdD −1 (i difetti
-  corretti), **zero** altrove, **Estratto vuoto**.
+  elencare i blocchi che cambiano ruolo. Atteso: v16 +3 (già), v19 −8 e EdD −1 (i difetti
+  corretti), **zero** altrove, **v13 vuoto**.
 - Criterio di successo (il gate della fase): la rete di delta contiene **solo** blocchi provatamente
-  nota‑contenuto o voci genuine; Estratto byte‑identico (freeze `c0e9877…`); reti A/C verdi.
+  nota‑contenuto o voci genuine; v13 byte‑identico (freeze `c0e9877…`); reti A/C verdi.
 Questa fase **non introduce ancora il registro**: dimostra su un caso reale che "predicato‑per‑blocco +
 rete‑di‑delta" può sostituire "family‑gate" senza danni collaterali. Se fallisce (la guardia muove
 qualcosa di genuino), ci si ferma e si ripensa — a costo bassissimo.
@@ -391,7 +391,7 @@ qualcosa di genuino), ci si ferma e si ripensa — a costo bassissimo.
 **Fase 1 — Estrarre il primo REGISTRO di capacità (una sola, di‑blocco).** Formalizzare la capacità
 "bibliografia" come voce di un registro (detector + foglia + rete), lasciando invariato tutto il resto.
 Nessun beneficio nuovo per l'utente: è un refactor con reti verdi che **prova l'infrastruttura** su una
-capacità sola. Estratto e non‑bersaglio byte‑identici per costruzione (la capacità non li tocca).
+capacità sola. v13 e non‑bersaglio byte‑identici per costruzione (la capacità non li tocca).
 
 **Fase 2 — Migrare le foglie di lettura restanti nel registro** (merge‑note, brokenWordTail): sono già
 per‑blocco e universali; diventano capacità con la loro rete. Ancora nessun cambiamento di
@@ -399,8 +399,8 @@ comportamento atteso (reti verdi); si guadagna che ognuna ha ora la **sua** rete
 irrobustita senza toccare le altre.
 
 **Fase 3 — La prima capacità di‑volume come firma‑di‑formato** (non più family‑gate): portare le
-"testatine §/verso" e i "§‑titoli" da gate‑geometria a **firma‑di‑formato**, così coprono Mandrioli
-3/4/Lineamenti/Nomofanie senza allargare la geometria. Rete di delta: cambia solo chi ha quel formato;
+"testatine §/verso" e i "§‑titoli" da gate‑geometria a **firma‑di‑formato**, così coprono i volumi
+v19/v20/v36/v39 senza allargare la geometria. Rete di delta: cambia solo chi ha quel formato;
 tutti gli altri byte‑identici. Chiude il difetto n.2.
 
 **Fase 4 — La capacità "nota‑vs‑contenuto" del ramo manuali** (la grande): predicato per‑blocco su
@@ -412,9 +412,9 @@ famiglia (UTET, Giappichelli, Acrobat) è una sotto‑fase con la sua rete.
 come pacchetti di capacità accesi da una firma‑famiglia; scioglie la duplicazione (§2.4) e il winner‑
 take‑all (§2.3). Solo dopo che il registro è maturo e le reti lo coprono.
 
-**Protezione dell'Estratto e dei volumi già a posto durante tutta la transizione:** in ogni fase, la
+**Protezione di v13 e dei volumi già a posto durante tutta la transizione:** in ogni fase, la
 **rete di delta** è la condizione d'ingresso: una capacità entra solo se il suo delta sull'intero corpus
-è *esattamente* l'insieme di blocchi‑fenomeno atteso e **vuoto sull'Estratto** e su ogni volume già a
+è *esattamente* l'insieme di blocchi‑fenomeno atteso e **vuoto su v13** e su ogni volume già a
 posto. La byte‑identità dei fenomeni di‑volume resta per costruzione (gate cheap); quella dei fenomeni
 di‑blocco è dimostrata‑non‑assunta. Il freeze `c0e9877…` è un test d'ingresso di ogni fase.
 

@@ -20,7 +20,7 @@ geometria per i monotipografici; 40 volumi misurati su 52; iOS 27, la 26.5 diffe
 | gerarchie appiattite / inversioni (volumi misurati) | 23 / 0 | 29 / 0 | 7 / 0 |
 | livelli contro l'indice stampato (26 volumi): livello esatto, genitore giusto | — | 23 % (33 %*), 83 % | 66 % (78 %*), 91 % |
 
-\* contando le 13 Parti di Torrente, che l'indice stampato non porta come livello. Inventati nel corpo 143 → 152 con i DeJure:
+\* contando le 13 Parti di v30, che l'indice stampato non porta come livello. Inventati nel corpo 143 → 152 con i DeJure:
 +9 titoli veri che la verità tipografica non conta. Il metro «a unità» (giro finale) conta l'unità etichetta + titolo come un titolo solo; senza, la fusione delle unità
 dei manuali sembrava togliere titoli. Sulla Rivista DPC la verità tipografica unisce titolo italiano e traduzione in una
 voce: col titolo italiano ora letto e la traduzione nel corpo la misura conta 66 «persi» in più col metro uno-a-uno, 53 col metro «a unità» (artefatto); la verità
@@ -34,18 +34,18 @@ contenuto, iOS 27 / 26.5 — build 46: 1.853 / 1.977 (metro vecchio); build 49: 
 ### 1.2 Chiuso (campo, con rete su entrambe le generazioni)
 
 - **Testatine e piè letti come testo** (build 47-50): righe-mobilia lette come contenuto 1.853 → 18 (iOS 27) e 1.977 → 23
-  (26.5, metro corretto dalla build 49); righe fuse separate nell'estrattore (build 50): Marrone su 26.5 non legge più il piè
+  (26.5, metro corretto dalla build 49); righe fuse separate nell'estrattore (build 50): v24 su 26.5 non legge più il piè
   «Pag.» dentro l'ultima riga (153 righe).
 - **Titoli dei documenti monotipografici** (dispense Pages, Word, Google Docs; build 49): 44 → 570/580 titoli geometrici.
-- **Titoli «§ N.» in grassetto e sezioni in maiuscoletto** (build 49): Torrente 0 → 707/725.
+- **Titoli «§ N.» in grassetto e sezioni in maiuscoletto** (build 49): v30 0 → 707/725.
 - **Livelli dei manuali** (build 50): contro l'indice stampato genitore giusto 83 % → 91 %, livello esatto 23 % → 66 % (78 % con
-  le Parti di Torrente); gerarchie appiattite 29 → 7; Marrone coerente coi segnalibri (210 paragrafi a H2). Restano bassi
-  Elementi UE, tesauro, Costituzionale, Mosconi.
+  le Parti di v30); gerarchie appiattite 29 → 7; v24 coerente coi segnalibri (210 paragrafi a H2). Restano bassi
+  v12, v32, v38, v26.
 - **Codici** (build 49-50): titoli d'apertura delle leggi complementari a H1 (penale 15 → 226, civile 12 → 103 H1); divisioni
   interne con l'atto fra gli antenati 527/555 e 760/779 (prima 0 e 9).
 - **Rivista DPC** (build 50): titoli bianchi letti; contro il sommario stampato articoli 19/19 e 11/11, sezioni 5/5 e 5/5,
   voci dei sommari d'articolo 201/206.
-- **Sommario di Patriarca** (build 50): sommario non letto, 85 titoli falsi in meno.
+- **Sommario di v27** (build 50): sommario non letto, 85 titoli falsi in meno.
 - **DeJure** (build 50): Concause 8 + 2 sezioni = sommario stampato, Cartabia 38 sezioni e 7 titoli d'articolo, 104 titoli di
   massima, 3 in ST+MM; l'ultima pagina degli export brevi si legge (+583 lettere).
 - **Rete fissa**: misura dei titoli con prova al contrario nei due versi (canali spenti → 0; 4.005 titoli falsi iniettati →
@@ -58,18 +58,18 @@ contenuto, iOS 27 / 26.5 — build 46: 1.853 / 1.977 (metro vecchio); build 49: 
   livelli. Si riapre solo con un corpus che lo chieda.
 - **Frontespizi** (titolo del libro spezzato in più intestazioni, autori ed editori come titoli): una regola toccherebbe le
   pagine d'apertura di capitolo e di parte. Chiusa con diagnosi.
-- **Patriarca p. 16**: 13 voci restano titoli falsi perché la pagina porta anche un riquadro di prosa vero; serve un
+- **v27 p. 16**: 13 voci restano titoli falsi perché la pagina porta anche un riquadro di prosa vero; serve un
   rilevatore d'apparato per riga, non per pagina.
 - **DeJure Cartabia**: le sezioni «in linea» di due articoli non sono in grassetto (9 sezioni): nessun segnale sicuro.
-- **«Voce Imprenditore»** (OCR di una voce EdD in Google Docs): 0/40 titoli a capoverso trovati, ora visibile grazie al
+- **v31** (OCR di una voce EdD in Google Docs): 0/40 titoli a capoverso trovati, ora visibile grazie al
   sommario stampato; titoli dentro il corpo di un solo documento OCR — non curato.
 - **Fusioni di PDFKit a metà pagina e desync delle colonne** (A.5): restano all'estrattore (§ 3.3).
-- **«Breve storia» p. 13**: spazio fra elisione corsiva e parola in tondo creato da PDFKit 27; quattro spazi veri della
+- **v33 p. 13**: spazio fra elisione corsiva e parola in tondo creato da PDFKit 27; quattro spazi veri della
   fonte nella stessa forma vietano una regola sul testo. Estrattore di basso livello.
-- **Residuo della misura di struttura**: 18 / 23 righe lette (DeJure MM, Mandrioli, DPC 2020, EdD, Codice penale,
-  Patriarca, e su 26.5 i frontespizi di tomo di Marrone e Torrente), non giudicate riga per riga.
+- **Residuo della misura di struttura**: 18 / 23 righe lette (DeJure MM, v17-v20, DPC v29, EdD, Codice penale,
+  v27, e su 26.5 i frontespizi di tomo di v24 e v30), non giudicate riga per riga.
 - **Note dei titoli di legge nei codici** lette nel punto della pagina (19 misurate nel giro precedente).
-- **Marrone**: 13 falsi titoli «Nota» (il marcatore della sezione delle note) e un'inversione sui segnalibri restano; la rete
+- **v24**: 13 falsi titoli «Nota» (il marcatore della sezione delle note) e un'inversione sui segnalibri restano; la rete
   sulle annotazioni classifica 18 orfani come «evitabili» (0 alla build 49), non analizzati uno per uno.
 
 ## 2. Voci aperte dell'app mobile, per peso
@@ -79,8 +79,8 @@ chiedeva di nominare.
 
 **Alto**
 1. **Distanza delle note lunghe differite senza tetto** (fonte: `ScaboCore/NoteBinding.swift`, le note lunghe si leggono a
-   fine sezione senza limite). Campo (build 45, `CURA_INTESTAZIONI.md` § 3): Rizzo 121 note su 390 lette oltre 5 pagine dal
-   richiamo (fino a 20), Mandrioli 3 446 su 1.313. Il rinfresco della memoria (60/180 caratteri) c'è; il tetto è una scelta
+   fine sezione senza limite). Campo (build 45, `CURA_INTESTAZIONI.md` § 3): v52 121 note su 390 lette oltre 5 pagine dal
+   richiamo (fino a 20), v19 446 su 1.313. Il rinfresco della memoria (60/180 caratteri) c'è; il tetto è una scelta
    del maintainer. Dedotto: i livelli e i titoli nuovi del giro finale (sezioni DeJure, unità dei manuali) accorciano le
    sezioni e quindi la distanza; non rimisurata. **Chiusa (decisione del maintainer, 2026-10-18): nessun tetto.** Una nota
    lunga si legge alla fine della sezione, quanto lontano sia; per raggiungerla prima c'è il salto fra nota e richiamo
@@ -99,8 +99,8 @@ chiedeva di nominare.
    (`~/Developer/scabopdf-gen-lab/referto/REFERTO_RICERCA.md` § 6).
 
 **Medio**
-4. **Residui d'estrattore** (campo): 24 pagine dei codici col desync delle colonne; spazi mancanti su iOS 27 (Patriarca,
-   Torrente, Lezioni storia); fusioni a metà pagina.
+4. **Residui d'estrattore** (campo): 24 pagine dei codici col desync delle colonne; spazi mancanti su iOS 27 (v27,
+   v30, v37); fusioni a metà pagina.
 5. **Nomi dei font sul dispositivo** (fonte: `PdfExtraction.swift`, `PDFKIT_EXTRACTOR.md`): PDFKit ripiega su Helvetica in
    alcuni volumi e perde grassetto e corsivo; `PdfContentGlyphRuns.swift` legge già il font dal flusso di contenuto ma lo usa
    solo per i confini di parola. Abilita altre cure (bibliografia contro nota).

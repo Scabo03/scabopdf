@@ -19,7 +19,7 @@ I modelli Pydantic in `pipeline/src/scabopdf_pipeline/schema/contract.py` sono l
 
 ## 2. Stato dello schema
 
-La versione 0.3.0 è **dichiaratamente instabile**. Riflette quello che la pipeline produce oggi dopo i §§ 1–6, § 8 e § 9 di `ARCHITECTURE.md`, il primo step generico del § 7 (`dehyphenate_with_log`) e l'arrivo del primo plugin di corpus, `manuale_zanichelli_giuridica`, per il manuale Patriarca-Benazzo. Rispetto alla 0.2.0 il delta è additivo: un singolo nuovo campo opzionale `items` sui `NodeDict`, valorizzato dal plugin Zanichelli quando incontra un `CHAPTER_SUMMARY` parsificabile, lasciato `null` per ogni altro nodo. Tutto ciò che gli undici step profile-specific del § 7 produrranno quando altri plugin di corpus arriveranno, e l'ulteriore arricchimento di metadati ed apparati, non è ancora qui.
+La versione 0.3.0 è **dichiaratamente instabile**. Riflette quello che la pipeline produce oggi dopo i §§ 1–6, § 8 e § 9 di `ARCHITECTURE.md`, il primo step generico del § 7 (`dehyphenate_with_log`) e l'arrivo del primo plugin di corpus, `manuale_zanichelli_giuridica`, per il manuale v27. Rispetto alla 0.2.0 il delta è additivo: un singolo nuovo campo opzionale `items` sui `NodeDict`, valorizzato dal plugin Zanichelli quando incontra un `CHAPTER_SUMMARY` parsificabile, lasciato `null` per ogni altro nodo. Tutto ciò che gli undici step profile-specific del § 7 produrranno quando altri plugin di corpus arriveranno, e l'ulteriore arricchimento di metadati ed apparati, non è ancora qui.
 
 In fase 0.x i breaking change sono ammessi anche nei bump minor, purché documentati esplicitamente in `docs/SCHEMA_CHANGELOG.md`. Il salto a 1.0.0 avverrà quando il Layer 1 sarà funzionalmente completo: tutti i plugin di corpus operativi e il § 7 di post-processing chiuso. Da 1.0.0 in poi i breaking change richiederanno bump major. La policy di versioning sta in `docs/json-schema-versioning.md`.
 
@@ -53,7 +53,7 @@ Lista del log reversibile delle trasformazioni testuali applicate dal post-proce
 
 L'ordine della lista è quello di emissione: gli step vengono eseguiti nell'ordine dichiarato dal plugin, e ogni step appende le sue trasformazioni in coda. La convenzione di reversibilità è precisa e va memorizzata: per ogni `TransformationDict`, il campo `position` è un offset `(start, end)` nel testo del nodo **immediatamente prima** che quella specifica trasformazione fosse applicata, e `original` è la **slice letterale** `pre_text[start:end]` di quel testo (con tutti i caratteri originali inclusi, fra cui eventuali `\n` o soft hyphen). Layer 2 ricostruisce il testo originale percorrendo la lista in **ordine inverso** e, per ciascuna voce, rimpiazzando `text[position[0] : position[0] + len(normalized)]` con `original` sul nodo identificato da `node_id`. Questa proprietà esige che, quando uno step registra più trasformazioni sullo stesso nodo, le applichi da destra a sinistra in modo che gli offset registrati restino slice valide del testo pre-step.
 
-**Limite di applicabilità di `dehyphenate_with_log`.** Vedi `docs/SCHEMA_v0.2.0.md` § 3 (`transformations`) per la spiegazione completa, valida invariata in 0.3.0: lo step generico OCR-orientato non produce match sui PDF tipograficamente impaginati come Patriarca-Benazzo o Mosconi-Campiglio perché `Node.text` non contiene il carattere `\n` che il regex cerca. Il test `test_pipeline_with_dehyphenation_on_patriarca_is_a_noop` in `pipeline/tests/integration/test_layer1_end_to_end.py` congela questa proprietà come regression test.
+**Limite di applicabilità di `dehyphenate_with_log`.** Vedi `docs/SCHEMA_v0.2.0.md` § 3 (`transformations`) per la spiegazione completa, valida invariata in 0.3.0: lo step generico OCR-orientato non produce match sui PDF tipograficamente impaginati come v27 o v26 perché `Node.text` non contiene il carattere `\n` che il regex cerca. Il test `test_pipeline_with_dehyphenation_on_v27_is_a_noop` in `pipeline/tests/integration/test_layer1_end_to_end.py` congela questa proprietà come regression test.
 
 ### `structure`
 
@@ -87,7 +87,7 @@ L'invariante "`items` non null implica `type == "CHAPTER_SUMMARY"`" non è valid
 
 Voce singola dell'elenco `items` di un `CHAPTER_SUMMARY`. Due campi:
 
-`number` è una **stringa**, non un intero. Sulla fixture Patriarca-Benazzo le voci hanno numerazione intera flat (`"1"`, `"2"`, …) per la quale `int` sarebbe stato sufficiente, ma altri corpora (manuali con numerazione multi-livello tipo `"1.1"`, `"2-bis"`) hanno bisogno di una stringa per rappresentare la propria numerazione senza ambiguità. Mantenere il campo come stringa in 0.3.0 evita un bump breaking quando quei corpora arriveranno; Layer 2 può sempre parsare la stringa al volo nella forma che gli serve.
+`number` è una **stringa**, non un intero. Sulla fixture v27 le voci hanno numerazione intera flat (`"1"`, `"2"`, …) per la quale `int` sarebbe stato sufficiente, ma altri corpora (manuali con numerazione multi-livello tipo `"1.1"`, `"2-bis"`) hanno bisogno di una stringa per rappresentare la propria numerazione senza ambiguità. Mantenere il campo come stringa in 0.3.0 evita un bump breaking quando quei corpora arriveranno; Layer 2 può sempre parsare la stringa al volo nella forma che gli serve.
 
 `title` è la stringa del titolo della sezione del capitolo. Il plugin che produce l'item si occupa di normalizzare la whitespace interna: spazi singoli, nessun whitespace iniziale o finale, nessun line break.
 
@@ -101,7 +101,7 @@ Record di una singola sostituzione testuale reversibile registrata da uno step d
 
 ## 4. Esempio JSON: un `CHAPTER_SUMMARY` parsato dal plugin Zanichelli
 
-L'esempio che segue mostra come si presenta un `CHAPTER_SUMMARY` emesso dal plugin `manuale_zanichelli_giuridica` sul Patriarca-Benazzo. Per brevità il documento attorno è ridotto a un singolo capitolo radice con il proprio sommario figlio.
+L'esempio che segue mostra come si presenta un `CHAPTER_SUMMARY` emesso dal plugin `manuale_zanichelli_giuridica` sul manuale v27. Per brevità il documento attorno è ridotto a un singolo capitolo radice con il proprio sommario figlio.
 
 ```json
 {
@@ -110,7 +110,7 @@ L'esempio che segue mostra come si presenta un `CHAPTER_SUMMARY` emesso dal plug
   "metadata": {
     "pages_pdf": 504,
     "page_size_pt": [481.8897705078125, 680.31494140625],
-    "source_pdf_filename": "patriarca_benazzo.pdf"
+    "source_pdf_filename": "v27.pdf"
   },
   "profile": {
     "profile_id": "manuale_zanichelli_giuridica",
@@ -182,7 +182,7 @@ Lo schema v0.3.0 è ancora volutamente parziale. I prossimi bump aggiungeranno, 
 
 **`page_book` per anchor BIC.** I nodi `BOOK_PAGE_ANCHOR` non hanno ancora un campo `page_book` strutturato: oggi il payload sta dentro `text`. Quando il plugin BIC sarà operativo, il campo entrerà nello schema (probabilmente come campo opzionale solo su `BOOK_PAGE_ANCHOR`).
 
-**Strutture profile-specific.** Lo schema "DeJure massime" (`MASSIMA`, `referral`, `fonte`, `body_attribution`), lo schema "Codici Giuffrè" (`ARTICLE_HEADER`/`ARTICLE_BODY`/`PROCEDURAL` con `comma`, `comma_marker`, `rubrica`, `abrogated`, mappa `entries`), e il `bic_volume_metadata` per Marrone-BIC sono fuori scope. Verranno aggiunti come schemi profile-specific composti con quello base, probabilmente tramite `$defs` per i tipi extra e `oneOf` discriminato dal `profile.profile_id` (decisione architetturale aperta, da prendere quando il secondo o terzo plugin sarà pronto).
+**Strutture profile-specific.** Lo schema "DeJure massime" (`MASSIMA`, `referral`, `fonte`, `body_attribution`), lo schema "Codici Giuffrè" (`ARTICLE_HEADER`/`ARTICLE_BODY`/`PROCEDURAL` con `comma`, `comma_marker`, `rubrica`, `abrogated`, mappa `entries`), e il `bic_volume_metadata` per v24 (BIC) sono fuori scope. Verranno aggiunti come schemi profile-specific composti con quello base, probabilmente tramite `$defs` per i tipi extra e `oneOf` discriminato dal `profile.profile_id` (decisione architetturale aperta, da prendere quando il secondo o terzo plugin sarà pronto).
 
 **`associated_body_id` e `gloss_id` strutturali.** Oggi questi due collegamenti — `MARGINAL_HEADING` ↔ body, `MARGINAL_GLOSS` ↔ note — sono modellati come `apparatus_refs` con `kind` `BODY_ASSOCIATION` e `GLOSS_TARGET`. Potremmo in futuro promuoverli a campi diretti sui rispettivi nodi (`associated_body_id` su `MARGINAL_HEADING`, `gloss_id` su `MARGINAL_GLOSS`) per ergonomia di lettura del Layer 2; la decisione è rimandata.
 

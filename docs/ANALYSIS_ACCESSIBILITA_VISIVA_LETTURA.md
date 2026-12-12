@@ -420,7 +420,7 @@ l'accessibilità incontra l'architettura appena costruita.
   > (collaudo device sul Codice civile, caso peggiore), altezze combacianti (5
   > categorie × 4 ruoli), **memoria permanente invariata** (cache = 8 byte/elemento;
   > il picco della misura O(N) è transitorio e drena), **nessuna regressione** (636
-  > test verdi; Estratto byte-identico al freeze build-19 per costruzione — nessun
+  > test verdi; v13 byte-identico al freeze build-19 per costruzione — nessun
   > file di pipeline/classificazione/emissione toccato). Il **criterio-tempo** è
   > chiuso sull'**evidenza device** (zoom fluido, fuoco conservato, nessun crash):
   > il costo O(N) è quello che l'apertura già paga e che il simulatore in debug

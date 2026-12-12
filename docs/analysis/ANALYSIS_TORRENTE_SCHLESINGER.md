@@ -1,4 +1,4 @@
-# Analisi Tecnica — Torrente/Schlesinger 2021 (Manuale Giuffrè diretto)
+# Analisi Tecnica — v30 2021 (Manuale Giuffrè diretto)
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
@@ -13,11 +13,11 @@
 
 ## 0. Nota Metodologica
 
-Secondo manuale del progetto, il primo della famiglia "Giuffrè diretto" (cioè PDF nativo Giuffrè, non passato per BIC come il Marrone). L'utente ha esplicitamente raccomandato cautela: "questo è un manuale molto più grande e molto più recente, procedi sempre con la massima profondità e attenzione".
+Secondo manuale del progetto, il primo della famiglia "Giuffrè diretto" (cioè PDF nativo Giuffrè, non passato per BIC come il manuale v24). L'utente ha esplicitamente raccomandato cautela: "questo è un manuale molto più grande e molto più recente, procedi sempre con la massima profondità e attenzione".
 
-Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/uploads/Manuale_di_diritto_privato_9788828829546_PDF.pdf`. Le ispezioni visive di 4 pagine campione (p.7 indice, p.130, p.200, p.500, p.1000, p.1507 indice analitico) sono state usate per validare le interpretazioni delle firme tipografiche.
+Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/uploads/v30.pdf`. Le ispezioni visive di 4 pagine campione (p.7 indice, p.130, p.200, p.500, p.1000, p.1507 indice analitico) sono state usate per validare le interpretazioni delle firme tipografiche.
 
-**Differenza fondamentale rispetto al Marrone**: questo NON è un PDF BIC iLovePDF. È un PDF nativo Giuffrè, generato dalla pipeline editoriale Giuffrè per la "Versione riservata Biblioteca It. Ciechi - Monza". L'editore stesso ha prodotto la versione accessibile e l'ha consegnata alla BIC. Questo è strutturalmente diverso dal Marrone (dove la BIC ha adattato un PDF Palumbo originario).
+**Differenza fondamentale rispetto al manuale v24**: questo NON è un PDF BIC iLovePDF. È un PDF nativo Giuffrè, generato dalla pipeline editoriale Giuffrè per la "Versione riservata Biblioteca It. Ciechi - Monza". L'editore stesso ha prodotto la versione accessibile e l'ha consegnata alla BIC. Questo è strutturalmente diverso dal manuale v24 (dove la BIC ha adattato un PDF Palumbo originario).
 
 ---
 
@@ -25,7 +25,7 @@ Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/upl
 
 | Proprietà | Valore |
 |---|---|
-| Titolo | "Manuale di diritto privato" — A. Torrente, P. Schlesinger |
+| Titolo | [titolo e autori di v30] |
 | Cura corrente | Franco Anelli e Carlo Granelli (con divisione di compiti tra i due, indicata in nota a p.7) |
 | Edizione | Venticinquesima edizione, 2021 |
 | Editore | Giuffrè Francis Lefebvre S.p.A., Milano |
@@ -50,7 +50,7 @@ Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/upl
 | CreationDate | 18 giugno 2021 |
 | ModDate | 15 novembre 2022 |
 | Crittografia | nessuna |
-| **Tagged** | **`no`** ← niente PDF/UA, a differenza del Marrone |
+| **Tagged** | **`no`** ← niente PDF/UA, a differenza del manuale v24 |
 | StructTreeRoot/MarkInfo | assenti |
 | AcroForm | **presente** ← il PDF contiene un form (da capire cosa) |
 | Page size standard | 481.9 × 680.3 pt, uniforme su 1.554 pagine |
@@ -63,7 +63,7 @@ Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/upl
 
 **Producer cruciale**: PDFsharp 1.31.1789-g è la **stessa firma di pipeline** che già ho documentato per i Codici Giuffrè (`ANALYSIS_GIUFFRE_CODICI.md`) e per Annali/Tematici EdD (`ANALYSIS_GIUFFRE_ENCICLOPEDIA.md` § 12.1). Questo è un dato importante: **Giuffrè usa la stessa pipeline PDFsharp per tre famiglie editoriali diverse** (codici d'udienza, voci EdD, manuali della collana Interattivi). Conferma che il producer è marker della pipeline Giuffrè comune, non distintivo del genere editoriale.
 
-**Niente tag PDF/UA**: a differenza del Marrone (che era il primo PDF tagged del progetto), il Torrente non ha StructTreeRoot. Coerente con tutti gli altri profili Giuffrè (codici, EdD): la pipeline PDFsharp 1.31 NON genera output tagged. La struttura va ricostruita per via tipografica.
+**Niente tag PDF/UA**: a differenza del manuale v24 (che era il primo PDF tagged del progetto), il manuale v30 non ha StructTreeRoot. Coerente con tutti gli altri profili Giuffrè (codici, EdD): la pipeline PDFsharp 1.31 NON genera output tagged. La struttura va ricostruita per via tipografica.
 
 **AcroForm**: la presenza di un form acroform è un'anomalia rispetto agli altri profili Giuffrè (codici e EdD non hanno form). Da verificare se contiene effettivamente campi compilabili (search? annotation?) o se è un vestigio del processo di generazione. Per ScaboPDF è probabilmente irrilevante (i form sono tipicamente non rilevanti per il rendering accessibile del contenuto), ma vale la pena segnalarlo come punto di attenzione architetturale.
 
@@ -77,7 +77,7 @@ Il manuale usa una famiglia tipografica completamente diversa dai profili preced
 - **TimesNewRoman 15.3pt** per la filigrana copyright
 - Garamond (vari pesi), Helvetica-Light, GentiumPlus, Symbol, EURO, Rockwell — tutti con conteggio molto basso (<10 spans), per usi marginali
 
-Niente Verdana (era specifica del Marrone BIC). Niente Palatino (era dei Codici). Niente SimonciniGaramond (era dell'EdD).
+Niente Verdana (era specifica del manuale v24 BIC). Niente Palatino (era dei Codici). Niente SimonciniGaramond (era dell'EdD).
 
 ### 3.1 Firme tipografiche con ruolo
 
@@ -100,7 +100,7 @@ Niente Verdana (era specifica del Marrone BIC). Niente Palatino (era dei Codici)
 
 ### 3.2 Composizione del heading paragrafo (verificato spazialmente)
 
-A differenza del Marrone (dove un heading paragrafo era un singolo span Verdana,Bold 13.9pt), nel Torrente il heading di un paragrafo è composto da **tre span tipograficamente distinti**, in sequenza orizzontale:
+A differenza del manuale v24 (dove un heading paragrafo era un singolo span Verdana,Bold 13.9pt), nel manuale v30 il heading di un paragrafo è composto da **tre span tipograficamente distinti**, in sequenza orizzontale:
 
 ```
 [§]      [N.]    [Titolo del paragrafo.]
@@ -117,7 +117,7 @@ Questo spiega perché TimesNewRomanPS-BoldMT appare in due size molto vicini (11
 
 ### 3.3 Heading capitolo: pattern testuale anziché firma tipografica
 
-Sorpresa importante: i **heading di capitolo** del Torrente non hanno una firma tipografica distinta dal body. Sono **MScotchRoman 11.5pt regular** (esattamente come il body normale). La distinzione si fa esclusivamente per:
+Sorpresa importante: i **heading di capitolo** del manuale v30 non hanno una firma tipografica distinta dal body. Sono **MScotchRoman 11.5pt regular** (esattamente come il body normale). La distinzione si fa esclusivamente per:
 1. **Pattern testuale**: il blocco contiene `CAPITOLO [IVXLCDM]+(-BIS|-TER)?` come prima riga
 2. **Posizione**: centrato (bbox x ≈ 100-200 pt) e su due righe (numero romano sopra, titolo sotto)
 3. **Layout**: spazio bianco prima e dopo
@@ -128,7 +128,7 @@ Riga 1: x=197, y=134  "CAPITOLO I"
 Riga 2: x=136, y=150  "[titolo di 2 parole, in maiuscolo]"
 ```
 
-**Implicazione architetturale per ScaboPDF**: la pipeline NON può classificare i heading capitolo per firma tipografica. Deve usare regex testuali (`^CAPITOLO\s+[IVXLCDM]+(?:-BIS|-TER)?\b`) come trigger principale, eventualmente con verifica geometrica (centratura). Questo è meno robusto dell'approccio firma-tipografica usato per il Marrone, e va trattato come un'eccezione del profilo `manuale_giuffre_diretto`.
+**Implicazione architetturale per ScaboPDF**: la pipeline NON può classificare i heading capitolo per firma tipografica. Deve usare regex testuali (`^CAPITOLO\s+[IVXLCDM]+(?:-BIS|-TER)?\b`) come trigger principale, eventualmente con verifica geometrica (centratura). Questo è meno robusto dell'approccio firma-tipografica usato per il manuale v24, e va trattato come un'eccezione del profilo `manuale_giuffre_diretto`.
 
 ### 3.4 Sotto-sezioni "A) X", "B) X", "I. X", "II. X"
 
@@ -147,7 +147,7 @@ Caratteristiche misurate:
 
 ### 3.5 Gerarchia heading consolidata
 
-Dunque il manuale Torrente ha 4 livelli + paragrafo:
+Dunque il manuale v30 ha 4 livelli + paragrafo:
 
 | Livello | Firma diagnostica | Conteggio | Esempi |
 |---|---|---|---|
@@ -156,7 +156,7 @@ Dunque il manuale Torrente ha 4 livelli + paragrafo:
 | **H3 — SOTTO-SEZIONE A)/I.** | MScotchRoman 11.5pt + pattern testuale "A) X" o "I. X" + posizione centrata | 57 lettere + 13 romani = 70 (in alcuni capitoli, non in tutti) | "A) [titolo di 3 parole, in maiuscolo]", "I. [titolo di 1 parola, in maiuscolo]" |
 | **H4 — PARAGRAFO § N.** | TimesNewRomanPS-BoldMT/BoldItal 11.0/11.5pt + pattern "§ N. Titolo" | 710 totali (693 numerici + 17 -bis/-ter) | "§ 1. [titolo di 2 parole, chiuso da un punto]" |
 
-Profondità maggiore del Marrone (che era H1 capitoli + H2 paragrafi). Più simile al Codice Civile (H4 con LIBRO/TITOLO/CAPO/SEZIONE).
+Profondità maggiore del manuale v24 (che era H1 capitoli + H2 paragrafi). Più simile al Codice Civile (H4 con LIBRO/TITOLO/CAPO/SEZIONE).
 
 ---
 
@@ -164,7 +164,7 @@ Profondità maggiore del Marrone (che era H1 capitoli + H2 paragrafi). Più simi
 
 ### 4.1 Definizione e identificazione
 
-Le **note marginali** sono il tratto più distintivo del Torrente. Sono mini-heading sintetici stampati nel **margine esterno** di ogni pagina, che riassumono in 3-4 parole il contenuto del paragrafo body adiacente. Sono un classico apparato didattico dei manuali italiani tradizionali (Galgano, Trabucchi, Bianca, ecc.), pensati per facilitare la consultazione rapida e la rilettura selettiva.
+Le **note marginali** sono il tratto più distintivo del manuale v30. Sono mini-heading sintetici stampati nel **margine esterno** di ogni pagina, che riassumono in 3-4 parole il contenuto del paragrafo body adiacente. Sono un classico apparato didattico dei manuali italiani tradizionali (Galgano, Trabucchi, Bianca, ecc.), pensati per facilitare la consultazione rapida e la rilettura selettiva.
 
 **Firma tipografica**:
 - MScotchRoman 7.5pt regular (10.342 spans) — variante principale
@@ -223,7 +223,7 @@ Misurazione spaziale a p.130:
 
 ### 4.5 Differenza fondamentale dalle "note" tradizionali
 
-Le note marginali del Torrente NON sono note in senso bibliografico:
+Le note marginali del manuale v30 NON sono note in senso bibliografico:
 - Non hanno un rimando numerico nel testo
 - Non contengono citazioni di fonti
 - Sono **micro-heading semantici**, non apparato erudito
@@ -246,7 +246,7 @@ In Layout 4 (Dottrina Inline): qui c'è una decisione di prodotto da prendere. L
 
 **Verifica esplicita**: `0 span con flag 17` (bold superscript = rimando nota numerico) in tutto il manuale di 1.559 pagine.
 
-Il Torrente-Schlesinger **non ha apparato di note bibliografiche** né a piè di pagina, né a fine paragrafo, né a fine capitolo. Tutte le citazioni di fonti, sentenze, articoli di codice e rinvii ad altri paragrafi sono **inline al testo**, dentro parentesi tonde:
+Il manuale v30 **non ha apparato di note bibliografiche** né a piè di pagina, né a fine paragrafo, né a fine capitolo. Tutte le citazioni di fonti, sentenze, articoli di codice e rinvii ad altri paragrafi sono **inline al testo**, dentro parentesi tonde:
 
 | Pattern | Conteggio nel manuale | Densità per pagina |
 |---|---|---|
@@ -265,9 +265,9 @@ Le **2.687 citazioni di sentenze** sono molto numerose: in media circa 1,7 sente
 - Riassumere ad alta voce (`(v. Cass. 19 luglio 2019 n. 19504)` letto come "vedi Cassazione 2019")
 - Saltarli in modalità "lettura veloce" (opzione utente)
 
-### 5.1 Differenza strutturale fondamentale rispetto al Marrone
+### 5.1 Differenza strutturale fondamentale rispetto al manuale v24
 
-| Caratteristica | Marrone BIC | Torrente Giuffrè |
+| Caratteristica | v24 BIC | v30 Giuffrè |
 |---|---|---|
 | Note bibliografiche | Sì, 1.485 note in 180 sezioni "Note" | **No, zero note** |
 | Numerazione note | Per capitolo (max 395 in cap. VII) | Non applicabile |
@@ -279,8 +279,8 @@ Le **2.687 citazioni di sentenze** sono molto numerose: in media circa 1,7 sente
 | Apparato bibliografico | Sì (Bibliografia ragionata di 11 pp.) | Implicito (no Bibliografia esplicita) |
 
 I due manuali hanno **architetture editoriali fondamentalmente diverse**:
-- Il **Marrone** è un manuale tradizionale-erudito con apparato note per ogni paragrafo (modello tedesco/ottocentesco): il prof. discute nel body, cita nelle note.
-- Il **Torrente** è un manuale moderno-italiano con tutto inline e note marginali didascaliche (modello civilistico italiano post-1960): il prof. integra le citazioni nel discorso, le note marginali fanno da indice tematico interno.
+- Il **v24** è un manuale tradizionale-erudito con apparato note per ogni paragrafo (modello tedesco/ottocentesco): il prof. discute nel body, cita nelle note.
+- Il **v30** è un manuale moderno-italiano con tutto inline e note marginali didascaliche (modello civilistico italiano post-1960): il prof. integra le citazioni nel discorso, le note marginali fanno da indice tematico interno.
 
 La pipeline ScaboPDF deve gestire entrambi i modelli senza forzare l'uno sull'altro.
 
@@ -333,9 +333,9 @@ Pipeline: ARTIFACT, sempre escluso.
 
 ### 6.4 Numero pagina e identificazione del libro originale
 
-A differenza del Marrone (che aveva ancore Verdana 1pt invisibili), il Torrente espone il **numero pagina del libro stampato direttamente nell'header pagina** (sopra menzionato, secondo elemento). 
+A differenza del manuale v24 (che aveva ancore Verdana 1pt invisibili), il manuale v30 espone il **numero pagina del libro stampato direttamente nell'header pagina** (sopra menzionato, secondo elemento). 
 
-Nel Torrente la **numerazione PDF e quella del libro** divergono strutturalmente:
+Nel manuale v30 la **numerazione PDF e quella del libro** divergono strutturalmente:
 - p.1 PDF = frontespizio outlier
 - p.5 PDF = "[titolo della prefazione alla 25a edizione]" (p.V del libro? — da verificare)
 - p.7 PDF = "Indice Sommario" (probabilmente p.VII del libro)
@@ -351,15 +351,15 @@ Lo scarto si stabilizza intorno a 34-35 pagine (front matter PDF rispetto a nume
 
 ### 7.1 Outline del PDF
 
-L'outline del Torrente ha **86 entry, tutte di livello 1**, e contiene:
+L'outline del manuale v30 ha **86 entry, tutte di livello 1**, e contiene:
 - Prefazione, Indice Sommario, Abbreviazioni
 - 13 PARTI tematiche concatenate al primo capitolo della parte (es. `"[titolo della parte, 2 parole] - CAPITOLO IL'[resto del titolo del capitolo, 2 parole in tutto, attaccato al numero romano]"`)
 - 82 capitoli (alcuni concatenati con la parte successiva)
 - Indice Analitico-Alfabetico
 
-L'outline è **molto meno dettagliato** dell'outline del Marrone (1.562 entry su 3 livelli). Inoltre **i titoli sono malformati**: vedo concatenazioni come `"CAPITOLO IIIL'[resto di un titolo di 4 parole, in maiuscolo]"` (manca uno spazio tra "III" e la prima parola del titolo, "L'…"). Sono titoli che nel PDF sono su due righe e l'outline li ha collassati senza separatori. Da gestire in pipeline (regex per re-inserire spazi tra romano e parola successiva).
+L'outline è **molto meno dettagliato** dell'outline del manuale v24 (1.562 entry su 3 livelli). Inoltre **i titoli sono malformati**: vedo concatenazioni come `"CAPITOLO IIIL'[resto di un titolo di 4 parole, in maiuscolo]"` (manca uno spazio tra "III" e la prima parola del titolo, "L'…"). Sono titoli che nel PDF sono su due righe e l'outline li ha collassati senza separatori. Da gestire in pipeline (regex per re-inserire spazi tra romano e parola successiva).
 
-**Implicazione**: l'outline del Torrente NON è una fonte affidabile per la ricostruzione strutturale. La pipeline deve usare l'**Indice Sommario interno (pp.7-34)** o la rilevazione tipografica diretta come fonti primarie, e usare l'outline solo come segnale di verifica.
+**Implicazione**: l'outline del manuale v30 NON è una fonte affidabile per la ricostruzione strutturale. La pipeline deve usare l'**Indice Sommario interno (pp.7-34)** o la rilevazione tipografica diretta come fonti primarie, e usare l'outline solo come segnale di verifica.
 
 ### 7.2 Indice Sommario interno (pp.7-34)
 
@@ -398,7 +398,7 @@ CAPITOLO I              [capitolo]
 
 La struttura a **doppia colonna** è una caratteristica unica di questa parte: tutto il resto del manuale è a colonna singola. La pipeline deve rilevare la transizione (probabilmente all'apertura del titolo "INDICE ANALITICO-ALFABETICO") e attivare il merge di colonne.
 
-L'indice analitico non è strutturalmente un "documento" da leggere linearmente, ma una **risorsa di consultazione**. Per ScaboPDF è un'entità navigabile speciale, paragonabile all'indice analitico del Marrone ma con la complicazione della doppia colonna.
+L'indice analitico non è strutturalmente un "documento" da leggere linearmente, ma una **risorsa di consultazione**. Per ScaboPDF è un'entità navigabile speciale, paragonabile all'indice analitico del manuale v24 ma con la complicazione della doppia colonna.
 
 ### 7.4 Pagina "ABBREVIAZIONI" (p.1557)
 
@@ -406,12 +406,12 @@ Ultima pagina del corpo prima della backcover. Probabilmente un elenco delle abb
 
 ### 7.5 Numerazione paragrafi continuativa con bis/ter
 
-Il Torrente ha **710 paragrafi** rilevati direttamente da firma tipografica (TimesNewRomanPS-BoldMT 11.0pt + pattern testuale `§\d+`):
+Il manuale v30 ha **710 paragrafi** rilevati direttamente da firma tipografica (TimesNewRomanPS-BoldMT 11.0pt + pattern testuale `§\d+`):
 - **693 numeri unici da 1 a 693**, continuativi
 - **17 varianti `bis/ter`** intercalate (es. `§ 130-bis`, `§ 691-bis`, `§ LXXII-bis` per capitoli)
 - Nessun paragrafo duplicato
 
-Confronto col Marrone: 214 paragrafi su 684 pp PDF (1 ogni 3,2 pp), Torrente 710 paragrafi su 1.559 pp PDF (1 ogni 2,2 pp). **Paragrafi più brevi e densi** del Marrone, coerente con un manuale moderno orientato alla consultazione (paragrafi piccoli per ricerca rapida).
+Confronto col manuale v24: 214 paragrafi su 684 pp PDF (1 ogni 3,2 pp), v30 710 paragrafi su 1.559 pp PDF (1 ogni 2,2 pp). **Paragrafi più brevi e densi** del manuale v24, coerente con un manuale moderno orientato alla consultazione (paragrafi piccoli per ricerca rapida).
 
 ### 7.6 Numerazione capitoli
 
@@ -432,7 +432,7 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 **Firma diagnostica**:
 1. **Producer `PDFsharp 1.31.1789-g`** — comune anche ai Codici Giuffrè e ad Annali/Tematici EdD, da solo NON distintivo di un genere editoriale
 2. **Filigrana copyright `© Giuffrè Francis Lefebvre - Versione riservata Biblioteca It. Ciechi - Monza` in TimesNewRoman 15.3pt su ogni pagina** ← segnale forte che l'editore stesso ha generato il PDF accessibile per BIC, senza rebuild BIC
-3. **Sistema tipografico MScotchRoman + TimesNewRomanPS-BoldMT/BoldItal** ← univoco di questo profilo (Codici Giuffrè usano Palatino, EdD usa SimonciniGaramond, Marrone usa Verdana)
+3. **Sistema tipografico MScotchRoman + TimesNewRomanPS-BoldMT/BoldItal** ← univoco di questo profilo (Codici Giuffrè usano Palatino, EdD usa SimonciniGaramond, v24 usa Verdana)
 4. **Geometria 481.9 × 680.3 pt** (formato manuale Giuffrè, non standard A4 né tascabile codici)
 5. **Note marginali MScotchRoman 7.5pt nei margini esterni** ← caratteristica strutturale principale
 6. **Heading paragrafo composito `§ N. Titolo`** in TimesNewRomanPS-BoldMT 11.0/11.5 + BoldItal 11.5
@@ -441,15 +441,15 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 **Implicazione operativa**: la combinazione 2+3+5 è diagnostica del profilo. Una sola di queste features non basta; le tre insieme (specialmente la 5 — note marginali in 7.5pt) sono univoche.
 
 **Cautela da consolidare con altri campioni**:
-- Si tratta del primo manuale della collana "Manuali Giuridici Interattivi" Giuffrè analizzato. Gli altri manuali della stessa collana (numerati nel front matter dopo "1. – A. Torrente - P. Schlesinger, Manuale di diritto privato, 2004") avranno **molto probabilmente lo stesso profilo tipografico**. Da verificare con campioni successivi.
+- Si tratta del primo manuale della collana "Manuali Giuridici Interattivi" Giuffrè analizzato. Gli altri manuali della stessa collana (numerati nel front matter dopo "1. – [autori e titolo di v30], 2004") avranno **molto probabilmente lo stesso profilo tipografico**. Da verificare con campioni successivi.
 - Manuali Giuffrè di altre collane (es. trattati monografici) potrebbero usare un sistema tipografico simile ma con varianti.
 - Manuali di altri editori (Cedam, Giappichelli, Zanichelli, ecc.) avranno **profili tipografici completamente diversi**, da costruire da zero.
 
 ---
 
-## 10. Confronto Marrone vs Torrente
+## 10. Confronto v24 vs v30
 
-| Caratteristica | Marrone (Palumbo→BIC, 2009) | Torrente-Schlesinger (Giuffrè, 2021) |
+| Caratteristica | v24 (Palumbo→BIC, 2009) | v30 (Giuffrè, 2021) |
 |---|---|---|
 | Pipeline editoriale | Palumbo cartaceo → BIC adattamento → iLovePDF | Giuffrè diretto (PDFsharp) |
 | Producer PDF | iLovePDF | PDFsharp 1.31.1789-g |
@@ -477,7 +477,7 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 | Bibliografia ragionata finale | sì (11 pp.) | no esplicita |
 | Sillabazioni hyphen end-of-line | trascurabili (0,03%) | da verificare |
 
-I due manuali rappresentano **due profili editoriali fondamentalmente diversi** che la pipeline ScaboPDF dovrà entrambi supportare: il profilo `manuale_bic` (Marrone) e il profilo `manuale_giuffre_diretto` (Torrente). Le differenze sono sufficienti che non si può progettare un parser unico per "manuale didattico".
+I due manuali rappresentano **due profili editoriali fondamentalmente diversi** che la pipeline ScaboPDF dovrà entrambi supportare: il profilo `manuale_bic` (v24) e il profilo `manuale_giuffre_diretto` (v30). Le differenze sono sufficienti che non si può progettare un parser unico per "manuale didattico".
 
 ---
 
@@ -485,7 +485,7 @@ I due manuali rappresentano **due profili editoriali fondamentalmente diversi** 
 
 ### 11.1 Layout di output
 
-| Layout | Adattamento per Torrente Giuffrè |
+| Layout | Adattamento per v30 Giuffrè |
 |---|---|
 | **Layout 1 (Lettura Continua)** | Body lineare. Le note marginali vanno **inserite inline immediatamente prima del paragrafo body a cui si riferiscono**, con prosodia distintiva (voce diversa, brevissima pausa) — sono mini-heading semantici. Niente sezione "Note" da raccogliere (non ce ne sono). I rinvii inline (`§ N`, `art. N c.c.`, `Cass. N gennaio 2020 n. M`) restano come sono. |
 | **Layout 2 (Consultazione Rapida)** | Le note marginali diventano **navigabili via rotore VoiceOver** ("naviga per nota marginale" = navigazione semantica fine). I 710 paragrafi `§ N` sono navigabili come heading di livello 4. La filigrana copyright è esclusa dall'Accessibility Tree. |
@@ -547,7 +547,7 @@ I due manuali rappresentano **due profili editoriali fondamentalmente diversi** 
 
 5. **Sillabazioni hyphen end-of-line**: non ho misurato, da verificare. Atteso valore basso (PDF nativo da pipeline editoriale moderna).
 
-6. **Heading capitolo per pattern testuale anziché firma**: questa scelta tipografica (heading capitolo in MScotchRoman 11.5pt regular = stessa firma del body) è anomala rispetto a tutti i profili precedenti dove i heading avevano sempre una firma distinta. Da verificare se è una caratteristica costante della collana Manuali Giuridici Interattivi o specifica del Torrente. Se costante, la pipeline ScaboPDF deve gestire stabilmente la regex testuale + posizione centrata come trigger primario per i heading di profilo `manuale_giuffre_diretto`.
+6. **Heading capitolo per pattern testuale anziché firma**: questa scelta tipografica (heading capitolo in MScotchRoman 11.5pt regular = stessa firma del body) è anomala rispetto a tutti i profili precedenti dove i heading avevano sempre una firma distinta. Da verificare se è una caratteristica costante della collana Manuali Giuridici Interattivi o specifica del manuale v30. Se costante, la pipeline ScaboPDF deve gestire stabilmente la regex testuale + posizione centrata come trigger primario per i heading di profilo `manuale_giuffre_diretto`.
 
 7. **Pagina ABBREVIAZIONI finale (p.1557)**: da analizzare separatamente in pass dedicato per capire se è tabella, elenco a colonne, prosa.
 
@@ -574,4 +574,4 @@ Secondo manuale analizzato. Profilo `manuale_giuffre_diretto` provvisoriamente c
 - Indice Sommario iniziale (28 pp.) come fonte canonica per la struttura
 - Indice Analitico-Alfabetico finale (50 pp.) a doppia colonna — eccezione di layout
 
-Il profilo NON è chiuso: serve confronto con altri manuali della stessa collana e di altri editori. La differenza con il profilo `manuale_bic` del Marrone è sostanziale: i due manuali rappresentano due architetture editoriali diverse (manuale tradizionale-erudito vs manuale moderno-italiano-civilistico) che la pipeline deve supportare entrambe.
+Il profilo NON è chiuso: serve confronto con altri manuali della stessa collana e di altri editori. La differenza con il profilo `manuale_bic` del manuale v24 è sostanziale: i due manuali rappresentano due architetture editoriali diverse (manuale tradizionale-erudito vs manuale moderno-italiano-civilistico) che la pipeline deve supportare entrambe.

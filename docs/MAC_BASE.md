@@ -167,17 +167,17 @@ e simulatore iOS 27.0 (test di banco `test_extractionDump_fromRequest`, non modi
 
 | Coppia | Volumi identici | Pagine divergenti | Natura |
 |---|---|---|---|
-| **macOS 27 ↔ iOS 27** | **50/52** | **155/22.626** | solo 2 volumi: EdD «L'azienda» (scansione OCR; riquadri con scarto ≤ 1,63 pt su 61 pagine, 1 a-capo diverso) e Manuale di Diritto Costituzionale (93 pagine con **segmentazione degli span** diversa a testo e riquadri identici). Testo delle righe identico su 22.625 pagine su 22.626; **zero differenze di colore** (l'adattatore è validato). |
-| **iOS 26.5 ↔ iOS 27** | **15/52** | **1.579/22.626 (7 %)** | 781 pagine differiscono per **soli spazi fra parole** (7.479 spazi presenti su 26.5 e assenti su 27, 115 il contrario; spostamenti di punti dei puntini di conduzione); 363 pagine stessi caratteri in **ordine diverso**; 422 solo ordine delle righe (415 su Marrone); 11 pagine con 14 caratteri diversi (13 «caratteri di sostituzione oggetto» su iOS 27). Divergono anche taglia (416 pagine), grassetto (331), corsivo (305), colore (383) — quasi tutte su Marrone (679/684 pagine). |
+| **macOS 27 ↔ iOS 27** | **50/52** | **155/22.626** | solo 2 volumi: EdD v11 (scansione OCR; riquadri con scarto ≤ 1,63 pt su 61 pagine, 1 a-capo diverso) e v38 (93 pagine con **segmentazione degli span** diversa a testo e riquadri identici). Testo delle righe identico su 22.625 pagine su 22.626; **zero differenze di colore** (l'adattatore è validato). |
+| **iOS 26.5 ↔ iOS 27** | **15/52** | **1.579/22.626 (7 %)** | 781 pagine differiscono per **soli spazi fra parole** (7.479 spazi presenti su 26.5 e assenti su 27, 115 il contrario; spostamenti di punti dei puntini di conduzione); 363 pagine stessi caratteri in **ordine diverso**; 422 solo ordine delle righe (415 su v24); 11 pagine con 14 caratteri diversi (13 «caratteri di sostituzione oggetto» su iOS 27). Divergono anche taglia (416 pagine), grassetto (331), corsivo (305), colore (383) — quasi tutte su v24 (679/684 pagine). |
 | macOS 27 ↔ iOS 26.5 | 15/52 | 1.670 | come sopra (la differenza è la generazione, non la macchina) |
 
 **La frattura corre fra generazioni di sistema, non fra Mac e telefono.** E le pagine difficili sono le più colpite: sull'indice analitico
-del Codice penale (caso 5 del banco) divergono **62 pagine su 125** fra 26.5 e 27, contro il 7 % medio; le pagine-caso di Delitti e
-Lineamenti (didascalie, MULTIPAGE) sono identiche.
+del Codice penale (caso 5 del banco) divergono **62 pagine su 125** fra 26.5 e 27, contro il 7 % medio; le pagine-caso di v34 e
+v36 (didascalie, MULTIPAGE) sono identiche.
 
 **Chi ha ragione fra 26.5 e 27 sugli spazi?** Giudice: parole di PyMuPDF (oracolo del banco) sulle 781 pagine a soli-spazi.
 Concordanza 26.5 = **99,42 %**, 27 = **98,89 %**; per pagina, 27 è meglio su 397, peggio su 359, pari su 25. iOS 27 corregge spazi spuri
-(Mercato unico: 130 pagine, concordanza 68.060 → 68.713) e ne perde altrove (Patriarca: 242 pagine, 139.328 → 138.276). Su **71 pagine**
+(v25: 130 pagine, concordanza 68.060 → 68.713) e ne perde altrove (v27: 242 pagine, 139.328 → 138.276). Su **71 pagine**
 iOS 27 perde più del 10 % dei confini di parola, 49 delle quali più della metà: quasi tutte nei sommari a puntini dei due codici (pagine
 11–28) e nell'indice del Codice civile (2691–2694) (`prova4_parita/oracolo_spazi_pagine.txt`).
 
@@ -188,26 +188,26 @@ Runner dell'officina ricompilato a HEAD (in una copia nel laboratorio) sui 52 vo
 
 | Coppia | Letture identiche | Segmenti cambiati (rimossi+aggiunti) | Pagine toccate |
 |---|---|---|---|
-| **macOS 27 → iOS 27** | **51/52** | **4 su 230.211** (EdD «L'azienda»: 1 segmento rimosso, 3 aggiunti di cui una NOTE; lettere+cifre identiche) | 1 |
+| **macOS 27 → iOS 27** | **51/52** | **4 su 230.211** (EdD v11: 1 segmento rimosso, 3 aggiunti di cui una NOTE; lettere+cifre identiche) | 1 |
 | **iOS 26.5 → iOS 27** | **15/52** | **5.396 su 230.211 (2,34 %)** | 1.497 |
 
 Per famiglia (iOS 26.5 → iOS 27), le più toccate:
 
 | Famiglia (plugin · producer) | Volumi | Seg. cambiati | Δ titoli | Δ ARTICLE_HEADER | Δ NOTE | Δ lettere+cifre |
 |---|---|---|---|---|---|---|
-| generic · iLovePDF (Marrone) | 1 | 2.373 | **+19 HEADING_1** | 0 | 0 | 1.285 |
-| generic · senza producer (EdD «L'azienda», Patriarca) | 2 | 1.015 | 0 | 0 | 0 | 0 |
-| generic · Adobe Photoshop Windows (13 volumi: Mandrioli, Lineamenti, Costituzionale, Mercato unico…) | 13 | 945 | +2 | 0 | 0 | 37 |
+| generic · iLovePDF (v24) | 1 | 2.373 | **+19 HEADING_1** | 0 | 0 | 1.285 |
+| generic · senza producer (EdD v11, v27) | 2 | 1.015 | 0 | 0 | 0 | 0 |
+| generic · Adobe Photoshop Windows (13 volumi: v17-v20, v36, v38, v25…) | 13 | 945 | +2 | 0 | 0 | 37 |
 | codici · PDFsharp (CP, CC) | 2 | 413 | 0 | **+2** (ART +4/−2) | 0 | 0 |
-| user_notes · Google Docs m132 (Istituzioni privato II) | 1 | 204 | **+34 HEADING_2** | 0 | 0 | 0 |
-| generic · Adobe PDF Library 10 (Mosconi, Compendio, tesauro) | 3 | 85 | −1 | 0 | −2 | **7.414** |
-| generic · PDFsharp (Elementi UE, Torrente) | 2 | 66 | 0 | 0 | −3 | 100 |
+| user_notes · Google Docs m132 (v15) | 1 | 204 | **+34 HEADING_2** | 0 | 0 | 0 |
+| generic · Adobe PDF Library 10 (v26, v06, v32) | 3 | 85 | −1 | 0 | −2 | **7.414** |
+| generic · PDFsharp (v12, v30) | 2 | 66 | 0 | 0 | −3 | 100 |
 
-Capacità toccate: **titoli** (+56 intestazioni nette su iOS 27: Marrone +19 HEADING_1, Istituzioni privato II +34 HEADING_2, +2 Photoshop
-Windows, +1 Marotta, +1 Nomofanie/Lezioni storia, −1 Mosconi — la cura dei titoli numerati risponde a spazi e segmentazione diversi),
-**articoli** dei codici (+2 netti, 4 aggiunti e 2 rimossi), **note** (−5 netti su 2 volumi: Mosconi −2, Elementi UE −3), **lettere+cifre**
-(Mosconi: 7.414 di scarto — testo che entra o esce dal flusso di lettura per una classificazione diversa, non giudicato contro la pagina), e i
-volumi di **controllo**: **Marotta cambia 13 segmenti su 6 pagine e guadagna un HEADING_1**, l'Estratto 6 segmenti su 4 pagine. Identici (15):
+Capacità toccate: **titoli** (+56 intestazioni nette su iOS 27: v24 +19 HEADING_1, v15 +34 HEADING_2, +2 Photoshop
+Windows, +1 v23, +1 v39/v37, −1 v26 — la cura dei titoli numerati risponde a spazi e segmentazione diversi),
+**articoli** dei codici (+2 netti, 4 aggiunti e 2 rimossi), **note** (−5 netti su 2 volumi: v26 −2, v12 −3), **lettere+cifre**
+(v26: 7.414 di scarto — testo che entra o esce dal flusso di lettura per una classificazione diversa, non giudicato contro la pagina), e i
+volumi di **controllo**: **v23 cambia 13 segmenti su 6 pagine e guadagna un HEADING_1**, v13 6 segmenti su 4 pagine. Identici (15):
 i 4 DeJure (Aspose), 2 Photoshop Macintosh, 2 Photoshop Windows, 3 dispense Pages, 2 Google Docs, 1 Word, 1 iText. **Le differenze non sono state giudicate contro la pagina**: sono quantificate e localizzate.
 
 Conseguenza per la linea iPad: **tutte le reti sono tarate su iOS 26.5**; un telefono su iOS 27 produce letture diverse sul 71 % dei volumi
@@ -222,7 +222,7 @@ dell'estrazione, invece, vale solo entro la stessa generazione di PDFKit (§ 4.4
 
 ### 4.7 Prova 6 — parità del runner dell'officina con la catena dell'app a HEAD
 Dump di lettura dell'app (simulatore iOS 26.5, `test_readingFidelityDump_fromRequest`) contro il runner a HEAD sulla stessa estrazione:
-**Marotta 1.991/1.991 segmenti identici**; Rivista DPC 2-2018 4.565 (app) contro 5.117 (runner), con **tutti i 167 blocchi diversi che sono
+**v23 1.991/1.991 segmenti identici**; Rivista DPC v28 4.565 (app) contro 5.117 (runner), con **tutti i 167 blocchi diversi che sono
 frazionamenti delle note lunghe** (`fractionLongNoteSegments`, che il runner applica e l'app no: regime dichiarato ad agosto), testo concatenato
 identico. Parità confermata a meno del frazionamento dichiarato (`prova6_parita_runner/confronto_app_runner.txt`: 167 blocchi diversi, 167 frazionamenti).
 *Nota del 2026-10-16:* dalla build 55 anche l'app fraziona le note lunghe (decisione del maintainer, `LAYER2_PRODUCT_DECISIONS.md` § 12.12):

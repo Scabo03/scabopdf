@@ -1,4 +1,4 @@
-# Analisi Tecnica — Patriarca/Benazzo 2022 (Manuale Zanichelli, Editoria Giuridica)
+# Analisi Tecnica — v27 2022 (Manuale Zanichelli, Editoria Giuridica)
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
@@ -16,7 +16,7 @@
 
 Quarto manuale del progetto, primo della famiglia Zanichelli. Editore nuovo per il progetto: la "Divisione Editoria Giuridica" di Zanichelli ha sede a Torino ed è, di fatto, la **continuazione dell'ex-casa editrice Giappichelli** (storica casa torinese di diritto, acquisita/integrata da Zanichelli intorno al 2020). Quindi è plausibile che condivida alcune caratteristiche tipografiche tradizionali del catalogo Giappichelli pre-acquisizione.
 
-Tutti i dati sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/uploads/Diritto_delle_imprese_e_delle_società__Patriarca-Benazzo_.pdf`. Ispezioni visive di p.50 e p.200 hanno validato l'architettura editoriale.
+Tutti i dati sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/uploads/v27.pdf`. Ispezioni visive di p.50 e p.200 hanno validato l'architettura editoriale.
 
 **Caratteristica saliente che emerge subito**: questo è il **manuale strutturalmente più semplice** dei quattro analizzati finora. Niente note marginali, niente box di approfondimento, niente note a piè di pagina. Solo body con bold/italic inline e Sommario a inizio capitolo.
 
@@ -26,14 +26,14 @@ Tutti i dati sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/uploa
 
 | Proprietà | Valore |
 |---|---|
-| Titolo | "Diritto delle imprese e delle società" |
-| Autori | Sergio Patriarca, Paolo Benazzo |
+| Titolo | [titolo di v27] |
+| Autori | [autori di v27] |
 | Edizione | Prima edizione, ottobre 2022 |
 | Editore | **Zanichelli editore S.p.A.** (Bologna) — Divisione Editoria Giuridica (Torino) |
 | ISBN/codice | 69997 |
 | Ristampe registrate | 2022, 2023, 2024, 2025 |
 
-**Nota editoriale**: la Divisione Editoria Giuridica di Zanichelli (ex-Giappichelli, Torino, Via Vittorio Amedeo II 9) si occupa specificatamente del catalogo giuridico. È plausibile che altri manuali di questa divisione condividano la stessa pipeline editoriale del Patriarca-Benazzo.
+**Nota editoriale**: la Divisione Editoria Giuridica di Zanichelli (ex-Giappichelli, Torino, Via Vittorio Amedeo II 9) si occupa specificatamente del catalogo giuridico. È plausibile che altri manuali di questa divisione condividano la stessa pipeline editoriale del manuale v27.
 
 ---
 
@@ -52,7 +52,7 @@ Tutti i dati sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/uploa
 | StructTreeRoot/MarkInfo | assenti |
 | AcroForm | assente |
 | Optimized | yes (linearizzato) |
-| **Page size** | **481.9 × 680.3 pt** ← identica al Torrente Giuffrè |
+| **Page size** | **481.9 × 680.3 pt** ← identica al manuale v30 Giuffrè |
 | Image blocks | 2 (poche immagini, presumibilmente in copertina o in indice) |
 | Text blocks | 1.613 |
 | Total spans | 91.986 |
@@ -62,7 +62,7 @@ Tutti i dati sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/uploa
 **Anomalie**:
 - **Creator e Producer stripped**: i metadati di pipeline sono stati rimossi prima della pubblicazione. Coerente con uno stadio finale di prep editoriale che cancella le tracce del software DTP usato.
 - **PDF 1.4** invece di 1.6/1.7 — è una versione di standard più datata. Non è di per sé un problema: PDF 1.4 è uno standard del 2001, lo usano ancora molti tool. 
-- **Page size 481.9 × 680.3** identica al Torrente Giuffrè: pura coincidenza, formato editoriale standard per manuali italiani di questo tipo. NON significa stesso profilo (ho già visto che le firme tipografiche sono completamente diverse).
+- **Page size 481.9 × 680.3** identica al manuale v30 Giuffrè: pura coincidenza, formato editoriale standard per manuali italiani di questo tipo. NON significa stesso profilo (ho già visto che le firme tipografiche sono completamente diverse).
 
 **Densità informativa**: 91.986 spans su 1.613 blocchi = ~57 spans per blocco. Molto alta — indica blocchi di testo relativamente compatti e regolari (poco frammentazione tipografica).
 
@@ -91,16 +91,16 @@ Il sistema più semplice di tutti i profili documentati. Soltanto **24 firme uni
 | Altri (Helvetica varie, Times-Bold) | <50 ciascuno | trascurabile | Coperta, marker editoriali |
 
 **Caratteristica della pipeline**: l'81% di tutti gli spans è in una singola firma (Body 11pt regular). Sistema tipograficamente **molto regolare** e **poco articolato**. Confronto:
-- Marrone: body Verdana 10.85pt al 50% → meno dominante
-- Torrente: body MScotchRoman 11.5pt al 62% → meno dominante
-- Mosconi: body TimesTenLTStd 10.0pt al 34% → molto meno dominante (a causa dei box e note a piè estesi)
-- **Patriarca: body Times 11pt al 81% → dominanza massima**
+- v24: body Verdana 10.85pt al 50% → meno dominante
+- v30: body MScotchRoman 11.5pt al 62% → meno dominante
+- v26: body TimesTenLTStd 10.0pt al 34% → molto meno dominante (a causa dei box e note a piè estesi)
+- **v27: body Times 11pt al 81% → dominanza massima**
 
 Questa dominanza estrema riflette un'**architettura editoriale minimalista**: il manuale è essenzialmente solo body, senza apparati paralleli che richiedano firme tipografiche distinte.
 
 ### 3.2 Composizione del heading paragrafo
 
-A differenza del Torrente (composizione complessa con tre span: § + N + titolo) e del Mosconi (composizione con numero in Roman + titolo in Bold), il heading di paragrafo del Patriarca è **un singolo span monolitico** in TimesNewRomanPS-BoldMT 12.0pt:
+A differenza del manuale v30 (composizione complessa con tre span: § + N + titolo) e del manuale v26 (composizione con numero in Roman + titolo in Bold), il heading di paragrafo del manuale v27 è **un singolo span monolitico** in TimesNewRomanPS-BoldMT 12.0pt:
 
 ```
 '3. [titolo di 4 parole]'
@@ -119,7 +119,7 @@ I 21 heading di capitolo sono in **TimesNewRomanPSMT 19.0pt regular** (non bold!
 - Riga 1: `Capitolo I`, `Capitolo II`, ..., `Capitolo XXI`
 - Riga 2: titolo del capitolo in maiuscolo (es. `[titolo di 3 parole, in maiuscolo]`, `[titolo di 4 parole, in maiuscolo]`, `[titolo in maiuscolo con una parola fra «», prime 4 parole]...`)
 
-A differenza del Torrente (capitolo in stessa firma del body, identificato per pattern testuale + centratura) e del Mosconi (capitolo in 12pt regular insieme al front matter), il Patriarca usa una **firma 19pt** che è **univoca per il heading capitolo** (101 spans = 21 capitoli × media ~5 spans per heading, considerando pure i sotto-elementi "Sezione A", "Sezione B" del Cap. XIII/XIX).
+A differenza del manuale v30 (capitolo in stessa firma del body, identificato per pattern testuale + centratura) e del manuale v26 (capitolo in 12pt regular insieme al front matter), il manuale v27 usa una **firma 19pt** che è **univoca per il heading capitolo** (101 spans = 21 capitoli × media ~5 spans per heading, considerando pure i sotto-elementi "Sezione A", "Sezione B" del Cap. XIII/XIX).
 
 ### 3.4 Sezioni interne (sotto-capitolo)
 
@@ -183,7 +183,7 @@ Il Sommario di capitolo è la **fonte canonica della struttura interna del capit
 - In Layout 2 (Consultazione Rapida): è la struttura di navigazione naturale del capitolo
 - In Layout 3 (Struttura Visibile): può essere reso come heading list collassabile
 
-**Distinzione rispetto alle note marginali (Torrente/Mosconi)**: il Sommario è raccolto **una sola volta a inizio capitolo**, non distribuito a margine pagina per pagina. È funzionalmente più simile a un **TOC localizzato** che a una nota marginale.
+**Distinzione rispetto alle note marginali (v30/v26)**: il Sommario è raccolto **una sola volta a inizio capitolo**, non distribuito a margine pagina per pagina. È funzionalmente più simile a un **TOC localizzato** che a una nota marginale.
 
 ---
 
@@ -194,12 +194,12 @@ Verifica esplicita:
 - **0 blocchi con firma piccola in zona bassa pagina** (esclusi colophon di p.2)
 - **0 note marginali** osservate
 
-Il manuale Patriarca **non ha apparato di note di alcun tipo**: né a piè di pagina, né a fine paragrafo, né marginali. Tutte le citazioni e i rinvii sono **inline al testo**, dentro parentesi:
+Il manuale v27 **non ha apparato di note di alcun tipo**: né a piè di pagina, né a fine paragrafo, né marginali. Tutte le citazioni e i rinvii sono **inline al testo**, dentro parentesi:
 - Rinvii a paragrafi: `(par. 3)`, `(par. 21)`
 - Rinvii a sezioni: `(Capitolo XIII, Sez. B)`
 - Citazioni di articoli del codice: `art. 2378`, `art. 782 del codice civile`
 
-Il manuale appartiene quindi alla famiglia stilistica del **Torrente** (manuale moderno italiano con tutto inline), ma con una semplificazione ulteriore: **niente note marginali, solo body**.
+Il manuale appartiene quindi alla famiglia stilistica del **manuale v30** (manuale moderno italiano con tutto inline), ma con una semplificazione ulteriore: **niente note marginali, solo body**.
 
 ---
 
@@ -228,11 +228,11 @@ Layout **a colonna singola pura**, senza margini riservati ad apparati laterali:
 └─────────────────────────────────────────────────────┘
 ```
 
-**Niente margini esterni con annotazioni** (a differenza di Torrente e Mosconi). Niente colonne secondarie. Niente footer (verificare visivamente per conferma).
+**Niente margini esterni con annotazioni** (a differenza di v30 e v26). Niente colonne secondarie. Niente footer (verificare visivamente per conferma).
 
 ### 6.1 Header pagina
 
-Su ogni pagina: `<num pagina libro>  |  Diritto delle imprese e delle società` (su pagine pari) — esempio p.50: `30 | Diritto delle imprese e delle società`. Pagine dispari probabilmente con titolo capitolo. Da analizzare in dettaglio se serve.
+Su ogni pagina: `<num pagina libro>  |  [titolo di v27]` (su pagine pari) — esempio p.50: `30 | [titolo di v27]`. Pagine dispari probabilmente con titolo capitolo. Da analizzare in dettaglio se serve.
 
 ### 6.2 Numero pagina libro vs PDF
 
@@ -244,12 +244,12 @@ Come negli altri profili moderni, le numerazioni divergono. A p.50 PDF il numero
 
 ### 7.1 Outline del PDF: vuoto
 
-Outline assente (0 entry), come Mosconi. La pipeline ricostruisce la struttura dalla tipografia.
+Outline assente (0 entry), come v26. La pipeline ricostruisce la struttura dalla tipografia.
 
 ### 7.2 Struttura logica ricostruita
 
 ```
-DOCUMENTO (Patriarca-Benazzo "Diritto delle imprese e delle società")
+DOCUMENTO (v27)
 ├─ Front matter (pp. 1-4, frontespizio + colophon)
 ├─ Sommario generale (pp. 5-18, indice analitico iniziale dei capitoli e paragrafi)
 ├─ Prefazione (p. 19)
@@ -307,11 +307,11 @@ Totale: **279 paragrafi** distribuiti su **21 capitoli + 5 sezioni** (totale 24 
 
 ## 8. Confronto con i Tre Profili Precedenti
 
-| Caratteristica | Marrone (BIC) | Torrente (Giuffrè) | Mosconi (UTET-WK) | **Patriarca (Zanichelli)** |
+| Caratteristica | v24 (BIC) | v30 (Giuffrè) | v26 (UTET-WK) | **v27 (Zanichelli)** |
 |---|---|---|---|---|
 | Pipeline | iLovePDF | PDFsharp | Adobe InDesign CS6 | **PDF 1.4 metadata stripped** |
 | Tagged | sì | no | no | **no** |
-| Page size | A4 595×842 | 481.9×680.3 | 457.2×684 | **481.9×680.3** (uguale Torrente) |
+| Page size | A4 595×842 | 481.9×680.3 | 457.2×684 | **481.9×680.3** (uguale v30) |
 | Pagine | 684 | 1.559 | 613 | **504** |
 | Outline | ricco (1.562) | povero (86) | vuoto | **vuoto** |
 | Sistema font | Verdana | MScotchRoman | TimesTenLTStd | **Times New Roman** |
@@ -328,7 +328,7 @@ Totale: **279 paragrafi** distribuiti su **21 capitoli + 5 sezioni** (totale 24 
 | Apparato erudito | sì (Bibliografia 11 pp.) | implicito (citazioni inline) | espicito multi-livello | **assente totalmente** |
 | Sommario per capitolo | no | no | no | **sì (Helvetica 9pt)** |
 
-Il Patriarca si caratterizza come **il manuale più semplice, più moderno, più orientato alla didattica concentrata**. Niente apparati. Solo body con bold/italic inline e Sommario di capitolo. È un'**architettura editoriale snella** tipica dei manuali didattici contemporanei pensati per la lettura ininterrotta.
+Il manuale v27 si caratterizza come **il manuale più semplice, più moderno, più orientato alla didattica concentrata**. Niente apparati. Solo body con bold/italic inline e Sommario di capitolo. È un'**architettura editoriale snella** tipica dei manuali didattici contemporanei pensati per la lettura ininterrotta.
 
 ---
 
@@ -353,9 +353,9 @@ Sulla base di questo singolo campione: **`manuale_zanichelli_giuridica`** (provv
 
 ### 10.1 Layout di output
 
-Il Patriarca è un caso **semplificato** rispetto agli altri profili: l'assenza di apparati paralleli rende il rendering accessibile più diretto.
+Il manuale v27 è un caso **semplificato** rispetto agli altri profili: l'assenza di apparati paralleli rende il rendering accessibile più diretto.
 
-| Layout | Adattamento per Patriarca Zanichelli |
+| Layout | Adattamento per v27 Zanichelli |
 |---|---|
 | **Layout 1 (Lettura Continua)** | Body lineare puro. Nessuna interruzione per note marginali, box, o note a piè. Il Sommario di capitolo letto all'inizio del capitolo come anteprima orientativa. |
 | **Layout 2 (Consultazione Rapida)** | Sommario di capitolo come navigazione primaria. Nessun apparato laterale da gestire. |
@@ -411,7 +411,7 @@ Il Patriarca è un caso **semplificato** rispetto agli altri profili: l'assenza 
 
 2. **Manuali Giappichelli pre-acquisizione (pre-2020)**: probabilmente con pipeline simile ma forse con più apparati (era una pipeline editoriale storica).
 
-3. **Architettura "manuale didattico moderno semplificato"**: il Patriarca rappresenta forse una tendenza editoriale italiana recente (post-2020) verso manuali più snelli, senza apparati eruditi. Da verificare con altri campioni recenti.
+3. **Architettura "manuale didattico moderno semplificato"**: il manuale v27 rappresenta forse una tendenza editoriale italiana recente (post-2020) verso manuali più snelli, senza apparati eruditi. Da verificare con altri campioni recenti.
 
 4. **Presenza/assenza di Indice Analitico finale**: non ho ispezionato le ultime pagine. 504 pagine totali e l'ultimo capitolo (XXI "[titolo di 3 parole]") parte a p.461. Le ultime ~30-40 pagine potrebbero essere indice analitico, bibliografia generale, o continuazione del Cap. XXI.
 
@@ -419,7 +419,7 @@ Il Patriarca è un caso **semplificato** rispetto agli altri profili: l'assenza 
 
 6. **Marker delle ristampe** (5, 4, 3, 2, 1, 2022, 2023, 2024, 2025 nel front matter): è una griglia tipografica tipica delle ristampe progressive. Per ScaboPDF è metadato editoriale, non strutturale.
 
-7. **Verifica dell'assenza assoluta di note**: ho controllato i flag superscript e i blocchi con firma piccola in zona bassa pagina. Non ho controllato esplicitamente blocchi a fine capitolo (modello Marrone). Improbabile ce ne siano dato l'architettura, ma da confermare.
+7. **Verifica dell'assenza assoluta di note**: ho controllato i flag superscript e i blocchi con firma piccola in zona bassa pagina. Non ho controllato esplicitamente blocchi a fine capitolo (modello v24). Improbabile ce ne siano dato l'architettura, ma da confermare.
 
 ---
 
@@ -429,7 +429,7 @@ Quarto manuale del progetto. Profilo `manuale_zanichelli_giuridica` provvisorio:
 - Pipeline PDF 1.4 metadata stripped (presumibilmente da Adobe InDesign post-stripping)
 - Editore: Zanichelli editore S.p.A. — Divisione Editoria Giuridica (ex-Giappichelli, Torino)
 - Sistema tipografico monocomponente Times New Roman + Helvetica per il Sommario
-- Page size 481.9×680.3 (uguale a Torrente, ma diverso per tutto il resto)
+- Page size 481.9×680.3 (uguale a v30, ma diverso per tutto il resto)
 - Niente PDF/UA, niente outline, niente filigrana
 - 21 capitoli (numeri romani I-XXI) + 5 sezioni interne (Sez. A/B/C in due capitoli)
 - 279 paragrafi numerati totali (numerazione ricomincia per capitolo/sezione)
@@ -440,8 +440,8 @@ Quarto manuale del progetto. Profilo `manuale_zanichelli_giuridica` provvisorio:
 
 Il manuale rappresenta il **caso più semplice** tra i quattro analizzati. Architettura editoriale moderna minimalista. La pipeline ScaboPDF lo gestisce con regole semplificate (no logica per note, box, o annotazioni laterali). La caratteristica distintiva è il **Sommario di capitolo in Helvetica-Light 9pt**.
 
-**Discoverie chiave dal Patriarca per il progetto ScaboPDF**:
+**Discoverie chiave dal manuale v27 per il progetto ScaboPDF**:
 1. Esiste un'architettura editoriale **minima** (solo body + sommario di capitolo) che si distingue da tutti i profili precedenti per **assenza** di apparati piuttosto che per peculiarità di apparato.
 2. La firma **Helvetica-Light + Helvetica-Bold 9pt** è il **marker diagnostico** del profilo Zanichelli: nessuno degli altri profili usa Helvetica come font strutturale.
-3. La presenza di **sezioni interne** (A/B/C) ai capitoli è un nuovo livello gerarchico opzionale (presente in 2 dei 21 capitoli del Patriarca, era anche nel Torrente — 70 sotto-sezioni — ma con firma e pattern diversi).
+3. La presenza di **sezioni interne** (A/B/C) ai capitoli è un nuovo livello gerarchico opzionale (presente in 2 dei 21 capitoli del manuale v27, era anche nel manuale v30 — 70 sotto-sezioni — ma con firma e pattern diversi).
 4. Per il regime acustico del Layout 4: questo manuale **non richiede** alcun regime A/B/C/D (zero note). La pipeline deve gestire correttamente il caso "documento senza note".

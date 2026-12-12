@@ -125,8 +125,8 @@ codici, costruzione e granularità dei segmenti, e ogni ordinamento: un sort
 reso instabile su chiavi pari avrebbe cambiato almeno un volume su 40.
 
 **R2 — estrattore PDFKit compilato con Swift 6.4, simulatore iOS 26.5.** Ricattura
-di `PdfExtraction` (geometria di righe e span, ordine) su Marotta, Estratto,
-Codice penale (2640 pp), Codice civile (2697 pp), Mandrioli vol. 3: **5/5
+di `PdfExtraction` (geometria di righe e span, ordine) su v23, v13,
+Codice penale (2640 pp), Codice civile (2697 pp), v19: **5/5
 identiche** alle estrazioni della generazione precedente in forma canonica
 (chiavi ordinate). Il byte grezzo differisce solo per l'ordine delle chiavi JSON,
 perché `test_extractionDump_fromRequest` non usa `.sortedKeys`: atteso, non uno
@@ -138,21 +138,21 @@ una replica host della stessa catena (`buildDocumentFromPdf` →
 `bindAndPlaceNotes` → `granularizeBody` livello fine) fatta girare sulle
 estrazioni della generazione precedente: **5/5 identici** (categorie +
 segmenti). Il dump del banco app non è confrontabile direttamente con
-`before_C` perché il runner applica in più `fractionLongNoteSegments` (Estratto
+`before_C` perché il runner applica in più `fractionLongNoteSegments` (v13
 2735 vs 4544 segmenti) e scrive `label` invece di `pdf`; categorie identiche
 comunque su tutti.
 
-**Freeze storico Estratto `c0e9877…eaedd`: non verificabile come identità, e non
+**Freeze storico v13 `c0e9877…eaedd`: non verificabile come identità, e non
 per colpa del compilatore.** Quel freeze è **superato per decisione documentata**
-(CARRYOVER, 2026-07-14, «cambio di regime Estratto»: titoli di capitolo fusi,
+(CARRYOVER, 2026-07-14, «cambio di regime v13»: titoli di capitolo fusi,
 HEADING_2 −4, poi fusione titoli spezzati −1). Nessuna fotografia nel workspace
-lo riproduce. Il riferimento operativo dell'Estratto è la fotografia di HEAD:
+lo riproduce. Il riferimento operativo di v13 è la fotografia di HEAD:
 runner `before_C` sha256 `2b11f5a7…` (canonica `8b416a26…`), identica al byte
 anche oggi; dump app 2735 segmenti, in linea con la storia (2740 → 2736 → 2735).
 
-**Esito volume per volume:** Marotta identico; Estratto identico al riferimento
+**Esito volume per volume:** v23 identico; v13 identico al riferimento
 di HEAD (non al freeze superato); Codice penale identico; Codice civile
-identico; Mandrioli vol. 3 identico; più gli altri 35 volumi identici a livello
+identico; v19 identico; più gli altri 35 volumi identici a livello
 ScaboCore (R1).
 
 **Verdetto passo 1: il terreno regge e si può lavorare.** Il nuovo compilatore
@@ -172,7 +172,7 @@ maintainer.
 | Problemi nel navigatore | `XcodeListNavigatorIssues`: i 3 avvisi; nessuna voce di configurazione | grep del log | **equivalente** |
 | Problemi di un file | `XcodeRefreshCodeIssuesInFile` (percorso interno al progetto, non del repo) | serve la build | **lieve vantaggio**, irrilevante per noi |
 | Parte delle suite | `RunSomeTests` gira sulla **destinazione attiva dell'IDE**: con «Any iOS Device» i test non partono («4 not run»); per farli girare bisogna cambiare la destinazione dell'interfaccia di Xcode | `-only-testing` + destinazione esplicita, ripetibile, senza toccare l'IDE | **peggio** |
-| Simulatore | Interazione solo su **iOS 27+** («None of the available devices are supported… iOS [Simulator] 27.0+»), quindi non sul 26.5 di riferimento. Il selettore file (processo remoto) è invisibile alla gerarchia: serve un tocco da screenshot. Nessun tratto, nessuno spostamento del focus «come VoiceOver» («Invalid command: 'focus'»), barra superiore assente dalla gerarchia, sintassi dei comandi non documentata (rimanda a una skill «device-interaction» non disponibile in Claude Code): 12 chiamate su 29 in errore. Arrivato comunque alla vista di lettura di Marotta in ~50 s | banco a file-richiesta: volumi interi, qualunque runtime, deterministico | **peggio** per la rete col veto |
+| Simulatore | Interazione solo su **iOS 27+** («None of the available devices are supported… iOS [Simulator] 27.0+»), quindi non sul 26.5 di riferimento. Il selettore file (processo remoto) è invisibile alla gerarchia: serve un tocco da screenshot. Nessun tratto, nessuno spostamento del focus «come VoiceOver» («Invalid command: 'focus'»), barra superiore assente dalla gerarchia, sintassi dei comandi non documentata (rimanda a una skill «device-interaction» non disponibile in Claude Code): 12 chiamate su 29 in errore. Arrivato comunque alla vista di lettura di v23 in ~50 s | banco a file-richiesta: volumi interi, qualunque runtime, deterministico | **peggio** per la rete col veto |
 
 **Autorizzazioni (dirimente, misurato):** in ~20 minuti, 6 processi Claude Code e
 ~60 chiamate, **un solo dialogo** «Allow "Claude Code" to access Xcode?»: alla
@@ -187,8 +187,8 @@ concreto a VoiceOver.
 
 **Verifica nel simulatore — il punto sostanziale.** Il ponte vede l'albero di
 accessibilità reale della reading view, cioè le etichette che VoiceOver legge
-(«Intestazione di livello 3. LA CITTADINANZA ROMANA…»), che il dump non mostra
-con il prefisso. Su Marotta le etichette coincidono con il dump, **tranne un
+(«Intestazione di livello 3. [titolo di v23]…»), che il dump non mostra
+con il prefisso. Su v23 le etichette coincidono con il dump, **tranne un
 elemento in più**: un'«Intestazione di livello 1.» vuota fra «Una sintesi» e
 «G. GIAPPICHELLI EDITORE – TORINO», assente dal dump e dal documento. È l'unica
 informazione nuova emersa, ed è da attribuire (iOS 27? vista? cella di
@@ -228,9 +228,9 @@ spegnere anche lì, a discrezione.
 - Audit UI ora verde su 26.5 (§ 3): rileggere la voce aperta di CARRYOVER.
 - `validate.sh` riporta il conteggio dei test UI invece di quello app (§ 3).
 - 3 deprecazioni `contentEdgeInsets` (§ 4).
-- Elemento «Intestazione di livello 1.» vuoto nella reading view di Marotta su
+- Elemento «Intestazione di livello 1.» vuoto nella reading view di v23 su
   iOS 27 (§ 7), non presente nel dump: da attribuire.
-- Marotta nel dump di lettura: nota 1 incollata dentro una parola spezzata a fine
+- v23 nel dump di lettura: nota 1 incollata dentro una parola spezzata a fine
   pagina (la prima metà della parola, il numero della nota con il cognome dell'autore
   citato, poi la seconda metà) e nota 2 attaccata senza spazio alla ripresa del corpo
   (il luogo di edizione della citazione incollato alla parola seguente):

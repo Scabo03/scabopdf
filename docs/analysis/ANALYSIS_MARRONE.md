@@ -1,4 +1,4 @@
-# Analisi Tecnica — Marrone, Istituzioni di Diritto Romano (BIC 2009)
+# Analisi Tecnica — v24 (BIC 2009)
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
@@ -9,7 +9,7 @@
 > Pipeline di esportazione: iLovePDF (passaggio web finale, 4 ott 2022)
 > Profilo: `manuale_bic` (primo profilo della famiglia manuali del progetto)
 > Versione: PRIMA — un solo campione analizzato per il profilo `manuale_bic`.
-> Stato: il profilo è caratterizzato sul Marrone ma non chiuso. Per consolidamento del profilo serve almeno un secondo manuale BIC (di anno/disciplina diversi). Bassa priorità: il profilo è già operativo per la progettazione della pipeline. Vedi `ANALYSIS_MANUALI_OVERVIEW.md` per la sintesi trasversale dei sei profili manuali.
+> Stato: il profilo è caratterizzato sul manuale v24 ma non chiuso. Per consolidamento del profilo serve almeno un secondo manuale BIC (di anno/disciplina diversi). Bassa priorità: il profilo è già operativo per la progettazione della pipeline. Vedi `ANALYSIS_MANUALI_OVERVIEW.md` per la sintesi trasversale dei sei profili manuali.
 
 ---
 
@@ -17,7 +17,7 @@
 
 Questa è la prima analisi di un documento appartenente alla famiglia "manuali universitari giuridici". L'utente ha esplicitamente raccomandato cautela: "non saltare troppo rapidamente a conclusioni, soprattutto perché questo è il più risalente dei manuali che ho a disposizione". Il file è un adattamento BIC del 2009 di un manuale Palumbo del 2006. Il sospetto già documentato nel carryover ("derivano anch'essi dall'intesa editore-BIC") è confermato per questo campione. Resta da verificare se i manuali più recenti seguano lo stesso schema BIC o se l'utente disponga anche di manuali con altre pipeline (editori che esportano direttamente PDF accessibili senza passare da BIC).
 
-Tutti i numeri di questa analisi sono **misurati direttamente** con PyMuPDF sul filesystem (PDF caricato a `/mnt/user-data/uploads/Manuale_del_Marrone_PDF.pdf`).
+Tutti i numeri di questa analisi sono **misurati direttamente** con PyMuPDF sul filesystem (PDF caricato a `/mnt/user-data/uploads/v24.pdf`).
 
 ---
 
@@ -25,7 +25,7 @@ Tutti i numeri di questa analisi sono **misurati direttamente** con PyMuPDF sul 
 
 | Proprietà | Valore |
 |---|---|
-| Titolo cartaceo | "Istituzioni di Diritto Romano" — Matteo Marrone |
+| Titolo cartaceo | [titolo e autore di v24] |
 | Editore originale | G.B. Palumbo & C. Editore S.P.A., 2006 |
 | ISBN | 9788860170224 |
 | Adattamento | Biblioteca Italiana per i Ciechi "Regina Margherita" - Monza, anno 2009, Servizio Nazionale del Libro Informatico |
@@ -75,7 +75,7 @@ Caratteristica strutturale fondamentale: il PDF di 684 pagine **non è il manual
 | Volume 5 | 537–684 | |
 
 **Pattern di apertura di ogni volume BIC**:
-- Frontespizio Palumbo + dichiarazione BIC (Verdana,Bold 24pt — "Istituzioni di Diritto Romano")
+- Frontespizio Palumbo + dichiarazione BIC (Verdana,Bold 24pt — [titolo di v24])
 - "Indice" del volume con elenco dei capitoli/paragrafi contenuti
 - "Abbreviazioni principali" (la stessa lista, ripetuta 5 volte!)
 - A volte inserito anche un piccolo testo "Nota del trascrittore" (verificato a p.384 — *"[avvertenza del trascrittore di 14 parole sulla posizione del numero di pagina del testo originale: in basso, al centro]"*)
@@ -111,7 +111,7 @@ Caratteristica strutturale fondamentale: il PDF di 684 pagine **non è il manual
 | Arial 12.0 flags=0 | 15 | (vario) | Caratteri speciali da fallback | parte di BODY |
 | **`Verdana,BoldItalic` 16.1 flags=18** | **13** | **`#008000` (verde)** | **Heading capitolo / sezione apicale** | **HEADING_1** |
 | `Verdana,BoldItalic` 7.9 flags=18 | 12 | (vario) | Apice italic minore | parte di BODY |
-| **`Verdana,Bold` 24.0 flags=16** | **5** | (presumibilmente colorato) | **Frontespizio "Istituzioni di Diritto Romano"** | TITLE_PAGE (decorazione) |
+| **`Verdana,Bold` 24.0 flags=16** | **5** | (presumibilmente colorato) | **Frontespizio [titolo di v24]** | TITLE_PAGE (decorazione) |
 | Symbol 12.0 flags=0 | 5 | | Simboli matematici/greci nel body | parte di BODY |
 | `Verdana,Bold` 5.0 flags=16 | 3 | | Apici molto piccoli | parte di BODY |
 | **`Verdana,Bold` 18.0 flags=16** | **2** | **`#333399` (blu indaco)** | **Heading "Premesse"** | **HEADING_2** |
@@ -155,7 +155,7 @@ Layout uniforme su tutte le 684 pagine: **colonna singola larga** (testo da marg
 - EdD moderna (doppia colonna in volume)
 - EdD storica (doppia colonna OCR)
 
-Solo le note in DeJure (Massime / Note a Sentenza / Dottrina) avevano colonna singola, ma in formato Letter US. Il manuale Marrone è il primo profilo di **manuale didattico in colonna singola A4**.
+Solo le note in DeJure (Massime / Note a Sentenza / Dottrina) avevano colonna singola, ma in formato Letter US. Il manuale v24 è il primo profilo di **manuale didattico in colonna singola A4**.
 
 **Implicazione**: la pipeline non deve gestire merge di colonne per questo profilo. L'ordinamento blocchi per `(page, y)` è sufficiente.
 
@@ -261,7 +261,7 @@ I paragrafi `§ N.` sono numerati **continuativamente in tutto il manuale**, da 
 
 ### 6.4 Numerazione note per capitolo
 
-Le note ricominciano da 1 **a inizio capitolo**, non a inizio paragrafo. Verificato con i 10 reset puliti rilevati nel campione (1 per Premesse + 9 per i 9 capitoli) corrispondenti a (massimi rilevati): 38, 37, 120, 133, 209, 101, 290, 395, 26, 250. Il manuale Marrone ha quindi **fino a 395 note in un singolo capitolo** (Capitolo VII, [titolo di 1 parola]). Sono numeri molto alti, paragonabili a una voce EdD storica densa.
+Le note ricominciano da 1 **a inizio capitolo**, non a inizio paragrafo. Verificato con i 10 reset puliti rilevati nel campione (1 per Premesse + 9 per i 9 capitoli) corrispondenti a (massimi rilevati): 38, 37, 120, 133, 209, 101, 290, 395, 26, 250. Il manuale v24 ha quindi **fino a 395 note in un singolo capitolo** (Capitolo VII, [titolo di 1 parola]). Sono numeri molto alti, paragonabili a una voce EdD storica densa.
 
 ### 6.5 Marker "Note" e regola di posizionamento
 
@@ -283,9 +283,9 @@ La sezione "Note" contiene un sottoinsieme della numerazione del capitolo. Esemp
 | EdD storica OCR (Talamanca, Ardizzone, ecc.) | A piè di pagina, OCR con numeri spesso fossilizzati |
 | DeJure Note a Sentenza accademiche | A piè del documento (non della pagina) — sezione "Note" finale |
 | DeJure Dottrina | A piè di pagina del PDF |
-| **Marrone BIC** | **Sezione "Note" alla fine di ogni paragrafo, intercalate al body** |
+| **v24 BIC** | **Sezione "Note" alla fine di ogni paragrafo, intercalate al body** |
 
-Il pattern Marrone è una **soluzione editoriale di accessibilità BIC**: invece di lasciare le note a piè di pagina (dove richiedono al lettore non vedente di andare avanti e indietro), le BIC le ha **già raggruppate vicino al testo a cui si riferiscono**. Questo è esattamente ciò che farebbe ScaboPDF in Layout 1 (Lettura Continua). La pipeline può quindi **conservare il pattern BIC come è**, eventualmente raffinando: in Layout 1 ScaboPDF può scegliere di posticipare comunque tutte le note alla fine del capitolo (uniformando con altri profili), oppure di rispettare il raggruppamento per paragrafo della BIC. **Decisione di prodotto da prendere con l'utente.**
+Il pattern di v24 è una **soluzione editoriale di accessibilità BIC**: invece di lasciare le note a piè pagina (dove richiedono al lettore non vedente di andare avanti e indietro), le BIC le ha **già raggruppate vicino al testo a cui si riferiscono**. Questo è esattamente ciò che farebbe ScaboPDF in Layout 1 (Lettura Continua). La pipeline può quindi **conservare il pattern BIC come è**, eventualmente raffinando: in Layout 1 ScaboPDF può scegliere di posticipare comunque tutte le note alla fine del capitolo (uniformando con altri profili), oppure di rispettare il raggruppamento per paragrafo della BIC. **Decisione di prodotto da prendere con l'utente.**
 
 ### 6.6 Rimandi alle note nel body
 
@@ -320,7 +320,7 @@ Estrazione: 1.485 note individuali catturate dalle 180 sezioni "Note", splittate
 | C | 500–1.500 car. | 262 | 17,6% |
 | D | ≥ 1.500 car. | 9 | 0,6% |
 
-Il manuale Marrone è dominato dal **regime B (60% delle note)**. È la più alta percentuale di B osservata in qualsiasi profilo del progetto. Le note di lunghezza media (citazione di fonte + breve commento) sono lo standard del manuale didattico, mentre il mini-saggio annidato è raro (solo 9 note D in tutto il manuale).
+Il manuale v24 è dominato dal **regime B (60% delle note)**. È la più alta percentuale di B osservata in qualsiasi profilo del progetto. Le note di lunghezza media (citazione di fonte + breve commento) sono lo standard del manuale didattico, mentre il mini-saggio annidato è raro (solo 9 note D in tutto il manuale).
 
 ### 7.3 Confronto cross-profilo
 
@@ -331,11 +331,11 @@ Il manuale Marrone è dominato dal **regime B (60% delle note)**. È la più alt
 | Mare 1998 | 266 | 24,6% | 43,9% | 29,8% | 1,8% | 2.474 |
 | Abusi 2022 | 392 | 18,3% | 42,1% | 34,1% | 5,6% | 2.465 |
 | Ardizzone 1966 | 105 | 49% | 26% | 19% | 6,5% | 4.010 |
-| Rizzo 2022 (Dottrina DeJure) | n.d. | ~35% | ~40% | ~15% | ~10% | 4.000-5.000 |
-| **Marrone 2009 (BIC)** | **233** | **21,4%** | **60,3%** | **17,6%** | **0,6%** | **2.044** |
+| v07 (Dottrina DeJure) | n.d. | ~35% | ~40% | ~15% | ~10% | 4.000-5.000 |
+| **v24 2009 (BIC)** | **233** | **21,4%** | **60,3%** | **17,6%** | **0,6%** | **2.044** |
 
 **Interpretazione**:
-- Marrone è strutturalmente più "leggero" sul versante D rispetto a un trattato (Ardizzone 6,5%, Rizzo 10%) ed è coerente con la natura **didattica** del manuale: il professore evita le digressioni in favore di un'esposizione lineare.
+- v24 è strutturalmente più "leggero" sul versante D rispetto a un trattato (una voce EdD 6,5%, v07 10%): torna con la natura **didattica** del manuale: il professore evita le digressioni in favore di un'esposizione lineare.
 - È più denso nel regime B di tutti gli altri profili: la nota tipica del manuale è una citazione di fonte estesa con commento di 1-2 frasi.
 - Il regime D è **presente ma rarissimo** (9 note su 1485 = 0,6%). Le top 10 note più lunghe iniziano tutte con `Cfr. D.` o `Cfr. Gai`: sono lunghe **citazioni testuali del Digesto** o di Gaio in latino, seguite da commento tecnico.
 
@@ -369,13 +369,13 @@ Il testo è **integro** in modo eccellente. Misurazioni di robustezza:
 | Metrica | Valore | Confronto |
 |---|---|---|
 | Linee totali | 35.269 | — |
-| Sillabazioni hyphen end-of-line non ricomposte | **12 (0,03%)** | Piras OCR: 970 (29%); Possesso OCR: 28/pagina; Marrone BIC: trascurabili |
+| Sillabazioni hyphen end-of-line non ricomposte | **12 (0,03%)** | Piras OCR: 970 (29%); Possesso OCR: 28/pagina; v24 BIC: trascurabili |
 | Caratteri sospetti / glifi corrotti | 0 | OCR profili: ~50 |
-| Errori "1"/"r" o glifi shift | 0 | Imprenditore Google Docs: numerosi |
+| Errori "1"/"r" o glifi shift | 0 | v31 Google Docs: numerosi |
 
 Tutti i 12 hyphen rilevati sono **trattini lessicali in parole composte** (es. `tecnico-giuridico`, `politico-sociale`) che sono andati a fine riga per caso, non sillabazione editoriale. La pipeline NON deve fare un passo di de-hyphenation: il testo è già corretto.
 
-**Implicazione**: il manuale Marrone va trattato come **PDF nativo strutturato di alta qualità**, identico in robustezza al profilo `enciclopedia_moderna` (Melchionda, Mare, ecc.). La pipeline di estrazione standard funziona senza preprocessamento speciale.
+**Implicazione**: il manuale v24 va trattato come **PDF nativo strutturato di alta qualità**, identico in robustezza al profilo `enciclopedia_moderna` (Melchionda, Mare, ecc.). La pipeline di estrazione standard funziona senza preprocessamento speciale.
 
 ---
 
@@ -398,7 +398,7 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 **Cautela importante**: questo è un solo campione del 2009. Non posso ancora dichiarare che TUTTI i manuali BIC abbiano questo identico profilo. È plausibile che:
 - I manuali BIC più recenti (2015+) abbiano una pipeline di esportazione diversa
 - I manuali BIC molto più vecchi (anni '90) abbiano un sistema tipografico diverso (forse pre-Verdana)
-- Esistano manuali BIC con apparati didattici (box, schemi, domande di autoverifica) che il Marrone non ha — cosa anticipata nel carryover come "punto 7 testi universitari"
+- Esistano manuali BIC con apparati didattici (box, schemi, domande di autoverifica) che il manuale v24 non ha — cosa anticipata nel carryover come "punto 7 testi universitari"
 
 **Inoltre**: ci sono presumibilmente manuali NON-BIC (caricati direttamente dall'editore senza passaggio BIC). Quei manuali NON avranno le ancore Verdana 1pt, il marker "Note" raggruppato, e probabilmente useranno un sistema tipografico più tradizionale (Garamond, Times, Palatino — non Verdana). Per quel sotto-profilo serviranno almeno 2-3 campioni separati.
 
@@ -410,7 +410,7 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 
 2. **Manuali non-BIC**: l'utente ha annunciato 4-5 manuali "anche molto lontani come date e di case editrici diverse". Plausibile che alcuni siano BIC e altri no. Per il profilo NON-BIC è da costruire interamente.
 
-3. **Apparati didattici**: il Marrone è un manuale "puro" in prosa lineare (capitoli/paragrafi/note). Verificare se altri manuali contengano:
+3. **Apparati didattici**: v24 è un manuale "puro" in prosa lineare (capitoli/paragrafi/note). Verificare se altri manuali contengano:
  - Box di approfondimento
  - Schemi sinottici (tabelle riassuntive)
  - Domande di autoverifica a fine capitolo
@@ -436,7 +436,7 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 
 ### 11.1 Layout di output
 
-| Layout | Adattamento per Marrone BIC |
+| Layout | Adattamento per v24 BIC |
 |---|---|
 | **Layout 1 (Lettura Continua)** | Le note BIC sono già raggruppate per paragrafo. Due varianti possibili: (a) rispettare il pattern BIC, leggendo le note alla fine di ogni paragrafo; (b) raccogliere tutte le note di un capitolo e leggerle alla fine. Da decidere con l'utente. |
 | **Layout 2 (Consultazione Rapida)** | Note collassate, rimandi `(N)` letti rapidamente, sezione Note espandibile. Funziona bene. |

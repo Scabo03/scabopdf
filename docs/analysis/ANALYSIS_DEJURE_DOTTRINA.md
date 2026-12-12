@@ -31,7 +31,7 @@ Questa caratterizzazione utente è coerente con quanto emerso dall'analisi: il p
 | # | Titolo | Autore | Rivista | Pagine | Note | Densità note |
 |---|--------|--------|---------|--------|------|-------------|
 | 1 | [titolo di 14 parole, con due punti] | Roberta Aprati | Cassazione Penale, fasc. 3, 1 marzo 2024, pag. 813 | 22 | 15 | ~0,7/pp. |
-| 2 | [titolo di 18 parole, con due punti] | Nicola Rizzo | Responsabilità Civile e Previdenza, fasc. 3, 1 marzo 2022, pag. 713 | 59 | 96 | ~1,6/pp. |
+| 2 | [titolo di 18 parole, con due punti] | [autore di v07] | [rivista, fascicolo, data e pagina] | 59 | 96 | ~1,6/pp. |
 
 I due campioni coprono ampiamente il range dichiarato dall'utente ("una quarantina di pagine in media, con escursioni significative") e il secondo rappresenta espressamente il caso più impegnativo. Il pattern strutturale è identico in entrambi: ciò consente di considerare il profilo tipologico **stabile per il genere**.
 
@@ -204,7 +204,7 @@ Conteggio caratteri (spazi inclusi, escluso il prefisso "(N)"):
 
 Profilo: **note brevi/medie con coda lunga**. Le note brevi sono per lo più riferimenti puntuali a sentenze o autori (esempio inventato: `Rossi, op. cit., p. 100.`); le note lunghe contengono cataloghi di precedenti giurisprudenziali con massimazioni inserite.
 
-### 5.2 Distribuzione lunghezze — Campione 2 (Rizzo, 59 pp., 96 note)
+### 5.2 Distribuzione lunghezze — Campione 2 (v07, 59 pp., 96 note)
 
 Le note sono troppe per il conteggio puntuale qui. Profilo qualitativo derivato da ispezione:
 

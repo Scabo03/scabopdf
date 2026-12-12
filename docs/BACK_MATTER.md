@@ -16,7 +16,7 @@ doppia natura del front-matter, e confonderle è il danno grave:**
   coda, indice dei nomi / degli autori / delle fonti, indice cronologico delle
   sentenze citate, errata. Navigazione e consultazione — ridondante letto in fila.
 - **CONTENUTO (da NON scartare MAI):** postfazione, conclusioni, **appendici di
-  contenuto** (Marotta ha una APPENDICE-saggio in coda, prima dell'indice fonti),
+  contenuto** (v23 ha una APPENDICE-saggio in coda, prima dell'indice fonti),
   note finali (endnotes) che sono l'apparato note vero. Scartarli = perdita di
   contenuto unico.
 - **GIÀ TRATTATO, non toccato:** l'**indice analitico a due colonne** è stato
@@ -31,28 +31,28 @@ letto**. Meglio un indice di troppo nel flusso che una postfazione/appendice per
 
 | Volume | colophon finale | indice analitico (recinto, letto) | altro apparato di coda | contenuto di coda |
 |---|---|---|---|---|
-| Torrente | sì (ISBN/©) | INDICE ANALITICO-ALFABETICO (no leader) | ABBREVIAZIONI (letto, astensione) | — |
-| Mandrioli I/II/III | sì (finito di stampare) | — (analitico cumulativo nel vol. IV) | — | — |
-| Mandrioli IV | sì | INDICE ALFABETICO PER ARGOMENTO (no leader) | — | — |
-| Mosconi | (no match in coda) | — | **INDICE CRONOLOGICO DELLE SENTENZE CITATE** (voci multi-riga) | — |
-| Marotta | sì | — | **LE FONTI** (indice fonti: autore/opera/locus) | **APPENDICE** (saggio, prosa) |
-| Compendio proc. penale | sì | — | **INDICE-SOMMARIO** ripetuto (a leader) | (premessa è front-matter) |
-| Elementi UE | sì | INDICE ANALITICO (no leader) | — | — |
-| Mercato finanziario | sì (finito di stampare) | — | — | — |
+| v30 | sì (ISBN/©) | INDICE ANALITICO-ALFABETICO (no leader) | ABBREVIAZIONI (letto, astensione) | — |
+| v17/v18/v19 | sì (finito di stampare) | — (analitico cumulativo nel vol. IV) | — | — |
+| v20 | sì | INDICE ALFABETICO PER ARGOMENTO (no leader) | — | — |
+| v26 | (no match in coda) | — | **l'indice delle sentenze in ordine di data** (voci multi-riga) | — |
+| v23 | sì | — | **LE FONTI** (indice fonti: autore/opera/locus) | **APPENDICE** (saggio, prosa) |
+| v06 | sì | — | **INDICE-SOMMARIO** ripetuto (a leader) | (premessa è front-matter) |
+| v12 | sì | INDICE ANALITICO (no leader) | — | — |
+| v14 | sì (finito di stampare) | — | — | — |
 | Codice penale / civile | sì | INDICE ANALITICO-ALFABETICO (no leader, lungo) | **INDICE CRONOLOGICO** delle leggi (a leader) | (leggi complementari = corpo) |
-| Patriarca | (finisce in corpo) | — | — | — (controllo) |
+| v27 | (finisce in corpo) | — | — | — (controllo) |
 | EdD (azienda, voce) | — | — | FONTI. / LETTERATURA. (bibliografia) | — |
 
 **Scoperta che corregge l'assunzione iniziale.** Gli indici **analitici** sono
 **senza leader** (voci con riferimenti inline, esempi inventati della forma: `Termine (scadenza del): 8`,
 `Ad hoc, 123`). I leader puntinati li hanno **solo** l'indice-sommario
-generale ripetuto (Compendio) e l'indice cronologico delle leggi (Codici). Quindi
+generale ripetuto (v06) e l'indice cronologico delle leggi (Codici). Quindi
 il segnale-leader del front-matter, riusato in coda, scarta *solo* il
 sommario-ripetuto/cronologico e **non sfiora mai l'indice analitico recintato**.
 
 **La bibliografia (decisione di merito, coi dati).** È **prevalentemente
-per-capitolo, dentro il corpo** — Mandrioli stampa "Bibliografia di orientamento"
-alla fine di *ogni* capitolo; Mosconi/Elementi hanno bibliografie per-sezione. È
+per-capitolo, dentro il corpo** — la serie v17-v20 stampa "Bibliografia di orientamento"
+alla fine di *ogni* capitolo; v26/v12 hanno bibliografie per-sezione. È
 materiale curato dall'autore (guida di lettura) = **contenuto**, e per giunta
 fuori dalla regione finale. Le uniche bibliografie *pulite di coda* sono in
 corpora di nicchia (EdD `LETTERATURA`, articoli di rivista `RIFERIMENTI
@@ -77,7 +77,7 @@ auto-identificanti danno la precisione; lo scope dà solo il confine.
   densa che citasse un marcatore non viene scartata.
 - **Indice/sommario a leader → `TOC_GENERAL`.** Stesso regex leader del front-matter
   (≥ 3 righe a leader puntinato; i puntini fra parentesi dello stesso tipo non contano,
-  come nel front-matter: `hasIndexLeader`, dal 2026-11-21). Cattura il sommario ripetuto (Compendio) e il
+  come nel front-matter: `hasIndexLeader`, dal 2026-11-21). Cattura il sommario ripetuto (v06) e il
   cronologico delle leggi (Codici). **Valutato PRIMA del fence analitico**: gli
   analitici sono senza leader, quindi non passano mai di qui.
 - **Indice dei nomi/fonti/sentenze → `INDEX_ENTRY`.** Ancorato al **titolo di
@@ -87,7 +87,7 @@ auto-identificanti danno la precisione; lo scope dà solo il confine.
   scarta una pagina della regione se porta il titolo/testatina **ed** è
   *debolmente* strutturata a indice (≥ 10 righe-voce, ≥ 20% che finiscono in un
   riferimento di pagina — robusto alle voci **multi-riga**: l'indice sentenze
-  Mosconi ha frazione ~0.27 ma ~30 righe-voce/pagina), **oppure** è *fortemente*
+  v26 ha frazione ~0.27 ma ~30 righe-voce/pagina), **oppure** è *fortemente*
   strutturata (≥ 35%, le pagine di continuazione dell'indice fonti senza testatina).
   La testatina tollera il **folio incollato** ("554 Indice cronologico…").
 - **Indice ANALITICO → recinto, LETTO.** Il suo titolo (`INDICE ANALITICO /
@@ -98,7 +98,7 @@ auto-identificanti danno la precisione; lo scope dà solo il confine.
   finiscono in numero) → non matcha nulla → protetta per costruzione.
 
 **Perché la doppia guardia debole/forte.** La frazione di righe-voce **non**
-distingue da sola l'indice dal corpo fitto di note (Mosconi corpo ~0.45 > indice
+distingue da sola l'indice dal corpo fitto di note (v26 corpo ~0.45 > indice
 ~0.27): è la **regione** (titolo esplicito) il discriminatore, la **testatina** la
 conferma per-pagina, e la **struttura debole** evita che un titolo ambiguo di corpo
 ("Le fonti" che apre un capitolo, prosa, 2 righe-voce) apra la regione e scarti
@@ -115,26 +115,26 @@ volumi rappresentativi.
 
 | Volume | ARTIFACT_STAMP | TOC_GENERAL | INDEX_ENTRY |
 |---|---|---|---|
-| Marotta | 1 (front) | 0 | **12** (LE FONTI) |
-| Mosconi | 1 (front) | 1 (front) | **26** (sentenze citate) |
-| Compendio | 1 (front) | **15** (sommario ripetuto) | 0 |
-| Torrente | **2** (front + finale) | 28 (front) | 0 (analitico recinto) |
-| Elementi UE | **2** (front + finale) | 4 (front) | 0 (analitico recinto) |
-| Mandrioli III | **2** (front + finale) | 0 | 0 |
-| Patriarca (controllo) | 1 | 0 | 0 (identico BEFORE) |
+| v23 | 1 (front) | 0 | **12** (LE FONTI) |
+| v26 | 1 (front) | 1 (front) | **26** (sentenze citate) |
+| v06 | 1 (front) | **15** (sommario ripetuto) | 0 |
+| v30 | **2** (front + finale) | 28 (front) | 0 (analitico recinto) |
+| v12 | **2** (front + finale) | 4 (front) | 0 (analitico recinto) |
+| v19 | **2** (front + finale) | 0 | 0 |
+| v27 (controllo) | 1 | 0 | 0 (identico BEFORE) |
 
 **Rete A — nessuna perdita di contenuto.** Token-per-token (tipi non più letti
 dopo lo scarto, BEFORE − AFTER): **solo apparato, zero parole di contenuto.**
-Compendio −14 (`kluwer`,`wolters` + numeri romani del sommario), Elementi/Torrente
-−1 (`isbn`), Mandrioli III −2 (`stampare`,`stampatre`), Marotta −282 (nomi d'autore
-antichi e titoli d'opera dell'indice fonti), Mosconi −1596 (nomi di parti delle
-sentenze citate). Contenuto preservato (verificato): Marotta **APPENDICE**
-("[titolo dell'appendice, 3 parole]") LETTA, Torrente indice analitico ancora letto (fence),
-Torrente corpo (cap. "[titolo di 2 parole, in maiuscolo]") e ABBREVIAZIONI letti, corpi intatti.
+v06 −14 (`kluwer`,`wolters` + numeri romani del sommario), v12/v30
+−1 (`isbn`), v19 −2 (`stampare`,`stampatre`), v23 −282 (nomi d'autore
+antichi e titoli d'opera dell'indice fonti), v26 −1596 (nomi di parti delle
+sentenze citate). Contenuto preservato (verificato): v23 **APPENDICE**
+("[titolo dell'appendice, 3 parole]") LETTA, v30 indice analitico ancora letto (fence),
+v30 corpo (cap. "[titolo di 2 parole, in maiuscolo]") e ABBREVIAZIONI letti, corpi intatti.
 
 **Rete B — il già fatto è invariato.** Aggancio note **byte-identico** BEFORE/AFTER
-su tutti i 7 volumi (Mosconi same-page 518/orfani 10, Mandrioli III 1496/10,
-Marotta 86/242 — identici). Glosse invariate (Torrente 1790, Mosconi 441).
+su tutti i 7 volumi (v26 same-page 518/orfani 10, v19 1496/10,
+v23 86/242 — identici). Glosse invariate (v30 1790, v26 441).
 Front-matter invariato (TOC/STAMP iniziali identici). La logica back-matter vive
 nella classificazione, passata anche a `NoteBinding` perché lo zip 1:1 per pagina
 resti esatto.
@@ -148,14 +148,14 @@ ogni pagina indice-like **senza titolo riconosciuto** restano **lette per
 astensione**. Un falso negativo (un indice di troppo letto) è recuperabile; un
 falso positivo (una appendice persa) no — e il caso più insidioso (un titolo di
 corpo ambiguo "Le fonti") è stato chiuso dalla guardia di struttura debole, dopo
-averlo visto fallire sul corpo di Torrente al banco reale.
+averlo visto fallire sul corpo di v30 al banco reale.
 
 ## 5. Rifinitura trasversale emersa (e proposta)
 
 Costruendo il riconoscitore "indice = voci che finiscono in riferimento di pagina,
 sotto un titolo `INDICE…`" si ottiene un segnale riusabile per **recuperare gli
 indici di front-matter senza leader** su cui il giro front-matter si era astenuto
-(Mandrioli/Patriarca/Marotta: "Titolo … pag. NN"). **Proposta per un giro dedicato**,
+(v17-v20/v27/v23: "Titolo … pag. NN"). **Proposta per un giro dedicato**,
 non applicata qui: andrebbe verificata con le reti A/B sullo scope iniziale, e
 questo giro è già ampio. Le altre osservazioni confermano il già-fatto senza
 ritocchi: il regex colophon ha riconosciuto tutti i colophon finali del corpus

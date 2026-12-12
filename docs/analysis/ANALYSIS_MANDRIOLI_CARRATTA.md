@@ -1,4 +1,4 @@
-# Analisi Tecnica — Mandrioli-Carratta, Diritto processuale civile Vol. III
+# Analisi Tecnica — v19 (volume III della serie v17-v20)
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
@@ -6,7 +6,7 @@
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
 
 > Editore: **Giappichelli** · 30ª edizione · ISBN 9791221112917 · 498 pp.
-> Autori: Crisanto Mandrioli, Antonio Carratta
+> Autori: [autori della serie v17-v20]
 > Sottotitolo: "III – Processi speciali e procedure alternative"
 > Profilo: **`manuale_giappichelli`** (nuovo, distinto dai quattro profili manuali della prima ondata)
 > Generato: Adobe InDesign 20.2 (Windows) · creationDate marzo 2025 · modDate marzo 2026
@@ -29,7 +29,7 @@ Outline tagged a 4 livelli incluso (113 voci) — utile ma non esaustivo né per
 | C | 500–1500 char | 254 | **34.1%** |
 | D | ≥ 1500 char | 46 | **6.2%** |
 
-Mediana 388 char, media 557, max 3.402. È la **mediana più alta di tutti i campioni del progetto** (Mosconi note a piè aveva mediana 67 char), **regime D al 6.2%** ai livelli di Ardizzone storica e Abusi 2022. Conferma definitiva del regime D del Layout 4.
+Mediana 388 char, media 557, max 3.402. È la **mediana più alta di tutti i campioni del progetto** (v26 note a piè aveva mediana 67 char), **regime D al 6.2%** ai livelli di Ardizzone storica e Abusi 2022. Conferma definitiva del regime D del Layout 4.
 
 ---
 
@@ -37,7 +37,7 @@ Mediana 388 char, media 557, max 3.402. È la **mediana più alta di tutti i cam
 
 | Proprietà | Valore |
 |---|---|
-| Titolo dichiarato | Diritto processuale civile III |
+| Titolo dichiarato | [titolo di v19] |
 | Pagine | 498 |
 | Versione PDF | 1.3 (PDF/X-1:2001 prepress) |
 | Tagged | NO |
@@ -102,7 +102,7 @@ Il corpo manuale usa **un unico carattere**: `SimonciniGaramondStd` (Type 1C, en
 - maiuscoletto (small caps) per heading, autori, sigle
 - italic per termini, citazioni, riferimenti dottrinali
 
-Sistema tipografico **classico italiano**, profondamente diverso dal Torrente-Schlesinger (Giuffrè, MScotchRoman+TimesNewRoman bold pesante) e dal Patriarca-Benazzo (Times New Roman monocomponente). Più simile all'EdD moderna `enciclopedia_moderna` che condivide la stessa famiglia SimonciniGaramondStd.
+Sistema tipografico **classico italiano**, profondamente diverso dal manuale v30 (Giuffrè, MScotchRoman+TimesNewRoman bold pesante) e dal manuale v27 (Times New Roman monocomponente). Più simile all'EdD moderna `enciclopedia_moderna` che condivide la stessa famiglia SimonciniGaramondStd.
 
 ### 3.2 Tabella sintetica delle firme tipografiche
 
@@ -187,7 +187,7 @@ SOMMARIO: <num>. <Titolo paragrafo 1>. – <num>. <Titolo paragrafo 2>. – ... 
 | 500–1000 char | 1 |
 | > 1500 char | 4 (max 1.746) |
 
-**Importante per la pipeline**: il SOMMARIO è in **size 9.0pt** — la stessa size delle note. Il classifier ingenuo "size 9 = nota" lo etichetterebbe erroneamente come nota. Necessario riconoscere il pattern di apertura `SOMMARIO:` (parola in maiuscoletto 7.0pt seguita da `:`) e classificarlo come categoria separata `CHAPTER_SUMMARY` (categoria già introdotta nel carryover dal Patriarca-Benazzo).
+**Importante per la pipeline**: il SOMMARIO è in **size 9.0pt** — la stessa size delle note. Il classifier ingenuo "size 9 = nota" lo etichetterebbe erroneamente come nota. Necessario riconoscere il pattern di apertura `SOMMARIO:` (parola in maiuscoletto 7.0pt seguita da `:`) e classificarlo come categoria separata `CHAPTER_SUMMARY` (categoria già introdotta nel carryover dal manuale v27).
 
 Tag interno proposto: `CHAPTER_SUMMARY` (riusa categoria esistente).
 
@@ -259,7 +259,7 @@ Esempi reali rilevati:
 
 Trigger univoco: span con font che **contiene `AGaramondPro`**, indipendentemente dal weight (BoldItalic per le glosse vere; SemiboldItalic 11.5 è il falso positivo a p.170 dentro il body, va scartato).
 
-Tag interno proposto: **`MARGINAL_GLOSS`** (nuovo, distinto da `MARGINAL_HEADING` del Torrente-Schlesinger e del Mosconi che sono in posizione diversa e con ruolo diverso).
+Tag interno proposto: **`MARGINAL_GLOSS`** (nuovo, distinto da `MARGINAL_HEADING` del manuale v30 e del manuale v26 che sono in posizione diversa e con ruolo diverso).
 
 ### 5.4 Resa accessibile
 
@@ -306,15 +306,15 @@ Coda lunga oltre il regime D:
 |---|---|---|---|---|---|---|
 | Codice Penale (Giuffrè) | 352 | 16% sotto-100 | — | — | — | 3.252 |
 | Codice Civile (Giuffrè) | 140 | 41% sotto-100 | — | — | — | 2.387 |
-| Mosconi note a piè (UTET-WK 2024) | 67 | 43% A | — | 14% | 1.6% | 3.169 |
-| Mosconi box approfondimento | 864 | — | — | 55% | 23% | 4.114 |
-| Marrone (BIC 2009) | n.d. | — | — | 17.6% | 0.6% | 2.044 |
+| v26 note a piè (UTET-WK 2024) | 67 | 43% A | — | 14% | 1.6% | 3.169 |
+| v26 box approfondimento | 864 | — | — | 55% | 23% | 4.114 |
+| v24 (BIC 2009) | n.d. | — | — | 17.6% | 0.6% | 2.044 |
 | Melchionda 1997 (EdD) | 295 | 25% A | 52% B | 22% C | 2% | 2.221 |
 | Mare 1998 (EdD) | 266 | 24.6% | 43.9% | 29.8% | 1.8% | 2.474 |
 | Abusi 2022 (EdD) | 392 | 18.3% | 42.1% | 34.1% | 5.6% | 2.465 |
 | Ardizzone 1966 (EdD storica) | 105 | 49% A | 26% B | 19% C | 6.5% | 4.010 |
-| Dottrina Rizzo 2022 | n.d. | ~35% | ~40% | ~15% | ~10% | 4.000-5.000 |
-| **Mandrioli-Carratta vol. III** | **388** | **13.6%** | **46.1%** | **34.1%** | **6.2%** | **3.402** |
+| Dottrina v07 | n.d. | ~35% | ~40% | ~15% | ~10% | 4.000-5.000 |
+| **v19** | **388** | **13.6%** | **46.1%** | **34.1%** | **6.2%** | **3.402** |
 
 **Mediana 388 char**: la **più alta del progetto** insieme ad Abusi 2022. Distribuzione sovrapponibile ad Abusi. Il regime D al 6.2% è ai livelli di Ardizzone storica (6.5%) e Abusi 2022 (5.6%). Conferma definitiva del regime D del Layout 4 (decisione utente formalizzata maggio 2026, vedi `CARRYOVER.md` § "Stato decisionale Layout 4").
 
@@ -441,7 +441,7 @@ Per il rendering accessibile: lo speech engine pronuncia comunque i nomi corrett
 
 ## 8. Sintesi differenze rispetto ai profili manuali esistenti
 
-| Caratteristica | `manuale_bic` (Marrone) | `manuale_giuffre_diretto` (Torrente) | `manuale_utet_wk` (Mosconi) | `manuale_zanichelli` (Patriarca) | **`manuale_giappichelli` (Mandrioli-Carratta)** |
+| Caratteristica | `manuale_bic` (v24) | `manuale_giuffre_diretto` (v30) | `manuale_utet_wk` (v26) | `manuale_zanichelli` (v27) | **`manuale_giappichelli` (v19)** |
 |---|---|---|---|---|---|
 | Pipeline editoriale | BIC accessibile | Giuffrè PDFsharp | Adobe InDesign + PDF Library | (creator stripped) | **Adobe InDesign 20.2 + PDF/X-1** |
 | Tagged | sì (PDF/UA) | no | no | no | **no** |
@@ -482,7 +482,7 @@ Per questo profilo:
 | `RUNNING_HEADER` | header pagina | size 10.5+7.5pt → ARTIFACT |
 | `ARTIFACT` | font fallback (TimesNewRoman, Mangal, Courier) | scartati |
 
-`MARGINAL_GLOSS` è una **categoria nuova del progetto** (distinta da `MARGINAL_HEADING` del Torrente/Mosconi che ha posizione e ruolo diversi). Da aggiungere al modello dati JSON.
+`MARGINAL_GLOSS` è una **categoria nuova del progetto** (distinta da `MARGINAL_HEADING` di v30/v26 che ha posizione e ruolo diversi). Da aggiungere al modello dati JSON.
 
 ### 9.2 Algoritmo di parsing proposto
 
@@ -538,7 +538,7 @@ Per questo manuale specificamente, la posticipazione delle note ≥1500 char a f
 
 1. **Verifica continuazioni multi-pagina (3+ pagine)**: il metodo di § 6.6 le gestisce ma non sono state contate nel campione. Possibile statistica futura.
 2. **Caso speciale: nota (1) bibliografica di apertura capitolo**. Pattern editoriale ricorrente. Potrebbe essere classificato come categoria a sé (`CAPITOLO_BIBLIOGRAPHY`) per essere reso in modo distinto dalle note di commento (es. nei layout di consultazione, esposto come "bibliografia di riferimento" anziché come prima nota del capitolo). Decisione di prodotto.
-3. **Volumi I e II del Mandrioli-Carratta**: il manuale è la 30ª edizione di un'opera storica in 3 volumi. Volumi I e II (cognizione e esecuzione) presumibilmente condividono il profilo `manuale_giappichelli`. Da confermare se l'utente li ha.
+3. **Volumi I e II della serie v17-v20**: il manuale è la 30ª edizione di un'opera storica in 3 volumi. Volumi I e II (cognizione e esecuzione) presumibilmente condividono il profilo `manuale_giappichelli`. Da confermare se l'utente li ha.
 4. **Altri manuali Giappichelli**: Giappichelli pubblica decine di manuali giuridici (Verde, Luiso, Vassalli, ecc). È plausibile che condividano il profilo. Lacuna minore.
 5. **Verifica retrospettiva sulle citazioni `«»` italic lunghe**: il body usa citazioni virgolettate frequenti, alcune in italic per intero. Per Layout 4 può servire differenziazione acustica analoga a quella delle note significative. Da decidere con l'utente.
 6. **Sanity check delle note 0%-body**: l'analisi ha rilevato che nessuna pagina ha body=0. Nei manuali Giappichelli più densi (es. note ultra-lunghe in Vol. II del Luiso) potrebbero esistere pagine completamente occupate da continuazione di nota. Da verificare se emerge.
@@ -548,15 +548,15 @@ Per questo manuale specificamente, la posticipazione delle note ≥1500 char a f
 ## 11. Riepilogo per il carryover
 
 **Cosa è stato fatto in questa sessione**:
-- Analisi PyMuPDF completa del manuale Mandrioli-Carratta vol. III, Giappichelli, 30ª ed., 498 pp.
+- Analisi PyMuPDF completa del manuale v19, Giappichelli, 30ª ed., 498 pp.
 - Diagnosi del nuovo profilo `manuale_giappichelli`, distinto dai quattro precedenti.
 - Misurate distribuzione note (744 totali, mediana 388 char, regime D 6.2%) e densità cross-page (13% delle pagine).
 - Identificate categorie nuove: `MARGINAL_GLOSS` (font AGaramondPro-BoldItalic 8.5pt nel margine sinistro).
-- Riusata categoria esistente: `CHAPTER_SUMMARY` (introdotta dal Patriarca-Benazzo).
+- Riusata categoria esistente: `CHAPTER_SUMMARY` (introdotta dal manuale v27).
 
 **Cosa serve aggiornare nei file di progetto**:
 - `CARRYOVER.md` § "Manuali giuridici": aggiungere quinto profilo `manuale_giappichelli`.
-- `CARRYOVER.md` § "Stato decisionale Layout 4": aggiungere il dato Mandrioli-Carratta nella distribuzione regimi.
+- `CARRYOVER.md` § "Stato decisionale Layout 4": aggiungere il dato di v19 nella distribuzione regimi.
 - Modello JSON: aggiungere categoria `MARGINAL_GLOSS`.
 
 **Cosa NON serve fare**:
@@ -564,4 +564,4 @@ Per questo manuale specificamente, la posticipazione delle note ≥1500 char a f
 - Modificare le decisioni architetturali esistenti.
 - Aprire un nuovo asse di analisi: questo è un consolidamento del lavoro sui manuali.
 
-**Profilo strutturale dichiarato**: PRIMO CAMPIONE del profilo `manuale_giappichelli`. Per chiusura definitiva del profilo servirebbe un secondo campione Giappichelli (es. un altro volume Mandrioli-Carratta, o un manuale diverso dello stesso editore). Bassa priorità: il profilo è già coerente e ben caratterizzato dal singolo campione.
+**Profilo strutturale dichiarato**: PRIMO CAMPIONE del profilo `manuale_giappichelli`. Per chiusura definitiva del profilo servirebbe un secondo campione Giappichelli (es. un altro volume della serie v17-v20, o un manuale diverso dello stesso editore). Bassa priorità: il profilo è già coerente e ben caratterizzato dal singolo campione.

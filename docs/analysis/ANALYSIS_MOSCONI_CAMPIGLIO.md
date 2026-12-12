@@ -1,4 +1,4 @@
-# Analisi Tecnica — Mosconi/Campiglio 2024 (Manuale UTET Giuridica / Wolters Kluwer)
+# Analisi Tecnica — v26 2024 (Manuale UTET Giuridica / Wolters Kluwer)
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
@@ -14,11 +14,11 @@
 
 ## 0. Nota Metodologica
 
-Terzo manuale del progetto, primo della famiglia "UTET Giuridica / Wolters Kluwer". Pipeline tipografica completamente nuova rispetto ai due profili già documentati: né BIC iLovePDF (Marrone), né PDFsharp Giuffrè (Torrente), ma **Adobe InDesign CS6 + Adobe PDF Library 10.0.1**. È la prima volta che vedo una pipeline Adobe-Adobe nel progetto.
+Terzo manuale del progetto, primo della famiglia "UTET Giuridica / Wolters Kluwer". Pipeline tipografica completamente nuova rispetto ai due profili già documentati: né BIC iLovePDF (v24), né PDFsharp Giuffrè (v30), ma **Adobe InDesign CS6 + Adobe PDF Library 10.0.1**. Una pipeline Adobe-Adobe non era ancora comparsa nel progetto.
 
-Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/uploads/Diritto_internazionale_privato_e_processuale_I_9788859826859_pdf.pdf`. Le ispezioni visive di pagine campione (p.40, p.200, p.400) hanno permesso di validare le interpretazioni delle firme tipografiche, in particolare la scoperta dei box di approfondimento incorniciati.
+Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/uploads/v26.pdf`. Le ispezioni visive di pagine campione (p.40, p.200, p.400) hanno permesso di validare le interpretazioni delle firme tipografiche, in particolare la scoperta dei box di approfondimento incorniciati.
 
-**Differenza fondamentale con Marrone e Torrente**: questo NON è un PDF marcato BIC ("Versione riservata Biblioteca It. Ciechi"). Non c'è alcuna filigrana di copyright BIC. È plausibilmente la **versione editoriale standard del manuale**, fornita all'utente sotto un altro tipo di convenzione (es. accesso al servizio digitale "La Mia Biblioteca" di Wolters Kluwer, menzionato nel front matter). Da capire: l'utente riceverà sempre PDF marcati BIC o anche PDF in formato editoriale puro?
+**Differenza fondamentale con v24 e v30**: questo NON è un PDF marcato BIC ("Versione riservata Biblioteca It. Ciechi"). Non c'è alcuna filigrana di copyright BIC. È plausibilmente la **versione editoriale standard del manuale**, fornita all'utente sotto un altro tipo di convenzione (es. accesso al servizio digitale "La Mia Biblioteca" di Wolters Kluwer, menzionato nel front matter). Da capire: l'utente riceverà sempre PDF marcati BIC o anche PDF in formato editoriale puro?
 
 ---
 
@@ -26,8 +26,8 @@ Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/upl
 
 | Proprietà | Valore |
 |---|---|
-| Titolo | "Diritto internazionale privato e processuale" — Volume I "Parte generale e obbligazioni" |
-| Autori | Franco Mosconi, Cristina Campiglio |
+| Titolo | [titolo di v26] — Volume I [sottotitolo] |
+| Autori | [autori di v26] |
 | Edizione | Undicesima edizione, 2024 |
 | Editore | Wolters Kluwer Italia S.r.l. — marchio **UTET GIURIDICA®** (concesso in licenza da De Agostini Editore) |
 | Stamperia | L.E.G.O. S.p.A., Vicenza |
@@ -64,13 +64,13 @@ Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/upl
 | Pagine totali | **613** |
 
 **Pipeline cruciale**: la firma `Adobe InDesign CS6 (Macintosh)` come creator + `Adobe PDF Library 10.0.1` come producer è una **terza pipeline editoriale** distinta dalle due già incontrate:
-- `manuale_bic` (Marrone): producer iLovePDF
-- `manuale_giuffre_diretto` (Torrente): creator+producer PDFsharp 1.31.1789-g
-- **`manuale_utet_wolterskluwer` (Mosconi): creator Adobe InDesign CS6 + producer Adobe PDF Library 10.0.1**
+- `manuale_bic` (v24): producer iLovePDF
+- `manuale_giuffre_diretto` (v30): creator+producer PDFsharp 1.31.1789-g
+- **`manuale_utet_wolterskluwer` (v26): creator Adobe InDesign CS6 + producer Adobe PDF Library 10.0.1**
 
 La data di creazione con timezone indiana (`+05:30`) corrisponde alla composizione tipografica esternalizzata a Integra Software Services Pvt.Ltd, dichiarata nel front matter. Successivamente il file è stato modificato in Italia (`+01:00`) per la stampa di L.E.G.O. La doppia firma temporale è coerente con il workflow editoriale moderno: composizione esterna → revisione e stampa interna.
 
-**Niente PDF/UA tagged**: coerente con il Torrente, ma diverso dal Marrone che era tagged. La pipeline ScaboPDF deve ricostruire la struttura per via tipografica.
+**Niente PDF/UA tagged**: coerente con il manuale v30, ma diverso dal manuale v24 che era tagged. La pipeline ScaboPDF deve ricostruire la struttura per via tipografica.
 
 **Linearizzato (optimized)**: il file è ottimizzato per il caricamento progressivo in viewer web. Caratteristica della pipeline Wolters Kluwer per il servizio La Mia Biblioteca.
 
@@ -83,7 +83,7 @@ Famiglia tipografica completamente diversa dai due manuali precedenti:
 - **Helvetica** — secondario per layout
 - **Bliss2** e **FiraSans-Book** — sans-serif moderni, per usi marginali (probabilmente del materiale digitale di copertina o callout)
 
-Niente Verdana (Marrone), niente MScotchRoman/TimesNewRomanPS-BoldMT (Torrente), niente Palatino (Codici), niente SimonciniGaramond (EdD). È **TimesTenLT** + **Helvetica** + **Bliss2** + **FiraSans**. Pipeline editoriale Adobe-Wolters Kluwer-UTET con sua identità tipografica specifica.
+Niente Verdana (v24), niente MScotchRoman/TimesNewRomanPS-BoldMT (v30), niente Palatino (Codici), niente SimonciniGaramond (EdD). È **TimesTenLT** + **Helvetica** + **Bliss2** + **FiraSans**. Pipeline editoriale Adobe-Wolters Kluwer-UTET con sua identità tipografica specifica.
 
 ### 3.1 Firme tipografiche con ruolo
 
@@ -113,7 +113,7 @@ Niente Verdana (Marrone), niente MScotchRoman/TimesNewRomanPS-BoldMT (Torrente),
 
 ### 3.2 Composizione del heading paragrafo (verificato spazialmente)
 
-Il heading di paragrafo del Mosconi è composto da **almeno 4 span** in sequenza orizzontale:
+Il heading di paragrafo del manuale v26 è composto da **almeno 4 span** in sequenza orizzontale:
 
 ```
 [N.]    [\t]    [ ]     [Titolo del paragrafo.]
@@ -124,7 +124,7 @@ flag 4 (regular)      flag 20 (bold)       flag 20 (bold)       flag 20 (bold)
 
 Esempio (verificato a p.35): `'1.'` (Roman 10.5) + ` \t` (Bold 10.5) + ` ` (Bold 10.5) + `'[titolo del paragrafo di 6 parole, chiuso da un punto]'` (Bold 10.5).
 
-Il numero del paragrafo è in Roman, il titolo è in Bold. Curiosamente il `\t` (carattere tabulazione) è anch'esso bold, presumibilmente perché InDesign genera il tab con la firma tipografica del testo che segue. Pattern compositivo simile al Torrente (dove il § era in 11.0 e il numero in 11.5), ma qui senza il segno paragrafo e con due size identiche (10.5 in tutti gli span).
+Il numero del paragrafo è in Roman, il titolo è in Bold. Curiosamente il `\t` (carattere tabulazione) è anch'esso bold, presumibilmente perché InDesign genera il tab con la firma tipografica del testo che segue. Pattern compositivo simile al manuale v30 (dove il § era in 11.0 e il numero in 11.5), ma qui senza il segno paragrafo e con due size identiche (10.5 in tutti gli span).
 
 **Regola operativa**: un heading di paragrafo è un blocco la cui **prima span è TimesTenLTStd-Roman 10.5pt** con testo `^\d+\.$` (solo numero + punto), seguito da span Bold 10.5pt con il titolo. Il pattern testuale `^\d+\.\s+\w` è anch'esso diagnostico.
 
@@ -139,12 +139,12 @@ I 7 heading di capitolo + i ~13 heading di front matter sono in **TimesTenLTStd-
 
 **Curiosità importante**: il manuale contiene **13 prefazioni** (alla prima edizione, alla seconda, ..., alla undicesima edizione). Sono mantenute tutte cumulativamente attraverso le edizioni: ogni nuova edizione aggiunge la propria prefazione senza cancellare le precedenti. È una caratteristica editoriale Wolters Kluwer/UTET (o forse di questo specifico manuale).
 
-I capitoli del Mosconi sono identificati da:
+I capitoli del manuale v26 sono identificati da:
 - Pattern testuale: `Capitolo (Primo|Secondo|...|Settimo)` 
 - Firma TimesTenLTStd-Roman 12.0pt
 - Posizione centrata e isolata
 
-A differenza del Torrente (che usava numeri romani I, II, III), qui i capitoli sono indicati con **ordinali in italiano** ("Primo", "Secondo", ..., "Settimo"). Pattern di rilevamento diverso.
+A differenza del manuale v30 (che usava numeri romani I, II, III), qui i capitoli sono indicati con **ordinali in italiano** ("Primo", "Secondo", ..., "Settimo"). Pattern di rilevamento diverso.
 
 ### 3.4 Gerarchia heading consolidata
 
@@ -153,7 +153,7 @@ A differenza del Torrente (che usava numeri romani I, II, III), qui i capitoli s
 | **H1 — CAPITOLO / FRONT MATTER** | TimesTenLTStd-Roman 12.0pt + pattern testuale | 7 capitoli + 13+ front matter heading | "Capitolo Primo", "INDICE", "PREMESSA ALLA UNDICESIMA EDIZIONE" |
 | **H2 — PARAGRAFO** | Composito: TimesTenLTStd-Roman 10.5pt (numero) + TimesTenLTStd-Bold 10.5pt (titolo) | 148 paragrafi unici (numerati 1-N, ricominciando per capitolo) | "1. [titolo di 6 parole, chiuso da un punto]" |
 
-Solo 2 livelli gerarchici operativi nel corpo del manuale. Più piatto del Torrente (che aveva 4 livelli H1-H4) e simile al Marrone (che aveva 2 livelli H1+H2). **Niente sotto-paragrafi numerati `N.M.`** rilevati.
+Solo 2 livelli gerarchici operativi nel corpo del manuale. Più piatto del manuale v30 (che aveva 4 livelli H1-H4) e simile al manuale v24 (che aveva 2 livelli H1+H2). **Niente sotto-paragrafi numerati `N.M.`** rilevati.
 
 ---
 
@@ -161,7 +161,7 @@ Solo 2 livelli gerarchici operativi nel corpo del manuale. Più piatto del Torre
 
 ### 4.1 Definizione
 
-I **box di approfondimento** sono una caratteristica strutturale **assente** sia dal Marrone sia dal Torrente, ma **fondamentale** nel Mosconi. Sono blocchi di testo intercalati al body principale, in font ridotto e italic, che presentano in extenso casi giuridici, sentenze esposte, esempi pratici, o approfondimenti dottrinali. È un apparato didattico tipico dei manuali moderni introdotti in Italia dagli anni 2000 in poi.
+I **box di approfondimento** sono una caratteristica strutturale **assente** sia dal manuale v24 sia dal manuale v30, ma **fondamentale** nel manuale v26. Sono blocchi di testo intercalati al body principale, in font ridotto e italic, che presentano in extenso casi giuridici, sentenze esposte, esempi pratici, o approfondimenti dottrinali. È un apparato didattico tipico dei manuali moderni introdotti in Italia dagli anni 2000 in poi.
 
 ### 4.2 Identificazione
 
@@ -195,20 +195,20 @@ Ogni box appare come **blocco autonomo** nel layout, con:
 | D | ≥ 1.500 car. | **98** | **23,3%** |
 
 Confronto con tutti gli altri profili documentati:
-- I box del Mosconi sono nel **regime C-D quasi al 80%** (78,5% dei box ≥ 500 caratteri)
+- I box del manuale v26 sono nel **regime C-D quasi al 80%** (78,5% dei box ≥ 500 caratteri)
 - **23,3% in regime D** (≥ 1.500 caratteri) — la più alta percentuale di qualsiasi tipologia osservata in 1+ profili del progetto
-- Massimo 4.114 caratteri — paragonabile alle note più lunghe di Ardizzone EdD (4.010) e Rizzo Dottrina DeJure (4.000-5.000)
+- Massimo 4.114 caratteri — paragonabile alle note più lunghe di Ardizzone EdD (4.010) e v07 Dottrina DeJure (4.000-5.000)
 
-I box sono il **vero peso dottrinale-erudito del manuale**: dove le note a piè di pagina del Mosconi sono prevalentemente brevi (43% in regime A, mediana 129), i box sono l'apparato esteso di esposizione critica. Architettura editoriale: il **body principale è discorsivo**, le **note a piè sono sintetiche e referenziali** (citazioni di sentenze, rimandi ad altri paragrafi), e **i box sono dove avvengono le digressioni elaborate**.
+I box sono il **vero peso dottrinale-erudito del manuale**: dove le note a piè pagina del manuale v26 sono prevalentemente brevi (43% in regime A, mediana 129), i box sono l'apparato esteso di esposizione critica. Architettura editoriale: il **body principale è discorsivo**, le **note a piè sono sintetiche e referenziali** (citazioni di sentenze, rimandi ad altri paragrafi), e **i box sono dove avvengono le digressioni elaborate**.
 
 ### 4.5 Implicazioni per ScaboPDF
 
-I box di approfondimento sono una **categoria nuova** che né Marrone né Torrente avevano:
+I box di approfondimento sono una **categoria nuova** che né v24 né v30 avevano:
 - **Tag interno proposto**: `EXAMPLE_BOX` o `CASE_STUDY_BOX`
 - **Per Layout 1 (Lettura Continua)**: leggere il box dopo il paragrafo body in cui è posizionato, con prosodia distintiva (voce diversa, breve segnale acustico di apertura e chiusura, eventuale nome del box in caso editoriale lo abbia — ma qui non sembra esserci un titolo del box)
 - **Per Layout 2 (Consultazione Rapida)**: collassati di default, espandibili on-demand, navigabili come elemento (rotore VoiceOver "naviga per box")
 - **Per Layout 3 (Struttura Visibile)**: banner laterale colorato distintivo
-- **Per Layout 4 (Dottrina Inline)**: questo è il caso d'uso primario per il **regime D** dei box. Con 23,3% dei box in regime D (≥1500 caratteri), il manuale Mosconi è un caso di test ideale per validare il regime D in produzione. Probabile opzione utente: posticipa i box a fine paragrafo o a fine capitolo, in alternativa al rendering inline.
+- **Per Layout 4 (Dottrina Inline)**: questo è il caso d'uso primario per il **regime D** dei box. Con 23,3% dei box in regime D (≥1500 caratteri), il manuale v26 è un caso di test ideale per validare il regime D in produzione. Probabile opzione utente: posticipa i box a fine paragrafo o a fine capitolo, in alternativa al rendering inline.
 
 **Cautela**: tra i 420 blocchi rilevati, **una piccola parte (~25-30) sono falsi positivi** dell'Indice Sommario iniziale (pp.5-32), dove la stessa firma TimesTenLTStd-Italic 9.0pt è usata per i sotto-headings di sezione (`Sezione I. [titolo di 7 parole, troncato]...`). La pipeline deve filtrare questi escludendo le pagine del front matter o usando criteri contestuali (un box vero ha bbox.y nel range del body, non del front matter).
 
@@ -218,7 +218,7 @@ I box di approfondimento sono una **categoria nuova** che né Marrone né Torren
 
 ### 5.1 Note a Piè di Pagina — Apparato Bibliografico Tradizionale
 
-A differenza del Torrente (zero note a piè) e del Marrone (note raggruppate a fine paragrafo), il Mosconi ha **note a piè di pagina classiche**: rimandi numerici nel body, numeri delle note in apice, testo della nota a piè della pagina.
+A differenza del manuale v30 (zero note a piè) e del manuale v24 (note raggruppate a fine paragrafo), il manuale v26 ha **note a piè pagina classiche**: rimandi numerici nel body, numeri delle note in apice, testo della nota a piè della pagina.
 
 **Identificazione**:
 - **Rimandi nel body**: TimesTenLTStd-Roman 5.8pt e 5.2pt flag=5 (superscript) — totale 965 spans
@@ -237,7 +237,7 @@ A differenza del Torrente (zero note a piè) e del Marrone (note raggruppate a f
 | Cap. VI | 1-54 | 457-512 |
 | Cap. VII | 1-? | 513+ |
 
-**Numero massimo note in un capitolo**: 384 (Cap. II), valore alto paragonabile ai capitoli più densi del Marrone (max 395 nel Cap. VII [titolo di 1 parola]).
+**Numero massimo note in un capitolo**: 384 (Cap. II), valore alto paragonabile ai capitoli più densi del manuale v24 (max 395 nel Cap. VII [titolo di 1 parola]).
 
 ### 5.2 Statistica delle note a piè
 
@@ -264,15 +264,15 @@ A differenza del Torrente (zero note a piè) e del Marrone (note raggruppate a f
 
 | Documento | Mediana | %A | %B | %C | %D | Max nota |
 |---|---|---|---|---|---|---|
-| Marrone 2009 BIC | 233 | 21,4% | 60,3% | 17,6% | 0,6% | 2.044 |
-| Torrente 2021 Giuffrè | n/a | n/a | n/a | n/a | n/a | (zero note) |
-| **Mosconi 2024 UTET-WK** | **129** | **43,4%** | 40,9% | 14,1% | **1,6%** | **3.169** |
+| v24 2009 BIC | 233 | 21,4% | 60,3% | 17,6% | 0,6% | 2.044 |
+| v30 2021 Giuffrè | n/a | n/a | n/a | n/a | n/a | (zero note) |
+| **v26 2024 UTET-WK** | **129** | **43,4%** | 40,9% | 14,1% | **1,6%** | **3.169** |
 
-Il Mosconi ha il **maggior numero di redirector brevi** rispetto al Marrone (43% vs 21%). Coerente con il fatto che il manuale ha l'apparato dei box per le digressioni, e quindi le note a piè possono limitarsi a rinvii puntuali.
+Il manuale v26 ha il **maggior numero di redirector brevi** rispetto al manuale v24 (43% vs 21%). Torna col fatto che il manuale ha l'apparato dei box per le digressioni, e quindi le note a piè possono limitarsi a rinvii puntuali.
 
 ### 5.5 Note Marginali
 
-Anche il Mosconi ha note marginali, ma con caratteristiche **diverse** dal Torrente:
+Anche il manuale v26 ha note marginali, ma con caratteristiche **diverse** dal manuale v30:
 
 **Identificazione**: TimesTenLTStd-Roman 7.0pt flag=4 + bbox.x < 80 (sinistra) o > 370 (destra).
 
@@ -288,12 +288,12 @@ Anche il Mosconi ha note marginali, ma con caratteristiche **diverse** dal Torre
 | Media | 81,3 |
 | Mediana | 67 |
 
-**Differenze rispetto al Torrente**:
-- Mosconi: mediana 67 caratteri (Torrente 24)
-- Mosconi: max 338 caratteri (Torrente 152)
-- Le note marginali del Mosconi sono **circa 3 volte più lunghe** in mediana
+**Differenze rispetto al manuale v30**:
+- v26: mediana 67 caratteri (v30 24)
+- v26: max 338 caratteri (v30 152)
+- Le note marginali del manuale v26 sono **circa 3 volte più lunghe** in mediana
 
-Quindi il Mosconi ha note marginali che sono **mini-frasi tematiche** (es. `'[glossa di 10 parole, senza punto finale]'`, `'[glossa di due frasi: la prima di 7 parole chiusa da un punto, la seconda troncata]...'`), non solo titoletti di 3-4 parole come il Torrente.
+Quindi il manuale v26 ha note marginali che sono **mini-frasi tematiche** (es. `'[glossa di 10 parole, senza punto finale]'`, `'[glossa di due frasi: la prima di 7 parole chiusa da un punto, la seconda troncata]...'`), non solo titoletti di 3-4 parole come il manuale v30.
 
 **Caratteristica unica: continuazioni con `...`**
 
@@ -319,9 +319,9 @@ Anche qui sono continuazioni che condividono un'origine comune (la nota intera �
 2. La pipeline deve concatenare i segmenti rimuovendo i `...` di giunzione
 3. La concatenazione deve avvenire in ordine spaziale (per pagina + y crescente)
 
-### 5.6 Confronto note marginali Torrente vs Mosconi
+### 5.6 Confronto note marginali v30 vs v26
 
-| Caratteristica | Torrente | Mosconi |
+| Caratteristica | v30 | v26 |
 |---|---|---|
 | Conteggio totale | 3.957 | 593 |
 | Su 1559 pp PDF | 2,54 per pagina | 0,97 per pagina (sul totale) |
@@ -340,8 +340,8 @@ Le due implementazioni di "note marginali" sono **sostanzialmente diverse**. La 
 
 ### 6.1 Layout principale
 
-Pagine 35-512 (corpo del manuale): layout a **colonna singola** (body) con **margini esterni per note marginali**, simile al Torrente ma con due differenze:
-- Body bbox tipico: x=87-413 (con il body un po' meno largo del Torrente per lasciare spazio alle note marginali su entrambi i lati)
+Pagine 35-512 (corpo del manuale): layout a **colonna singola** (body) con **margini esterni per note marginali**, simile al manuale v30 ma con due differenze:
+- Body bbox tipico: x=87-413 (con il body un po' meno largo del manuale v30 per lasciare spazio alle note marginali su entrambi i lati)
 - I box di approfondimento sono inseriti nel flusso del body, occupando la stessa larghezza del body principale ma con tipografia distintiva
 
 ```
@@ -388,7 +388,7 @@ I due elementi forniscono ridondanza informativa: il primo è la "indicazione di
 
 ### 6.4 Numerazione pagine: doppia (libro vs PDF)
 
-Come nel Torrente, le pagine PDF e le pagine del libro stampato non coincidono. Differenza ~34 pagine tra le due numerazioni (front matter PDF di 34 pagine prima del corpo). 
+Come nel manuale v30, le pagine PDF e le pagine del libro stampato non coincidono. Differenza ~34 pagine tra le due numerazioni (front matter PDF di 34 pagine prima del corpo). 
 
 Il numero della pagina del libro è esposto nel header pagina: pipeline lo estrae come `book_page` metadata.
 
@@ -411,14 +411,14 @@ Sono **marker del processo di lavorazione editoriale**, lasciati nel PDF finale 
 
 ### 7.1 Outline del PDF: assente
 
-L'outline del PDF è **vuoto** (0 entry). A differenza del Marrone (1.562 entry) e del Torrente (86 entry), il Mosconi non ha alcun bookmark di navigazione. La pipeline ScaboPDF deve **ricostruire l'intera struttura tipograficamente**, senza alcun aiuto.
+L'outline del PDF è **vuoto** (0 entry). A differenza del manuale v24 (1.562 entry) e del manuale v30 (86 entry), il manuale v26 non ha alcun bookmark di navigazione. La pipeline ScaboPDF deve **ricostruire l'intera struttura tipograficamente**, senza alcun aiuto.
 
 Probabile causa: il flusso InDesign → Adobe PDF Library standard non genera bookmark automaticamente, e l'editore non li ha aggiunti manualmente. Coerente con un PDF nato per il visualizzatore web "La Mia Biblioteca" che presumibilmente costruisce la sua navigazione interna a partire dall'indice analitico iniziale.
 
 ### 7.2 Struttura logica ricostruita
 
 ```
-DOCUMENTO (Mosconi-Campiglio Vol. I)
+DOCUMENTO (v26 Vol. I)
 ├─ Front matter editoriale (pp. 1-4)
 ├─ INDICE (pp. 5-10)
 ├─ ABBREVIAZIONI (p. 11)
@@ -451,20 +451,20 @@ Totale: **148 paragrafi numerati** (numerazione che ricomincia per capitolo).
 
 ### 7.3 Struttura piatta a 2 livelli + apparati paralleli
 
-Il Mosconi ha la **gerarchia logica più piatta** dei tre manuali analizzati: solo Capitolo > Paragrafo. Niente parti tematiche, niente sotto-sezioni.
+Il manuale v26 ha la **gerarchia logica più piatta** dei tre manuali analizzati: solo Capitolo > Paragrafo. Niente parti tematiche, niente sotto-sezioni.
 
 In compenso ha **tre apparati paralleli intercalati al body**:
 1. **Note marginali** (mini-frasi tematiche, 593 totali, mediana 67 char)
 2. **Box di approfondimento** (esposizioni in extenso, 420 totali, mediana 864 char)
 3. **Note a piè di pagina** (apparato bibliografico classico, 965 totali, mediana 129 char)
 
-L'architettura è quindi: **body discorsivo molto fluido**, **annotazioni laterali frequenti**, **approfondimenti incassati** (box) per le digressioni più estese, e **note a piè** per i rimandi puntuali. È un'**architettura editoriale molto più stratificata** rispetto al Marrone (body + note) e al Torrente (body + note marginali).
+L'architettura è quindi: **body discorsivo molto fluido**, **annotazioni laterali frequenti**, **approfondimenti incassati** (box) per le digressioni più estese, e **note a piè** per i rimandi puntuali. È un'**architettura editoriale molto più stratificata** rispetto al manuale v24 (body + note) e al manuale v30 (body + note marginali).
 
 ---
 
-## 8. Confronto Marrone vs Torrente vs Mosconi
+## 8. Confronto v24 vs v30 vs v26
 
-| Caratteristica | Marrone (Palumbo→BIC, 2009) | Torrente (Giuffrè, 2021) | Mosconi (UTET/Wolters Kluwer, 2024) |
+| Caratteristica | v24 (Palumbo→BIC, 2009) | v30 (Giuffrè, 2021) | v26 (UTET/Wolters Kluwer, 2024) |
 |---|---|---|---|
 | Pipeline | iLovePDF (post BIC) | PDFsharp 1.31 (Giuffrè) | Adobe InDesign CS6 + Adobe PDF Library 10.0.1 |
 | Tagged | sì (PDF/UA) | no | no |
@@ -493,9 +493,9 @@ L'architettura è quindi: **body discorsivo molto fluido**, **annotazioni latera
 | Apparati didattici | no | note marginali | **note marginali + BOX di approfondimento + note a piè** |
 
 I tre manuali sono **architetturalmente molto diversi**, con architetture editoriali distinte:
-- **Marrone (BIC 2009)**: manuale tradizionale-erudito anglo-tedesco, body + apparato note erudite
-- **Torrente (Giuffrè 2021)**: manuale moderno-civilistico italiano, body + note marginali tematiche, tutto inline (no note)
-- **Mosconi (UTET-WK 2024)**: manuale moderno-stratificato, body + note marginali frasali + box di approfondimento + note a piè bibliografiche — la struttura più ricca delle tre
+- **v24 (BIC 2009)**: manuale tradizionale-erudito anglo-tedesco, body + apparato note erudite
+- **v30 (Giuffrè 2021)**: manuale moderno-civilistico italiano, body + note marginali tematiche, tutto inline (no note)
+- **v26 (UTET-WK 2024)**: manuale moderno-stratificato, body + note marginali frasali + box di approfondimento + note a piè bibliografiche — la struttura più ricca delle tre
 
 La pipeline ScaboPDF deve quindi supportare almeno **3 profili distinti di manuale** finora documentati, con loro propri set di firme tipografiche e categorie semantiche.
 
@@ -518,7 +518,7 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 **Cautela da consolidare**:
 - Si tratta del primo manuale UTET-Wolters Kluwer analizzato. Manuali di altri marchi del gruppo (CEDAM, IPSOA, IL FISCO) potrebbero condividere la pipeline ma non necessariamente lo stesso sistema tipografico (TimesTenLTStd).
 - Adobe InDesign CS6 è una versione del 2012, datata. Manuali più recenti con InDesign 2020+ avranno producer diversi. La versione del Producer (`Adobe PDF Library 10.0.1`) è del 2018.
-- I box di approfondimento potrebbero essere una caratteristica della **collana Mosconi-Campiglio** specificamente (manuale di diritto internazionale privato), non di tutti i manuali UTET.
+- I box di approfondimento potrebbero essere una caratteristica della **collana v26** specificamente (la materia è il diritto internazionale privato), non di tutti i manuali UTET.
 
 ---
 
@@ -526,7 +526,7 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 
 ### 10.1 Layout di output
 
-| Layout | Adattamento per Mosconi UTET-WK |
+| Layout | Adattamento per v26 UTET-WK |
 |---|---|
 | **Layout 1 (Lettura Continua)** | Body lineare. Le note marginali sono inserite inline immediatamente prima del paragrafo body a cui si riferiscono (ricomposte se segmentate con `...`). I box di approfondimento sono letti dopo il paragrafo body in cui sono posizionati, con prosodia distintiva. Le note a piè di pagina sono raccolte alla fine del paragrafo (modello "tutte le note in fondo" tipico Layout 1). |
 | **Layout 2 (Consultazione Rapida)** | Note marginali navigabili via rotore. Box collassati di default, espandibili. Note a piè collassate in linea sintetica. Densità informativa massima. |
@@ -538,7 +538,7 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 ```
 1. Riconosci il profilo via firma:
    - Creator Adobe InDesign + Producer Adobe PDF Library
-   - Page size 457.2×684.0 (o 481.9×680.3 se Torrente diretto)
+   - Page size 457.2×684.0 (o 481.9×680.3 se v30 diretto)
    - Sistema tipografico TimesTenLTStd dominante
    - Footer "© Wolters Kluwer Italia" o "© [editore]"
 
@@ -560,7 +560,7 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
    - BODY: tutto il resto TimesTenLTStd-Roman 10.0pt
    - BODY_ITALIC: TimesTenLTStd-Italic 10.0pt
 
-3. Risolvi associazione MARGINAL_HEADING → BODY (come nel Torrente):
+3. Risolvi associazione MARGINAL_HEADING → BODY (come nel manuale v30):
    - Per ogni nota marginale, calcola y centrale
    - Trova la linea body più vicina in y
    - Inserisci la nota marginale immediatamente prima di quella linea nel rendering
@@ -587,7 +587,7 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 
 - **Posizionamento dei box**: dove inserirli nel flusso? Subito dopo il paragrafo body in cui sono fisicamente collocati nel PDF (proposta), o raccolti alla fine del paragrafo o del capitolo?
 - **Distinzione voce per note marginali / box / note a piè**: tre apparati paralleli che richiedono tre voci sintetiche distinte per essere riconoscibili acusticamente in Layout 1.
-- **Ricomposizione note marginali con `...`**: la regola di concatenazione è sicura su questo campione, ma da verificare se altri manuali UTET usano lo stesso marker o se il `...` è specifico Mosconi.
+- **Ricomposizione note marginali con `...`**: la regola di concatenazione è sicura su questo campione, ma da verificare se altri manuali UTET usano lo stesso marker o se il `...` è specifico v26.
 
 ---
 
@@ -605,15 +605,15 @@ Sulla base di questo singolo campione, propongo provvisoriamente il sotto-profil
 
 6. **Back matter (pp. 513-613)**: gli ultimi 100 pagine non sono state ispezionate. Probabilmente contengono Capitolo VII, Indice analitico finale, Bibliografia. Da verificare in pass dedicato.
 
-7. **Volume II del Mosconi-Campiglio**: il file è dichiarato "Volume I". Plausibilmente esiste un Volume II ("Parte speciale" — diritto delle obbligazioni internazionali, ecc.). Strutturalmente identico, da analizzare se l'utente lo carica come campione comparativo.
+7. **Volume II del v26**: il file è dichiarato "Volume I". Plausibilmente esiste un Volume II ("Parte speciale" — diritto delle obbligazioni internazionali, ecc.). Strutturalmente identico, da analizzare se l'utente lo carica come campione comparativo.
 
 8. **Sillabazioni hyphen end-of-line**: non ho misurato. Atteso valore basso (PDF nativo InDesign).
 
-9. **Heading capitolo per pattern testuale**: la stessa scelta tipografica del Torrente (heading capitolo in Roman 12.0pt = stessa firma del front matter heading). La pipeline deve usare regex testuali per distinguere i 7 capitoli dai 13 front matter heading. Pattern: `^Capitolo\s+(Primo|Secondo|Terzo|...|Settimo)$`.
+9. **Heading capitolo per pattern testuale**: la stessa scelta tipografica del manuale v30 (heading capitolo in Roman 12.0pt = stessa firma del front matter heading). La pipeline deve usare regex testuali per distinguere i 7 capitoli dai 13 front matter heading. Pattern: `^Capitolo\s+(Primo|Secondo|Terzo|...|Settimo)$`.
 
 10. **Versione cumulativa delle 13 prefazioni**: caratteristica del manuale o del PDF? Andranno trattate come 13 sotto-elementi del front matter, navigabili separatamente.
 
-11. **Densità rinvii inline `§ N`, `art. N c.c.`, `Cass. data n.`**: non ho misurato (analoga al Torrente). Da fare in sessione successiva se si vuole quantificare.
+11. **Densità rinvii inline `§ N`, `art. N c.c.`, `Cass. data n.`**: non ho misurato (analoga al manuale v30). Da fare in sessione successiva se si vuole quantificare.
 
 ---
 
@@ -633,10 +633,10 @@ Terzo manuale analizzato. Profilo `manuale_utet_wolterskluwer` provvisoriamente 
 - Header pagina con pattern `<num pp libro>\t<Capitolo Nesimo>`
 - Running header con `<titolo capitolo> <num pp libro>`
 
-Il profilo NON è chiuso. Servono altri manuali della stessa pipeline editoriale (UTET, CEDAM, IPSOA, Wolters Kluwer) per consolidare e altri editori per costruire profili nuovi. La differenza con i profili `manuale_bic` (Marrone) e `manuale_giuffre_diretto` (Torrente) è sostanziale: i tre manuali rappresentano tre architetture editoriali diverse che la pipeline deve supportare contemporaneamente.
+Il profilo NON è chiuso. Servono altri manuali della stessa pipeline editoriale (UTET, CEDAM, IPSOA, Wolters Kluwer) per consolidare e altri editori per costruire profili nuovi. La differenza con i profili `manuale_bic` (v24) e `manuale_giuffre_diretto` (v30) è sostanziale: i tre manuali rappresentano tre architetture editoriali diverse che la pipeline deve supportare contemporaneamente.
 
-**Discoverie chiave per ScaboPDF dal Mosconi**:
+**Discoverie chiave per ScaboPDF dal manuale v26**:
 1. La categoria **`BOX` (box di approfondimento)** è una nuova classificazione semantica da aggiungere al modello dati (non era prevista in nessun profilo precedente).
-2. Le note marginali del Mosconi sono **frequentemente segmentate con `...`** — la pipeline deve avere logica di ricomposizione che potrebbe essere specifica di questa pipeline editoriale.
-3. Il **regime D (≥ 1.500 char)** del Layout 4 trova qui il suo caso d'uso più chiaro: i box di approfondimento del Mosconi sono al 23% in regime D, paragonabile alla Dottrina DeJure più densa (Rizzo 2022 al 10%).
+2. Le note marginali del manuale v26 sono **frequentemente segmentate con `...`** — la pipeline deve avere logica di ricomposizione che potrebbe essere specifica di questa pipeline editoriale.
+3. Il **regime D (≥ 1.500 char)** del Layout 4 trova qui il suo caso d'uso più chiaro: i box di approfondimento del manuale v26 sono al 23% in regime D, paragonabile alla Dottrina DeJure più densa (v07 al 10%).
 4. La pipeline deve gestire **tre apparati paralleli simultaneamente** intercalati al body, ognuno con sua tipografia e funzione semantica distinta.

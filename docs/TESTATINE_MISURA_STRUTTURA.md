@@ -7,23 +7,23 @@
 
 ## 1. Il difetto segnalato e la diagnosi (1)
 
-Il maintainer, con le build 45 e 46, sente su **Rizzo** le testatine di pagina lette come riga a sé (e in parte come
-«Nota.»); il giro precedente aveva censito su **Marrone** un falso titolo di primo livello «Pag. N» per pagina (449 → 468
+Il maintainer, con le build 45 e 46, sente su **v52** le testatine di pagina lette come riga a sé (e in parte come
+«Nota.»); il giro precedente aveva censito su **v24** un falso titolo di primo livello «Pag. N» per pagina (449 → 468
 intestazioni fra 26.5 e 27). Diagnosi sulla pagina (estrazioni di entrambe le generazioni) e sul codice (`detectFurniture`,
 `GenericPlugin.swift`), identica sulle due generazioni:
 
-- **Rizzo.** Ogni pagina ha una riga in testa a quota 0,90 (σ = 0): sul verso «folio + titolo del libro» (10,5 pt, 185
+- **v52.** Ogni pagina ha una riga in testa a quota 0,90 (σ = 0): sul verso «folio + titolo del libro» (10,5 pt, 185
   pagine), sul recto «titolo del capitolo + folio» (9,48 pt, 59/38/30/24/15 pagine per capitolo). Le testatine corte sono
   prese (canale di banda ≥ 15 % delle pagine o ricorrenza ancorata); **due titoli di capitolo lunghi 66 e 70 caratteri non
   diventano mai candidate**: il tetto `FURNITURE_MAX_CHARS = 60` è un `continue` che precede anche i canali ancorati. A
   9,48 pt < corpo 11,52 finiscono NOTE: 59 + 30 = 89 righe (gli «88 casi» del censimento di ottobre).
-- **Marrone.** Il piè di pagina «Pag. N» / «Pag. N-M» (16,08 pt, blu, grassetto: **più grande** del corpo 12) rimanda alla
+- **v24.** Il piè di pagina «Pag. N» / «Pag. N-M» (16,08 pt, blu, grassetto: **più grande** del corpo 12) rimanda alla
   paginazione dell'edizione a stampa; il folio (12 pt) sta sulla stessa quota (0,063). PDFKit fonde folio e «Pag.» nella
   stessa riga a seconda della generazione (26.5: 55 + 148 fusi; 27: 74 + 265): la riga si frammenta in **quattro norme**
   («pag. #», «pag. #-#», con/senza folio). Le due sopra il 15 % sono prese dal canale di banda; le due sotto cadono nel
   canale ancorato, che **rifiuta le righe più grandi del corpo** (guardia contro le intestazioni vere), e il classificatore
   le promuove a H1 per taglia e colore: 129 su 26.5, 148 su 27 (+19, perché la 27 fonde più spesso).
-- **Mandrioli (scoperto dalla misura, § 2).** La testatina è una riga unica con folio fuso (10,5 pt vs corpo 11); sul
+- **v17-v20 (scoperto dalla misura, § 2).** La testatina è una riga unica con folio fuso (10,5 pt vs corpo 11); sul
   recto porta il **titolo del paragrafo**, che cambia ogni 1-2 pagine: nessun canale di ricorrenza può prenderla; alcune
   superano i 60 caratteri; il guardiano «sembra un titolo di struttura» (§) la esclude dal canale generalizzato.
 
@@ -50,12 +50,12 @@ vero non deve contare); nel verso opposto le **righe che l'app toglie senza che 
 netto delle etichette ricorrenti su ≥ 10 % delle pagine e delle righe ritrovate altrove nel documento (note ricucite).
 **Affidabilità dichiarata per volume**: «misurato» se i folii coprono ≥ 30 % delle pagine, altrimenti «NON misurato
 (folii non trovati)» — 29 volumi misurati su 52; i 23 fuori sono le 7 dispense Pages/Word/Google Docs, i 4 DeJure (DT ×2,
-MM, ST+MM), l'Estratto, la voce EdD, i due manuali Giappichelli «Manuale -», Istituzioni, Marotta, Breve storia, Delitti,
-Pubblico ministero, Lezioni storia e il breve 1720-951X-28105-1 (3 pp): folii assenti, romani o sotto il 30 %.
+MM, ST+MM), v13, la voce EdD, i due manuali Giappichelli v21 e v22, v15, v23, v33, v34,
+v40, v37 e il breve v02 (3 pp): folii assenti, romani o sotto il 30 %.
 
 **Numeri di base (HEAD `baaa5b5`):** iOS 27 — righe-mobilia (verità) 28.169, riconosciute 26.316, **lette come contenuto
 1.853**, tolte fuori verità 259; iOS 26.5 — lette 1.977, tolte fuori verità 262. Per volume (`reti/misura_struttura_base_*.md`):
-Marrone 154 lette (148 H1), Rizzo 90 (NOTE), Mandrioli 3 197, Mandrioli 1 109, Lezioni 164, Compendio 51, Torrente 35.
+v24 154 lette (148 H1), v52 90 (NOTE), v19 197, v17 109, v16 164, v06 51, v30 35.
 
 **Prova al contrario (1):** letture iOS 27 con un runner su una copia di ScaboCore con la mobilia **spenta**
 (`detectFurniture` → vuoto): lette **25.883** su 28.169 — la misura si accende; con un runner su una copia con un
@@ -66,10 +66,10 @@ del runner) e misura **identica** (687) — resta spenta. File: `reti/misura_str
 
 **Dove: nel tronco (`detectFurniture`)**, perché il fenomeno è comune — la misura lo trova su 20 volumi di sette filiere
 (Zanichelli, Giappichelli/Photoshop, UTET, Giuffrè, BIC, PDFsharp codici, iPad Quartz) — e perché il segnale (il folio)
-è universale. Alternative scartate: (a) una foglia di famiglia per Rizzo (producer riscritto dall'iPad: cancello fragile) e
-una per Marrone (BIC: un solo volume) avrebbero lasciato scoperti Mandrioli e gli altri; (b) alzare il pavimento del 15 %
+è universale. Alternative scartate: (a) una foglia di famiglia per v52 (producer riscritto dall'iPad: cancello fragile) e
+una per v24 (BIC: un solo volume) avrebbero lasciato scoperti v17-v20 e gli altri; (b) alzare il pavimento del 15 %
 o allargare le bande non prende le testatine che cambiano ogni pagina; (c) togliere la guardia di taglia del canale ancorato
-avrebbe esposto le intestazioni vere più grandi del corpo. Rizzo e Marrone hanno meccanismi diversi (tetto di lunghezza vs
+avrebbe esposto le intestazioni vere più grandi del corpo. v52 e v24 hanno meccanismi diversi (tetto di lunghezza vs
 frammentazione delle norme e taglia) ma la stessa cura li copre perché entrambi portano il folio sulla riga.
 
 1. **Riga del folio.** I folii per progressione (nudi, o fusi come primo/ultimo token di una riga ≤ 90 caratteri in banda)
@@ -78,7 +78,7 @@ frammentazione delle norme e taglia) ma la stessa cura li copre perché entrambi
    stessa quota, sostanziale, ≤ 90 caratteri, che non apre una regione d'apparato. Censito prima sul corpus: zero righe
    lunghe di corpo sulla quota del folio; le sole righe > 90 sono fusioni di PDFKit di testatina + prima riga, fuori dal
    tetto per costruzione. Una riga-folio che **apre una regione d'apparato esclusa** («Indice della giurisprudenza 587»)
-   resta: la prima versione la toglieva e Mosconi leggeva il proprio indice (+325 segmenti, 2.597 token fuori lessico) —
+   resta: la prima versione la toglieva e v26 leggeva il proprio indice (+325 segmenti, 2.597 token fuori lessico) —
    corretto e riverificato (NOTE −46, 0 token nuovi).
 2. **Tetto a 120 caratteri per i soli canali ancorati TOPMOST o col folio** (testatina più in alto della pagina a σ≈0 su
    ≥ 3 pagine; riga del folio); 60 resta per i canali di banda e colore **e per la ricorrenza generalizzata non-topmost**.
@@ -87,16 +87,16 @@ frammentazione delle norme e taglia) ma la stessa cura li copre perché entrambi
    caratteri) — il «titolo vero ripetuto scambiato per testatina» che il mandato chiedeva di presidiare. Una riga lunga
    non-topmost ancorata è un titolo ristampato, non una testatina: il canale resta a 60.
    **Pavimento dello scarto folio−pagina = quello dello slot (5 %), non il 15 % del canale folio** (terza correzione, dalla
-   revisione indipendente): Marrone è una ristampa in cinque tomi e il folio stampato riparte a ogni tomo (cinque scarti da
+   revisione indipendente): v24 è una ristampa in cinque tomi e il folio stampato riparte a ogni tomo (cinque scarti da
    45-77 pagine); su iOS 26.5, che fonde meno spesso folio e «Pag.», alcuni scarti restavano sotto il 15 % e la riga del
-   folio non si accendeva: Marrone 26.5 teneva 38 falsi H1. La quota ancorata è già la guardia; con il 5 % restano 3 H1
+   folio non si accendeva: v24 26.5 teneva 38 falsi H1. La quota ancorata è già la guardia; con il 5 % restano 3 H1
    (frontespizi di tomo senza folio) e il risultato 26.5 si allinea a quello della 27 (H1 149 → 23 contro 168 → 20).
 3. **Etichette di struttura BODY → intestazione**: `reclassifyCleanFamilies` applica anche ai nodi BODY la firma
    «CAPITOLO/PARTE/LIBRO/TITOLO/SEZIONE + ordinale» (≤ 70 caratteri) già usata per i NOTE. Necessaria perché, tolta la
    testatina che li precedeva, «CAPITOLO II» e «PARTE PRIMA» (13-14 pt in tre span, finiti BODY) venivano accodati senza
-   punto alla frase precedente dalla granularità (Mandrioli 1 p37, Mandrioli 3 p21). Effetto (parità iOS 27): H2 +11/+9/+10/+9
-   sui quattro Mandrioli e H1 +4/+2 sui vol. 3/4 (PARTE), Lezioni storia H2 +7, Lineamenti H1 +5, Mercato finanziario H2 +5,
-   Mercato unico H2 +6, Marotta H2 +2, Codice penale H1 +11 (LIBRO: le radici dell'albero che il ramo codici attendeva),
+   punto alla frase precedente dalla granularità (v17 p37, v19 p21). Effetto (parità iOS 27): H2 +11/+9/+10/+9
+   sui quattro volumi v17-v20 e H1 +4/+2 sui vol. 3/4 (PARTE), v37 H2 +7, v36 H1 +5, v14 H2 +5,
+   v25 H2 +6, v23 H2 +2, Codice penale H1 +11 (LIBRO: le radici dell'albero che il ramo codici attendeva),
    Codice civile H3 +1.
 
 **Rischi presidiati dal mandato.** *Un titolo vero ripetuto scambiato per testatina*: la riga del folio richiede il
@@ -120,32 +120,32 @@ penale) ed è stato visto dalla rete e tolto; nella versione finale, cercato par
    righe dell'estrazione (`strumenti/giudizio_blocchi_persi.py`, `reti/giudizio_blocchi_persi_testatine5_*.txt`): iOS 27
    **1.236 blocchi in banda alta/bassa (testatine e folii), 141 ricomposti** (stesse parole, ricuciti diversamente dopo la
    rimozione di una testatina fra due pagine), **21 ricollocati** (etichette CAPITOLO/PARTE/SEZIONE con lo stesso numero di
-   occorrenze prima e dopo: ora intestazioni, prima accodate a una frase) e **2 soli blocchi persi**, entrambi su Nomofanie,
+   occorrenze prima e dopo: ora intestazioni, prima accodate a una frase) e **2 soli blocchi persi**, entrambi su v39,
    dove PDFKit fonde la testatina (quota 0,95, con il folio) con le lettere dei punti di un elenco (A.5: la testatina va via e
    con lei le sei lettere staccate, che prima erano lette fuori posto); iOS 26.5: 1.221 / 116 / 21 / gli stessi 2.
-   Residuo dichiarato: le 33 righe d'indirizzo dell'editore sui 5 frontespizi di Marrone (ricorrenti e ancorate: mobilia da
-   colophon, accettata) e la glossa di Mandrioli 1 p183 letta prima solo perché incollata alla falsa NOTE della testatina.
+   Residuo dichiarato: le 33 righe d'indirizzo dell'editore sui 5 frontespizi di v24 (ricorrenti e ancorate: mobilia da
+   colophon, accettata) e la glossa di v17 p183 letta prima solo perché incollata alla falsa NOTE della testatina.
 2. **Parole inesistenti** (lessico 898k): 0 token nuovi su entrambe le generazioni; 101 (27) / 188 (26.5) spariti.
 3. **Oracolo** dei confini di parola: invariato (174 / 3 incollate): la cura non tocca il testo.
-4. **Marotta**: cambia di proposito e nello stesso modo su entrambe le generazioni — +2 HEADING_2 («CAPITOLO I/V»,
+4. **v23**: cambia di proposito e nello stesso modo su entrambe le generazioni — +2 HEADING_2 («CAPITOLO I/V»,
    etichette di struttura promosse), 5 segmenti, lettere+cifre identiche. Dichiarato con `--controllo-diverso-atteso`.
-5. **Navigazione** (`reti/navigazione_testatine5_ios27.txt` e `_ios265.txt`, uguali nei titoli salvo Marrone H1 149 → 23 e
-   Codice civile ART 7.890 sulla 26.5): Marrone H1 168 → 20; Codice penale H1 4 → 15 (LIBRO) e H3
-   532 → 516, Codice civile H3 716 → 709 (le perse sono testatine di legge con folio fuso, false); Mandrioli 1/2/3/4 H2 4→15,
-   4→13, 9→19, 8→17 e H1 3→7, 3→5 sui vol. 3/4 (PARTE); Lineamenti H1 2→7; Lezioni storia H2 4→11; Mercato finanziario
-   H2 7→12; Mercato unico 14→20; Marotta H2 11→13; Rizzo invariata (H1 1, H2 10, H3 31, H4 34) con NOTE 820 → 732. Articoli
+5. **Navigazione** (`reti/navigazione_testatine5_ios27.txt` e `_ios265.txt`, uguali nei titoli salvo v24 H1 149 → 23 e
+   Codice civile ART 7.890 sulla 26.5): v24 H1 168 → 20; Codice penale H1 4 → 15 (LIBRO) e H3
+   532 → 516, Codice civile H3 716 → 709 (le perse sono testatine di legge con folio fuso, false); v17/v18/v19/v20 H2 4→15,
+   4→13, 9→19, 8→17 e H1 3→7, 3→5 sui vol. 3/4 (PARTE); v36 H1 2→7; v37 H2 4→11; v14
+   H2 7→12; v25 14→20; v23 H2 11→13; v52 invariata (H1 1, H2 10, H3 31, H4 34) con NOTE 820 → 732. Articoli
    5.622/7.892, sommari e indici invariati su tutti i volumi.
-6. **Lettura nella reading view del Simulatore iOS 27** del campione dichiarato (Rizzo, Marrone, Mandrioli 1 e 3, Codice
-   penale, Lezioni storia, Marotta): dump `test_readingFidelityDump_fromRequest` identico al runner (§ 5) e pagine lette
-   contro il PDF — diff base → cura accanto alle righe di banda della pagina: Rizzo 16/100, Marrone 101, Mandrioli 1 37/63/183,
-   Mandrioli 3 21/369, Codice penale 992/1198, Lezioni 15/17, Marotta 17/101; nessun veto (referto § 3 in
+6. **Lettura nella reading view del Simulatore iOS 27** del campione dichiarato (v52, v24, v17 e v19, Codice
+   penale, v37, v23): dump `test_readingFidelityDump_fromRequest` identico al runner (§ 5) e pagine lette
+   contro il PDF — diff base → cura accanto alle righe di banda della pagina: v52 16/100, v24 101, v17 37/63/183,
+   v19 21/369, Codice penale 992/1198, v16 15/17, v23 17/101; nessun veto (referto § 3 in
    `~/Developer/scabopdf-gen-lab/referto/REFERTO_TESTATINE.md`).
 
-**Misura dopo la cura (finale):** iOS 27 lette **1.853 → 719** (Marrone 154 → 1, Rizzo 90 → 4, Mandrioli 3 197 → 52,
-Mandrioli 1 109 → 26, Torrente 35 → 9, Compendio 51 → 18); iOS 26.5 **1.977 → 803**, di cui Marrone 81 (3 H1 sui frontespizi
+**Misura dopo la cura (finale):** iOS 27 lette **1.853 → 719** (v24 154 → 1, v52 90 → 4, v19 197 → 52,
+v17 109 → 26, v30 35 → 9, v06 51 → 18); iOS 26.5 **1.977 → 803**, di cui v24 81 (3 H1 sui frontespizi
 di tomo senza folio e **77 BODY: su iOS 26.5 PDFKit fonde il piè «Pag. N-M» con l'ultima riga di corpo della pagina**, in
 un'unica riga a 12/16/12 pt — 43 segmenti leggono il piè in mezzo a una frase; è una fusione dell'estrattore (A.5), non si
-cura in `detectFurniture` senza tagliare dentro una riga, resta dichiarata). Residuo onesto: Lezioni 164 → 68 e Mandrioli con le
+cura in `detectFurniture` senza tagliare dentro una riga, resta dichiarata). Residuo onesto: v16 164 → 68 e v17-v20 con le
 HEADING_4 contate come «lette» sono il limite del metro (la testatina ripete il titolo del paragrafo stampato nella stessa
 pagina); le testatine che la 27 fonde con la prima riga di corpo (> 90 caratteri) restano lette per scelta.
 
@@ -164,7 +164,7 @@ i libri in cache restano letti come prima finché non vengono reimportati (note 
 **Diagnosi (campo, § 5 di `TITOLI_MONOTIPOGRAFICI.md`).** Il residuo vero della misura erano fusioni di PDFKit fra una
 riga di banda (testatina, piè, folio) e una riga di contenuto, consegnate come una riga sola: il testo della riga fusa
 non ricorre e sfugge alla mobilia; la guardia `lineJoinsDisjointRows` (build 49) impedisce di togliere il contenuto
-insieme alla testatina, ma la testatina restava letta dentro il contenuto (Marrone su iOS 26.5: il piè «Pag. N-M» fuso
+insieme alla testatina, ma la testatina restava letta dentro il contenuto (v24 su iOS 26.5: il piè «Pag. N-M» fuso
 con l'ultima riga di corpo, letto a metà frase).
 
 **Cura (`RowSplit.swift`, ScaboCore puro; aggancio in `PdfKitExtractor.lines`).** Dopo la riparazione dei confini di
@@ -204,19 +204,19 @@ cambia poco (28.169 → 28.156 righe, le 13 righe di nota o d'indice non più pr
 1. **L'estrazione cambia solo dove deve.** Confronto riga per riga della cattura `v5` con la `b48`
    (`strumenti/giro_finale/verifica_cattura_split.py` nel laboratorio): ogni riga o è identica o è sostituita da righe
    consecutive che ne portano esattamente gli span — iOS 27: 30 righe spezzate su 29 pagine; iOS 26.5: 198 su 194 (154 di
-   Marrone); **differenze inspiegate 0** su entrambe.
+   v24); **differenze inspiegate 0** su entrambe.
 2. **Doppia rete** (`logs/rete_v5.txt`): exit 0; rispetto alla fotografia precedente cambiano 9 volumi su iOS 27 e 11 su
    26.5; scarto 26.5 → 27 da 3.652 a **3.230 segmenti (1,59 % → 1,40 %)**; oracolo dei confini di parola invariato su 27,
-   su 26.5 «altro» 8.485 → 8.363; Marotta identico.
+   su 26.5 «altro» 8.485 → 8.363; v23 identico.
 3. **Ogni differenza giudicata parola per parola contro la pagina** (`forkFuse/giudizio_split.py`, blocchi tolti cercati
    fra le righe-mobilia della verità; i casi fuori verità guardati sulla pagina renderizzata): iOS 27 — 19 blocchi tolti
-   tutti testatine o folii (Costituzionale 14, Nomofanie 2 — nessuna lettera d'elenco persa —, Elementi UE, Lezioni,
-   DPC 2020); 1 blocco «fuori verità» che sulla pagina è la testatina col folio (Costituzionale p. 384: il titolo vero
+   tutti testatine o folii (v38 14, v39 2 — nessuna lettera d'elenco persa —, v12, v16,
+   DPC 2020); 1 blocco «fuori verità» che sulla pagina è la testatina col folio (v38 p. 384: il titolo vero
    «11.» in maiuscoletto, prima incollato alla testatina dentro il corpo, ora è un'intestazione); la coda di una glossa a
-   margine che PDFKit incollava a una riga di corpo torna nella glossa (Mandrioli 1 p. 240: la frase del corpo si legge
+   margine che PDFKit incollava a una riga di corpo torna nella glossa (v17 p. 240: la frase del corpo si legge
    intera); **restituito** il «CAPO III» del Codice civile p. 559, che PDFKit incollava alla bandiera verticale «CODICE
-   CIVILE» e che spariva con lei; 5 titoli prima incollati alla testatina tornano intestazioni (Costituzionale 4, Lezioni
-   § 2). iOS 26.5 — gli stessi, più Marrone: 153 piè «Pag. N-M» col folio staccati dall'ultima parola della pagina (il
+   CIVILE» e che spariva con lei; 5 titoli prima incollati alla testatina tornano intestazioni (v38 4, v16
+   § 2). iOS 26.5 — gli stessi, più v24: 153 piè «Pag. N-M» col folio staccati dall'ultima parola della pagina (il
    residuo accettato dalla decisione 4, § 12.15 di `LAYER2_PRODUCT_DECISIONS.md`, ora curato senza regole sul testo), 2 righe
    di corpo restituite (pp. 371 e 401: erano fuse col piè e sparivano con lui) e un folio tolto da una voce d'indice
    (p. 631, il folio della p. 635).
@@ -224,11 +224,11 @@ cambia poco (28.169 → 28.156 righe, le 13 righe di nota o d'indice non più pr
    2), tolte fuori verità 179 → 178; iOS 26.5 **179 → 23** (dentro una fusione 155 → 4), 180 → 178.
 5. **Titoli** (metro «a unità»): ritrovati 4.775 → 4.780 e voci d'indice 2.690 → 2.695 (i titoli liberati dalle testatine),
    inventati invariati (143 + 196 su iOS 27).
-6. **Parole fuori lessico**: iOS 27 nessuna nuova; iOS 26.5 le 12 «nuove» sono parole latine di Marrone prima incollate al
+6. **Parole fuori lessico**: iOS 27 nessuna nuova; iOS 26.5 le 12 «nuove» sono parole latine di v24 prima incollate al
    piè («…Pag.»), e spariscono 107 token incollati.
 7. **Annotazioni**: 0 ricollocazioni sbagliate su entrambe le generazioni; orfani dichiarati 321 → 321 (27), 322 → 323 (26.5).
 
 Residuo dichiarato (campo per la distribuzione, non giudicato riga per riga in questo giro): le 18 righe ancora lette su
-iOS 27 stanno in DeJure MM (4, ruolo nota), Mandrioli (4, corpo), DPC 2020 (4 intestazioni e 1 nota), EdD (3, di cui 2 dentro
-una fusione), Codice penale (1 intestazione), Patriarca (1 sommario di capitolo); su iOS 26.5 le stesse più Marrone (3 H1:
-i frontespizi di tomo senza folio, già dichiarati in § 4) e Torrente (2 dentro una fusione).
+iOS 27 stanno in DeJure MM (4, ruolo nota), v17-v20 (4, corpo), DPC v29 (4 intestazioni e 1 nota), EdD (3, di cui 2 dentro
+una fusione), Codice penale (1 intestazione), v27 (1 sommario di capitolo); su iOS 26.5 le stesse più v24 (3 H1:
+i frontespizi di tomo senza folio, già dichiarati in § 4) e v30 (2 dentro una fusione).

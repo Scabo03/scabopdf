@@ -14,7 +14,7 @@
 > `ContinuousReadingView` cablata (palette/spaziatura/box-ruolo mai-solo-colore/guida,
 > un unico builder in misura e resa → `misurato == reso`), `SettingsViewController`
 > riscritto + `FirstOpenThemeChooserViewController`. Reti verdi: **668 test**
-> (ScaboCore 548 + App 120), **Estratto byte-identico** al freeze build-19
+> (ScaboCore 548 + App 120), **v13 byte-identico** al freeze build-19
 > (`c0e9877…eaedd`, verificato per costruzione e via shasum), AKN 13/13, memoria
 > invariata (nessuno stato per-elemento aggiunto). Nessun file di
 > pipeline/estrazione/classificazione/emissione toccato. **Branch di feature: nessun
@@ -92,7 +92,7 @@ Riletto sul codice il 2026-07-11:
   economico `reconfigureVisibleCells()` (solo celle visibili, nessun cambio
   d'altezza).
 
-Questo è il terreno. Il design che segue **non tocca la pipeline** (Estratto
+Questo è il terreno. Il design che segue **non tocca la pipeline** (v13
 byte-identico per costruzione), non tocca l'architettura a finestra (memoria
 invariata: sempre un `CGFloat`/elemento), non ridefinisce gesti VoiceOver.
 
@@ -359,8 +359,8 @@ tinta** (es. tratto pieno vs punteggiato, o spessore) per soddisfare 1.4.1.
   metà è già un caso coperto. (Nota: lo split è **parcheggiato sul tetto di
   memoria**, CARRYOVER build 26; il design colore/geometria **non lo aggrava** —
   nessuna seconda vista viva in più.)
-- **AKN / Estratto:** **nessun file di pipeline/classificazione/emissione toccato**
-  → Estratto **byte-identico** per costruzione. Lo stile di lettura è uno strato di
+- **AKN / v13:** **nessun file di pipeline/classificazione/emissione toccato**
+  → v13 **byte-identico** per costruzione. Lo stile di lettura è uno strato di
   **presentazione** sopra gli stessi segmenti; `accessibilityLabel`/`spokenText`
   **mai** alterati (rete additiva di sempre).
 

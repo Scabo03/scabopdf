@@ -336,19 +336,19 @@ firma/provisioning. Registrato come punto noto, **nessuna azione in W1**.
 ## 0.4 Chiusura fase esplorativa PDFKit — decisione estrattore (2026-06-12)
 
 Dopo la fotografia del segnale grezzo (`docs/PDFKIT_EXPLORATION.md`, estrazione
-reale con `PdfKitExtractor` su iPhone 16 / iOS 26.5 su patriarca_benazzo,
-marrone_istituzioni, mandrioli_carratta_vol_iii), due domande aperte sono state
+reale con `PdfKitExtractor` su iPhone 16 / iOS 26.5 su v27,
+v24, v19), due domande aperte sono state
 sciolte lavorando sui dump per-span già prodotti.
 
 **Esito 1 — Ordine di lettura: già corretto, con eccezioni localizzate rare e
 recuperabili.** L'estrattore consegna span/righe nell'ordine di lettura umano
 (alto→basso, sinistra→destra), perché segue l'`attributedString` di PDFKit, che è
 già in ordine di layout. Misura su tutte le pagine campionate (sequenza dei `y`
-di riga in ordine di emissione, origine in basso): **Patriarca 0 inversioni** su
-8 pagine; **Marrone 23/25 pagine perfettamente monotòne** (2 con un solo
-micro-salto di 5 pt, sub-riga — un apice/marcatore, non disordine); **Mandrioli
+di riga in ordine di emissione, origine in basso): **v27 0 inversioni** su
+8 pagine; **v24 23/25 pagine perfettamente monotòne** (2 con un solo
+micro-salto di 5 pt, sub-riga — un apice/marcatore, non disordine); **v19
 24/25 monotòne**. L'unica eccezione strutturale è la **MARGINAL_GLOSS** del
-Mandrioli (p80: gloss di margine a 8,52 pt, x≈43, emessa fuori ordine verticale
+volume v19 (p80: gloss di margine a 8,52 pt, x≈43, emessa fuori ordine verticale
 tra corpo e note, salto di 68 pt), rara (12 in tutto il Vol. III) e **distinguibile
 per posizione-x di margine + dimensione**, con le note che restano comunque
 ordinate dopo di essa. Caso non banale ma benigno: le note del paragrafo
@@ -361,12 +361,12 @@ annotazioni di margine, fattibile on-device dai segnali che PDFKit cattura.
 two-column del contenuto di lettura non è stato esercitato (gli indici
 analitici a due colonne sono back-matter, non lettura lineare).
 
-**Esito 2 — Perdita di bold/italic sul Mandrioli: irrilevante per la
+**Esito 2 — Perdita di bold/italic sul volume v19: irrilevante per la
 classificazione on-device.** Il classificatore on-device è il **Generic**
 (`ScaboCore/GenericPlugin.swift`), non il plugin Giappichelli di Layer 1. Nel
 Generic, **`italic` non è usato per nulla**; **`bold` è usato in un solo punto**
 (`classify()`, ramo HEADING_4: `line.bold && ratio ≥ 1.04`). I titoli di
-paragrafo § del Mandrioli — le vere HEADING_4 — sono empiricamente a **11,52 pt
+paragrafo § del volume v19 — le vere HEADING_4 — sono empiricamente a **11,52 pt
 con `bold=false, italic=false`** (es. «16. [titolo di paragrafo, prime 4 parole]…»,
 «17. L'appello…»): nel documento sono **italic, non bold** (la pipeline
 Giappichelli esprime enfasi con corsivo e maiuscoletto, non grassetto). Con corpo

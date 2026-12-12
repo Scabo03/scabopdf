@@ -75,33 +75,33 @@ Legenda colonna «utente senza Mac»:
 |---|---|---|---|---|
 | Estrazione fedele del text-layer | radici | tutti | — | ✅ tutti |
 | Furniture/testatine ricorrenti (position-lock) | tronco (`detectFurniture`) | tutti | — | ✅ tutti |
-| Struttura pulita SOMMARIO/heading (`reclassifyCleanFamilies`) | tronco | tutti | Lezioni, Mandrioli | ✅ tutti |
-| Fusione titoli spezzati multi-riga (`consolidateAdjacentHeadings`) | tronco (pageItems) | corpus-wide | Lezioni, Mandrioli | ✅ tutti |
+| Struttura pulita SOMMARIO/heading (`reclassifyCleanFamilies`) | tronco | tutti | v16, v17-v20 | ✅ tutti |
+| Fusione titoli spezzati multi-riga (`consolidateAdjacentHeadings`) | tronco (pageItems) | corpus-wide | v16, v17-v20 | ✅ tutti |
 | Contatore di pagina reale del segmento | tronco (`ContentSegment.sourcePage`) | tutti | tutti | ✅ tutti |
-| Ricucitura note cross-pagina (marcatore/abbreviazione) | foglia di lettura (`mergeNoteContinuations`) | tutti dove c'è apparato | Mandrioli, Lezioni | ✅ tutti |
-| **Ricucitura citazioni di giurisprudenza datate (`Cass.`/`C. Cost.` + data)** | foglia di lettura (`noteTailContinuesHead`, **questo giro**) | Mandrioli 3/4 (+ EdD) | **Mandrioli** | ✅ tutti |
-| Salvataggio same-page dei falsi numeri (guardia di successione) | nota (`stitchCrossPageFootnotes`, non-Estratto) | 14 volumi, **tranne codici** | Mandrioli, Lezioni | ✅ tutti (tranne codici) |
+| Ricucitura note cross-pagina (marcatore/abbreviazione) | foglia di lettura (`mergeNoteContinuations`) | tutti dove c'è apparato | v17-v20, v16 | ✅ tutti |
+| **Ricucitura citazioni di giurisprudenza datate (`Cass.`/`C. Cost.` + data)** | foglia di lettura (`noteTailContinuesHead`, **questo giro**) | v19/v20 (+ EdD) | **v17-v20** | ✅ tutti |
+| Salvataggio same-page dei falsi numeri (guardia di successione) | nota (`stitchCrossPageFootnotes`, non-v13) | 14 volumi, **tranne codici** | v17-v20, v16 | ✅ tutti (tranne codici) |
 | Nota a marcatore-simbolo `*`/`†`/`‡` e `(*)…(******)` | nota (`splitFootnotes`) | Cortina, codici, DPC | — | ✅ tutti |
 | Soppressione falsi «Nota.» (testatine/didascalie/tabelle collassate) | cerotto + estensioni | generic, Cortina, codici, DPC | codici | ✅ tutti (famiglie con profilo) |
-| Bibliografia cognome-particella → LETTERATURA | foglia di lettura (`reclassifyBibliographyEntries`) | Lezioni 90, Mandrioli, Estratto… | Lezioni, Mandrioli | ✅ tutti |
-| **Titoli di paragrafo numerati** «N.»/«N.M.»/«N.M.K.» a taglia «piccola» (+4…+9%) o a taglia-corpo (2026-10-05) | tronco (`recognizeNumberedTitles` in pageItems) | 24 volumi (Rizzo, Magnani, DPC, Mandrioli, Mosconi, …) | **Rizzo, DPC, Magnani** | ✅ tutti |
+| Bibliografia cognome-particella → LETTERATURA | foglia di lettura (`reclassifyBibliographyEntries`) | v16 90, v17-v20, v13… | v16, v17-v20 | ✅ tutti |
+| **Titoli di paragrafo numerati** «N.»/«N.M.»/«N.M.K.» a taglia «piccola» (+4…+9%) o a taglia-corpo (2026-10-05) | tronco (`recognizeNumberedTitles` in pageItems) | 24 volumi (v52, v51, DPC, v17-v20, v26, …) | **v52, DPC, v51** | ✅ tutti |
 | **Salto nota ↔ testo del richiamo** (§ 7.12, 2026-10-05) | lettura (`noteCallLinks` + azioni VoiceOver) | tutti i volumi con note agganciate | tutti | ✅ tutti |
-| Abbreviazioni delle citazioni (lista chiusa arricchita, 2026-10-05) | lettura (`SENTENCE_ABBREVIATIONS`) | 43 volumi (spezzature false 908 → 104) | Lezioni, codici | ✅ tutti |
+| Abbreviazioni delle citazioni (lista chiusa arricchita, 2026-10-05) | lettura (`SENTENCE_ABBREVIATIONS`) | 43 volumi (spezzature false 908 → 104) | v16, codici | ✅ tutti |
 | **Titoli e paragrafi dei documenti monotipografici** (dispense Pages/Word/Google Docs, 2026-10-07) | foglia del tronco Generic accesa dalla firma di formato (+ ramo appunti) | 10 documenti | dispense | ✅ tutti (dove la firma c'è) |
-| **Titoli «§ N.» in grassetto pieno e sezioni in maiuscoletto** (2026-10-07) | tronco (canale numerato, `promoteSectionLabels`) | Torrente, Mandrioli 1-4, Magnani, Mosconi | **Mandrioli, Magnani** | ✅ tutti |
-| **Guardia «paragrafo colorato»** del canale a colore; indirizzo web mai titolo (2026-10-07) | tronco (`pageItems`, `classify`) | Riviste DPC, Scoca, 5 retri di copertina | — | ✅ tutti |
-| **Riga fusa col contenuto mai tolta dalla riga del folio** (2026-10-07) | tronco (`detectFurniture`) | Costituzionale, Elementi UE, Marrone (26.5) | — | ✅ tutti |
-| **Livelli dei manuali: unità etichetta + titolo, livello relativo** (giro finale 2026-10-08) | tronco (`fuseStructureUnits` in pageItems, `normalizeManualLevels`) | 24 manuali + Lezioni, Nomofanie, EdD | **Mandrioli, Torrente, Marotta** | ✅ tutti |
-| **Righe fuse di banda separate nell'estrattore** (giro finale 2026-10-08) | radici (`RowSplit.swift`, agganciato in `PdfKitExtractor`) | 9 volumi su iOS 27, 11 su 26.5 (Marrone) | — | ✅ tutti |
-| **Sommario col numero di pagina in testa → non letto** (giro finale 2026-10-08) | tronco (`detectFrontMatterNoLeaderIndex`) | Patriarca | — | ✅ tutti |
+| **Titoli «§ N.» in grassetto pieno e sezioni in maiuscoletto** (2026-10-07) | tronco (canale numerato, `promoteSectionLabels`) | v30, v17-v20, v51, v26 | **v17-v20, v51** | ✅ tutti |
+| **Guardia «paragrafo colorato»** del canale a colore; indirizzo web mai titolo (2026-10-07) | tronco (`pageItems`, `classify`) | Riviste DPC, v44, 5 retri di copertina | — | ✅ tutti |
+| **Riga fusa col contenuto mai tolta dalla riga del folio** (2026-10-07) | tronco (`detectFurniture`) | v38, v12, v24 (26.5) | — | ✅ tutti |
+| **Livelli dei manuali: unità etichetta + titolo, livello relativo** (giro finale 2026-10-08) | tronco (`fuseStructureUnits` in pageItems, `normalizeManualLevels`) | 24 manuali + v16, v39, EdD | **v17-v20, v30, v23** | ✅ tutti |
+| **Righe fuse di banda separate nell'estrattore** (giro finale 2026-10-08) | radici (`RowSplit.swift`, agganciato in `PdfKitExtractor`) | 9 volumi su iOS 27, 11 su 26.5 (v24) | — | ✅ tutti |
+| **Sommario col numero di pagina in testa → non letto** (giro finale 2026-10-08) | tronco (`detectFrontMatterNoLeaderIndex`) | v27 | — | ✅ tutti |
 | Riconoscimento articoli codici → ARTICLE_HEADER (navigabile) | ramo `codici` | 2 codici | **codici** | ◑ solo-materiali |
 | **Titolo d'apertura delle leggi complementari → H1, come i Libri** (2026-10-07, livello dal giro finale 2026-10-08) | ramo `codici` | 2 codici | **codici** | ◑ solo-materiali |
 | Gerarchia LIBRO/TITOLO/CAPO/SEZIONE + Consultazione Rapida | ramo `codici` | 2 codici | **codici** | ◑ solo-materiali |
 | Recupero apparato DPC (note sporgenti a margine sx) | ramo `rivistaDpc` | 2 riviste | — | ◑ solo-materiali |
 | **Titoli bianchi sulla fascia verde e livelli dal sommario stampato** (giro finale 2026-10-08) | ramo `rivistaDpc` (`RivistaDpcStructure.swift`) | 2 riviste | — | ◑ solo-materiali |
 | **Titoli DeJure in grassetto e ultima pagina degli export brevi** (giro finale 2026-10-08) | ramo `dejure` al livello delle righe (`DejureTitles.swift`, `Profile.isDejure`) | 4 DeJure | — | ◑ solo-materiali |
-| Titoli § → HEADING_4, testatine § → furniture | foglia gated Giappichelli | Lezioni, Mercato fin, +5 | **Lezioni** | ◑ solo-materiali |
-| Cromatura Estratto (CAPITOLO+titolo → heading) | foglia gated `isEstrattoChrome` | 1 (Estratto blindato) | — | ◑ solo-materiali |
+| Titoli § → HEADING_4, testatine § → furniture | foglia gated Giappichelli | v16, v14, +5 | **v16** | ◑ solo-materiali |
+| Cromatura v13 (CAPITOLO+titolo → heading) | foglia gated `isEstrattoChrome` | 1 (v13 blindato) | — | ◑ solo-materiali |
 | Intestazioni line-level appunti | ramo `userNotes` | 4 appunti | — | ◑ solo-materiali |
 | Timbro/dottrina DeJure | ramo `dejure` | 4 DeJure | — | ◑ solo-materiali |
 | Backend AKN (Normattiva/IPZS) → Document diretto | fuori albero (strutturato) | import XML/EPUB | — | ✅ tutti (dove il formato c'è) |
@@ -121,7 +121,7 @@ Mac** e se **esiste una via on-device parziale ma sicura**.
 | **A.5 desync geometrico PDFKit** | l'estrattore mis-posiziona span / fonde righe fisiche (oracolo conferma) — **difetto dell'estrattore, cross-producer** | strutturale (radice) | **NO nel ramo** (diagnosi 6° giro): union-artifact + note-scramble non distinguibili con regole; cura = estrattore (MuPDF) o officina | ✗ scoperto — residuo codici 24 pp (~0.9%), non peggiorato; la cura è alla radice |
 | **C.2 ordine/etichetta indici analitici codici** | voci-indice classificate NOTE e dislocate | strutturale — **etichetta, non ordine** | il **muto** è già on-device (D.6-quinquies); la ri-etichetta piena usa il verdetto docling | ◑/✗ parziale (il falso «Nota.» è già tolto) |
 | **C.1 fusione miglior ordine + segmentazione (gate)** | scelta canonica multi-estrattore | strutturale | NO on-device (docling è Mac-side) | ✗ scoperto |
-| **B.3 titolo con punto interno (Lener)** | 2 titoli non fusi | di-blocco, semantico | NO — distingue punto interno da punto di chiusura | ✗ scoperto (1 caso) |
+| **B.3 titolo con punto interno (v14)** | 2 titoli non fusi | di-blocco, semantico | NO — distingue punto interno da punto di chiusura | ✗ scoperto (1 caso) |
 | **B.2 ridondanza marginalia** | glosse escluse per design | di-blocco, semantico | N/A — scelta di prodotto, non difetto | — |
 
 ## 3. La voce a costo più alto: l'interfoliazione dei codici (diagnosi di questo giro)
@@ -159,22 +159,22 @@ In sintesi:
 
 Il giro scorso ha dato l'esempio: il riconoscitore di marcatori-simbolo
 parentesizzati, nato per una famiglia, è stato promosso e ha restituito annunci
-a note vere su famiglie diverse (DeJure, Elementi UE). Cercandone altri:
+a note vere su famiglie diverse (DeJure, v12). Cercandone altri:
 
 - **Salvataggio same-page + guardia di successione** (D.6-quater): nato gated
-  all'Estratto per prudenza *senza misura*, promosso questo arco a tutte le
+  su v13 per prudenza *senza misura*, promosso questo arco a tutte le
   famiglie tranne i codici. Era troppo in basso per prudenza. **Già salito.**
 - **Ricucitura citazioni datate** (questo giro): il residuo D.6-quater lo dava
   come «decisione a parte»; misurato, è una foglia di lettura universale
-  piccola e sicura (16 fusioni, tutte su Mandrioli). Era etichettato come da
+  piccola e sicura (16 fusioni, tutte su v19/v20). Era etichettato come da
   rimandare; **è salito** subito, sicuro.
 - **Foglie di famiglia Giappichelli fuori-gate** (arch. § 4, difetto 2):
-  Mandrioli 3/4, Lineamenti, Nomofanie sono la **stessa filiera
+  v19/v20, v36, v39 sono la **stessa filiera
   Adobe-Photoshop/SimonciniGaramond** ma cadono fuori dal gate 482×680±8 →
   Generic puro, senza le foglie di famiglia. Candidato a salire trasformando il
   gate-geometria in **firma-di-formato** (il pattern «§ N. Titolo …pagina»),
   così coprirebbe i membri fuori-gate senza allargare la geometria. Beneficio
-  reale ma da misurare (per Mandrioli 3/4 piccolo: note numerate, niente §).
+  reale ma da misurare (per v19/v20 piccolo: note numerate, niente §).
 - **Riconoscimento articoli / gerarchia codici**: oggi ramo `codici` (gated
   geometria+producer). Fenomeno di-volume legittimo: resta al ramo. Non un
   candidato di promozione (è di-famiglia per natura).

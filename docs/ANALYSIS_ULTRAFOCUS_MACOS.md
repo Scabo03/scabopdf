@@ -984,11 +984,11 @@ testo può entrare in git per costruzione.
 I casi non sono stati cercati: sono quelli già nominati dalla documentazione,
 **riverificati oggi sui PDF reali** e fotografati con la pipeline on-device di
 `main` (build 43) via `RealPdfBenchTests.test_readingFidelityDump_fromRequest`.
-Sei casi: i tre di Delitti in prima pagina (254-255 didascalia/controesempio
+Sei casi: i tre di v34 (254-255 didascalia/controesempio
 L1; 33-34 figure-bound; 168-169 nota-`*` + tabella), un **MULTIPAGE vero**
-(Lineamenti P. speciale 46-47, con 8 riserve censite), l'**ordine a due
+(v36 46-47, con 8 riserve censite), l'**ordine a due
 colonne dense** dell'indice analitico del Codice penale (p. 2518 sgg.,
-territorio dichiarato non-verificato dal giro indici), e la Rivista DPC 2-2018
+territorio dichiarato non-verificato dal giro indici), e la Rivista DPC v28
 come **caso di controllo** (apparato sporgente già recuperato on-device:
 boundSamePage=1256 riconfermato). L'elenco content-free con la fotografia di
 base è in **`docs/ULTRAFOCUS_GATE_BENCH.md`**; le schede complete (con testo)
@@ -1182,7 +1182,7 @@ dell'officina.
    classificate NOTE. Il verdetto docling che vale è «questa pagina non ha
    note» / «questo blocco è didascalia/tabella» — e va sempre passato dalla
    guardia deterministica (un mislabel docling reale, la nota vera etichettata
-   `caption` su Delitti p. 255, è stato fermato dalla guardia-marcatore).
+   `caption` su v34 p. 255, è stato fermato dalla guardia-marcatore).
 
 ## VI.3 Esito sui sei casi (dettaglio in `ULTRAFOCUS_GATE_BENCH.md`)
 
@@ -1192,7 +1192,7 @@ indice CP (0 voci-NOTE da 267, cifre recuperate). Migliora a metà: tabella+
 nota-`*` (falso «Nota lunga.» sparito; il distacco della nota-`*` richiede
 una capacità nel bind, registrata). Controllo DPC: identico byte-per-byte.
 Reti: fedeltà del fusore verde ovunque; a livello di segmenti lettere+cifre
-identiche (Delitti, Lineamenti, DPC) o superiori alla base (CP, +24 cifre
+identiche (v34, v36, DPC) o superiori alla base (CP, +24 cifre
 recuperate). ScaboCore 589/589, ScaboApp verde con la porta compilata.
 
 ## VI.4 Giudizio sul guadagno (per le priorità dell'officina)
@@ -1264,9 +1264,9 @@ Riassunto; i dettagli con le etichette di prova stanno in `docs/MAC_BASE.md` e `
   **iOS 26.5 e iOS 27 coincidono solo su 15**, con il 7 % delle pagine divergenti (spazi fra parole, ordine delle righe) e le pagine difficili
   sovra-rappresentate (indice del Codice penale: 50 %). La frattura corre fra generazioni di sistema, non fra Mac e telefono.
 - **Parità di lettura** (stessa catena): macOS 27 → iOS 27 identica su 51/52 volumi; iOS 26.5 → iOS 27 identica su 15/52, 2,34 % dei segmenti
-  cambiati, 56 titoli in più (uno anche su Marotta, volume di controllo), articoli dei codici ±, note −5 su 2 volumi, lettere di scarto 7.414 su Mosconi. Non giudicate contro la pagina.
+  cambiati, 56 titoli in più (uno anche su v23, volume di controllo), articoli dei codici ±, note −5 su 2 volumi, lettere di scarto 7.414 su v26. Non giudicate contro la pagina.
 - **Identità del documento**: è un UUID casuale per importazione; non ricalcolabile sul Mac. Serve un'impronta da contenuto.
-- **Runner dell'officina**: parità con la catena dell'app riconfermata a HEAD (Marotta identico; DPC identica a meno del frazionamento dichiarato).
+- **Runner dell'officina**: parità con la catena dell'app riconfermata a HEAD (v23 identico; DPC identica a meno del frazionamento dichiarato).
 
 ## VIII.2 La facilitazione
 

@@ -101,7 +101,7 @@
 > tecnicamente**; restano **«conformi non validati sul campo»** (servono utenti reali)
 > l'efficienza di Switch Control sui giganti, il riconoscimento reale di Voice
 > Control, la percepibilità per l'ipovedente, la distinguibilità aptica, la
-> comprensibilità COGA, l'apprendibilità degli earcon. Estratto byte-identico
+> comprensibilità COGA, l'apprendibilità degli earcon. v13 byte-identico
 > (`c0e9877`); nessun degrado di finestra/navigazione/split/AKN/arco peso/build 39.
 
 **Giro di RICERCA e RICOGNIZIONE. Nessuna implementazione: nessun codice di

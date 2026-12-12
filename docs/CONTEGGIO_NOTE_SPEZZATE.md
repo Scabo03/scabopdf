@@ -17,7 +17,7 @@ stesse regole di `splitFootnotes`/`noteOpening` dell'app) è una continuazione c
 della pagina con note che la precede (A = B−1, o più indietro se le pagine in mezzo non hanno note). Per ogni candidata:
 
 - **ricucita dall'aggancio delle note** — la ricucitura per identità prima del piazzamento
-  (`stitchCrossPageFootnotes` con `allowCrossPage`), oggi accesa solo sull'Estratto;
+  (`stitchCrossPageFootnotes` con `allowCrossPage`), oggi accesa solo su v13;
 - **ricucita nel flusso** — `mergeNoteContinuations` della granularità, quando testa e coda sono vicine nel flusso;
 - **aperta** — la coda è letta come nota a sé (o come altro ruolo), con il PERCHÉ: il predicato dell'app
   (`noteTailContinuesHead`) la respinge (la coda sembra una nota nuova; la testa sembra chiusa), oppure la accetterebbe ma
@@ -38,7 +38,7 @@ nel simulatore (52/52 per generazione). Strumento: `conteggio_spezzate.py` del l
 | | iOS 27 | iOS 26.5 |
 |---|---:|---:|
 | pagine il cui apparato di note comincia senza marcatore | 3.345 | 3.349 |
-| — già ricucite dall'aggancio delle note (tutte nell'Estratto: la prima nota di B non esiste più come nota a sé) | 136 | 136 |
+| — già ricucite dall'aggancio delle note (tutte in v13: la prima nota di B non esiste più come nota a sé) | 136 | 136 |
 | — **candidate** (la prima nota di B è letta come nota a sé senza marcatore) | 3.209 | 3.213 |
 | di cui ricucite nel flusso | 211 | 211 |
 | di cui senza una nota prima (non giudicabili) | 37 | 37 |
@@ -48,7 +48,7 @@ nel simulatore (52/52 per generazione). Strumento: `conteggio_spezzate.py` del l
 | — il predicato le accetta ma sono lontane nel flusso | 560 | 560 |
 | — codici (ricucitura esclusa) | 534 | 534 |
 
-Le due generazioni differiscono solo in due volumi (Elementi UE 20 contro 22, Mosconi 129 contro 131): è la differenza
+Le due generazioni differiscono solo in due volumi (v12 20 contro 22, v26 129 contro 131): è la differenza
 dell'estrattore già misurata dalla doppia rete. Nei codici le aperte sono 1.095 (Codice penale 679, Codice civile 416), di
 cui 534 escluse per costruzione e 561 respinte dal predicato.
 
@@ -73,8 +73,8 @@ testa o coda non si ritrovavano nel prospetto, l'immagine delle due pagine. Ness
   testatine 15; note nuove il cui numero non è riconosciuto 12; tabelle e prospetti 8; colophon, firme, segnature tipografiche
   ed elenchi del front-matter 7; riquadri di approfondimento 6; commenti di revisione di Word stampati a margine 4;
   didascalie di figura 2; un capoverso di una nota della pagina B nei codici, un titolo, un frammento dello strato OCR.
-- **Gli 11 casi storici della voce A.1:** 9 veri e 2 falsi, gli stessi del censimento storico (Lineamenti P. speciale
-  46-47, 162-163, 480-481, 514-515, 770-771, 825-826, 899-900 e Delitti 43-44, 265-266 veri; Delitti 33-34 e 168-169
+- **Gli 11 casi storici della voce A.1:** 9 veri e 2 falsi, gli stessi del censimento storico (v36
+  46-47, 162-163, 480-481, 514-515, 770-771, 825-826, 899-900 e v34 43-44, 265-266 veri; v34 33-34 e 168-169
   falsi). Tutti e 11 restano aperti nella lettura dell'iPad.
 
 **Per strato (campo, campione; dedotto il tasso).**
@@ -103,51 +103,51 @@ dai codici**. I codici sono la parte più incerta: Codice penale circa 158 (inte
 
 | volume | aperte | giudicati | veri | stima | intervallo 95 % |
 |---|---:|---:|---:|---:|---|
-| Codice penale e procedura penale (codici) | 679 | 6 | 1 | 158 | 20–383 |
-| Mandrioli-Carratta vol. 4 | 153 | 6 | 6 | 153 | 93–153 |
-| Mandrioli-Carratta vol. 3 | 166 | 6 | 5 | 129 | 72–161 |
-| Rizzo, La causalità civile | 78 | 6 | 4 | 68 | 23–70 |
-| Diritto penale. Lineamenti di Parte speciale | 65 | 13 | 13 | 65 | 50–65 |
-| Codice civile e procedura civile (codici) | 416 | 6 | 1 | 61 | 13–234 |
-| Il mercato finanziario | 47 | 6 | 6 | 47 | 29–47 |
-| Compendio di procedura penale | 74 | 6 | 3 | 46 | 14–60 |
-| DPC vol 2 | 43 | 6 | 5 | 36 | 19–42 |
-| Mosconi-Campiglio | 129 | 6 | 1 | 32 | 4–73 |
-| Rivista DPC 4-2020 | 32 | 6 | 3 | 26 | 6–26 |
-| Estratto da Il provvedimento amministrativo | 38 | 6 | 4 | 25 | 11–34 |
-| DPC vol 1 | 27 | 6 | 5 | 25 | 12–26 |
-| Nomofanie | 36 | 6 | 2 | 17 | 3–25 |
-| DPC vol 3 | 18 | 6 | 4 | 14 | 5–16 |
-| Magnani, Diritto del lavoro | 32 | 6 | 2 | 11 | 3–22 |
-| Delitti in prima pagina | 45 | 10 | 3 | 7 | 5–27 |
-| Breve storia del processo penale inglese | 14 | 6 | 1 | 4 | 0–8 |
-| Lezioni di Storia della codificazione civile | 49 | 6 | 1 | 3 | 1–28 |
-| EdD, L'azienda | 23 | 6 | 1 | 2 | 1–13 |
+| v05 (codici) | 679 | 6 | 1 | 158 | 20–383 |
+| v20 | 153 | 6 | 6 | 153 | 93–153 |
+| v19 | 166 | 6 | 5 | 129 | 72–161 |
+| v52 | 78 | 6 | 4 | 68 | 23–70 |
+| v36 | 65 | 13 | 13 | 65 | 50–65 |
+| v04 (codici) | 416 | 6 | 1 | 61 | 13–234 |
+| v14 | 47 | 6 | 6 | 47 | 29–47 |
+| v06 | 74 | 6 | 3 | 46 | 14–60 |
+| DPC v42 | 43 | 6 | 5 | 36 | 19–42 |
+| v26 | 129 | 6 | 1 | 32 | 4–73 |
+| Rivista DPC v29 | 32 | 6 | 3 | 26 | 6–26 |
+| v13 | 38 | 6 | 4 | 25 | 11–34 |
+| DPC v41 | 27 | 6 | 5 | 25 | 12–26 |
+| v39 | 36 | 6 | 2 | 17 | 3–25 |
+| DPC v43 | 18 | 6 | 4 | 14 | 5–16 |
+| v51 | 32 | 6 | 2 | 11 | 3–22 |
+| v34 | 45 | 10 | 3 | 7 | 5–27 |
+| v33 | 14 | 6 | 1 | 4 | 0–8 |
+| v37 | 49 | 6 | 1 | 3 | 1–28 |
+| v11 | 23 | 6 | 1 | 2 | 1–13 |
 
-**Zero veri giudicati** (stima 0) in: DeJure MM, DeJure DT (Cartabia, Concause), DeJure ST+MM, Elementi di diritto
-dell'Unione Europea, Lezioni di giustizia amministrativa, Mandrioli-Carratta vol. 1 e vol. 2, Manuale di Diritto
-Costituzionale, Mercato unico e libertà di circolazione, Manuale delle società quotate, Marotta, Pubblico ministero, Rivista
-DPC 2-2018, Torrente, e i due fascicoli di rivista. In questi volumi le «code» aperte sono materiale che nota non è (glosse,
+**Zero veri giudicati** (stima 0) in: DeJure MM, DeJure DT (Cartabia, Concause), DeJure ST+MM, v12,
+v16, v17 e v18, v38,
+v25, v21, v23, v40, Rivista
+DPC v28, v30, e i due fascicoli di rivista. In questi volumi le «code» aperte sono materiale che nota non è (glosse,
 bibliografie, tabelle, riquadri, metadati, indici).
 
 ## 5. Confronto con la ricucitura del Mac (giro Mac del 2026-10-16)
 
 **Le coppie che la ricucitura del Mac voleva unire (campo, `confronto_ricucitura_mac.py` sui referti dell'officina della
 prima versione).** 602 coppie: **429 sono APERTE sull'iPad** (il predicato le accetta, ma testa e coda sono lontane nel
-flusso), 135 sono ricucite dall'aggancio delle note (tutte nell'Estratto), 17 ricucite nel flusso, 21 non sono candidate.
+flusso), 135 sono ricucite dall'aggancio delle note (tutte in v13), 17 ricucite nel flusso, 21 non sono candidate.
 
 **Che cosa cambia (dedotto).** Il referto del giro Mac aveva spento la ricucitura del Mac per due cause: (1) le righe della
 coda riconosciute per contenimento del testo spostavano righe sbagliate (parole fabbricate, cifre perse); (2) «le coppie
-scelte con il predicato dell'app sono proprio le note che l'iPad già ricuce». La causa (2) vale solo per l'Estratto e per
+scelte con il predicato dell'app sono proprio le note che l'iPad già ricuce». La causa (2) vale solo per v13 e per
 17 coppie: per 429 coppie su 602 non vale. Sono lo strato «il predicato le accetta, pagine contigue», vero in 35 casi
 giudicati su 36. La causa (1) resta: è un difetto del modo di spostare le righe, non della scelta delle coppie.
 
 ## 6. Risposte
 
 **Quanti casi aperti veri, e dove (dedotto dal giudizio di campo).** Circa 930, di cui circa 710 fuori dai codici, in 20
-volumi: soprattutto Mandrioli-Carratta 3 e 4 (circa 280), Rizzo (68), Lineamenti (65: veri tutti i 13 giudicati), Il mercato
-finanziario (47), Compendio (46), i tre volumi DPC (circa 75), Mosconi (32), Rivista DPC 4-2020 (26), Estratto (25),
-Nomofanie (17); nei codici la stima è larga (circa 220; somma degli intervalli dei due volumi 33–617). Il resto delle aperte (circa 2.030) non sono
+volumi: soprattutto v19 e v20 (circa 280), v52 (68), v36 (65: veri tutti i 13 giudicati), v14
+(47), v06 (46), i tre volumi DPC (circa 75), v26 (32), Rivista DPC v29 (26), v13 (25),
+v39 (17); nei codici la stima è larga (circa 220; somma degli intervalli dei due volumi 33–617). Il resto delle aperte (circa 2.030) non sono
 note spezzate.
 
 **Vale un giro dedicato per riaccendere la ricucitura sul Mac? (dedotto)** Non come priorità. I casi veri sono in gran parte
@@ -156,8 +156,8 @@ testa e coda sono lontane), non un giudizio che solo il Mac sa dare. Riaccendere
 il Mac, e la causa (1) della rete rossa chiederebbe comunque di rifare il riconoscimento delle righe.
 
 **Un percorso sicuro sull'iPad per una parte? (dedotto)** Sì, per la parte più grande. La ricucitura per identità prima
-del piazzamento esiste già ed è accesa solo sull'Estratto (`stitchCrossPageFootnotes` con `allowCrossPage`); fuori
-dall'Estratto gira solo sulla stessa pagina e dentro lo stesso nodo. Estenderla alle coppie di pagine CONTIGUE che il
+del piazzamento esiste già ed è accesa solo su v13 (`stitchCrossPageFootnotes` con `allowCrossPage`); fuori
+da v13 gira solo sulla stessa pagina e dentro lo stesso nodo. Estenderla alle coppie di pagine CONTIGUE che il
 predicato dell'app accetta, con la guardia di successione e senza i codici, coprirebbe lo strato da 533 casi (35 veri su 36
 giudicati; intervallo 95 % sul tasso 86–99,5 %) — e la sua parte con la successione confermata su B, 418 casi, è 18 su 18
 (82–100 %). È circa tre quarti dei casi veri fuori dai codici. Le cautele: la ricucitura attraverserebbe il confine fra nodi
@@ -169,8 +169,8 @@ cifra) ha tassi di vero fra il 20 e il 45 %: non è un percorso sicuro senza un 
 
 ## 7. Fenomeni incontrati durante il giudizio (fuori dalla misura)
 
-- **Ordine delle righe nella prima nota di una pagina (campo, 3 casi nel campione).** In tre code vere (Il mercato
-  finanziario, Mandrioli-Carratta vol. 4, DPC vol 1) il testo letto comincia con un frammento di una riga più in basso, o
+- **Ordine delle righe nella prima nota di una pagina (campo, 3 casi nel campione).** In tre code vere (v14,
+  v20, DPC v41) il testo letto comincia con un frammento di una riga più in basso, o
   con una glossa a margine posta più in basso, già nel documento grezzo dell'iPad: le lettere ci sono tutte, l'ordine no.
   Non è nato in questo giro (lettere e cifre identiche prima e dopo); non è misurato sul corpus.
 - **Materiale collassato in nota.** Glosse, bibliografie, tabelle, riquadri, didascalie, metadati, commenti di revisione: la
@@ -181,17 +181,17 @@ cifra) ha tassi di vero fra il 20 e il 45 %: non è un percorso sicuro senza un 
 ## 8. Dopo la cura (giro «cura delle note», 2026-10-16 sera, build 56)
 
 **La cura (fonte, commit `479d859` e `6fc5ad1`).** La strada indicata al § 6: la ricucitura per identità prima del
-piazzamento, estesa fuori dall'Estratto alle coppie di pagine contigue (`stitchAdjacentPageFootnotes` in
+piazzamento, estesa fuori da v13 alle coppie di pagine contigue (`stitchAdjacentPageFootnotes` in
 `NoteBinding.swift`), solo l'ultima nota della pagina A con la prima della pagina A + 1, esclusi i codici. Guardie: il
 predicato dell'app; la successione dei numeri (primo gradino: confermata su B; secondo gradino: anche assente o non
 confermata, ma mai con la nota seguente che salta un numero, né col richiamo della nota seguente nel corpo senza la sua
 nota); la coda e la testa sotto il corpo e i titoli della loro pagina (contro glosse, citazioni in corpo minore, riquadri,
 tabelle); lo stesso corpo tipografico; mai una testa senza numero proprio.
 
-**Ricuciture (campo): 534**, lo stesso insieme su iOS 27 e iOS 26.5, in 16 volumi: Mandrioli-Carratta vol. 3 117,
-Mandrioli-Carratta vol. 4 111, Rizzo 58, Lineamenti 42, Compendio 39, Mosconi 31, Il mercato finanziario 31, Rivista DPC
-4-2020 22, DPC vol 2 21, DPC vol 1 19, Nomofanie 17, DPC vol 3 11, Magnani 9, Lezioni di storia 3, EdD L'azienda 2,
-Delitti 1. **Tutte giudicate contro la pagina stampata: 534 vere, 0 false** (zero fusioni fra note diverse, zero fusioni con
+**Ricuciture (campo): 534**, lo stesso insieme su iOS 27 e iOS 26.5, in 16 volumi: v19 117,
+v20 111, v52 58, v36 42, v06 39, v26 31, v14 31, Rivista DPC
+v29 22, DPC v42 21, DPC v41 19, v39 17, DPC v43 11, v51 9, v37 3, EdD v11 2,
+v34 1. **Tutte giudicate contro la pagina stampata: 534 vere, 0 false** (zero fusioni fra note diverse, zero fusioni con
 il corpo). Le guardie hanno fermato 5 coppie false che il predicato e la successione accettavano (righe di citazione in
 corpo minore, una glossa marginale) e 3 coppie vere, per prudenza (due note che riempiono una pagina senza corpo, un corpo
 tipografico diverso). Dello strato «418 con successione confermata» ne sono ricuciti 414 (i 4 restanti sono fra i falsi
@@ -199,17 +199,17 @@ fermati); delle 108 coppie dello strato «533» senza successione confermata e c
 ne sono ricucite 105 (le 3 restanti fermate per prudenza), più un passo di catena.
 
 **Rimisura (campo, lo stesso strumento del § 2 sulla lettura nuova).** Aperte **2.961 → 2.442** su iOS 27 (2.965 → 2.446 su
-iOS 26.5); candidate 2.675; ricucite dall'aggancio 670, nel flusso 196. Per volume, aperte prima → dopo: Mandrioli-Carratta
-vol. 3 166 → 56, vol. 4 153 → 44, Mosconi 129 → 98, Rizzo 78 → 22, Compendio 74 → 35, Lineamenti 65 → 24, Lezioni di storia
-49 → 46, Il mercato finanziario 47 → 17, Delitti 45 → 44, DPC vol 2 43 → 22, Nomofanie 36 → 20, Rivista DPC 4-2020 32 → 10,
-Magnani 32 → 23, DPC vol 1 27 → 8, EdD L'azienda 23 → 21, DPC vol 3 18 → 8; gli altri volumi invariati.
+iOS 26.5); candidate 2.675; ricucite dall'aggancio 670, nel flusso 196. Per volume, aperte prima → dopo: v19
+166 → 56, v20 153 → 44, v26 129 → 98, v52 78 → 22, v06 74 → 35, v36 65 → 24, v37
+49 → 46, v14 47 → 17, v34 45 → 44, DPC v42 43 → 22, v39 36 → 20, Rivista DPC v29 32 → 10,
+v51 32 → 23, DPC v41 27 → 8, EdD v11 23 → 21, DPC v43 18 → 8; gli altri volumi invariati.
 
 **Quante ne restano vere (dedotto, con i giudizi del campione del § 3 che restano aperti: 167 casi, 36 veri).** Circa 401
 (376 col tasso di strato del corpus): circa 219 nei codici (esclusi per decisione) e circa **182 negli altri volumi, contro
-circa 710 prima**. Le principali: Mandrioli-Carratta vol. 4 ~44, Estratto ~25, Lineamenti ~24, Mandrioli-Carratta vol. 3 ~18,
-Il mercato finanziario ~17, DPC vol 2 ~15, Rizzo ~10. Quasi tutte sono coppie che il predicato dell'app respinge (la coda
+circa 710 prima**. Le principali: v20 ~44, v13 ~25, v36 ~24, v19 ~18,
+v14 ~17, DPC v42 ~15, v52 ~10. Quasi tutte sono coppie che il predicato dell'app respinge (la coda
 comincia con una maiuscola, la testa finisce con un punto: la stessa forma di una nota nuova senza numero), anche dove la
-successione su B conferma (Mandrioli-Carratta vol. 3: 49 casi aperti con la successione confermata; vol. 4: 37); poi le
+successione su B conferma (v19: 49 casi aperti con la successione confermata; v20: 37); poi le
 teste senza numero proprio (96 coppie), le pagine non contigue e la variante MULTIPAGE (INBOX A.1), non toccate.
 
 **Una scoperta (campo): fusioni sbagliate nel flusso già nella build 55.** La ricucitura nel flusso
@@ -229,50 +229,50 @@ predicato, tenendo le guardie geometriche; (3) le fusioni sbagliate nel flusso e
 numero della testa più uno) il predicato non serve; restano coda e testa sotto il corpo, lo stesso corpo tipografico (ora
 misurato sui soli span con lettere o cifre), mai una testa senza numero; una pagina fatta di sole note si ricuce se vale il
 predicato. Due guardie per le categorie false trovate giudicando: la conferma deve venire da una nota che si apre come una
-nota (non da un numero seguito da una minuscola: il marcatore staccato e spostato dall'estrazione, Compendio p. 1170) e la
-coda non è aperta da una glossa a margine né fatta della sola glossa (Mandrioli-Carratta vol. 3 e 4, 25 coppie: la glossa
+nota (non da un numero seguito da una minuscola: il marcatore staccato e spostato dall'estrazione, v06 p. 1170) e la
+coda non è aperta da una glossa a margine né fatta della sola glossa (v19 e v20, 25 coppie: la glossa
 stampata nel margine entra nel nodo delle note; 13 sono note davvero spezzate, 10 con la glossa in testa alla coda e 3 con un
 nodo di sola glossa prima della coda vera, e 12 sono note complete seguite da un nodo di sola glossa, dove la guardia evita
 una fusione nota-glossa; giudicate dalla revisione indipendente). **Ricuciture 534 → 659**, stesso insieme su iOS 27 e 26.5; nessuna delle
 534 cambiata; **le 125 nuove giudicate tutte vere contro la pagina**, e per tutte le 659 gli estremi della giunzione
-ritrovati sulle pagine stampate. Nuove per volume: Mandrioli-Carratta vol. 3 38, vol. 4 24, DPC vol 2 16, Il mercato
-finanziario 11, Rizzo 10, Lineamenti 6, DPC vol 1 4, DPC vol 3 4, Mosconi 3, Lezioni di storia 2, Nomofanie 2, Rivista DPC
-4-2020 2, Compendio 1, EdD L'azienda 1, Magnani 1.
+ritrovati sulle pagine stampate. Nuove per volume: v19 38, v20 24, DPC v42 16, v14
+11, v52 10, v36 6, DPC v41 4, DPC v43 4, v26 3, v37 2, v39 2, Rivista DPC
+v29 2, v06 1, EdD v11 1, v51 1.
 
 **Fusioni sbagliate nel flusso (campo, commit `09d6799`).** La ricucitura nel flusso unisce ora un pezzo di nota all'ultimo
 pezzo assorbito solo se lo segue SUBITO nell'origine (il documento come l'ha costruito la legatura delle note). Separate
 tutte le fusioni fuori dall'ordine d'origine: 36 in Lettura Continua e 6 in Dottrina Inline (il conteggio di 18 del § 8 ne
 vedeva una parte; il rilevatore nuovo registra ogni fusione con il suo meccanismo); intatte le 151 + 101 giuste. Di queste
-42, 41 univano testi diversi; una (un riquadro del Manuale di Diritto Costituzionale, pp. 158→159, in entrambi i flussi)
+42, 41 univano testi diversi; una (un riquadro del manuale v38, pp. 158→159, in entrambi i flussi)
 aveva il contenuto giusto ma la de-sillabazione fabbricava una parola alla giunzione: separata per la parola, il riquadro
 resta aperto. In tutto le separazioni tolgono 7 parole fuori lessico (5 nel civile con 6 occorrenze, 1 nel penale, 1 nel
-Costituzionale). Le note separate restano aperte e sono dichiarate (nei codici: frammenti dell'apparato interfoliato fra le
+manuale v38). Le note separate restano aperte e sono dichiarate (nei codici: frammenti dell'apparato interfoliato fra le
 colonne). **Teste-frammento (campo, commit `0e4376b`):** 15 ricuciture la cui «testa» era un frammento staccato a un numero
 spurio a inizio riga; 12 ricomposte con la loro nota (successione oltre la pagina e geometria delle righe), 3 dichiarate (DPC
-vol 1 p. 26: margine non misurabile; Compendio pp. 569 e 1316: nessuna nota seguente che provi la successione). Altre 4
-teste-frammento sono nate con le ricuciture nuove (Compendio pp. 521→522, Mandrioli-Carratta vol. 3 pp. 255→256, DPC vol 2
-pp. 120→121, Lineamenti pp. 205→206) e la stessa cura le ricompone: **16 nella lettura finale**, su entrambe le generazioni,
+v41 p. 26: margine non misurabile; v06 pp. 569 e 1316: nessuna nota seguente che provi la successione). Altre 4
+teste-frammento sono nate con le ricuciture nuove (v06 pp. 521→522, v19 pp. 255→256, DPC v42
+pp. 120→121, v36 pp. 205→206) e la stessa cura le ricompone: **16 nella lettura finale**, su entrambe le generazioni,
 giudicate tutte sulla pagina dalla revisione indipendente.
 
 **Rimisura (campo, lo strumento del § 2 sulle letture finali).** Aperte iOS 27: 2.442 (build 56) → 2.448 dopo le fusioni
-separate (+6: civile +2, Torrente +2, Mosconi +1, Costituzionale +1) → **2.324**; iOS 26.5: 2.446 → 2.452 → **2.328**. Per
-volume (iOS 27, build 56 → build 57): Mandrioli-Carratta vol. 3 56 → 18, vol. 4 44 → 20, Il mercato finanziario 17 → 6,
-DPC vol 2 22 → 6, Rizzo 22 → 13, Lineamenti 24 → 18, DPC vol 1 8 → 4, DPC vol 3 8 → 4, Mosconi 98 → 96, Lezioni di storia
-46 → 44, Nomofanie 20 → 18, Rivista DPC 4-2020 10 → 8, Compendio 35 → 34, EdD L'azienda 21 → 20, Magnani 23 → 22.
+separate (+6: civile +2, v30 +2, v26 +1, v38 +1) → **2.324**; iOS 26.5: 2.446 → 2.452 → **2.328**. Per
+volume (iOS 27, build 56 → build 57): v19 56 → 18, v20 44 → 20, v14 17 → 6,
+DPC v42 22 → 6, v52 22 → 13, v36 24 → 18, DPC v41 8 → 4, DPC v43 8 → 4, v26 98 → 96, v37
+46 → 44, v39 20 → 18, Rivista DPC v29 10 → 8, v06 35 → 34, EdD v11 21 → 20, v51 23 → 22.
 
 **Quante ne restano vere (dedotto).** Delle circa 182 vere aperte fuori dai codici dopo la build 56, 125 sono ricucite e 12
-(le coppie dei Mandrioli con una nota completa seguita da un nodo di sola glossa) non erano note spezzate: ne restano circa
-45. Le più pesanti: le 13 coppie dei Mandrioli con la glossa a margine davvero spezzate (ricucirle porterebbe la glossa
+(le coppie dei volumi v19 e v20 con una nota completa seguita da un nodo di sola glossa) non erano note spezzate: ne restano circa
+45. Le più pesanti: le 13 coppie dei volumi v19 e v20 con la glossa a margine davvero spezzate (ricucirle porterebbe la glossa
 dentro la nota: servirebbe togliere la glossa dalla coda o saltare il nodo-glossa); le teste senza numero proprio
-(93 coppie, quasi tutte riquadri del Manuale di Diritto Costituzionale, poi Lezioni di giustizia amministrativa 9, Torrente
-3); le coppie respinte dal predicato con la successione ASSENTE sulla pagina seguente (fra cui i casi storici Lineamenti
-46-47, 514-515, 770-771, 899-900 e Delitti 43-44, 265-266, rimasti aperti); le pagine non contigue e la variante MULTIPAGE
+(93 coppie, quasi tutte riquadri del manuale v38, poi v16 9, v30
+3); le coppie respinte dal predicato con la successione ASSENTE sulla pagina seguente (fra cui i casi storici v36
+46-47, 514-515, 770-771, 899-900 e v34 43-44, 265-266, rimasti aperti); le pagine non contigue e la variante MULTIPAGE
 (fuori dal giro). Nei codici, circa 219 (esclusi per decisione).
 
 ## 10. Dopo la chiusura (giro «chiusura del capitolo note e pulizia del repo», 2026-10-18, build 58)
 
 **La decisione (fonte, `LAYER2_PRODUCT_DECISIONS.md` § 12.12, decisione 2 del 2026-10-18).** Si curano le 13 note dei
-Mandrioli spezzate fra pagine vicino a una glossa a margine; la glossa resta nel flusso come prima; le 12 note complete
+volumi v19 e v20 spezzate fra pagine vicino a una glossa a margine; la glossa resta nel flusso come prima; le 12 note complete
 restano separate; ogni caso giudicato contro la pagina stampata.
 
 **Le 25 coppie (campo).** La glossa stampata nel margine sinistro, accanto alle note, entra nel nodo delle note della
@@ -314,8 +314,8 @@ pezzi della coda, in 5 il richiamo alla memoria della testa (diventata media, or
 la sola testa.
 
 **Quante ne restano vere (dedotto).** Fuori dai codici circa 32 (le circa 45 della build 57 meno le 13 ricucite): le teste
-senza numero proprio (93 coppie, quasi tutte riquadri del Manuale di Diritto Costituzionale), le coppie con la successione
-ASSENTE sulla pagina seguente (fra cui i casi storici Lineamenti e Delitti), le pagine non contigue e la variante MULTIPAGE.
+senza numero proprio (93 coppie, quasi tutte riquadri del manuale v38), le coppie con la successione
+ASSENTE sulla pagina seguente (fra cui i casi storici v36 e v34), le pagine non contigue e la variante MULTIPAGE.
 Nei codici circa 219, in attesa di una cura vera dell'ordine delle colonne (decisione 3 del 2026-10-18). Con questo giro il
 capitolo delle note è chiuso: le voci che restano aperte lo sono per scelta (CARRYOVER, STATO del 2026-10-18).
 
@@ -327,205 +327,205 @@ Strato = successione dei numeri su B · motivo per cui l'iPad non ricuce · salt
 
 | volume | pagine | strato | verdetto | tipo |
 |---|---|---|---|---|
-| 1720-951X-24236-7 | 2→17 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | piè di pagina + bibliografia |
-| 1720-951X-24236-7 | 17→18 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia |
-| 1720-951X-28105-1 | 2→3 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | piè di pagina + testatina |
-| Breve storia del processo penale inglese | 46→47 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
-| Breve storia del processo penale inglese | 123→129 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | segnatura tipografica |
-| Breve storia del processo penale inglese | 144→145 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | segnatura tipografica |
-| Breve storia del processo penale inglese | 164→169 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | indice |
-| Breve storia del processo penale inglese | 174→175 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia finale |
-| Breve storia del processo penale inglese | 176→179 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografia finale e indice |
-| Codice civile e procedura civile e leggi complementari | 813→814 | nessuna nota numerata su B · codici (ricucita esclusa) · salto 1 | falso | riga di una nota nuova (codici) |
-| Codice civile e procedura civile e leggi complementari | 861→862 | successione non confermata su B · codici (ricucita esclusa) · salto 1 | falso | riga di una nota nuova (codici) |
-| Codice civile e procedura civile e leggi complementari | 904→906 | nessuna nota numerata su B · codici (ricucita esclusa) · salto >1 | falso | riga di una nota nuova (codici) |
-| Codice civile e procedura civile e leggi complementari | 1179→1180 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | riga di una nota nuova (codici) |
-| Codice civile e procedura civile e leggi complementari | 1279→1286 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | riga di una nota nuova (codici) |
-| Codice civile e procedura civile e leggi complementari | 1471→1472 | successione non confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione, coppia sbagliata (codici a due colonne) |
-| Codice penale e procedura penale e leggi complementari 2025 | 766→767 | nessuna nota numerata su B · codici (ricucita esclusa) · salto 1 | falso | riga di una nota nuova (codici) |
-| Codice penale e procedura penale e leggi complementari 2025 | 1005→1006 | successione non confermata su B · la testa sembra chiusa · salto 1 | falso | riga di una nota nuova (codici) |
-| Codice penale e procedura penale e leggi complementari 2025 | 1086→1087 | successione non confermata su B · codici (ricucita esclusa) · salto 1 | vero | continuazione, coppia incerta (codici a due colonne) |
-| Codice penale e procedura penale e leggi complementari 2025 | 1350→1352 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | codici: capoverso di una nota della pagina B |
-| Codice penale e procedura penale e leggi complementari 2025 | 1426→1427 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | riga di una nota nuova (codici) |
-| Codice penale e procedura penale e leggi complementari 2025 | 2557→2558 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | indice analitico |
-| Compendio di procedura penale | 101→108 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | testatina letta come nota |
-| Compendio di procedura penale | 122→123 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | testatina letta come nota |
-| Compendio di procedura penale | 220→222 | successione confermata su B · la testa sembra chiusa · salto >1 | falso | richiamo del corpo letto come nota |
-| Compendio di procedura penale | 941→942 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | vero | continuazione (testa che finisce con una cifra) |
-| Compendio di procedura penale | 943→944 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Compendio di procedura penale | 1156→1157 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| DPC vol 1 | 26→27 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| DPC vol 1 | 66→67 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| DPC vol 1 | 81→82 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| DPC vol 1 | 86→87 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
-| DPC vol 1 | 87→88 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
-| DPC vol 1 | 121→122 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
-| DPC vol 2 | 86→87 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
-| DPC vol 2 | 100→101 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| DPC vol 2 | 135→136 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| DPC vol 2 | 150→151 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
-| DPC vol 2 | 184→185 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
-| DPC vol 2 | 192→193 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| DPC vol 3 | 8→9 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | elenco delle opere citate |
-| DPC vol 3 | 48→49 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| DPC vol 3 | 113→114 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| DPC vol 3 | 117→118 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (nuova frase della stessa nota) |
-| DPC vol 3 | 135→136 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
-| DPC vol 3 | 140→141 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| DeJure DT - Concause e modelli di causalità | 1→42 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | metadati e nota editoriale (DeJure) |
-| DeJure DT - Procedimento e riforma Cartabia | 1→22 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | metadati e nota editoriale (DeJure) |
-| DeJure DT - Procedimento e riforma Cartabia | 22→38 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati dell'articolo seguente (DeJure) |
-| DeJure DT - Procedimento e riforma Cartabia | 71→82 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati dell'articolo seguente (DeJure) |
-| DeJure DT - Procedimento e riforma Cartabia | 95→98 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati dell'articolo seguente (DeJure) |
-| DeJure DT - Procedimento e riforma Cartabia | 121→138 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati dell'articolo seguente (DeJure) |
-| DeJure DT - Procedimento e riforma Cartabia | 138→146 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | metadati e intestazione (DeJure) |
-| DeJure DT - Procedimento e riforma Cartabia | 146→164 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | metadati e nota editoriale (DeJure) |
-| DeJure DT - Procedimento e riforma Cartabia | 164→172 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati dell'articolo seguente (DeJure) |
-| DeJure MM - Responsabilità civile fino a 9.9.2025 | 5→6 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | metadati «Fonte» delle massime (DeJure) |
-| DeJure MM - Responsabilità civile fino a 9.9.2025 | 19→22 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati «Fonte» delle massime (DeJure) |
-| DeJure MM - Responsabilità civile fino a 9.9.2025 | 22→23 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | metadati «Fonte» delle massime (DeJure) |
-| DeJure MM - Responsabilità civile fino a 9.9.2025 | 34→36 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati «Fonte» delle massime (DeJure) |
-| DeJure MM - Responsabilità civile fino a 9.9.2025 | 41→42 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | metadati «Fonte» delle massime (DeJure) |
-| DeJure MM - Responsabilità civile fino a 9.9.2025 | 51→53 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati «Fonte» delle massime (DeJure) |
-| DeJure ST + MM - Danni punitivi 2017 | 1→2 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | etichette e metadati (DeJure) |
-| Delitti in prima pagina | 33→34 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | falso | didascalia di figura (caso storico) |
-| Delitti in prima pagina | 43→44 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | vero | continuazione (caso storico; coppia sbagliata) |
-| Delitti in prima pagina | 49→51 | successione confermata su B · la testa sembra chiusa · salto >1 | falso | citazione in corpo minore letta come nota |
-| Delitti in prima pagina | 168→169 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | falso | tabella |
-| Delitti in prima pagina | 172→173 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | citazione in corpo minore letta come nota |
-| Delitti in prima pagina | 230→231 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (cognome spezzato col trattino) |
-| Delitti in prima pagina | 253→254 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | nota nuova |
-| Delitti in prima pagina | 254→255 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | didascalia di figura |
-| Delitti in prima pagina | 265→266 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 · caso storico A.1 | vero | continuazione (caso storico) |
-| Delitti in prima pagina | 278→279 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia finale |
-| Diritto penale. Lineamenti di Parte speciale | 46→47 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | vero | continuazione (caso storico) |
-| Diritto penale. Lineamenti di Parte speciale | 110→111 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
-| Diritto penale. Lineamenti di Parte speciale | 128→129 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Diritto penale. Lineamenti di Parte speciale | 162→163 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 · caso storico A.1 | vero | continuazione (caso storico) |
-| Diritto penale. Lineamenti di Parte speciale | 225→226 | successione confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione |
-| Diritto penale. Lineamenti di Parte speciale | 344→345 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (coda maiuscola) |
-| Diritto penale. Lineamenti di Parte speciale | 370→371 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Diritto penale. Lineamenti di Parte speciale | 480→481 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 · caso storico A.1 | vero | continuazione (caso storico) |
-| Diritto penale. Lineamenti di Parte speciale | 514→515 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | vero | continuazione (caso storico, coda maiuscola) |
-| Diritto penale. Lineamenti di Parte speciale | 770→771 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | vero | continuazione (caso storico, coda maiuscola) |
-| Diritto penale. Lineamenti di Parte speciale | 825→826 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 · caso storico A.1 | vero | continuazione (caso storico) |
-| Diritto penale. Lineamenti di Parte speciale | 883→884 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| Diritto penale. Lineamenti di Parte speciale | 899→900 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | vero | continuazione (caso storico, coda maiuscola) |
-| EdD - L'azienda | 15→16 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
-| EdD - L'azienda | 19→20 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | nota nuova col numero guastato dall'OCR |
-| EdD - L'azienda | 22→23 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| EdD - L'azienda | 32→33 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | nota nuova col numero guastato dall'OCR |
-| EdD - L'azienda | 34→35 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | titolo di sezione |
-| EdD - L'azienda | 46→47 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | frammento della scansione |
-| Elementi di diritto dell'Unione Europea | 9→13 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | firma e testatina |
-| Elementi di diritto dell'Unione Europea | 20→21 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | testatina della bibliografia |
-| Elementi di diritto dell'Unione Europea | 22→23 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | testatina della bibliografia |
-| Elementi di diritto dell'Unione Europea | 208→264 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografia di capitolo che continua |
-| Elementi di diritto dell'Unione Europea | 264→312 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | bibliografia di capitolo che continua |
-| Elementi di diritto dell'Unione Europea | 423→424 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | indice analitico |
-| Estratto da Il provvedimento amministrativo | 35→36 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (coda maiuscola) |
-| Estratto da Il provvedimento amministrativo | 161→162 | successione confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione (testa che finisce con un'abbreviazione) |
-| Estratto da Il provvedimento amministrativo | 193→194 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
-| Estratto da Il provvedimento amministrativo | 255→256 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
-| Estratto da Il provvedimento amministrativo | 309→310 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (testa che finisce con un'abbreviazione) |
-| Estratto da Il provvedimento amministrativo | 312→313 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
-| Il mercato finanziario | 52→53 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (nuovo capoverso della stessa nota) |
-| Il mercato finanziario | 62→63 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
-| Il mercato finanziario | 63→64 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
-| Il mercato finanziario | 90→91 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| Il mercato finanziario | 111→112 | successione confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione |
-| Il mercato finanziario | 115→116 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| Lezioni di Storia della codificazione civile | 27→29 | successione confermata su B · la coda sembra una nota nuova · salto >1 | falso | testatina |
-| Lezioni di Storia della codificazione civile | 38→39 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | testatina |
-| Lezioni di Storia della codificazione civile | 44→45 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | testatina |
-| Lezioni di Storia della codificazione civile | 45→46 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Lezioni di Storia della codificazione civile | 116→117 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | testatine e titolo di sezione |
-| Lezioni di Storia della codificazione civile | 129→131 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografia e epigrafe |
-| Lezioni di giustizia amministrativa | 51→52 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia di paragrafo che continua |
-| Lezioni di giustizia amministrativa | 106→109 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografie di due paragrafi |
-| Lezioni di giustizia amministrativa | 327→329 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografie di due paragrafi |
-| Lezioni di giustizia amministrativa | 394→395 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografie di due paragrafi |
-| Lezioni di giustizia amministrativa | 439→440 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | indice analitico |
-| Lezioni di giustizia amministrativa | 441→442 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | indice analitico |
-| Magnani - Diritto del lavoro | 18→20 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | testatine dell'indice |
-| Magnani - Diritto del lavoro | 118→119 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| Magnani - Diritto del lavoro | 152→153 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (testa che finisce con una data) |
-| Magnani - Diritto del lavoro | 195→196 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia di capitolo |
-| Magnani - Diritto del lavoro | 219→220 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | glossa marginale letta come nota |
-| Magnani - Diritto del lavoro | 287→288 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | glossa marginale letta come nota |
-| Mandrioli-Carratta vol. 1 | 15→16 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | firme delle prefazioni |
-| Mandrioli-Carratta vol. 1 | 43→73 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
-| Mandrioli-Carratta vol. 1 | 118→128 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
-| Mandrioli-Carratta vol. 1 | 204→225 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
-| Mandrioli-Carratta vol. 1 | 235→236 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | glosse marginali lette come note |
-| Mandrioli-Carratta vol. 1 | 255→276 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | glosse marginali lette come note |
-| Mandrioli-Carratta vol. 2 | 15→16 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | firme delle prefazioni |
-| Mandrioli-Carratta vol. 2 | 40→54 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glossa marginale e bibliografia di capitolo |
-| Mandrioli-Carratta vol. 2 | 94→95 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | glosse marginali lette come note |
-| Mandrioli-Carratta vol. 2 | 95→124 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | glosse marginali lette come note |
-| Mandrioli-Carratta vol. 2 | 175→187 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
-| Mandrioli-Carratta vol. 2 | 195→208 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
-| Mandrioli-Carratta vol. 3 | 181→182 | successione confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione (testa che finisce con un'abbreviazione) |
-| Mandrioli-Carratta vol. 3 | 249→250 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| Mandrioli-Carratta vol. 3 | 325→326 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | glossa marginale in grassetto |
-| Mandrioli-Carratta vol. 3 | 345→346 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
-| Mandrioli-Carratta vol. 3 | 360→361 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Mandrioli-Carratta vol. 3 | 383→384 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Mandrioli-Carratta vol. 4 | 212→213 | successione confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione (testa che finisce con una cifra) |
-| Mandrioli-Carratta vol. 4 | 217→218 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Mandrioli-Carratta vol. 4 | 244→245 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
-| Mandrioli-Carratta vol. 4 | 267→268 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| Mandrioli-Carratta vol. 4 | 270→271 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
-| Mandrioli-Carratta vol. 4 | 392→393 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (parola spezzata) |
-| Manuale - Diritto delle società quotate nei mercati | 10→59 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | commenti di revisione a margine |
-| Manuale - Diritto delle società quotate nei mercati | 59→70 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto >1 | falso | commenti di revisione a margine |
-| Manuale - Diritto delle società quotate nei mercati | 70→89 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | commenti di revisione a margine |
-| Manuale - Diritto delle società quotate nei mercati | 89→93 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | commenti di revisione a margine |
-| Manuale di Diritto Costituzionale | 155→156 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | falso | riquadro di approfondimento |
-| Manuale di Diritto Costituzionale | 199→201 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | riquadro di approfondimento |
-| Manuale di Diritto Costituzionale | 242→243 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | riquadro di approfondimento |
-| Manuale di Diritto Costituzionale | 336→337 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | riquadro di approfondimento |
-| Manuale di Diritto Costituzionale | 371→374 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | riquadro di approfondimento |
-| Manuale di Diritto Costituzionale | 409→410 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | riquadro di approfondimento |
-| Marotta | 30→32 | successione non confermata su B · la testa sembra chiusa · salto >1 | falso | citazione in corpo minore letta come nota |
-| Marotta | 151→161 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | bibliografia di capitolo |
-| Mercato unico e libertà di circolazione nell'UE | 62→65 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | tabella di corrispondenza |
-| Mercato unico e libertà di circolazione nell'UE | 120→121 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | tabella di corrispondenza |
-| Mercato unico e libertà di circolazione nell'UE | 147→150 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | tabella di corrispondenza |
-| Mercato unico e libertà di circolazione nell'UE | 240→241 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | tabella di corrispondenza |
-| Mercato unico e libertà di circolazione nell'UE | 310→311 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | tabella di corrispondenza |
-| Mercato unico e libertà di circolazione nell'UE | 319→323 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | tabella di corrispondenza |
-| Mosconi-Campiglio | 54→55 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | nota nuova col numero in apice |
-| Mosconi-Campiglio | 216→217 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Mosconi-Campiglio | 293→294 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | glosse marginali lette come note |
-| Mosconi-Campiglio | 324→325 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | glosse marginali lette come note |
-| Mosconi-Campiglio | 330→332 | successione confermata su B · la testa sembra chiusa · salto >1 | falso | glosse marginali lette come note |
-| Mosconi-Campiglio | 449→450 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | glosse marginali lette come note |
-| Nomofanie - Esercizi di Filosofia del diritto | 90→91 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | citazione in corpo minore letta come nota |
-| Nomofanie - Esercizi di Filosofia del diritto | 92→93 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | citazione in corpo minore letta come nota |
-| Nomofanie - Esercizi di Filosofia del diritto | 173→174 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| Nomofanie - Esercizi di Filosofia del diritto | 250→251 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
-| Nomofanie - Esercizi di Filosofia del diritto | 329→331 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | bibliografia finale |
-| Nomofanie - Esercizi di Filosofia del diritto | 342→349 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografia finale |
-| Pubblico ministero | 33→34 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | titoletto e citazione |
-| Pubblico ministero | 134→135 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | citazione in corpo minore letta come nota |
-| Pubblico ministero | 162→164 | successione confermata su B · la testa sembra chiusa · salto >1 | falso | citazione in corpo minore letta come nota |
-| Rivista DPC 2-2018 | 2→5 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto >1 | falso | colophon e piè di pagina |
-| Rivista DPC 4-2020 | 2→5 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto >1 | falso | colophon e piè di pagina |
-| Rivista DPC 4-2020 | 85→86 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
-| Rivista DPC 4-2020 | 118→119 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | tabella |
-| Rivista DPC 4-2020 | 134→135 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Rivista DPC 4-2020 | 208→209 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (coppia sbagliata) |
-| Rivista DPC 4-2020 | 227→228 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
-| Rizzo - La causalita civile | 157→158 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Rizzo - La causalita civile | 199→200 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
-| Rizzo - La causalita civile | 325→326 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (nuova frase della stessa nota) |
-| Rizzo - La causalita civile | 343→344 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | vero | continuazione |
-| Rizzo - La causalita civile | 353→354 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia finale |
-| Rizzo - La causalita civile | 362→370 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografia finale |
-| Torrente | 538→539 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | glosse marginali lette come note |
-| Torrente | 590→592 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
-| Torrente | 702→712 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto >1 | falso | glosse marginali lette come note |
-| Torrente | 1023→1024 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | glosse marginali lette come note |
-| Torrente | 1042→1044 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | glosse marginali lette come note |
-| Torrente | 1533→1534 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | indice analitico |
+| v01 | 2→17 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | piè di pagina + bibliografia |
+| v01 | 17→18 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia |
+| v02 | 2→3 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | piè di pagina + testatina |
+| v33 | 46→47 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
+| v33 | 123→129 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | segnatura tipografica |
+| v33 | 144→145 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | segnatura tipografica |
+| v33 | 164→169 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | indice |
+| v33 | 174→175 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia finale |
+| v33 | 176→179 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografia finale e indice |
+| v04 | 813→814 | nessuna nota numerata su B · codici (ricucita esclusa) · salto 1 | falso | riga di una nota nuova (codici) |
+| v04 | 861→862 | successione non confermata su B · codici (ricucita esclusa) · salto 1 | falso | riga di una nota nuova (codici) |
+| v04 | 904→906 | nessuna nota numerata su B · codici (ricucita esclusa) · salto >1 | falso | riga di una nota nuova (codici) |
+| v04 | 1179→1180 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | riga di una nota nuova (codici) |
+| v04 | 1279→1286 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | riga di una nota nuova (codici) |
+| v04 | 1471→1472 | successione non confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione, coppia sbagliata (codici a due colonne) |
+| v05 | 766→767 | nessuna nota numerata su B · codici (ricucita esclusa) · salto 1 | falso | riga di una nota nuova (codici) |
+| v05 | 1005→1006 | successione non confermata su B · la testa sembra chiusa · salto 1 | falso | riga di una nota nuova (codici) |
+| v05 | 1086→1087 | successione non confermata su B · codici (ricucita esclusa) · salto 1 | vero | continuazione, coppia incerta (codici a due colonne) |
+| v05 | 1350→1352 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | codici: capoverso di una nota della pagina B |
+| v05 | 1426→1427 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | riga di una nota nuova (codici) |
+| v05 | 2557→2558 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | indice analitico |
+| v06 | 101→108 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | testatina letta come nota |
+| v06 | 122→123 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | testatina letta come nota |
+| v06 | 220→222 | successione confermata su B · la testa sembra chiusa · salto >1 | falso | richiamo del corpo letto come nota |
+| v06 | 941→942 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | vero | continuazione (testa che finisce con una cifra) |
+| v06 | 943→944 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| v06 | 1156→1157 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| DPC v41 | 26→27 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| DPC v41 | 66→67 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| DPC v41 | 81→82 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| DPC v41 | 86→87 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
+| DPC v41 | 87→88 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
+| DPC v41 | 121→122 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
+| DPC v42 | 86→87 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
+| DPC v42 | 100→101 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| DPC v42 | 135→136 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| DPC v42 | 150→151 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
+| DPC v42 | 184→185 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
+| DPC v42 | 192→193 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| DPC v43 | 8→9 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | elenco delle opere citate |
+| DPC v43 | 48→49 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| DPC v43 | 113→114 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| DPC v43 | 117→118 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (nuova frase della stessa nota) |
+| DPC v43 | 135→136 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
+| DPC v43 | 140→141 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| v07 | 1→42 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | metadati e nota editoriale (DeJure) |
+| v08 | 1→22 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | metadati e nota editoriale (DeJure) |
+| v08 | 22→38 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati dell'articolo seguente (DeJure) |
+| v08 | 71→82 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati dell'articolo seguente (DeJure) |
+| v08 | 95→98 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati dell'articolo seguente (DeJure) |
+| v08 | 121→138 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati dell'articolo seguente (DeJure) |
+| v08 | 138→146 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | metadati e intestazione (DeJure) |
+| v08 | 146→164 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | metadati e nota editoriale (DeJure) |
+| v08 | 164→172 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati dell'articolo seguente (DeJure) |
+| v09 | 5→6 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | metadati «Fonte» delle massime (DeJure) |
+| v09 | 19→22 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati «Fonte» delle massime (DeJure) |
+| v09 | 22→23 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | metadati «Fonte» delle massime (DeJure) |
+| v09 | 34→36 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati «Fonte» delle massime (DeJure) |
+| v09 | 41→42 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | metadati «Fonte» delle massime (DeJure) |
+| v09 | 51→53 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | metadati «Fonte» delle massime (DeJure) |
+| v10 | 1→2 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | etichette e metadati (DeJure) |
+| v34 | 33→34 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | falso | didascalia di figura (caso storico) |
+| v34 | 43→44 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | vero | continuazione (caso storico; coppia sbagliata) |
+| v34 | 49→51 | successione confermata su B · la testa sembra chiusa · salto >1 | falso | citazione in corpo minore letta come nota |
+| v34 | 168→169 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | falso | tabella |
+| v34 | 172→173 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | citazione in corpo minore letta come nota |
+| v34 | 230→231 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (cognome spezzato col trattino) |
+| v34 | 253→254 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | nota nuova |
+| v34 | 254→255 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | didascalia di figura |
+| v34 | 265→266 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 · caso storico A.1 | vero | continuazione (caso storico) |
+| v34 | 278→279 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia finale |
+| v36 | 46→47 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | vero | continuazione (caso storico) |
+| v36 | 110→111 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
+| v36 | 128→129 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| v36 | 162→163 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 · caso storico A.1 | vero | continuazione (caso storico) |
+| v36 | 225→226 | successione confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione |
+| v36 | 344→345 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (coda maiuscola) |
+| v36 | 370→371 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| v36 | 480→481 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 · caso storico A.1 | vero | continuazione (caso storico) |
+| v36 | 514→515 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | vero | continuazione (caso storico, coda maiuscola) |
+| v36 | 770→771 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | vero | continuazione (caso storico, coda maiuscola) |
+| v36 | 825→826 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 · caso storico A.1 | vero | continuazione (caso storico) |
+| v36 | 883→884 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| v36 | 899→900 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 · caso storico A.1 | vero | continuazione (caso storico, coda maiuscola) |
+| v11 | 15→16 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
+| v11 | 19→20 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | nota nuova col numero guastato dall'OCR |
+| v11 | 22→23 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| v11 | 32→33 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | nota nuova col numero guastato dall'OCR |
+| v11 | 34→35 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | titolo di sezione |
+| v11 | 46→47 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | frammento della scansione |
+| v12 | 9→13 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | firma e testatina |
+| v12 | 20→21 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | testatina della bibliografia |
+| v12 | 22→23 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | testatina della bibliografia |
+| v12 | 208→264 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografia di capitolo che continua |
+| v12 | 264→312 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | bibliografia di capitolo che continua |
+| v12 | 423→424 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | indice analitico |
+| v13 | 35→36 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (coda maiuscola) |
+| v13 | 161→162 | successione confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione (testa che finisce con un'abbreviazione) |
+| v13 | 193→194 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
+| v13 | 255→256 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
+| v13 | 309→310 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (testa che finisce con un'abbreviazione) |
+| v13 | 312→313 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
+| v14 | 52→53 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (nuovo capoverso della stessa nota) |
+| v14 | 62→63 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
+| v14 | 63→64 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
+| v14 | 90→91 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| v14 | 111→112 | successione confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione |
+| v14 | 115→116 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| v37 | 27→29 | successione confermata su B · la coda sembra una nota nuova · salto >1 | falso | testatina |
+| v37 | 38→39 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | testatina |
+| v37 | 44→45 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | testatina |
+| v37 | 45→46 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| v37 | 116→117 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | testatine e titolo di sezione |
+| v37 | 129→131 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografia e epigrafe |
+| v16 | 51→52 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia di paragrafo che continua |
+| v16 | 106→109 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografie di due paragrafi |
+| v16 | 327→329 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografie di due paragrafi |
+| v16 | 394→395 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografie di due paragrafi |
+| v16 | 439→440 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | indice analitico |
+| v16 | 441→442 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | indice analitico |
+| v51 | 18→20 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | testatine dell'indice |
+| v51 | 118→119 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| v51 | 152→153 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (testa che finisce con una data) |
+| v51 | 195→196 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia di capitolo |
+| v51 | 219→220 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | glossa marginale letta come nota |
+| v51 | 287→288 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | glossa marginale letta come nota |
+| v17 | 15→16 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | firme delle prefazioni |
+| v17 | 43→73 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
+| v17 | 118→128 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
+| v17 | 204→225 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
+| v17 | 235→236 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | glosse marginali lette come note |
+| v17 | 255→276 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | glosse marginali lette come note |
+| v18 | 15→16 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | firme delle prefazioni |
+| v18 | 40→54 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glossa marginale e bibliografia di capitolo |
+| v18 | 94→95 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | glosse marginali lette come note |
+| v18 | 95→124 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | glosse marginali lette come note |
+| v18 | 175→187 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
+| v18 | 195→208 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
+| v19 | 181→182 | successione confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione (testa che finisce con un'abbreviazione) |
+| v19 | 249→250 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| v19 | 325→326 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | glossa marginale in grassetto |
+| v19 | 345→346 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
+| v19 | 360→361 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| v19 | 383→384 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| v20 | 212→213 | successione confermata su B · la testa sembra chiusa · salto 1 | vero | continuazione (testa che finisce con una cifra) |
+| v20 | 217→218 | successione non confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| v20 | 244→245 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
+| v20 | 267→268 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| v20 | 270→271 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (cognome spezzato col trattino) |
+| v20 | 392→393 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (parola spezzata) |
+| v21 | 10→59 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | commenti di revisione a margine |
+| v21 | 59→70 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto >1 | falso | commenti di revisione a margine |
+| v21 | 70→89 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | commenti di revisione a margine |
+| v21 | 89→93 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | commenti di revisione a margine |
+| v38 | 155→156 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | falso | riquadro di approfondimento |
+| v38 | 199→201 | successione non confermata su B · la coda sembra una nota nuova · salto >1 | falso | riquadro di approfondimento |
+| v38 | 242→243 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | riquadro di approfondimento |
+| v38 | 336→337 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | riquadro di approfondimento |
+| v38 | 371→374 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | riquadro di approfondimento |
+| v38 | 409→410 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | riquadro di approfondimento |
+| v23 | 30→32 | successione non confermata su B · la testa sembra chiusa · salto >1 | falso | citazione in corpo minore letta come nota |
+| v23 | 151→161 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | bibliografia di capitolo |
+| v25 | 62→65 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | tabella di corrispondenza |
+| v25 | 120→121 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | tabella di corrispondenza |
+| v25 | 147→150 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | tabella di corrispondenza |
+| v25 | 240→241 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | tabella di corrispondenza |
+| v25 | 310→311 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | tabella di corrispondenza |
+| v25 | 319→323 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | tabella di corrispondenza |
+| v26 | 54→55 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | nota nuova col numero in apice |
+| v26 | 216→217 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| v26 | 293→294 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | glosse marginali lette come note |
+| v26 | 324→325 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | glosse marginali lette come note |
+| v26 | 330→332 | successione confermata su B · la testa sembra chiusa · salto >1 | falso | glosse marginali lette come note |
+| v26 | 449→450 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | glosse marginali lette come note |
+| v39 | 90→91 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | citazione in corpo minore letta come nota |
+| v39 | 92→93 | successione confermata su B · la coda sembra una nota nuova · salto 1 | falso | citazione in corpo minore letta come nota |
+| v39 | 173→174 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| v39 | 250→251 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione (parola spezzata) |
+| v39 | 329→331 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | bibliografia finale |
+| v39 | 342→349 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografia finale |
+| v40 | 33→34 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | titoletto e citazione |
+| v40 | 134→135 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | citazione in corpo minore letta come nota |
+| v40 | 162→164 | successione confermata su B · la testa sembra chiusa · salto >1 | falso | citazione in corpo minore letta come nota |
+| Rivista DPC v28 | 2→5 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto >1 | falso | colophon e piè di pagina |
+| Rivista DPC v29 | 2→5 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto >1 | falso | colophon e piè di pagina |
+| Rivista DPC v29 | 85→86 | successione confermata su B · la testa sembra chiusa · salto 1 | falso | riga di corpo letta come nota |
+| Rivista DPC v29 | 118→119 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | tabella |
+| Rivista DPC v29 | 134→135 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| Rivista DPC v29 | 208→209 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (coppia sbagliata) |
+| Rivista DPC v29 | 227→228 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione |
+| v52 | 157→158 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| v52 | 199→200 | successione confermata su B · testa e coda lontane nel flusso · salto 1 | vero | continuazione |
+| v52 | 325→326 | successione confermata su B · la coda sembra una nota nuova · salto 1 | vero | continuazione (nuova frase della stessa nota) |
+| v52 | 343→344 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | vero | continuazione |
+| v52 | 353→354 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | bibliografia finale |
+| v52 | 362→370 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | bibliografia finale |
+| v30 | 538→539 | nessuna nota numerata su B · la testa sembra chiusa · salto 1 | falso | glosse marginali lette come note |
+| v30 | 590→592 | nessuna nota numerata su B · la coda sembra una nota nuova · salto >1 | falso | glosse marginali lette come note |
+| v30 | 702→712 | nessuna nota numerata su B · testa e coda lontane nel flusso · salto >1 | falso | glosse marginali lette come note |
+| v30 | 1023→1024 | nessuna nota numerata su B · la coda sembra una nota nuova · salto 1 | falso | glosse marginali lette come note |
+| v30 | 1042→1044 | nessuna nota numerata su B · la testa sembra chiusa · salto >1 | falso | glosse marginali lette come note |
+| v30 | 1533→1534 | successione non confermata su B · la coda sembra una nota nuova · salto 1 | falso | indice analitico |

@@ -14,11 +14,11 @@ ScaboCore 557/557 invariata). Esito: **tutti archiviati, con misura** — vedi s
 | # | Fenomeno | Misura sul corpus | Decisione | Ragione |
 |---|---|---|---|---|
 | 1 | Bibliografia vs nota-contenuto (continuo) | 140 gold; ogni segnale degrada genuini | **ARCHIVIATO** (già) | semantico — `ANALYSIS_NOTA_VS_BIBLIOGRAFIA.md`; è per l'ultrafocus |
-| 2 | Note incollate "(N)" cross-famiglia | ~8.248 (codici 4.7k, Mandrioli3/4 2.7k, DeJure, EdD) | **ARCHIVIATO** | tocca la pipeline-note CONDIVISA (largo); beneficio scarso (testo tutto letto); "(N)" ambiguo con richiami inline |
+| 2 | Note incollate "(N)" cross-famiglia | ~8.248 (codici 4.7k, v19/v20 2.7k, DeJure, EdD) | **ARCHIVIATO** | tocca la pipeline-note CONDIVISA (largo); beneficio scarso (testo tutto letto); "(N)" ambiguo con richiami inline |
 | 3 | Furniture/testatine ricorrenti | **0 residuo reale** (filtro header-like ≥5×) | **ARCHIVIATO** (non-difetto) | il rilevatore position-lock funziona; la Rivista ha la sua foglia e non lascia residuo |
-| 4 | Titoli spezzati in due (heading adiacenti stesso livello) | corpus-wide (Rivista 342, Patriarca 163, Lineamenti 59; manuali del maintainer: Lezioni 12, Mandrioli 9-12) | **RISOLTO** (2026-07-14, branch `feat/heading-fusion`) | `consolidateAdjacentHeadings` posizionale dentro pageItems; guardie calibrate sul dump geometria; zero falsi-positivi provati; Rivista esclusa |
-| 5 | Famiglia Giappichelli fuori-gate (Mandrioli 3/4, Lineamenti, Nomofanie) | byte-identici nella rete di delta | **ARCHIVIATO** | beneficio ~nullo: le foglie di famiglia sono §-specifiche e quei volumi non hanno § |
-| 6 | MARGINAL_GLOSS esclusi dalla lettura | Torrente 1790, Mosconi 441, Mandrioli 1 282 | **ARCHIVIATO** (scelta di prodotto) | sono marginalia genuine (parole-chiave a margine), ridondanti col corpo, escluse PER DESIGN (`GLOSSE_LATERALI.md`); leggerle è decisione di prodotto, distinguere ridondante-vs-unico è semantico |
+| 4 | Titoli spezzati in due (heading adiacenti stesso livello) | corpus-wide (Rivista 342, v27 163, v36 59; manuali del maintainer: v16 12, v17-v20 9-12) | **RISOLTO** (2026-07-14, branch `feat/heading-fusion`) | `consolidateAdjacentHeadings` posizionale dentro pageItems; guardie calibrate sul dump geometria; zero falsi-positivi provati; Rivista esclusa |
+| 5 | Famiglia Giappichelli fuori-gate (v19/v20, v36, v39) | byte-identici nella rete di delta | **ARCHIVIATO** | beneficio ~nullo: le foglie di famiglia sono §-specifiche e quei volumi non hanno § |
+| 6 | MARGINAL_GLOSS esclusi dalla lettura | v30 1790, v26 441, v17 282 | **ARCHIVIATO** (scelta di prodotto) | sono marginalia genuine (parole-chiave a margine), ridondanti col corpo, escluse PER DESIGN (`GLOSSE_LATERALI.md`); leggerle è decisione di prodotto, distinguere ridondante-vs-unico è semantico |
 
 ## Dettaglio, con l'evidenza
 
@@ -52,15 +52,15 @@ Costruito `consolidateAdjacentHeadings` (posizionale, dentro `pageItems`). Segna
 (stesso livello/pagina/corpo/grassetto/corsivo/colore, interlinea singola, stesso margine-sx o
 centro; riga-1 senza punto forte, riga-2 senza marcatore né cifra iniziale, niente leader, lunghezza
 di un titolo; re-àncora all'ultima riga per i titoli a ≥3 righe). Misurato sul dump geometria dei 40
-volumi + ispezione semantica di ogni coppia fusa sui volumi del maintainer + Patriarca (74) →
-**zero titoli distinti fusi**. Delta navigazione = esattamente −#fusioni per volume (Lezioni −12,
-Mandrioli 3 −10, Patriarca −74, Marrone −27, Lineamenti −20, …); rete A/C = 0 e nessun testo di
+volumi + ispezione semantica di ogni coppia fusa sui volumi del maintainer + v27 (74) →
+**zero titoli distinti fusi**. Delta navigazione = esattamente −#fusioni per volume (v16 −12,
+v19 −10, v27 −74, v24 −27, v36 −20, …); rete A/C = 0 e nessun testo di
 titolo perso ovunque. Rivista DPC **esclusa** (abstract classificati heading dal size-only → falsi-
 positivi non provabili zero). Vedi il referto del giro. Testo storico per confronto:
 
-Il fenomeno che ho chiuso per l'Estratto (titoli capitolo "CAPITOLO N" + titolo → un heading) è
-**corpus-wide**: heading multi-riga spezzati in più nodi (Rivista 342, Patriarca 163, Lineamenti 59;
-e sui manuali che il maintainer legge: **Lezioni 12, Mandrioli 9-12** — es. un titolo di capitolo in
+Il fenomeno che ho chiuso per v13 (titoli capitolo "CAPITOLO N" + titolo → un heading) è
+**corpus-wide**: heading multi-riga spezzati in più nodi (Rivista 342, v27 163, v36 59;
+e sui manuali che il maintainer legge: **v16 12, v17-v20 9-12** — es. un titolo di capitolo in
 maiuscolo di 8 parole spezzato in due nodi, 5 parole ++ 3 parole). È un **difetto reale di navigazione**. È **meccanico**
 (posizionale), non semantico. MA una fusione universale sicura richiede **posizione + stile** (stessa
 pagina, gap verticale piccolo, stesso corpo, x0 tollerante, riga-1 senza punto forte, riga-2 senza
@@ -74,31 +74,31 @@ c'è), gated o universale, con la sua rete di delta e il giudizio semantico su o
 dedicato. È il candidato meccanico **più forte** per il prossimo.
 
 ### 5 — Famiglia Giappichelli fuori-gate → ARCHIVIATO (beneficio scarso)
-Mandrioli 3/4, Lineamenti, Nomofanie cadono fuori dal gate 482×680±8 (trim 703/706/492/473). Ma le
+v19/v20, v36, v39 cadono fuori dal gate 482×680±8 (trim 703/706/492/473). Ma le
 foglie di famiglia sono **§-specifiche** (testatine §N, titoli §) e quei volumi **non hanno §** →
 includerli non cambierebbe nulla (byte-identici nella rete di delta del giro scorso). Ciò che
 servirebbe loro è la capacità nota-vs-contenuto (archiviata, semantica). **Nessun beneficio pratico.**
 
 ### 6 — MARGINAL_GLOSS esclusi → ARCHIVIATO (scelta di prodotto, non difetto)
-Torrente 1790, Mosconi 441, Mandrioli 1 282 nodi MARGINAL_GLOSS esclusi dalla lettura
-(NON_READ_ROLES). L'ispezione mostra **marginalia genuine** — le parole-chiave a margine di Torrente
-("Ordinamento giuridico", "Società politica"), le etichette-topic di Mosconi, i sommari a margine di
-Mandrioli — **ridondanti col corpo** ed escluse **per design** documentato (`GLOSSE_LATERALI.md`,
+v30 1790, v26 441, v17 282 nodi MARGINAL_GLOSS esclusi dalla lettura
+(NON_READ_ROLES). L'ispezione mostra **marginalia genuine** — le parole-chiave a margine di v30
+("Ordinamento giuridico", "Società politica"), le etichette-topic di v26, i sommari a margine di
+v17-v20 — **ridondanti col corpo** ed escluse **per design** documentato (`GLOSSE_LATERALI.md`,
 `isLateralGloss`). Non è perdita di apparato (il caso Rivista, dove note vere finivano gloss, è già
 risolto dal suo plugin). Se il maintainer volesse **leggere** le marginalia è una **decisione di
 prodotto**; distinguere una gloss ridondante da un contenuto unico a margine è **semantico**. Il
 classificatore è universale (largo). **Non è un difetto meccanico.**
 
-## Aggiunta 2026-07-18 — giro su «Il mercato finanziario» (Lener) e sul contatore di pagina
+## Aggiunta 2026-07-18 — giro su v14 e sul contatore di pagina
 
 | # | Fenomeno | Misura | Decisione | Ragione |
 |---|---|---|---|---|
-| 7 | Contatore di pagina sbagliato su tutti i volumi | Lezioni 18% esatti, err. medio 2,4 pp, max 12; Mercato fin./Mandrioli/Estratto ~74% | **RISOLTO** | la pagina era dato del NODO: ogni fetta di paragrafo ricucito ereditava la pagina della testa → ora è dato del SEGMENTO (`ContentSegment.sourcePage`). Dopo: 99-100% esatti, err. max 1 pagina |
-| 8 | Titoli a rientro sporgente non fusi | Lener 6 titoli (3 tagliati a metà parola) | **RISOLTO** | due modi di allineamento in più (rientro sporgente ≤20pt; parola spezzata dal trattino). Rete di delta 40 volumi: 7 fusioni nuove, tutte corrette |
-| 9 | Titolo con punto INTERNO ("5. La crisi … informato." + "Dissonanze…") | Lener 1 | **ARCHIVIATO** | fonderlo richiede di distinguere un punto interno al titolo da un punto che lo chiude — **semantico**. La guardia del punto forte è la più preziosa contro la fusione di due titoli distinti: non si tocca |
-| 10 | Etichetta "CAPITOLO N" inghiottita nel corpo | Lener **5 capitoli su 5** (2 come BODY isolato, 3 incollate in coda a un paragrafo) | **ARCHIVIATO** (candidato n.1 del prossimo giro) | difetto REALE di navigazione, e meccanico. Ma su questo volume l'etichetta è a corpo-testo, quindi il size-only la chiama BODY: promuoverla tocca il classificatore UNIVERSALE, condiviso con la famiglia codici che ha migliaia di LIBRO/TITOLO/CAPO → zona larga, esito da provare. Servirebbe o una **firma-di-formato** per Lener, o una capacità gated, con la sua rete di delta e l'ispezione di ogni cambiamento |
-| 11 | Indice e frontespizio rumorosi | Lener: 6 voci di navigazione dal frontespizio; indice letto come BODY con i numeri di pagina mescolati; 2 folii ("Indice IX") letti come NOTE | **ARCHIVIATO** | è la resa del front-matter, materia di `ANALYSIS_INDICE_TOC.md`; beneficio modesto (front matter, non lettura), zona di prodotto non meccanica |
-| 12 | Note di Lener "fuori ordine" | 436/440 marcatori agganciati, 4 non agganciati; 351 note lunghe DIFFERITE | **NON-DIFETTO** | l'apparente disordine è il regime note del prodotto (§7.4): le note lunghe sono differite e rilette dopo il paragrafo, con rinfresco di contesto. L'aggancio è quasi perfetto |
+| 7 | Contatore di pagina sbagliato su tutti i volumi | v16 18% esatti, err. medio 2,4 pp, max 12; v14/v17-v20/v13 ~74% | **RISOLTO** | la pagina era dato del NODO: ogni fetta di paragrafo ricucito ereditava la pagina della testa → ora è dato del SEGMENTO (`ContentSegment.sourcePage`). Dopo: 99-100% esatti, err. max 1 pagina |
+| 8 | Titoli a rientro sporgente non fusi | v14 6 titoli (3 tagliati a metà parola) | **RISOLTO** | due modi di allineamento in più (rientro sporgente ≤20pt; parola spezzata dal trattino). Rete di delta 40 volumi: 7 fusioni nuove, tutte corrette |
+| 9 | Titolo con punto INTERNO ("5. La crisi … informato." + "Dissonanze…") | v14 1 | **ARCHIVIATO** | fonderlo richiede di distinguere un punto interno al titolo da un punto che lo chiude — **semantico**. La guardia del punto forte è la più preziosa contro la fusione di due titoli distinti: non si tocca |
+| 10 | Etichetta "CAPITOLO N" inghiottita nel corpo | v14 **5 capitoli su 5** (2 come BODY isolato, 3 incollate in coda a un paragrafo) | **ARCHIVIATO** (candidato n.1 del prossimo giro) | difetto REALE di navigazione, e meccanico. Ma su questo volume l'etichetta è a corpo-testo, quindi il size-only la chiama BODY: promuoverla tocca il classificatore UNIVERSALE, condiviso con la famiglia codici che ha migliaia di LIBRO/TITOLO/CAPO → zona larga, esito da provare. Servirebbe o una **firma-di-formato** per v14, o una capacità gated, con la sua rete di delta e l'ispezione di ogni cambiamento |
+| 11 | Indice e frontespizio rumorosi | v14: 6 voci di navigazione dal frontespizio; indice letto come BODY con i numeri di pagina mescolati; 2 folii ("Indice IX") letti come NOTE | **ARCHIVIATO** | è la resa del front-matter, materia di `ANALYSIS_INDICE_TOC.md`; beneficio modesto (front matter, non lettura), zona di prodotto non meccanica |
+| 12 | Note di v14 "fuori ordine" | 436/440 marcatori agganciati, 4 non agganciati; 351 note lunghe DIFFERITE | **NON-DIFETTO** | l'apparente disordine è il regime note del prodotto (§7.4): le note lunghe sono differite e rilette dopo il paragrafo, con rinfresco di contesto. L'aggancio è quasi perfetto |
 
 ## Quadro onesto — cosa resta aperto e di chi è materia
 

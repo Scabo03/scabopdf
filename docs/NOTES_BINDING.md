@@ -23,10 +23,10 @@ nel corpus. La ricognizione (PyMuPDF dict+flags alla sorgente, poi verifica sull
 
 | Regime | Com'è il richiamo in-corpo | PDFKit lo vede? | Esempi corpus |
 |---|---|---|---|
-| **1 SMALLER** | span a dimensione ridotta (~0.55–0.65× corpo), apice | **Sì, per dimensione** | Mosconi, Marotta |
-| **3 PAREN** | `(N)` a dimensione del corpo, dentro il testo | **Sì, per testo** | Mandrioli, DeJure |
-| **2 RAISED/FLAT** | numerino a **stessa** dimensione, apice solo geometrico | **No** (PDFKit riporta dimensione=corpo, `yDelta=0`; nessun flag apice) | Torrente, Marrone |
-| **4 ABSENT** | nessun richiamo numerico in-testo (note marginali) | — | Torrente |
+| **1 SMALLER** | span a dimensione ridotta (~0.55–0.65× corpo), apice | **Sì, per dimensione** | v26, v23 |
+| **3 PAREN** | `(N)` a dimensione del corpo, dentro il testo | **Sì, per testo** | v17-v20, DeJure |
+| **2 RAISED/FLAT** | numerino a **stessa** dimensione, apice solo geometrico | **No** (PDFKit riporta dimensione=corpo, `yDelta=0`; nessun flag apice) | v30, v24 |
+| **4 ABSENT** | nessun richiamo numerico in-testo (note marginali) | — | v30 |
 
 Verdetto make-or-break: **PDFKit espone la DIMENSIONE e il TESTO dello span, non il
 flag-apice del PDF né lo scostamento di baseline.** Quindi i regimi 1 e 3 sono
@@ -48,7 +48,7 @@ Dettaglio PDFKit: alcuni span-richiamo SMALLER arrivano con dimensione degenere
    (guardia di riga): vale se ha almeno uno span `≥ NOTE_RATIO·corpo`. La soglia è
    `NOTE_RATIO` (0.85·corpo), non la taglia-corpo stretta `±0.6`, così include le
    **citazioni a blocco** (testo a taglia ridotta ma sopra la soglia-nota): su
-   "Delitti in prima pagina" il richiamo della nota breve sedeva in coda alla
+   v34 il richiamo della nota breve sedeva in coda alla
    citazione della Genesi (10.3pt contro corpo 11.5pt) e con la guardia stretta non
    veniva mai trovato — la nota restava orfana a fine paragrafo (chiuso al primo
    collaudo d'orecchio, build 7). Le righe di sola taglia-nota (apparato a piè di
@@ -93,26 +93,26 @@ view), **prima** (note escluse) → **dopo** (note lette e piazzate):
 
 | Volume | prima | dopo | regime |
 |---|---|---|---|
-| Mandrioli vol.3 | 39.31% | **99.96%** | 3 PAREN |
-| Mosconi | 74.53% | **99.43%** | 1 SMALLER |
-| Torrente | 91.64% | 97.43% | 2/4 (note in-loco) |
-| Marotta | 98.25% | 99.80% | 1 SMALLER |
+| v19 | 39.31% | **99.96%** | 3 PAREN |
+| v26 | 74.53% | **99.43%** | 1 SMALLER |
+| v30 | 91.64% | 97.43% | 2/4 (note in-loco) |
+| v23 | 98.25% | 99.80% | 1 SMALLER |
 | DeJure DT | 99.01% | 99.14% | 3 (vedi §5) |
-| Marrone | 99.05% | 99.05% | 2 (boundary) |
+| v24 | 99.05% | 99.05% | 2 (boundary) |
 
 Meccanica dell'aggancio (precisione alta, recall limitato da PDFKit):
-- **Mosconi**: 518 agganci same-page, 10 marcatori non agganciati → **≈98%** dei
+- **v26**: 518 agganci same-page, 10 marcatori non agganciati → **≈98%** dei
   richiami *rilevati* trova la nota nella stessa pagina. 145 brevi inline + 373
   lunghe a fine sezione.
-- **Mandrioli vol.3**: 1496 agganci same-page, 10 non agganciati → **≈99%**.
-- **Marotta**: 86 agganci same-page (77 esempi inline verificati a occhio).
+- **v19**: 1496 agganci same-page, 10 non agganciati → **≈99%**.
+- **v23**: 86 agganci same-page (77 esempi inline verificati a occhio).
 
 La fedeltà-lettura "dopo" ≈ fedeltà-documento prova che il piazzamento **non perde
 né duplica** testo del corpo.
 
 ## 5. Confini onesti (cosa NON è agganciato, e perché)
 
-- **Recall limitato dal segnale PDFKit**: su Mosconi i richiami in-corpo
+- **Recall limitato dal segnale PDFKit**: su v26 i richiami in-corpo
   *distinguibili* (SMALLER) sono una frazione delle note totali; gli altri arrivano
   a dimensione del corpo (FLAT) e non sono agganciabili in sicurezza. Le note non
   agganciate sono comunque **lette** (in posizione). Si è scelta **precisione su
@@ -121,8 +121,8 @@ né duplica** testo del corpo.
   settore a font ridotto (sono in una sezione "Note:" a dimensione del corpo) e il
   Generic on-device non le classifica come NOTE → lato-nota non rilevato, 0 agganci.
   Recupero possibile con un riconoscitore di sezione-note dedicato (futuro).
-- **Torrente (marginale) / Marrone (colore)**: regime 2/4, nessun richiamo
-  distinguibile su PDFKit. Note lette in posizione, non agganciate. Marrone usa il
+- **v30 (marginale) / v24 (colore)**: regime 2/4, nessun richiamo
+  distinguibile su PDFKit. Note lette in posizione, non agganciate. v24 usa il
   **colore rosso** per il marcatore: segnale recuperabile in futuro via
   `span.color` (non implementato qui).
 - **Marcatori simbolo */†/‡**: rarissimi nel corpus (recon), non agganciati in
@@ -146,23 +146,23 @@ l'output della regola eseguita ALLA CIECA, mai come motore.
 
 Misura sui dump PDFKit reali:
 
-- **Torrente**: 1882 nodi NOTE, ma **solo l'1% inizia con un numero**; **0 pagine**
+- **v30**: 1882 nodi NOTE, ma **solo l'1% inizia con un numero**; **0 pagine**
   con doppia-comparsa nell'intero volume. Le "note" sono **glosse marginali /
   parole-chiave** ("ADR", "[glossa di 4 parole, con i due punti dopo la prima]…", "CAPITOLO XL"),
-  non note numerate. Torrente **non è** un volume a note-numerate-cieche: è un
+  non note numerate. v30 **non è** un volume a note-numerate-cieche: è un
   volume **senza apparato numerato**. La tripletta non ha a cosa ancorarsi → **non
   applicabile**. Il trattamento giusto delle glosse marginali è un'altra cosa
   (lettura come parole-chiave di sezione), materia di layout, non di aggancio.
-- **Marrone**: ha note numerate (marcatore rosso per paragrafo), ma il Generic
+- **v24**: ha note numerate (marcatore rosso per paragrafo), ma il Generic
   on-device **non riconosce il lato-nota** (stessa dimensione del corpo: rileva 1
   solo nodo NOTE) → la tripletta **non può partire**. Il segnale però **c'è ed è
   esposto da PDFKit**: `#FF0000` ×195 (testo "Note"/"Nota") + palette colori dei
   titoli (#800000, #0000FF, #333399). Recuperabile via **colore** nel giro di
   implementazione (precondizione lato-nota = rilevamento colore, non la tripletta).
 
-### 6.2 Validazione della tripletta sul banco-proxy (Mosconi, note numerate reali)
+### 6.2 Validazione della tripletta sul banco-proxy (v26, note numerate reali)
 
-Mosconi ha note numerate + doppia-comparsa (285 pagine), quindi è il banco per
+v26 ha note numerate + doppia-comparsa (285 pagine), quindi è il banco per
 misurare la tripletta eseguita **alla cieca** (solo numeri/successione/doppia-
 comparsa sul testo, ignorando la dimensione) — proxy di un futuro volume a
 note-numerate-cieche:
@@ -218,11 +218,11 @@ unità. Stato on-device:
   più fine del raggruppamento richiede quindi **rafforzamento dei layout** (giro
   successivo).
 - **Confini di sezione aggiuntivi via plugin editoriale (2026-06-24, build 9).** Per la
-  famiglia Raffaello Cortina "Saggi" (Delitti in prima pagina, Pubblico ministero) i
+  famiglia Raffaello Cortina "Saggi" (v34, v40) i
   sotto-titoli di sezione sono in maiuscoletto più piccolo del corpo: il Generic
   size-only li mandava in NOTE (nessun confine). `RaffaelloCortinaPlugin` li promuove a
   **HEADING_4**, quindi `flushLong` ora scarica le note lunghe al sotto-titolo vicino
-  (Delitti: confine-scarico da ~30 a ~5 pagine mediane). Decisione data-determinata
+  (v34: confine-scarico da ~30 a ~5 pagine mediane). Decisione data-determinata
   (plugin, NON Generic) per la rete di non-regressione cross-volume: nel Generic un
   riconoscitore di sotto-titoli regredirebbe su altri volumi (numerazione/maiuscolo
   promuovono citazioni e titoli-capitolo). `bindAndPlaceNotes` NON è stato toccato: la run
@@ -231,7 +231,7 @@ unità. Stato on-device:
 
 ### 6.5 Proposta sui dati (per il giro di implementazione)
 
-1. **Torrente non si risolve con la tripletta** (premessa errata: niente apparato
+1. **v30 non si risolve con la tripletta** (premessa errata: niente apparato
    numerato). Le sue glosse marginali vanno trattate come tali (parole-chiave di
    sezione) — lavoro di layout/classificazione, separato dall'aggancio.
 2. **La tripletta è sana e sicura come FALLBACK** per volumi a note-numerate privi
@@ -239,7 +239,7 @@ unità. Stato on-device:
    sicurezza è già garantita dal principio "**nel dubbio astieni e raggruppa**":
    doppia-comparsa + univocità + astensione → mai aggancio sbagliato, a costo di
    copertura parziale (~48%).
-3. **Marrone è il caso reale** dove la tripletta (o il binding-per-colore stile
+3. **v24 è il caso reale** dove la tripletta (o il binding-per-colore stile
    plugin BIC) potrebbe estendere l'aggancio, **previo** rilevamento del lato-nota
    per **colore** (#FF0000), che PDFKit espone on-device. È il primo pezzo del giro
    successivo.
@@ -247,10 +247,10 @@ unità. Stato on-device:
    presente per le lunghe) — nessuna "fine pagina", nessun aggancio forzato.
 
 Cautela nuova emersa: **"regime cieco" non è una categoria sola.** Va distinto in
-(a) *niente apparato numerato* (Torrente → la tripletta è lo strumento sbagliato) e
-(b) *apparato numerato col lato-nota non rilevato per dimensione* (Marrone → serve
+(a) *niente apparato numerato* (v30 → la tripletta è lo strumento sbagliato) e
+(b) *apparato numerato col lato-nota non rilevato per dimensione* (v24 → serve
 prima il rilevamento per colore). Confondere i due porterebbe a costruire la
-tripletta per Torrente, dove non potrà mai agganciare.
+tripletta per v30, dove non potrà mai agganciare.
 
 ## 7. Strumenti di verifica
 
@@ -261,9 +261,9 @@ tripletta per Torrente, dove non potrà mai agganciare.
 - Unit: `ScaboCoreTests/NoteBindingTests.swift` (rilevamento, split, scope,
   anti-collisione, piazzamento breve/lungo, non-distruttività).
 
-## 8. Ricucitura-per-identità delle note spezzate (Estratto, gated) — build 14
+## 8. Ricucitura-per-identità delle note spezzate (v13, gated) — build 14
 
-L'apparato denso dell'Estratto produceva ~240 falsi-"Nota.": una nota spezzata dal salto
+L'apparato denso di v13 produceva ~240 falsi-"Nota.": una nota spezzata dal salto
 pagina riaffiora come due footnote — la **testa** (ultima della pagina N, col suo numero,
 finisce "aperta") e la **coda** (prima di N+1, **senza numero d'apertura** → non agganciabile
 → letta come "Nota." spuria). La continuità-note per-adiacenza (mattoni 2/3, segmenti) non le
@@ -279,10 +279,10 @@ numero spurio dentro la nota, es. "…cordi 69"|"le norme…") e catene su 3+ pa
 
 **Guardia anti-fusione (priorità assoluta)**: una nota **nuova apre col suo numero** →
 `noteContinuation` la esclude → **due note distinte non si fondono MAI**. Verificato empiricamente:
-i 455 numeri-nota d'apertura del reading dell'Estratto sono identici before/after (zero spariti).
+i 455 numeri-nota d'apertura del reading di v13 sono identici before/after (zero spariti).
 Dove l'identità è dubbia (coda che inizia Maiuscola = possibile nuova voce bibliografica; testa
 chiusa da un marcatore spurio; avvii con ellissi/virgoletta/cifra) **non si fonde**: si lascia un
-residuo onesto. Risultato: falsi-"Nota." Estratto **240 → 52**, 414/465 pagine senza alcun residuo.
+residuo onesto. Risultato: falsi-"Nota." v13 **240 → 52**, 414/465 pagine senza alcun residuo.
 
 **Testatina corrente** (`reclassifyEstrattoRunningHeaders`, in `assembleDocument`, gated): il
 titolo del cap. II usato come testatina recto ricorre identico su 83 pagine ma, lungo >60 char,
@@ -345,7 +345,7 @@ verticale in alto, titoli di sezione bilingui) stanno **sopra** il corpo → non
 sono splittate e **agganciate** dal binder come ogni altra nota — niente percorso speciale.
 
 La porta (`RivistaDpcPlugin.matches`) è il flag stesso (geometria 567×814 **univoca** nel corpus +
-corpo≈10pt): dove è falso → Generic, byte-identico, **l'Estratto (Acrobat/Times) e i manuali non la
+corpo≈10pt): dove è falso → Generic, byte-identico, **v13 (Acrobat/Times) e i manuali non la
 sfiorano per costruzione**. On-device il nome-font non è affidabile (PDFKit→Helvetica) → firma
 geometrica, come la porta Cortina.
 
@@ -354,8 +354,8 @@ geometrica, come la porta Cortina.
 bilingui); **0 token-tipo persi** sul 2-2018, 1 sul 4-2020 (`ipo` **fuso** in `ipoapplicazione`,
 contenuto preservato); le note recuperate sono ora LETTE e **agganciate** (same-page 1151→**1256**
 sul 2-2018, 830→**871** sul 4-2020 — +146 piazzate al richiamo). Rete B: ogni volume non-DPC ha
-`isRivistaDpc==false` → `pageItems` byte-identico (Estratto, Marotta, Mandrioli, Torrente, Mosconi,
-Patriarca, Appunti, DeJure verificati byte-identici pre/post). Unit: `RivistaDpcRecoveryTests`
+`isRivistaDpc==false` → `pageItems` byte-identico (v13, v23, v17-v20, v30, v26,
+v27, Appunti, DeJure verificati byte-identici pre/post). Unit: `RivistaDpcRecoveryTests`
 (porta, recupero sotto-corpo, glossa-in-alto conservata, nota-in-colonna invariata, gating).
 
 ## 12. Persistenza della posizione e reset del fuoco VoiceOver — build 27-29 (+ bug accantonato)
@@ -407,7 +407,7 @@ con **layout continuo → rifinitura AKN (`AknSegments`) → paginazione**, salt
 `granularizeBody` (l'`ARTICLE_BODY` è unità normativa nativa, non si spezza). Questo scioglie l'**attrito
 n.1** che `docs/ANALYSIS_IMPORT_NORMATTIVA.md` § 5 aveva segnalato sul seam delle note: la risposta è
 **non riusare il seam**, non adattarlo. La rifinitura `AknSegments` è AKN-scoped e opera solo su
-`[ContentSegment]` (mai su `buildBaseSegments`), quindi l'Estratto e il percorso PDF restano
+`[ContentSegment]` (mai su `buildBaseSegments`), quindi v13 e il percorso PDF restano
 byte-identici per costruzione. Confini onesti (coerenti con § 5): il **binding URN** dei rinvii AKN
 (`href` sui cross-reference) resta **non implementato** — "salta al riferimento" è rinviato (§ Fase 4
 dell'analisi); non tocca la lettura sequenziale delle note, che è completa.

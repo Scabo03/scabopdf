@@ -18,8 +18,8 @@
 > quotidiano del maintainer, dove un errore di riordino è massimamente dannoso.
 > Nessuna riga di codice è stata scritta per questa voce: non si lascia lavoro a
 > metà (regola del mandato). Misure prese sull'estrazione reale
-> `Codice penale …2025.extraction.json` (2640 pp) e
-> `Codice civile …9788828854708.extraction.json` (2697 pp), catturate dal banco
+> `v05.extraction.json` (2640 pp) e
+> `v04.extraction.json` (2697 pp), catturate dal banco
 > Simulatore di questo giro.
 
 ## 1. Il difetto, accertato contro la pagina
@@ -194,8 +194,8 @@ L'oracolo colloca correttamente ciò che PDFKit sbaglia: è un difetto della
 per certi span, e `attributedString` fonde due righe fisiche senza «\n»), non
 una stranezza editoriale della pagina. Il censimento della firma
 (primo-span lontano dall'union-minX oltre 10pt) **fuori dai codici** conferma il
-carattere sistemico: 61 righe su EdD (OCR Times), 25 su Manuale Costituzionale,
-17 su Torrente, 16 su Patriarca, e a sparire su quasi ogni volume (2-10). È
+carattere sistemico: 61 righe su EdD (OCR Times), 25 su v38,
+17 su v30, 16 su v27, e a sparire su quasi ogni volume (2-10). È
 l'A.5 «cross-producer» dell'INBOX, ora isolato con precisione: un artefatto di
 PDFKit, non dei codici. **Portata molto maggiore di 24 pagine** — ma rara per
 volume, e il ramo codici non può curarla per gli altri volumi (usano un altro

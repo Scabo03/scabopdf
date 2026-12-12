@@ -25,25 +25,25 @@
 
 | # | Volume | Pagine | Fenomeno | Verità accertata | On-device oggi (misurato 2026-08-07) |
 |---|---|---|---|---|---|
-| 1 | Delitti in prima pagina | 254-255 | Didascalia di figura a testa di settore-note (controesempio di L1 SUCC) | La testa della banda bassa di B è didascalia, non coda della nota precedente | Nessuna fusione silenziosa (nota chiude pulita) ma la didascalia è un segmento NOTE autonomo annunciato «Nota.» |
-| 2 | Delitti in prima pagina | 33-34 | Didascalia figure-bound (falso MULTIPAGE) | Didascalia legata alla figura, falso split | Come il caso 1: nessuna fusione, didascalia letta come «Nota.» |
-| 3 | Delitti in prima pagina | 168-169 | Nota a marcatore-simbolo `*` + tabella statistica (falso MULTIPAGE che la protezione CG non intercetta) | La nota-`*` è distinta; la tabella non è una nota | Tabella + nota-`*` fuse in un unico segmento «Nota lunga.» che apre coi dati tabellari |
-| 4 | Diritto penale. Lineamenti di Parte speciale | 46-47 | MULTIPAGE VERO (continuazione bibliografica senza marcatore su B) — bersaglio storico | La nota si spezza a metà titolo bibliografico e continua su B | Testa letta troncata («Nota.»); coda = segmento NOTE orfano con innesco vuoto che arriva PRIMA della testa nell'ordine di lettura; `stitchedCrossPage=0` |
-| 5 | Codice penale … 2025 | 2518 sgg. (indice analitico-alfabetico) | Ordine a due colonne dense (coda-codici, territorio mai verificato) | Due colonne x0≈31/184; ordine corretto = colonna intera poi colonna | Flusso disordinato: sotto-voci staccate dalla voce-madre e fuori sequenza alfabetica, frammenti che aprono con soli numeri di pagina, sotto-voci classificate NOTE |
-| 6 | Rivista DPC 2-2018 | apparato a piè (es. p. 12) | Note sporgenti nel margine sinistro — caso di CONTROLLO (già risolto on-device da RivistaDpcPlugin) | Apparato recuperato: la rielaborazione non deve regredirlo | NOTE=255, MARGINAL_GLOSS=4, boundSamePage=1256, unboundMarkers=20 |
+| 1 | v34 | 254-255 | Didascalia di figura a testa di settore-note (controesempio di L1 SUCC) | La testa della banda bassa di B è didascalia, non coda della nota precedente | Nessuna fusione silenziosa (nota chiude pulita) ma la didascalia è un segmento NOTE autonomo annunciato «Nota.» |
+| 2 | v34 | 33-34 | Didascalia figure-bound (falso MULTIPAGE) | Didascalia legata alla figura, falso split | Come il caso 1: nessuna fusione, didascalia letta come «Nota.» |
+| 3 | v34 | 168-169 | Nota a marcatore-simbolo `*` + tabella statistica (falso MULTIPAGE che la protezione CG non intercetta) | La nota-`*` è distinta; la tabella non è una nota | Tabella + nota-`*` fuse in un unico segmento «Nota lunga.» che apre coi dati tabellari |
+| 4 | v36 | 46-47 | MULTIPAGE VERO (continuazione bibliografica senza marcatore su B) — bersaglio storico | La nota si spezza a metà titolo bibliografico e continua su B | Testa letta troncata («Nota.»); coda = segmento NOTE orfano con innesco vuoto che arriva PRIMA della testa nell'ordine di lettura; `stitchedCrossPage=0` |
+| 5 | v05 | 2518 sgg. (indice analitico-alfabetico) | Ordine a due colonne dense (coda-codici, territorio mai verificato) | Due colonne x0≈31/184; ordine corretto = colonna intera poi colonna | Flusso disordinato: sotto-voci staccate dalla voce-madre e fuori sequenza alfabetica, frammenti che aprono con soli numeri di pagina, sotto-voci classificate NOTE |
+| 6 | Rivista DPC v28 | apparato a piè (es. p. 12) | Note sporgenti nel margine sinistro — caso di CONTROLLO (già risolto on-device da RivistaDpcPlugin) | Apparato recuperato: la rielaborazione non deve regredirlo | NOTE=255, MARGINAL_GLOSS=4, boundSamePage=1256, unboundMarkers=20 |
 
-Casi MULTIPAGE veri di riserva (stesso fenomeno del caso 4): Lineamenti
-162-163, 480-481, 514-515, 770-771, 825-826, 899-900; Delitti 265-266; e la
-controprova di specificità Delitti 43-44 (continuazione vera con figura su B —
+Casi MULTIPAGE veri di riserva (stesso fenomeno del caso 4): v36
+162-163, 480-481, 514-515, 770-771, 825-826, 899-900; v34 265-266; e la
+controprova di specificità v34 43-44 (continuazione vera con figura su B —
 la rielaborazione NON deve spezzarla).
 
-Numeri di contorno della fotografia (content-free, dai dump): Delitti 1850
-segmenti, NOTE=268; Lineamenti 7336 segmenti, NOTE=645, cross-page=1; Rivista
+Numeri di contorno della fotografia (content-free, dai dump): v34 1850
+segmenti, NOTE=268; v36 7336 segmenti, NOTE=645, cross-page=1; Rivista
 DPC 4589 segmenti; Codice penale 43685 segmenti, NOTE=5340.
 
 Il gate è superato su un caso quando la lettura rielaborata, ascoltata con
 VoiceOver, è materialmente migliore della base on-device **e** i casi di
-controllo (n. 6, Delitti 43-44) non regrediscono; a corredo, i delta
+controllo (n. 6, v34 43-44) non regrediscono; a corredo, i delta
 content-free di `StructuralComparison`.
 
 ---
@@ -56,18 +56,18 @@ ScaboCore (stessa catena dell'app, parità provata: 4589/4589 segmenti
 identici col banco Simulatore sul volume di controllo), porta d'import di
 sviluppo nell'app (solo build Debug, assente per costruzione dalla Release —
 provato sul binario: 0 simboli in Release, 12 in Debug). Rete di fedeltà del
-fusore verde su tutti i casi (multinsieme di parole identico: Delitti 84.019,
-Lineamenti 392.979, Codice penale 1.675.938, DPC 212.601). Il confronto
+fusore verde su tutti i casi (multinsieme di parole identico: v34 84.019,
+v36 392.979, Codice penale 1.675.938, DPC 212.601). Il confronto
 content-free completo è in `ultrafocus_bench/fused/CONFRONTO.md` (workspace);
 i frammenti d'ascolto (coppie OGGI/NUOVA per 4 volumi) con procedura e
 scaletta sono in `ultrafocus_bench/fragments/`.
 
 | # | Caso | Prima (misurato) | Dopo (misurato) | Esito |
 |---|---|---|---|---|
-| 1 | Delitti 254-255, didascalia | segmento NOTE, innesco «Nota.» | BODY senza innesco; note 14 e 15 intatte (la 15 protetta dalla guardia-marcatore contro un mislabel docling reale) | **Migliora** |
-| 2 | Delitti 33-34, didascalia | NOTE, «Nota.» | BODY senza innesco | **Migliora** |
-| 3 | Delitti 168-169, tabella+nota-`*` | un segmento NOTE «Nota lunga.» (tabella e nota insieme) | BODY alla posizione di stampa, senza falso innesco; la nota-`*` NON è ancora una nota autonoma (servirebbe una capacità nel bind: registrata) | **Migliora a metà** |
-| 4 | Lineamenti 46-47, MULTIPAGE vero | testa troncata «Nota.» + coda orfana senza innesco che arriva PRIMA della testa | UNA nota ricucita «Nota lunga.» (135 parole), differita da regime; orfana sparita; rete parole IDENTICA | **Migliora nettamente** (il bersaglio storico) |
+| 1 | v34 254-255, didascalia | segmento NOTE, innesco «Nota.» | BODY senza innesco; note 14 e 15 intatte (la 15 protetta dalla guardia-marcatore contro un mislabel docling reale) | **Migliora** |
+| 2 | v34 33-34, didascalia | NOTE, «Nota.» | BODY senza innesco | **Migliora** |
+| 3 | v34 168-169, tabella+nota-`*` | un segmento NOTE «Nota lunga.» (tabella e nota insieme) | BODY alla posizione di stampa, senza falso innesco; la nota-`*` NON è ancora una nota autonoma (servirebbe una capacità nel bind: registrata) | **Migliora a metà** |
+| 4 | v36 46-47, MULTIPAGE vero | testa troncata «Nota.» + coda orfana senza innesco che arriva PRIMA della testa | UNA nota ricucita «Nota lunga.» (135 parole), differita da regime; orfana sparita; rete parole IDENTICA | **Migliora nettamente** (il bersaglio storico) |
 | 5 | CP indice analitico | 267 segmenti-voce annunciati «Nota.» e dislocati dal piazzamento | 0 voci-NOTE; voci attaccate e in alfabeto; 24 cifre di pagina RECUPERATE (la base le inghiottiva); nessun carattere perso | **Migliora** — con REPERTO: l'estrazione era GIÀ colonna-corretta; il male era il piazzamento delle false note, non l'ordine |
 | 6 | Rivista DPC (controllo) | — | flusso IDENTICO byte-per-byte (4.589 segmenti) | **Nessuna regressione** |
 
@@ -146,10 +146,10 @@ rifare il giudizio è `ultrafocus_bench/fusore/COME_RIFARE_IL_GIUDIZIO.md`.
 
 **Rete di delta sull'intero corpus (40 volumi, prima/dopo): 38 byte-identici.**
 Lettere+cifre identiche su tutti i 40. Divergono solo i due volumi Cortina,
-e ogni evento è stato giudicato: su Delitti ~50 soppressioni di falsi
+e ogni evento è stato giudicato: su v34 ~50 soppressioni di falsi
 «Nota.» (didascalie di figura, crediti delle illustrazioni, titoli di sezione
 maiuscoli collassati, code di paragrafo con la cifra di richiamo, code di
-continuazione) più lo split tabella/nota-`*`; su Pubblico ministero 4
+continuazione) più lo split tabella/nota-`*`; su v40 4
 soppressioni della stessa classe (code minuscole con cifra di richiamo).
 Nessuna nota vera ha perso l'annuncio; nessun punto di navigazione toccato
 (conteggi HEADING/ARTICLE_HEADER/TOC identici ovunque). Famiglie escluse:
@@ -160,10 +160,10 @@ un'esclusione).
 
 | # | Caso | La pagina dice | Base di oggi (pre-giro) | Ultrafocus/on-device ora | Verdetto |
 |---|---|---|---|---|---|
-| 1 | Delitti 254-255 | nota 14 chiusa; didascalia di figura; nota 15 | didascalia annunciata «Nota.» | didascalia senza annuncio, letta DOPO il paragrafo ricucito («senso.» intero); note 14/15 intatte | **Corrisponde la nuova** (certezza alta) — chiuso ON-DEVICE |
-| 2 | Delitti 33-34 | didascalia legata alla figura; il paragrafo del corpo prosegue oltre pagina | didascalia «Nota.»; paragrafo ricucito | didascalia senza annuncio dopo il paragrafo; «democrazia» ricucita | **Corrisponde la nuova** (alta) — chiuso ON-DEVICE |
-| 3 | Delitti 168-169 | tabella statistica (contenuto) + nota-`*` (nota vera) | un'unica «Nota lunga.» con tabella e nota insieme | tabella senza falso annuncio; **nota-`*` autonoma con «Nota.»** | **Corrisponde la nuova** (alta) — chiuso ON-DEVICE; residuo: la tabella resta ruolo NOTE muto (non-annuncio, non falso annuncio) |
-| 4 | Lineamenti 46-47 | **UNA** nota (12) che continua su p.47: verificato sulla stampa — le uniche righe a corpo-nota di p.47 sono le 7 della continuazione, senza marcatore e senza nessuna nota 13 sulla pagina → nessun rischio di due note fuse | testa troncata «Nota.» + coda orfana PRIMA della testa | nota logica ricucita e **frazionata da regime**: cella-testa «Nota lunga.» + 2 continuazioni mute contigue; orfana sparita | **Corrisponde la nuova** (alta, con verifica diretta della pagina sul rischio di fusione silenziosa) |
+| 1 | v34 254-255 | nota 14 chiusa; didascalia di figura; nota 15 | didascalia annunciata «Nota.» | didascalia senza annuncio, letta DOPO il paragrafo ricucito («senso.» intero); note 14/15 intatte | **Corrisponde la nuova** (certezza alta) — chiuso ON-DEVICE |
+| 2 | v34 33-34 | didascalia legata alla figura; il paragrafo del corpo prosegue oltre pagina | didascalia «Nota.»; paragrafo ricucito | didascalia senza annuncio dopo il paragrafo; «democrazia» ricucita | **Corrisponde la nuova** (alta) — chiuso ON-DEVICE |
+| 3 | v34 168-169 | tabella statistica (contenuto) + nota-`*` (nota vera) | un'unica «Nota lunga.» con tabella e nota insieme | tabella senza falso annuncio; **nota-`*` autonoma con «Nota.»** | **Corrisponde la nuova** (alta) — chiuso ON-DEVICE; residuo: la tabella resta ruolo NOTE muto (non-annuncio, non falso annuncio) |
+| 4 | v36 46-47 | **UNA** nota (12) che continua su p.47: verificato sulla stampa — le uniche righe a corpo-nota di p.47 sono le 7 della continuazione, senza marcatore e senza nessuna nota 13 sulla pagina → nessun rischio di due note fuse | testa troncata «Nota.» + coda orfana PRIMA della testa | nota logica ricucita e **frazionata da regime**: cella-testa «Nota lunga.» + 2 continuazioni mute contigue; orfana sparita | **Corrisponde la nuova** (alta, con verifica diretta della pagina sul rischio di fusione silenziosa) |
 | 5 | CP indice analitico | colonne alfabetiche, sotto-voci attaccate alla voce-madre | sotto-voci staccate/dislocate, 267 false «Nota.», cifre inghiottite | alfabeto monotono (sonda su cinque voci-madre consecutive con l'iniziale A), sotto-voci NEL segmento della voce-madre, 0 «Nota.», 24 cifre recuperate; navigazione identica (5622 ARTICLE_HEADER, heading invariati) | **Corrisponde la nuova** (alta) — rimedio via officina (rietichettatura docling-gated) |
 | 6 | Rivista DPC (controllo) | — | — | flusso identico byte-per-byte | **Nessuna regressione** |
 
@@ -171,17 +171,17 @@ un'esclusione).
 Codice penale (decine di finte note) — introdotta dalla prima versione della
 capacità, intercettata dalla rete di delta, curata con la guardia
 simbolo+testo, CP byte-identico dopo; (b) reperto preesistente scoperto dal
-giudizio: su Delitti la coda «137 sgg.» della nota 13 è annunciata «Nota.» da
+giudizio: su v34 la coda «137 sgg.» della nota 13 è annunciata «Nota.» da
 sola — over-split dell'apertura numerica su un riferimento di pagina a inizio
 riga, PREESISTENTE al giro (verificato sulla fotografia prima); il rimedio
-naturale è il salvataggio same-page già esistente ma gated all'Estratto —
+naturale è il salvataggio same-page già esistente ma gated su v13 —
 registrato in ULTRAFOCUS_INBOX, non toccato qui (regola d'oro).
 
 ---
 
 ## Terzo giro (2026-08-12) — tre difetti meccanici, una voce alla volta, giudice contro il PDF
 
-**Voce 1 — la tabella muta di Delitti 168-169: chiusa come NON-DIFETTO
+**Voce 1 — la tabella muta di v34 168-169: chiusa come NON-DIFETTO
 documentato.** Accertamento su pagina: la tabella è a 9,0 pt, le note vere a
 8-8,6 pt, il corpo a 11,5 — ma **le didascalie di figura sono anch'esse a
 9,0 pt**: qualunque promozione per taglia della banda 9 pt trascinerebbe le
@@ -196,8 +196,8 @@ guadagno a toccare.
 `2c4b356`). Pre-verifica: su pagina, «137 sgg.» è il riferimento «p. 137
 sgg.» andato a capo della nota 13 (le note della pagina sono 11-12-13);
 censimento corpus: **1146 candidati** `numero+minuscola` a inizio nota, il
-grosso su codici (736), Mandrioli (220), Riviste, Compendio, manuali;
-archeologia: il gate all'Estratto del salvataggio-per-identità era
+grosso su codici (736), v17-v20 (220), Riviste, v06, manuali;
+archeologia: il gate su v13 del salvataggio-per-identità era
 confinamento prudenziale senza misura (commit `2bd48b1`, «altrove no-op»).
 Estensione nella forma più stretta, calibrata da TRE giri di delta a 40
 volumi che hanno intercettato e curato due regressioni:
@@ -219,7 +219,7 @@ Delta finale: 14 volumi migliorano (code false fuse nelle teste, regimi
 aggiornati, corpi «Propo-|sto» risanati; su DPC il salvataggio ha SEPARATO
 tre note vere 13/15/16 che la base fondeva), zero token fabbricati, zero
 parole perse; neutro documentato: un numero di richiamo stampato («17»,
-Compendio) prima rimosso dal ramo coda-di-parola ora letto (default di
+v06) prima rimosso dal ramo coda-di-parola ora letto (default di
 prodotto). Famiglie escluse: **codici** (motivo sopra).
 
 **Voce 3 — soppressione dei falsi «Nota.» estesa (INBOX D.6-quinquies):
@@ -235,7 +235,7 @@ toccati, tutti a solo-innesco (zero parole); giudizio per classe sui 4394
 eventi dei codici: **zero note vere ammutolite** (nessun evento su aperture
 numero/simbolo/(simbolo)), soppressioni solo su code di continuazione
 (1785+1274), voci d'indice «— …» (180+13), tavole/etichette/titoli collassati
-(«ALLEGATI», «TRIBUNALE COLLEGIALE»…) e frammenti; su DeJure e su Elementi
+(«ALLEGATI», «TRIBUNALE COLLEGIALE»…) e frammenti; su DeJure e su v12
 UE il riconoscitore `(*)` ha RESTITUITO l'annuncio a note editoriali vere che
 la soppressione generica ammutoliva. Le 267 voci-NOTE dell'indice analitico
 del CP ora sono mute (il dislocamento da piazzamento resta materia
@@ -243,7 +243,7 @@ officina/plugin codici, come da INBOX).
 
 **Verifiche trasversali di fine giro:** punti di navigazione
 (HEADING/ARTICLE_HEADER/TOC/INDEX/CHAPTER_SUMMARY) invariati su **40/40**
-volumi; volume di controllo **Marotta byte-identico** sull'intero giro;
+volumi; volume di controllo **v23 byte-identico** sull'intero giro;
 lettere+cifre mai perse su alcun volume; ScaboCore 589/589 e ScaboApp verdi a
 ogni passo. Sull'intero giro cambiano 19 volumi su 40, tutti nelle classi
 giudicate sopra.
@@ -270,8 +270,8 @@ on-device, commit `ba2c2b5`).** Estrattore delta a 40 volumi ricostruito
 riprende dopo «Cass.»/«C. Cost.» apre solo se è una DATA → predicato condiviso
 `noteTailContinuesHead`, set `{cass, cost}`. Sentinella cercata e neutralizzata
 per costruzione (una nota nuova non inizia mai con una data nuda: «39 van der
-Esempio», esempio inventato della forma, non è una data). Rete di delta: **16 fusioni, tutte Mandrioli 3 (9) e 4
-(7)** + 4 su EdD; 37/40 byte-identici (Estratto e codici compresi); attrezzo
+Esempio», esempio inventato della forma, non è una data). Rete di delta: **16 fusioni, tutte v19 (9) e v20
+(7)** + 4 su EdD; 37/40 byte-identici (v13 e codici compresi); attrezzo
 token-fabbricati = **0 fabbricati, 0 parole perse/comparse**; navigazione
 invariata; ScaboCore 589/589. Chiude INBOX D.6-quater.
 
@@ -329,7 +329,7 @@ soglia minima, i 7 flag automatici (tutti falsi allarmi: `lett. a)` inline,
 **Delta a 40 volumi: 38 byte-identici** (solo i 2 codici cambiano, gated).
 Navigazione articoli **corretta**: 10 testatine del penale risanate (da mangled
 tipo «7. …termine1. Rubrica…», esempio inventato della forma, a pulite), **+3 articoli del civile
-RECUPERATI** (erano nascosti dentro testatine mangled). Estratto e Marotta
+RECUPERATI** (erano nascosti dentro testatine mangled). v13 e v23
 byte-identici. Cura **45 penale + 16 civile** pagine; residuo desync **16 + 8**
 (dichiarato, non peggiorato: identità sulle pagine escluse). ScaboCore 589/589.
 La causa a monte (desync PDFKit A.5) resta la sola parte scoperta, ed è materia
@@ -351,8 +351,8 @@ union-artifact (PDFKit fonde due righe fisiche e mis-posiziona la seconda a
 sinistra: «zione…» a 183.5 corretta, coda «mente…» a 157.8; oracolo conferma
 183.5), 1 tabella di corrispondenza (PDFKit sposta «Articolo» di −70pt). Il
 censimento cross-corpus della firma conferma il carattere **sistemico e
-cross-producer** (61 righe su EdD OCR, 25 su Costituzionale, 17 su Torrente, 16
-su Patriarca…): è un artefatto di `PDFSelection.bounds`/`attributedString` di
+cross-producer** (61 righe su EdD OCR, 25 su v38, 17 su v30, 16
+su v27…): è un artefatto di `PDFSelection.bounds`/`attributedString` di
 PDFKit, non dei codici.
 
 **Movimento 2 — nessuna via on-device sicura nel ramo codici.** Tentate e

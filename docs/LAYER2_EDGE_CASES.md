@@ -178,7 +178,7 @@ entries follow.
 - **(15) [P2 — latent, HIGH on first PDF corpus] No artifact/anchor filtering.**
   `buildBaseSegments` would voice `ARTIFACT_*`, `BOOK_PAGE_ANCHOR`,
   `CROSS_REFERENCE`, `UNCLASSIFIED`. Invisible on XML/EPUB (zero artifacts) but
-  the 13 PDF plugins emit thousands (Marrone: 693 footers, 1473 anchors, 1489
+  the 13 PDF plugins emit thousands (v24: 693 footers, 1473 anchors, 1489
   cross-refs). Add a skip-set mirroring `quickConsult`'s `COLLAPSED_ROLES`. (Axis 3.)
 - **(16) [P2] `LIST_ITEM` has no list semantics anywhere** (10.6% of all
   segments, 17/24 docs). Falls through to body font and carries no "elemento N" /

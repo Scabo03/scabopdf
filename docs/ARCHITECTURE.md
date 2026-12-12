@@ -53,8 +53,8 @@ These principles govern every decision in this document. They are non-negotiable
 - **Conservation over correction**: the extraction pipeline never discards content during extraction. Classification decisions happen later and conservatively (`UNCLASSIFIED` is preferred over silent loss).
 - **Profile-driven dispatch**: every document is profiled before parsing. The profile dictates which parser, which post-processing, which categories, which layouts are available. Plugin-based architecture (see § 2 and § 4).
 - **Reversibility of cleaning**: any text transformation (de-hyphenation, OCR substitution) is logged, declarable to the user, and reversible. The original form is always preserved alongside the normalized form.
-- **Tipographic reconstruction primary, embedded outline secondary**: empirical evidence from the corpus shows embedded outlines are unreliable (Marrone affidabile, Torrente malformato, Mandrioli incompleto, Mosconi/Patriarca/Tesauro assenti). Outlines are validated against, not relied upon.
-- **Pattern over signature for headings**: when typographic signatures collide between body and heading (Torrente, Mosconi, Tesauro), regex on text content is the primary trigger; signature is the secondary check.
+- **Tipographic reconstruction primary, embedded outline secondary**: empirical evidence from the corpus shows embedded outlines are unreliable (v24 affidabile, v30 malformato, v17-v20 incompleto, v26/v27/v32 assenti). Outlines are validated against, not relied upon.
+- **Pattern over signature for headings**: when typographic signatures collide between body and heading (v30, v26, v32), regex on text content is the primary trigger; signature is the secondary check.
 - **Layout availability is per-document**: not every layout applies to every document. The profile declares `layouts_disabled` with reason. The frontend respects this and informs the user accessibly.
 
 ---
@@ -184,7 +184,7 @@ scabopdf/
 
 Every PDF entering the pipeline goes through a profiling phase **before** any parsing decision. Without it, the pipeline would apply rigid rules to documents that disagree about typographic conventions, structural assumptions, and apparatus organization.
 
-The corpus shows that no two profiles share all properties. Even when pipelines are identical (Mosconi and Tesauro both use Adobe InDesign CS6 + PDF Library 10.0.1), the editorial product can be radically different (treatise with three parallel apparatuses vs compendium with no apparatus at all). Profiling resolves this ambiguity at the entry point.
+The corpus shows that no two profiles share all properties. Even when pipelines are identical (v26 and v32 both use Adobe InDesign CS6 + PDF Library 10.0.1), the editorial product can be radically different (treatise with three parallel apparatuses vs compendium with no apparatus at all). Profiling resolves this ambiguity at the entry point.
 
 ### 2.2 Profile detection algorithm
 
@@ -206,7 +206,7 @@ The detection produces a `DocumentProfile` object containing:
 3. **Page geometry**: A4 vs tascabile vs Letter US vs editorial 481×680. Corroborating signal.
 4. **Producer + creator metadata**: corroborating only. Documented to be unreliable when used alone (EdD § 12.1, BIC § 2 of `ANALYSIS_MARRONE.md`).
 5. **Embedded outline presence + structure**: corroborating. Outlines are unreliable when used alone.
-6. **Specific structural markers**: filigree text ("Versione riservata Biblioteca It. Ciechi"), banner BD700x300 (codici), `Pag. N-M` footer (BIC), `ARTIFACT_STAMP` (Tesauro), language metadata.
+6. **Specific structural markers**: filigree text ("Versione riservata Biblioteca It. Ciechi"), banner BD700x300 (codici), `Pag. N-M` footer (BIC), `ARTIFACT_STAMP` (v32), language metadata.
 
 ### 2.4 Plugin registry
 
@@ -278,7 +278,7 @@ The pipeline ships with thirteen corpus profiles plus the `unknown_generic` fall
 - `manuale_bic`, `manuale_giuffre_diretto`, `manuale_utet_wolterskluwer`, `manuale_zanichelli_giuridica`, `manuale_giappichelli`, `compendio_utet`
 - `unknown_generic` (fallback)
 
-The `personal_transcription` profile (Imprenditore-style Google Docs OCR) is recognized by the detector and rejected at entry with a guided message; it does not have a parser plugin.
+The `personal_transcription` profile (v31-style Google Docs OCR) is recognized by the detector and rejected at entry with a guided message; it does not have a parser plugin.
 
 ### 2.6 Profiling output
 
@@ -337,13 +337,13 @@ A separate flat list of `Block` objects preserves the PyMuPDF block boundaries (
 ### 3.4 Image and drawing handling
 
 - Image blocks are recorded in metadata (`page.has_images`, count, bbox) but their raster content is discarded. Exception: scanned PDFs (Acrobat Paper Capture) have one full-page image per page; these are recorded as a structural signal for `enciclopedia_storica` profile detection but never processed.
-- Drawings (paths, lines) are recorded only when relevant: horizontal rules separating notes from body (Giappichelli, Mosconi), used as fallback cues. Otherwise discarded.
+- Drawings (paths, lines) are recorded only when relevant: horizontal rules separating notes from body (Giappichelli, v26), used as fallback cues. Otherwise discarded.
 
 ### 3.5 Encoding handling
 
 - PyMuPDF handles Type 1, TrueType, and CID fonts transparently for most cases.
 - Custom encoding without CMap can produce garbled text. The profiling phase flags this as a warning in `DocumentProfile.warnings`.
-- The Mandrioli case (SimonciniGaramondStd Type 1C with Custom encoding) extracts cleanly; this is the expected baseline.
+- The v17-v20 case (SimonciniGaramondStd Type 1C with Custom encoding) extracts cleanly; this is the expected baseline.
 
 ### 3.6 Extraction checklist
 
@@ -391,11 +391,11 @@ class SemanticCategory(str, Enum):
     # Apparatus
     NOTE = "NOTE"                     # footnote, end-of-paragraph note
     NOTE_CONTINUATION = "NOTE_CONTINUATION"
-    MARGINAL_HEADING = "MARGINAL_HEADING"   # Torrente/Mosconi mini-summary
-    MARGINAL_GLOSS = "MARGINAL_GLOSS"       # Mandrioli AGaramondPro glosses
-    EXAMPLE_BOX = "EXAMPLE_BOX"             # Mosconi italic 9pt boxes
-    CHAPTER_SUMMARY = "CHAPTER_SUMMARY"     # Patriarca/Mandrioli/Tesauro
-    TOC_GENERAL = "TOC_GENERAL"             # Tesauro front-matter index
+    MARGINAL_HEADING = "MARGINAL_HEADING"   # v30/v26 mini-summary
+    MARGINAL_GLOSS = "MARGINAL_GLOSS"       # v17-v20 AGaramondPro glosses
+    EXAMPLE_BOX = "EXAMPLE_BOX"             # v26 italic 9pt boxes
+    CHAPTER_SUMMARY = "CHAPTER_SUMMARY"     # v27/v17-v20/v32
+    TOC_GENERAL = "TOC_GENERAL"             # v32 front-matter index
     INDEX_ENTRY = "INDEX_ENTRY"             # alphabetical analytical index
     EDITORIAL_NOTE = "EDITORIAL_NOTE"       # asterisk notes (Dottrina DeJure)
 
@@ -424,13 +424,13 @@ class SemanticCategory(str, Enum):
     LIST_ITEM = "LIST_ITEM"
 
     # Anchors and metadata-only
-    BOOK_PAGE_ANCHOR = "BOOK_PAGE_ANCHOR"   # Marrone Verdana 1pt invisible
+    BOOK_PAGE_ANCHOR = "BOOK_PAGE_ANCHOR"   # v24 Verdana 1pt invisible
 
     # Artifacts (excluded from rendering, kept in JSON for reference)
     ARTIFACT_RUNNING_HEADER = "ARTIFACT_RUNNING_HEADER"
     ARTIFACT_FOOTER = "ARTIFACT_FOOTER"
     ARTIFACT_FILIGREE = "ARTIFACT_FILIGREE"
-    ARTIFACT_STAMP = "ARTIFACT_STAMP"        # Tesauro pre-print stamp
+    ARTIFACT_STAMP = "ARTIFACT_STAMP"        # v32 pre-print stamp
     ARTIFACT_PAGE_HEADER = "ARTIFACT_PAGE_HEADER"
     EMPTY_PAGE = "EMPTY_PAGE"
 
@@ -448,7 +448,7 @@ These heuristics run before profile-specific classification:
 
 - **Page header/footer zones**: blocks entirely within the top 8% or bottom 8% of the page, with low character count (<100 chars), are candidates for `ARTIFACT_*`. Profile plugin confirms.
 - **Superscript flag (bit 0)**: span with superscript flag and short numeric content → `CROSS_REFERENCE` candidate.
-- **Tiny font sizes (<2pt)**: `BOOK_PAGE_ANCHOR` candidate (Marrone-style invisible anchors).
+- **Tiny font sizes (<2pt)**: `BOOK_PAGE_ANCHOR` candidate (v24-style invisible anchors).
 - **Empty pages**: pages with zero text spans → `EMPTY_PAGE`.
 - **Filigree detection**: text spanning the entire page width near the top, large font (>12pt), containing copyright keywords → `ARTIFACT_FILIGREE`.
 
@@ -456,16 +456,16 @@ These heuristics run before profile-specific classification:
 
 The plugin refines and extends. Examples from corpus:
 
-- **Marrone**: `Verdana,Bold 12.0pt color #ff0000 text == "Note"` → `SECTION_LABEL` for note section start.
-- **Torrente**: blocks with first span `MScotchRoman 7.5pt` in margin → `MARGINAL_HEADING`.
-- **Mosconi**: blocks with first span `TimesTenLTStd-Italic 9.0pt` and `bbox.x ≥ 80` → `EXAMPLE_BOX`. With `bbox.x < 80` → `MARGINAL_HEADING`.
-- **Mandrioli**: spans with font `AGaramondPro-BoldItalic 8.5pt` and `bbox.x < 50` → `MARGINAL_GLOSS`.
-- **Tesauro**: spans with font `TimesTen-Roman 8.5pt` containing `»` symbol → `TOC_GENERAL`.
+- **v24**: `Verdana,Bold 12.0pt color #ff0000 text == "Note"` → `SECTION_LABEL` for note section start.
+- **v30**: blocks with first span `MScotchRoman 7.5pt` in margin → `MARGINAL_HEADING`.
+- **v26**: blocks with first span `TimesTenLTStd-Italic 9.0pt` and `bbox.x ≥ 80` → `EXAMPLE_BOX`. With `bbox.x < 80` → `MARGINAL_HEADING`.
+- **v17-v20**: spans with font `AGaramondPro-BoldItalic 8.5pt` and `bbox.x < 50` → `MARGINAL_GLOSS`.
+- **v32**: spans with font `TimesTen-Roman 8.5pt` containing `»` symbol → `TOC_GENERAL`.
 - **Codici Giuffrè**: applies the priority rules of `ANALYSIS_GIUFFRE_CODICI.md` § 3.1.
 
 ### 4.6 Pattern-over-signature rule for headings
 
-When the same typographic signature is used for both body and heading (Torrente capitoli, Mosconi capitoli, Tesauro paragrafi L1 vs L2), the regex pattern on text is the **primary** trigger:
+When the same typographic signature is used for both body and heading (v30 capitoli, v26 capitoli, v32 paragrafi L1 vs L2), the regex pattern on text is the **primary** trigger:
 
 - `^CAPITOLO\s+[IVXLCDM]+(?:-BIS|-TER)?\b` → chapter heading
 - `^Capitolo\s+(Primo|Secondo|...|Settimo|Ottavo|...)$` → chapter heading (Italian ordinals)
@@ -518,9 +518,9 @@ After classification, blocks of class `HEADING_1`, `HEADING_2`, `HEADING_3`, `HE
 
 Embedded outline (when present and validated) corroborates the tree but does not override tipographic reconstruction. Discrepancies are logged in `Document.warnings`.
 
-### 5.4 Multi-volume container handling (BIC Marrone)
+### 5.4 Multi-volume container handling (BIC v24)
 
-The Marrone PDF concatenates 5 BIC volumes. Reconstruction:
+The v24 PDF concatenates 5 BIC volumes. Reconstruction:
 
 1. Detect volume boundaries via repeated `Abbreviazioni principali` heading + frontespizio Verdana 24pt.
 2. Treat the 5 volumes as a single logical document with `bic_volume_metadata: {volume: N, original_pages: [a, b]}` per page.
@@ -561,11 +561,11 @@ Notes carry a number (e.g., `(1)`, `(2)`). The body contains cross-references to
 
 **Disambiguation for repeated note numbers**:
 
-- Notes restart numbering per chapter (Marrone, Mosconi, Mandrioli) or per article (codici Giuffrè).
+- Notes restart numbering per chapter (v24, v26, v17-v20) or per article (codici Giuffrè).
 - The chapter/article scope is determined from the hierarchy tree.
 - If two notes with the same number exist in different scopes, the cross-reference binds to the one in its enclosing scope.
 
-### 6.2 Cross-page note merging (Mandrioli, encyclopedia moderna)
+### 6.2 Cross-page note merging (v17-v20, encyclopedia moderna)
 
 Notes that overflow to the next page are detected by the rule: the first note block of page N+1 does not start with `(N)` marker.
 
@@ -578,7 +578,7 @@ Notes that overflow to the next page are detected by the rule: the first note bl
 
 This is implemented as a generic post-processing step but only enabled when the profile declares `merge_cross_page_notes` in its `post_processing` list.
 
-### 6.3 Marginal heading positioning (Torrente, Mosconi)
+### 6.3 Marginal heading positioning (v30, v26)
 
 Marginal headings annotate the body line they are vertically aligned with. Resolution:
 
@@ -588,9 +588,9 @@ Marginal headings annotate the body line they are vertically aligned with. Resol
 
 The rendering layer (Layer 2) inserts the marginal heading inline before the bound body line in Layout 1, exposes it via the rotor in Layout 2, and renders it as a side banner in Layout 3.
 
-### 6.4 Marginal ellipsis recomposition (Mosconi)
+### 6.4 Marginal ellipsis recomposition (v26)
 
-13% of Mosconi marginal headings are segmented across pages with `...` markers.
+13% of v26 marginal headings are segmented across pages with `...` markers.
 
 **Algorithm**:
 
@@ -602,12 +602,12 @@ Enabled only when profile declares `recompose_marginal_ellipsis` in post-process
 
 ### 6.5 Box association to body
 
-Boxes (Mosconi `EXAMPLE_BOX`) are inserted in the body flow at the position they physically occupy in the PDF. The resolver:
+Boxes (v26 `EXAMPLE_BOX`) are inserted in the body flow at the position they physically occupy in the PDF. The resolver:
 
 1. Treats each box as a structural sibling of body paragraphs within the enclosing paragraph hierarchy.
 2. Records the box's reading order position within the parent section.
 
-### 6.6 Marginal gloss association (Mandrioli)
+### 6.6 Marginal gloss association (v17-v20)
 
 Glosses annotate notes, not body. Resolution:
 
@@ -1041,7 +1041,7 @@ scabopdf-extract <input.pdf> <output.json> [--profile <id>] [--verbose] [--stric
 
 ### 9.3 Output file naming convention
 
-By default, the output JSON is named after the PDF: `mosconi-campiglio-vol1.pdf` → `mosconi-campiglio-vol1.scabopdf.json`. The `.scabopdf.json` suffix is reserved.
+By default, the output JSON is named after the PDF: `v26.pdf` → `v26.scabopdf.json`. The `.scabopdf.json` suffix is reserved.
 
 ### 9.4 Performance budget
 
@@ -1137,10 +1137,10 @@ All four layouts share:
 
 - Linear flow: heading → body → notes (after the relevant unit) → next heading.
 - For codici: section/capo heading → article number + rubrica → commi in sequence → all notes in numeric order → procedural block.
-- For manuals with notes per chapter (Marrone, Mandrioli): user choice between (a) BIC-style notes at end of paragraph, (b) accumulated notes at end of chapter. Default: end of paragraph (preserves the Marrone/Mandrioli editorial intent).
-- For Mosconi: notes at end of paragraph. Boxes inline at their PDF position with acoustic introduction.
+- For manuals with notes per chapter (v24, v17-v20): user choice between (a) BIC-style notes at end of paragraph, (b) accumulated notes at end of chapter. Default: end of paragraph (preserves the v24/v17-v20 editorial intent).
+- For v26: notes at end of paragraph. Boxes inline at their PDF position with acoustic introduction.
 - For DeJure massime: title → body → referral → fonte (reordered per `ANALYSIS_DEJURE_MASSIME.md` § 11).
-- Marginal headings (Torrente, Mosconi) inserted inline before their bound body line, with brief acoustic differentiation (light voice change, no pause).
+- Marginal headings (v30, v26) inserted inline before their bound body line, with brief acoustic differentiation (light voice change, no pause).
 
 ### 11.3 Layout 2 — Consultazione Rapida
 
@@ -1152,8 +1152,8 @@ All four layouts share:
 - Notes collapsed into a one-line summary by default; expandable on demand via VoiceOver action.
 - Procedural block synthesized in one line.
 - Marginal headings exposed via the rotor for navigation ("naviga per nota marginale").
-- Chapter summaries (Patriarca, Mandrioli, Tesauro) become primary navigation indices.
-- TOC_GENERAL (Tesauro) becomes the navigable index.
+- Chapter summaries (v27, v17-v20, v32) become primary navigation indices.
+- TOC_GENERAL (v32) becomes the navigable index.
 
 ### 11.4 Layout 3 — Struttura Visibile
 
@@ -1163,7 +1163,7 @@ All four layouts share:
 
 - Hierarchical heading levels rendered with progressive indentation and visual separators.
 - Marginal headings as side banners in Steel Blue `#4A8FA8`.
-- Boxes (Mosconi) framed with Antique Gold `#B8922A` accent.
+- Boxes (v26) framed with Antique Gold `#B8922A` accent.
 - Notes at end of section with explicit visual separator banner.
 - Color usage strictly from `SPECS.md` § A.2 palette; never re-uses original document colors (BIC palette gets remapped while preserving 4-level distinction).
 
@@ -1186,13 +1186,13 @@ All four layouts share:
 - **C** (`500–1500` chars): full audio ducking, voice 30–90 sec, optional pause-marker between open and close.
 - **D** (`≥ 1500` chars): full ducking, voice > 90 sec, **mandatory pause-marker + distinct accent acoustic** to signal exceptional length. **User option available**: postpone D-regime notes to end of section.
 
-The boxes (Mosconi) are treated as `EXAMPLE_BOX` and follow the same regime rules based on their `char_count`. Given that 23% of Mosconi boxes are regime D, the postpone-to-end-of-section option is enabled by default for `manuale_utet_wolterskluwer` profile.
+The boxes (v26) are treated as `EXAMPLE_BOX` and follow the same regime rules based on their `char_count`. Given that 23% of v26 boxes are regime D, the postpone-to-end-of-section option is enabled by default for `manuale_utet_wolterskluwer` profile.
 
-The marginal glosses (Mandrioli) are `accessibilityElementsHidden` in Layout 4 to avoid disrupting note flow.
+The marginal glosses (v17-v20) are `accessibilityElementsHidden` in Layout 4 to avoid disrupting note flow.
 
 ### 11.6 Layout disabling
 
-If a profile declares `layouts_disabled` containing L4 (Patriarca, Tesauro, Torrente when no notes exist), the layout selector shows L4 grayed out with the reason. Selecting it produces no error but shows an accessible suggestion to choose another layout.
+If a profile declares `layouts_disabled` containing L4 (v27, v32, v30 when no notes exist), the layout selector shows L4 grayed out with the reason. Selecting it produces no error but shows an accessible suggestion to choose another layout.
 
 ### 11.7 Rendering checklist
 
@@ -1203,8 +1203,8 @@ If a profile declares `layouts_disabled` containing L4 (Patriarca, Tesauro, Torr
 - [ ] Implement note grouping logic for multi-reference sentences (Layout 4)
 - [ ] Implement postpone-to-end-of-section option for D-regime notes
 - [ ] Implement disabled-layout indicator with accessible reason
-- [ ] Implement marginal heading inline insertion (Torrente, Mosconi) with acoustic differentiation
-- [ ] Implement gloss hiding in Layout 4 (Mandrioli)
+- [ ] Implement marginal heading inline insertion (v30, v26) with acoustic differentiation
+- [ ] Implement gloss hiding in Layout 4 (v17-v20)
 - [ ] Implement DeJure massima reordering (title → body → referral → fonte)
 - [ ] Implement BIC color remapping to ScaboPDF palette
 - [ ] Implement BIC volume deduplication in rendering (skip repeated Abbreviazioni)
@@ -1392,7 +1392,7 @@ For each fixture, record processing time on a reference machine. CI fails if any
 
 ### Layer 2 Generic plugin — gaps measured on-device (2026-05-31)
 
-First objective on-device measurements (real PDFKit + the size-only Generic plugin, via `ScaboPDFExtractionTests`; the PyMuPDF proxy is retracted) surfaced concrete debts on the 7 fixtures: (D1) Generic collapses on Giappichelli Vol. IV (7694 HEADING_3 / 4 NOTE); (D2) running headers/footers become HEADING_2 ~1 per page (Torrente 1560); (D3) NOTE fragmentation → MICRO-dominated (Marrone 670/670); (D4) **colour is invisible** — the extractor carries only text+fontSize+bold, so the colour-coded Marrone (BIC) is mis-read; (D5) extraction ~9–12 ms/page; (D6) line-granularity, not span. The architectural fork (decision pending): improve the Generic within the current bridge vs enrich the Swift extractor to per-span `size/bold/colour/bbox`. See `docs/LAYER2_TEST_FRAMEWORK.md` and the `project-pdf-native-backend` memory.
+First objective on-device measurements (real PDFKit + the size-only Generic plugin, via `ScaboPDFExtractionTests`; the PyMuPDF proxy is retracted) surfaced concrete debts on the 7 fixtures: (D1) Generic collapses on Giappichelli Vol. IV (7694 HEADING_3 / 4 NOTE); (D2) running headers/footers become HEADING_2 ~1 per page (v30 1560); (D3) NOTE fragmentation → MICRO-dominated (v24 670/670); (D4) **colour is invisible** — the extractor carries only text+fontSize+bold, so the colour-coded v24 (BIC) is mis-read; (D5) extraction ~9–12 ms/page; (D6) line-granularity, not span. The architectural fork (decision pending): improve the Generic within the current bridge vs enrich the Swift extractor to per-span `size/bold/colour/bbox`. See `docs/LAYER2_TEST_FRAMEWORK.md` and the `project-pdf-native-backend` memory.
 
 ### Error handling
 

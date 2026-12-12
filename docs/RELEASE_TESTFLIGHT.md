@@ -9,7 +9,10 @@ chiede o lo conferma, ogni volta (`CLAUDE.md`, «Commit & push workflow»).
 **Stato delle build** (da aggiornare a ogni caricamento, insieme alla riga di stato del CARRYOVER):
 **iPad** — ultima build **70** (2026-12-09, commit `1d046fa`), prossima **71**. **Mac** — ultima build **7** (2026-12-09, commit
 `1d046fa`; solo tester interni), prossima **8**; la build 2 (2026-11-18, commit `d4d4d60`) ha la revisione beta per il gruppo esterno
-«ScaboPDF Prova esterna» approvata (campo 2026-11-22, riverificata il 2026-11-28: BETA_APPROVED).
+«ScaboPDF Prova esterna» approvata (campo 2026-11-22, riverificata il 2026-11-28: BETA_APPROVED). Lettura in sola lettura del
+2026-12-12: la 70 dell'iPad e la 7 del Mac sono VALID, coi dettagli beta, ai tester interni (IN_BETA_TESTING; il gruppo interno
+riceve tutte le build), non inviate agli esterni, e scadono il 9 marzo 2027; agli esterni restano la 65 dell'iPad (scade l'8 febbraio
+2027) e la 2 del Mac (scade il 16 febbraio 2027).
 *[Fino al 21 novembre questa riga diceva ancora «ultima 1, prossima 2» per il Mac: una svista del giro della build 2, corretta.]*
 
 > Storia del metodo: una versione molto vecchia di questa nota ipotizzava «Xcode GUI Archive→Distribute»; era sbagliata. Il
@@ -266,13 +269,13 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   `docs/CARRYOVER.md` § STATO 2026-06-24); **build 10 il 2026-06-24** (furniture per le
   testatine correnti di capitolo nel Generic: la riga più in alto, ancorata, ricorrente su
   ≥3 pagine è rimossa anche sotto il 15% — toglie la fetta più grossa del rumore "Nota."
-  falso su tutti i volumi, zero falsi positivi sul corpo, apparato/Marotta invariati);
+  falso su tutti i volumi, zero falsi positivi sul corpo, apparato/v23 invariati);
   **build 11 il 2026-06-25** (mattone 2 — continuità del corpo attraverso le pagine:
   de-sillabazione + nota tenuta fuori dalla frase, commit `9487c8b`); **build 12 il 2026-06-25**
   (mattone 3 — coda di parola spezzata classificata NOTE ricucita, commit `b7b5300`);
   **build 13 il 2026-06-26** (consolidamento tronco: i 3 mattoni + le 2 famiglie pulite
   SOMMARIO→CHAPTER_SUMMARY e struttura→HEADING, commit `c0561e8`); **build 14 il 2026-06-28**
-  (focus Estratto: titoli di capitolo+paragrafo via taglia+struttura gated `isEstrattoChrome`,
+  (focus v13: titoli di capitolo+paragrafo via taglia+struttura gated `isEstrattoChrome`,
   commit `50f23a6`; + apparato denso — ricucitura note per identità cross-page/same-page +
   reclassify testatina corrente, falsi-"Nota." 240→52 con anti-fusione 0, commit `2bd48b1`;
   `UPLOAD SUCCEEDED`, Delivery UUID `92dc26b4-3d56-48c8-b220-8320457476b3`).
@@ -347,7 +350,7 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   ostacolato — indicatore di scorrimento disattivato §2.2 (`c96dafe`); parser AKN Swift in ScaboCore,
   parità 13/13 sui baseline N-* (`28e241b`); rifinitura segmenti AKN, i tre attriti del gate
   (`fbf6ab2`); import + persistenza di prima classe — picker `.xml`, orchestratore parallelo
-  `AknDocumentProcessor`, campo `ArchivedDocument.sourceKind` (`a99c3ba`). Percorso PDF/Estratto
+  `AknDocumentProcessor`, campo `ArchivedDocument.sourceKind` (`a99c3ba`). Percorso PDF/v13
   intatti (file nuovi, confluenza su `ScabopdfDocument`). **Numero confermato = 35**: al giro di
   enablement TestFlight del 2026-07-09 `latest_testflight_build_number` ha restituito 35 come ultima
   presente prima dell'upload — chiude la ricostruzione "~35" con il dato reale.
@@ -580,7 +583,7 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   (`ProcessingChain.cureLevel` resta 58): nessuna offerta «Lettura migliore disponibile». Reti sul codice della build
   (`f9f49de`, due generazioni, catture riusate): letture identiche al byte alla build 59 (0 differenze su 260 file del
   runner e su 312 della catena dell'iPad, per generazione), iPad e Mac identici 52/52, annotazioni uguali alla build 59,
-  risorse visive 110 su 110 al posto registrato, Marotta identico; correttezza della ricerca 7.501/7.501 (iOS 27) e
+  risorse visive 110 su 110 al posto registrato, v23 identico; correttezza della ricerca 7.501/7.501 (iOS 27) e
   7.498/7.498 (iOS 26.5) con la prova al contrario rossa. Suite intere sul codice della build: `validate.sh` (iPhone 16 iOS
   26.5) ScaboCore 1.016 e prove dell'app verdi; iPhone 16 iOS 27 216 (15 saltate) e 36 (2 saltate); iPad iOS 27 216 (15) e
   36; iPad iOS 26.5 216 (15) e 36 (4); 0 cadute; split 5/5; ScaboChain 8, ScaboPageStructure 19 (1 saltato), ScaboMac 65
@@ -601,7 +604,7 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   note_tester`, exit 0). Nessuna cura di lettura nuova (`ProcessingChain.cureLevel` resta 58): il salto si calcola nella
   vista e la lettura non cambia, quindi nessuna offerta «Lettura migliore disponibile». Reti prima del caricamento (due
   generazioni, codice `b07ba15`; dopo, nessuna riga cambiata nella catena né nei pacchetti fino al commit della build):
-  doppia rete delle generazioni exit 0 (Marotta identico; risorse visive 110 su 110 al posto registrato, prova al
+  doppia rete delle generazioni exit 0 (v23 identico; risorse visive 110 su 110 al posto registrato, prova al
   contrario 201/201); letture identiche al byte alla build 58 (0 differenze su 260 file del runner e su 312 della catena
   dell'iPad, per generazione); iPad e Mac identici al byte 52/52; annotazioni 416 righe verdi per generazione con le tre
   prove al contrario, 0 sbagliati. Suite intere sul codice finale `63db679`: `validate.sh` (iPhone 16 iOS 26.5)
@@ -617,7 +620,7 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   e il caricamento): fermati per PID; a fine caricamento si controlla con `pgrep -fl "^/usr/bin/log stream"`. Prossimo
   numero: 60.
 - **Build 58 — 2026-10-18, commit `a43243c` (giro «chiusura del capitolo note e pulizia del repo»: le 13 note dei
-  Mandrioli spezzate vicino a una glossa a margine ricucite con la glossa al suo posto (659 → 672 ricuciture), la rete
+  volumi v17-v20 spezzate vicino a una glossa a margine ricucite con la glossa al suo posto (659 → 672 ricuciture), la rete
   delle risorse visive che giudica anche il posto, testo dei volumi tolto dall'albero del repo; `docs/CARRYOVER.md` STATO
   del 2026-10-18, `LAYER2_PRODUCT_DECISIONS.md` § 7.3 e § 12.12).** `fastlane beta` exit 0 (Xcode 27.1):
   `CURRENT_PROJECT_VERSION` 58 (calcolato dalla corsia, `SCABO_BUILD_NUMBER` tolto), EXPORT SUCCEEDED alle 18:42:21,
@@ -626,9 +629,9 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   Connect. Verifica in sola lettura con la chiave API (`ricucitura/strumenti/asc_build_56.rb 58`): build 58 VALID, «Cosa
   testare» (it) di 3.098 caratteri identico a `app/ios/fastlane/COSA_TESTARE.txt` (provato prima con `fastlane
   note_tester`, exit 0). Reti prima del caricamento (due generazioni): doppia rete delle generazioni exit 0 dopo ogni
-  parte (`chi0`, `chi1`, `chi2`, `chi3` sul codice finale; Marotta identico; risorse visive 110 su 110 giudicate e al
+  parte (`chi0`, `chi1`, `chi2`, `chi3` sul codice finale; v23 identico; risorse visive 110 su 110 giudicate e al
   posto registrato, prova al contrario 201/201); letture finali identiche al byte a quelle giudicate; cambiano solo i
-  Mandrioli vol. 3 e 4 (Estratto e codici identici alla 57); le 25 coppie della glossa giudicate contro la pagina stampata
+  volumi v19 e v20 (v13 e codici identici alla 57); le 25 coppie della glossa giudicate contro la pagina stampata
   (13 ricucite, 12 note complete separate); lettere e cifre identiche, nessuna parola nuova nel testo; ogni nota
   frazionata ricomposta identica; iPad e Mac identici al byte 52/52; titoli e struttura invariati; annotazioni: rete fissa
   416 righe verdi con le tre prove al contrario, passaggio 57 → 58 con 0 sbagliati; vista nel simulatore senza veto.
@@ -651,7 +654,7 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   alle 15:32:20, nessun errore di App Store Connect. Verifica in sola lettura con la chiave API (script del laboratorio
   `ricucitura/strumenti/asc_build_56.rb 57`): build 57 VALID, «Cosa testare» (it) di 3.131 caratteri identico a
   `app/ios/fastlane/COSA_TESTARE.txt` (provato prima con `fastlane note_tester`, exit 0). Reti prima del caricamento:
-  doppia rete delle generazioni exit 0 dopo ogni parte (`pul1`, `pul2`, `pul5`; Marotta identico; risorse visive 110 su 110
+  doppia rete delle generazioni exit 0 dopo ogni parte (`pul1`, `pul2`, `pul5`; v23 identico; risorse visive 110 su 110
   giudicate, collocazioni identiche alla build 56 nella lettura dell'app); rete fissa sulle annotazioni `pul5` 416 righe
   verdi con le tre prove al contrario e 0 ricollocazioni sbagliate; passaggio delle annotazioni dalla lettura 56 alla 57
   con 0 sbagliati (31 orfani su 10.846 all'andata, 18 al ritorno, due generazioni); le 125 ricuciture nuove giudicate tutte
@@ -674,7 +677,7 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   errore di App Store Connect. Verifica in sola lettura con la chiave API (script Spaceship del laboratorio,
   `ricucitura/strumenti/asc_build_56.rb`): build 56 VALID, «Cosa testare» (it) identico a
   `app/ios/fastlane/COSA_TESTARE.txt` (provato prima con `fastlane note_tester`, exit 0). Reti prima del caricamento:
-  doppia rete delle generazioni `ric1` (cattura nuova) e `ric2` exit 0, Marotta identico, risorse visive 110 su 110 già
+  doppia rete delle generazioni `ric1` (cattura nuova) e `ric2` exit 0, v23 identico, risorse visive 110 su 110 già
   giudicate; rete fissa sulle annotazioni `ric1` e `ric2` exit 0 con 0 ricollocazioni sbagliate e le tre prove al
   contrario; 534 ricuciture tutte giudicate vere contro la pagina; lettere e cifre identiche e ogni nota ricomposta
   identica su 52 volumi e due generazioni; iPad e Mac identici byte per byte 52/52; titoli e struttura invariati; vista
@@ -719,7 +722,7 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   provate prima con `fastlane note_tester`). Reti prima del caricamento sul codice definitivo `1e0fe21` (foto `giro_mac_fin2`,
   entrambe le generazioni): letture identiche alla base 52/52 su iOS 26.5 e su iOS 27 e identiche byte per byte a quelle
   finali della build 53 (`rv53k`) con e senza risorse visive, 104/104 per generazione; catture e regioni come la build 53;
-  Marotta identico; oracolo invariato; risorse visive 52/52 con 110 elementi già giudicati; annotazioni 416/416 verdi per
+  v23 identico; oracolo invariato; risorse visive 52/52 con 110 elementi già giudicati; annotazioni 416/416 verdi per
   generazione, 0 ricollocazioni sbagliate, tre prove al contrario pulite. Suite (`validate.sh`, iPhone 16 iOS 26.5): ScaboCore
   872, ScaboAppTests 173 (12 saltati) e test UI 17, 0 falliti; ricezione 10/10 anche su iPhone 16 e iPad Pro iOS 27 (sull'iPad
   con i due rilievi d'accessibilità preesistenti dichiarati). Revisione indipendente prima del caricamento: tre difetti veri
@@ -737,7 +740,7 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   pesi 164 MB in Git LFS, caricati su `origin` col push di `e234782`): l'app compressa passa da circa 2 a circa 154 MB. Reti
   prima del caricamento (foto `rv53k` sulle catture `rv53`, entrambe le generazioni, codice definitivo): letture senza risorse
   identiche alla base `v7` 52/52 su iOS 26.5 e su iOS 27; identità con le risorse 52/52, lettere e cifre identiche, 110 risorse
-  per generazione (86 tabelle, 24 figure) tutte giudicate contro la pagina; Marotta identico; oracolo invariato; misure dei
+  per generazione (86 tabelle, 24 figure) tutte giudicate contro la pagina; v23 identico; oracolo invariato; misure dei
   titoli e di struttura invariate; annotazioni 416/416 verdi per generazione, 0 ricollocazioni sbagliate, tre prove al
   contrario pulite; catena dell'app = catena della rete (anche alla granularità 1.200 dei codici). Suite: ScaboCore 830,
   ScaboPageStructure 19 (1 saltata), ScaboAppTests 163 (11 saltati) e test UI 7 su iOS 26.5 e iOS 27 (iPhone 16), tutte
@@ -749,7 +752,7 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   Delivery UUID `649e3a88-a621-4033-a0f3-c26686560bcf`, caricata alle 21:33:18, «Successfully set the changelog for build» alle 21:35:24: note da
   `app/ios/fastlane/COSA_TESTARE.txt` (1 784 caratteri). Porta l'impronta SHA-256 della sorgente archiviata
   (`ArchivedDocument.sourceSha256`, migrazione in sottofondo al primo avvio) e la schermata «Libro già presente»
-  all'importazione. Reti: letture identiche al byte 52/52 su iOS 26.5 e iOS 27 (foto `b52` sulle estrazioni `b51`), Marotta
+  all'importazione. Reti: letture identiche al byte 52/52 su iOS 26.5 e iOS 27 (foto `b52` sulle estrazioni `b51`), v23
   identico, rete sulle annotazioni 312/312 verdi per generazione con 0 ricollocazioni sbagliate; ScaboCore 793, ScaboAppTests 146
   (9 saltati) su 26.5 e su 27, audit UI 6/6 su entrambe (3 di AccessibilityAudit/ReprocessOffer + 3 nuovi di DuplicateImport).
   `latestCureBuild` invariato (50): la lettura non cambia. Prossimo numero: 53.
@@ -757,7 +760,7 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   `fastlane beta` exit 0 (`CURRENT_PROJECT_VERSION` 51), UPLOAD SUCCEEDED alle 20:56:54, Delivery UUID
   `8c815312-7502-49fa-bc51-65a6fa701988`, processing concluso alle 20:58:58 e «Successfully set the changelog for build» alle
   20:59:00: note da `app/ios/fastlane/COSA_TESTARE.txt` (1 373 caratteri). Reti prima del caricamento (foto `b51`, cattura nuova
-  su entrambe le generazioni): letture identiche alla base `v7` 52/52 su iOS 26.5 e su iOS 27, Marotta identico, scarto
+  su entrambe le generazioni): letture identiche alla base `v7` 52/52 su iOS 26.5 e su iOS 27, v23 identico, scarto
   26.5 → 27 1,40 %, oracolo invariato; misure dei titoli e di struttura invariate; parole fuori lessico 0/0; rete sulle
   annotazioni 312/312 verdi per generazione con le tre prove al contrario e 0 ricollocazioni sbagliate; `validate.sh` verde
   (ScaboCore 776, ScaboAppTests 139 con 9 saltati, audit UI 3) e ScaboAppTests 139 + audit 3 su iOS 27. Incidente

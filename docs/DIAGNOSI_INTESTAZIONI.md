@@ -7,7 +7,7 @@
 
 > **✅ CURATO (voci 1, 3, 6 della proposta) il 2026-10-05** — vedi `docs/CURA_INTESTAZIONI.md`:
 > canale dei titoli numerati nel tronco (richiamo 0 → ~100% dei numerati, 0 falsi su 2.519 nuovi
-> verificati), cascata note Rizzo 37,5 → 3 pagine, salto nota↔testo costruito, abbreviazioni
+> verificati), cascata note v52 37,5 → 3 pagine, salto nota↔testo costruito, abbreviazioni
 > 908 → 104 spezzature false. Il testo sotto resta la diagnosi originale.
 
 > Giro di DIAGNOSI del 2026-10-05, aperto dal resoconto di due mesi d'uso reale del
@@ -34,16 +34,16 @@ provato con sonda: `git add -f` rifiuta «outside repository», l'officina non �
 
 | Nel giro | Natura |
 |---|---|
-| `Rizzo - La causalita civile.pdf` | Giappichelli (482×680), 385 pp, producer **riscritto da iOS** (Quartz, AppendMode) |
-| `DPC vol 1/2/3.pdf` | Giappichelli/Photoshop, 145/225/153 pp, geometria **429×642 / 425×652** |
-| `Magnani - Diritto del lavoro.pdf` | Giappichelli/Photoshop 484×680, 296 pp |
-| `Dispensa Pages - DPC vol 1/2/3.pdf` | dispense del maintainer, export **Pages** (macOS Quartz), 17/34/22 pp |
-| `Dispensa Pages - Estratto.pdf`, `Dispensa Pages - Lezioni Travi.pdf` | dispense, export **Pages** (iOS Quartz), 167/431 pp, 40 pt verde su nero |
-| `Dispensa Word - Appunti DPC.pdf` | dispensa, **Microsoft Word 365**, 306 pp |
-| `Dispensa GDocs - Scoca.pdf` | dispensa, **Google Docs**, 182 pp |
+| `v52.pdf` | Giappichelli (482×680), 385 pp, producer **riscritto da iOS** (Quartz, AppendMode) |
+| `v41.pdf`, `v42.pdf`, `v43.pdf` | Giappichelli/Photoshop, 145/225/153 pp, geometria **429×642 / 425×652** |
+| `v51.pdf` | Giappichelli/Photoshop 484×680, 296 pp |
+| `v45.pdf`, `v46.pdf`, `v47.pdf` | dispense del maintainer, export **Pages** (macOS Quartz), 17/34/22 pp |
+| `v48.pdf`, `v49.pdf` | dispense, export **Pages** (iOS Quartz), 167/431 pp, 40 pt verde su nero |
+| `v50.pdf` | dispensa, **Microsoft Word 365**, 306 pp |
+| `v44.pdf` | dispensa, **Google Docs**, 182 pp |
 
-Note sulla ricerca: gli omonimi `.pages` trovati accanto ad alcuni di questi file (Rizzo, DPC 1-3,
-Estratto, Travi) sono i **sorgenti Pages** delle dispense (pacchetti zip da 200-450 KB), non i
+Note sulla ricerca: gli omonimi `.pages` trovati accanto ad alcuni di questi file (v52, DPC v41-v43,
+v48, v49) sono i **sorgenti Pages** delle dispense (pacchetti zip da 200-450 KB), non i
 manuali. Non usato: un compendio generato con ReportLab (56 pp), che non è un volume né una
 dispensa del maintainer. Nessun volume del resoconto mancante. (Nomi e percorsi d'origine dei file
 tolti dal documento il 2026-10-19 per riservatezza: le cartelle personali del maintainer non si
@@ -60,7 +60,7 @@ Aptos Bold 30 pt; Google Docs: Arial Bold 12 pt). Il titolo si distingue SOLO pe
 davanti ai titoli; Word: 58 pt contro 11 pt fra paragrafi; GDocs: 54 contro 20,5), **riga
 corta**, **nessun punto finale**, riga seguente che riparte (Pages: senza stacco, in maiuscola).
 
-### 2.2 Il titolo seguito lungo la catena (dispensa Pages DPC vol. 2, p. 2, «[titolo di paragrafo di 7 parole]»)
+### 2.2 Il titolo seguito lungo la catena (v46, p. 2, «[titolo di paragrafo di 7 parole]»)
 
 1. **Estrazione (PdfKitExtractor, on-device) — CONSERVA tutto.** La riga arriva intera, con
    bbox: y=695, larghezza 345 su ~480, stacco 18 pt dalla riga sopra, 0 dalla sotto, taglia 15
@@ -95,15 +95,15 @@ Sui manuali tipografici il titolo di paragrafo **ha** un segnale di taglia, ma p
 
 | Volume | corpo | titolo «N.» | rapporto | titolo «N.M.» | rapporto |
 |---|---|---|---|---|---|
-| Rizzo | 11,5 | 12,48 | 1,085 | 12,0 | 1,043 |
-| Magnani | 11,5 | 12,0 grassetto | 1,043 | — | — |
+| v52 | 11,5 | 12,48 | 1,085 | 12,0 | 1,043 |
+| v51 | 11,5 | 12,0 grassetto | 1,043 | — | — |
 | DPC | 11,0 | 12,48 | **1,135** | 12,0 | 1,091 |
-| Mandrioli 1-4 | 11,0 | 11,5 | 1,045 | — | — |
+| v17-v20 | 11,0 | 11,5 | 1,045 | — | — |
 
 Soglia H3 = 1,12; la via H4 (≥ 1,04) chiede il grassetto, che **PDFKit on-device perde** sulle
-filiere Photoshop/InDesign Garamond (verificato: `bold=false` sui titoli di Rizzo, Magnani,
-DPC; Patriarca invece lo conserva). Quindi: DPC «N.» (1,135) passa, DPC «N.M.» (1,09) no,
-Rizzo e Magnani mai. È la stessa mancanza vista sulle dispense: solo la taglia conta, e la
+filiere Photoshop/InDesign Garamond (verificato: `bold=false` sui titoli di v52, v51,
+DPC; v27 invece lo conserva). Quindi: DPC «N.» (1,135) passa, DPC «N.M.» (1,09) no,
+v52 e v51 mai. È la stessa mancanza vista sulle dispense: solo la taglia conta, e la
 taglia è un segnale troppo debole sul materiale reale.
 
 ## 3. Fenomenologia — il censimento
@@ -119,59 +119,59 @@ come nota / spezzato.
 
 ```
 volume                                        tit prom    % |  par %par   rapp | testa  coda mezzo auton altro
-Dispensa Pages - DPC vol 1                     15    0    0 |   15    0  1.000 |     7     0     8     0     0
-Dispensa Pages - DPC vol 2                     40    0    0 |   40    0  1.000 |    25     0    15     0     0
-Dispensa Pages - DPC vol 3                     26    0    0 |   26    0  1.000 |    10     0    16     0     0
-Dispensa Pages - Estratto                      27    0    0 |   27    0  1.000 |    20     0     6     0     1
-Dispensa Pages - Lezioni Travi                 50    0    0 |   50    0  1.000 |    26     0    24     0     0
-Dispensa Word - Appunti DPC                    28    0    0 |   28    0  1.000 |    16     0    12     0     0
-Breve storia del processo penale inglese       37    0    0 |   31    0  1.042 |    11     3    14     5     4
-Istituzioni di diritto privato II - Appunti   185    0    0 |  185    0  1.000 |    69     1    93     0    22
-Compendio di procedura penale                 483   26    5 |  367    0  1.105 |    84    66   250    12    45
-Manuale di Diritto Costituzionale             278   14    5 |  242    0  1.095 |    77    21   156     0    10
-Mandrioli-Carratta vol. 2                     144    9    6 |   95    0  1.045 |    48    24     8    40    15
-Mandrioli-Carratta vol. 1                     120   11    9 |   79    0  1.045 |    45    26     2    24    12
-Mercato unico e libertà di circolazione        89    8    9 |   39    0  1.000 |    30     3    11     1    36
-Mosconi-Campiglio                             198   18    9 |  147    0  1.050 |    54    72    23    21    10
-Dispensa GDocs - Scoca                        233   26   11 |  233   11  1.000 |   124     1    82     0     0
-Diritto penale. Lineamenti di Parte speciale  329   37   11 |  279    0  1.087 |    77     4    26     0   185
-Nomofanie                                     150   19   13 |  128    0  1.087 |    20    37    21     6    47
-Lezioni di Storia della codificazione          14    2   14 |    2    0  1.043 |     0     3     3     0     6
-Mandrioli-Carratta vol. 3                     115   16   14 |   82    0  1.045 |    27    25    12    27     8
-Diritto penale. Appunti di parte generale     134   20   15 |  111    0  1.087 |    32     0    12     0    70
-Magnani - Diritto del lavoro                  100   16   16 |   73    0  1.043 |    26    23    16     8    11
-Rizzo - La causalita civile                    63   10   16 |   52    0  1.065 |    21    14     1    14     3
-Mandrioli-Carratta vol. 4                      94   15   16 |   60    0  1.045 |    20    21     7    25     6
-Marotta                                        45   15   33 |   24    0  1.091 |    11     1     4     1    13
-DPC vol 2                                      86   52   60 |   58   45  1.136 |     4     9    20     1     0
-DPC vol 1                                      42   26   62 |   29   59  1.136 |     2     6     5     2     1
-DPC vol 3                                      54   34   63 |   36   56  1.136 |     3     4    11     1     1
-tesauro                                        72   60   83 |   72   83  1.200 |     2     0    10     0     0
-Pubblico ministero                             11   10   91 |   11   91  1.182 |     0     0     1     0     0
-Delitti in prima pagina                        12   11   92 |   12   92  1.130 |     0     0     1     0     0
-Lezioni di giustizia amministrativa           112  106   95 |  112   95  1.087 |     0     5     1     0     0
-Il mercato finanziario                         44   43   98 |   38   97  1.130 |     0     0     1     0     0
-Patriarca-Benazzo                             330  328   99 |  283  100  1.091 |     0     0     0     0     2
-Marrone                                       201  201  100 |  201  100  1.158 |     0     0     0     0     0
+v45                                            15    0    0 |   15    0  1.000 |     7     0     8     0     0
+v46                                            40    0    0 |   40    0  1.000 |    25     0    15     0     0
+v47                                            26    0    0 |   26    0  1.000 |    10     0    16     0     0
+v48                                            27    0    0 |   27    0  1.000 |    20     0     6     0     1
+v49                                            50    0    0 |   50    0  1.000 |    26     0    24     0     0
+v50                                            28    0    0 |   28    0  1.000 |    16     0    12     0     0
+v33                                            37    0    0 |   31    0  1.042 |    11     3    14     5     4
+v15                                           185    0    0 |  185    0  1.000 |    69     1    93     0    22
+v06                                           483   26    5 |  367    0  1.105 |    84    66   250    12    45
+v38                                           278   14    5 |  242    0  1.095 |    77    21   156     0    10
+v18                                           144    9    6 |   95    0  1.045 |    48    24     8    40    15
+v17                                           120   11    9 |   79    0  1.045 |    45    26     2    24    12
+v25                                            89    8    9 |   39    0  1.000 |    30     3    11     1    36
+v26                                           198   18    9 |  147    0  1.050 |    54    72    23    21    10
+v44                                           233   26   11 |  233   11  1.000 |   124     1    82     0     0
+v36                                           329   37   11 |  279    0  1.087 |    77     4    26     0   185
+v39                                           150   19   13 |  128    0  1.087 |    20    37    21     6    47
+v37                                            14    2   14 |    2    0  1.043 |     0     3     3     0     6
+v19                                           115   16   14 |   82    0  1.045 |    27    25    12    27     8
+v35                                           134   20   15 |  111    0  1.087 |    32     0    12     0    70
+v51                                           100   16   16 |   73    0  1.043 |    26    23    16     8    11
+v52                                            63   10   16 |   52    0  1.065 |    21    14     1    14     3
+v20                                            94   15   16 |   60    0  1.045 |    20    21     7    25     6
+v23                                            45   15   33 |   24    0  1.091 |    11     1     4     1    13
+DPC v42                                        86   52   60 |   58   45  1.136 |     4     9    20     1     0
+DPC v41                                        42   26   62 |   29   59  1.136 |     2     6     5     2     1
+DPC v43                                        54   34   63 |   36   56  1.136 |     3     4    11     1     1
+v32                                            72   60   83 |   72   83  1.200 |     2     0    10     0     0
+v40                                            11   10   91 |   11   91  1.182 |     0     0     1     0     0
+v34                                            12   11   92 |   12   92  1.130 |     0     0     1     0     0
+v16                                           112  106   95 |  112   95  1.087 |     0     5     1     0     0
+v14                                            44   43   98 |   38   97  1.130 |     0     0     1     0     0
+v27                                           330  328   99 |  283  100  1.091 |     0     0     0     0     2
+v24                                           201  201  100 |  201  100  1.158 |     0     0     0     0     0
 ```
 
 (`tit` titoli veri, `prom` promossi a intestazione dall'app, `par` titoli di paragrafo
 numerati, `%par` loro tasso, `rapp` mediana taglia-titolo/taglia-corpo dei titoli di
-paragrafo.) Senza verità affidabile e fuori tabella: Estratto (la mia regola vede solo i 4
+paragrafo.) Senza verità affidabile e fuori tabella: v13 (la mia regola vede solo i 4
 capitoli; l'app ha 66 intestazioni con la sequenza dei paragrafi completa per capitolo — buono
-per **foglia dedicata** `isEstrattoChrome`), Torrente, Elementi UE, Appunti Teoria, Società
-quotate, Mandrioli proc. civ. vol. 3 (dispensa), Voce EdD, codici, DeJure, Riviste.
+per **foglia dedicata** `isEstrattoChrome`), v30, v12, v03,
+v21, v22 (dispensa), v31, codici, DeJure, Riviste.
 
 **Per profondità di numerazione** (materiale nuovo): DPC «N.» 63/79 promossi, «N.M.» **0/44**;
-Magnani «N.» **0/72**; Rizzo «N.» **0/26**, «N.M.» **0/25**; dispense Pages+Word **0/186**,
+v51 «N.» **0/72**; v52 «N.» **0/26**, «N.M.» **0/25**; dispense Pages+Word **0/186**,
 Google Docs 26/233.
 
 **Che cosa separa i buoni dai cattivi** — una sola variabile, misurata: il rapporto taglia
-titolo/corpo. Sopra 1,12 (Tesauro 1,20, Marrone 1,16 + colore, Mercato finanziario 1,13,
-Delitti 1,13, PM 1,18) i titoli passano; sotto, il tasso è **zero**, con tre sole eccezioni,
-tutte per vie laterali: Lezioni (1,087) per la foglia Giappichelli che riconosce il marcatore
-«§ N.»; Estratto per la foglia dedicata; Patriarca (1,091) perché lì PDFKit conserva il
-grassetto e scatta H4. Il maintainer trova «buoni» Estratto e Lezioni: sono esattamente i due
+titolo/corpo. Sopra 1,12 (v32 1,20, v24 1,16 + colore, v14 1,13,
+v34 1,13, v40 1,18) i titoli passano; sotto, il tasso è **zero**, con tre sole eccezioni,
+tutte per vie laterali: v16 (1,087) per la foglia Giappichelli che riconosce il marcatore
+«§ N.»; v13 per la foglia dedicata; v27 (1,091) perché lì PDFKit conserva il
+grassetto e scatta H4. Il maintainer trova «buoni» v13 e v16: sono esattamente i due
 volumi curati a mano con foglie su misura. Il resto del corpus vive sulla regola generale, e
 la regola generale non funziona sotto 1,12.
 
@@ -192,14 +192,14 @@ geometria 482×680 ± 8):
 | Volume | producer | geometria | nel cancello? |
 |---|---|---|---|
 | DPC 1/2/3 | Photoshop ✓ | 429×642 / 425×652 ✗ | **no** |
-| Rizzo | iOS Quartz ✗ (riscritto da un salvataggio su iPad; creator Photoshop) | 482×680 ✓ | **no** |
-| Magnani | Photoshop ✓ | 484×680 ✓ | **sì** |
+| v52 | iOS Quartz ✗ (riscritto da un salvataggio su iPad; creator Photoshop) | 482×680 ✓ | **no** |
+| v51 | Photoshop ✓ | 484×680 ✓ | **sì** |
 
-L'ipotesi è vera nei fatti (DPC e Rizzo cadono fuori) ma **non spiega il paradosso**: Magnani
+L'ipotesi è vera nei fatti (DPC e v52 cadono fuori) ma **non spiega il paradosso**: v51
 è dentro il cancello e ha comunque **0/72** titoli promossi, perché la foglia di famiglia
 (`recognizeGiappichelliParaTitles`, `GenericPlugin.swift:1809`) riconosce SOLO il marcatore
-«§ N.», che nel corpus compare solo su Lezioni. La ragione per cui «l'editore più rodato dà il
-risultato peggiore» è che di rodato c'è **un volume** (Lezioni), non l'editore: la foglia è
+«§ N.», che nel corpus compare solo su v16. Spiegazione del fatto che «l'editore più rodato dà il
+risultato peggiore» è che di rodato c'è **un volume** (v16), non l'editore: la foglia è
 tarata sulla convenzione tipografica di quel volume. Trasformare il cancello in firma di
 formato non restituirebbe nulla da solo. La leva è il canale di riconoscimento, non il cancello.
 (Nota a margine: un salvataggio da iPad riscrive il producer e fa uscire un volume da ogni
@@ -211,7 +211,7 @@ Il regime di Lettura Continua (§ 7.3) legge le note brevi a fine frase e **diff
 lunghe al prossimo nodo intestazione** (`bindAndPlaceNotes`, `NoteBinding.swift`, `pendingLong`
 svuotato da `flushLong` solo su HEADING_1-4/ARTICLE_HEADER). Se i paragrafi non sono
 intestazioni, la nota lunga scivola fino alla prossima intestazione riconosciuta: il capitolo.
-L'aggancio in sé funziona (Rizzo: 640 note legate sulla stessa pagina, 56 richiami muti): il
+L'aggancio in sé funziona (v52: 640 note legate sulla stessa pagina, 56 richiami muti): il
 problema è **dove** sono lette.
 
 Misura esatta sulla struttura piazzata (note differite = quelle con rinfresco di contesto),
@@ -220,25 +220,25 @@ titolo vero successivo (ottimista: titolo sulla stessa pagina conta; prudente: n
 
 | Volume | note lunghe | **oggi** mediana / media | parole di corpo in mezzo (mediana) | **con i titoli** mediana / media |
 |---|---|---|---|---|
-| **Rizzo** | 390 | **37,5 pp** / 42,3 (max 116) | **9.277** | **3–4 pp** / 4,4–5,4 |
-| Magnani | 145 | 11 / 13,8 | 3.618 | 2 / 2,6–3,3 |
+| **v52** | 390 | **37,5 pp** / 42,3 (max 116) | **9.277** | **3–4 pp** / 4,4–5,4 |
+| v51 | 145 | 11 / 13,8 | 3.618 | 2 / 2,6–3,3 |
 | DPC 1/2/3 | 241/337/181 | 2–3 / 3,2–4,5 | 850–1.180 | 1–2 / 1,6–2,4 |
-| Mandrioli 3 | 1.313 | **43** / 47,4 | 9.224 | 3–4 / 4,9–5,8 |
-| Mosconi | 553 | **47** / 53,2 | 18.674 | 2–3 / 2,6–3,5 |
-| Lineamenti | 339 | 12 / 15,3 | 4.661 | 1–2 / 1,3–2,9 |
-| Estratto (controllo, titoli già riconosciuti) | 915 | 5 / 6,1 | 1.108 | invariato |
+| v19 | 1.313 | **43** / 47,4 | 9.224 | 3–4 / 4,9–5,8 |
+| v26 | 553 | **47** / 53,2 | 18.674 | 2–3 / 2,6–3,5 |
+| v36 | 339 | 12 / 15,3 | 4.661 | da 1 a 2 / da 1,3 a 2,9 |
+| v13 (controllo, titoli già riconosciuti) | 915 | 5 / 6,1 | 1.108 | invariato |
 
-**Su Rizzo la nota lunga arriva oggi in mediana 37,5 pagine — circa 9.300 parole — dopo il
+**Su v52 la nota lunga arriva oggi in mediana 37,5 pagine — circa 9.300 parole — dopo il
 richiamo, in una raffica a fine capitolo.** Riconoscere i titoli la riporterebbe a 3-4 pagine:
-**un fattore ~10, e la quasi totalità del disastro di Rizzo si risolverebbe da sola curando le
+**un fattore ~10, e la quasi totalità del disastro di v52 si risolverebbe da sola curando le
 intestazioni.** Il residuo (3-4 pagine) è il regime stesso «a fine sezione» applicato a
 sezioni lunghe: è una questione di prodotto (§ 7.3), non un difetto di classificazione — e il
 layout **Dottrina Inline** (§ 10, già in produzione, nel selettore dei Layout) legge OGNI nota a
-fine frase del richiamo: è un rimedio disponibile **oggi** per Rizzo, senza codice.
+fine frase del richiamo: è un rimedio disponibile **oggi** per v52, senza codice.
 
 Dunque la cura delle intestazioni non è una comodità di navigazione: è ciò che rimette la nota
-accanto al ragionamento che sostiene, su tutti i manuali a titolo «piccolo» (Rizzo, Mandrioli,
-Mosconi, Magnani, Lineamenti, Costituzionale…).
+accanto al ragionamento che sostiene, su tutti i manuali a titolo «piccolo» (v52, v17-v20,
+v26, v51, v36, v38…).
 
 ## 6. Giudizio sulle regole attuali, senza indulgenza
 
@@ -246,8 +246,8 @@ Il sospetto del maintainer **regge**.
 
 - **Origine:** le soglie 1.5/1.25/1.12 e la regola «grassetto ≥ 1.04» sono state copiate
   «verbatim» dal Generic TypeScript (`generic.ts`) nel commit `3a811f8` del 2026-05-31,
-  tarate su **7 catture on-device** per **eliminare i falsi titoli** (collasso di Mandrioli
-  vol. IV a 7.694 HEADING_3, testatine Torrente a 1.560 HEADING_2). Erano soglie di
+  tarate su **7 catture on-device** per **eliminare i falsi titoli** (collasso di v20
+  a 7.694 HEADING_3, testatine di v30 a 1.560 HEADING_2). Erano soglie di
   **precisione contro il rumore**, mai validate sul **richiamo** dei titoli di paragrafo.
   Da allora non sono state ritoccate: nessun giro ha misurato il richiamo dei titoli sul corpus.
 - **Segnale fragile:** il ramo H4 presuppone il grassetto, che il debito
@@ -260,7 +260,7 @@ Il sospetto del maintainer **regge**.
 - **Canale unico:** l'intera architettura delle intestazioni è «taglia o colore». Segnali
   robusti e già disponibili on-device — numerazione in testa di riga, stacco verticale, riga
   corta senza punto, posizione a inizio blocco — non sono mai stati usati nel tronco. Ogni
-  successo è arrivato come **foglia gated su un volume** (Estratto, Lezioni §, codici,
+  successo è arrivato come **foglia gated su un volume** (v13, v16 §, codici,
   Cortina, appunti Google Docs a parola-chiave): cure strette e corrette, ma che lasciano il
   tronco com'era. È il «pezza troppo stretta» registrato nella mappa: qui ha un costo misurato.
 - **Il ramo appunti:** gate deliberatamente ristretto a Google Docs (Word rinviato «per
@@ -273,7 +273,7 @@ Specificato nel documento di prodotto (`LAYER2_PRODUCT_DECISIONS.md` § 7.12: su
 «vai al testo del richiamo», sul richiamo «vai al testo della nota»; più «salta tutto» / «salta
 la singola» sull'apparato). **Non esiste nel codice** (nessuna occorrenza in ScaboApp/ScaboCore)
 e **provato a runtime**: sonda temporanea sulla vista di lettura reale, simulatore iOS 26.5,
-catena completa su Rizzo — la cella di una nota differita espone come azioni VoiceOver solo
+catena completa su v52 — la cella di una nota differita espone come azioni VoiceOver solo
 «Aggiungi segnalibro» (più «Strumenti elemento», che compare solo senza VoiceOver); i rotori
 installati sono soltanto quelli delle intestazioni. Esito: **mai costruito** (non «costruito ma
 irraggiungibile»). Ciò che il maintainer ricorda è verosimilmente il **rinfresco di contesto**
@@ -284,10 +284,10 @@ irraggiungibile»). Ciò che il maintainer ricorda è verosimilmente il **rinfre
 
 Confine di segmento falso subito dopo un'abbreviazione giuridica, con il segmento seguente che
 continua la citazione (minuscola, cifra, parentesi, o «Stato»/«Sez.»…): **919** sul corpus
-(828 nel corpo, 91 nelle note). Concentrati: Codice penale 444, Codice civile 93, **Lezioni 87**
-(quasi tutti «t.u. Cons. ‖ Stato», «cfr. Cons. ‖ Stato, sez. V…»), Mercato unico 74,
-Costituzionale 60 («sent. ‖ 203/1989»), Torrente 41, Compendio 28, Mandrioli 1/4 12+12,
-Patriarca 9, Estratto 8; il materiale nuovo quasi indenne (Rizzo 2, Magnani 0). Causa
+(828 nel corpo, 91 nelle note). Concentrati: Codice penale 444, Codice civile 93, **v16 87**
+(quasi tutti citazioni del Consiglio di Stato spezzate dal salto di riga), v25 74,
+v38 60 («sent. ‖ 203/1989»), v30 41, v06 28, v17/v20 12+12,
+v27 9, v13 8; il materiale nuovo quasi indenne (v52 2, v51 0). Causa
 principale: la lista chiusa `SENTENCE_ABBREVIATIONS` (`Granularity.swift:824`) non contiene
 `cons`, `st`, `civ`, `pen`, `un`, `sent`, `reg`, `amm`, `giur`; sui codici pesano anche i confini
 di nodo (riga/pagina) dentro le citazioni. Dettaglio per volume: officina
@@ -295,14 +295,14 @@ di nodo (riga/pagina) dentro le citazioni. Dettaglio per volume: officina
 
 ## 9. Reperti collaterali (annotati, non toccati)
 
-- **Rizzo: 88 testatine di capitolo lette come «Nota.»** («[titolo di capitolo, prime 6
+- **v52: 88 testatine di capitolo lette come «Nota.»** («[titolo di capitolo, prime 6
   parole]… 119» ×58, «[titolo di capitolo, prime 5 parole]… N» ×30): testatina corrente per
   capitolo con folio, sfuggita alla furniture → intrusioni nel flusso. Contribuisce ai
   «frammenti» del resoconto.
-- **Rizzo: copertina 1108×765** (le pagine di corpo sono 482×680): irrilevante oggi, ma la
+- **v52: copertina 1108×765** (le pagine di corpo sono 482×680): irrilevante oggi, ma la
   geometria dominante è calcolata sul modale, quindi regge.
 - **Fragilità dei cancelli a producer:** un salvataggio/annotazione da iPad riscrive il producer
-  (Rizzo). Ogni cancello basato sul producer è esposto.
-- **Lezioni (foglia §) e Patriarca (grassetto conservato) sono buoni per caso tipografico**, non
+  (v52). Ogni cancello basato sul producer è esposto.
+- **v16 (foglia §) e v27 (grassetto conservato) sono buoni per caso tipografico**, non
   per regola: un nuovo volume della stessa filiera senza § o senza grassetto conservato ricade
   a zero.

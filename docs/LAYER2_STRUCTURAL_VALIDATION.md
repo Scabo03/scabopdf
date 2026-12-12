@@ -96,11 +96,11 @@ EXACT or CLOSE. **It is informational, not a pass/fail gate.** The Generic is a
 corpus-agnostic fallback measured against a corpus-specific oracle, so a `false`
 is _expected_ on:
 
-- **colour-coded corpora** (e.g. Marrone/BIC): the Generic over-detects headings
+- **colour-coded corpora** (e.g. v24/BIC): the Generic over-detects headings
   by size/colour and cannot map heading _levels_ the way a corpus plugin does, so
   `HEADING_*` deltas are large and `NOTE` is 0 against a baseline of thousands.
   This is the documented D4 limitation, not a regression.
-- **heading-implicit corpora** (e.g. Torrente): heads that are not size- or
+- **heading-implicit corpora** (e.g. v30): heads that are not size- or
   colour-distinct are under-detected; the apparatus categories
   (`CROSS_REFERENCE`, `MARGINAL_HEADING`) the baseline mints are entirely
   out of the Generic's reach.
@@ -149,8 +149,8 @@ touches the foundations and must be raised, not patched here.
 ## 5. The current fixture coverage
 
 Four of the seven seeded fixtures have a structural (`category_counts`) baseline
-and produce a two-sided comparison: Mandrioli Vol. I (`p018`), Mosconi (`p019`),
-Marrone (`p014`), Torrente (`p019`). Tesauro and Mandrioli Vol. II / Vol. IV have
+and produce a two-sided comparison: v17 (`p018`), v26 (`p019`),
+v24 (`p014`), v30 (`p019`). v32 and v18 / v20 have
 no full-document structural snapshot in the repo, so they produce a one-sided
 report (the Generic counts only, `baselineAvailable:false`) — honest about the
 absence rather than inventing an oracle.

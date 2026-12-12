@@ -31,9 +31,9 @@ qualunque riordino:
 
 | Indice (pipeline reale, nessun riordino) | ordine vs docling |
 |---|---|
-| Torrente (Giuffrè) pp. 1508-1512 | **97.8 %** |
-| Marotta (monografia) pp. 196-200 | **99.9 %** |
-| Mosconi-Campiglio (UTET-WK) pp. 587-591 | **99.6 %** |
+| v30 (Giuffrè) pp. 1508-1512 | **97.8 %** |
+| v23 (monografia) pp. 196-200 | **99.9 %** |
+| v26 (UTET-WK) pp. 587-591 | **99.6 %** |
 
 Il residuo ~2 % è il **desync geometrico locale di PDFKit** già dichiarato
 innocuo dev-time (guasto di sola posizione: testo e numero di pagina della voce
@@ -69,7 +69,7 @@ ingenuo / PyMuPDF **sovrastima lo scramble**, esattamente come sovrastimava il
 
 ### 2.1 Tre validazioni docling (metro vero)
 
-Torrente 97.8 %, Marotta 99.9 %, Mosconi 99.6 % (tabella § 0). Su tutte e tre,
+v30 97.8 %, v23 99.9 %, v26 99.6 % (tabella § 0). Su tutte e tre,
 l'ordine-vs-PyMuPDF sulle stesse pagine è ~uguale al docling (97-100 %): non c'è
 scramble — se PDFKit interlacciasse, l'ordine-vs-docling crollerebbe mentre quello
 vs-PyMuPDF resterebbe alto.
@@ -79,18 +79,18 @@ vs-PyMuPDF resterebbe alto.
 Sul dump reale di **11 volumi** (5+ editori: Giuffrè, UTET-WK, Zanichelli, EU-law,
 EdD, BIC) ho misurato il **column-jump rate** (frazione di coppie adiacenti che
 saltano colonna nell'ordine di estrazione). Il proxy è **validato contro docling**
-(Torrente 3 % ↔ 97.8 %; Marotta 1 % ↔ 99.9 %; Mosconi 2 % ↔ 99.6 %): jump basso ⇔
+(v30 3 % ↔ 97.8 %; v23 1 % ↔ 99.9 %; v26 2 % ↔ 99.6 %): jump basso ⇔
 ordine alto. Risultato su ~87 pagine d'indice riconosciute:
 
 | Volume | pagine indice | jump-rate (min–max, mediana) |
 |---|---|---|
-| Torrente | 50 | 2 %–11 %, med 4 % |
-| Mosconi-Campiglio | 26 | 2 %–3 %, med 2 % |
-| Marotta | 9 | 1 %–2 %, med 1 % |
-| Elementi di diritto UE | 2 | 3 % |
+| v30 | 50 | 2 %–11 %, med 4 % |
+| v26 | 26 | 2 %–3 %, med 2 % |
+| v23 | 9 | 1 %–2 %, med 1 % |
+| v12 | 2 | 3 % |
 | (altri 7 volumi) | 0 | — |
 
-**Ogni** pagina d'indice è in ordine colonna-maggiore. Il caso peggiore (Torrente
+**Ogni** pagina d'indice è in ordine colonna-maggiore. Il caso peggiore (v30
 p. 1555, 11 %) è fatto di **straddler di furniture** in testa pagina (`© Giuffrè…`,
 testatina), rimossi comunque da `detectFurniture` — non di interlacciamento: dopo
 i due straddler la sequenza è `LLLL…RRRR` pulita.
@@ -99,7 +99,7 @@ i due straddler la sequenza è `LLLL…RRRR` pulita.
 
 In PDFKit ogni voce è una **riga sola** (`"usufrutto, 147"`); il riordino sarebbe
 una **permutazione di righe intere**, quindi voce+numero non si può separare né
-fondere. Anche le voci multi-riga (Marotta, indice delle fonti: titolo dell'opera
+fondere. Anche le voci multi-riga (v23, indice delle fonti: titolo dell'opera
 + locus `"49.2: 68"`) restano consecutive nella colonna e in ordine. Nessun
 rischio di merge.
 
@@ -128,14 +128,14 @@ Le due guardie di contenuto sono la difesa anti-falso-positivo (il modo d'errore
 grave). Separazione misurata netta: indici `num_frac` **0.37–0.91** contro prosa
 2-colonne EdD **0.04**. Comportamento verificato su 11 volumi:
 
-- Scatta su **esattamente** gli indici veri (Torrente 50, Marotta 9, Mosconi 26,
-  Elementi UE 2) e su **zero** pagine di corpo/tabella.
+- Scatta su **esattamente** gli indici veri (v30 50, v23 9, v26 26,
+  v12 2) e su **zero** pagine di corpo/tabella.
 - L'unico 2-colonne non-indice del corpus — le 43 pagine di **prosa** EdD
-  (`L'azienda`) — è correttamente **escluso** dal segnale-indice (scatterebbe solo
+  (v11) — è correttamente **escluso** dal segnale-indice (scatterebbe solo
   con la sola geometria, senza le guardie di contenuto).
 - Controesempi cercati attivamente e tenuti fuori: indice **mono-colonna**
-  (Marrone, entrambe le colonne oltre il centro → niente gutter); pagine
-  mono-colonna (Voce Imprenditore, DeJure Cartabia).
+  (v24, entrambe le colonne oltre il centro → niente gutter); pagine
+  mono-colonna (v31, DeJure Cartabia).
 
 ---
 
@@ -189,7 +189,7 @@ PDFKit reale + docling. Il reading-order ingenuo / PyMuPDF sovrastima lo
 scramble.** Confermato **due volte** ora:
 
 - **Mattone A (numeri):** il pre-scan PyMuPDF stimava centinaia di contenuto-numero
-  mangiati su tesauro/Torrente; sulla pipeline reale erano **zero** (PDFKit non
+  mangiati su v32/v30; sulla pipeline reale erano **zero** (PDFKit non
   spezza il folio in riga propria come PyMuPDF).
 - **Mattone B (ordine):** il reading-order ingenuo dava 88 % di scramble
   sull'indice; sulla pipeline reale l'ordine è **97.8–99.9 % vs docling** (PDFKit

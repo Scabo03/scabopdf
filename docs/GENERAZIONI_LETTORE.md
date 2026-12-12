@@ -51,37 +51,37 @@ Parità di lettura a HEAD (runner, 52 volumi): 37 letture diverse, **5.396 segme
 
 | Classe | Dove (famiglia) | Che cosa dice la pagina | Verdetto |
 |---|---|---|---|
-| Titoli +34 HEADING_2 | Istituzioni privato II (user_notes · Google Docs) | Righe «CAP. NN - titolo»; su 26.5 lette «CAP . NN» (spazio spurio), la foglia non scatta | **meglio la 27** (34 titoli veri) |
-| Titoli +19 HEADING_1 | Marrone (generic · iLovePDF) | Testatina di piè di pagina «Pag. NNN folio», già H1 falsa in entrambe (449 → 468); la 27 la mette in testa alla pagina | **peggio la 27 di 19 falsi; difetto preesistente** |
-| Titoli +4 HEADING_1 vuote | Marotta, Mandrioli 3, Mandrioli 4, Breve storia (famiglie diverse) | U+FFFC: segnaposto d'immagine emesso da PDFKit 27 (13 occorrenze, 10 pagine, 8 volumi; 26.5: zero). È l'«Intestazione di livello 1 vuota» della verifica d'ambiente | **peggio la 27 → curato** (§ 4.3) |
-| Titoli ±2, ±1 | 1720-951X (iText), Breve storia p13, EdD p18 | 27 porta il numero di paragrafo dentro il titolo di sezione (26.5 lo separa); su 27 uno spazio spurio dopo l'apostrofo in un titolo (Breve storia p13); un numero decimale letto come titolo in entrambe (EdD p18) | meglio / peggio (1 spazio) / equivalenti |
+| Titoli +34 HEADING_2 | v15 (user_notes · Google Docs) | Righe «CAP. NN - titolo»; su 26.5 lette «CAP . NN» (spazio spurio), la foglia non scatta | **meglio la 27** (34 titoli veri) |
+| Titoli +19 HEADING_1 | v24 (generic · iLovePDF) | Testatina di piè di pagina «Pag. NNN folio», già H1 falsa in entrambe (449 → 468); la 27 la mette in testa alla pagina | **peggio la 27 di 19 falsi; difetto preesistente** |
+| Titoli +4 HEADING_1 vuote | v23, v19, v20, v33 (famiglie diverse) | U+FFFC: segnaposto d'immagine emesso da PDFKit 27 (13 occorrenze, 10 pagine, 8 volumi; 26.5: zero). È l'«Intestazione di livello 1 vuota» della verifica d'ambiente | **peggio la 27 → curato** (§ 4.3) |
+| Titoli ±2, ±1 | 1720-951X (iText), v33 p13, EdD p18 | 27 porta il numero di paragrafo dentro il titolo di sezione (26.5 lo separa); su 27 uno spazio spurio dopo l'apostrofo in un titolo (v33 p13); un numero decimale letto come titolo in entrambe (EdD p18) | meglio / peggio (1 spazio) / equivalenti |
 | Articoli +4/−2 | Codice civile pp. 2139-2192 (codici · PDFsharp) | 26.5 legge due rubriche a lettere spaziate (una lettera, uno spazio) e non riconosce le altre due; 27 le legge intere; 87 e 222 solo su 27 | **meglio la 27** (CP: 5622 = 5622) |
-| Note −5 | Mosconi −2, Elementi UE −3 (+ Compendio «V .»→«V.») | Su 26.5 erano note false: «Indice VII/IX», folii romani «VIII» «XII», folio incollato alla bibliografia | **meglio la 27** |
-| Lettere+cifre, altri volumi | Marrone 1.285, Torrente 83, Mandrioli 2 32, 1720-951X 26, Elementi UE 17, Mandrioli 1 5 (tutte lettere presenti SOLO su 26.5) | Testo che su 26.5 entrava indebitamente nel corpo e che la 27 separa o esclude: righe «Pag. N» e una riga d'indice a puntini (Marrone), testatina folio+titolo incollata al paragrafo (Torrente p454), glossa marginale incollata alla riga di corpo con fabbricazione di una parola (Mandrioli 2 p73, A.5), folii e note false (Elementi UE, 1720-951X) | **meglio la 27** o equivalenti; nessuna lettera di corpo persa (il testo resta, in segmenti propri) |
-| Lettere+cifre 7.414 | Mosconi (UTET) | L'indice generale pp. 5-9: su 26.5 puntini «.  .  .» (due spazi) non riconosciuti dalla regex del leader → **letto come prosa**; su 27 «. . .» → TOC_GENERAL escluso dal flusso, da progetto | **meglio la 27** |
-| Ordine, 415 pagine | Marrone | La riga «Pag. N» (y≈33, piè di pagina) passa dalla coda alla testa; corpo invariato | equivalenti (effetto: i 19 falsi H1) |
-| Ordine, indici numerati | Compendio 1423-1437, codici 11-30 e indici finali, Società quotate, Elementi UE 15-18 | Su 26.5 i numeri delle voci sono raccolti in una riga a parte (sei numeri di paragrafo in fila, o la parola «TITOLO» ripetuta quattro volte), i titoli restano senza numero; su 27 ogni numero sulla sua riga | **meglio la 27, nettamente** |
-| Ordine, glosse e folii | Torrente p41/181 e simili | Marginalia e folio spostati di posizione (27: «testatina 147» insieme) | equivalenti |
-| Confini di parola | vedi § 4 | 27 incolla 510 parole (172 token) che 26.5 non incolla, 441 su Patriarca; 26.5 incolla 108 token su Marrone che 27 separa; i puntini «. . .»/«.....» non sono parole | **peggio la 27 su Patriarca → curato**; meglio altrove |
+| Note −5 | v26 −2, v12 −3 (+ v06 «V .»→«V.») | Su 26.5 erano note false: «Indice VII/IX», folii romani «VIII» «XII», folio incollato alla bibliografia | **meglio la 27** |
+| Lettere+cifre, altri volumi | v24 1.285, v30 83, v18 32, 1720-951X 26, v12 17, v17 5 (tutte lettere presenti SOLO su 26.5) | Testo che su 26.5 entrava indebitamente nel corpo e che la 27 separa o esclude: righe «Pag. N» e una riga d'indice a puntini (v24), testatina folio+titolo incollata al paragrafo (v30 p454), glossa marginale incollata alla riga di corpo con fabbricazione di una parola (v18 p73, A.5), folii e note false (v12, 1720-951X) | **meglio la 27** o equivalenti; nessuna lettera di corpo persa (il testo resta, in segmenti propri) |
+| Lettere+cifre 7.414 | v26 (UTET) | L'indice generale pp. 5-9: su 26.5 puntini «.  .  .» (due spazi) non riconosciuti dalla regex del leader → **letto come prosa**; su 27 «. . .» → TOC_GENERAL escluso dal flusso, da progetto | **meglio la 27** |
+| Ordine, 415 pagine | v24 | La riga «Pag. N» (y≈33, piè di pagina) passa dalla coda alla testa; corpo invariato | equivalenti (effetto: i 19 falsi H1) |
+| Ordine, indici numerati | v06 1423-1437, codici 11-30 e indici finali, v21, v12 15-18 | Su 26.5 i numeri delle voci sono raccolti in una riga a parte (sei numeri di paragrafo in fila, o la parola «TITOLO» ripetuta quattro volte), i titoli restano senza numero; su 27 ogni numero sulla sua riga | **meglio la 27, nettamente** |
+| Ordine, glosse e folii | v30 p41/181 e simili | Marginalia e folio spostati di posizione (27: «testatina 147» insieme) | equivalenti |
+| Confini di parola | vedi § 4 | 27 incolla 510 parole (172 token) che 26.5 non incolla, 441 su v27; 26.5 incolla 108 token su v24 che 27 separa; i puntini «. . .»/«.....» non sono parole | **peggio la 27 su v27 → curato**; meglio altrove |
 
 Le «71 pagine gravi» del giro Mac (27 perde oltre il 10 % dei confini) erano **puntini di conduzione** dei sommari a numerazione
 (26.5 «. . . .», 27 «......»), non parole: il giudice di questo giro conta solo parole con lettere. Conteggi per volume di titoli
 H1-H4, articoli, sommari e indici su entrambe le generazioni: tabella «Per volume» in `<lab>/baseline/parita_lettura_265_27.md`.
-Esiti negativi della 27, in evidenza: 19 falsi «Pag. N» su Marrone (difetto a monte, non curato), uno spazio spurio in un titolo (Breve storia p13), e le parole
-incollate di Patriarca (curate in parte, § 4).
+Esiti negativi della 27, in evidenza: 19 falsi «Pag. N» su v24 (difetto a monte, non curato), uno spazio spurio in un titolo (v33 p13), e le parole
+incollate di v27 (curate in parte, § 4).
 
 ## 4. Le parole incollate (1)
 
 ### 4.1 Diagnosi
 Giudice a sequenze sulle 1.577 pagine divergenti (780.855 parole d'oracolo): concordanza 26.5 98,89 %, 27 99,16 %; parole
-**incollate dalla 27 e non dalla 26.5: 510 in 172 token** — Patriarca 441/158 (242 pagine), Codice civile 42/5 (sommari), Codice
-penale 11/2, Torrente 10/5, Lezioni di Storia della codificazione 6/2. Le fusioni di Patriarca stanno **dentro gli span**: la
+**incollate dalla 27 e non dalla 26.5: 510 in 172 token** — v27 441/158 (242 pagine), Codice civile 42/5 (sommari), Codice
+penale 11/2, v30 10/5, v37 6/2. Le fusioni di v27 stanno **dentro gli span**: la
 geometria per carattere non c'è in `PdfExtraction`, e quella che PDFKit espone (`selection(for:)` per carattere) **spalma lo
 scarto sui due vicini** (la virgola si allarga da 2,75 a 3,82 pt): una cura geometrica su quella base produce 11.415 spezzature
 false contro 582 giuste a 0,15 em (5.507/146 a 0,30 em) — **non esiste punto operativo**. `characterBounds(at:)` restituisce
 riquadri nulli.
 
-Il flusso di contenuto spiega tutto: Patriarca (Zanichelli, InDesign, font CID) compone il testo giustificato con **tracking**:
+Il flusso di contenuto spiega tutto: v27 (Zanichelli, InDesign, font CID) compone il testo giustificato con **tracking**:
 `Tc` positivo (+0,20/+0,23 = ~2,5 pt dopo ogni glifo) annullato dentro le parole da rinculi TJ (+221/+251); lo spazio fra due
 parole è il **solo `Tc`**, senza glifo e senza scarto TJ. **PDFKit 27 ignora il `Tc` nel decidere i confini di parola.**
 Riprodotto su PDF sintetici scritti a mano (`<lab>/sintetici/sonda_*.pdf`, PDFKit macOS 27 ≡ iOS 27): 8/8 righe con spazio da
@@ -89,7 +89,7 @@ solo `Tc` fuse («alfabetagamma»), mentre gli scarti TJ e `Td` **≥ ~0,13 em**
 cambio di font; PyMuPDF legge tutte le righe bene ma spezza il testo spaziato uniformemente («a l f a b e t a»), punto cieco
 dell'oracolo. Varianti dello stesso meccanismo: lo scarto `Tc` lasciato **dopo l'ultimo glifo** di un run quando il run seguente
 riparte senza `Td` («a un|regime», cambio tondo/corsivo); e, fuori portata, le **fusioni di riga** di PDFKit (due righe fisiche in
-una riga PDFKit, desync A.5) dove la 26.5 conservava uno spazio finale (21 casi su Patriarca).
+una riga PDFKit, desync A.5) dove la 26.5 conservava uno spazio finale (21 casi su v27).
 
 ### 4.2 La cura
 Alla radice, due parti. `ScaboApp/PdfContentGlyphRuns.swift` legge il flusso di contenuto con CoreGraphics (`CGPDFScanner`:
@@ -103,43 +103,43 @@ della catena a **una e una sola** riga PDFKit (ago esteso ai vicini sulla stessa
 la riga non ne ha. Lettere mai aggiunte, tolte o spostate; riquadri invariati; identità dove lo spazio c'è già. Aggancio in
 `PdfKitExtractor.lines` dopo la costruzione delle righe, quindi uguale per app, banco, runner e futuro Mac (il file
 CoreGraphics sta in ScaboApp: la linea Mac dovrà includerlo, non duplicarlo). Costo misurato sull'host: 504 pagine di
-Patriarca in 8,6 s con PDFKit incluso, contro 8,3 s senza (3). Un aggiustamento TJ che precede il primo glifo di un run
+v27 in 8,6 s con PDFKit incluso, contro 8,3 s senza (3). Un aggiustamento TJ che precede il primo glifo di un run
 contiguo va sulla giunzione del run precedente (osservazione della revisione).
 
 ### 4.3 I segnaposto d'immagine
 `removingObjectReplacementCharacters` toglie U+FFFC dagli span e scarta le righe rimaste vuote: identità su 26.5 (zero
-occorrenze), su 27 spariscono 4 intestazioni vuote, «17￼» torna «17», il titolo dell'Estratto perde il segnaposto.
+occorrenze), su 27 spariscono 4 intestazioni vuote, «17￼» torna «17», il titolo di v13 perde il segnaposto.
 
 ### 4.4 Reti della cura (1) — tutte eseguite su entrambe le generazioni
 1. **Delta sui 52 volumi** (comando unico `rete_generazioni.sh cura2 --controllo-diverso-atteso`, cattura inclusa, exit 0;
    `logs/rete_cura2.txt`). **26.5: estrazioni identiche 22.626/22.626 pagine e letture identiche 52/52** — identità assoluta.
    **27**: estrazione cambiata su 197 pagine di 9 volumi; letture: 7 volumi, 509 segmenti su 230.211 (0,22 %), 192 pagine;
-   **lettere+cifre identiche su tutti**; cambiano Patriarca (496 segmenti, 184 pagine, solo spazi) e i volumi con U+FFFC
-   (Marotta, Mandrioli 3/4, Breve storia, Estratto, Rizzo). Fuori Patriarca gli spazi inseriti stanno in righe d'indice con
+   **lettere+cifre identiche su tutti**; cambiano v27 (496 segmenti, 184 pagine, solo spazi) e i volumi con U+FFFC
+   (v23, v19/v20, v33, v13, v52). Fuori v27 gli spazi inseriti stanno in righe d'indice con
    lettere (CC p14, CP p20) e nel colophon del CP (giusto). Lo scarto 26.5→27 scende da 5.396 a **4.965 segmenti (2,16 %)**,
    i titoli netti da +56 a +52.
-2. **Parole inesistenti** (lessico 898k; `reti/parole_inesistenti_cura2_ios27.txt`): 27 Patriarca 2.214 → 2.108 token fuori
+2. **Parole inesistenti** (lessico 898k; `reti/parole_inesistenti_cura2_ios27.txt`): 27, v27: 2.214 → 2.108 token fuori
    lessico, 117 fusioni sparite, **11 token nuovi e 0 parole fabbricate** (i nuovi sono frammenti di fusioni più lunghe curate
    solo in parte: stesse lettere, uno spazio in più); 26.5: 0 variazioni.
-3. **Oracolo**: parole incollate dalla 27 **510 → 174** (Patriarca 441 → 105); 26.5 invariata (3). La concordanza globale
+3. **Oracolo**: parole incollate dalla 27 **510 → 174** (v27 441 → 105); 26.5 invariata (3). La concordanza globale
    (99,15 % contro 98,79 % della 26.5) non è la prova della cura: giudica solo le pagine ancora divergenti (1.444 contro 1.577) e
-   già nella base la 27 era avanti per via dell'ordine; la prova è il conteggio delle incollate e, su Patriarca, la
+   già nella base la 27 era avanti per via dell'ordine; la prova è il conteggio delle incollate e, su v27, la
    valutazione sull'host con la 26.5 come verità (`reti/valuta_mac_cura_v2.txt`): **569 spazi inseriti, 569 giusti, 0 sbagliati**,
-   128 ancora mancanti su 697; 0 inserimenti su 9 volumi di altre famiglie (Marrone compreso).
-4. **Marotta**: 26.5 identico al byte. 27: **cambia di un solo segmento**, l'intestazione vuota U+FFFC di p.3 che sparisce
+   128 ancora mancanti su 697; 0 inserimenti su 9 volumi di altre famiglie (v24 compreso).
+4. **v23**: 26.5 identico al byte. 27: **cambia di un solo segmento**, l'intestazione vuota U+FFFC di p.3 che sparisce
    (deliberato e giudicato: non è testo). Per il resto identico.
-5. **Navigazione**: Patriarca invariata (61 H1, 1 H3, 389 H4, 29 sommari, 40 note); altrove solo le H1 vuote che spariscono
+5. **Navigazione**: v27 invariata (61 H1, 1 H3, 389 H4, 29 sommari, 40 note); altrove solo le H1 vuote che spariscono
    e «17￼»→«17».
 6. **Lettura reale su iOS 27**: dump della catena dell'app (`test_readingFidelityDump_fromRequest`) sui 7 volumi toccati:
-   lettere+cifre identiche al runner curato su tutti, testo identico anche negli spazi su Patriarca (5.458/5.458) e Marotta
+   lettere+cifre identiche al runner curato su tutti, testo identico anche negli spazi su v27 (5.458/5.458) e v23
    (1.991/1.991), gli altri a meno del frazionamento dichiarato delle note; zero U+FFFC; stesse intestazioni
-   (`reti/app_vs_runner_cura2_ios27.txt`). Lette contro il PDF una pagina per ciascuno dei 7 volumi e le 5 pagine di Patriarca
+   (`reti/app_vs_runner_cura2_ios27.txt`). Lette contro il PDF una pagina per ciascuno dei 7 volumi e le 5 pagine di v27
    col cambiamento maggiore (184, 490, 358, 453, 494): tutte le modifiche corrette, nessun veto (`reti/lettura_contro_pdf_cura2.md`).
 
 ### 4.5 Residuo dichiarato
-Su Patriarca restano 128 dei 697 spazi persi dalla 27 (candidati ambigui nella pagina, 21 fusioni di riga PDFKit, catene
-brevi sotto i 4 caratteri, scarti non posseduti da un `Tc` positivo); Torrente 10, Lezioni storia 6, CC/CP qualche sommario: meccanismi diversi dal `Tc`,
-non curati (nel dubbio non si tocca). I 19 falsi «Pag. N» di Marrone e il piè di pagina in testa restano come prima.
+Su v27 restano 128 dei 697 spazi persi dalla 27 (candidati ambigui nella pagina, 21 fusioni di riga PDFKit, catene
+brevi sotto i 4 caratteri, scarti non posseduti da un `Tc` positivo); v30 10, v37 6, CC/CP qualche sommario: meccanismi diversi dal `Tc`,
+non curati (nel dubbio non si tocca). I 19 falsi «Pag. N» di v24 e il piè di pagina in testa restano come prima.
 
 ## 5. L'etichetta di generazione e la politica per la cache
 

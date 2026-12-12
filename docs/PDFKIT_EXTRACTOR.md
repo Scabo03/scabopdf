@@ -59,10 +59,10 @@ height`, banda alta a `yFrac ≥ 0.9`). Non c'è disallineamento da riconciliare
 
 **Limitazione on-device sul font (importante, debito registrato).** `PdfSpan` porta
 `fontSize`, `bold`, `italic`, `color` — **NON il nome/famiglia del font**. E su alcuni PDF
-(pipeline Acrobat/Photoshop, es. "Estratto da Il provvedimento amministrativo") **PDFKit non
+(pipeline Acrobat/Photoshop, es. v13) **PDFKit non
 risolve i font embedded**: `attributedString` ripiega su `"Helvetica"` per OGNI span e azzera
 bold/italic. Quindi su quei volumi il font reale (Futura, Times, …) è **perso on-device** e non
-può fare da discriminatore — la foglia titoli dell'Estratto (build 14) usa per questo
+può fare da discriminatore — la foglia titoli di v13 (build 14) usa per questo
 taglia+struttura, non il font. Il rimedio è un **estrattore a basso livello via CGPDF**
 (content-stream + font-dictionary, `CGPDFContentStreamCreateWithPage`/`CGPDFScannerCreate`,
 bypassando `attributedString` quando ripiega su Helvetica): progetto architetturale a sé,

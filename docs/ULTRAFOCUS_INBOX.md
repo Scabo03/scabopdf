@@ -40,10 +40,10 @@ diversa» (CARRYOVER, § C del capitolo NOTE).
   depurato dalla protezione CoreGraphics + regola marcatore-simbolo arriva al
   90 % — giudicato insufficiente per il mobile. Campione magro: 2 volumi, in
   gran parte continuazioni bibliografiche che vanno a capo.
-- **Casi nominati:** i 9 veri sono Lineamenti P. speciale 46-47, 162-163,
-  480-481, 514-515, 770-771, 825-826, 899-900 e Delitti 43-44, 265-266; i 2
-  falsi sono Delitti 33-34 (didascalia figure-bound) e 168-169 (nota-`*`).
-- **Fotografia on-device di oggi (2026-08-07, Lineamenti 46-47):** la testa
+- **Casi nominati:** i 9 veri sono v36 46-47, 162-163,
+  480-481, 514-515, 770-771, 825-826, 899-900 e v34 43-44, 265-266; i 2
+  falsi sono v34 33-34 (didascalia figure-bound) e 168-169 (nota-`*`).
+- **Fotografia on-device di oggi (2026-08-07, v36 46-47):** la testa
   della nota viene letta troncata con innesco «Nota.»; la coda diventa un
   segmento NOTE orfano con innesco vuoto che nell'ordine di lettura arriva
   **prima** della testa. `stitchedCrossPage=0` sul volume.
@@ -66,16 +66,16 @@ diversa» (CARRYOVER, § C del capitolo NOTE).
   ricucitura corrisponde a UNA nota (p. 47 non porta altre note).
 - **Aggiornamento 2026-10-16 (giro «uniformità della lettura e misura», build 55) — CONTEGGIATA sul corpus
   intero (`docs/CONTEGGIO_NOTE_SPEZZATE.md`).** Sulla lettura dell'iPad, 52 volumi: 3.209 pagine candidate,
-  136 ricucite dall'aggancio delle note (tutte nell'Estratto), 211 ricucite nel flusso, 2.961 aperte (iOS
+  136 ricucite dall'aggancio delle note (tutte in v13), 211 ricucite nel flusso, 2.961 aperte (iOS
   27; 2.965 su iOS 26.5). Campione dichiarato di 202 casi giudicati contro la pagina stampata (prospetti
   PyMuPDF e, per 22 casi, l'immagine): 71 veri, 131 falsi. Stima: circa 930 note spezzate aperte vere,
   circa 710 fuori dai codici. Gli 11 casi storici danno lo stesso esito del censimento (9 veri, 2 falsi)
   e restano tutti aperti sull'iPad. Lo strato più grande dei veri sono le coppie di pagine CONTIGUE che il
   predicato dell'app già accetta ma che restano lontane nel flusso (533 casi, 35 veri su 36 giudicati;
   18 su 18 con la successione dei numeri confermata su B): la loro strada naturale è estendere la
-  ricucitura per identità PRIMA del piazzamento, oggi accesa solo sull'Estratto. Fra le 602 coppie della
+  ricucitura per identità PRIMA del piazzamento, oggi accesa solo su v13. Fra le 602 coppie della
   ricucitura del Mac poi spenta, 429 sono di questo strato e aperte sull'iPad: l'osservazione del giro Mac
-  «sono le note che l'app già ricuce» vale solo per l'Estratto.
+  «sono le note che l'app già ricuce» vale solo per v13.
 - **Aggiornamento 2026-10-16 sera (giro «cura delle note», build 56) — CURATA sulle pagine contigue.** Decisione del
   maintainer (LAYER2 § 12.12): le note spezzate fra pagine contigue si ricuciono sull'iPad, esclusi i codici; la
   ricucitura del Mac resta spenta. `stitchAdjacentPageFootnotes` (`NoteBinding.swift`, commit `479d859` e `6fc5ad1`) lavora
@@ -85,12 +85,12 @@ diversa» (CARRYOVER, § C del capitolo NOTE).
   numero né col suo richiamo nel corpo senza la nota); coda e testa SOTTO il corpo e i titoli della loro pagina (contro le
   categorie dei falsi del conteggio: glosse, citazioni in corpo minore, riquadri, tabelle, testatine); stesso corpo
   tipografico (span più grande della riga); mai una testa senza numero proprio. **534 ricuciture in 16 volumi, tutte
-  giudicate contro la pagina stampata: 534 vere, 0 false**; lo stesso insieme su iOS 26.5 e 27; codici, Estratto e Marotta
+  giudicate contro la pagina stampata: 534 vere, 0 false**; lo stesso insieme su iOS 26.5 e 27; codici, v13 e v23
   identici byte per byte; lettere e cifre identiche; iPad e Mac identici 52/52; annotazioni 0 ricollocazioni sbagliate.
   Aperte 2.961 → 2.442; vere ancora aperte fuori dai codici circa 182 (erano circa 710), quasi tutte coppie che il predicato
-  respinge (coda in maiuscola, testa chiusa da un punto). **I casi storici:** Lineamenti 162-163, 480-481, 825-826 ora
-  ricuciti; Lineamenti 46-47, 514-515, 770-771, 899-900 e Delitti 43-44, 265-266 restano aperti (li respinge il predicato:
-  materia di un predicato nuovo); i due falsi Delitti 33-34 e 168-169 restano giustamente non ricuciti. **MULTIPAGE (pagine
+  respinge (coda in maiuscola, testa chiusa da un punto). **I casi storici:** v36 162-163, 480-481, 825-826 ora
+  ricuciti; v36 46-47, 514-515, 770-771, 899-900 e v34 43-44, 265-266 restano aperti (li respinge il predicato:
+  materia di un predicato nuovo); i due falsi v34 33-34 e 168-169 restano giustamente non ricuciti. **MULTIPAGE (pagine
   non contigue) non è toccata**: resta la voce aperta. Dettaglio: `docs/CONTEGGIO_NOTE_SPEZZATE.md` § 8.
 - **Aggiornamento 2026-10-17 (giro «pulizia e rifinitura finale del capitolo note», build 57).** Decisione del maintainer:
   le coppie che il predicato respinge si ricuciono con la successione confermata e le guardie geometriche (commit
@@ -101,7 +101,7 @@ diversa» (CARRYOVER, § C del capitolo NOTE).
   2.324 (iOS 27); vere fuori dai codici circa 45. I casi storici restano com'erano: quelli aperti hanno la successione ASSENTE sulla pagina B. MULTIPAGE e
   pagine non contigue non toccate. Dettaglio: `docs/CONTEGGIO_NOTE_SPEZZATE.md` § 9.
 - **Aggiornamento 2026-10-18 (giro «chiusura del capitolo note e pulizia del repo», build 58).** Ricucite le 13 note dei
-  Mandrioli spezzate vicino a una glossa a margine (D.12 chiusa): ricuciture 659 → 672, le 12 note complete separate, la
+  volumi v17-v20 spezzate vicino a una glossa a margine (D.12 chiusa): ricuciture 659 → 672, le 12 note complete separate, la
   glossa nel flusso; vere aperte fuori dai codici circa 32 (dedotto). Nei codici la ricucitura aspetta una cura vera
   dell'ordine delle colonne (decisione 3 del maintainer); nessun tetto alla distanza delle note lunghe (decisione 1).
   **MULTIPAGE e pagine non contigue restano aperte per scelta**, come le teste senza numero proprio: con questo giro il
@@ -125,8 +125,8 @@ dei numeri non conferma. «L2 fuori dal mobile» (decisione § C).
 
 ### A.3 L3 — nessuna conferma (il «dubbio» per costruzione)
 
-Split candidato senza alcuna conferma. Caso-scuola: Manuale di Diritto
-Costituzionale (Bin-Pitruzzella), la cui «fascia bassa» è corpo a font ridotto
+Split candidato senza alcuna conferma. Caso-scuola: il manuale
+v38, la cui «fascia bassa» è corpo a font ridotto
 in box, non note.
 
 - **Misura (MISURATA):** 128 split spurî, tutti L3, su quel volume — «dubbio →
@@ -142,7 +142,7 @@ Documenti senza text-layer nativo: fuori scope on-device per decisione storica
 all'officina.
 
 - **Misura:** dominio, non difetto. Nel corpus attuale un solo esemplare
-  scansionato (EdD «L'azienda», OCR embedded); tutto il resto è born-digital.
+  scansionato (EdD v11, OCR embedded); tutto il resto è born-digital.
 - **Strato:** TESTUALE per definizione — il frutto È il testo creato dall'OCR
   (corsia 2: viaggia solo su canale locale, o il mobile fa self-OCR di qualità
   inferiore con Vision).
@@ -169,7 +169,7 @@ cima alla destra; guasto di sola posizione, testo intatto; cross-producer.
   corrispondenza** (p.1135 civile, dove PDFKit sposta «Articolo» di −70pt,
   33.8→104). Il censimento cross-corpus della firma (primo-span lontano da
   union-minX) conferma il carattere **sistemico e cross-producer**: 61 righe su
-  EdD (OCR), 16-25 su Patriarca/Torrente/Costituzionale, sparse su quasi tutti i
+  EdD (OCR), 16-25 su v27/v30/v38, sparse su quasi tutti i
   volumi — è un artefatto di `PDFSelection.bounds` di PDFKit, non dei codici.
   **Nessuna via on-device sicura nel ramo codici.** Tentate e FALSITE due cure:
   (a) classificare la colonna per il primo-span-sostanziale invece che per
@@ -186,8 +186,8 @@ cima alla destra; guasto di sola posizione, testo intatto; cross-producer.
   ramo codici la via sicura non esiste, quindi non si forza (regola d'oro).
   **Aggiornamento 2026-10-06 (giro generazioni):** le fusioni di riga di PDFKit (due righe fisiche in
   una) compaiono anche fuori dai codici e cambiano fra generazioni: su 26.5 incollano una glossa
-  marginale alla riga di corpo (Mandrioli 2 p73, con fabbricazione di una parola) e una testatina al
-  paragrafo (Torrente p454) dove la 27 le separa; su 27 restano 21 fusioni di riga su Patriarca che la
+  marginale alla riga di corpo (v18 p73, con fabbricazione di una parola) e una testatina al
+  paragrafo (v30 p454) dove la 27 le separa; su 27 restano 21 fusioni di riga su v27 che la
   cura dei confini di parola non tocca (`docs/GENERAZIONI_LETTORE.md` § 4.5). Sempre estrattore.
   **Aggiornamento 2026-10-08 (giro finale):** le fusioni di riga che toccano la banda alta o bassa della pagina (testatina,
   piè, folio, bandiera verticale dei codici) si separano ora nell'estrattore stesso (`RowSplit.swift`, dopo la riparazione
@@ -211,7 +211,7 @@ produzione); la distinzione è un continuo, non un confine netto.
 
 - **Misura (MISURATA):** insieme GOLD di 140 voci LETTERATURA sull'intero
   corpus; candidati bocciati coi numeri (verbi naive degradano 40/140; forma
-  bibliografica scambia in massa: 203 note su Mandrioli 3, 114 sull'Estratto).
+  bibliografica scambia in massa: 203 note su v19, 114 su v13).
 - **Strato:** frutto STRUTTURALE (un'etichetta NOTE↔LETTERATURA per nodo,
   content-free, corsia 1), **giudizio semantico** — è la voce che per natura
   richiede il modello locale sul Mac. L'unica via non-semantica (tipografia via
@@ -224,17 +224,17 @@ Le glosse laterali genuine sono escluse dalla lettura per design
 (`NON_READ_ROLES`). Se mai si volesse leggerle selettivamente, distinguere una
 gloss ridondante da un contenuto unico a margine è semantico.
 
-- **Misura (MISURATA):** Torrente 1790, Mosconi 441, Mandrioli 1282 nodi
+- **Misura (MISURATA):** v30 1790, v26 441, v17 282 nodi
   MARGINAL_GLOSS esclusi (≈3500 nodi).
 - **Strato:** frutto STRUTTURALE (etichetta leggi/non-leggi), giudizio
   semantico. Priorità bassa: oggi è un design accettato, non un difetto.
 
-### B.3 Titolo con punto interno (caso Lener)
+### B.3 Titolo con punto interno (caso v14)
 
 Fondere «5. La crisi … informato.» + «Dissonanze…» richiede di distinguere un
 punto interno al titolo da un punto che lo chiude.
 
-- **Misura:** 1 caso archiviato (Mercato finanziario).
+- **Misura:** 1 caso archiviato (v14).
 - **Strato:** frutto STRUTTURALE (una fusione), giudizio semantico.
 
 ## C. Il lavoro Mac-side già deciso in Triple Take
@@ -276,14 +276,14 @@ codici non erano stati verificati.
 
 ### C.3 Settore-note sporco: didascalie di figura e tabelle lette come «Nota.»
 
-Reperto della fotografia di base del 2026-08-07 su Delitti in prima pagina: le
+Reperto della fotografia di base del 2026-08-07 su v34: le
 didascalie di figura in fascia bassa non vengono più fuse nelle note (bene),
 ma restano segmenti NOTE autonomi annunciati «Nota.»; la tabella statistica di
 p. 169 è fusa in un'unica «Nota lunga» insieme alla nota-asterisco. Sono le
 «trappole nuove» messe a verbale al capitolo NOTE (didascalie, note-simbolo,
 tabelle risucchiate), viste ora anche nel flusso di lettura.
 
-- **Misura:** 3 casi verificati su Delitti (pp. 33-34, 168-169, 254-255);
+- **Misura:** 3 casi verificati su v34 (pp. 33-34, 168-169, 254-255);
   censimento completo non fatto.
 - **Strato:** STRUTTURALE (rietichettatura: didascalia ≠ nota; tabella ≠ nota).
 - **✅ CHIUSA ON-DEVICE per la famiglia Cortina (2026-08-10):** soppressione
@@ -362,7 +362,7 @@ una nota autonoma quando seguiti da spazio E testo sulla stessa riga. La
 seconda guardia è nata dalla rete di delta a 40 volumi, che ha intercettato
 una regressione vera (i `*` nudi di colonna nelle tabelle delle sostanze del
 Codice penale diventavano finte note): col fix, 38/40 volumi byte-identici e
-divergenze giudicate solo sui due Cortina. La nota-`*` di Delitti 168-169 è
+divergenze giudicate solo sui due Cortina. La nota-`*` di v34 168-169 è
 ora autonoma con «Nota.» on-device. Dettaglio in `ULTRAFOCUS_GATE_BENCH.md`.
 
 ### D.6-quater Over-split numerico su riferimento di pagina — ✅ CHIUSA (2026-08-12)
@@ -379,9 +379,9 @@ code che riprendono dopo una citazione di giurisprudenza («(Cass. | 25 ottobre
 predicato condiviso `noteTailContinuesHead`, set `NOTE_CONT_COURT_ABBR =
 {cass, cost}`. La restrizione alla data neutralizza per costruzione la
 sentinella «39 van den Aardweg» (una nota nuova non inizia mai con una data
-nuda). Misura (rete di delta a 40 volumi): **16 fusioni, tutte su Mandrioli 3
-(9) e Mandrioli 4 (7)** — materiale di studio del maintainer — più 4
-continuazioni bibliografiche datate su EdD; 37/40 byte-identici (Estratto e
+nuda). Misura (rete di delta a 40 volumi): **16 fusioni, tutte su v19
+(9) e v20 (7)** — materiale di studio del maintainer — più 4
+continuazioni bibliografiche datate su EdD; 37/40 byte-identici (v13 e
 codici compresi), zero token fabbricati, zero parole perse, navigazione
 invariata ovunque. Il «~220» era stima larga; il fenomeno abbreviazione-datata
 misurato è ~16. Le abbreviazioni complete («ss.», «cit.», «ibidem») restano
@@ -472,7 +472,7 @@ materia d'officina: tutti i segnali stanno nell'estrazione PDFKit. **Utente senz
 Chiusa la parte aperta il 2026-10-07 (`docs/TITOLI_MONOTIPOGRAFICI.md`): il canale dei documenti
 monotipografici (dispense Pages/Word/Google Docs, firma di formato, 44 → 570/580 titoli, paragrafi
 dell'editor), con la **misura dei titoli** (verità indipendente, prova al contrario) che ne dà il peso; nello
-stesso giro i titoli «§ N.» in grassetto (Torrente), le sezioni in maiuscoletto, i titoli d'apertura delle
+stesso giro i titoli «§ N.» in grassetto (v30), le sezioni in maiuscoletto, i titoli d'apertura delle
 leggi nei codici. Resta aperta la parte dei livelli: D.10.
 
 ### D.10 Livelli dei titoli nei manuali — ✅ CHIUSA (giro finale 2026-10-08, build 50)
@@ -480,13 +480,13 @@ leggi nei codici. Resta aperta la parte dei livelli: D.10.
 Curata con la decisione 1 del maintainer (`LAYER2_PRODUCT_DECISIONS.md` § 12.15, `docs/TITOLI_MONOTIPOGRAFICI.md` § 7.2):
 unità etichetta + titolo fusa in un titolo solo dentro `pageItems`, livello per classe d'unità e livello relativo dei
 titoli numerati in `normalizeManualLevels` (`ManualLevels.swift`). Contro l'indice stampato (3.430 voci, 26 volumi):
-livello esatto 23 % → 66 % (33 % → 78 % contando le Parti di Torrente), genitore giusto 83 % → 91 %, ordine relativo 93 % → 97 %;
-restano bassi Elementi UE, tesauro, Costituzionale e Mosconi; gerarchie appiattite 24 → 7.
+livello esatto 23 % → 66 % (33 % → 78 % contando le Parti di v30), genitore giusto 83 % → 91 %, ordine relativo 93 % → 97 %;
+restano bassi v12, v32, v38 e v26; gerarchie appiattite 24 → 7.
 **Quinto livello: caso debole** (22 voci vere in un volume): schema, cache e ancore invariati. Nello stesso giro, chiuse
 con la loro rete: titoli bianchi della DPC (§ 7.1), titoli delle leggi complementari al primo livello (§ 7.3), sommario
-di Patriarca (§ 7.4), righe fuse di banda (D.8-ter, A.5), titoli DeJure in grassetto e ultima pagina degli export brevi
-(§ 7.5). Restano dichiarati in `TITOLI_MONOTIPOGRAFICI.md` § 7: frontespizi, la pagina 16 di Patriarca, le sezioni
-«in linea» di due articoli DeJure, la «Voce Imprenditore» (titoli a capoverso, 0/40).
+di v27 (§ 7.4), righe fuse di banda (D.8-ter, A.5), titoli DeJure in grassetto e ultima pagina degli export brevi
+(§ 7.5). Restano dichiarati in `TITOLI_MONOTIPOGRAFICI.md` § 7: frontespizi, la pagina 16 di v27, le sezioni
+«in linea» di due articoli DeJure, v31 (titoli a capoverso, 0/40).
 
 #### (storia) D.10 prima della cura
 
@@ -512,13 +512,13 @@ Trovato dalla revisione indipendente del giro «cura delle note». Il riconoscim
 (`containsCallNumber` in `NoteJump.swift`) vuole il numero subito dopo una parola o una chiusura («…parola 50»,
 «…» 2»); un richiamo scritto fra parentesi tonde, con la parentesi aperta subito prima del numero, non è mai
 riconosciuto: la nota non ha il salto al suo richiamo, né «Vai alla nota» dal testo. Si vede nei volumi che stampano i
-richiami così (Mandrioli-Carratta: secondo la stima della revisione nessuna delle 228 note ricucite dei volumi 3 e 4 ha il
+richiami così (v19 e v20: secondo la stima della revisione nessuna delle 228 note ricucite dei volumi 3 e 4 ha il
 salto; nel banco della vista del giro, 7 note su 22 senza richiamo legato). Il difetto c'era già nella build 55; la
 ricucitura non lo cambia. Cura possibile: ammettere la parentesi aperta prima del numero quando la chiude subito dopo,
 con le stesse esclusioni di abbreviazione («art. (5)» no); da misurare sul corpus con la rete dei salti
 (`verifica-salti`).
 
-### D.12 Code di nota aperte da una glossa a margine (Mandrioli-Carratta vol. 3 e 4) — ✅ CHIUSA (giro «chiusura del capitolo note», 2026-10-18, build 58)
+### D.12 Code di nota aperte da una glossa a margine (v19 e v20) — ✅ CHIUSA (giro «chiusura del capitolo note», 2026-10-18, build 58)
 
 **Chiusura (decisione 2 del maintainer).** Commit `fa71598`, nel codice condiviso: in `stitchAdjacentPageFootnotes`, dove
 la guardia della glossa fermava la coppia, `marginGlossSeparation` (`NoteBinding.swift`) separa le righe della glossa dal
@@ -544,10 +544,10 @@ dalla coda (o saltare il nodo fatto della sola glossa) e ricucire la coda vera; 
 *2026-10-18: invariate nella build 58; restano aperte per scelta alla chiusura del capitolo note (difetti dell'estrazione,
 pochi e dichiarati, senza un segnale sicuro per una cura).*
 
-Viste nella vista del simulatore del giro «pulizia delle note», identiche nella build 56. (a) Nomofanie p. 206: una riga
+Viste nella vista del simulatore del giro «pulizia delle note», identiche nella build 56. (a) v39 p. 206: una riga
 della nota 75 comincia con «20.» (un numero di pagina citato) e l'app la legge come una nota a sé, letta in un altro punto;
 la nota 75 finisce a «p.». È la stessa causa delle teste-frammento fra pagine, ma sulla stessa pagina e senza una ricucitura
-che la mostri. (b) Compendio p. 1167: un richiamo «23» del corpo, in apice, finisce fra le righe della nota 21 e divide la
+che la mostri. (b) v06 p. 1167: un richiamo «23» del corpo, in apice, finisce fra le righe della nota 21 e divide la
 sua coda in due nodi; la ricucitura prende le prime due righe (con il «23» in fondo), il resto della coda resta aperto.
 
 ### D.14 La rete delle risorse visive giudica l'identità, non il posto nel flusso — ✅ CHIUSA (giro «chiusura del capitolo note», 2026-10-18, build 58)
@@ -576,14 +576,14 @@ vale anche per lei); restano aperti per scelta alla chiusura del capitolo note, 
 
 Nessuno è nato nel giro; tutti identici nella build 56. (a) Richiami alla memoria con una parola composta fusa:
 `stitchHyphenation` (`MemoryRefresh.swift`) toglie ogni trattino fra due minuscole, anche quello di una parola composta. La
-revisione ne ha visti almeno 7 su iOS 27 (Estratto, Nomofanie, Rivista DPC 2-2018, Delitti, codice penale); una misura larga
+revisione ne ha visti almeno 7 su iOS 27 (v13, v39, Rivista DPC v28, v34, codice penale); una misura larga
 (parola fuori lessico nel richiamo che nel testo del volume compare col trattino) conta 152 occorrenze in 18 volumi,
 identiche nella build 56 e nella 57. (b) In 17 delle 125 giunzioni nuove la testa finisce con
 lettera e trattino e la coda comincia in maiuscolo: quasi tutti cognomi in maiuscoletto spezzati a fine riga, che restano
 «X- Y» e VoiceOver legge in due pezzi (uno è un vero nome doppio, dove il trattino va tenuto ma senza spazio); la
 de-sillabazione vale solo per una coda minuscola, come nel resto del flusso. (c) Su una pagina senza corpo né titoli, se
 vale il predicato, i controlli «sotto il corpo» si saltano (`NoteBinding.swift`): nel corpus scatta solo per le catene di
-Rizzo, giuste; con volumi nuovi fatti di pagine intere di note sarebbe un rischio. Le coppie fermate dalla guardia «coda non
+v52, giuste; con volumi nuovi fatti di pagine intere di note sarebbe un rischio. Le coppie fermate dalla guardia «coda non
 sotto il corpo» passano da 5 a 157: per le successioni confermate la prudenza poggia sulla geometria. (d)
 `footnoteLineRanges` ricopia la regola di `splitFootnotes`: oggi identiche, tenute insieme solo da un test sul conteggio.
 
@@ -611,19 +611,19 @@ richiamo e numero in apice, più piccolo o fra parentesi sulla pagina; o numero 
 partendo dalla pagina stampata, con un metodo suo: 1.069 confermati, i 4 restanti nati da difetti d'ordine del testo
 preesistenti (il salto porta comunque al segmento che contiene il numero), nessun legame inventato. Il legame si calcola nella vista: vale subito anche per i libri già aperti, senza rielaborare.
 
-Per volume (campo, iOS 27; differite, senza salto prima → dopo): Delitti in prima pagina 239, 224 → 1; Mandrioli-Carratta
-vol. 3 1.339, 159 → 30; vol. 4 1.148, 141 → 15; Rivista DPC 2-2018 673, 130 → 8; Pubblico ministero 95, 88 → 2;
-Mosconi-Campiglio 543, 66 → 10; Rivista DPC 4-2020 534, 55 → 5; DPC vol. 2 354, 40 → 5; DeJure DT Cartabia 353, 35 → 2;
-Estratto «Il provvedimento amministrativo» 915, 41 → 9; Diritto penale, Parte speciale 345, 46 → 16; Compendio di procedura
-penale 232, 29 → 2; Rizzo 399, 25 → 3; DPC vol. 3 185, 18 → 0; Magnani 149, 19 → 2; Nomofanie 543, 27 → 12; DPC vol. 1 247,
-15 → 2; Il mercato finanziario 359, 15 → 2; EdD L'azienda 101, 12 → 1; Lezioni storia 98, 10 → 0;
-Breve storia (processo inglese) 44, 4 → 1; DeJure DT Concause 74, 4 → 2; codice civile 32, 9 → 9; codice penale
+Per volume (campo, iOS 27; differite, senza salto prima → dopo): v34 239, 224 → 1; v19
+1.339, 159 → 30; v20 1.148, 141 → 15; Rivista DPC v28 673, 130 → 8; v40 95, 88 → 2;
+v26 543, 66 → 10; Rivista DPC v29 534, 55 → 5; DPC v42 354, 40 → 5; DeJure DT Cartabia 353, 35 → 2;
+v13 915, 41 → 9; v36 345, 46 → 16; v06
+232, 29 → 2; v52 399, 25 → 3; DPC v43 185, 18 → 0; v51 149, 19 → 2; v39 543, 27 → 12; DPC v41 247,
+15 → 2; v14 359, 15 → 2; EdD v11 101, 12 → 1; v37 98, 10 → 0;
+v33 44, 4 → 1; DeJure DT Concause 74, 4 → 2; codice civile 32, 9 → 9; codice penale
 29, 12 → 12.
 
 **Residuo dichiarato, 151 (nessun legame inventato):** 85 il numero sulla pagina non segue la frase del richiamo nella
 lettura (difetto d'estrazione o d'ordine del testo: la frase c'è, il numero è altrove), 45 rinfresco corto, 21 nei codici
-(il segno dopo «art. N» non si distingue dal comma). Volumi col residuo maggiore: Mandrioli-Carratta vol. 3 (30), Diritto
-penale, Parte speciale (16), Mandrioli-Carratta vol. 4 (15), Nomofanie (12), codice penale (12).
+(il segno dopo «art. N» non si distingue dal comma). Volumi col residuo maggiore: v19 (30), v36
+(16), v20 (15), v39 (12), codice penale (12).
 
 Misura di partenza (giro «chiusura del capitolo note»):
 
@@ -632,9 +632,9 @@ sezione, e per raggiungerla prima c'è il salto fra nota e richiamo) poggia sul 
 `noteCallLinks` sulle letture dei 52 volumi di prova, iOS 27, attrezzo di laboratorio
 `~/Developer/scabopdf-gen-lab/chiusura/strumenti/legami_salto`): delle **9.030 note differite** (lette lontano dal
 richiamo, col richiamo alla memoria) **1.224 non hanno il salto** (13,6 %); erano 1.223 su 9.025 nella build 57 (la cura
-58 non toglie nessun salto e ne aggiunge uno). Concentrate in pochi volumi: Delitti in prima pagina 224 su 239, Pubblico
-ministero 88 su 95, Mandrioli-Carratta vol. 3 159 su 1.339 e vol. 4 141 su 1.148, Rivista DPC 2-2018 130 su 673,
-Mosconi-Campiglio 66 su 543. Cause probabili, da accertare: la ricerca all'indietro del richiamo si ferma alla prima
+58 non toglie nessun salto e ne aggiunge uno). Concentrate in pochi volumi: v34 224 su 239, v40
+88 su 95, v19 159 su 1.339 e v20 141 su 1.148, Rivista DPC v28 130 su 673,
+v26 66 su 543. Cause probabili, da accertare: la ricerca all'indietro del richiamo si ferma alla prima
 intestazione (anche di livello basso) mentre la nota è letta alla fine di una sezione più ampia; la coda del richiamo alla
 memoria non ritrovata nel testo; richiami in una forma che `containsCallNumber` non riconosce. Da misurare per causa prima
 di curare; il legame si calcola nella vista e una cura varrebbe subito, senza rielaborare.
@@ -650,7 +650,7 @@ di curare; il legame si calcola nella vista e una cura varrebbe subito, senza ri
 Giro «linea Mac» (ramo `feat/mac-base`, non fuso): scheletro `app/macos/ScaboMac` (pannello degli strumenti simulato, catalogo versionato,
 sandbox), `docs/MAC_BASE.md`, `docs/MAC_FACILITAZIONE_MODELLI.md`, Parte VIII dell'analisi. **Reperto di prima grandezza**: l'estrazione PDFKit
 cambia fra iOS 26.5 e iOS 27 sul 7 % delle pagine (spazi fra parole, ordine), con le pagine difficili sovra-rappresentate, e la lettura cambia
-sul 71 % dei volumi (2,3 % dei segmenti, 56 titoli in più — uno su Marotta, volume di controllo —, articoli e note toccati); Mac e telefono della stessa generazione coincidono. Le
+sul 71 % dei volumi (2,3 % dei segmenti, 56 titoli in più — uno su v23, volume di controllo —, articoli e note toccati); Mac e telefono della stessa generazione coincidono. Le
 istruzioni per-file (Parte IV) vanno quindi ancorate con un'impronta per pagina e un'identità da contenuto (oggi l'id è un UUID casuale).
 **Decisioni pendenti**: riferimento delle reti (26.5 / 27 / entrambi); forma della lettura su Mac (Catalyst, build nel laboratorio da provare a
 orecchio, o nativa); record App Store (stesso o separato: irreversibile; *deciso il 12 novembre 2026: lo stesso, LAYER2 § 12.16 decisione 15*); opzione A/B/C della facilitazione (`MAC_FACILITAZIONE_MODELLI.md` § 5).
@@ -659,20 +659,20 @@ orecchio, o nativa); record App Store (stesso o separato: irreversibile; *deciso
 
 ### D.8-ter Testatine e piè di pagina — ✅ MISURA DI STRUTTURA + CURA NEL TRONCO (2026-10-07)
 
-Le testatine di pagina lette come riga a sé (Rizzo → NOTE, Mandrioli → NOTE/H4) e il piè «Pag. N» di
-Marrone letto come H1 avevano tre meccanismi diversi (tetto 60 prima dei canali ancorati; frammentazione
+Le testatine di pagina lette come riga a sé (v52 → NOTE, v17-v20 → NOTE/H4) e il piè «Pag. N» di
+v24 letto come H1 avevano tre meccanismi diversi (tetto 60 prima dei canali ancorati; frammentazione
 delle norme + guardia di taglia; titolo del paragrafo che cambia ogni pagina) e un segnale comune: il
 **folio** sulla stessa riga. Curati nel tronco (`docs/TESTATINE_MISURA_STRUTTURA.md` § 3) con la riga del
 folio, il tetto 120 per i canali ancorati e le etichette di struttura BODY → intestazione; lette come
 contenuto 1.853 → 719 (27), 1.977 → 803 (26.5). Prima **misura di struttura** con verità indipendente (PyMuPDF), affidabilità
 dichiarata per volume e prova al contrario. **Strato: STRUTTURALE** (radice). Restano all'officina/estrattore:
-le testatine che PDFKit fonde con la prima riga di corpo (27) e il piè di Marrone fuso con l'ultima riga di corpo (26.5, 43 segmenti) (A.5), i folii romani, e il limite del metro
+le testatine che PDFKit fonde con la prima riga di corpo (27) e il piè di v24 fuso con l'ultima riga di corpo (26.5, 43 segmenti) (A.5), i folii romani, e il limite del metro
 quando la testatina ripete il titolo stampato nella stessa pagina. Aperto in D.9: le ancore per contenuto
 delle annotazioni, prerequisito dell'offerta di rielaborazione (`docs/RIELABORAZIONE_PROGETTO.md`).
 **Aggiornamento giro finale (2026-10-08, build 50):** le fusioni di banda (testatina, piè o folio fusi da PDFKit con
 una riga di contenuto) si separano ora nell'estrattore (`RowSplit.swift`, guardie per richiami, capilettera, numeri a metà
 pagina e testo bianco), e il metro è corretto (`docs/TESTATINE_MISURA_STRUTTURA.md` § 6): righe-mobilia lette come
-contenuto 36 → 18 (27) e 179 → 23 (26.5); il piè «Pag.» di Marrone su 26.5 non si legge più dentro l'ultima riga.
+contenuto 36 → 18 (27) e 179 → 23 (26.5); il piè «Pag.» di v24 su 26.5 non si legge più dentro l'ultima riga.
 
 ### D.9 Annotazioni non sopravvivono alla rielaborazione — ✅ ANCORE PER CONTENUTO + OFFERTA (2026-10-07, build 48)
 
@@ -692,14 +692,14 @@ rielaborazione (§ 12.13) non si costruisce prima.
 
 Il lettore PDFKit cambia fra iOS 26.5 e iOS 27 (7 % delle pagine). Giudicato contro la pagina
 (`docs/GENERAZIONI_LETTORE.md` § 3): la 27 è per lo più migliore (sommari numerati, articoli CC, note
-false, indice Mosconi) e peggiore su due punti curati nel tronco — le parole incollate dove lo spazio
-nasce dal solo `Tc` (tracking InDesign: Patriarca) e i segnaposto d'immagine U+FFFC letti come
-intestazioni vuote — e uno non curato (19 falsi «Pag. N» su Marrone, difetto a monte). Reti a doppio
+false, indice di v26) e peggiore su due punti curati nel tronco — le parole incollate dove lo spazio
+nasce dal solo `Tc` (tracking InDesign: v27) e i segnaposto d'immagine U+FFFC letti come
+intestazioni vuote — e uno non curato (19 falsi «Pag. N» su v24, difetto a monte). Reti a doppio
 riferimento (27 principale, 26.5 secondario) con comando unico `app/ios/scripts/rete_generazioni.sh`.
 **Strato: STRUTTURALE** (radice). Resta all'officina/estrattore: le fusioni di riga di PDFKit (A.5)
-e le incollature non-`Tc` (Torrente 10, Lezioni storia 6, 122 residue su Patriarca).
+e le incollature non-`Tc` (v30 10, v37 6, 122 residue su v27).
 
-### D.6-septies Non-difetto registrato: la tabella muta di Delitti 168-169
+### D.6-septies Non-difetto registrato: la tabella muta di v34 168-169
 
 Chiusa come residuo accettabile (2026-08-12): tabella a 9,0 pt come le
 didascalie (note vere a 8-8,6) — ogni promozione per taglia trascinerebbe le
@@ -720,7 +720,7 @@ dall'officina. **Strato: STRUTTURALE (abilitante).**
 Contando il **peso reale** (casi misurati e ascoltabili, non numero di voci):
 
 - **Frutto strutturale** — MULTIPAGE (11 casi censiti, più il resto del corpus
-  non censito), L2/L3 (128 spurî sul solo Bin-Pitruzzella), desync (~2 % delle
+  non censito), L2/L3 (128 spurî sul solo v38), desync (~2 % delle
   pagine d'indice), fusione ordine/segmentazione (l'intera coda-codici: indici
   analitici di due volumi da ~2650 pp l'uno, più le pagine dense), didascalie e
   tabelle nel settore-note, note incollate (~8248 casi, oggi archiviate come
@@ -729,7 +729,7 @@ Contando il **peso reale** (casi misurati e ascoltabili, non numero di voci):
   nota, gold 140): il giudizio richiede il modello, ma ciò che viaggia è
   un'etichetta per nodo.
 - **Frutto testuale** — OCR di scansioni: **un solo volume nel corpus attuale**
-  (EdD «L'azienda»). Riscrittura semantica profonda: **zero casi concreti
+  (EdD v11). Riscrittura semantica profonda: **zero casi concreti
   richiesti**. Normalizzazione OCR: mista, rilevante solo sul volume OCR.
 
 **La somma è netta: il carico dell'ultrafocus è quasi interamente strutturale
@@ -753,7 +753,7 @@ della libreria del maintainer — oggi non lo sono.
 Misura senza toccare l'app (`docs/MISURA_STRUTTURA_NATIVA.md`): un candidato nativo — Heron di docling in Core ML fp32 (Apache-2.0,
 164 MB) + porto Swift del post-processing e dell'ordine di lettura a regole di docling — eguaglia docling sul banco (note 41/76 contro
 43, didascalie 2/2, tabelle 2/2, figure 4/4, titoli 22/47 contro 23, ordine 0,968 contro 0,993) e **innestato nella catena del banco al
-posto di docling dà letture identiche byte per byte** sui casi del gate (Lineamenti MULTIPAGE, indice CP, Delitti, DPC). Conseguenze per
+posto di docling dà letture identiche byte per byte** sui casi del gate (v36 MULTIPAGE, indice CP, v34, DPC). Conseguenze per
 le voci di questa casella:
 
 - **C.1 (fusione ordine + segmentazione):** il «verdetto docling» del gate è riproducibile in nativo; la via per il prodotto è Heron in
@@ -765,7 +765,7 @@ le voci di questa casella:
   d'aggiornamento dei codici** (0 su 9: 8 `list_item`, 1 `text`): il verdetto utile sui codici è di ordine, non di etichetta.
 - **B.2 (glosse marginali):** nessun modello le distingue (sempre `text`); l'app oggi 9/11. Resta regola dell'app.
 - **Non modelli, regole:** titoli delle dispense monotipografiche (app 6/6, modelli 0/6), sezione «Note:» di DeJure (app 11/11,
-  modelli 0/11), note in linea di Marrone (tutti 0/9): materia del tronco e dei rami, non dell'officina.
+  modelli 0/11), note in linea di v24 (tutti 0/9): materia del tronco e dei rami, non dell'officina.
 - **Fuori dallo store:** nessun motivo strutturale residuo; comprerebbe solo Surya 2 (licenza non ridistribuibile) e il TableFormer di
   docling (struttura delle celle delle tabelle, convertibile in futuro con la stessa via di Heron).
 
@@ -776,10 +776,10 @@ nell'app per iPad e riconosce sul dispositivo le **tabelle e le figure**, che la
 estraibili come immagine; il testo che contengono resta nel flusso (`docs/RISORSE_VISIVE.md`, `LAYER2_PRODUCT_DECISIONS.md`
 § 7.9). Conseguenze per le voci di questa casella:
 
-- **C.3 (didascalie e tabelle di Delitti):** le tabelle e le figure di Delitti in prima pagina sono ora risorse visive
+- **C.3 (didascalie e tabelle di v34):** le tabelle e le figure di v34 sono ora risorse visive
   annunciate, con la didascalia quando il modello la trova (6 su 10); il testo resta com'era (nessuna rietichettatura:
   l'elemento è additivo).
-- **D.6-septies (la tabella muta di Delitti 168-169):** la tabella di p. 169 è ora annunciata come «Risorsa visiva. Tabella»
+- **D.6-septies (la tabella muta di v34 168-169):** la tabella di p. 169 è ora annunciata come «Risorsa visiva. Tabella»
   ed estraibile; il testo resta quello di prima (il «muto» resta la resa deterministica del testo, la struttura si prende
   dall'immagine).
 - **C.1 (fusione ordine + segmentazione):** il modello e l'ordine nativi sono ora nel repo e nell'app; il fusore (~400 righe
@@ -800,7 +800,7 @@ più l'innesto dei verdetti del modello d'impaginazione col fusore portato in Sw
   **ricucitura fra pagine è spenta** dopo una rete rossa (riconoscimento delle righe per contenimento del testo, coppie che
   l'app già ricuce da sé). Strada per riaccenderla: coppie in cui l'app non ricuce, righe riconosciute per geometria nel
   riquadro del modello, rete e giudizio su tutte le coppie. **Correzione del 2026-10-16 (conteggio della build 55,
-  voce A.1):** delle 602 coppie scelte, solo le 135 dell'Estratto e altre 17 erano già ricucite dall'iPad; 429 sono
+  voce A.1):** delle 602 coppie scelte, solo le 135 di v13 e altre 17 erano già ricucite dall'iPad; 429 sono
   aperte sull'iPad e sono quasi tutte note spezzate vere. Resta valida l'altra causa della rete rossa (righe riconosciute
   per contenimento del testo).
 - **D.8 (linea Mac):** a parità di ingressi il Mac dà le letture dell'iPad 52/52 su entrambe le generazioni; dal vivo,

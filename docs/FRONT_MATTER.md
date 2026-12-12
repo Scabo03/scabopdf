@@ -23,18 +23,18 @@ Il **contenuto** di front-matter è **pervasivo** e spesso **sostanziale**:
 
 | Volume | apparato presente | contenuto front-matter (prosa) |
 |---|---|---|
-| Torrente | colophon, INDICE SOMMARIO (leader) | PREFAZIONE alla 25ª ed. |
-| Mandrioli I–IV | colophon, indice ("pag." senza leader) | più PREMESSE (20ª, 1ª, 30ª, 29ª ed.) |
-| Mosconi | colophon, indice (dot spaziati), abbreviazioni | più PREMESSE (8ª–11ª ed.) |
-| Marotta | colophon, frontespizio, dedica, indice (no leader) | **INTRODUZIONE multi-pagina** (~14k char) |
-| Marrone | colophon, INDICE (leader), abbreviazioni, dedica | Prefazioni (3ª/2ª ed.) + Premesse |
-| Patriarca | colophon, Sommario (no leader) | Prefazione |
-| Tesauro | colophon, indice (dot spaziati) | Premessa alla 9ª ed. |
-| Compendio proc. penale | colophon | **PREMESSA enorme (~60k char, ~12 pp)** |
-| Elementi UE | colophon, INDICE (leader) | PREFAZIONE × più edizioni |
-| Mercato finanziario | colophon, indice (no leader) | Prefazione |
+| v30 | colophon, INDICE SOMMARIO (leader) | PREFAZIONE alla 25ª ed. |
+| v17-v20 | colophon, indice ("pag." senza leader) | più PREMESSE (20ª, 1ª, 30ª, 29ª ed.) |
+| v26 | colophon, indice (dot spaziati), abbreviazioni | più PREMESSE (8ª–11ª ed.) |
+| v23 | colophon, frontespizio, dedica, indice (no leader) | **INTRODUZIONE multi-pagina** (~14k char) |
+| v24 | colophon, INDICE (leader), abbreviazioni, dedica | Prefazioni (3ª/2ª ed.) + Premesse |
+| v27 | colophon, Sommario (no leader) | Prefazione |
+| v32 | colophon, indice (dot spaziati) | Premessa alla 9ª ed. |
+| v06 | colophon | **PREMESSA enorme (~60k char, ~12 pp)** |
+| v12 | colophon, INDICE (leader) | PREFAZIONE × più edizioni |
+| v14 | colophon, indice (no leader) | Prefazione |
 | Codice penale / civile | frontespizio, colophon, INDICE (leader, lungo) | PRESENTAZIONE / PREFAZIONE |
-| Soc. quotate, EdD, Voce | (nessun apparato iniziale: corpo da p0) | — |
+| v21, EdD, v31 | (nessun apparato iniziale: corpo da p0) | — |
 
 Conclusione: uno **scarto cieco distruggerebbe contenuto** in quasi ogni manuale.
 La distinzione apparato/contenuto è il cuore del lavoro.
@@ -63,12 +63,12 @@ li matcha mai → protezione per costruzione):
   iniziale: una regione aperta da un **titolo** di sommario (`INDICE`/`SOMMARIO`,
   tollerante al folio) **e confermata dalla struttura** (≥ 10 righe-voce che finiscono
   in numero di pagina, `isWeaklyBackMatterIndexStructured`), propagata finché la
-  struttura tiene. Recupera Mandrioli e Marotta (indici "Titolo … pag. NN" senza
+  struttura tiene. Recupera v17-v20 e v23 (indici "Titolo … pag. NN" senza
   leader). **Un titolo da solo NON apre la regione** (lezione "Le fonti"): una
   prefazione è prosa, struttura debole fallisce → letta.
 - **Prefazione/introduzione/premessa → resta `BODY`/`HEADING` (LETTA).** È prosa:
   niente ISBN/©, niente leader, **niente struttura-indice** → non matcha nulla →
-  protetta (Marotta INTRODUZIONE, Compendio PREMESSA ~60k: verificate lette).
+  protetta (v23 INTRODUZIONE, v06 PREMESSA ~60k: verificate lette).
 
 Categorie **riusate** dal contratto 0.7.0 (nessun bump): `ARTIFACT_STAMP` (colophon)
 e `TOC_GENERAL` (indice, a leader e senza leader). Entrambe **escluse dal flusso
@@ -76,7 +76,7 @@ letto** (`NON_READ_ROLES` in `BuildSegments`) ma **conservate nell'albero**.
 
 **Astensione dichiarata (lasciato letto, non scartato):**
 - indici a leader troppo **spaziato** non riconosciuti, e sommari **col numero di
-  pagina in TESTA** alla voce ("`278` 2. Titolo": **Patriarca**) → la struttura a
+  pagina in TESTA** alla voce ("`278` 2. Titolo": **v27**) → la struttura a
   fine riga non scatta → astenuti (confine onesto: meglio un sommario letto di troppo
   che una riga di prefazione scartata).
 - **frontespizio** (titolo/autore maiuscolo), **elenco abbreviazioni**, **dedica**:
@@ -88,28 +88,28 @@ letto** (`NON_READ_ROLES` in `BuildSegments`) ma **conservate nell'albero**.
 
 | Volume | TOC_GENERAL (indice) | ARTIFACT_STAMP (colophon) |
 |---|---|---|
-| Torrente | 28 | 1 |
-| Elementi UE | 4 | 1 |
-| Mosconi | 1 | 1 |
-| Compendio PP | 0 (indice astenuto) | 1 |
-| Marotta | 0 (indice astenuto) | 1 |
+| v30 | 28 | 1 |
+| v12 | 4 | 1 |
+| v26 | 1 | 1 |
+| v06 | 0 (indice astenuto) | 1 |
+| v23 | 0 (indice astenuto) | 1 |
 | Soc. quotate (controllo) | 0 | 0 |
 
 **Rete A — nessuna perdita di contenuto (protezione assoluta):**
 - Le prefazioni/introduzioni sono **TUTTE presenti nel flusso letto** (verificato:
-  Torrente PREFAZIONE, Mosconi/CompendioPP PREMESSA, **Marotta INTRODUZIONE**,
-  ElementiUE PREFAZIONE). CompendioPP (premessa ~60k char) fedeltà-lettura 99.43%;
-  Marotta (introduzione multi-pagina) 99.66%.
+  v30 PREFAZIONE, v26/v06 PREMESSA, **v23 INTRODUZIONE**,
+  v12 PREFAZIONE). v06 (premessa ~60k char) fedeltà-lettura 99.43%;
+  v23 (introduzione multi-pagina) 99.66%.
 - **Token-per-token** (tipi non più letti dopo lo scarto, vs baseline pre-front-
-  matter): Torrente 81 (45 numeri di pagina d'indice + 36 token di colophon:
+  matter): v30 81 (45 numeri di pagina d'indice + 36 token di colophon:
   `copyright`, `giuffrè`, `lefebvre`, `fotocopie`, `microfilm`, `aidro`, SIAE…);
-  Mosconi 40 (`kluwer`, `cedam`, `ipsoa`, `bisceglie`, boilerplate
-  `inesattezze/errori/involontari`); Marotta 36 (`isbn`, `siae`, `ean`, `tel`,
+  v26 40 (`kluwer`, `cedam`, `ipsoa`, `bisceglie`, boilerplate
+  `inesattezze/errori/involontari`); v23 36 (`isbn`, `siae`, `ean`, `tel`,
   `stampatre`…). **Zero parole di contenuto** — solo legalese di colophon e numeri
   di pagina d'indice.
 
 **Rete B — non rompere il già fatto:**
-- Aggancio note **invariato** (Mosconi same-page 518 / orfani 10 IDENTICO; Marotta
+- Aggancio note **invariato** (v26 same-page 518 / orfani 10 IDENTICO; v23
   86/242 identico). Folio e glosse intatti: la logica front-matter vive nella
   classificazione, indipendente da `detectFurniture` e da `NoteBinding`.
 - Le righe ri-categorizzate sono apparato (colophon/indice), verificato a occhio +
@@ -130,7 +130,7 @@ giro dedicato — **`docs/BACK_MATTER.md`** (mappa completa, segnali, doppia ret
   INDICE non è toccata.
 - **Bibliografia**: **resta LETTA** (decisione di prodotto: è prevalentemente
   per-capitolo, contenuto curato — vedi `docs/BACK_MATTER.md` § 1).
-- **Appendici/postfazioni** (prosa, es. Marotta APPENDICE): protette per costruzione.
+- **Appendici/postfazioni** (prosa, es. v23 APPENDICE): protette per costruzione.
 
 Front-matter e back-matter restano scopati alle rispettive regioni (niente
 sovrapposizione); l'apparato di entrambi è in `NON_READ_ROLES`.

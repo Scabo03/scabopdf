@@ -168,10 +168,10 @@ solo sulla CPU del Mac, 0,35-0,36 s a pagina; sul Mac con il calcolo nativo (GPU
 con almeno 16 pagine al modello (sui volumi con poche pagine pesa la prima inferenza: 90 ms con 9 pagine, circa 170 ms con
 una), cioè 8-10
 volte più veloce. Caricamento del modello 0,07-0,43 s. Elaborazione completa nell'app (simulatore iOS 27, compilazione di
-debug, senza → con il riconoscimento): codice penale 104,4 → 121,7 s; codice civile 97,3 → 106,4 s; Rivista DPC 2-2018 9,9 →
-23,1 s; Rivista DPC 4-2020 7,3 → 15,2 s; Delitti 4,1 → 8,1 s; Manuale di diritto costituzionale 14,2 → 58,6 s (127 pagine al
-modello: molte pagine con riquadri); Mandrioli vol. 4 12,0 → 30,0 s; Lineamenti 17,8 → 30,6 s; Patriarca 16,7 → 27,5 s;
-Marotta 3,1 → 3,9 s. Picco di memoria: circa 220-300 MB in più mentre il modello è caricato (misurati da +218 a +297
+debug, senza → con il riconoscimento): codice penale 104,4 → 121,7 s; codice civile 97,3 → 106,4 s; Rivista DPC v28 9,9 →
+23,1 s; Rivista DPC v29 7,3 → 15,2 s; v34 4,1 → 8,1 s; v38 14,2 → 58,6 s (127 pagine al
+modello: molte pagine con riquadri); v20 12,0 → 30,0 s; v36 17,8 → 30,6 s; v27 16,7 → 27,5 s;
+v23 3,1 → 3,9 s. Picco di memoria: circa 220-300 MB in più mentre il modello è caricato (misurati da +218 a +297
 MB; rilasciato prima della
 classificazione).
 
@@ -218,10 +218,10 @@ con le regioni e giudica con `scripts/generazioni/rete_risorse_visive.py`:
    **La verità di partenza** (registrata alla build 58 sulle letture della rete, runner a granularità 400 anche per i codici):
    110 elementi per generazione; 104 al posto giudicato nel giro «risorse visive» (rete finale `rv53k`), 6 cambiati da
    allora e giudicati contro la pagina nel giro «chiusura del capitolo note»: stesso punto dell'annuncio, e il salto che ora
-   arriva alla fine della tabella o della didascalia (codice civile p. 2379, Costituzionale pp. 250 e 394), meno pezzi con
-   le stesse lettere (Delitti p. 169, Costituzionale p. 306), una nota che precedeva l'annuncio ricucita altrove dalle cure
-   delle note (Rivista DPC 4-2020 p. 116). **Prova al contrario sul codice**: una copia di laboratorio della guardia che
-   sposta di proposito di un segmento la tabella della Rivista DPC 4-2020 p. 117 (in avanti), poi la figura di Delitti p. 122
+   arriva alla fine della tabella o della didascalia (codice civile p. 2379, v38 pp. 250 e 394), meno pezzi con
+   le stesse lettere (v34 p. 169, v38 p. 306), una nota che precedeva l'annuncio ricucita altrove dalle cure
+   delle note (Rivista DPC v29 p. 116). **Prova al contrario sul codice**: una copia di laboratorio della guardia che
+   sposta di proposito di un segmento la tabella della Rivista DPC v29 p. 117 (in avanti), poi la figura di v34 p. 122
    (indietro) e la tabella del codice civile p. 2486 (in avanti): l'identità e il giudizio del punto 4 restano verdi (110
    elementi, tutti «già giudicati»), il posto diventa rosso esattamente sulle risorse spostate, su entrambe le generazioni;
    la stessa copia senza spostamenti dà letture identiche al byte e la rete verde. La lettura dell'app per i codici (oltre
@@ -237,9 +237,9 @@ pagina, riquadro, testo contenuto, segmento seguente). **Dal 2026-10-16 (build 5
 (decisione del maintainer, `LAYER2_PRODUCT_DECISIONS.md` § 10.6 e § 12.12): la catena dell'app coincide con il runner nel
 suo modo normale, e `--app-chain` riproduce ormai la lettura dell'app fino alla build 54. Col frazionamento cambiano 7
 elementi su 110 in Lettura Continua (5 in Dottrina Inline): in 5 cambia solo il numero di segmenti contenuti, in 2 anche il
-posto (Rivista DPC 4-2020 p. 117, solo in Lettura Continua: in Dottrina resta dov'era, quindi lì i due layout ora
-differiscono; Manuale di Diritto Costituzionale p. 250, ora fra due pezzi della stessa nota). Tutti giudicati contro la
-pagina nel referto del giro «uniformità della lettura»: 3 equivalenti, 3 migliori, 1 peggiore di poco (Costituzionale p.
+posto (Rivista DPC v29 p. 117, solo in Lettura Continua: in Dottrina resta dov'era, quindi lì i due layout ora
+differiscono; v38 p. 250, ora fra due pezzi della stessa nota). Tutti giudicati contro la
+pagina nel referto del giro «uniformità della lettura»: 3 equivalenti, 3 migliori, 1 peggiore di poco (v38 p.
 394: «Salta la risorsa» atterra su un pezzo di quattro parole, la coda della didascalia, invece di saltare la nota intera).
 **Dichiarato (revisione indipendente del giro).** La guardia conta come «certo» il testo di una nota solo se il segmento
 apre con un marcatore di nota; i pezzi di seguito di una nota frazionata (`NOTE_CONTINUATION`) non lo fanno, quindi la
@@ -256,7 +256,7 @@ sugli elementi «risorsa visiva») riancorate sull'altra generazione e sulla let
 senza risorse identiche alla base 52/52 su entrambe (0 segmenti cambiati su 230.160 e 230.112); identità con le risorse
 52/52 su entrambe, Δ lettere e cifre 0; 110 risorse per generazione (86 tabelle, 24 figure) in 7 volumi, tutte giudicate
 contro la pagina, con 60 elementi di testo contenuti (quelli che «Salta la risorsa» supera);
-Marotta identico; oracolo dei confini di parola invariato; misure dei titoli e di struttura identiche alla base, con e
+v23 identico; oracolo dei confini di parola invariato; misure dei titoli e di struttura identiche alla base, con e
 senza risorse; annotazioni 416 righe verdi per generazione, 0 ricollocazioni sbagliate, le 65 annotazioni sulle risorse
 ritrovate sull'altra generazione e orfane (come devono) sulla lettura senza risorse.
 

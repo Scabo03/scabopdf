@@ -163,7 +163,7 @@ verdi per generazione. iOS 27: catena attuale 2.771/2.846 segnalibri ricollocati
 e HEADING_1 12/174 — le testatine che la cura delle build 47-48 ha tolto (testo che non c'è più), BODY 3/615, HEADING_2/3
 1-2, ARTICLE_HEADER 0/24, HEADING_4 0/294. «Evitabili» 10 (stima per eccesso: testo ancora presente in B, unico): 7 righe
 ricorrenti di 1720-951X tolte come testatina salvo la prima occorrenza (l'orfana è giusta), un LIBRO del Codice penale
-ritrovato 1.400 pagine dopo, un gemello di Lezioni storia, una nota di 5 lettere di Nomofanie.
+ritrovato 1.400 pagine dopo, un gemello di v37, una nota di 5 lettere di v39.
 
 ## 5. L'offerta di rielaborazione (`ScaboApp/ReprocessOffer.swift`, `ScaboCore/Reprocessing.swift`)
 
@@ -188,12 +188,12 @@ test d'interfaccia su iPhone 16 iOS 26.5 e iOS 27 con audit di accessibilità su
 conferme, esito e vista dei segnalibri con un'orfana. Sugli avvisi di sistema si sopprimono solo i rilievi su viste interne
 che XCUI non risolve (elemento nullo); un rilievo su un elemento risolto resta un fallimento.
 
-## 6. Rifinitura Nomofanie (Parte 5)
+## 6. Rifinitura v39 (Parte 5)
 
 Su due pagine il lettore di sistema fonde la testatina (9,5 pt, sulla riga del folio) con le lettere di un elenco del corpo
 (11,3-11,5 pt). La cura del giro testatine toglieva la riga e con lei le lettere. Guardia la più stretta possibile
 (`carriesBodyListMarkers`): una riga di banda con uno span **a taglia di corpo** fatto **solo** di marcatori d'elenco
-(`a)`, `iv)`) non si toglie. Doppia rete (1): rispetto alla fotografia precedente cambia **solo** Nomofanie, su entrambe le
+(`a)`, `iv)`) non si toglie. Doppia rete (1): rispetto alla fotografia precedente cambia **solo** v39, su entrambe le
 generazioni; blocchi persi rispetto alla base 2 → **0**; misura invariata (719 / 803); 0 parole inesistenti nuove.
 
 ## 7. Residui
@@ -256,7 +256,7 @@ H3 al blocco di corpo. Avrebbe anche fatto fallire la prova «scambio», che por
 - Confronti reali invariati ancora per ancora: catena 3.081/3.081 (iOS 27) e 3.068/3.068 (26.5), altra generazione 30 e 22
   orfane, catena b44 863 e 862 orfane, 0 sbagliate. Nessuna orfana nuova.
 - Nella prova «orfana» cambiano esito 4 ancore per generazione: i 2 segnalibri della DPC diventano orfani; 2 segnalibri intatti
-  (DeJure ST+MM e Lezioni storia), prima orfani prudenti per un gemello dell'altra famiglia, ora si
+  (DeJure ST+MM e v37), prima orfani prudenti per un gemello dell'altra famiglia, ora si
   ricollocano esatti e giusti.
 - Test: `ContentAnchorTests` (3 nuovi, con prova al contrario: con il campo azzerato torna il comportamento di prima); ScaboCore
   776 e ScaboAppTests 139 (9 saltati) verdi.

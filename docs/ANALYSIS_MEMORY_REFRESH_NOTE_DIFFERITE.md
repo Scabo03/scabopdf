@@ -71,25 +71,25 @@ localizzabile** (su cui poggiano le statistiche fini), così ripartiti:
 
 | Fixture | Regime marcatore | Richiami (univoci) |
 |---|---|---|
-| Mandrioli vol. III (Giappichelli) | `(N)` testuale, **inline a metà frase** | 763 |
-| Mandrioli vol. IV (Giappichelli) | `(N)` testuale, **inline a metà frase** | 840 |
-| Marrone «Istituzioni» (BIC) | apice numerico, **dopo il punto fermo** | 1 124 |
+| v19 (Giappichelli) | `(N)` testuale, **inline a metà frase** | 763 |
+| v20 (Giappichelli) | `(N)` testuale, **inline a metà frase** | 840 |
+| v24 (BIC) | apice numerico, **dopo il punto fermo** | 1 124 |
 
 Distribuzione per regime di lunghezza (tutti i localizzati): MEDIUM 1 699, LONG 627,
 VERY_LONG 419, MEGA 26.
 
 **Caveat di onestà — cosa NON è nel campione e perché.**
-- **Mosconi** (apici): i suoi marcatori-apice non sono risultati **univocamente
+- **v26** (apici): i suoi marcatori-apice non sono risultati **univocamente
   localizzabili** nel testo concatenato (la cifra dell'apice si confonde con anni,
   numeri di pagina, numeri d'articolo), e sono stati esclusi dal conteggio fine. La
   perdita non è grave per le *conclusioni*, perché il regime «apice dopo il punto» è
-  pienamente rappresentato da BIC Marrone (1 124 casi).
-- **Torrente** (Giuffrè diretto): 0 richiami nel campione perché i suoi `CROSS_REFERENCE`
+  pienamente rappresentato da v24 (BIC) (1 124 casi).
+- **v30** (Giuffrè diretto): 0 richiami nel campione perché i suoi `CROSS_REFERENCE`
   inline puntano a *paragrafi* (`§ N`, `art. N`, `Cass.`), non a Node `NOTE`; le sue note
   d'apparato sono ad asterisco e non hanno richiami numerici legati a NOTE.
-- **Mandrioli vol. I/II**: 0 note MEDIUM+ legate (pipeline Photoshop, pochissime note
+- **v17/v18**: 0 note MEDIUM+ legate (pipeline Photoshop, pochissime note
   recuperate e per lo più SHORT).
-- I due regimi che restano — **`(N)` inline (Mandrioli)** e **apice-dopo-punto (BIC)** —
+- I due regimi che restano — **`(N)` inline (v17-v20)** e **apice-dopo-punto (BIC)** —
   sono esattamente le **due convenzioni di posizione del marcatore** che contano per la
   calibrazione; il campione le copre entrambe in modo robusto.
 
@@ -150,9 +150,9 @@ allora il vuoto. La spaccatura è fortemente per-fixture:
 
 | Fixture | % marcatore a inizio frase (offset ≤ 2) | % rinfresco § 7.5 < 25 car. | % taglio cieco-200 attraversa un confine di frase |
 |---|---|---|---|
-| Mandrioli III (`(N)` inline) | 4 % | 26 % | 59 % |
-| Mandrioli IV (`(N)` inline) | 3 % | 25 % | 62 % |
-| Marrone BIC (apice dopo punto) | **71 %** | **88 %** | **75 %** |
+| v19 (`(N)` inline) | 4 % | 26 % | 59 % |
+| v20 (`(N)` inline) | 3 % | 25 % | 62 % |
+| v24 BIC (apice dopo punto) | **71 %** | **88 %** | **75 %** |
 
 ---
 
@@ -163,7 +163,7 @@ Ho letto frase del richiamo + nota su un campione e giudicato il punto di ripart
 
 ### 4.1 Caso sano, marcatore a metà frase: § 7.5 funziona
 
-> **Mandrioli III, p. 214, nota (126), LONG.** «…[soggetto, 1 parola] – [inciso di 9 parole] –
+> **v19, p. 214, nota (126), LONG.** «…[soggetto, 1 parola] – [inciso di 9 parole] –
 > [proposizione di 10 parole, con una virgola interna] **(126)** [seguito della frase,
 > 6 parole]…»
 > **§ 7.5 produce:** *«[la proposizione di 10 parole fra la lineetta che chiude l'inciso
@@ -175,13 +175,13 @@ segmento è la proposizione che il richiamo annota. La regola primaria è corret
 
 ### 4.2 Marcatore a fine frase, frase lunga: anche il taglio interno funziona
 
-> **Mandrioli IV, p. 192, nota (95), MEDIUM** (frase di 1 937 car., un elenco «1)…; 2)…; 3)…»):
+> **v20, p. 192, nota (95), MEDIUM** (frase di 1 937 car., un elenco «1)…; 2)…; 3)…»):
 > «…2) [voce d'elenco di 5 parole, chiusa da un rinvio a un articolo] **(95)** [seguito
 > della voce, 3 parole]…»
 > **§ 7.5 produce:** *«2) [la voce d'elenco di 5 parole fino al marcatore]»* (47 car.,
 > ancorato al «;» dell'elenco).
 
-> **Mandrioli IV, p. 291, nota (7), MEDIUM** (frase di 449 car.): «…[coda della frase prima dei
+> **v20, p. 291, nota (7), MEDIUM** (frase di 449 car.): «…[coda della frase prima dei
 > due punti, 20 parole con una virgola interna]: [proposizione di 9 parole] **(7)**.»
 > **§ 7.5 produce:** *«[la proposizione di 9 parole fra i due punti e il marcatore]»*
 > (75 car., ancorato ai «:»).
@@ -195,12 +195,12 @@ fallback è sano.
 
 ### 4.3 Marcatore-apice dopo il punto fermo: § 7.5 dà il VUOTO — serve la frase precedente
 
-> **BIC Marrone, p. 27, nota 23, MEDIUM.** «…[coda della frase precedente, 5 parole]. **[frase
+> **v24 (BIC), p. 27, nota 23, MEDIUM.** «…[coda della frase precedente, 5 parole]. **[frase
 > breve di 5 parole].**²³ [inizio della frase successiva, 6 parole]…»
 > Nota 23: *«[apertura della nota, 9 parole]…»*
 > **§ 7.5 produce:** *«»* (vuoto: l'apice è subito dopo il punto fermo).
 
-> **BIC Marrone, p. 204, nota 56, MEDIUM.** «…[coda della frase, 9 parole] **(Ulp. 13.2,
+> **v24 (BIC), p. 204, nota 56, MEDIUM.** «…[coda della frase, 9 parole] **(Ulp. 13.2,
 > 16.2).**⁵⁶ [inizio della frase successiva, 6 parole]…»
 > Nota 56: *«[apertura della nota, 11 parole]…»*
 > **§ 7.5 produce:** *«»* (vuoto).
@@ -215,7 +215,7 @@ la frase precedente.*
 
 ### 4.4 Marcatore dopo una citazione fra parentesi / virgolette: frammento
 
-> **Mandrioli III, p. 235, nota (185), VERY_LONG.** «…[rinvio del manuale all'art. 473-bis.58, 5 parole e il
+> **v19, p. 235, nota (185), VERY_LONG.** «…[rinvio del manuale all'art. 473-bis.58, 5 parole e il
 > numero] "contro i decreti del giudice tutelare è ammesso reclamo al tribunale ai sensi dell'articolo 739"
 > **(2° comma) (185)**.»
 > **§ 7.5 produce:** *«2° comma)»* (10 car.).
@@ -227,7 +227,7 @@ incollato al marcatore → frammento → serve scavalcarlo all'indietro.
 
 ### 4.5 Para-titolo VERY_LONG/MEGA: nei manuali apre spesso con una citazione bibliografica
 
-> **Mandrioli III, p. 76 (pagina della nota), nota (178), VERY_LONG.** Para-titolo (prime 20 parole) =
+> **v19, p. 76 (pagina della nota), nota (178), VERY_LONG.** Para-titolo (prime 20 parole) =
 > *«Così [autore in maiuscoletto], [titolo di un articolo, 7 parole], in [sigla di
 > rivista], [anno], pp. [due pagine]. Si…»*
 
@@ -247,7 +247,7 @@ Cosa farebbe una regola ingenua «N caratteri indietro» rispetto alla regola an
 ### 5.1 Il taglio cieco attraversa un confine di frase nei 2/3 dei casi
 
 Il **taglio cieco agli ultimi 200 caratteri** attraversa almeno un `.`/`!`/`?`
-nel **63–75 %** dei richiami (Mandrioli 59–62 %, BIC 75 %). Cioè: due volte su tre,
+nel **63–75 %** dei richiami (v19/v20 59–62 %, BIC 75 %). Cioè: due volte su tre,
 «rileggi gli ultimi N caratteri» produce *«…coda della frase precedente. Inizio della
 frase col richiamo»* — la rilettura sporca che il maintainer teme. **L'ancoraggio alla
 punteggiatura è quindi necessario** (conferma empirica del principio già in § 7.5).
@@ -259,13 +259,13 @@ Distribuzione del segno su cui § 7.5 taglia (segmenti non-fallback, n = 2 214):
 
 - **Punti di abbreviazione (falso confine di frase).** Il **29 %** dei tagli sul `.` cade
   su un **punto di abbreviazione** (`c.d.`, `art.`, `n.`, `p.`, `cfr.`, `c.c.`…),
-  ubiquitari nell'italiano giuridico. Esempio (Mandrioli III, p. 119, nota (22)): «…sul-la c.d.
+  ubiquitari nell'italiano giuridico. Esempio (v19, p. 119, nota (22)): «…sul-la c.d.
   [sintagma di 5 parole] (22)» → § 7.5 taglia al «.» di **«c.d.»** e dà
   *«[il sintagma di 5 parole]»*, perdendo «la c.d.». Un punto di
   abbreviazione **non è** un confine di frase e non dovrebbe ancorare.
 - **Coda di un marcatore di nota precedente.** Il **27 %** dei segmenti **inizia con un
   carattere non-alfabetico** — tipicamente la coda di un `(N)` precedente. Esempio
-  (Mandrioli IV, p. 354, nota (20)): § 7.5 ancora al «(» di «(19)» e produce *«19), [proposizione
+  (v20, p. 354, nota (20)): § 7.5 ancora al «(» di «(19)» e produce *«19), [proposizione
   di 9 parole]»* — un rinfresco che si apre con «19)».
 
 ### 5.3 Frammenti da segno forte incollato al marcatore
@@ -361,7 +361,7 @@ Due soli parametri secondari da fissare: **K** (contesto minimo, proposta 30–4
    una citazione bibliografica (§ 4.5): le prime 15–20 parole sono un rinvio, non la tesi.
    Si vuole (a) accettarlo, (b) saltare i token di citazione iniziali per il para-titolo,
    o (c) altro? Decisione separata da § 7.5 ma da prendere insieme.
-4. **Differenza di convenzione per famiglia editoriale.** Mandrioli (`(N)` inline a metà
+4. **Differenza di convenzione per famiglia editoriale.** v17-v20 (`(N)` inline a metà
    frase) e BIC (apice dopo il punto) hanno bisogni opposti: il primo è quasi sempre già
    sano con la regola primaria, il secondo richiede sistematicamente la frase precedente.
    La Correzione 2 li unifica con **una** soglia K, senza ramo per-corpus — ma il
@@ -375,8 +375,8 @@ Due soli parametri secondari da fissare: **K** (contesto minimo, proposta 30–4
 
 ## 8. Limiti dell'indagine (onestà sui dati)
 
-- Corpus = Mandrioli III/IV + BIC Marrone (2 727 richiami univoci). **Mosconi** escluso
-  per non-localizzabilità univoca degli apici; **Torrente / Mandrioli I-II** privi di note
+- Corpus = v19/v20 + v24 (BIC) (2 727 richiami univoci). **v26** escluso
+  per non-localizzabilità univoca degli apici; **v30 / v17-v18** privi di note
   MEDIUM+ legate. I due *regimi di posizione del marcatore* che contano sono comunque
   entrambi rappresentati.
 - La localizzazione del marcatore nel paragrafo è euristica (regex su `(N)` letterale o

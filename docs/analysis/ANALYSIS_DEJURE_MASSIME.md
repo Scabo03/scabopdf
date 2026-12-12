@@ -10,7 +10,7 @@
 > Campioni analizzati:
 > 1. DeJure_MM_-_Procedura_civile.pdf (15 pagine, 29 massime) — campione iniziale
 > 2. DeJure_MM_-_Responsabilità_civile_estratto.pdf — secondo campione (sezione 14)
-> 3. DeJure_MM_-_Responsabilità_civile_fino_a_9_9_2025.pdf (57 pagine, ~80 massime) — massivo, sezione 16
+> 3. v09.pdf (57 pagine, ~80 massime) — massivo, sezione 16
 > Stato: profilo strutturale CHIUSO e STABILE dopo il massivo
 
 ---
@@ -402,7 +402,7 @@ Questa lista non è esaustiva. Nel file massivo potrebbero comparire: TAR, Corte
 
 ---
 
-## 16. Verifica sul Massivo (DeJure_MM_-_Responsabilità_civile_fino_a_9_9_2025.pdf, 57 pagine)
+## 16. Verifica sul Massivo (v09.pdf, 57 pagine)
 
 L'analisi del massivo conferma la stabilità del modello. Tutte le ~80 massime aderiscono alla struttura `MASSIMA → REFERRAL → TITLE → BODY → FONTE` senza eccezioni. Non emergono organi giudicanti nuovi (tutto Cassazione civile sez. I, II, III, un.). Non emergono pattern strutturali che obblighino a ridisegnare il parser. Le novità sono raffinamenti incrementali documentati di seguito.
 

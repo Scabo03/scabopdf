@@ -31,7 +31,7 @@ fixture o alle baseline). Per ogni documento due strumenti:
 - **(B) Estrazione reale via `PdfKitExtractor().extract(...)`** su un PDF-campione
   di pagine **consecutive** ricavato con PDFKit dall'originale. Fornisce ciò che
   richiede il bbox (geometria via `PDFSelection`) e l'apparato note, incluso il
-  confine cross-page del Mandrioli, e i dump per-span.
+  confine cross-page del volume v19, e i dump per-span.
 
 Il campione (B) è un sottoinsieme **ri-serializzato**: la palette autoritativa è
 (A) sull'originale; (B) conferma a livello span e dà bbox/note. I due backend
@@ -41,12 +41,12 @@ PDFKit sono **span/righe grezzi** (whole-doc per censimento, campione per il
 resto). Non devono combaciare; l'affiancamento serve a vedere *dove* divergono.
 
 Esito tecnico: **3 test su 3 passati, 0 fallimenti**, ogni estrazione completata
-senza lanciare; **bbox risolti al 100%** su tutti i campioni (Patriarca 469/469,
-Marrone 3217/3217, Mandrioli 1740/1740).
+senza lanciare; **bbox risolti al 100%** su tutti i campioni (v27 469/469,
+v24 3217/3217, v19 1740/1740).
 
 ---
 
-## 1. patriarca_benazzo.pdf — caso base
+## 1. v27.pdf — caso base
 
 Censimento whole-doc: **504 pagine**, 18 630 run, 1 882 811 caratteri, **3 pagine
 senza testo** (indici 3, 17, 503 — copertina/divisori/retro). `noFontRuns = 0`.
@@ -75,21 +75,21 @@ e 54–74 span per pagina, frasi intere, sillabazione di fine riga preservata
   (near-black 26,25,25; non `#000000` puro ma costante).
 - *bbox*: sensati, risolti al 100% nel campione.
 
-**Baseline PyMuPDF.** Per Patriarca esiste solo `p040_baseline_patriarca.json`
+**Baseline PyMuPDF.** Per v27 esiste solo `p040_baseline_v27.json`
 (punteggi `matches()` dei 13 plugin), **nessuna baseline di conteggi
 strutturali**: non c'è un affiancamento di categorie da mettere accanto. Fatto da
 registrare così com'è.
 
 ---
 
-## 2. marrone_istituzioni.pdf — stress test COLORE
+## 2. v24.pdf — stress test COLORE
 
 Censimento whole-doc: **684 pagine**, 49 240 run, 2 193 549 caratteri, **0 pagine
 senza testo**, `noFontRuns = 0`. Bold 3 587 run, **italic 21 259 run** (il
 maiuscoletto/corsivo è pesante in questo corpus).
 
 **Il fatto centrale: PDFKit vede la palette, non la appiattisce.** Otto colori
-distinti, e ricalcano esattamente la struttura cromatica documentata del Marrone:
+distinti, e ricalcano esattamente la struttura cromatica documentata di v24:
 
 | Colore (hex) | Run whole-doc | Significato (da esempio reale) |
 |---|---:|---|
@@ -106,7 +106,7 @@ Il campione (pp. 60–84, ri-serializzato) **conferma a livello span**: vi compa
 nero 3 073, bianco 52, indigo 39, blu 25, maroon 19, rosso 9 — stessa palette,
 stessi hex. Quindi il colore è disponibile **per-span**, non solo aggregato.
 
-**Coerenza coi conteggi PyMuPDF (`p014_baseline_marrone.json`, nodi classificati
+**Coerenza coi conteggi PyMuPDF (`p014_baseline_v24.json`, nodi classificati
 whole-doc).** Affiancamento, *non* verdetto (backend diversi):
 
 | Segnale | PyMuPDF (nodi classificati) | PDFKit (run/span grezzi) |
@@ -127,15 +127,15 @@ whole-doc).** Affiancamento, *non* verdetto (backend diversi):
 
 ---
 
-## 3. mandrioli_carratta_vol_iii.pdf — crash test NOTE cross-page
+## 3. v19.pdf — crash test NOTE cross-page
 
-**Scelta del volume, motivata sui dati.** Tra i Mandrioli con baseline (Vol. I e
+**Scelta del volume, motivata sui dati.** Tra i volumi della serie v17-v20 con baseline (Vol. I e
 Vol. III) ho scelto **Vol. III** ispezionando le baseline reali: Vol. III ha
-l'apparato note più ampio e cross-page del corpus — `p018_baseline_mandrioli_vol_iii`
+l'apparato note più ampio e cross-page del corpus — `p018_baseline_v19`
 riporta **NOTE = 1161**, `CROSS_REFERENCE = 1531`, **951 NOTE sintetiche** dal
 body+note splitter e **316 transformations** di split (il framework note
 cross-page agisce in modo pervasivo, ~confine in fondo pagina su quasi ogni
-pagina di corpo). Vol. I al contrario ha **zero NOTE** (`p018_baseline_mandrioli_vol_i`:
+pagina di corpo). Vol. I al contrario ha **zero NOTE** (`p018_baseline_v17`:
 pipeline Photoshop, `MARGINAL_HEADING = 539`, nessun apparato note). La scelta è
 quindi inequivocabile.
 
@@ -198,14 +198,14 @@ fuori banda. Sui run grezzi il cognome c'è tutto.)
   perso** in PDFKit (i font subset non espongono i tratti simbolici a `UIFont`).
   La dimensione invece sopravvive.
 - *colore*: di fatto monocromatico — `#000000` (15 409 run) + `#1A1919` (20 run,
-  solo la copertina). Nessuna informazione cromatica da sfruttare qui (il Mandrioli
+  solo la copertina). Nessuna informazione cromatica da sfruttare qui (il volume v19
   non la usa).
 - *bbox*: sensati, risolti al 100% nel campione; è la geometria che rende
   leggibile la banda-nota in fondo pagina.
 
 **Affiancamento PyMuPDF (whole-doc, nodi classificati) vs PDFKit (grezzo).**
 
-| | PyMuPDF (`p018/p019_baseline_mandrioli_vol_iii`) | PDFKit (estrazione grezza) |
+| | PyMuPDF (`p018/p019_baseline_v19`) | PDFKit (estrazione grezza) |
 |---|---|---|
 | NOTE | 1161 nodi (951 sintetiche da split) | testo nota presente su ogni pagina; marcatori `(N)` catturati; **non** segmentato in nodi |
 | CROSS_REFERENCE | 1531 | i marcatori inline `(N)` sono nel testo; nessun minting (lavoro Layer 1) |
@@ -216,7 +216,7 @@ fuori banda. Sui run grezzi il cognome c'è tutto.)
 
 ## Sintesi dei fatti grezzi (senza giudizio)
 
-| | patriarca | marrone | mandrioli vol_iii |
+| | v27 | v24 | v19 |
 |---|---|---|---|
 | pagine | 504 (3 senza testo) | 684 (0) | 498 (7 senza testo) |
 | copertura testo | completa, coerente | completa, coerente | completa, coerente |
@@ -229,8 +229,8 @@ fuori banda. Sui run grezzi il cognome c'è tutto.)
 | confine cross-page | — | — | **testo presente su entrambe, spezzato (non fuso, non perso)** |
 
 Tre divergenze nette emergono dai dati, da leggere insieme allo sviluppatore:
-PDFKit **cattura la palette colore** del Marrone in modo distinguibile; **perde
-del tutto bold/italic** sul Mandrioli (li cattura invece su Patriarca e Marrone);
+PDFKit **cattura la palette colore** di v24 in modo distinguibile; **perde
+del tutto bold/italic** su v19 (li cattura invece su v27 e v24);
 al **confine cross-page** non perde testo ma non fonde le porzioni (lavoro che
 resta a Layer 1). I dump completi per-span sono in
 `/tmp/scabo_pdfkit_exploration/<slug>.json` (fuori dal repo, non committati).
@@ -245,21 +245,21 @@ ri-estrazione).
 **Ordine di lettura — già corretto, eccezioni localizzate rare.** L'estrattore
 segue l'`attributedString` di PDFKit, già in ordine di layout. Misurando per
 pagina la monotonìa della sequenza dei `y` di riga (origine in basso →
-top-to-bottom = `y` decrescente): Patriarca **0 inversioni** (8/8 pagine);
-Marrone **23/25** pagine perfette (2 micro-salti di 5 pt, sub-riga); Mandrioli
+top-to-bottom = `y` decrescente): v27 **0 inversioni** (8/8 pagine);
+v24 **23/25** pagine perfette (2 micro-salti di 5 pt, sub-riga); v19
 **24/25**. Le note compaiono nel punto giusto della lettura (anche quelle
-per-paragrafo del Marrone, in cima alla pagina prima del § nuovo). Unica eccezione
-strutturale: la **MARGINAL_GLOSS** del Mandrioli (p80, 8,52 pt, x≈43 di margine,
+per-paragrafo di v24, in cima alla pagina prima del § nuovo). Unica eccezione
+strutturale: la **MARGINAL_GLOSS** di v19 (p80, 8,52 pt, x≈43 di margine,
 fuori ordine verticale, salto 68 pt) — rara (12 nel volume), distinguibile per
 posizione-x + dimensione, con le note dopo comunque ordinate. **Niente riordino
 sistematico necessario** sul contenuto di lettura (monocolonna nei tre documenti);
 serve solo la collocazione delle annotazioni di margine, recuperabile dai segnali
 catturati. *Caveat:* nessuno dei tre ha corpo a due colonne (non esercitato).
 
-**Bold/italic perso sul Mandrioli — irrilevante per la classificazione.** Il
+**Bold/italic perso su v19 — irrilevante per la classificazione.** Il
 classificatore on-device è il **Generic** (`ScaboCore/GenericPlugin.swift`):
 `italic` non è usato per nulla, `bold` solo nel ramo HEADING_4
-(`line.bold && ratio ≥ 1,04`). Le HEADING_4 del Mandrioli (paragrafi §) sono a
+(`line.bold && ratio ≥ 1,04`). Le HEADING_4 di v19 (paragrafi §) sono a
 11,52 pt **non-bold** (italic nella sorgente): con corpo a 11 pt, ratio 1,047,
 collassano a BODY **a prescindere** dalla cattura di bold/italic — il segnale
 perso non ribalterebbe alcun verdetto. Tutto ciò che il Generic distingue

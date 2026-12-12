@@ -142,7 +142,7 @@ validazione sul banco; (10) inserimento nel flusso dell'officina; (11) costo in 
 9. **Validazione sul banco**: **nessun candidato nativo ha numeri sulle pagine dei volumi.** Misure del giro (1), tutte su testo sintetico o
    su pagine del banco senza giudizio di qualità: Vision documenti su 20 pagine (0,1–0,5 s/pagina a caldo; due pagine fredde da 22,7 e 23,9 s, la prima di ciascun gruppo; 917 dei
    1.220 blocchi di docling hanno un paragrafo Vision gemello, Vision ne produce 1.327; ordine discorde su 4 pagine a due colonne su 12; nessuna
-   classe per le note; la tabella di Delitti p. 169 non riconosciuta; file `prove2/vision/concordanza_docling.txt`);
+   classe per le note; la tabella di v34 p. 169 non riconosciuta; file `prove2/vision/concordanza_docling.txt`);
    modello di sistema Apple (disponibile, italiano fra 24 lingue, **contesto 8.192** su questo Mac (uscita in `prove2/fm/fm_output.txt`) — scioglie la contraddizione 4.096/8.192 delle
    fonti Apple a favore dell'hardware; ricucitura di una parola spezzata in 1,43 s, giudizio sì/no in 0,23 s); llama.cpp con Qwen3-0.6B
    (in sandbox senza rete il 05: caricamento 0,26 s, 956 MB, 64 token/s, letti a terminale e non salvati; ripetuto il 06 a riga di comando fuori

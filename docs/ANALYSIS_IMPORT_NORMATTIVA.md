@@ -138,7 +138,7 @@ Quindi il nuovo ingresso è **"un terzo produttore dietro il tipo
 `ScabopdfDocument`"**: un parser Swift AKN (e uno ePub) che, ricevuto il file,
 producono direttamente uno `ScabopdfDocument` valido, saltando sia l'estrattore
 sia il classificatore. Da quel nodo in poi l'intero arco del peso, la reading
-view a finestra, l'Estratto blindato, lo split, i segnalibri e le sottolineature
+view a finestra, il volume v13 blindato, lo split, i segnalibri e le sottolineature
 funzionano **invariati**. La funzione **riusa l'arco, non lo duplica**. La
 duplicazione ci sarebbe solo scegliendo il confine sbagliato.
 
@@ -200,7 +200,7 @@ Ossatura già format-agnostica, meccanica con un'assunzione PDF da sciogliere:
 
 Intoccati: `PdfKitExtractor`, i plugin, `buildDocumentFromPdf`, la
 classificazione visiva; a valle l'arco del peso, la reading view a finestra,
-l'**Estratto blindato** (baseline byte-identica) e lo split. Il nuovo percorso
+il **volume v13 blindato** (baseline byte-identica) e lo split. Il nuovo percorso
 vive in **file nuovi** e confluisce su `ScabopdfDocument`; non modifica
 estrattore né plugin; l'unico punto condiviso potenzialmente toccato è
 `bindAndPlaceNotes` (§5), da trattare con cura chirurgica.

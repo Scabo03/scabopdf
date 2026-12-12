@@ -280,7 +280,7 @@ font.dominance_percent >= D)` pattern by hand:
   strict=False)` — point ± tolerance on
   `signals.page_geometry`. The `strict` keyword preserves the
   per-plugin `<` vs `<=` boundary convention (Zanichelli /
-  Giappichelli / Torrente use `<=` via `strict=False`; the DeJure
+  Giappichelli / v30 use `<=` via `strict=False`; the DeJure
   trio and Giuffrè codici use `<` via `strict=True`).
 - `is_geometry_in_range(signals, *, width_min, width_max,
   height_min, height_max)` — inclusive range box, for multi-pipeline
@@ -301,7 +301,7 @@ usage of `has_font_signature` and `is_geometry_close`; the DeJure trio
 `find_specific_marker` with `strict=True` geometry; `enciclopedia_moderna`
 shows the callable family predicate; `enciclopedia_storica` shows the
 band-summed dominance variant. The five Family-A additive accumulators
-(Zanichelli, Tesauro, UWK, Giappichelli, Torrente) and the DeJure trio
+(Zanichelli, v32, UWK, Giappichelli, v30) and the DeJure trio
 were refactored in commits `af8ec6a` and the remaining benefiting plugins
 (EM, ES, BIC, codici) in commit `eaea7f6` — 12 of 13 corpus plugins now
 consume the primitives. The materiali_studio plugin keeps its custom
@@ -315,7 +315,7 @@ do not mistakenly "consolidate" them into a primitive call that would
 silently relax the semantics:
 
 - Per-field producer/creator (e.g. `UTET_PRODUCER_FRAGMENT in producer
-  OR UTET_CREATOR_FRAGMENT in creator` — Tesauro / UWK — never the
+  OR UTET_CREATOR_FRAGMENT in creator` — v32 / UWK — never the
   cross-field combination, the two fragments name two different
   InDesign signatures unique to producer and creator respectively).
 - Family-only fallback predicate without a size constraint (DeJure
@@ -323,7 +323,7 @@ silently relax the semantics:
   `BODY_FONT_PREFIX` family-only check, EM/ES family-negation
   predicates).
 - Composite predicates that combine the typographic check with a
-  textual or geometric check on the same condition (Torrente's
+  textual or geometric check on the same condition (v30's
   filigree dual-path: typographic OR `BIC_FILIGREE_FRAGMENT_PATTERN`
   regex match on `marker.value`).
 
@@ -379,7 +379,7 @@ Common patterns:
   CLAUDE.md.
 
 - **Two-pass classification**: when two categories share the same
-  typographic signature and the discriminator is positional (Mosconi
+  typographic signature and the discriminator is positional (v26
   HEADING_1 vs HEADING_2 chapter title), do a first pass that classifies
   provisionally and a second pass that promotes via ordering. See
   pattern (l) of CLAUDE.md.
@@ -398,8 +398,8 @@ This is where most tree-mutation work happens. Common patterns:
   trigger predicate, and insert them as siblings immediately after
   the host Node. See the sibling-insertion convention documented in
   `reconstruction/minting.py` and the explicit per-plugin examples
-  (Mandrioli body+note splitter, BIC multi-block splitter, NS / DT
-  multi-sibling notes consolidator, Mosconi typographic CROSS_REFERENCE
+  (v17-v20 body+note splitter, BIC multi-block splitter, NS / DT
+  multi-sibling notes consolidator, v26 typographic CROSS_REFERENCE
   minting, EM / ES dual-subtype CROSS_REFERENCE minting, codici
   intra-block ARTICLE_HEADER / ARTICLE_BODY pair minting).
 
@@ -414,9 +414,9 @@ This is where most tree-mutation work happens. Common patterns:
   `NodeIdMinter`, the `warnings` list, and the plugin's
   `_minted_crossref_ids: set[str]` instance state. The helper is the
   partial-abstraction half of pattern (xxx) of CLAUDE.md; the seven
-  remaining CR-minting plugins (Mosconi span-level, BIC span-level
-  with per-chapter override, Mandrioli textual single-pattern with
-  negative lookaround, Torrente textual three-subtype global, EM /
+  remaining CR-minting plugins (v26 span-level, BIC span-level
+  with per-chapter override, v17-v20 textual single-pattern with
+  negative lookaround, v30 textual three-subtype global, EM /
   ES textual two-subtype, codici dual-mode `_code_type` dispatch)
   diverge across orthogonal axes and remain plugin-local, protected
   by the universal `cross_ref_minting_digest` baseline.
@@ -443,7 +443,7 @@ convention diverges:
 
 - **Forward-scan per-scope binding**: when the editorial convention
   places inline cross-reference markers BEFORE the notes section
-  (BIC Marrone per-chapter, DeJure DT per-article), the plugin's
+  (BIC v24 per-chapter, DeJure DT per-article), the plugin's
   `refine_apparatus` walks the tree pre-order, tracks the current
   scope boundary (HEADING_1 or ARTICLE_HEADER), builds a per-scope
   `marker → note_node_id` index forward, and binds each synthetic
@@ -451,7 +451,7 @@ convention diverges:
   pattern (ll) of CLAUDE.md.
 
 - **Global-document scope**: when cross-reference targets are numbered
-  continuatively across the whole document (Torrente `§ N`, codici
+  continuatively across the whole document (v30 `§ N`, codici
   `[N]`), build a single global `marker → node_id` index and bind from
   there. See pattern (dd) of CLAUDE.md.
 
@@ -467,7 +467,7 @@ convention diverges:
 
 Every plugin declares two module-level constants. The first is
 `WARNING_PREFIX: str`, the common namespace prefix for every warning
-the plugin may emit (e.g. `"plugin:bic"`, `"plugin:tesauro"`,
+the plugin may emit (e.g. `"plugin:bic"`, `"plugin:utet"`,
 `"plugin:dejure_dottrina"`). The second is `WARNING_TEMPLATES:
 tuple[str, ...]`, the closed list of warning templates the plugin
 may emit on `Document.warnings`. Each template uses the canonical
@@ -584,11 +584,11 @@ The thirteen existing plugins under `pipeline/src/scabopdf_pipeline/profiles/`
 exemplify the conventions above. Recommended starting points by genre:
 
 - **Simple structural manual** with minimal apparatus: read
-  `manuale_zanichelli_giuridica.py` (552 LOC, Patriarca-Benazzo).
+  `manuale_zanichelli_giuridica.py` (552 LOC, v27).
 - **Treatise with rich apparatus** (footnotes + marginal headings +
-  boxes): read `manuale_utet_wolterskluwer.py` (Mosconi-Campiglio).
+  boxes): read `manuale_utet_wolterskluwer.py` (v26).
 - **Manual with body+notes glued blocks**: read
-  `manuale_giappichelli.py` (Mandrioli-Carratta), especially the
+  `manuale_giappichelli.py` (v17-v20), especially the
   body+note splitter in `refine_reconstruction`.
 - **Sibling-discriminated plugins** sharing an editorial pipeline:
   read `dejure_nota_sentenza.py` and `dejure_dottrina.py`, especially

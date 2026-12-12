@@ -17,7 +17,7 @@ Core ML e fatto girare da un eseguibile Swift che porta in Swift anche il post-p
 docling trova sulle 34 pagine del banco 41 note su 76 contro le 43 di docling, 2 didascalie su 2, 2 tabelle su 2, 4 figure
 su 4, 22 titoli su 47 contro 23, con ordine di lettura 0,968 contro 0,993 (tau di concordanza), in 42-44 ms per pagina a caldo, 0,36-0,41 GB di memoria, 164 MB di pesi Apache-2.0, zero byte verso l'esterno. Innestati nella catena del banco al posto
 dei verdetti docling, i suoi verdetti producono **letture identiche byte per byte** sui quattro casi del gate, con le stesse
-reti di fedeltà verdi. Ciò che il nativo non vede (note d'aggiornamento dei codici, note in linea di Marrone, sezione «Note:»
+reti di fedeltà verdi. Ciò che il nativo non vede (note d'aggiornamento dei codici, note in linea di v24, sezione «Note:»
 di DeJure, titoli delle dispense monotipografiche, glosse marginali) non lo vede neppure docling: è materia delle regole
 dell'app, che su quei fenomeni già fanno meglio di entrambi. La via fuori dallo store non ha più un motivo strutturale.
 
@@ -26,14 +26,14 @@ dell'app, che su quei fenomeni già fanno meglio di entrambi. La via fuori dallo
 ### 1.1 Le pagine (campo)
 
 34 pagine da 15 volumi del corpus, estratte come PDF una-pagina (impronte in `01_pagine/geom/IMPRONTE_PAGINE.sha256`):
-le 22 del giro OCR Lab (Delitti 33-34, 168-169, 254-255; Lineamenti 46-47; Codice penale 1083, 1810, 2518-2519; Codice
-civile 559; Rivista DPC 2-2018 12-13; Dispensa Pages DPC vol. 1 p. 3; EdD «L'azienda» 1, 3, 12, 30, 48, 61) più 12 nuove
-scelte per coprire i fenomeni mancanti: Torrente 121 (apertura di capitolo: CAPITOLO + § + glosse marginali) e 300 (§ +
-glosse + filigrana di testa), Mandrioli vol. 3 p. 23 (CAPITOLO + Sezione + SOMMARIO + § + nota a 9 pt), Codice penale p. 10
-(tabella dei ministeri con note ad asterischi multipli), Marrone 31 e 56 (titoli § colorati e sezione «Note» in linea),
-Costituzionale 41 (box grigio a corpo ridotto con titolo), Mosconi 84 (glosse marginali, citazione in corpo piccolo, piè
-editoriale), DeJure DT Concause p. 42 (sezione «Note:» a fine articolo, piè «Pagina N di M»), Appunti proc. civ. vol. 3 p.
-67 e Dispensa GDocs Scoca p. 13 (titoli di dispense monotipografiche a quattro livelli), Delitti p. 5 (frontespizio).
+le 22 del giro OCR Lab (v34 33-34, 168-169, 254-255; v36 46-47; Codice penale 1083, 1810, 2518-2519; Codice
+civile 559; Rivista DPC v28 12-13; v45 p. 3; EdD v11 1, 3, 12, 30, 48, 61) più 12 nuove
+scelte per coprire i fenomeni mancanti: v30 121 (apertura di capitolo: CAPITOLO + § + glosse marginali) e 300 (§ +
+glosse + filigrana di testa), v19 p. 23 (CAPITOLO + Sezione + SOMMARIO + § + nota a 9 pt), Codice penale p. 10
+(tabella dei ministeri con note ad asterischi multipli), v24 31 e 56 (titoli § colorati e sezione «Note» in linea),
+v38 41 (box grigio a corpo ridotto con titolo), v26 84 (glosse marginali, citazione in corpo piccolo, piè
+editoriale), DeJure DT Concause p. 42 (sezione «Note:» a fine articolo, piè «Pagina N di M»), v22 p.
+67 e v44 p. 13 (titoli di dispense monotipografiche a quattro livelli), v34 p. 5 (frontespizio).
 
 Fenomeni coperti: note a piè con richiamo (51 blocchi), note a simbolo (6), nota che continua sulla pagina dopo (8), note in
 linea e a sezione (20), didascalie (2) e figure (4), tabelle (2), titoli numerati e non numerati su più livelli (47),
@@ -212,12 +212,12 @@ Vedi la colonna nelle tabelle A-C; tempi e memoria in `03_candidati/surya/`.
 Catena del banco: fusore (Python, `fusore.py` del banco ultrafocus, copiato nel laboratorio) → runner `ultrafocus-runner`
 ricompilato su ScaboCore a HEAD → letture (`segments`, stessa catena dell'app). Documenti grezzi e letture di base
 ricostruiti a HEAD dalle estrazioni del banco (iOS 26.5, agosto). Verdetti: docling rigenerato oggi (stesso runner v2) e
-Heron nativo, sulle stesse 125 pagine (indice del Codice penale 2518-2639, Lineamenti 46-47) e sulle 6 pagine Delitti.
+Heron nativo, sulle stesse 125 pagine (indice del Codice penale 2518-2639, v36 46-47) e sulle 6 pagine di v34.
 
 | caso | base | fuso con docling | fuso con Heron nativo | reti di fedeltà |
 |---|---|---|---|---|
-| Delitti (coppie false 33-34, 168-169, 254-255) | 1.925 segmenti | nessuna operazione (guardie) | nessuna operazione (guardie) | parole e lettere+cifre identiche; 0 fabbricati |
-| Lineamenti 46-47 (MULTIPAGE vero) | p.46: 4 segmenti NOTE, p.47: 2 (coda orfana senza innesco) | 7 righe spostate; p.46: nota 12 «Nota lunga.» + 2 continuazioni, p.47: 0 NOTE | identico a docling | parole e lettere+cifre identiche; 0 fabbricati |
+| v34 (coppie false 33-34, 168-169, 254-255) | 1.925 segmenti | nessuna operazione (guardie) | nessuna operazione (guardie) | parole e lettere+cifre identiche; 0 fabbricati |
+| v36 46-47 (MULTIPAGE vero) | p.46: 4 segmenti NOTE, p.47: 2 (coda orfana senza innesco) | 7 righe spostate; p.46: nota 12 «Nota lunga.» + 2 continuazioni, p.47: 0 NOTE | identico a docling | parole e lettere+cifre identiche; 0 fabbricati |
 | Codice penale, indice analitico 2518-2639 | 738 segmenti nell'indice, 267 con ruolo NOTE | 277 nodi rietichettati; 213 segmenti, 0 NOTE | 277 nodi rietichettati; 213 segmenti, 0 NOTE | lettere+cifre: nessuna perdita, 24 recuperate; parole: 19+15 token di confine (solo cifre, punteggiatura e frammenti sillabati: 0 parole alfabetiche nuove) |
 | Rivista DPC (controllo) | 4.798 segmenti | identico | identico | identiche |
 
@@ -235,9 +235,9 @@ scrivere, (d) l'ancoraggio per testo normalizzato fra item del modello e nodi �
 post-processing e lo stesso ordine di lettura portati in Swift, le righe di PDFKit al posto di quelle di docling-parse. Le
 differenze misurate sono nel rumore del porto (note 41 contro 43 su 76, titoli 22 contro 23 su 47, ordine 0,968 contro
 0,993) e sulla catena del banco spariscono: letture identiche. **Sì** su didascalie (2/2), tabelle come regioni (2/2),
-figure (4/4), note a piè classiche con richiamo (Delitti, Lineamenti, DPC, EdD, Mandrioli: 41 su 44; sull'insieme delle pagine con note 39 su 51, confusi 12), nota che continua (6/8 — dove la verità è l'app, 8/8), ordine a due colonne (0,88-1,0 sulle dieci
+figure (4/4), note a piè classiche con richiamo (v34, v36, DPC, EdD, v17-v20: 41 su 44; sull'insieme delle pagine con note 39 su 51, confusi 12), nota che continua (6/8 — dove la verità è l'app, 8/8), ordine a due colonne (0,88-1,0 sulle dieci
 pagine; sugli indici del Codice penale 1,0), verdetto «questa pagina non ha note» (indice: identico a docling). **No**, e
-nemmeno docling: note d'aggiornamento dei codici (0 su 9: 8 `list_item`, 1 `text`), note in linea di Marrone (0/9) e sezione
+nemmeno docling: note d'aggiornamento dei codici (0 su 9: 8 `list_item`, 1 `text`), note in linea di v24 (0/9) e sezione
 «Note:» di DeJure (0/11: `list_item`), titoli delle dispense monotipografiche (0/6), titoli-rubrica degli articoli dei
 codici (0/8), glosse marginali (sempre `text`), struttura interna delle tabelle (manca TableFormer). Su tutti questi l'app
 di oggi fa già meglio del modello (note dei codici a parte): DeJure 11/11, dispense 6/6, codici 7/12 titoli, glosse 9/11.

@@ -19,9 +19,9 @@ I tre campioni caricati appartengono a **tre profili tecnologici totalmente dive
 |---|---|---|---|---|---|
 | Melchionda | Prova in generale (dir. proc. pen.) | 1997 (Aggiornamento I) | 28 | PDF nativo Giuffrè | **Sì** |
 | Piras | Discrezionalità amministrativa | 1964 (Vol. XIII) | 27 | Scansione + OCR Adobe Paper Capture | Parziale (rumore OCR) |
-| Imprenditore | (autore non visibile in copertina) | n.d. (Vol. ~XX, basato su pp. 515–549) | 112 | Trascrizione in Google Docs → PDF | Parziale (errori OCR fossilizzati) |
+| v31 | (autore non visibile in copertina) | n.d. (Vol. ~XX, basato su pp. 515–549) | 112 | Trascrizione in Google Docs → PDF | Parziale (errori OCR fossilizzati) |
 
-Il file Imprenditore non è prodotto da Giuffrè: è una trascrizione testuale di terza mano. Va trattato come categoria a parte rispetto agli altri due.
+Il file v31 non è prodotto da Giuffrè: è una trascrizione testuale di terza mano. Va trattato come categoria a parte rispetto agli altri due.
 
 ---
 
@@ -29,7 +29,7 @@ Il file Imprenditore non è prodotto da Giuffrè: è una trascrizione testuale d
 
 ### 1.1 Metadati PyMuPDF
 
-| Campo | Melchionda | Piras | Imprenditore |
+| Campo | Melchionda | Piras | v31 |
 |---|---|---|---|
 | Versione PDF | 1.5 | 1.7 | 1.4 |
 | Pagine | 28 | 27 | 112 |
@@ -41,11 +41,11 @@ Il file Imprenditore non è prodotto da Giuffrè: è una trascrizione testuale d
 | ModDate | (vuoto) | 28/07/2020 | (vuoto) |
 | Crittografia | nessuna | nessuna | nessuna |
 
-Il producer è la chiave diagnostica: Melchionda non dichiara nulla (PDF nativo da DTP editoriale), Piras dichiara esplicitamente OCR Adobe, Imprenditore dichiara Google Docs.
+Il producer è la chiave diagnostica: Melchionda non dichiara nulla (PDF nativo da DTP editoriale), Piras dichiara esplicitamente OCR Adobe, v31 dichiara Google Docs.
 
 ### 1.2 Geometria pagina
 
-| | Melchionda | Piras | Imprenditore |
+| | Melchionda | Piras | v31 |
 |---|---|---|---|
 | Page size | 504,6 × 725,7 pt | 504,6 × 727,1 pt | 596 × 842 pt (A4) |
 | Image blocks | 0 | 27 (uno full-page per pagina) | 0 |
@@ -230,7 +230,7 @@ Rilevamento automatico del profilo OCR su producer e/o numero di firme uniche, e
 
 ---
 
-## 4. Profilo 3 — Imprenditore (trascrizione Google Docs)
+## 4. Profilo 3 — v31 (trascrizione Google Docs)
 
 ### 4.1 Diagnosi tecnica
 
@@ -256,7 +256,7 @@ Le note a piè originali sono **inframmezzate al body** senza distinzione tipogr
 
 ### 4.4 Conclusione di scope
 
-**Imprenditore va escluso dal corpus EdD trattabile da ScaboPDF.** Non è un PDF Giuffrè. Documenti di questo tipo (utente che ha digitato/incollato/OCRizzato testi protetti in propri file personali) sono fuori dal perimetro di un'app che lavora su PDF editoriali strutturati.
+**v31 va escluso dal corpus EdD trattabile da ScaboPDF.** Non è un PDF Giuffrè. Documenti di questo tipo (utente che ha digitato/incollato/OCRizzato testi protetti in propri file personali) sono fuori dal perimetro di un'app che lavora su PDF editoriali strutturati.
 
 L'utente può comunque essere informato: se carica un file di questo profilo, l'app può rilevarlo dalla firma tecnologica (1 sola font signature) e rifiutare gentilmente con un messaggio del tipo "Questo PDF non è un documento editoriale strutturato; ScaboPDF lavora su PDF originali del distributore. Per testi monocromatici come questo, prova un lettore PDF generalista".
 
@@ -264,7 +264,7 @@ L'utente può comunque essere informato: se carica un file di questo profilo, l'
 
 ## 5. Comparazione interna ai tre campioni
 
-| Caratteristica | Melchionda | Piras | Imprenditore |
+| Caratteristica | Melchionda | Piras | v31 |
 |---|---|---|---|
 | È un PDF Giuffrè | sì | sì (con riserva: scansione) | **no** |
 | Estrazione font/size affidabile | sì | no (rumore OCR) | no (firma assente) |
@@ -314,7 +314,7 @@ Non assimilabile a nessun profilo esistente. Va trattato come **caso editoriale 
 
 - **`enciclopedia_storica`** (= Piras 1964 e simili anni '60–'70): profilo nuovo a sé. Body lineare senza note inline, apparato per paragrafo. Layout 1 e 2 ben adatti, Layout 4 non si applica (non ci sono note inline da rendere). In più richiede preprocessing OCR-aware (de-hyphenation, ricomposizione sillabazioni).
 
-- **`personal_transcription`** (= Imprenditore): **fuori scope**, rilevato dalla firma "1 sola font signature" + producer "Google Docs Renderer". Rifiutato all'ingresso con messaggio guidato.
+- **`personal_transcription`** (= v31): **fuori scope**, rilevato dalla firma "1 sola font signature" + producer "Google Docs Renderer". Rifiutato all'ingresso con messaggio guidato.
 
 ### 6.4 Punto aperto per la decisione
 
@@ -424,7 +424,7 @@ Questa fase è analoga al rilevamento penale/civile via banner BD700x300 dei Cod
 
 Footer dell'ente impresso identicamente in tutti e tre come "Enciclopedia del Diritto - Volume XI - 1962" / "I Tematici X - 2025" / "Annali VII - 2014" — confermato impresso dal sito EdD in fase di download (timbro identico a Melchionda e Piras della prima ondata).
 
-Nessuno di questi tre file è una trascrizione personale (escluso quindi il rischio del sotto-profilo `personal_transcription` di Imprenditore).
+Nessuno di questi tre file è una trascrizione personale (escluso quindi il rischio del sotto-profilo `personal_transcription` di v31).
 
 ### 10.2 Talamanca 1962 — secondo campione storico (conferma profilo `enciclopedia_storica` con varianti strutturali)
 
@@ -534,7 +534,7 @@ In luce dei tre nuovi campioni:
 
 - **`enciclopedia_moderna`**: confermato e raffinato. Tre sotto-varianti minori in base al volume di provenienza (Aggiornamenti 1989-2003 / Annali dal 2008 / Tematici dal 2021). Differenze interne trascurabili per la pipeline tranne il pattern di cross-reference. Sistema tipografico SimonciniGaramond invariato. I tre regimi acustici Layout 4 (A<100, B 100-500, C>500) si applicano direttamente; aggiungere regime D>1500 marginale per voci lunghe tipo Ferrando.
 - **`enciclopedia_storica`**: confermato (Talamanca + Piras). Due sotto-varianti strutturali: voce-saggio singola (Piras) e voce-contenitore con sotto-voci (Talamanca). Layout 4 non si applica per via dell'assenza di note inline numerate. La pipeline deve riconoscere se il PDF è completo o un estratto, sulla base del confronto tra sommario iniziale e prima pagina di body.
-- **`personal_transcription`**: confermato fuori scope (Imprenditore). Non riemerso in questa ondata.
+- **`personal_transcription`**: confermato fuori scope (v31). Non riemerso in questa ondata.
 
 ### 10.8 Punti aperti dopo la seconda ondata
 
@@ -615,7 +615,7 @@ Due nuovi campioni dell'EdD storica caricati per chiudere le lacune 1 (secondo v
 - Il PDF caricato contiene **una sola sotto-voce** della voce-contenitore "Espropriazione per p.u.": la lettera **c) Procedimento** di Ardizzone. Le altre sotto-voci (a/b/d/e di altri autori — Nicolini, Landi etc.) NON sono nel PDF. Quindi **la lacuna 2 (voce-contenitore intera) NON è chiusa** da questo file: rimane aperta per chat futura.
 - **Sezioni interne** (Sez. romane): tutte e cinque presenti e correttamente individuabili nel sommario iniziale e nel body. **Sez. II è "[titolo di 4 parole]"** (la sessione precedente l'aveva persa per un problema di regex, non per assenza nel testo). Le cinque sezioni sono: Sez. I "[titolo di 7 parole, chiuso dalla sigla abbreviata della legge]" (§§ 1-35), Sez. II "[titolo di 4 parole]" (§§ 36-51), Sez. III "[titolo di 3 parole]" (§§ 52-73), Sez. IV "[titolo di 4 parole]" (§§ 74-90), Sez. V "[titolo di 5 parole]" (§§ 91-96).
 - **96 paragrafi numerati** nel sommario iniziale (range §§ 1-96), confermati dalle Sezioni che coprono integralmente l'arco. La regex su titolo+trattino lungo cattura solo 23 dei 96 — l'OCR fossilizza i numeri di paragrafo in modi imprevedibili (`r.` `2.` `3.` con caratteri ambigui). Il sommario iniziale enumera correttamente tutti i 96.
-- **108 numeri di nota distinti** (range 1-114, con 6 numeri non utilizzati nell'arco), **154 note individuali estratte** dopo splitting intra-blocco (94 con marker `(N)` + 60 continuazioni cross-page, 39% del totale = ulteriore conferma che la cross-page è caratteristica strutturale forte). Lunghezze: **min 1 (frammenti residui), max 4.010, media 376, mediana 105 caratteri**. Distribuzione: 49% < 100 char, 26% 100-500 char, **19% 500-1500 char**, **6.5% > 1500 char**. Distribuzione **fortemente bimodale**: massa concentrata su note brevi (mediana 105) ma coda lunga di note che superano i 1.500 caratteri e arrivano fino a **4.010 caratteri** — al pari della Dottrina DeJure più densa (Rizzo 2022: 4.000-5.000 caratteri). Questo conferma che le voci enciclopediche storiche più dense possono avere mini-saggi nelle note al pari della dottrina contemporanea.
+- **108 numeri di nota distinti** (range 1-114, con 6 numeri non utilizzati nell'arco), **154 note individuali estratte** dopo splitting intra-blocco (94 con marker `(N)` + 60 continuazioni cross-page, 39% del totale = ulteriore conferma che la cross-page è caratteristica strutturale forte). Lunghezze: **min 1 (frammenti residui), max 4.010, media 376, mediana 105 caratteri**. Distribuzione: 49% < 100 char, 26% 100-500 char, **19% 500-1500 char**, **6.5% > 1500 char**. Distribuzione **fortemente bimodale**: massa concentrata su note brevi (mediana 105) ma coda lunga di note che superano i 1.500 caratteri e arrivano fino a **4.010 caratteri** — al pari della Dottrina DeJure più densa (v07: 4.000-5.000 caratteri). Questo conferma che le voci enciclopediche storiche più dense possono avere mini-saggi nelle note al pari della dottrina contemporanea.
 - **FONTI** ed **LETTERATURA** entrambe presenti a fine documento, separate (offset 99.2% e 99.3%). Pattern di chiusura: `BODY → firma autore (Ugo Ardizzone) → FONTI → LETTERATURA`. Questo è il pattern voce-saggio storica con apparato bibliografico esplicito e diviso in due sezioni autonome.
 - **Firma autore rilevata**: "Ugo Ardizzone", in posizione di chiusura, prima dell'apparato bibliografico.
 - **Cross-references intra-EdD**: **4 voci distinte richiamate, 8 occorrenze totali** (`v. [NOMEVOCE DI 4 PAROLE]` con 6 occorrenze in vari modi spezzati dall'OCR — la voce è la stessa, la rottura è artefatto OCR; `v. [NOMEVOCE DI 1 PAROLA]` 1; `v. [NOMEVOCE DI 3 PAROLE]` 1; `v. [NOMEVOCE DI 1 PAROLA]` 1, OCR-spezzata a metà parola `[6 lettere]-/[5 lettere]`). Pattern `v. NOMEVOCE` senza anno, identico a Galgano 1977. **Correzione rispetto al provvisorio**: nella sessione precedente erano stati contati "8 voci distinte" perché le rotture OCR della prima voce (quella di 4 parole) in più forme erano state contate come voci diverse — il numero corretto di voci distinte è 4.
@@ -711,7 +711,7 @@ Con Ardizzone 1966 ora **rianalizzato direttamente con PyMuPDF** si conferma def
 | Ardizzone 1966 | alta (49%) | media (26%) | alta (19%) | **rilevante (6.5%)** | voce-contenitore storica densa, max nota 4.010 char |
 | Galgano 1977 | media | alta | bassa | zero (max 889) | sotto-voce concettuale |
 
-Il regime D è **necessario** per gestire correttamente Ardizzone (6.5% di note ultra-lunghe, picco a 4.010 caratteri, paragonabile alle note più lunghe della Dottrina DeJure di Rizzo 2022) e Ferrando (1% ultra-lunghe). Senza D, la pipeline degraderebbe note di 2.000-4.000 caratteri allo stesso trattamento di una nota di 600 caratteri, perdendo la distinzione percettiva tra commento lungo e mini-saggio. **L'evidenza Ardizzone consolidata su PDF rianalizzato consolida la proposta di quattro regimi A/B/C/D**, non più "marginale" come ipotizzato dal provvisorio precedente.
+Il regime D è **necessario** per gestire correttamente Ardizzone (6.5% di note ultra-lunghe, picco a 4.010 caratteri, paragonabile alle note più lunghe della Dottrina DeJure di v07) e Ferrando (1% ultra-lunghe). Senza D, la pipeline degraderebbe note di 2.000-4.000 caratteri allo stesso trattamento di una nota di 600 caratteri, perdendo la distinzione percettiva tra commento lungo e mini-saggio. **L'evidenza Ardizzone consolidata su PDF rianalizzato consolida la proposta di quattro regimi A/B/C/D**, non più "marginale" come ipotizzato dal provvisorio precedente.
 
 **Decisione utente pendente**: confermare adozione di quattro regimi A/B/C/D (proposta corrente) o mantenere tre regimi A/B/C con D fuso in C.
 
@@ -930,4 +930,4 @@ Distribuzione regimi acustici aggiornata con quarta ondata:
 | **Abusi 2022 (Tematici IV)** | **bassa (18,3%)** | **alta (42,1%)** | **alta (34,1%)** | **rilevante (5,6%)** | **tematici densi** |
 | Ardizzone 1966 (storica) | alta (49%) | media (26%) | alta (19%) | rilevante (6,5%) | sotto-voce storica densa |
 
-L'evidenza per i quattro regimi A/B/C/D è ora **definitivamente schiacciante**: il regime D è presente in modo non marginale in 2 campioni `enciclopedia_moderna` (Melchionda 2%, Abusi 5,6%) e in 1 campione `enciclopedia_storica` (Ardizzone 6,5%), oltre a essere centrale nella Dottrina DeJure (Rizzo 2022 ~10%). Senza il regime D la pipeline degraderebbe sistematicamente note di 2.000-4.000 caratteri allo stesso trattamento di una nota di 600 caratteri, perdendo la distinzione percettiva fondamentale tra commento lungo e mini-saggio. **Decisione utente formale sull'adozione di quattro regimi: ancora pendente ma evidenza ora ridondante.**
+L'evidenza per i quattro regimi (dalla A alla D) ora è **definitivamente schiacciante**: il regime D è presente in modo non marginale in 2 campioni `enciclopedia_moderna` (due voci d'autore, 2% e 5,6%) e in 1 campione `enciclopedia_storica` (una voce d'autore, 6,5%), oltre a essere centrale nella Dottrina DeJure (v07 ~10%). Senza il regime D la pipeline degraderebbe sistematicamente note di 2.000-4.000 caratteri allo stesso trattamento di una nota di 600 caratteri, perdendo la distinzione percettiva fondamentale tra commento lungo e mini-saggio. **Decisione utente formale sull'adozione di quattro regimi: ancora pendente ma evidenza ora ridondante.**

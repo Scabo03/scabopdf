@@ -30,12 +30,12 @@ Tutti i numeri di questo documento sono **misurati direttamente** con PyMuPDF su
 
 | Profilo | Manuale | Editore | Pipeline | Pagine | Genere editoriale |
 |---|---|---|---|---|---|
-| `manuale_bic` | Marrone, Istituzioni di Diritto Romano (2009) | Palumbo → BIC | iLovePDF post-elaborazione | 684 | Trattato erudito anglo-tedesco |
-| `manuale_giuffre_diretto` | Torrente-Schlesinger, Manuale di diritto privato 25ª (2021) | Giuffrè Francis Lefebvre | PDFsharp 1.31.1789-g | 1.559 | Manuale moderno italiano civilistico |
-| `manuale_utet_wolterskluwer` | Mosconi-Campiglio, Diritto internazionale privato Vol. I 11ª (2024) | Wolters Kluwer / UTET Giuridica | Adobe InDesign CS6 + PDF Library 10.0.1 | 613 | Trattato moderno stratificato |
-| `manuale_zanichelli_giuridica` | Patriarca-Benazzo, Diritto delle imprese e delle società (2022) | Zanichelli — Editoria Giuridica (ex-Giappichelli) | PDF 1.4 metadata stripped | 504 | Manuale snello moderno |
-| `manuale_giappichelli` | Mandrioli-Carratta, Diritto processuale civile Vol. III 30ª (2025) | Giappichelli | Adobe InDesign 20.2 + PDF/X-1 | 498 | Manuale didattico classico apparato-centrico |
-| `compendio_utet` | Tesauro, Compendio di Diritto Tributario 9ª (2023) | UTET Giuridica | Adobe InDesign CS6 + PDF Library 10.0.1 | 542 | Compendio puro |
+| `manuale_bic` | v24 (2009) | Palumbo → BIC | iLovePDF post-elaborazione | 684 | Trattato erudito anglo-tedesco |
+| `manuale_giuffre_diretto` | v30, 25ª (2021) | Giuffrè Francis Lefebvre | PDFsharp 1.31.1789-g | 1.559 | Manuale moderno italiano civilistico |
+| `manuale_utet_wolterskluwer` | v26, Vol. I 11ª (2024) | Wolters Kluwer / UTET Giuridica | Adobe InDesign CS6 + PDF Library 10.0.1 | 613 | Trattato moderno stratificato |
+| `manuale_zanichelli_giuridica` | v27 (2022) | Zanichelli — Editoria Giuridica (ex-Giappichelli) | PDF 1.4 metadata stripped | 504 | Manuale snello moderno |
+| `manuale_giappichelli` | v19 (volume III della serie v17-v20), 30ª (2025) | Giappichelli | Adobe InDesign 20.2 + PDF/X-1 | 498 | Manuale didattico classico apparato-centrico |
+| `compendio_utet` | v32, 9ª (2023) | UTET Giuridica | Adobe InDesign CS6 + PDF Library 10.0.1 | 542 | Compendio puro |
 
 I sei profili rappresentano almeno **cinque famiglie editoriali distinte** (BIC, Giuffrè, Wolters Kluwer, Zanichelli/ex-Giappichelli, Giappichelli) e **quattro architetture editoriali distinte** (vedi § 3).
 
@@ -49,10 +49,10 @@ I sei profili rappresentano almeno **cinque famiglie editoriali distinte** (BIC,
 |---|---|---|
 | `manuale_bic` | iLovePDF (post-elaborazione web) | Bassa: riflette solo l'ultimo passaggio web, non la pipeline editoriale BIC originaria |
 | `manuale_giuffre_diretto` | PDFsharp 1.31.1789-g | Media: identifica la pipeline Giuffrè comune (Codici + EdD Annali/Tematici + Manuali Interattivi) ma non distingue il genere |
-| `manuale_utet_wolterskluwer` | Adobe InDesign CS6 + PDF Library 10.0.1 | Bassa da sola: identica al `compendio_utet` Tesauro |
+| `manuale_utet_wolterskluwer` | Adobe InDesign CS6 + PDF Library 10.0.1 | Bassa da sola: identica al `compendio_utet` v32 |
 | `manuale_zanichelli_giuridica` | (vuoto, stripped) | Nulla: metadata rimossi prima della pubblicazione |
 | `manuale_giappichelli` | Adobe InDesign 20.2 + Photoshop conversion plug-in | Media: il Photoshop come producer è insolito ma non distintivo da solo |
-| `compendio_utet` | Adobe InDesign CS6 + PDF Library 10.0.1 | Bassa da sola: identica al Mosconi pur essendo un genere editoriale opposto |
+| `compendio_utet` | Adobe InDesign CS6 + PDF Library 10.0.1 | Bassa da sola: identica al manuale v26 pur essendo un genere editoriale opposto |
 
 ### 2.2 Conseguenza architetturale
 
@@ -67,9 +67,9 @@ Il `producer`/`creator` non è da solo diagnostico per nessun profilo. La firma 
 
 Questa è la regola che governa § 2 di `ARCHITECTURE.md` ("Document profiling").
 
-### 2.3 Il caso speciale Mosconi vs Tesauro
+### 2.3 Il caso speciale v26 vs v32
 
-Mosconi-Campiglio (`manuale_utet_wolterskluwer`) e Tesauro (`compendio_utet`) condividono **pipeline editoriale identica**:
+v26 (`manuale_utet_wolterskluwer`) e v32 (`compendio_utet`) condividono **pipeline editoriale identica**:
 
 - Stesso creator: Adobe InDesign CS6 (Macintosh)
 - Stesso producer: Adobe PDF Library 10.0.1
@@ -78,8 +78,8 @@ Mosconi-Campiglio (`manuale_utet_wolterskluwer`) e Tesauro (`compendio_utet`) co
 
 Ma sono **prodotti editoriali opposti**:
 
-- Mosconi: trattato denso con tre apparati paralleli (note marginali + box + note a piè) — 1.978 elementi non-body
-- Tesauro: compendio puro senza alcun apparato critico — solo body + sommari di capitolo
+- v26: trattato denso con tre apparati paralleli (note marginali + box + note a piè) — 1.978 elementi non-body
+- v32: compendio puro senza alcun apparato critico — solo body + sommari di capitolo
 
 Questa coppia ha generato una decisione architetturale precisa: il document profile deve essere **bidimensionale** (famiglia editoriale × genere editoriale), non monodimensionale. La distinzione tra "trattato" e "compendio" è un asse trasversale a tutti gli editori, non specifico di UTET. In futuro emergeranno verosimilmente altri compendi (`compendio_giuffre`, `compendio_zanichelli`, ecc.) che condivideranno con il `compendio_utet` la **struttura** (genere) ma non la **pipeline** (famiglia).
 
@@ -91,7 +91,7 @@ I sei profili, ridotti al loro scheletro funzionale, si raggruppano in quattro a
 
 ### 3.1 Architettura A — Manuale tradizionale erudito (modello anglo-tedesco)
 
-**Profili**: `manuale_bic` (Marrone)
+**Profili**: `manuale_bic` (v24)
 
 **Caratteristiche**:
 - Body discorsivo + apparato note bibliografiche imponente
@@ -106,7 +106,7 @@ I sei profili, ridotti al loro scheletro funzionale, si raggruppano in quattro a
 
 ### 3.2 Architettura B — Manuale moderno italiano civilistico
 
-**Profili**: `manuale_giuffre_diretto` (Torrente)
+**Profili**: `manuale_giuffre_diretto` (v30)
 
 **Caratteristiche**:
 - Body discorsivo con tutto integrato inline (rinvii a paragrafi, articoli c.c., sentenze, citazioni di autori)
@@ -121,7 +121,7 @@ I sei profili, ridotti al loro scheletro funzionale, si raggruppano in quattro a
 
 ### 3.3 Architettura C — Manuale stratificato moderno multi-apparato
 
-**Profili**: `manuale_utet_wolterskluwer` (Mosconi), `manuale_giappichelli` (Mandrioli-Carratta)
+**Profili**: `manuale_utet_wolterskluwer` (v26), `manuale_giappichelli` (v19)
 
 **Caratteristiche**:
 - Body discorsivo
@@ -130,30 +130,30 @@ I sei profili, ridotti al loro scheletro funzionale, si raggruppano in quattro a
   - Box di approfondimento o glosse marginali (digressioni in extenso)
   - Note a piè di pagina (apparato bibliografico)
 
-**Mosconi paradigma**: 593 note marginali + 420 box di approfondimento (23,3% in regime D, max 4.114 caratteri) + 965 note a piè di pagina (mediana 129, profilo bimodale 43% redirector + coda lunga fino a 3.169 caratteri).
+**v26 paradigma**: 593 note marginali + 420 box di approfondimento (23,3% in regime D, max 4.114 caratteri) + 965 note a piè pagina (mediana 129, profilo bimodale 43% redirector + coda lunga fino a 3.169 caratteri).
 
-**Mandrioli paradigma**: 744 note dominanti (mediana 388, record progetto, regime D al 6,2%) + 12 glosse marginali AGaramondPro come marker tematici. **64% delle pagine ha più caratteri di nota che di body**.
+**v19 paradigma**: 744 note dominanti (mediana 388, record progetto, regime D al 6,2%) + 12 glosse marginali AGaramondPro come marker tematici. **64% delle pagine ha più caratteri di nota che di body**.
 
 **Filosofia**: il manuale assume il ruolo di "trattato tascabile" stratificato. Il body è discorsivo, le note a piè bibliografiche, i box di approfondimento esibiscono digressioni elaborate, le note marginali fanno da indice tematico interno. Architettura editoriale massimamente ricca del progetto.
 
-**Cautela**: Mosconi e Mandrioli sono entrambi nell'architettura C ma con apparati **diversi nella forma**: il Mosconi ha box + marginali frasali + note a piè bimodali; il Mandrioli ha note dominanti + glosse marker. Stessa famiglia funzionale, implementazioni diverse.
+**Cautela**: v26 e v19 sono entrambi nell'architettura C ma con apparati **diversi nella forma**: il manuale v26 ha box + marginali frasali + note a piè bimodali; il volume v19 ha note dominanti + glosse marker. Stessa famiglia funzionale, implementazioni diverse.
 
 ### 3.4 Architettura D — Manuale snello moderno / compendio
 
-**Profili**: `manuale_zanichelli_giuridica` (Patriarca), `compendio_utet` (Tesauro)
+**Profili**: `manuale_zanichelli_giuridica` (v27), `compendio_utet` (v32)
 
 **Caratteristiche**:
 - Body con bold/italic inline
 - Sommario di apertura per ogni capitolo (apparato didattico unico)
 - **Zero apparati paralleli**: no note marginali, no box di approfondimento, no note a piè di pagina
 - Citazioni e rinvii integrati inline tra parentesi
-- Body al 81% (Patriarca) o 88,7% (Tesauro) di tutti gli spans
+- Body al 81% (v27) o 88,7% (v32) di tutti gli spans
 
-**Patriarca paradigma**: 21 capitoli, 5 sezioni interne, 279 paragrafi, sistema monocomponente Times New Roman, Helvetica-Light esclusivo per il sommario.
+**v27 paradigma**: 21 capitoli, 5 sezioni interne, 279 paragrafi, sistema monocomponente Times New Roman, Helvetica-Light esclusivo per il sommario.
 
-**Tesauro paradigma**: 27 capitoli, 275 paragrafi L1, 216 sotto-paragrafi L2, sistema TimesTenLTStd, indice generale di apertura volume come unica fonte di navigazione.
+**v32 paradigma**: 27 capitoli, 275 paragrafi L1, 216 sotto-paragrafi L2, sistema TimesTenLTStd, indice generale di apertura volume come unica fonte di navigazione.
 
-**Filosofia**: didattica concentrata, esposizione lineare, ridotto al minimo l'apparato critico. Il Patriarca rappresenta una tendenza editoriale italiana recente (post-2020) verso manuali più snelli; il Tesauro è esplicitamente un compendio (genere editoriale dichiarato).
+**Filosofia**: didattica concentrata, esposizione lineare, ridotto al minimo l'apparato critico. Il manuale v27 rappresenta una tendenza editoriale italiana recente (post-2020) verso manuali più snelli; il compendio v32 è esplicitamente un compendio (genere editoriale dichiarato).
 
 **Cautela importante**: l'architettura D **disabilita strutturalmente Layout 4** (Dottrina Inline). Senza note inline, i regimi acustici A/B/C/D non hanno applicazione. Questo è il caso che ha generato la decisione `layouts_disabled` documentata in § 11.6 di `ARCHITECTURE.md`.
 
@@ -174,7 +174,7 @@ Cinque famiglie editoriali su quattro architetture: la pipeline ScaboPDF deve ge
 
 ### 4.1 Metadata e geometria
 
-| | Marrone | Torrente | Mosconi | Patriarca | Mandrioli | Tesauro |
+| | v24 | v30 | v26 | v27 | v19 | v32 |
 |---|---|---|---|---|---|---|
 | Pagine PDF | 684 | 1.559 | 613 | 504 | 498 | 542 |
 | Page size (pt) | 595×842 (A4) | 481.9×680.3 | 457.2×684.0 | 481.9×680.3 | 482.0×680.0 | 457.2×684.0 |
@@ -187,7 +187,7 @@ Cinque famiglie editoriali su quattro architetture: la pipeline ScaboPDF deve ge
 
 ### 4.2 Sistema tipografico
 
-| | Marrone | Torrente | Mosconi | Patriarca | Mandrioli | Tesauro |
+| | v24 | v30 | v26 | v27 | v19 | v32 |
 |---|---|---|---|---|---|---|
 | Famiglia primaria | Verdana (4 varianti) | MScotchRoman + TimesNewRomanPS-BoldMT | TimesTenLTStd + Helvetica + Bliss2 + FiraSans | Times New Roman | SimonciniGaramondStd | TimesTenLTStd + TimesTen |
 | Body size dominante | Verdana 12.0pt | MScotchRoman 11.5pt | TimesTenLTStd 10.0pt | Times 11.0pt | SimonciniGaramondStd 11.0pt | TimesTenLTStd 10.2pt |
@@ -198,7 +198,7 @@ Cinque famiglie editoriali su quattro architetture: la pipeline ScaboPDF deve ge
 
 ### 4.3 Struttura gerarchica
 
-| | Marrone | Torrente | Mosconi | Patriarca | Mandrioli | Tesauro |
+| | v24 | v30 | v26 | v27 | v19 | v32 |
 |---|---|---|---|---|---|---|
 | Profondità heading | 2 livelli (Cap + Par) | 4 livelli (Parte + Cap + Sez + Par) | 2 livelli (Cap + Par) | 2-3 livelli (Cap + Sez opz. + Par) | 4 livelli (Parte + Cap + Sez + Par) | 4 livelli (Cap + Par L1 + Par L2) |
 | Capitoli | 9 | 82 | 7 | 21 | 10 | 27 |
@@ -208,7 +208,7 @@ Cinque famiglie editoriali su quattro architetture: la pipeline ScaboPDF deve ge
 
 ### 4.4 Apparati paralleli
 
-| | Marrone | Torrente | Mosconi | Patriarca | Mandrioli | Tesauro |
+| | v24 | v30 | v26 | v27 | v19 | v32 |
 |---|---|---|---|---|---|---|
 | Note bibliografiche | 1.485 (raggruppate fine paragrafo) | **0** | 965 (a piè) | **0** | 744 (a piè dominanti) | **0** |
 | Note marginali | no | 3.957 (mediana 24) | 593 (mediana 67, con `...`) | no | no | no |
@@ -223,21 +223,21 @@ Cinque famiglie editoriali su quattro architetture: la pipeline ScaboPDF deve ge
 
 | | A < 100 | B 100-500 | C 500-1500 | D ≥ 1500 | Mediana | Max | Note totali |
 |---|---|---|---|---|---|---|---|
-| Marrone (note raggruppate) | 21,4% | **60,3%** | 17,6% | 0,6% | 233 | 2.044 | 1.485 |
-| Torrente (note marginali) | n.a. (regimi non applicabili) | — | — | — | 24 | 152 | 3.957 |
-| Mosconi note a piè | 43,4% | 40,9% | 14,1% | 1,6% | 129 | 3.169 | 965 |
-| **Mosconi BOX** | 0% | 21,4% | **55,2%** | **23,3%** | **864** | **4.114** | 420 |
-| Patriarca | n.a. (zero note) | — | — | — | — | — | 0 |
-| **Mandrioli** | 13,6% | 46,1% | **34,1%** | **6,2%** | **388** | **3.402** | 744 |
-| Tesauro | n.a. (zero note) | — | — | — | — | — | 0 |
+| v24 (note raggruppate) | 21,4% | **60,3%** | 17,6% | 0,6% | 233 | 2.044 | 1.485 |
+| v30 (note marginali) | n.a. (regimi non applicabili) | — | — | — | 24 | 152 | 3.957 |
+| v26 note a piè | 43,4% | 40,9% | 14,1% | 1,6% | 129 | 3.169 | 965 |
+| **v26 BOX** | 0% | 21,4% | **55,2%** | **23,3%** | **864** | **4.114** | 420 |
+| v27 | n.a. (zero note) | — | — | — | — | — | 0 |
+| **v19** | 13,6% | 46,1% | **34,1%** | **6,2%** | **388** | **3.402** | 744 |
+| v32 | n.a. (zero note) | — | — | — | — | — | 0 |
 
 **Tre osservazioni chiave**:
 
-1. **Mosconi BOX = caso più estremo del progetto**: 23,3% in regime D, max 4.114. Più estremo di Ardizzone EdD storica (6,5%) e Rizzo Dottrina DeJure (~10%). Il regime D è qui un caso d'uso primario, non marginale.
+1. **v26 BOX = caso più estremo del progetto**: 23,3% in regime D, max 4.114. Più estremo di Ardizzone EdD storica (6,5%) e v07 Dottrina DeJure (~10%). Il regime D è qui un caso d'uso primario, non marginale.
 
-2. **Mandrioli = conferma definitiva del regime D**: 6,2% di 744 note ≥ 1500 caratteri, allinea il manuale Giappichelli al livello di Ardizzone storica e Abusi 2022 EdD. Mediana 388 alla pari di Abusi 2022 (record moderno).
+2. **v19 = conferma definitiva del regime D**: 6,2% di 744 note ≥ 1500 caratteri, allinea il manuale Giappichelli al livello di Ardizzone storica e Abusi 2022 EdD. Mediana 388 alla pari di Abusi 2022 (record moderno).
 
-3. **Tre profili su sei (50%) hanno apparato note assente o non-applicabile**: Torrente (zero a piè), Patriarca (zero qualsiasi), Tesauro (zero qualsiasi). Il meccanismo `layouts_disabled` non è un caso edge ma un caso ricorrente.
+3. **Tre profili su sei (50%) hanno apparato note assente o non-applicabile**: v30 (zero a piè), v27 (zero qualsiasi), v32 (zero qualsiasi). Il meccanismo `layouts_disabled` non è un caso edge ma un caso ricorrente.
 
 ---
 
@@ -247,27 +247,27 @@ Il corpus dei sei manuali ha introdotto **sette categorie semantiche** che si ag
 
 | Categoria | Introdotta da | Caratteristica diagnostica | Riusi successivi |
 |---|---|---|---|
-| `MARGINAL_HEADING` | Torrente | Font ridotto (7-7.5pt) nel margine esterno, mini-summary tematico | Riusato dal Mosconi (con caratteristiche diverse: mediana 67 vs 24 caratteri, segmentazione `...`) |
-| `EXAMPLE_BOX` / `CASE_STUDY_BOX` | Mosconi | TimesTenLTStd-Italic 9pt, blocco autonomo, lunghezza 100-4.114 caratteri | Esclusivo del Mosconi |
-| `CHAPTER_SUMMARY` | Patriarca | Helvetica 9pt + incipit "Sommario" | Riusato dal Mandrioli (Garamond 9pt) e dal Tesauro (TimesTen 8pt). **Stessa funzione, tipografia diversa per profilo**. |
-| `MARGINAL_GLOSS` | Mandrioli | AGaramondPro-BoldItalic 8.5pt, margine sx, accompagna nota | Esclusivo del Mandrioli |
-| `TOC_GENERAL` | Tesauro | TimesTen-Roman 8.5pt + simbolo `»`, indice apertura volume | Distinto da `CHAPTER_SUMMARY`: uno è apertura volume, l'altro apertura capitolo |
-| `ARTIFACT_STAMP` | Tesauro | Marca tipografica residua di pre-stampa (`261887_Quarta_Bozza.indb`) | Probabilmente non esclusiva del Tesauro: altri PDF UTET potrebbero averla |
-| `EMPTY_PAGE` | Tesauro | Pagine bianche di chiusura capitolo + pad-out finale | Estendibile ad altri profili che usano impaginazione fronte/retro |
+| `MARGINAL_HEADING` | v30 | Font ridotto (7-7.5pt) nel margine esterno, mini-summary tematico | Riusato dal manuale v26 (con caratteristiche diverse: mediana 67 vs 24 caratteri, segmentazione `...`) |
+| `EXAMPLE_BOX` / `CASE_STUDY_BOX` | v26 | TimesTenLTStd-Italic 9pt, blocco autonomo, lunghezza 100-4.114 caratteri | Esclusivo del manuale v26 |
+| `CHAPTER_SUMMARY` | v27 | Helvetica 9pt + incipit "Sommario" | Riusato dal volume v19 (Garamond 9pt) e dal compendio v32 (TimesTen 8pt). **Stessa funzione, tipografia diversa per profilo**. |
+| `MARGINAL_GLOSS` | v19 | AGaramondPro-BoldItalic 8.5pt, margine sx, accompagna nota | Esclusivo del volume v19 |
+| `TOC_GENERAL` | v32 | TimesTen-Roman 8.5pt + simbolo `»`, indice apertura volume | Distinto da `CHAPTER_SUMMARY`: uno è apertura volume, l'altro apertura capitolo |
+| `ARTIFACT_STAMP` | v32 | Marca tipografica residua di pre-stampa (`261887_Quarta_Bozza.indb`) | Probabilmente non esclusiva del compendio v32: altri PDF UTET potrebbero averla |
+| `EMPTY_PAGE` | v32 | Pagine bianche di chiusura capitolo + pad-out finale | Estendibile ad altri profili che usano impaginazione fronte/retro |
 
 **Categorie già esistenti** (introdotte da altri profili Codici/DeJure/EdD) confermate o estese dai manuali:
 - `BODY` (con varianti italic, bold, small_caps, emphasis): tutti i profili
-- `NOTE` (con `regime` A/B/C/D): Marrone, Mosconi, Mandrioli, codici, EdD
-- `HEADING_1..4`: tutti i profili (Mandrioli arriva a 4 livelli)
-- `INDEX_ENTRY`: Marrone, Torrente
-- `CROSS_REFERENCE`: Marrone, Mosconi, Mandrioli, codici
+- `NOTE` (con `regime` A/B/C/D): v24, v26, v19, codici, EdD
+- `HEADING_1..4`: tutti i profili (v19 arriva a 4 livelli)
+- `INDEX_ENTRY`: v24, v30
+- `CROSS_REFERENCE`: v24, v26, v19, codici
 - `ARTIFACT_*`: tutti
-- `BOOK_PAGE_ANCHOR`: Marrone (categoria dedicata: ancore Verdana 1pt invisibili)
-- `LIST_ITEM`: Tesauro
+- `BOOK_PAGE_ANCHOR`: v24 (categoria dedicata: ancore Verdana 1pt invisibili)
+- `LIST_ITEM`: v32
 
 **Cautela su MARGINAL_HEADING vs MARGINAL_GLOSS**: hanno **posizione e funzione diverse** e vanno trattati come categorie distinte:
-- `MARGINAL_HEADING` (Torrente, Mosconi): mini-paragrafo tematico legato al **body** adiacente, posizione margine esterno alternato
-- `MARGINAL_GLOSS` (Mandrioli): etichetta breve legata alla **nota** adiacente, posizione margine sinistro fisso
+- `MARGINAL_HEADING` (v30, v26): mini-paragrafo tematico legato al **body** adiacente, posizione margine esterno alternato
+- `MARGINAL_GLOSS` (v19): etichetta breve legata alla **nota** adiacente, posizione margine sinistro fisso
 
 Sarebbe un errore unificarli sotto un'unica categoria. La distinzione è semantica, non solo posizionale.
 
@@ -277,9 +277,9 @@ Sarebbe un errore unificarli sotto un'unica categoria. La distinzione è semanti
 
 Tre profili richiedono logica specifica di ricomposizione testuale. Tutte confluite in `ARCHITECTURE.md` § 7.
 
-### 6.1 `recompose_marginal_ellipsis` (Mosconi)
+### 6.1 `recompose_marginal_ellipsis` (v26)
 
-**Problema**: il 13,1% delle note marginali del Mosconi (39 su 297 lato sinistro) è **segmentato con `...`** come marker di continuazione tipografica:
+**Problema**: il 13,1% delle note marginali del manuale v26 (39 su 297 lato sinistro) è **segmentato con `...`** come marker di continuazione tipografica:
 
 ```
 p.55 nota: '[segmento di 2 parole, la seconda fra virgolette]...'                       (termina con ...)
@@ -295,9 +295,9 @@ Le due note sono parti della stessa unità semantica spezzata per impaginazione 
 
 **Attivazione**: solo quando il profilo dichiara `recompose_marginal_ellipsis` nella sua lista di post-processing.
 
-### 6.2 `merge_cross_page_notes` (Mandrioli, Enciclopedia moderna)
+### 6.2 `merge_cross_page_notes` (v19, Enciclopedia moderna)
 
-**Problema**: il 13% delle pagine del corpo del Mandrioli contiene **continuazioni di note** che attraversano il confine di pagina. Una nota di 3.000+ caratteri può estendersi su 2 o 3 pagine consecutive.
+**Problema**: il 13% delle pagine del corpo del volume v19 contiene **continuazioni di note** che attraversano il confine di pagina. Una nota di 3.000+ caratteri può estendersi su 2 o 3 pagine consecutive.
 
 **Algoritmo**:
 1. Per ogni pagina, identificare il blocco-note inferiore (font 9.0pt, sotto al filetto separatore).
@@ -305,13 +305,13 @@ Le due note sono parti della stessa unità semantica spezzata per impaginazione 
 3. Se è una continuazione, concatenare il testo a quello della nota corrente della pagina precedente.
 4. Continuare il loop fino a quando non si trova un nuovo `(N)` all'inizio del blocco-note di una pagina successiva.
 
-**Validazione**: la numerazione delle note deve essere strettamente crescente entro ogni capitolo, con reset ai punti noti (per Mandrioli: pp. 114, 127, 145, 265, 277, 321, 355, 371, 469, 487).
+**Validazione**: la numerazione delle note deve essere strettamente crescente entro ogni capitolo, con reset ai punti noti (per v19: pp. 114, 127, 145, 265, 277, 321, 355, 371, 469, 487).
 
 **Attivazione**: solo quando il profilo dichiara `merge_cross_page_notes`.
 
-### 6.3 `extract_book_page_anchors` (Marrone)
+### 6.3 `extract_book_page_anchors` (v24)
 
-**Problema**: il Marrone contiene 1.304 ancore Verdana 1pt + 48 ancore Arial 1pt nei margini sinistri. Ogni ancora è un numero (la pagina del libro stampato originale) reso invisibile per impaginazione (size 1pt o color bianco).
+**Problema**: il manuale v24 contiene 1.304 ancore Verdana 1pt + 48 ancore Arial 1pt nei margini sinistri. Ogni ancora è un numero (la pagina del libro stampato originale) reso invisibile per impaginazione (size 1pt o color bianco).
 
 **Algoritmo**:
 1. Identificare span con `font in {Verdana, Arial}` AND `size <= 1.5pt`.
@@ -323,9 +323,9 @@ Le due note sono parti della stessa unità semantica spezzata per impaginazione 
 
 **Attivazione**: solo quando il profilo dichiara `extract_book_page_anchors`.
 
-### 6.4 `dedup_volume_apparatus` (Marrone)
+### 6.4 `dedup_volume_apparatus` (v24)
 
-**Problema**: il PDF Marrone è composto da 5 volumi BIC concatenati. Ogni volume ripete:
+**Problema**: il PDF di v24 è composto da 5 volumi BIC concatenati. Ogni volume ripete:
 - Frontespizio Palumbo + dichiarazione BIC
 - "Indice" interno al volume (ridondante con outline globale)
 - "Abbreviazioni principali" (la stessa lista, ripetuta 5 volte)
@@ -373,20 +373,20 @@ I sei manuali rivelano **tre pattern compositivi** distinti per i heading di par
 
 ### 7.1 Composizione monolitica (singolo span)
 
-**Profili**: `manuale_bic` (Marrone), `manuale_zanichelli_giuridica` (Patriarca)
+**Profili**: `manuale_bic` (v24), `manuale_zanichelli_giuridica` (v27)
 
 **Esempio**: `'3. [titolo di 4 parole]'` — un solo span, un solo blocco.
 
 | Profilo | Firma tipografica |
 |---|---|
-| Marrone | Verdana,Bold 13.9pt color #800000 |
-| Patriarca | TimesNewRomanPS-BoldMT 12.0pt |
+| v24 | Verdana,Bold 13.9pt color #800000 |
+| v27 | TimesNewRomanPS-BoldMT 12.0pt |
 
 **Identificazione**: per firma tipografica + regex pattern testuale `^\d+\.\s+\w`.
 
 ### 7.2 Composizione 3-span (§ + numero + titolo)
 
-**Profili**: `manuale_giuffre_diretto` (Torrente)
+**Profili**: `manuale_giuffre_diretto` (v30)
 
 **Esempio**: `[§] [N.] [Titolo]` — tre span in sequenza orizzontale.
 
@@ -400,20 +400,20 @@ I sei manuali rivelano **tre pattern compositivi** distinti per i heading di par
 
 ### 7.3 Composizione 2-span (numero + titolo)
 
-**Profili**: `manuale_utet_wolterskluwer` (Mosconi), `manuale_giappichelli` (Mandrioli), `compendio_utet` (Tesauro)
+**Profili**: `manuale_utet_wolterskluwer` (v26), `manuale_giappichelli` (v19), `compendio_utet` (v32)
 
 **Esempio**: `[N.] [Titolo]` con numero in Roman e titolo in Bold/Italic.
 
 | Profilo | Numero | Titolo |
 |---|---|---|
-| Mosconi | TimesTenLTStd-Roman 10.5pt | TimesTenLTStd-Bold 10.5pt |
-| Mandrioli | SimonciniGaramondStd-Roman 11.5pt | SimonciniGaramondStd-Italic 11.5pt |
-| Tesauro L1 | TimesTenLTStd-Bold 10.0pt | TimesTenLTStd-Italic 10.0pt |
-| Tesauro L2 | TimesTenLTStd-Bold 10.2pt | TimesTenLTStd-Italic 10.2pt |
+| v26 | TimesTenLTStd-Roman 10.5pt | TimesTenLTStd-Bold 10.5pt |
+| v19 | SimonciniGaramondStd-Roman 11.5pt | SimonciniGaramondStd-Italic 11.5pt |
+| v32 L1 | TimesTenLTStd-Bold 10.0pt | TimesTenLTStd-Italic 10.0pt |
+| v32 L2 | TimesTenLTStd-Bold 10.2pt | TimesTenLTStd-Italic 10.2pt |
 
 **Identificazione**: pattern testuale come trigger primario; firma compositiva come conferma.
 
-**Caso speciale Tesauro L1 vs L2**: la differenza di size 10.0 vs 10.2 è impercettibile. Il parser **prioritizza il pattern del numero** sulla size:
+**Caso speciale v32 L1 vs L2**: la differenza di size 10.0 vs 10.2 è impercettibile. Il parser **prioritizza il pattern del numero** sulla size:
 - `^\d+\.\s+...$` → L1
 - `^\d+\.\d+\.\s+...$` → L2
 
@@ -421,21 +421,21 @@ I sei manuali rivelano **tre pattern compositivi** distinti per i heading di par
 
 | Profilo | Firma capitolo | Pattern testuale primario |
 |---|---|---|
-| Marrone | Verdana,BoldItalic 16.1pt color #008000 | `^Capitolo [IVX]+\b` |
-| Torrente | MScotchRoman 11.5pt (= **stessa firma del body**) | `^CAPITOLO [IVXLCDM]+(-BIS\|-TER)?\b` (essenziale: la firma non distingue) |
-| Mosconi | TimesTenLTStd-Roman 12.0pt (= **stessa firma del front matter heading**) | `^Capitolo (Primo\|Secondo\|...\|Settimo)$` |
-| Patriarca | TimesNewRomanPSMT 19.0pt | `^Capitolo [IVX]+\b` |
-| Mandrioli | SimonciniGaramondStd 13.0pt | `^CAPITOLO [IVX]+\b` |
-| Tesauro | TimesTenLTStd-Roman 12.0pt | `^Capitolo (primo\|secondo\|...\|ventottesimo)$` |
+| v24 | Verdana,BoldItalic 16.1pt color #008000 | `^Capitolo [IVX]+\b` |
+| v30 | MScotchRoman 11.5pt (= **stessa firma del body**) | `^CAPITOLO [IVXLCDM]+(-BIS\|-TER)?\b` (essenziale: la firma non distingue) |
+| v26 | TimesTenLTStd-Roman 12.0pt (= **stessa firma del front matter heading**) | `^Capitolo (Primo\|Secondo\|...\|Settimo)$` |
+| v27 | TimesNewRomanPSMT 19.0pt | `^Capitolo [IVX]+\b` |
+| v19 | SimonciniGaramondStd 13.0pt | `^CAPITOLO [IVX]+\b` |
+| v32 | TimesTenLTStd-Roman 12.0pt | `^Capitolo (primo\|secondo\|...\|ventottesimo)$` |
 
-**Tre profili (Torrente, Mosconi, Tesauro) hanno firma capitolo identica al body o al front matter heading**: senza il pattern testuale, l'identificazione fallirebbe completamente. Per questo `ARCHITECTURE.md` § 4.6 stabilisce la regola "pattern primario, firma secondaria".
+**Tre profili (v30, v26, v32) hanno firma capitolo identica al body o al front matter heading**: senza il pattern testuale, l'identificazione fallirebbe completamente. Per questo `ARCHITECTURE.md` § 4.6 stabilisce la regola "pattern primario, firma secondaria".
 
 ### 7.5 Numerazione capitoli: tre convenzioni
 
-- **Romani classici**: Marrone (I-IX), Torrente (I-LXXXI + LXXII-bis), Patriarca (I-XXI), Mandrioli
-- **Ordinali italiani estesi**: Mosconi (Primo, Secondo, ..., Settimo), Tesauro (primo, secondo, ..., ventottesimo)
+- **Romani classici**: v24 (I-IX), v30 (I-LXXXI + LXXII-bis), v27 (I-XXI), v19
+- **Ordinali italiani estesi**: v26 (Primo, Secondo, ..., Settimo), v32 (primo, secondo, ..., ventottesimo)
 
-La pipeline deve avere una mappa "ordinale italiano → cifra" per Mosconi e Tesauro, oppure (preferibile) conservare la stringa originale e usare l'ordine sequenziale di apparizione.
+La pipeline deve avere una mappa "ordinale italiano → cifra" per v26 e v32, oppure (preferibile) conservare la stringa originale e usare l'ordine sequenziale di apparizione.
 
 ---
 
@@ -447,12 +447,12 @@ Il rapporto outline/struttura tipografica è dramaticamente diverso tra i sei ma
 
 | Profilo | Outline | Affidabilità | Note |
 |---|---|---|---|
-| Marrone | 1.562 entry, 3 livelli | **completo e affidabile** | Doppia funzione: navigazione semantica + mappa al libro stampato (~1.330 entry numero-pagina) |
-| Torrente | 86 entry, 1 livello | **inaffidabile** | Titoli concatenati senza spazi (esempio inventato: `"CAPITOLO IIIL'ARGOMENTO GENERICO"`); serve normalizzazione regex |
-| Mosconi | 0 entry | **assente** | Struttura ricostruita interamente per via tipografica |
-| Patriarca | 0 entry | **assente** | Struttura ricostruita interamente per via tipografica |
-| Mandrioli | 113 entry, 4 livelli | **utile ma non esaustivo** | 32 paragrafi su 74 mancano dall'outline; gerarchia ha incoerenze (paragrafi classificati L2 anziché L4) |
-| Tesauro | 0 entry | **assente** | TOC_GENERAL di apertura volume diventa la fonte canonica |
+| v24 | 1.562 entry, 3 livelli | **completo e affidabile** | Doppia funzione: navigazione semantica + mappa al libro stampato (~1.330 entry numero-pagina) |
+| v30 | 86 entry, 1 livello | **inaffidabile** | Titoli concatenati senza spazi (esempio inventato: `"CAPITOLO IIIL'ARGOMENTO GENERICO"`); serve normalizzazione regex |
+| v26 | 0 entry | **assente** | Struttura ricostruita interamente per via tipografica |
+| v27 | 0 entry | **assente** | Struttura ricostruita interamente per via tipografica |
+| v19 | 113 entry, 4 livelli | **utile ma non esaustivo** | 32 paragrafi su 74 mancano dall'outline; gerarchia ha incoerenze (paragrafi classificati L2 anziché L4) |
+| v32 | 0 entry | **assente** | TOC_GENERAL di apertura volume diventa la fonte canonica |
 
 ### 8.2 Regola operativa derivata
 
@@ -474,20 +474,20 @@ La metrica "**body % di tutti gli spans**" è risultata diagnostica del genere e
 
 | Profilo | Body % | Genere |
 |---|---|---|
-| Marrone | ~50% | Architettura A — apparato esteso ma raggruppato |
-| Torrente | ~62% | Architettura B — tutto inline (zero note) |
-| Mosconi | ~34% | Architettura C — tre apparati paralleli (66% non-body) |
-| Patriarca | **81%** | Architettura D — solo body |
-| Mandrioli | ~60% | Architettura C — note dominanti (44% non-body, di cui la maggior parte note) |
-| Tesauro | **88,7%** | Architettura D — solo body |
+| v24 | ~50% | Architettura A — apparato esteso ma raggruppato |
+| v30 | ~62% | Architettura B — tutto inline (zero note) |
+| v26 | ~34% | Architettura C — tre apparati paralleli (66% non-body) |
+| v27 | **81%** | Architettura D — solo body |
+| v19 | ~60% | Architettura C — note dominanti (44% non-body, di cui la maggior parte note) |
+| v32 | **88,7%** | Architettura D — solo body |
 
 ### 9.2 Soglie diagnostiche emerse
 
 - **Body > 80%**: indicativo del genere "compendio" o "manuale snello" (architettura D)
 - **Body 50-65%**: tipico del "manuale tradizionale-erudito" con apparati definiti (architettura A o B)
-- **Body < 40%**: segnale di un manuale stratificato multi-apparato (architettura C, ma solo se gli apparati sono massivi come Mosconi)
+- **Body < 40%**: segnale di un manuale stratificato multi-apparato (architettura C, ma solo se gli apparati sono massivi come v26)
 
-Questa metrica **può essere un discriminante automatico del genere editoriale** all'interno della fase di profilazione, complementare alla firma tipografica. Da considerare in implementazione: se la firma tipografica è ambigua (Mosconi vs Tesauro condividono TimesTenLTStd), la body density discrimina i due in modo robusto.
+Questa metrica **può essere un discriminante automatico del genere editoriale** all'interno della fase di profilazione, complementare alla firma tipografica. Da considerare in implementazione: se la firma tipografica è ambigua (v26 vs v32 condividono TimesTenLTStd), la body density discrimina i due in modo robusto.
 
 Confluita in `ARCHITECTURE.md` § 2.3 punto 2 (presenza apparato come segnale di profilazione).
 
@@ -501,31 +501,31 @@ Il corpus dei sei manuali ha **massicciamente confermato** la decisione utente s
 
 | Profilo | Categoria misurata | Mediana | A | B | C | D | Max |
 |---|---|---|---|---|---|---|---|
-| Marrone | Note (raggruppate) | 233 | 21,4% | **60,3%** | 17,6% | **0,6%** | 2.044 |
-| Torrente | (zero note bibliografiche) | n.a. | — | — | — | — | — |
-| Mosconi | Note a piè | 129 | **43,4%** | 40,9% | 14,1% | 1,6% | 3.169 |
-| **Mosconi BOX** | **Box di approfondimento** | **864** | **0%** | **21,4%** | **55,2%** | **23,3%** | **4.114** |
-| Patriarca | (zero apparato) | n.a. | — | — | — | — | — |
-| **Mandrioli** | **Note a piè dominanti** | **388** | **13,6%** | **46,1%** | **34,1%** | **6,2%** | **3.402** |
-| Tesauro | (zero apparato) | n.a. | — | — | — | — | — |
+| v24 | Note (raggruppate) | 233 | 21,4% | **60,3%** | 17,6% | **0,6%** | 2.044 |
+| v30 | (zero note bibliografiche) | n.a. | — | — | — | — | — |
+| v26 | Note a piè | 129 | **43,4%** | 40,9% | 14,1% | 1,6% | 3.169 |
+| **v26 BOX** | **Box di approfondimento** | **864** | **0%** | **21,4%** | **55,2%** | **23,3%** | **4.114** |
+| v27 | (zero apparato) | n.a. | — | — | — | — | — |
+| **v19** | **Note a piè dominanti** | **388** | **13,6%** | **46,1%** | **34,1%** | **6,2%** | **3.402** |
+| v32 | (zero apparato) | n.a. | — | — | — | — | — |
 
 ### 10.2 Le tre evidenze cruciali
 
-**1. Mosconi BOX al 23,3% in regime D**: il caso più estremo del progetto. Più estremo di Ardizzone EdD storica (6,5%), Abusi 2022 EdD (5,6%), Rizzo Dottrina DeJure (~10%). Per il Mosconi, il regime D è un **caso d'uso primario**, non marginale. Quasi un quarto dei box è un mini-saggio.
+**1. v26 BOX al 23,3% in regime D**: il caso più estremo del progetto. Più estremo di Ardizzone EdD storica (6,5%), Abusi 2022 EdD (5,6%), v07 Dottrina DeJure (~10%). Per il manuale v26, il regime D è un **caso d'uso primario**, non marginale. Quasi un quarto dei box è un mini-saggio.
 
-**2. Mandrioli al 6,2% di regime D, mediana 388**: allinea il manuale Giappichelli al livello di Ardizzone storica e Abusi 2022 EdD. Mediana 388 è la **più alta del progetto** sui campioni di note a piè (alla pari di Abusi 2022). Dimostra che il regime D è strutturalmente presente nei manuali giuridici italiani classici, non un'eccezione.
+**2. v19 al 6,2% di regime D, mediana 388**: allinea il manuale Giappichelli al livello di Ardizzone storica e Abusi 2022 EdD. Mediana 388 è la **più alta del progetto** sui campioni di note a piè (alla pari di Abusi 2022). Dimostra che il regime D è strutturalmente presente nei manuali giuridici italiani classici, non un'eccezione.
 
-**3. Tre profili su sei (50%) hanno apparato note assente o non-applicabile**: Torrente (zero note bibliografiche), Patriarca (zero apparato), Tesauro (zero apparato). Per loro il Layout 4 con regimi A/B/C/D **non è applicabile**. Il meccanismo `layouts_disabled` di `ARCHITECTURE.md` § 11.6 è una **necessità ricorrente**, non un caso edge.
+**3. Tre profili su sei (50%) hanno apparato note assente o non-applicabile**: v30 (zero note bibliografiche), v27 (zero apparato), v32 (zero apparato). Per loro il Layout 4 con regimi A/B/C/D **non è applicabile**. Il meccanismo `layouts_disabled` di `ARCHITECTURE.md` § 11.6 è una **necessità ricorrente**, non un caso edge.
 
 ### 10.3 Soglie 100/500/1500 confermate inderogabili
 
-Le soglie 100, 500, 1500 caratteri sono **fissate definitivamente** sulla base delle distribuzioni reali osservate. Senza il regime D, una nota di 4.000 caratteri (max Mosconi BOX) verrebbe trattata percettivamente come una di 600 caratteri, perdendo la distinzione fondamentale tra commento lungo e mini-saggio.
+Le soglie 100, 500, 1500 caratteri sono **fissate definitivamente** sulla base delle distribuzioni reali osservate. Senza il regime D, una nota di 4.000 caratteri (max v26 BOX) verrebbe trattata percettivamente come una di 600 caratteri, perdendo la distinzione fondamentale tra commento lungo e mini-saggio.
 
 Eventuali raffinamenti percettivi (transizioni fluide, microcalibrazione segnali acustici) possono essere sperimentati in fase di sviluppo ma **le quattro classi devono rimanere distinte**. La pipeline deve trattare il regime D come categoria di prima classe, con pause-marker obbligatorio + accent acustico distinto.
 
 ### 10.4 Opzione di posticipazione note D
 
-Per i profili in cui il regime D è denso (Mosconi BOX 23%, Mandrioli 6,2%), l'opzione utente di **posticipare le note D a fine sezione** invece di leggerle inline è probabilmente desiderabile come default. Da calibrare con l'utente in fase di sviluppo. Default proposto in `ARCHITECTURE.md` § 11.5 per `manuale_utet_wolterskluwer`.
+Per i profili in cui il regime D è denso (v26 BOX 23%, v19 6,2%), l'opzione utente di **posticipare le note D a fine sezione** invece di leggerle inline è probabilmente desiderabile come default. Da calibrare con l'utente in fase di sviluppo. Default proposto in `ARCHITECTURE.md` § 11.5 per `manuale_utet_wolterskluwer`.
 
 ---
 
@@ -537,25 +537,25 @@ Riassunto delle decisioni che dai sei manuali sono confluite in `ARCHITECTURE.md
 
 Il document profile è bidimensionale, non monodimensionale. La firma tipografica identifica la famiglia editoriale; la presenza/assenza di apparati identifica il genere. Questo ha generato il meccanismo plugin-based di `ARCHITECTURE.md` § 2.
 
-**Origine empirica**: Mosconi vs Tesauro condividono pipeline identica ma sono prodotti opposti.
+**Origine empirica**: v26 vs v32 condividono pipeline identica ma sono prodotti opposti.
 
 ### 11.2 Plugin-based dispatch per profilo
 
 Ogni profilo è un modulo isolato che dichiara categorie, post-processing, layout disabilitati, e implementa il proprio parser. Aggiungere un nuovo profilo non tocca il core. Confluita in `ARCHITECTURE.md` § 2.4.
 
-**Origine empirica**: i sei profili manuali richiedono categorie diverse (`EXAMPLE_BOX` solo Mosconi, `MARGINAL_GLOSS` solo Mandrioli, ancore Verdana 1pt solo Marrone). Un core comune farebbe fatica.
+**Origine empirica**: i sei profili manuali richiedono categorie diverse (`EXAMPLE_BOX` solo v26, `MARGINAL_GLOSS` solo v19, ancore Verdana 1pt solo v24). Un core comune farebbe fatica.
 
 ### 11.3 Pattern testuale primario, firma tipografica secondaria
 
 Per heading di capitolo e paragrafo, regex pattern primario, firma tipografica conferma. Confluita in `ARCHITECTURE.md` § 4.6.
 
-**Origine empirica**: tre profili (Torrente, Mosconi, Tesauro) usano firme indistinguibili tra body/heading o tra front matter/body.
+**Origine empirica**: tre profili (v30, v26, v32) usano firme indistinguibili tra body/heading o tra front matter/body.
 
 ### 11.4 Outline come segnale ridondante, non fonte primaria
 
 La struttura si ricostruisce dalla tipografia; l'outline conferma o è ignorato. Confluita in `ARCHITECTURE.md` § 5.3 e principi.
 
-**Origine empirica**: Marrone (affidabile), Torrente (malformato), Mandrioli (incompleto), Mosconi/Patriarca/Tesauro (assente).
+**Origine empirica**: v24 (affidabile), v30 (malformato), v19 (incompleto), v26/v27/v32 (assente).
 
 ### 11.5 Sette categorie semantiche nuove al modello JSON
 
@@ -565,13 +565,13 @@ La struttura si ricostruisce dalla tipografia; l'outline conferma o è ignorato.
 
 ### 11.6 Logiche di ricomposizione dichiarative per profilo
 
-`recompose_marginal_ellipsis` (Mosconi), `merge_cross_page_notes` (Mandrioli), `extract_book_page_anchors` + `dedup_volume_apparatus` (Marrone). Confluite in `ARCHITECTURE.md` § 7.1.
+`recompose_marginal_ellipsis` (v26), `merge_cross_page_notes` (v19), `extract_book_page_anchors` + `dedup_volume_apparatus` (v24). Confluite in `ARCHITECTURE.md` § 7.1.
 
 **Origine empirica**: vedi § 6 di questo documento.
 
 ### 11.7 Conferma quattro regimi A/B/C/D Layout 4
 
-Soglie 100/500/1500 confermate definitivamente. Mosconi BOX al 23,3% in regime D è il caso più estremo del progetto. Confluita in `SPECS.md` § 4.5 e § 7.3, in `ARCHITECTURE.md` § 11.5.
+Soglie 100/500/1500 confermate definitivamente. v26 BOX al 23,3% in regime D è il caso più estremo del progetto. Confluita in `SPECS.md` § 4.5 e § 7.3, in `ARCHITECTURE.md` § 11.5.
 
 **Origine empirica**: vedi § 10 di questo documento.
 
@@ -579,19 +579,19 @@ Soglie 100/500/1500 confermate definitivamente. Mosconi BOX al 23,3% in regime D
 
 Il document profile dichiara quali layout sono applicabili al singolo documento; la frontend disabilita/segnala quelli non applicabili in modo accessibile. Confluita in `ARCHITECTURE.md` § 11.6.
 
-**Origine empirica**: tre profili su sei (Torrente, Patriarca, Tesauro) hanno apparato note assente; Layout 4 non si applica. Originalmente emerso dal Patriarca, confermato dal Tesauro come pattern ricorrente.
+**Origine empirica**: tre profili su sei (v30, v27, v32) hanno apparato note assente; Layout 4 non si applica. Originalmente emerso dal manuale v27, confermato dal compendio v32 come pattern ricorrente.
 
 ### 11.9 Filtraggio falsi positivi del front matter
 
-I blocchi del front matter (es. INDICE iniziale del Mosconi) usano firme tipografiche che possono collidere con apparati del corpo (es. TimesTenLTStd-Italic 9.0pt = box approfondimento). La pipeline filtra per pagina o per criteri contestuali. Confluita in `ARCHITECTURE.md` § 4.5.
+I blocchi del front matter (es. INDICE iniziale del manuale v26) usano firme tipografiche che possono collidere con apparati del corpo (es. TimesTenLTStd-Italic 9.0pt = box approfondimento). La pipeline filtra per pagina o per criteri contestuali. Confluita in `ARCHITECTURE.md` § 4.5.
 
-**Origine empirica**: nel Mosconi, ~25-30 falsi positivi di box di approfondimento vengono dall'INDICE iniziale (pp. 5-32).
+**Origine empirica**: nel manuale v26, ~25-30 falsi positivi di box di approfondimento vengono dall'INDICE iniziale (pp. 5-32).
 
 ### 11.10 Gestione marche di pre-stampa residue
 
 `ARTIFACT_STAMP` come categoria dedicata per artefatti di workflow editoriale (filename `.indb`, date di compilazione, `_Bozza.indb`). Confluita in `ARCHITECTURE.md` § 4.2.
 
-**Origine empirica**: Tesauro (`261887_Quarta_Bozza.indb / 05/09/23 3:50 PM` su ogni pagina), Mosconi (filename `.indb` nel front matter).
+**Origine empirica**: v32 (`261887_Quarta_Bozza.indb / 05/09/23 3:50 PM` su ogni pagina), v26 (filename `.indb` nel front matter).
 
 ---
 
@@ -605,7 +605,7 @@ Tutte le lacune sono **non bloccanti** per lo sviluppo. Il numero di profili dis
 - **`manuale_giuffre_diretto`**: altri manuali della collana "Manuali Giuridici Interattivi" Giuffrè. Probabile profilo identico.
 - **`manuale_utet_wolterskluwer`**: altri trattati UTET o CEDAM/IPSOA per verificare se la pipeline TimesTenLTStd è costante.
 - **`manuale_zanichelli_giuridica`**: altri manuali della Divisione Editoria Giuridica di Zanichelli (ex-Giappichelli) per validare il profilo monocomponente Times New Roman + Helvetica per Sommario.
-- **`manuale_giappichelli`**: altri volumi Mandrioli-Carratta (Vol. I/II) o altri manuali Giappichelli (Luiso, Verde) per consolidare. Probabile profilo identico.
+- **`manuale_giappichelli`**: altri volumi della serie v17-v20 (Vol. I/II) o altri manuali Giappichelli (Luiso, Verde) per consolidare. Probabile profilo identico.
 - **`compendio_utet`**: altri compendi UTET per consolidare. Plausibilmente identico.
 
 ### 12.2 Per nuovi profili potenzialmente emergenti
@@ -629,12 +629,14 @@ La nomenclatura `compendio_*` distinta dai `manuale_*` (= trattati) è non blocc
 
 ### 13.1 File di analisi singoli (canonici per dettagli misurati)
 
-- `ANALYSIS_MARRONE.md` — Marrone, Istituzioni di Diritto Romano, BIC 2009 — profilo `manuale_bic`
-- `ANALYSIS_TORRENTE_SCHLESINGER.md` — Torrente-Schlesinger 25ª (Giuffrè 2021) — profilo `manuale_giuffre_diretto`
-- `ANALYSIS_MOSCONI_CAMPIGLIO.md` — Mosconi-Campiglio Vol. I 11ª (UTET-WK 2024) — profilo `manuale_utet_wolterskluwer`
-- `ANALYSIS_PATRIARCA_BENAZZO.md` — Patriarca-Benazzo (Zanichelli 2022) — profilo `manuale_zanichelli_giuridica`
-- `ANALYSIS_MANDRIOLI_CARRATTA.md` — Mandrioli-Carratta Vol. III 30ª (Giappichelli 2025/26) — profilo `manuale_giappichelli`
-- `ANALYSIS_TESAURO_COMPENDIO.md` — Tesauro 9ª (UTET 2023) — profilo `compendio_utet`
+(In questa cartella, un file `ANALYSIS_*.md` per ciascun manuale; dal 12 dicembre 2026 qui sono indicati per sigla, decisione 42.)
+
+- l'analisi di v24 — BIC 2009 — profilo `manuale_bic`
+- l'analisi di v30 — 25ª (Giuffrè 2021) — profilo `manuale_giuffre_diretto`
+- l'analisi di v26 — Vol. I 11ª (UTET-WK 2024) — profilo `manuale_utet_wolterskluwer`
+- l'analisi di v27 — Zanichelli 2022 — profilo `manuale_zanichelli_giuridica`
+- l'analisi di v19 (volume III) — 30ª (Giappichelli 2025/26) — profilo `manuale_giappichelli`
+- l'analisi di v32 — 9ª (UTET 2023) — profilo `compendio_utet`
 
 ### 13.2 Documenti di sintesi e progetto
 

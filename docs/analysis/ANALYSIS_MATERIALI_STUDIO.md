@@ -13,7 +13,7 @@
 
 ## 0. Premessa metodologica e posizionamento nel progetto
 
-Questo è il **tredicesimo plugin di corpus** del progetto ScaboPDF e il **primo che opera su materiale user-generated** anziché editoriale. I dodici plugin precedenti del corpus coprono pipeline editoriali professionali: Patriarca-Benazzo (Zanichelli, MetaPro/InDesign), Tesauro Compendio (UTET, iLovePDF), Mosconi-Campiglio (UTET, InDesign), Mandrioli-Carratta (Giappichelli, InDesign/Photoshop), Torrente-Schlesinger (Giuffrè, PDFsharp 1.31.1789-g), Marrone BIC (BIC, accessibility-driven Verdana), DeJure Note a Sentenza / Massime / Dottrina (Giuffrè DeJure, Aspose.PDF for .NET 18.4), Enciclopedia del Diritto moderna e storica (Giuffrè, SimonciniGaramondStd / Adobe Paper Capture), Codici d'Udienza Giuffrè (PDFsharp 1.31.1789-g, formato tascabile). Ognuno di questi profili ha un sistema tipografico univoco firmato dall'editore — un signature `(producer, dominant font family, characteristic sizes)` che il plugin sfrutta come discriminatore primario.
+Questo è il **tredicesimo plugin di corpus** del progetto ScaboPDF e il **primo che opera su materiale user-generated** anziché editoriale. I dodici plugin precedenti del corpus coprono pipeline editoriali professionali: v27 (Zanichelli, MetaPro/InDesign), v32 (UTET, iLovePDF), v26 (UTET, InDesign), v17-v20 (Giappichelli, InDesign/Photoshop), v30 (Giuffrè, PDFsharp 1.31.1789-g), v24 (BIC, accessibility-driven Verdana), DeJure Note a Sentenza / Massime / Dottrina (Giuffrè DeJure, Aspose.PDF for .NET 18.4), Enciclopedia del Diritto moderna e storica (Giuffrè, SimonciniGaramondStd / Adobe Paper Capture), Codici d'Udienza Giuffrè (PDFsharp 1.31.1789-g, formato tascabile). Ognuno di questi profili ha un sistema tipografico univoco firmato dall'editore — un signature `(producer, dominant font family, characteristic sizes)` che il plugin sfrutta come discriminatore primario.
 
 I materiali user-generated cambiano radicalmente le regole del gioco: **non esiste pipeline editoriale unica**, **non esiste sistema tipografico predefinito**, **non esistono convenzioni di apparato imposte dall'editore** (niente note, marginali, box, banner di genere, anchor di pagina). La struttura è quella che l'utente ha dato al documento con il proprio word processor. L'ispezione PyMuPDF dei quattro fixture privati ha rivelato un panorama tecnologico stretto ma con due famiglie marcate (Microsoft Word per Microsoft 365 e Google Docs Renderer Skia/PDF) e un range di stili autoriali sufficientemente prevedibile per giustificare un singolo plugin con dispatch interno.
 
@@ -30,7 +30,7 @@ Questa analysis è prodotto **autonomo della sessione di landing** del plugin: a
 | 3 | `materiali_diritto_privato_i.pdf` | 552 | 1.349.941 byte | `Skia/PDF m115 Google Docs Renderer` | Google Docs export |
 | 4 | `materiali_diritto_privato_ii.pdf` | 857 | 1.890.030 byte | `Skia/PDF m132 Google Docs Renderer` | Google Docs export |
 
-Tre dei quattro sono export Google Docs (Skia m115, m116, m132 — versioni del milestone di Chromium release 2023-2026) e uno è export Microsoft Word per Microsoft 365. Il titolo dei metadati è impostato dall'utente sui quattro file (`"Appunti - Teoria generale del diritto"`, `""` per il Word — che strippa il titolo non popolato, `"Materiale - Diritto Privato, Manuale del Torrente"`, `"Istituzioni di diritto privato II - Appunti Manuale Torrente"`). I quattro documenti sono tutti **appunti universitari di materie giuridiche** prodotti dall'utente stesso (Scabo, dichiarato nel campo `author` solo nel fixture Word come `"scabi"`).
+Tre dei quattro sono export Google Docs (Skia m115, m116, m132 — versioni del milestone di Chromium release 2023-2026) e uno è export Microsoft Word per Microsoft 365. Il titolo dei metadati è impostato dall'utente sui quattro file (`"[titolo di v03]"`, `""` per il Word — che strippa il titolo non popolato, `"Materiale - Diritto Privato, [manuale v30]"`, `"[titolo di v15]"`). I quattro documenti sono tutti **appunti universitari di materie giuridiche** prodotti dall'utente stesso (Scabo, dichiarato nel campo `author` solo nel fixture Word come `"scabi"`).
 
 Nessuno dei quattro è cifrato, nessuno porta firme né permessi DRM, nessuno ha outline / ToC PDF nativo (`doc.get_toc()` restituisce lista vuota in tutti), nessuno ha link, nessuno ha annotazioni, nessuno ha immagini né disegni vettoriali significativi (l'unico `drawing` per pagina sui Google Docs è il rettangolo di background bianco di Skia, da ignorare).
 
@@ -200,12 +200,12 @@ Il plugin `materiali_studio` deve clearare la soglia 0.6 del dispatcher su tutti
 
 - **Penalty body family non-Arial**: -0.40 (un documento user-generated nominalmente non-Arial dovrebbe esistere ma non è nel set corrente; lasciamo il signal in attesa).
 - **Penalty pagina non-A4**: -0.20 (Letter, tascabile, A5, etc.).
-- **Penalty marginal apparatus presente**: -0.20 (i materiali user-generated non hanno marginal headings; ciò discrimina contro Torrente, Mosconi, Mandrioli).
-- **Penalty footnote apparatus presente**: -0.20 (no footnote nei materiali; discrimina contro DeJure, Mandrioli, Torrente).
+- **Penalty marginal apparatus presente**: -0.20 (i materiali user-generated non hanno marginal headings; ciò discrimina contro v30, v26, v17-v20).
+- **Penalty footnote apparatus presente**: -0.20 (no footnote nei materiali; discrimina contro DeJure, v17-v20, v30).
 
-### 7.3 Simmetria con il fixture Imprenditore (out-of-scope)
+### 7.3 Simmetria con il fixture v31 (out-of-scope)
 
-Il fixture `_imprenditore_*` del corpus storico (analysis EdD storica) era **una trascrizione Google Docs di materiale editoriale** dichiarata fuori scope dall'utente perché trascrizione di terzi. La sua differenza con i quattro fixture materiali_studio: l'Imprenditore aveva un titolo dei metadati che riconduceva al testo editoriale (es. `"L'imprenditore — Giuffrè"`), mentre i quattro fixture materiali hanno titoli `"Appunti - ..."` o `"Materiale - ..."` o `"Materiale per esame ..."` che segnalano la natura user-generated. Il plugin non discrimina sul `title` del metadata (campo fragile e modificabile dall'utente) ma sulla **combinazione di assenza di editorial markers** + **producer Skia/Word** + **A4** + **Arial body**. Se in futuro un utente carica una trascrizione di terzi, il plugin la accoglierà comunque come "user-generated" (perché lo è strutturalmente — il rendering è Skia/PDF), e la responsabilità di marcarla come out-of-scope torna all'utente.
+Il fixture `_imprenditore_*` del corpus storico (analysis EdD storica) era **una trascrizione Google Docs di materiale editoriale** dichiarata fuori scope dall'utente perché trascrizione di terzi. La sua differenza con i quattro fixture materiali_studio: v31 aveva un titolo dei metadati che riconduceva al testo editoriale (es. `"[titolo di v31] — Giuffrè"`), mentre i quattro fixture materiali hanno titoli `"Appunti - ..."` o `"Materiale - ..."` o `"Materiale per esame ..."` che segnalano la natura user-generated. Il plugin non discrimina sul `title` del metadata (campo fragile e modificabile dall'utente) ma sulla **combinazione di assenza di editorial markers** + **producer Skia/Word** + **A4** + **Arial body**. Se in futuro un utente carica una trascrizione di terzi, il plugin la accoglierà comunque come "user-generated" (perché lo è strutturalmente — il rendering è Skia/PDF), e la responsabilità di marcarla come out-of-scope torna all'utente.
 
 ### 7.4 Non-promotion sui dodici fixture rappresentativi
 
@@ -213,12 +213,12 @@ I dodici plugin editoriali esistenti dispongono di signature univoche che li pro
 
 | Plugin | Producer/creator atteso | Body family atteso |
 |--------|-----------------------|--------------------|
-| `manuale_zanichelli_giuridica` (Patriarca) | InDesign | Times-New-Roman |
-| `compendio_utet` (Tesauro) | iLovePDF + PDFsharp | TimesTenLTStd |
-| `manuale_utet_wolterskluwer` (Mosconi) | InDesign + PDFsharp | TimesTenLTStd |
-| `manuale_giappichelli` (Mandrioli) | InDesign / Photoshop | SimonciniGaramondStd |
-| `manuale_giuffre_diretto` (Torrente) | PDFsharp 1.31.1789-g | MScotchRoman |
-| `manuale_bic` (Marrone) | PScript5.dll Version 5.2.2 | Verdana |
+| `manuale_zanichelli_giuridica` (v27) | InDesign | Times-New-Roman |
+| `compendio_utet` (v32) | iLovePDF + PDFsharp | TimesTenLTStd |
+| `manuale_utet_wolterskluwer` (v26) | InDesign + PDFsharp | TimesTenLTStd |
+| `manuale_giappichelli` (v17-v20) | InDesign / Photoshop | SimonciniGaramondStd |
+| `manuale_giuffre_diretto` (v30) | PDFsharp 1.31.1789-g | MScotchRoman |
+| `manuale_bic` (v24) | PScript5.dll Version 5.2.2 | Verdana |
 | `dejure_nota_sentenza` | Aspose.PDF for .NET 18.4 | Arial-MT body 13pt bold heading |
 | `dejure_massime` | Aspose.PDF for .NET 18.4 | ArialMT 12pt |
 | `dejure_dottrina` | Aspose.PDF for .NET 18.4 | ArialMT |

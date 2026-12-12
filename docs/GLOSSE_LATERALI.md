@@ -14,7 +14,7 @@
 Giro di **sola analisi e misura** (nessun codice di produzione, nessuna regola di
 scarto implementata). Le glosse laterali sono le parole-chiave / titoletti a
 margine che nel giro precedente avevamo scoperto essere la vera natura dei "nodi
-NOTE" del Torrente. Ipotesi di prodotto: in un flusso continuo letto a voce non
+NOTE" del manuale v30. Ipotesi di prodotto: in un flusso continuo letto a voce non
 c'è un "a margine" — le glosse diventano interruzioni in mezzo al discorso e per un
 cieco rendono poco, quindi andrebbero riconosciute e categorizzate per poterle
 scartare dalla reading view (concettualmente come furniture e numeri di pagina).
@@ -29,15 +29,15 @@ Scansione geometrica (PyMuPDF span-level, soglia: piccolo `≤0.80×corpo` + alf
 
 | Volume | frasi-glossa | dim | len mediana | note |
 |---|---|---|---|---|
-| **Mandrioli vol.1** | 447 | 8.0pt | 79c | titoletti-riassunto, entrambi i margini |
-| **Torrente** | 260 | 7.5pt | 25c | parole-chiave brevi |
-| **Mandrioli vol.2** | 237 | 8.0pt | — | come vol.1 |
-| **Mosconi** | 95 | 7.1pt | 61c | abstract descrittivi |
-| Manuale società quotate | 18 | 9.0pt | — | minore |
-| Mandrioli vol.3/4, Marotta, Patriarca, Tesauro, Compendio, Mercato, ElementiUE | 0 | — | — | corpo a sole note o senza margine |
+| **v17** | 447 | 8.0pt | 79c | titoletti-riassunto, entrambi i margini |
+| **v30** | 260 | 7.5pt | 25c | parole-chiave brevi |
+| **v18** | 237 | 8.0pt | — | come vol.1 |
+| **v26** | 95 | 7.1pt | 61c | abstract descrittivi |
+| v21 | 18 | 9.0pt | — | minore |
+| v19/v20, v23, v27, v32, v06, v14, v12 | 0 | — | — | corpo a sole note o senza margine |
 
 Il fenomeno è concentrato nei **manuali con apparato di parole-chiave a margine**
-(Torrente, Mandrioli I/II, Mosconi). Vol.III/IV di Mandrioli — apparato a note a
+(v30, v17/v18, v26). v19/v20 — apparato a note a
 piè, non glosse (coerente con i due pipeline editoriali diversi della serie).
 
 ## 1. Riconoscimento — il segnale e le soglie
@@ -46,8 +46,8 @@ Le glosse erano classificate `NOTE` dal Generic per la **sola dimensione**
 (piccola). Il segnale che le isola davvero, tutto esposto da PDFKit on-device, è
 **bidimensionale**:
 
-- **Dimensione**: piccola, ~0.62–0.73× il corpo (Torrente 7.5/11.5=0.65; Mandrioli
-  8.0/11.0=0.73; Mosconi 7.1/10.0=0.71). Stessa banda delle note a piè.
+- **Dimensione**: piccola, ~0.62–0.73× il corpo (v30 7.5/11.5=0.65; v17/v18
+  8.0/11.0=0.73; v26 7.1/10.0=0.71). Stessa banda delle note a piè.
 - **Posizione orizzontale**: la riga sta **fuori dalla colonna del corpo** — `x1 <
   body_x0` (margine sinistro) oppure `x0 > body_x1` (margine destro). È questo il
   discriminante nuovo e netto.
@@ -60,7 +60,7 @@ Separazione dalle vicine pericolose (i due sensi del rischio):
   rischio "nota scambiata per glossa" è ~nullo se si usa la x (le note in colonna
   non superano mai il test di margine). Il Generic OGGI **non usa la x** → conflà
   glosse e note nello stesso secchio `NOTE`: è lo status quo da correggere, ed è il
-  motivo per cui i "1882 NOTE" del Torrente erano in realtà glosse.
+  motivo per cui i "1882 NOTE" del manuale v30 erano in realtà glosse.
 - **vs titolo/sottotitolo**: il titolo è **più grande** del corpo. → la
   **dimensione** lo separa. Rischio ~nullo.
 - **vs citazione marginale / manchette**: rientrano nella stessa classe geometrica
@@ -69,13 +69,13 @@ Separazione dalle vicine pericolose (i due sensi del rischio):
 
 Cautele di riconoscimento misurate:
 
-1. **I margini ALTERNANO recto/verso**: su Torrente le glosse cadono ora a sinistra
+1. **I margini ALTERNANO recto/verso**: su v30 le glosse cadono ora a sinistra
    ora a destra a seconda della pagina. Una stima di colonna GLOBALE sbaglia il lato;
    serve **stima di colonna per-pagina** (o per-doppia-pagina). PDFKit dà x0/x1 per
    riga, quindi è fattibile.
 2. **I folii (numeri di pagina) a margine sono falsi positivi**: una prima passata
    con colonna globale e senza filtro alfabetico ha scambiato i numeri di pagina (su
-   Patriarca, banda sx/dx bilanciata, 3-4 caratteri) per glosse. Vanno **esclusi**
+   v27, banda sx/dx bilanciata, 3-4 caratteri) per glosse. Vanno **esclusi**
    come furniture (numerici, ricorrenti in posizione) — esattamente come il folio di
    Mattone A.
 3. **I numeri-romani di capitolo a margine** (es. "Capitolo VIII") finiscono nello
@@ -89,10 +89,10 @@ Cautele di riconoscimento misurate:
 
 | Volume | glosse % del testo | **PERSO se scartate** |
 |---|---|---|
-| Mosconi | 0.8% | **0.01%** |
-| Torrente | 1.1% | **0.02%** |
-| Mandrioli vol.2 | 2.8% | **0.03%** |
-| Mandrioli vol.1 | 5.3% | **0.07%** |
+| v26 | 0.8% | **0.01%** |
+| v30 | 1.1% | **0.02%** |
+| v18 | 2.8% | **0.03%** |
+| v17 | 5.3% | **0.07%** |
 
 Le glosse sono lo 0.8–5.3% del testo, ma scartarle perde **≤0.07% del riferimento**
 — ben sotto la soglia di sospetto (0.5%) del metro di fedeltà. La quasi totalità del
@@ -105,12 +105,12 @@ unici).
 **etichette di argomento / abstract** della porzione di corpo che affiancano, e il
 contenuto è sempre nel corpo, spesso verbatim:
 
-- Torrente: "[glossa di 3 parole]" ↔ corpo "[frase di 7 parole che contiene le stesse
+- v30: "[glossa di 3 parole]" ↔ corpo "[frase di 7 parole che contiene le stesse
   3 parole]…"; "[glossa di 5 parole]" ↔ corpo "[frase di 8 parole che riprende i due
   sintagmi della glossa]…". Pure etichette di tema.
-- Mandrioli I: "[glossa di 10 parole, chiusa da un punto]" ↔ corpo
+- v17: "[glossa di 10 parole, chiusa da un punto]" ↔ corpo
   "[frase di 9 parole con un'omissione «…», che riprende due sintagmi della glossa, uno fra «»]."
-- Mosconi: il caso più "ricco", "[glossa-abstract di 16 parole: due modifiche datate
+- v26: il caso più "ricco", "[glossa-abstract di 16 parole: due modifiche datate
   2017 e 2022, ciascuna con la sua materia]…" — **caccia attiva al
   controesempio**: sembrava contenuto unico (date+materie), ma la verifica mostra che
   il corpo della stessa pagina contiene 2017, 2022, "alimentari", "divorzio",
@@ -125,11 +125,11 @@ trovato glosse a contenuto unico** nei volumi esaminati.
 
 Sotto il nome "glossa laterale" ci sono cose affini ma diverse:
 
-- **(a) Parola-chiave di argomento** (Torrente, ~25c): sintagma nominale breve
+- **(a) Parola-chiave di argomento** (v30, ~25c): sintagma nominale breve
   ("[sintagma di 3 parole]"). Pura navigazione/etichetta.
-- **(b) Titoletto-riassunto in paráfrasi** (Mandrioli I/II, ~79c): frammento di
+- **(b) Titoletto-riassunto in paráfrasi** (v17/v18, ~79c): frammento di
   frase, spesso con "…" di continuazione tra glosse adiacenti.
-- **(c) Abstract descrittivo** (Mosconi, ~61c): può nominare specifici (date,
+- **(c) Abstract descrittivo** (v26, ~61c): può nominare specifici (date,
   materie), ma resta riassunto di contenuto presente nel corpo.
 
 Tutte e tre condividono la **geometria** (piccola + margine) e la **ridondanza**
@@ -152,7 +152,7 @@ categoria**, non distruggere.
 3. **Categorizzare come classe a sé `GLOSSA_LATERALE`** (≠ NOTE ≠ furniture ≠
    HEADING). Questo (a) ripulisce il secchio NOTE separando le note vere dalle glosse
    — beneficio oltre lo scarto, perché era proprio questa confusione a gonfiare i
-   "1882 NOTE" del Torrente; (b) rende la decisione **reversibile**: scartare dal
+   "1882 NOTE" del manuale v30; (b) rende la decisione **reversibile**: scartare dal
    flusso ora non preclude un trattamento futuro (lettura raggruppata, oppure offerta
    come navigazione/rotore di sotto-titoli) se mai servisse.
 4. **Stella polare rispettata**: nessuna glossa a contenuto unico trovata → lo scarto
@@ -165,7 +165,7 @@ categoria**, non distruggere.
   scartabili-dal-flusso, ma con stili diversi.
 - **La conflazione glossa↔nota del Generic (size-only) è un bug latente**:
   riconoscere le glosse come classe propria PULISCE l'apparato note (le metriche di
-  binding del giro precedente sul Torrente erano falsate da glosse contate come NOTE).
+  binding del giro precedente sul manuale v30 erano falsate da glosse contate come NOTE).
 - **Margini alternati recto/verso** → stima colonna per-pagina obbligatoria.
 - **Folii e numeri-romani di capitolo a margine** vanno esclusi dalla classe glossa
   (furniture/struttura), pena falsi positivi.
@@ -203,38 +203,38 @@ glosse), non si inventa un'etichetta nuova. Cosa è cambiato:
 ### Rete A — nessuna perdita di contenuto (numero + semantica)
 
 Misurato sui dump della pipeline reale. La fedeltà-lettura **a occorrenze** cala
-(Torrente 97.43→95.09, Mosconi 99.43→97.10, ≈ −2.3pt sui volumi a glosse dense),
+(v30 97.43→95.09, v26 99.43→97.10, ≈ −2.3pt sui volumi a glosse dense),
 **ma è ridondanza, non contenuto**. Il metro a occorrenze conta le **ripetizioni**
 delle glosse rimosse; il contenuto vero è la copertura a **tipi**. I token che
 diventano *non più coperti* togliendo le glosse:
 
 | Volume | tipi non-più-coperti | natura (giudizio semantico) |
 |---|---|---|
-| Torrente | 115 (0.47%) | in larga parte **garbage di concatenazione** dei frammenti-glossa (`affercontratto`, `biosentenza`, `comcause`) + qualche forma-parola-chiave già nel corpo |
-| Mosconi | 32 (0.19%) | forme-parola-chiave (`miscelati`, `statuali`, `previgenti`) il cui **concetto è nel corpo** (sinonimi/forme affini) |
-| Marotta (controllo) | **0** | nessuna glossa → nessun cambiamento |
+| v30 | 115 (0.47%) | in larga parte **garbage di concatenazione** dei frammenti-glossa (`affercontratto`, `biosentenza`, `comcause`) + qualche forma-parola-chiave già nel corpo |
+| v26 | 32 (0.19%) | forme-parola-chiave (`miscelati`, `statuali`, `previgenti`) il cui **concetto è nel corpo** (sinonimi/forme affini) |
+| v23 (controllo) | **0** | nessuna glossa → nessun cambiamento |
 
 Nessun **concetto unico** perso (confermato anche dall'indagine § 2: token-solo-
-glossa 0.01–0.07% delle occorrenze; controesempio Mosconi 2017/2022 verificato
+glossa 0.01–0.07% delle occorrenze; controesempio v26 2017/2022 verificato
 ridondante). Effetto collaterale utile: rimuovere le glosse elimina pure i **token
 malformati** che la concatenazione dei frammenti a margine produceva. **Divergenza
 numero↔semantica registrata**: il calo a occorrenze (−2.3pt) NON è perdita; il
-controllo Marotta a 0 conferma la non-regressione dove non ci sono glosse.
+controllo v23 a 0 conferma la non-regressione dove non ci sono glosse.
 
 ### Rete B — apparato note intatto sulle note vere
 
 | Volume | NOTE prima | NOTE dopo | MARGINAL_GLOSS | aggancio note (same-page / orfani) |
 |---|---|---|---|---|
-| Torrente | 1882 | **333** | **1765** | n/d (Torrente non ha note numerate) |
-| Mosconi | 1203 | 1080 | 441 | **518 / 10 — IDENTICO a prima** |
-| Marotta (controllo) | 101 | **101** | 0 | **86 / 242 — IDENTICO a prima** |
+| v30 | 1882 | **333** | **1765** | n/d (v30 non ha note numerate) |
+| v26 | 1203 | 1080 | 441 | **518 / 10 — IDENTICO a prima** |
+| v23 (controllo) | 101 | **101** | 0 | **86 / 242 — IDENTICO a prima** |
 
-Le glosse migrano in massa fuori dal secchio NOTE (Torrente −1549 NOTE → 1765
-MARGINAL_GLOSS); le **note vere e il loro aggancio restano invariati** (Mosconi
-518/10 identico; Marotta intatto). L'apparato note committato (`4cd6fd6`) non
+Le glosse migrano in massa fuori dal secchio NOTE (v30 −1549 NOTE → 1765
+MARGINAL_GLOSS); le **note vere e il loro aggancio restano invariati** (v26
+518/10 identico; v23 intatto). L'apparato note committato (`4cd6fd6`) non
 peggiora — si **ripulisce**.
 
-Residuo dichiarato: su Torrente restano **333 NOTE** (non near-zero): righe piccole
+Residuo dichiarato: su v30 restano **333 NOTE** (non near-zero): righe piccole
 **dentro la colonna** (voci d'indice, didascalie) o glosse che la stima per-pagina
 non ha isolato → per **astensione** restano lette (sicuro, mai scarto nel dubbio).
 
@@ -278,35 +278,35 @@ robustezza della stima. Le glosse a corpo rado / con colonna ancora ambigua rest
 
 | Volume | NOTE prima→dopo | MARGINAL_GLOSS prima→dopo | recupero glosse |
 |---|---|---|---|
-| Torrente | 333 → **308** | 1765 → 1790 | +25 |
-| Mandrioli vol.1 | 366 → **315** | 228 → **282** | +54 |
-| Mandrioli vol.2 | 414 → **392** | 318 → 340 | +22 |
-| Mosconi | 1080 → 1080 | 441 → 441 | 0 (nessuna sfuggita recuperabile per mediana) |
-| Marotta (controllo) | 101 → 101 | 0 → 0 | 0 |
+| v30 | 333 → **308** | 1765 → 1790 | +25 |
+| v17 | 366 → **315** | 228 → **282** | +54 |
+| v18 | 414 → **392** | 318 → 340 | +22 |
+| v26 | 1080 → 1080 | 441 → 441 | 0 (nessuna sfuggita recuperabile per mediana) |
+| v23 (controllo) | 101 → 101 | 0 → 0 | 0 |
 
-Le righe migrate NOTE→MARGINAL_GLOSS sono **confermate glosse** (campione): Torrente
+Le righe migrate NOTE→MARGINAL_GLOSS sono **confermate glosse** (campione): v30
 "Eguaglianza", "Servitù", "Soggettività giuridica", "[locuzione latina di 3 parole]";
-Mandrioli "La controeccezione.", "[glossa di 6 parole con «c.d.», chiusa da «…»]",
+v17/v18 "La controeccezione.", "[glossa di 6 parole con «c.d.», chiusa da «…»]",
 titoletti-riassunto con "…". NON sono note (le note vere sono in-colonna e restano).
 
 ### Rete A — token-per-token (zero contenuto unico)
 
 Tipi-token che diventano non-letti per il recupero (verificati uno per uno):
-Torrente **0**; Mandrioli vol.1 **7** (`caratterizzata`, `discrezione`, `estraneo`,
-`pregiudizi`, `temperata`…); Mandrioli vol.2 **2** (`decidendi`, `massimate`). Tutti
+v30 **0**; v17 **7** (`caratterizzata`, `discrezione`, `estraneo`,
+`pregiudizi`, `temperata`…); v18 **2** (`decidendi`, `massimate`). Tutti
 **parole comuni / termini già presenti nel corpo** (verificato: M1 `pregiudiz`×40,
 `discrezion`×10, `caratterizz`×15…; M2 `massim`×35). Zero concetti unici persi. Il
-calo a occorrenze (M1 −0.40, M2 −0.15, Torrente −0.01) è ridondanza, non contenuto.
+calo a occorrenze (M1 −0.40, M2 −0.15, v30 −0.01) è ridondanza, non contenuto.
 
 ### Rete B — apparato note intatto
 
-Mosconi aggancio richiamo↔nota **518/10 identico** prima/dopo; Marotta intatto
+v26 aggancio richiamo↔nota **518/10 identico** prima/dopo; v23 intatto
 (NOTE 101, gloss 0, aggancio 86/242 identico). Solo glosse migrano; le note vere e
 il binding (commit 4cd6fd6) sono invariati.
 
 ### Confine
 
 Il recupero è quello sicuro via stima robusta; non si è introdotta la banda-di-volume
-(insicura sui margini alternati del Torrente). Eventuali glosse residue su pagine a
+(insicura sui margini alternati del manuale v30). Eventuali glosse residue su pagine a
 colonna ancora ambigua restano lette per **astensione** — un residuo minimo e
 ridondante, preferito a qualunque rischio di scartare una riga buona.

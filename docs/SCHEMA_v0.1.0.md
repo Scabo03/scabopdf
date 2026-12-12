@@ -72,7 +72,7 @@ Riferimento direzionale dell'apparato. Tre campi: `kind` (un valore dell'enum `A
 
 ## 4. Esempio JSON reale
 
-L'esempio che segue è una porzione di emissione vera, estratta da Patriarca-Benazzo via `scabopdf-extract`. I primi sei nodi della foresta documentale mostrano le quattro categorie che il tier 1 generico produce oggi su un manuale di cui non esiste ancora un plugin di profilo: `UNCLASSIFIED` (di gran lunga la maggioranza), `ARTIFACT_RUNNING_HEADER`, `ARTIFACT_FOOTER`, `EMPTY_PAGE`. La foresta è piatta — niente `HEADING_1`/`HEADING_2`/`BODY`/`CROSS_REFERENCE`/`NOTE` annidati — perché la gerarchia di lettura, gli apparati e i riferimenti incrociati nascono nel tier 2 dei plugin di corpus, che è ancora da scrivere. L'`EMPTY_PAGE` (qui `node_0020`, pagina 3 del PDF) è l'unico nodo della selezione con `text: null` e `block_indices: []`, e dimostra che i campi nullable vengono emessi come `null` esplicito anziché omessi.
+L'esempio che segue è una porzione di emissione vera, estratta da v27 via `scabopdf-extract`. I primi sei nodi della foresta documentale mostrano le quattro categorie che il tier 1 generico produce oggi su un manuale di cui non esiste ancora un plugin di profilo: `UNCLASSIFIED` (di gran lunga la maggioranza), `ARTIFACT_RUNNING_HEADER`, `ARTIFACT_FOOTER`, `EMPTY_PAGE`. La foresta è piatta — niente `HEADING_1`/`HEADING_2`/`BODY`/`CROSS_REFERENCE`/`NOTE` annidati — perché la gerarchia di lettura, gli apparati e i riferimenti incrociati nascono nel tier 2 dei plugin di corpus, che è ancora da scrivere. L'`EMPTY_PAGE` (qui `node_0020`, pagina 3 del PDF) è l'unico nodo della selezione con `text: null` e `block_indices: []`, e dimostra che i campi nullable vengono emessi come `null` esplicito anziché omessi.
 
 ```json
 {
@@ -84,7 +84,7 @@ L'esempio che segue è una porzione di emissione vera, estratta da Patriarca-Ben
       481.8897705078125,
       680.31494140625
     ],
-    "source_pdf_filename": "patriarca_benazzo.pdf"
+    "source_pdf_filename": "v27.pdf"
   },
   "profile": {
     "profile_id": "unknown_generic",
@@ -98,7 +98,7 @@ L'esempio che segue è una porzione di emissione vera, estratta da Patriarca-Ben
       "id": "node_0000",
       "type": "UNCLASSIFIED",
       "page_index": 0,
-      "text": "Sergio PatriarcaPaolo Benazzo",
+      "text": "[autori di v27]",
       "level": null,
       "block_indices": [1],
       "children": [],
@@ -108,7 +108,7 @@ L'esempio che segue è una porzione di emissione vera, estratta da Patriarca-Ben
       "id": "node_0001",
       "type": "UNCLASSIFIED",
       "page_index": 0,
-      "text": "Diritto delle impresee delle società",
+      "text": "[titolo di v27]",
       "level": null,
       "block_indices": [0],
       "children": [],
@@ -158,7 +158,7 @@ L'esempio che segue è una porzione di emissione vera, estratta da Patriarca-Ben
 }
 ```
 
-<!-- Esempio estratto da Patriarca-Benazzo via scabopdf-extract il 2026-05-12. Selezione di 6 nodi non consecutivi (indici 0, 1, 2, 19, 20, 21 nella foresta originale di 1616 nodi). -->
+<!-- Esempio estratto da v27 via scabopdf-extract il 2026-05-12. Selezione di 6 nodi non consecutivi (indici 0, 1, 2, 19, 20, 21 nella foresta originale di 1616 nodi). -->
 
 Quando il primo plugin di tier 2 sarà operativo, l'esempio della sezione 4 verrà ripreso con un sub-tree gerarchico realistico — `HEADING_1` con figli `HEADING_2`, `BODY`, `CROSS_REFERENCE`/`NOTE` collegati da `apparatus_refs` — accanto all'esempio piatto qui sopra, così la disciplina della versione resterà visibile in entrambe le forme.
 
@@ -178,7 +178,7 @@ Lo schema v0.1.0 è volutamente parziale. I prossimi bump aggiungeranno, in ordi
 
 **`page_book` per anchor BIC.** I nodi `BOOK_PAGE_ANCHOR` non hanno ancora un campo `page_book` strutturato: oggi il payload sta dentro `text`. Quando il plugin BIC sarà operativo, il campo entrerà nello schema (probabilmente come campo opzionale solo su `BOOK_PAGE_ANCHOR`).
 
-**Strutture profile-specific.** Lo schema "DeJure massime" (`MASSIMA`, `referral`, `fonte`, `body_attribution`), lo schema "Codici Giuffrè" (`ARTICLE_HEADER`/`ARTICLE_BODY`/`PROCEDURAL` con `comma`, `comma_marker`, `rubrica`, `abrogated`, mappa `entries`), e il `bic_volume_metadata` per Marrone-BIC sono fuori scope. Verranno aggiunti come schemi profile-specific composti con quello base, probabilmente tramite `$defs` per i tipi extra e `oneOf` discriminato dal `profile.profile_id` (decisione architetturale aperta, da prendere quando il primo plugin sarà pronto).
+**Strutture profile-specific.** Lo schema "DeJure massime" (`MASSIMA`, `referral`, `fonte`, `body_attribution`), lo schema "Codici Giuffrè" (`ARTICLE_HEADER`/`ARTICLE_BODY`/`PROCEDURAL` con `comma`, `comma_marker`, `rubrica`, `abrogated`, mappa `entries`), e il `bic_volume_metadata` per v24 (BIC) sono fuori scope. Verranno aggiunti come schemi profile-specific composti con quello base, probabilmente tramite `$defs` per i tipi extra e `oneOf` discriminato dal `profile.profile_id` (decisione architetturale aperta, da prendere quando il primo plugin sarà pronto).
 
 **`associated_body_id` e `gloss_id` strutturali.** Oggi questi due collegamenti — `MARGINAL_HEADING` ↔ body, `MARGINAL_GLOSS` ↔ note — sono modellati come `apparatus_refs` con `kind` `BODY_ASSOCIATION` e `GLOSS_TARGET`. Potremmo in futuro promuoverli a campi diretti sui rispettivi nodi (`associated_body_id` su `MARGINAL_HEADING`, `gloss_id` su `MARGINAL_GLOSS`) per ergonomia di lettura del Layer 2; la decisione è rimandata.
 
@@ -190,7 +190,7 @@ Ogni sessione che tocca codice di produzione capace di cambiare la struttura del
 
 Il pattern operativo da seguire è chiaro e va memorizzato: prima si modifica il codice di produzione, poi si aggiorna `contract.py` per riflettere la nuova forma dell'output, poi si rigenera `shared/schema.json` con `python pipeline/scripts/generate_schema.py`, poi si aggiorna questo documento (`SCHEMA_v0.1.0.md` o, dopo bump major, il suo successore) per descrivere narrativamente cosa è cambiato, poi si aggiorna `docs/SCHEMA_CHANGELOG.md` (file che nascerà al primo bump) con la motivazione, e infine si verifica che tutti i test passino — incluso il test di drift in `test_generate_schema.py`, che è l'ultima linea di difesa contro un `shared/schema.json` dimenticato. Solo a questo punto il commit è pronto per essere chiuso. Saltare anche solo uno di questi passi vuol dire pubblicare un commit che porta avanti un'incompatibilità silenziosa fra codice e contratto: i test passeranno (perché non c'è nessun test che sappia di una semantica che non hai espresso), il Layer 2 si romperà la prima volta che incontrerà l'output reale, e il debugging sarà difficile perché il punto in cui le strade si sono divaricate sarà sepolto sotto altri commit.
 
-Con l'introduzione del § 9 (commit di emissione) questa disciplina si estende al convertitore `pipeline/src/scabopdf_pipeline/emission/converter.py`. Il convertitore è il "ponte" che traduce la rappresentazione Python interna (`Document`, `Node`, `ApparatusRef`, `ExtractionResult`, `DocumentProfile`) nei modelli del contratto, ed è la sola superficie che vede entrambi i lati. Ogni modifica al codice di produzione che cambi la forma del `Document` o dei suoi sotto-componenti deve essere riflessa simmetricamente nel converter nella stessa sessione che introduce il cambiamento. Il pattern operativo si estende quindi a sei passi: (1) modifica del codice di produzione, (2) aggiornamento di `contract.py` se serve, (3) aggiornamento di `converter.py` per popolare i nuovi campi (o eliminare i campi rimossi), (4) rigenerazione di `shared/schema.json`, (5) aggiornamento di questo documento, (6) suite di test verde inclusi il drift e l'integration end-to-end. Se il convertitore resta indietro rispetto al `Document`, il drift test non se ne accorge — accorge solo della divergenza fra `contract.py` e lo schema generato — ma l'integration test su Patriarca/Mosconi fallirà la prima volta che un nuovo campo emerge senza propagazione attraverso il ponte.
+Con l'introduzione del § 9 (commit di emissione) questa disciplina si estende al convertitore `pipeline/src/scabopdf_pipeline/emission/converter.py`. Il convertitore è il "ponte" che traduce la rappresentazione Python interna (`Document`, `Node`, `ApparatusRef`, `ExtractionResult`, `DocumentProfile`) nei modelli del contratto, ed è la sola superficie che vede entrambi i lati. Ogni modifica al codice di produzione che cambi la forma del `Document` o dei suoi sotto-componenti deve essere riflessa simmetricamente nel converter nella stessa sessione che introduce il cambiamento. Il pattern operativo si estende quindi a sei passi: (1) modifica del codice di produzione, (2) aggiornamento di `contract.py` se serve, (3) aggiornamento di `converter.py` per popolare i nuovi campi (o eliminare i campi rimossi), (4) rigenerazione di `shared/schema.json`, (5) aggiornamento di questo documento, (6) suite di test verde inclusi il drift e l'integration end-to-end. Se il convertitore resta indietro rispetto al `Document`, il drift test non se ne accorge — accorge solo della divergenza fra `contract.py` e lo schema generato — ma l'integration test su v27/v26 fallirà la prima volta che un nuovo campo emerge senza propagazione attraverso il ponte.
 
 Il bump di versione segue SemVer. Patch (0.1.x) è per fix che non cambiano la struttura: correzioni di docstring, refactor interni di `contract.py` che lasciano invariato l'output di `model_json_schema()`. Minor (0.x.0) è per aggiunte additive backward-compatible: nuovi campi opzionali, nuovi valori enum, nuove categorie semantiche, nuovi `kind` di apparato. In fase 0.x sono ammessi anche breaking change nei bump minor, ma vanno **documentati esplicitamente nel CHANGELOG** con la voce "BREAKING:" all'inizio della riga. Major (1.0.0 e oltre) è per breaking change conclamati: in fase 0.x il bump major è impossibile per definizione, e arriverà solo quando il Layer 1 sarà funzionalmente completo. Da 1.0.0 in poi, il bump major sarà un evento serio: comporterà un nuovo file `SCHEMA_v<X>.md` accanto a questo, e Layer 2 dovrà aggiornare la sua banda di versioni supportate.
 

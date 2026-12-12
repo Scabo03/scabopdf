@@ -1,4 +1,4 @@
-# Analisi Tecnica — Tesauro, Compendio di Diritto Tributario
+# Analisi Tecnica — v32
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
@@ -6,9 +6,9 @@
 > le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
 
 > Editore: **UTET Giuridica** (gruppo Wolters Kluwer Italia) · 9ª edizione · ISBN 9788859825753 · 542 pp.
-> Autore: Francesco Tesauro · Aggiornato da Maria Cecilia Fregni, Nicola Sartori, Alessandro Turchi
-> Sottotitolo: "Compendio di Diritto Tributario"
-> Profilo: **`compendio_utet`** (nuovo, distinto dal profilo `manuale_utet_wolterskluwer` del Mosconi-Campiglio)
+> Autore: [autore di v32] · Aggiornato da [tre curatori]
+> Sottotitolo: [sottotitolo di v32]
+> Profilo: **`compendio_utet`** (nuovo, distinto dal profilo `manuale_utet_wolterskluwer` del manuale v26)
 > Generato: Adobe InDesign CS6 (Macintosh) + Adobe PDF Library 10.0.1 · creationDate settembre 2023
 > Stato: PRIMO CAMPIONE del profilo "compendio"
 
@@ -16,13 +16,13 @@
 
 ## 0. Risultato chiave
 
-Il manuale è un **compendio puro**: solo body strutturato + SOMMARIO di apertura per ogni capitolo + heading a 4 livelli. **Zero note a piè di pagina, zero note marginali, zero box, zero figure**. È strutturalmente il **caso più semplice del progetto** insieme al Patriarca-Benazzo, ma con caratteristiche editoriali distinte.
+Il manuale è un **compendio puro**: solo body strutturato + SOMMARIO di apertura per ogni capitolo + heading a 4 livelli. **Zero note a piè pagina, zero note marginali, zero box, zero figure**. È strutturalmente il **caso più semplice del progetto** insieme al manuale v27, ma con caratteristiche editoriali distinte.
 
-Pipeline editoriale **identica al Mosconi-Campiglio** (Adobe InDesign CS6 + PDF Library 10.0.1) ma struttura del contenuto profondamente diversa:
-- Mosconi: doppio apparato note (a piè + marginali) + 420 box di approfondimento + 593 note marginali
-- **Tesauro Compendio: nessun apparato critico**. Solo body, SOMMARI, paragrafi numerati a due livelli.
+Pipeline editoriale **identica al manuale v26** (Adobe InDesign CS6 + PDF Library 10.0.1) ma struttura del contenuto profondamente diversa:
+- v26: doppio apparato note (a piè + marginali) + 420 box di approfondimento + 593 note marginali
+- **v32: nessun apparato critico**. Solo body, SOMMARI, paragrafi numerati a due livelli.
 
-Il manuale è quindi distinto sia dal Mosconi (che pure è UTET-WK) sia dal Mandrioli-Carratta Vol. III (apparato note dominante). Suggerisco un **nuovo profilo** `compendio_utet` distinto dal profilo `manuale_utet_wolterskluwer`: la pipeline editoriale è la stessa, il prodotto editoriale (compendio vs trattato) è radicalmente diverso.
+Il manuale è quindi distinto sia dal manuale v26 (che pure è UTET-WK) sia da v19 (volume III della serie v17-v20) (apparato note dominante). Suggerisco un **nuovo profilo** `compendio_utet` distinto dal profilo `manuale_utet_wolterskluwer`: la pipeline editoriale è la stessa, il prodotto editoriale (compendio vs trattato) è radicalmente diverso.
 
 ---
 
@@ -44,7 +44,7 @@ Il manuale è quindi distinto sia dal Mosconi (che pure è UTET-WK) sia dal Mand
 | Creator | Adobe InDesign CS6 (Macintosh) |
 | Producer | Adobe PDF Library 10.0.1 |
 
-**Differenze chiave rispetto al Mandrioli-Carratta** (Giappichelli):
+**Differenze chiave rispetto a v19** (Giappichelli):
 - Outline **assente** (vs 113 entry tagged): la struttura va inferita interamente dalla tipografia.
 - Pipeline produzione **Adobe InDesign CS6 + PDF Library** (vs InDesign 20.2 + PDF/X-1).
 - 29 pagine vuote di chiusura + 16 pagine vuote intermedie (chiusura capitolo per stampa fronte/retro).
@@ -71,7 +71,7 @@ Il manuale è quindi distinto sia dal Mosconi (che pure è UTET-WK) sia dal Mand
 | Footer "© Wolters Kluwer Italia" | ~636 | ~645 |
 | Marca tipografica bozza (ARTIFACT) | ~660 | ~675 |
 
-**Singola colonna giustificata** in tutto il corpo. Layout classico italiano da manuale accademico, simile al Mandrioli-Carratta ma con margine sinistro minore.
+**Singola colonna giustificata** in tutto il corpo. Layout classico italiano da manuale accademico, simile a v19 ma con margine sinistro minore.
 
 ---
 
@@ -124,7 +124,7 @@ Il manuale usa **due varianti distinte** del font TimesTen:
 - `TimesTenLTStd-Roman/Italic/Bold` per body, heading, footer
 - `TimesTen-Roman/Italic` (senza il suffisso LT/Std) e `TimesTen-Roman-SC700` per indice e sommari
 
-La differenza è una scelta editoriale precisa: gli **apparati di navigazione** (indice generale + sommari di capitolo) usano una variante tipografica leggermente diversa per distinguersi visivamente dal corpo. Pattern simile a quello del Mandrioli-Carratta dove il SOMMARIO usava size 9.0 (= note) per distinguersi dal body 11.0pt.
+La differenza è una scelta editoriale precisa: gli **apparati di navigazione** (indice generale + sommari di capitolo) usano una variante tipografica leggermente diversa per distinguersi visivamente dal corpo. Pattern simile a quello di v19 dove il SOMMARIO usava size 9.0 (= note) per distinguersi dal body 11.0pt.
 
 ---
 
@@ -211,7 +211,7 @@ Il body usa italic 10.2pt per:
 - Riferimenti normativi inline in italic dopo cita: `(Tuir, art. 86, comma 4)` — il numero è roman, ma alcuni richiami specifici sono italic
 - Titoli di articoli di legge citati (`Statuto dei diritti del contribuente`)
 
-Distribuzione: 73.9K char italic / 1.295K char body roman = **5.7% del body è in italic**. Densità moderata, **molto inferiore** al Mandrioli-Carratta (14% italic). Stile più piano, da compendio.
+Distribuzione: 73.9K char italic / 1.295K char body roman = **5.7% del body è in italic**. Densità moderata, **molto inferiore** a v19 (14% italic). Stile più piano, da compendio.
 
 ### 5.2 Citazioni virgolettate
 
@@ -248,7 +248,7 @@ Il testo size 8.0pt presente nel manuale (~22K chars) è **interamente** costitu
 
 ### 6.4 Glosse marginali
 
-**Zero glosse marginali** (a differenza del Mandrioli-Carratta, qui non c'è AGaramondPro né altri font marginali).
+**Zero glosse marginali** (a differenza di v19, qui non c'è AGaramondPro né altri font marginali).
 
 ### 6.5 Indice analitico finale
 
@@ -295,9 +295,9 @@ Tag interno proposto: `TOC_GENERAL` (categoria nuova distinta da `CHAPTER_SUMMAR
 
 ## 8. Confronto con altri profili manuali esistenti
 
-| Caratteristica | `manuale_bic` (Marrone) | `manuale_giuffre_diretto` (Torrente) | `manuale_utet_wolterskluwer` (Mosconi) | `manuale_zanichelli` (Patriarca) | `manuale_giappichelli` (Mandrioli) | **`compendio_utet` (Tesauro)** |
+| Caratteristica | `manuale_bic` (v24) | `manuale_giuffre_diretto` (v30) | `manuale_utet_wolterskluwer` (v26) | `manuale_zanichelli` (v27) | `manuale_giappichelli` (v19) | **`compendio_utet` (v32)** |
 |---|---|---|---|---|---|---|
-| Pipeline editoriale | BIC accessibile | Giuffrè PDFsharp | Adobe InDesign CS6 + PDF Library | (creator stripped) | Adobe InDesign 20.2 + PDF/X-1 | **Adobe InDesign CS6 + PDF Library** (idem Mosconi) |
+| Pipeline editoriale | BIC accessibile | Giuffrè PDFsharp | Adobe InDesign CS6 + PDF Library | (creator stripped) | Adobe InDesign 20.2 + PDF/X-1 | **Adobe InDesign CS6 + PDF Library** (idem v26) |
 | Outline | 1.562 entry | n.d. | n.d. | n.d. | 113 entry | **0 entry (assente)** |
 | Famiglia primaria | Verdana 4 colori | MScotchRoman + TimesNewRoman | TimesTenLTStd | Times New Roman | SimonciniGaramondStd | **TimesTenLTStd + TimesTen** |
 | Body size | n.d. | n.d. | 10.0pt | n.d. | 11.0pt | **10.2pt** |
@@ -315,7 +315,7 @@ Tag interno proposto: `TOC_GENERAL` (categoria nuova distinta da `CHAPTER_SUMMAR
 
 Il profilo `compendio_utet` è **distinto** dai precedenti per:
 - **Assenza totale di apparato critico** (caratteristica del genere "compendio" vs "trattato")
-- **Pipeline UTET CS6 condivisa con Mosconi** ma struttura editoriale opposta
+- **Pipeline UTET CS6 condivisa con v26** ma struttura editoriale opposta
 - **Marca di bozza editoriale residua** sul PDF (peculiare di questo prodotto)
 - **TOC_GENERAL** come unica fonte di navigazione (outline assente)
 
@@ -323,16 +323,16 @@ Il profilo `compendio_utet` è **distinto** dai precedenti per:
 
 Le due possibilità:
 
-**A) Sotto-variante** del profilo Mosconi: stessa pipeline (InDesign CS6 + PDF Library), stesso editore, stesso famiglia tipografica TimesTenLTStd. Differenza: un manuale ha l'apparato, l'altro no.
+**A) Sotto-variante** del profilo di v26: stessa pipeline (InDesign CS6 + PDF Library), stesso editore, stesso famiglia tipografica TimesTenLTStd. Differenza: un manuale ha l'apparato, l'altro no.
 
-**B) Profilo separato** `compendio_utet`: il prodotto editoriale è radicalmente diverso. Un compendio è strutturalmente un sottoinsieme del trattato, ma per la pipeline ScaboPDF la presenza/assenza dell'apparato cambia profondamente Layout 4 (Dottrina Inline) — il compendio Tesauro non ha modo di usare Layout 4, perché non ci sono note inline.
+**B) Profilo separato** `compendio_utet`: il prodotto editoriale è radicalmente diverso. Un compendio è strutturalmente un sottoinsieme del trattato, ma per la pipeline ScaboPDF la presenza/assenza dell'apparato cambia profondamente Layout 4 (Dottrina Inline) — il compendio v32 non ha modo di usare Layout 4, perché non ci sono note inline.
 
 **Raccomandazione**: profilo **separato** `compendio_utet`. Il rilevamento è:
 1. Pipeline = Adobe InDesign CS6 + PDF Library 10.0.1 → famiglia UTET
 2. Outline embedded assente + zero blocchi a size 8 nella metà inferiore pagina → genere "compendio"
 3. SOMMARIO con TimesTen-Roman-SC700 come firma di apertura capitolo → conferma profilo
 
-Se in futuro emergeranno altri compendi UTET (es. `Compendio di Diritto Civile` di altri autori, edizioni successive del Tesauro), il profilo `compendio_utet` sarà già pronto a recepirli.
+Se in futuro emergeranno altri compendi UTET (es. `Compendio di Diritto Civile` di altri autori, edizioni successive di v32), il profilo `compendio_utet` sarà già pronto a recepirli.
 
 ---
 
@@ -393,7 +393,7 @@ Se in futuro emergeranno altri compendi UTET (es. `Compendio di Diritto Civile` 
 | **L3 Struttura Visibile** | Gerarchia H2/H3/H4/H5 esplicita; indentazione progressiva; SOMMARIO come blocco separato a inizio capitolo con stile distintivo. Dato che il manuale ha solo 2 livelli di paragrafo (L1, L2) e niente note, è il layout più semplice da renderizzare. |
 | **L4 Dottrina Inline** | **NON APPLICABILE** a questo manuale: zero note inline da rendere acusticamente. Va segnalato all'utente: "Layout 4 non disponibile per questo documento (assenza di note a piè)". |
 
-**Layout 4 non applicabile**: questo è un dato architetturale importante. La pipeline deve poter **disabilitare layout** quando le condizioni di applicabilità non sono soddisfatte. Stesso problema già emerso col Patriarca-Benazzo. Va integrato nel modello dati: ciascun layout dichiara le condizioni minime (es. `requires: ["NOTE"]`) e la pipeline le verifica.
+**Layout 4 non applicabile**: questo è un dato architetturale importante. La pipeline deve poter **disabilitare layout** quando le condizioni di applicabilità non sono soddisfatte. Stesso problema già emerso col manuale v27. Va integrato nel modello dati: ciascun layout dichiara le condizioni minime (es. `requires: ["NOTE"]`) e la pipeline le verifica.
 
 ### 9.4 Disabilitazione automatica del Layout 4
 
@@ -417,7 +417,7 @@ Nel frontend ScaboPDF, all'utente che seleziona Layout 4 va mostrato un messaggi
 
 1. **Marca tipografica residua "261887_Quarta_Bozza.indb"**: è un artefatto di pre-stampa che dovrebbe essere assente nel PDF distribuito. Può indicare che il PDF è una bozza finale lasciata accidentalmente, o una scelta deliberata di UTET per la distribuzione tramite canali specifici (es. BIC). Non bloccante, va comunque trattato come ARTIFACT da rimuovere.
 2. **Indice analitico finale assente**: il manuale finisce con il body dell'ultimo capitolo, senza indice analitico. È normale per un compendio (l'indice generale di apertura basta), ma in altri compendi UTET potrebbe non essere così.
-3. **Verifica retrospettiva sul Mosconi-Campiglio**: il Mosconi è etichettato `manuale_utet_wolterskluwer`, ma con questa nuova categorizzazione potrebbe essere meglio rinominato `trattato_utet` (per simmetria con `compendio_utet`). Decisione di nomenclatura, non di pipeline.
+3. **Verifica retrospettiva su v26**: v26 è etichettato `manuale_utet_wolterskluwer`, ma con questa nuova categorizzazione potrebbe essere meglio rinominato `trattato_utet` (per simmetria con `compendio_utet`). Decisione di nomenclatura, non di pipeline.
 4. **Altri compendi UTET**: la collana "Compendi" UTET include molti volumi (Compendio di Diritto Civile, Penale, Amministrativo, Costituzionale ecc). Probabilmente condividono il profilo. Lacuna minore.
 5. **Compendi di altri editori**: i compendi sono un genere editoriale specifico (manuali sintetici per studenti / preparazione esami) con caratteristiche strutturali simili tra editori. Potrebbero esistere `compendio_giuffre`, `compendio_zanichelli` ecc. Da verificare se l'utente li userà.
 6. **Riferimenti normativi inline**: il manuale ha **densità altissima** di richiami inline (`Tuir, art.`, `L. NN/AAAA`, `Cass. NN`). Per Layout 4 (qui non applicabile) ma in generale per la lettura accessibile, può servire una pre-elaborazione che normalizzi questi richiami in forma estesa per la pronuncia (es. `art.` → "articolo", `n.` → "numero", `Cass.` → "Cassazione"). Decisione di prodotto trasversale a tutti i profili.
@@ -427,15 +427,15 @@ Nel frontend ScaboPDF, all'utente che seleziona Layout 4 va mostrato un messaggi
 ## 11. Riepilogo per il carryover
 
 **Cosa è stato fatto in questa sessione**:
-- Analisi PyMuPDF completa del Compendio Tesauro di Diritto Tributario, UTET 9ª ed., 542 pp.
-- Diagnosticato nuovo profilo `compendio_utet`, distinto dai cinque profili manuali precedenti (in particolare distinto dal Mosconi `manuale_utet_wolterskluwer`, pur condividendo la stessa pipeline editoriale).
+- Analisi PyMuPDF completa del compendio v32, UTET 9ª ed., 542 pp.
+- Diagnosticato nuovo profilo `compendio_utet`, distinto dai cinque profili manuali precedenti (in particolare distinto dal manuale v26 `manuale_utet_wolterskluwer`, pur condividendo la stessa pipeline editoriale).
 - Misurate caratteristiche strutturali: 27 SOMMARIO, 275 paragrafi L1, 216 sotto-paragrafi L2, **zero note di alcun tipo**, indice generale apertura volume.
 - Identificate due categorie nuove: `TOC_GENERAL` (indice generale di apertura volume, distinto da `CHAPTER_SUMMARY`) e `STAMP_ARTIFACT` (marca tipografica di bozza residua sul PDF).
 - Documentata la **non-applicabilità del Layout 4** a questo profilo (assenza note inline) e la conseguente necessità di un meccanismo di disabilitazione layout dichiarativo.
 
 **Cosa serve aggiornare nei file di progetto**:
 - `CARRYOVER.md` § "Manuali giuridici": aggiungere sesto profilo `compendio_utet`.
-- `CARRYOVER.md`: distinzione tra "trattato" e "compendio" come asse trasversale ai profili UTET (eventualmente Mosconi → `trattato_utet`, decisione utente).
+- `CARRYOVER.md`: distinzione tra "trattato" e "compendio" come asse trasversale ai profili UTET (eventualmente v26 → `trattato_utet`, decisione utente).
 - Modello JSON: aggiungere categorie `TOC_GENERAL`, `STAMP_ARTIFACT`, `EMPTY_PAGE`; aggiungere meccanismo `layouts_disabled` con reason per i layout non applicabili.
 - `SPECS.md` Layout 4: documentare i casi di non-applicabilità.
 
@@ -443,4 +443,4 @@ Nel frontend ScaboPDF, all'utente che seleziona Layout 4 va mostrato un messaggi
 - Modificare le soglie A/B/C/D (non ci sono note in questo manuale).
 - Modificare le decisioni architetturali esistenti.
 
-**Profilo strutturale dichiarato**: PRIMO CAMPIONE del profilo `compendio_utet`. Per chiusura definitiva del profilo servirebbe almeno un secondo compendio UTET (es. Compendio di Diritto Civile o altre edizioni del Tesauro). Bassa priorità: il profilo è già coerente e ben caratterizzato.
+**Profilo strutturale dichiarato**: PRIMO CAMPIONE del profilo `compendio_utet`. Per chiusura definitiva del profilo servirebbe almeno un secondo compendio UTET (es. Compendio di Diritto Civile o altre edizioni di v32). Bassa priorità: il profilo è già coerente e ben caratterizzato.

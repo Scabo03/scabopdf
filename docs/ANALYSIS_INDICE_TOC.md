@@ -79,7 +79,7 @@ intervento dal più conservativo al più strutturale, senza sceglierne una.
 
 - **`docs/PDFKIT_EXPLORATION.md`** e **`docs/PDFKIT_EXTRACTOR.md`** — cosa vede
   l'estrattore PDFKit on-device sulle 7 capture reali. *Ne traggo* due fatti decisivi
-  (§ 2 e § 4 di questo referto): il sommario Patriarca è osservato a 9pt; e l'estrattore
+  (§ 2 e § 4 di questo referto): il sommario di v27 è osservato a 9pt; e l'estrattore
   cattura dimensione/grassetto/corsivo/colore/bbox ma **non il nome del font**.
 
 - **`docs/SWIFT_MIGRATION_PLAN.md`** — § 0.4 e § 10: PDFKit è l'estrattore distribuibile,
@@ -154,26 +154,26 @@ l'indice nel Layer 1.
 
 Ordine di lettura e geometria sono affidabili (`PDFKIT_EXPLORATION.md`: bbox risolti al
 100%, pagine quasi sempre monotòne in y); il testo cross-page è presente ma spezzato
-alla pagina. Il colore è ricco solo in alcuni corpora (Marrone 8 colori), monocromatico
+alla pagina. Il colore è ricco solo in alcuni corpora (v24 8 colori), monocromatico
 nella maggior parte.
 
 ### 2.2 Come si presenta un indice nei PDF reali (misure di corpus)
 
 | Editore (plugin) | Sommario di testa: font / taglia | Indice analitico di coda |
 |---|---|---|
-| Patriarca-Benazzo (Zanichelli) | TimesNewRoman ~12pt (entry capitoli) / Bold 12pt (paragrafi); osservato a **9pt** in `PDFKIT_EXPLORATION.md` | da verificare |
-| Torrente (Giuffrè) | MScotchRoman **9.5pt** + 6.2pt sotto-livello, con leader dots, ~28 pp. | pp. 1507-1556, **doppia colonna**, MScotchRoman 9.5pt + corsivo |
-| Tesauro (UTET) | TimesTen-Roman **8.5pt** (variante distinta dal corpo 10.2), simbolo `»` | assente |
-| Mosconi (UTET-WK) | TimesTenLTStd-Italic **9.0pt** (collide con i box di approfondimento) | da verificare |
-| Mandrioli (Giappichelli) | Garamond 9.0pt + maiuscoletto (etichetta "SOMMARIO") | da verificare |
-| Marrone (BIC) | Verdana ~12pt (≈ corpo) | pp. 631-673, alfabetico |
+| v27 (Zanichelli) | TimesNewRoman ~12pt (entry capitoli) / Bold 12pt (paragrafi); osservato a **9pt** in `PDFKIT_EXPLORATION.md` | da verificare |
+| v30 (Giuffrè) | MScotchRoman **9.5pt** + 6.2pt sotto-livello, con leader dots, ~28 pp. | pp. 1507-1556, **doppia colonna**, MScotchRoman 9.5pt + corsivo |
+| v32 (UTET) | TimesTen-Roman **8.5pt** (variante distinta dal corpo 10.2), simbolo `»` | assente |
+| v26 (UTET-WK) | TimesTenLTStd-Italic **9.0pt** (collide con i box di approfondimento) | da verificare |
+| v17-v20 (Giappichelli) | Garamond 9.0pt + maiuscoletto (etichetta "SOMMARIO") | da verificare |
+| v24 (BIC) | Verdana ~12pt (≈ corpo) | pp. 631-673, alfabetico |
 
 Tratti strutturali ricorrenti, indipendenti dall'editore:
 
 - **Famiglia = variante del corpo.** Mai un contrasto netto serif/sans: l'indice si
   distingue per taglia (e talvolta corsivo/maiuscoletto), non per famiglia leggibile a
   occhio. *(rilevante perché on-device la famiglia non c'è comunque, § 2.1).*
-- **Taglia spesso minore del corpo** (8-9.5pt) ma **non sempre** (Patriarca/Marrone a
+- **Taglia spesso minore del corpo** (8-9.5pt) ma **non sempre** (v27/v24 a
   ≈ corpo).
 - **Pattern "voce … numero di pagina"** con leader dots (`.....`) o simboli (`»`),
   numeri di pagina del *libro* (non del PDF).
@@ -181,14 +181,14 @@ Tratti strutturali ricorrenti, indipendenti dall'editore:
   l'indice 6-15× più "numerico" del corpo).
 - **Gerarchia interna codificata dalla taglia** (capitolo > paragrafo > sotto-voce):
   più taglie diverse convivono nella stessa regione.
-- **Indice analitico di coda spesso a doppia colonna** (Torrente), con problema di
+- **Indice analitico di coda spesso a doppia colonna** (v30), con problema di
   ordine di lettura.
 
 ### 2.3 La fenomenologia osservata sul dispositivo
 
 Il frammento riportato — `"331 1. [voce di sommario di 4 parole, con una virgola] 332 2.
 [voce di sommario di 5 parole]…"` — è coerente con un sommario di diritto commerciale
-(famiglia Patriarca-Benazzo). I numeri 331/332 sono i numeri di pagina del libro,
+(famiglia v27). I numeri 331/332 sono i numeri di pagina del libro,
 interlacciati con le voci: l'estrattore li riporta come testo, il classificatore li
 fonde nel paragrafo (vedi § 3). Il "rumore illeggibile" e "i titoli che impazziscono"
 sono i due sintomi che il meccanismo del § 3 spiega esattamente.
@@ -224,7 +224,7 @@ giudicato *relativamente* al corpo del libro.
 
 A seconda di dove cade la taglia del sommario rispetto al corpo:
 
-- **(a) Sommario ≈ corpo** (Patriarca/Marrone, `ratio` nella fascia `(0.85, 1.12)`):
+- **(a) Sommario ≈ corpo** (v27/v24, `ratio` nella fascia `(0.85, 1.12)`):
   ogni voce → `BODY`. Le voci consecutive vengono **fuse** in un unico nodo paragrafo da
   `appendPageNodes`/`joinLines` (`GenericPlugin.swift:326-408`), poi il motore di
   granularità riassembla il `BODY` in blocchi da ~400 caratteri
@@ -232,7 +232,7 @@ A seconda di dove cade la taglia del sommario rispetto al corpo:
   esattamente `"331 1. [voce]… 332 2. …"`. **È il regime del documento
   osservato sul dispositivo.**
 
-- **(b) Sommario < corpo** (Torrente/Tesauro/Mosconi/Mandrioli, `ratio ≤ 0.85`):
+- **(b) Sommario < corpo** (v30/v32/v26/v17-v20, `ratio ≤ 0.85`):
   ogni voce → `NOTE`. Qui interviene un secondo fatto: il lato consumo di *questa*
   sessione **scarta** i ruoli `NOTE` (`ContinuousBodyBuilder.swift:52,61`). In questo
   regime, oggi, il sommario *non verrebbe letto affatto* (verrebbe silenziato come se
@@ -296,7 +296,7 @@ e navigato dalla Consultazione Rapida (§ 7.11, § 8). Ma:
 
 - Ma il Generic on-device è **più povero** del Layer 1 proprio sui segnali con cui i
   plugin trovano l'indice. In particolare manca la **famiglia del font** (§ 2.1): i
-  plugin Tesauro (TimesTen vs TimesTenLTStd) e Mosconi (TimesTenLTStd-Italic) discriminano
+  plugin di v32 (TimesTen vs TimesTenLTStd) e di v26 (TimesTenLTStd-Italic) discriminano
   il sommario per famiglia/variante — segnale **strutturalmente assente** al confine
   `PdfExtraction`. Manca anche il `genre` (sempre "unknown" dal Generic,
   `Granularity.swift:22-24`) e la pipeline è per-pagina. Perciò **non si può "portare giù"
@@ -414,8 +414,8 @@ verifica. **Nessuna è raccomandata qui.**
 - *Rischio regressione:* il principale. Falsi positivi possibili su: liste numerate con
   riferimenti, bibliografie, eserciziari con pagine di soluzioni, frontespizi. Mitigabile
   con guardie congiunte (densità *alta* su una *regione contigua* + header presente).
-- *Verifica:* Generic sulle 7 capture + corpus con sommari noti (Patriarca, Torrente,
-  Tesauro, Mosconi, Mandrioli); misurare precisione/recall del rilevatore; confronto
+- *Verifica:* Generic sulle 7 capture + corpus con sommari noti (v27, v30,
+  v32, v26, v17-v20); misurare precisione/recall del rilevatore; confronto
   strutturale per escludere che corpo vero diventi `TOC_GENERAL`.
 
 ### Opzione C — Rilevatore *di regione* nel Generic (più robusto del per-riga)
@@ -512,7 +512,7 @@ toccare il consumo, ma lascia l'indice letto. La distinzione tra "riconoscere" e
    non esiste ancora: la si costruisce in questo intervento o si tampona prima il salto/la
    lettura ordinata e si rimanda la navigazione?
 7. **Indice analitico a doppia colonna.** L'ordine di lettura colonna-major (problema noto
-   sul Torrente) è recuperabile dal solo Generic (bbox + soglia x), o resta degrado
+   sul manuale v30) è recuperabile dal solo Generic (bbox + soglia x), o resta degrado
    dichiarato finché non c'è un produttore dedicato?
 8. **Caso scanned/`plainLines`.** Su PDF scansionati l'estrattore restituisce righe a
    `fontSize=0` e `bbox` nullo (`PdfKitExtractor.swift:192-202`): un rilevatore d'indice

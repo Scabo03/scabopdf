@@ -65,11 +65,11 @@ ma «parziale (solo indice stampato)» se la tipografia ne vede meno della metà
 | gerarchie appiattite / inversioni | 23 / 0 | 23 / 0 |
 
 Pesi reali che la misura ha messo in fila (iOS 27): dispense monotipografiche 536 dei 580 titoli
-geometrici persi (44 ritrovati); Torrente circa 712 titoli «§ N.» persi e 0/772 voci d'indice; Rivista DPC 252 inventati nel
-corpo e 173 nella DPC 2020, entrambi nel corpo (19 + 1 su pagine senza corpo); Mandrioli titoli di Sezione in maiuscoletto persi e livelli schiacciati
-(s2≡s3 → H4); Magnani «SEZ.» in maiuscoletto persi; Lineamenti 97 persi, Storia della codificazione 52,
-Elementi UE indice 28/98, Compendio 81; falsi titoli di frontespizio (Patriarca 105 su pagine senza corpo,
-Torrente, Rizzo); sezioni DeJure DT/MM; codici (sola verità d'indice) civile 657/800 e penale 270/435.
+geometrici persi (44 ritrovati); v30 circa 712 titoli «§ N.» persi e 0/772 voci d'indice; Rivista DPC 252 inventati nel
+corpo e 173 nella DPC v29, entrambi nel corpo (19 + 1 su pagine senza corpo); v17-v20 titoli di Sezione in maiuscoletto persi e livelli schiacciati
+(s2≡s3 → H4); v51 «SEZ.» in maiuscoletto persi; v36 97 persi, v37 52,
+v12 indice 28/98, v06 81; falsi titoli di frontespizio (v27 105 su pagine senza corpo,
+v30, v52); sezioni DeJure DT/MM; codici (sola verità d'indice) civile 657/800 e penale 270/435.
 
 ### 1.6 Prova al contrario
 
@@ -189,7 +189,7 @@ restano i canali a soglia alta e i folii. Nel dubbio non si toglie testo.
 ### 2.4 Reti (estrazioni `b48`, letture `disp12`, entrambe le generazioni)
 
 - **Doppia rete**: per generazione 42 volumi identici al byte e 10 diversi, esattamente la famiglia
-  `monotipografico`; Marotta identico; oracolo dei confini di parola invariato; parità 26.5 → 27 da 16
+  `monotipografico`; v23 identico; oracolo dei confini di parola invariato; parità 26.5 → 27 da 16
   a 18 volumi identici.
 - **Bilancio delle lettere e diff parola per parola**: nessuna lettera persa; +164 lettere restituite
   dalla mobilia (12 etichette «CAP. N», 9 parole di corpo); riordini in 2 volumi su iOS 27 e 4 su
@@ -221,7 +221,7 @@ restano i canali a soglia alta e i folii. Nel dubbio non si toglie testo.
   ricollocazioni sbagliate**; citazioni 0 sbagliate; prove al contrario 0 sbagliate.
 - **Suite**: ScaboCore 708/708; ScaboApp 134 su iPhone 16 iOS 26.5 e iOS 27, 0 falliti.
 - **Lettura dell'app** sul Simulatore iOS 27 (iPad Pro 11 M5, banco dell'app + sonda della vista
-  temporanea): segmenti dell'app identici al runner su 9 volumi del campione (Rizzo identico in
+  temporanea): segmenti dell'app identici al runner su 9 volumi del campione (v52 identico in
   lettere+cifre e titoli: il runner separa le continuazioni di nota, come nei giri precedenti); nella
   `ContinuousReadingView` 0 etichette vuote, 0 etichette diverse da quella voluta, ogni titolo con la
   qualifica del suo livello, voci del rotore = titoli, tutte raggiungibili con `goToElement`, nessun libro
@@ -283,21 +283,21 @@ civile: 47 e 24); con l'atto a H1, come il LIBRO, l'annidamento sarebbe pulito �
 **Diagnosi (campo).** Il canale a colore (D4, `classify`) promuove a titolo ogni riga corta (≤ 120 caratteri),
 sostanziale, di colore saturo e lontano dal corpo: la soglia «corta» la supera anche una riga piena di
 paragrafo. Nelle due Riviste DPC gli abstract tradotti (blu, arancio) erano letti riga per riga, ciascuna
-come «Intestazione di livello 3» (misura: 252 + 173 inventati); in Scoca l'elenco degli autori in link blu
+come «Intestazione di livello 3» (misura: 252 + 173 inventati); in v44 l'elenco degli autori in link blu
 era un H3 di 283 caratteri.
 
 **Cura.** In `pageItems`, prima della classificazione: una sequenza di ≥ 3 righe consecutive candidate al
 canale, dello stesso colore e della stessa taglia, a passo di riga normale (≤ 1,6 × la taglia), a taglia di
 corpo (< 1,12 × corpo) e con ≥ 2 righe che arrivano al margine destro della colonna, è un paragrafo e resta
 corpo (`coloredParagraphLineIndices`). Il vincolo di taglia salva i titoli colorati su tre righe più grandi
-del corpo (senza di esso cadeva un titolo vero di Marrone); quello delle righe piene, i titoli colorati
+del corpo (senza di esso cadeva un titolo vero di v24); quello delle righe piene, i titoli colorati
 brevi. Test: `ColoredParagraphGuardTests` (4, con prova al contrario).
 
-**Reti (runner, entrambe le generazioni).** Cambiano solo le due Riviste e Scoca; lettere e cifre identiche;
-titoli tolti 209 (DPC 2018) e 124 (DPC 2020), tutti righe d'abstract, più l'elenco degli autori di Scoca
+**Reti (runner, entrambe le generazioni).** Cambiano solo le due Riviste e v44; lettere e cifre identiche;
+titoli tolti 209 (DPC v28) e 124 (DPC v29), tutti righe d'abstract, più l'elenco degli autori di v44
 (la «Premessa» che lo seguiva sale da H3 a H2, non avendo più un titolo prima); inventati nella misura
 252 → 49 e 173 → 52, ritrovati invariati (197, 160). Pagina letta contro il PDF: la pagina degli abstract
-della DPC 2018 (i titoli tradotti restano titoli, gli abstract tornano corpo). Residuo: le voci dei sommari
+della DPC v28 (i titoli tradotti restano titoli, gli abstract tornano corpo). Residuo: le voci dei sommari
 delle Riviste (pp. 6-9) spezzate una per riga e le righe di front-matter restano titoli (servirebbe un
 rilevatore di pagina-sommario). **Scoperta da segnalare**: il titolo italiano di ogni articolo della DPC,
 l'autore e l'affiliazione sono testo bianco su una fascia verde; `pageItems` scarta il testo quasi bianco
@@ -307,7 +307,7 @@ che sotto il testo c'è un riempimento colorato: capacità d'estrattore che oggi
 ### 4.2 Un indirizzo da solo non è un titolo (tronco)
 
 Cinque titoli falsi erano indirizzi web su una riga a sé, grandi o colorati (il sito dell'editore sul retro di
-copertina di Mandrioli 3 e 4 e di Costituzionale, quello delle due Riviste). `classify` ora rende corpo un
+copertina di v19 e v20 e di v38, quello delle due Riviste). `classify` ora rende corpo un
 verdetto di titolo quando la riga è soltanto un indirizzo web o di posta; una riga di nota che porta un
 indirizzo resta nota. Reti (runner, entrambe le generazioni): cambiano solo i cinque volumi, un titolo tolto
 ciascuno, lettere identiche. Test: `UrlHeadingTests` (2).
@@ -319,15 +319,15 @@ ciascuno, lettere identiche. Test: `UrlHeadingTests` (2).
   200 caratteri, non l'etichetta «Note:») li prende tutti e soli (47 sezioni, 104 titoli di massima, 3 in
   ST+MM, identici sulle due generazioni). Il ramo DeJure costruisce oggi col Generic e ritocca i nodi: la
   foglia chiede una porta DeJure nel profilo, al livello delle righe.
-- **Sommario iniziale di Patriarca** (105 titoli falsi sulle pagine senza corpo): le voci hanno il numero di
+- **Sommario iniziale di v27** (105 titoli falsi sulle pagine senza corpo): le voci hanno il numero di
   pagina IN TESTA, che il rilevatore dei sommari senza puntini non conosce. Una seconda forma di voce (numero
   nudo in testa, crescente nella pagina, con astensione sulle pagine con un blocco di prosa) porta a
-  TOC_GENERAL solo le pagine 5-16 di Patriarca (85 titoli tolti), uguale sulle due generazioni; effetto da
-  dichiarare: quelle pagine non sono più lette, come i sommari di Mandrioli e Marotta.
-- **Frontespizi** (titolo del libro spezzato in più H1, autori ed editori come titoli: Torrente, Compendio,
-  Mandrioli, Marotta, Rizzo e altri): una regola «frontespizio» toccherebbe i titoli veri delle pagine
+  TOC_GENERAL solo le pagine 5-16 di v27 (85 titoli tolti), uguale sulle due generazioni; effetto da
+  dichiarare: quelle pagine non sono più lette, come i sommari di v17-v20 e v23.
+- **Frontespizi** (titolo del libro spezzato in più H1, autori ed editori come titoli: v30, v06,
+  v17-v20, v23, v52 e altri): una regola «frontespizio» toccherebbe i titoli veri delle pagine
   d'apertura di capitolo e di parte. Chiusa con diagnosi.
-- **Voce 5, «Breve storia» p. 13**: lo spazio fra l'elisione corsiva e la parola in tondo nasce in PDFKit 27
+- **Voce 5, v33 p. 13**: lo spazio fra l'elisione corsiva e la parola in tondo nasce in PDFKit 27
   (correzione corsivo→tondo di 0,099 em, nessun glifo spazio nel PDF). Fra i casi comuni alle due generazioni
   almeno quattro sono spazi veri della fonte: una regola testuale li cancellerebbe. Residuo d'estrattore
   (A.5), si riapre con l'estrattore di basso livello che legge le larghezze dei glifi.
@@ -340,30 +340,30 @@ struttura sono un artefatto del metro per il 98,7 % su iOS 27 e l'88,9 % su 26.5
 
 | Causa | iOS 27 | iOS 26.5 |
 |---|---|---|
-| testatina tolta; la misura conta il titolo vero omonimo sulla pagina (Mandrioli 1-4, Codice civile, Lezioni, Costituzionale, Codice penale) | 347 | 347 |
+| testatina tolta; la misura conta il titolo vero omonimo sulla pagina (v17-v20, Codice civile, v16, v38, Codice penale) | 347 | 347 |
 | testatina tolta; le sue parole compaiono in un nodo corto di corpo o di nota | 190 | 193 |
-| folio nudo tolto; le sue cifre compaiono in una nota (DPC 1-3) | 123 | 123 |
+| folio nudo tolto; le sue cifre compaiono in una nota (DPC v41-v43) | 123 | 123 |
 | riga tenuta ma non letta (indice, sommario: ruoli esclusi dal flusso) | 34 | 35 |
 | errori della verità (contenuto ricorrente alla stessa quota; numeri di nota presi per folio) | 16 | 16 |
 | **residuo vero** contato dalla misura | **9** | **89** |
 | residuo vero non contato (testatina fusa con contenuto, letta) | 7 | 7 |
 
 Il residuo vero (16 righe su iOS 27, 96 su 26.5) sono fusioni di PDFKit fra una riga di banda e una riga di
-contenuto — Marrone su 26.5 col piè «Pag. N-M» fuso con l'ultima riga di corpo (72 letture a metà frase),
-Costituzionale con la testatina fusa a un titolo vero, una riga di Lezioni e una del Codice penale — più i
-folii romani del front-matter (Patriarca 5, Elementi UE 2 su 26.5) e due righe tipografiche dell'EdD.
+contenuto — v24 su 26.5 col piè «Pag. N-M» fuso con l'ultima riga di corpo (72 letture a metà frase),
+v38 con la testatina fusa a un titolo vero, una riga di v16 e una del Codice penale — più i
+folii romani del front-matter (v27 5, v12 2 su 26.5) e due righe tipografiche dell'EdD.
 
 **Regressione trovata e curata (regola d'oro).** Il canale della riga del folio (build 47) toglieva per
 posizione ogni riga di banda alla quota del folio, o col folio come ultimo token: quando PDFKit aveva fuso
-quella riga con una riga di contenuto, toglieva anche il contenuto. Su entrambe le generazioni Costituzionale
-perdeva 2 titoli di sezione e 3 titoli di riquadro, Elementi UE un numero di paragrafo; su iOS 26.5 Marrone
+quella riga con una riga di contenuto, toglieva anche il contenuto. Su entrambe le generazioni v38
+perdeva 2 titoli di sezione e 3 titoli di riquadro, v12 un numero di paragrafo; su iOS 26.5 v24
 perdeva 61 righe di corpo (le ultime righe di pagina col piè fuso, che stavano tutte alla stessa quota e
 facevano da sole uno «slot»). **Cura** (`lineJoinsDisjointRows`, tronco): una riga i cui span con testo
 stanno su fasce verticali disgiunte è una fusione di due righe fisiche, e il canale della riga del folio non
 la toglie mai; il richiamo in apice e il capolettera si sovrappongono alla fascia e non contano. Meglio la
 testatina letta che il contenuto perso. Test: `FusedRowFurnitureTests` (2, con prova al contrario).
-**Reti (runner, entrambe le generazioni):** cambiano solo Elementi UE (+43 lettere e cifre), Costituzionale
-(+371) e, su 26.5, Marrone (+4.115); nessuna lettera tolta in nessun volume; nessun titolo cambiato. Il
+**Reti (runner, entrambe le generazioni):** cambiano solo v12 (+43 lettere e cifre), v38
+(+371) e, su 26.5, v24 (+4.115); nessuna lettera tolta in nessun volume; nessun titolo cambiato. Il
 contenuto restituito, letto parola per parola: il numero di paragrafo, i cinque titoli e le 61 righe di
 corpo, ciascuno con la testatina o il piè fusi, che tornano letti come prima della build 47.
 
@@ -378,29 +378,29 @@ folio i numeri di nota e le voci d'indice), con la prova al contrario rifatta: s
 ## 6. Manuali: titoli «§ N.» in grassetto, sezioni in maiuscoletto, livelli (voce 2)
 
 **Diagnosi (campo; codice).** Tre cause distinte.
-- **Torrente, «§ N.» persi (725 titoli veri, 0 ritrovati, 0/772 voci d'indice).** Ogni titolo di paragrafo è
+- **v30, «§ N.» persi (725 titoli veri, 0 ritrovati, 0/772 voci d'indice).** Ogni titolo di paragrafo è
   composto tutto in grassetto corsivo a taglia di corpo («§ » a 10,98, numero e titolo a 11,47, corpo 11,5),
   centrato, staccato dal corpo; il grassetto si conserva sul dispositivo per questa pipeline (identico su 27 e
   26.5). Il canale numerato lo rifiuta: profondità 1 a taglia di corpo è «mai», lo span «§» è sotto la soglia
   di taglia, e 17 titoli «-bis/-ter» e 5 con la minuscola dopo il numero non passano la regex.
-- **Sezioni in maiuscoletto perse.** Mandrioli «Sezione prima – TITOLO» a 12 pt su corpo 11 (sotto la soglia di
-  taglia), Magnani «SEZ. I: TITOLO» (a volte letta come nota), Mosconi una: `STRUCT_HEADING_RE` vuole la
+- **Sezioni in maiuscoletto perse.** v17-v20 «Sezione prima – TITOLO» a 12 pt su corpo 11 (sotto la soglia di
+  taglia), v51 «SEZ. I: TITOLO» (a volte letta come nota), v26 una: `STRUCT_HEADING_RE` vuole la
   parola-chiave tutta maiuscola e non conosce «SEZ.».
 - **Livelli schiacciati al quarto.** Il livello di un titolo numerato si fissa all'emissione guardando i nodi
   già emessi; le etichette in maiuscoletto («CAPITOLO I») diventano titolo solo dopo (famiglie pulite), mentre
   il titolo del capitolo, più grande, prende H3 per taglia. L'unità «etichetta + titolo» occupa così due
   livelli, il § finisce a H4 e il sotto-§ resta a H4 per il tetto. Le unità etichetta + titolo stanno in 24
-  manuali: titolo un livello sotto l'etichetta (Mandrioli 1-4, Magnani, Mercato finanziario, Pubblico ministero,
-  Lezioni storia), allo stesso livello (Compendio, Mercato unico, Lineamenti, Mosconi, Patriarca), invertite
-  (Rizzo, Appunti di penale, Marotta, DPC 1-3), o col titolo perso in testa al corpo (Torrente, Breve storia,
-  Elementi UE).
+  manuali: titolo un livello sotto l'etichetta (v17-v20, v51, v14, v40,
+  v37), allo stesso livello (v06, v25, v36, v26, v27), invertite
+  (v52, v35, v23, DPC v41-v43), o col titolo perso in testa al corpo (v30, v33,
+  v12).
 
 **Cura (due casi su tre).**
 - **«§ N.» in grassetto pieno** (`NumberedTitles.swift`, nel canale numerato): riga che apre con «§ N.» (anche
   «-bis/-ter», anche minuscola dopo il numero), con tutti gli span di lettere in grassetto, testo a taglia di
   corpo, staccata dalla riga sopra o in testa al run → titolo numerato di profondità 1, con le righe di
-  continuazione tutte in grassetto (al più tre righe). Sul corpus scatta solo su Torrente: le righe «§» in
-  grassetto di Marrone sono già titoli per colore e non stanno nei run di corpo.
+  continuazione tutte in grassetto (al più tre righe). Sul corpus scatta solo su v30: le righe «§» in
+  grassetto di v24 sono già titoli per colore e non stanno nei run di corpo.
 - **Sezioni** (`promoteSectionLabels`, dopo le famiglie pulite, non nei documenti monotipografici): nodo di
   corpo o di nota che apre con «Sezione»/«Sez.» (maiuscole o minuscole) + ordinale (romano, cifra, in
   lettere) + titolo, al più 140 caratteri, titolo almeno al 60 % in maiuscolo → HEADING_3. Il maiuscolo
@@ -409,12 +409,12 @@ folio i numeri di nota e le voci d'indice), con la prova al contrario rifatta: s
 Test: `ManualTitlesTests` (5).
 
 **Reti (runner, entrambe le generazioni, identiche).** Cambiano 7 volumi; lettere e cifre identiche; nessun
-titolo tolto, nessun livello cambiato. Titoli in più: Torrente 707, Mandrioli 1-4 10/15/7/11, Magnani 7,
-Mosconi 1. Misura: Torrente ritrovati 0 → 707/725 e indice 0 → 668/772; Mandrioli 1-4 ritrovati
+titolo tolto, nessun livello cambiato. Titoli in più: v30 707, v17-v20 10/15/7/11, v51 7,
+v26 1. Misura: v30 ritrovati 0 → 707/725 e indice 0 → 668/772; v17-v20 ritrovati
 100/115/106/83 → 110/130/112/93 sul codice finale (in 3 e 4 la verità tipografica contava come titolo vero il
-sito web del retro di copertina, tolto in § 4.2: errore della verità), indice +8/+13/+5/+4; Magnani 89 → 96, indice 119 → 126; inventati invariati
-ovunque. Pagine lette contro il PDF: 11 titoli di Torrente (i due più lunghi su tre righe, un «-bis»), 3 sezioni
-di Mandrioli, 3 di Magnani, quella di Mosconi: tutti veri.
+sito web del retro di copertina, tolto in § 4.2: errore della verità), indice +8/+13/+5/+4; v51 89 → 96, indice 119 → 126; inventati invariati
+ovunque. Pagine lette contro il PDF: 11 titoli di v30 (i due più lunghi su tre righe, un «-bis»), 3 sezioni
+di v17-v20, 3 di v51, quella di v26: tutti veri.
 
 **Non curato in questo giro: i livelli (dichiarato, con il disegno pronto).** La cura dei livelli è la fusione
 dell'«unità di struttura» — etichetta in maiuscoletto + titolo che la segue sulla stessa pagina, centrato
@@ -424,8 +424,8 @@ numerato va un livello sotto, non «livello + profondità»). Simulata sui nodi 
 dell'app): 24 volumi, 326 unità fuse, circa 690 livelli cambiati, ritrovati 2.814 → 3.578 e indice 1.704 →
 2.451 col metro reso «a unità» (il metro attuale abbina uno a uno e conterebbe etichetta e titolo come due
 voci). Tocca i livelli di quasi tutti i manuali: va fatta con la sua verifica sulla pagina, livello per livello,
-e col metro corretto — prossimo giro. Restano anche il tetto H4 reale (cinque livelli in Costituzionale,
-Patriarca, Lineamenti, Magnani, Rizzo): un quinto livello tocca lo schema, scelta del manutentore.
+e col metro corretto — prossimo giro. Restano anche il tetto H4 reale (cinque livelli in v38,
+v27, v36, v51, v52): un quinto livello tocca lo schema, scelta del manutentore.
 
 ## 7. Giro finale della ripulizia mobile (2026-10-08, partenza `0554042`, build 49)
 
@@ -471,41 +471,41 @@ testa al corpo si recupera. Parte 2, in `assembleDocument` di Generic e Cortina:
 ordine stretto PARTE < CAPITOLO < SEZIONE (il titolo solo su una pagina divisoria seguito da un'unità è una
 PARTE), titoli numerati relativi con la pila delle intestazioni aperte (un titolo non numerato allo stesso
 livello è un fratello, un'unità è sempre genitore), compattazione, tetto a 4. Solo dove ci sono unità o titoli
-numerati; non nei codici, nella DPC, nei monotipografici, nell'Estratto, nei DeJure. Test: `ManualLevelsTests`
+numerati; non nei codici, nella DPC, nei monotipografici, in v13, nei DeJure. Test: `ManualLevelsTests`
 (13, con prove al contrario).
 
 **Verifica contro l'indice stampato (campo; `strumenti/giro_finale/forkLivelli/verifica_indice.py`, 3.430
 voci di 26 volumi, iOS 27 e 26.5 uguali).** Coppie di voci consecutive nello stesso ordine relativo 93 % → 97 %;
 genitore giusto 83 % → 91 %; livello esatto **23 % → 66 %** con lo strumento così com'è, **33 % → 78 %** contando le 13 Parti di
-Torrente, che l'indice stampato non porta come livello (correzione fatta a mano, non nello strumento; ricontrollata dalla
-revisione indipendente sulle letture finali). Volumi ancora bassi sul livello esatto: Elementi UE 7/33, tesauro 35/247,
-Costituzionale 302/423, Mosconi 111/155. Marotta cambia come
+v30, che l'indice stampato non porta come livello (correzione fatta a mano, non nello strumento; ricontrollata dalla
+revisione indipendente sulle letture finali). Volumi ancora bassi sul livello esatto: v12 7/33, v32 35/247,
+v38 302/423, v26 111/155. v23 cambia come
 previsto e corrisponde al suo indice (capitolo con etichetta e titolo in un'unità a H1, paragrafi a H2).
 
 **Misura dei titoli (campo).** Il metro di § 1 abbina uno a uno e conta l'unità fusa come un titolo trovato e
 uno perso: ritrovati 4.712 → 4.588 (iOS 27) è un artefatto. Con il metro «a unità» (adottato in
 `misura_titoli.py` in questo giro, § 7.6) ritrovati 4.771 → 4.775, voci d'indice 2.649 → 2.690, inventati
 145 + 291 → 143 + 281, **gerarchie appiattite 24 → 7**, inversioni 0. Tre cali apparenti, guardati uno per uno:
-tesauro −7 voci d'indice, Lineamenti −7, Mosconi −1 ritrovato — in `v1` erano abbinamenti spuri del metro (il
+v32 −7 voci d'indice, v36 −7, v26 −1 ritrovato — in `v1` erano abbinamenti spuri del metro (il
 prefisso di 30 caratteri di un'etichetta sola, o di un frammento di titolo di capitolo, contenuto per caso nel
 testo di un'altra voce); in `v2` l'intestazione è l'unità intera e la coincidenza sparisce. La sezione di
-Mosconi p. 513 era persa anche prima.
+v26 p. 513 era persa anche prima.
 
 **Regressione trovata dalla rete di navigazione e curata (campo, commit `ace8986`).** La verifica sull'indice stampato non
-copre Marrone (8 voci); i suoi 1.562 segnalibri sì. Dopo la cura i segnalibri di secondo livello, tutti paragrafi «§»,
+copre v24 (8 voci); i suoi 1.562 segnalibri sì. Dopo la cura i segnalibri di secondo livello, tutti paragrafi «§»,
 finivano 36 a H2 e 174 a H3 (gerarchia appiattita t2b≡t3b): il falso titolo «Nota» (il marcatore della sezione delle note,
 già H3 prima del giro) fra due «§» diventava fratello del «§» seguente, che scendeva al suo livello, e la cascata durava
 fino al capitolo dopo. La regola del fratello valeva anche per un non numerato più piccolo del numerato; ora un non numerato
 più piccolo è chiuso dal numerato che segue, e il fratello resta a pari livello (il titolo a cui il lettore di sistema stacca
-il numero). Sui 52 volumi cambia solo Marrone: segnalibri di secondo livello → H2 per 210 voci, come alla build 49. Test con
-prova al contrario. Mandrioli 3 e 4, segnalati anch'essi come «appiattiti», sono coerenti coi segnalibri (Parte H1, Capitolo
+il numero). Sui 52 volumi cambia solo v24: segnalibri di secondo livello → H2 per 210 voci, come alla build 49. Test con
+prova al contrario. v19 e v20, segnalati anch'essi come «appiattiti», sono coerenti coi segnalibri (Parte H1, Capitolo
 H2, paragrafo H3, sotto-paragrafo H4): l'appiattimento viene da tre voci di front-matter al primo livello dei segnalibri.
 
 **Quinto livello (decisione 1, condizionata).** Voci d'indice al quinto livello vero, sui 26 volumi con un indice stampato
-leggibile: 22, tutte in un volume (Lineamenti), 0,6 % delle voci: caso debole (§ 6 citava cinque volumi con cinque livelli
+leggibile: 22, tutte in un volume (v36), 0,6 % delle voci: caso debole (§ 6 citava cinque volumi con cinque livelli
 tipografici: misurati sull'indice, il quinto livello vero sta in uno solo). **Schema, formato della cache e ancore invariati.**
 
-**Residui dichiarati.** Nomofanie cambia solo per compattazione (capitoli H2 → H1), non verificato su un indice;
+**Residui dichiarati.** v39 cambia solo per compattazione (capitoli H2 → H1), non verificato su un indice;
 i titoli spazzatura dell'OCR dell'EdD restano. Annotazioni: 0 ricollocazioni sbagliate, ma gli orfani dichiarati
 della rete salgono da 66 a 316 (iOS 27) / 317 (26.5): sono i segnalibri sintetici posati su un'etichetta o un
 titolo che ora è un'unità fusa (un segmento contenuto vale solo con almeno 64 lettere in più). Effetto reale: un
@@ -530,12 +530,12 @@ vuote o diverse, salto a ogni elemento riuscito, app = runner in lettere e titol
 pagine (i codici) l'app non costruisce l'albero della Consultazione Rapida (apertura leggera, build 23): la gerarchia nuova
 si percorre col rotore.
 
-### 7.4 Sommario iniziale di Patriarca (voce 4, decisione 3, commit `2aceaaf`)
+### 7.4 Sommario iniziale di v27 (voce 4, decisione 3, commit `2aceaaf`)
 
 Seconda forma di pagina-sommario in `detectFrontMatterNoLeaderIndex` (`isLeadingPageNumberTocStructured`): almeno
 10 righe, e il 20 %, che aprono con un numero nudo; almeno 5 numeri arabi in testa non decrescenti; nessun blocco di
 prosa (con un blocco di prosa la pagina resta letta). **Reti (campo, entrambe le generazioni):** cambia solo
-Patriarca; le pagine 5-16 del PDF diventano TOC_GENERAL (sommario non letto, come quelli di Mandrioli e Marotta) e
+v27; le pagine 5-16 del PDF diventano TOC_GENERAL (sommario non letto, come quelli di v17-v20 e v23) e
 spariscono 85 titoli falsi (1 H1 e 84 H4); inventati su pagine senza corpo 281 → 196. Residuo: la pagina 17 del PDF resta
 letta perché porta il riquadro con l'attribuzione dei capitoli agli autori (contenuto vero): 13 voci restano
 titoli falsi; separarle chiede un'uscita per riga, non per pagina, del rilevatore d'apparato. Annotazioni: 0
@@ -545,8 +545,8 @@ sbagliate, +5 orfani dichiarati (segnalibri sintetici sulle righe del sommario, 
 ### 7.5 Righe fuse separate nell'estrattore (voce 5) e titoli DeJure (voce 6)
 
 **Righe fuse.** Cura, metro corretto e reti in `TESTATINE_MISURA_STRUTTURA.md` § 6. Sui titoli: tornano intestazioni il «CAPO III» del
-Codice civile (PDFKit lo incollava alla bandiera verticale della pagina e spariva con lei), 4 titoli di Costituzionale e il
-§ 2 di Lezioni (incollati alla testatina dentro il corpo); ritrovati 4.775 → 4.780, voci d'indice 2.690 → 2.695, inventati
+Codice civile (PDFKit lo incollava alla bandiera verticale della pagina e spariva con lei), 4 titoli di v38 e il
+§ 2 di v16 (incollati alla testatina dentro il corpo); ritrovati 4.775 → 4.780, voci d'indice 2.690 → 2.695, inventati
 invariati. Con la voce 6 gli inventati nel corpo salgono 143 → 152 (+9, tutti DeJure e tutti titoli veri: sezioni del
 sommario, un titolo d'articolo, 7 titoli di massima su tre righe che la verità tipografica non conta).
 
@@ -611,8 +611,8 @@ L'albero dà solo i **confini di paragrafo**. Su questo si reggono due controlli
 titolo dell'app è un paragrafo intero dell'editor) 583/583 sugli 8 documenti con albero, su entrambe le generazioni;
 **verità semi-indipendente** (paragrafi dell'editor con la forma della verità geometrica): 596 a forma di titolo,
 583 titoli dell'app, accordo 516, disaccordi in prevalenza firme d'autore, ultimi elementi di pagina ed elenchi, non
-giudicati sulla pagina. Per «Teoria generale» resta solo la verità geometrica (non indipendente) più la lettura.
-**Scoperta:** la «Voce Imprenditore» (un OCR di voce EdD passato per Google Docs) ha un SOMMARIO stampato in prosa
+giudicati sulla pagina. Per v03 resta solo la verità geometrica (non indipendente) più la lettura.
+**Scoperta:** v31 (un OCR di voce EdD passato per Google Docs) ha un SOMMARIO stampato in prosa
 con 40 voci (7 sezioni e 33 paragrafi «N. Titolo. -» a capoverso): **l'app ne trova 0/40** e la misura la dava «NON
 misurato» — un perso totale che la misura non vedeva. Non curato (titoli a capoverso dentro il corpo, su un solo
 documento OCR): dichiarato, con la verità «sommario stampato in prosa» proposta per la misura (prototipo
@@ -620,7 +620,7 @@ documento OCR): dichiarato, con la verità «sommario stampato in prosa» propos
 
 ### 7.7 Rifiniture e residui (voce 8)
 
-- **«Breve storia» p. 13** (spazio fra l'elisione corsiva e la parola in tondo): resta residuo d'estrattore come dichiarato
+- **v33 p. 13** (spazio fra l'elisione corsiva e la parola in tondo): resta residuo d'estrattore come dichiarato
   in § 4.3 — nasce in PDFKit 27 senza glifo spazio nel PDF, e quattro spazi veri della fonte hanno la stessa forma; nessuna
   regola sul testo è sicura.
 - **Trattino lessicale nella DPC** (4 composti inglesi uniti, § residui della build 49): curato nella voce 1
