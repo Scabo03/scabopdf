@@ -2,7 +2,7 @@
 
 Sixth real corpus plugin of the project. Handles the v24
 manual originally published by
-G.B. Palumbo & C. Editore S.P.A. (2006, ISBN 9788860170224) and adapted
+G.B. Palumbo & C. Editore S.P.A. (2006) and adapted
 in 2009 by the Biblioteca Italiana per i Ciechi "Regina Margherita" -
 Monza for the Servizio Nazionale del Libro Informatico under the
 accessibility framework of legge 9.1.2004 n. 4 and D.P.R. 1.3.2005

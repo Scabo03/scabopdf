@@ -581,7 +581,7 @@ CONFIDENCE_OTHER_BODY_FAMILY_PENALTY = -0.40
 
 Strong penalty: a document whose body is OpenSans, Verdana,
 TimesTenLTStd, SimonciniGaramondStd or any other family is not a
-DeJure Aspose export and the plugin must step back. The Stella
+DeJure Aspose export and the plugin must step back. The NS raccolta
 fixture (OpenSans body from Skia/PDF, A4 geometry) is the
 canonical negative example.
 """
@@ -686,7 +686,7 @@ class DejureNotaSentenzaProfile(ProfilePlugin):
         Five positive contributions (Arial body dominance, Aspose
         producer, Letter geometry, 13pt bold title family, 9pt bold
         banner family) and two penalties (non-Arial body family,
-        substantial marginal-heading apparatus). The Stella
+        substantial marginal-heading apparatus). The NS
         ``raccolta`` fixture (Skia/PDF + OpenSans + A4 + zero
         DeJure-specific signals) clamps to 0.0 and falls below the
         dispatcher threshold, mirroring the precedent of the v23

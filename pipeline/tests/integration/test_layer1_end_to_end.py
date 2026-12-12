@@ -87,7 +87,7 @@ V30_FIXTURE = FIXTURES_DIR / "v30.pdf"
 V24_FIXTURE = FIXTURES_DIR / "v24.pdf"
 DEJURE_NS_RECISIONE_FIXTURE = FIXTURES_DIR / "dejure_ns_recisione_nesso_causale.pdf"
 DEJURE_NS_GIUDIZIO_FIXTURE = FIXTURES_DIR / "dejure_ns_giudizio_universale.pdf"
-DEJURE_NS_STELLA_FIXTURE = FIXTURES_DIR / "dejure_ns_stella_raccolta.pdf"
+DEJURE_NS_RACCOLTA_FIXTURE = FIXTURES_DIR / "dejure_ns_raccolta.pdf"
 DEJURE_MM_PROCEDURA_FIXTURE = FIXTURES_DIR / "dejure_mm_procedura_civile.pdf"
 DEJURE_MM_CONCAUSE_FIXTURE = FIXTURES_DIR / "dejure_mm_concause_naturali.pdf"
 DEJURE_MM_MASSIVO_FIXTURE = FIXTURES_DIR / "dejure_mm_responsabilita_civile_massivo.pdf"
@@ -2395,15 +2395,15 @@ def test_dejure_nota_sentenza_matches_giudizio_fixture() -> None:
 
 
 @pytest.mark.slow
-def test_dejure_nota_sentenza_does_not_promote_on_stella_fixture() -> None:
-    """matches() stays below 0.6 on the Stella raccolta (Skia/PDF, OpenSans, A4) — non-DeJure."""
-    if not DEJURE_NS_STELLA_FIXTURE.exists():
+def test_dejure_nota_sentenza_does_not_promote_on_raccolta_fixture() -> None:
+    """matches() stays below 0.6 on the NS raccolta (Skia/PDF, OpenSans, A4) — non-DeJure."""
+    if not DEJURE_NS_RACCOLTA_FIXTURE.exists():
         pytest.skip(
-            f"fixture missing: {DEJURE_NS_STELLA_FIXTURE} - see pipeline/tests/fixtures/README.md"
+            f"fixture missing: {DEJURE_NS_RACCOLTA_FIXTURE} - see pipeline/tests/fixtures/README.md"
         )
-    signals = _build_signals_from_fixture(DEJURE_NS_STELLA_FIXTURE)
+    signals = _build_signals_from_fixture(DEJURE_NS_RACCOLTA_FIXTURE)
     score = DejureNotaSentenzaProfile.matches(signals)
-    assert score < 0.6, f"promoted on Stella raccolta (not a DeJure NS document): score {score}"
+    assert score < 0.6, f"promoted on the NS raccolta (not a DeJure NS document): score {score}"
 
 
 @pytest.mark.slow
@@ -2963,15 +2963,15 @@ def test_dejure_massime_does_not_promote_on_ns_giudizio_fixture() -> None:
 
 
 @pytest.mark.slow
-def test_dejure_massime_does_not_promote_on_ns_stella_fixture() -> None:
-    """matches() stays below 0.6 on the Stella raccolta (OpenSans, A4)."""
-    if not DEJURE_NS_STELLA_FIXTURE.exists():
+def test_dejure_massime_does_not_promote_on_ns_raccolta_fixture() -> None:
+    """matches() stays below 0.6 on the NS raccolta fixture (OpenSans, A4)."""
+    if not DEJURE_NS_RACCOLTA_FIXTURE.exists():
         pytest.skip(
-            f"fixture missing: {DEJURE_NS_STELLA_FIXTURE} - see pipeline/tests/fixtures/README.md"
+            f"fixture missing: {DEJURE_NS_RACCOLTA_FIXTURE} - see pipeline/tests/fixtures/README.md"
         )
-    signals = _build_signals_from_fixture(DEJURE_NS_STELLA_FIXTURE)
+    signals = _build_signals_from_fixture(DEJURE_NS_RACCOLTA_FIXTURE)
     score = DejureMassimeProfile.matches(signals)
-    assert score < 0.6, f"MM promoted on Stella: score {score}"
+    assert score < 0.6, f"MM promoted on the NS raccolta fixture: score {score}"
 
 
 # ---------------------------------------------------------------------------
@@ -3363,12 +3363,12 @@ def test_dejure_dottrina_does_not_promote_on_ns_giudizio_fixture() -> None:
 
 
 @pytest.mark.slow
-def test_dejure_dottrina_does_not_promote_on_ns_stella_fixture() -> None:
-    if not DEJURE_NS_STELLA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {DEJURE_NS_STELLA_FIXTURE}")
-    signals = _build_signals_from_fixture(DEJURE_NS_STELLA_FIXTURE)
+def test_dejure_dottrina_does_not_promote_on_ns_raccolta_fixture() -> None:
+    if not DEJURE_NS_RACCOLTA_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {DEJURE_NS_RACCOLTA_FIXTURE}")
+    signals = _build_signals_from_fixture(DEJURE_NS_RACCOLTA_FIXTURE)
     score = DejureDottrinaProfile.matches(signals)
-    assert score < 0.6, f"DT promoted on Stella raccolta: score {score}"
+    assert score < 0.6, f"DT promoted on the NS raccolta fixture: score {score}"
 
 
 @pytest.mark.slow

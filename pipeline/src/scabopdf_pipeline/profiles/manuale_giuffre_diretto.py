@@ -2,7 +2,7 @@
 
 Fifth real corpus plugin of the project. Handles the v30
 manual, 25th edition (Giuffrè Francis Lefebvre,
-2021, ISBN 9788828829546) — see ``docs/analysis/ANALYSIS_TORRENTE_SCHLESINGER.md``
+2021) — see the v30 analysis in ``docs/analysis/``
 for the editorial analysis the plugin is built against. The plugin is
 calibrated on the integrale 1559-page fixture
 ``pipeline/tests/fixtures/private/v30.pdf``.
