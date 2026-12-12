@@ -1,6 +1,6 @@
-"""Corpus plugin for the Zanichelli "Diritto delle imprese e delle società" manual.
+"""Corpus plugin for the Zanichelli legal manual — v27.
 
-First real corpus plugin of the project. Handles Patriarca-Benazzo
+First real corpus plugin of the project. Handles v27
 (Zanichelli, Editoria Giuridica, Torino, 2022) — see
 ``docs/analysis/ANALYSIS_PATRIARCA_BENAZZO.md`` for the editorial
 analysis the plugin is built against.
@@ -88,7 +88,7 @@ should match the prefix rather than the exact template.
 """
 
 CHAPTER_HEADING_PATTERN = re.compile(r"^Capitolo\s+[IVXLCDM]+")
-"""Regex for the H1 textual marker on Patriarca-Benazzo.
+"""Regex for the H1 textual marker on v27.
 
 Roman numerals up to ``MMM…``; the chapter title that often follows
 on a second physical line is concatenated to the heading by tier 1
@@ -97,7 +97,7 @@ not require a word boundary after the numerals.
 """
 
 SECTION_HEADING_PATTERN = re.compile(r"^Sezione\s+[A-Z]")
-"""Regex for the H2 textual marker on Patriarca-Benazzo.
+"""Regex for the H2 textual marker on v27.
 
 Single capital letter (A, B, C in the fixture; broader range for
 forward compatibility). No word boundary is required after the
@@ -163,10 +163,10 @@ CONFIDENCE_OUTLINE_ABSENT = 0.05
 """Confidence contribution when the PDF has no outline."""
 
 EXPECTED_PAGE_WIDTH = 481.89
-"""Expected page width of the Patriarca-Benazzo fixture, in points."""
+"""Expected page width of the v27 fixture, in points."""
 
 EXPECTED_PAGE_HEIGHT = 680.31
-"""Expected page height of the Patriarca-Benazzo fixture, in points."""
+"""Expected page height of the v27 fixture, in points."""
 
 PAGE_SIZE_TOLERANCE = 1.0
 """Tolerance (in points) for the page-size diagnostic."""
@@ -174,7 +174,7 @@ PAGE_SIZE_TOLERANCE = 1.0
 BODY_DOMINANCE_MIN_PERCENT = 70.0
 """Minimum dominance percentage of Times New Roman 11pt to credit the body marker.
 
-Patriarca-Benazzo measures 81 %; the threshold leaves headroom for
+v27 measures 81 %; the threshold leaves headroom for
 slightly different print runs of the same editorial pipeline.
 """
 
@@ -183,7 +183,7 @@ EN_DASH = "\u2013"
 
 Kept as an explicit escape so ruff's ``RUF001`` does not flag the
 character as ambiguous; the codepoint is the standard Unicode en-dash
-(U+2013), which is what the Patriarca typesetting actually emits in
+(U+2013), which is what the v27 typesetting actually emits in
 the JSON output read by Layer 2.
 """
 
@@ -193,7 +193,7 @@ _SOMMARIO_LABEL = "Sommario"
 _SUMMARY_SPLITTER = re.compile(rf"\s*{re.escape(EN_DASH)}\s*")
 """Regex that splits the chapter summary text on its en-dash separators.
 
-The separator inside Patriarca's typesetting is the en-dash padded by
+The separator inside v27's typesetting is the en-dash padded by
 single spaces; the regex is tolerant to slightly varying whitespace.
 """
 
@@ -204,7 +204,7 @@ _SUMMARY_ITEM_PATTERN = re.compile(
 
 ``number`` admits multi-level numerations (``"1.1"``, ``"2.3.4"``) for
 forward compatibility with future Zanichelli manuals, even though
-Patriarca only emits flat integers. ``re.DOTALL`` lets the title span
+v27 only emits flat integers. ``re.DOTALL`` lets the title span
 across a soft line break that the typesetter occasionally introduces
 inside a long entry; ``_INTERNAL_WHITESPACE`` then normalises it to a
 single space.
@@ -220,7 +220,7 @@ class _BlockView:
 
     Wraps the original ``Block``, its slice of spans and the
     concatenated text. ``primary_font`` and ``primary_size`` reflect
-    the first span: Patriarca headings and chapter summaries are
+    the first span: v27 headings and chapter summaries are
     monolithic single-font blocks, so the first span is enough to
     classify them. ``text`` is the concatenation of every span's text
     (without separators) — exactly the form ``Node.text`` will carry.
@@ -241,7 +241,7 @@ class _BlockView:
 
 
 class ManualeZanichelliGiuridicaProfile(ProfilePlugin):
-    """Corpus plugin for the Zanichelli "Diritto delle imprese e delle società" manual."""
+    """Corpus plugin for the Zanichelli legal manual — v27."""
 
     profile_id: ClassVar[str] = "manuale_zanichelli_giuridica"
     editorial_family: ClassVar[str] = "zanichelli"
@@ -256,7 +256,7 @@ class ManualeZanichelliGiuridicaProfile(ProfilePlugin):
 
     @classmethod
     def matches(cls, signals: ProfilingSignals) -> float:
-        """Score the document against the Patriarca-Benazzo diagnostic fingerprint.
+        """Score the document against the v27 diagnostic fingerprint.
 
         Five additive markers, weighted by how diagnostic they are.
         See module docstring for the editorial rationale.
@@ -299,7 +299,7 @@ class ManualeZanichelliGiuridicaProfile(ProfilePlugin):
         return score
 
     def get_categories(self) -> set[SemanticCategory]:
-        """Closed set of semantic categories the plugin may emit on Patriarca-Benazzo."""
+        """Closed set of semantic categories the plugin may emit on v27."""
         return {
             SemanticCategory.HEADING_1,
             SemanticCategory.HEADING_2,
@@ -316,7 +316,7 @@ class ManualeZanichelliGiuridicaProfile(ProfilePlugin):
         }
 
     def get_post_processing(self) -> list[str]:
-        """No post-processing steps: Patriarca is digitally typeset, no OCR cleanup needed."""
+        """No post-processing steps: v27 is digitally typeset, no OCR cleanup needed."""
         return []
 
     def get_layouts_disabled(self) -> list[DisabledLayout]:
@@ -394,7 +394,7 @@ class ManualeZanichelliGiuridicaProfile(ProfilePlugin):
         extraction: ExtractionResult,
         classified_blocks: list[ClassifiedBlock],
     ) -> Document:
-        """Pass-through: Patriarca-Benazzo has zero apparatus to resolve.
+        """Pass-through: v27 has zero apparatus to resolve.
 
         The editorial analysis confirms the manual carries no
         footnotes, no marginals, no example boxes and no inline

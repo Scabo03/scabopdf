@@ -1,7 +1,7 @@
-"""Corpus plugin for the UTET / Wolters Kluwer treatise series — Mosconi-Campiglio.
+"""Corpus plugin for the UTET / Wolters Kluwer treatise series — v26.
 
-Third real corpus plugin of the project. Handles the Mosconi-Campiglio
-"Diritto internazionale privato e processuale — Volume I" (UTET
+Third real corpus plugin of the project. Handles the v26
+treatise, Volume I (UTET
 Giuridica / Wolters Kluwer Italia, 11th edition, 2024) — see
 ``docs/analysis/ANALYSIS_MOSCONI_CAMPIGLIO.md`` for the editorial
 analysis the plugin is built against.
@@ -13,14 +13,14 @@ that bind body mentions to the footnotes at the bottom of the page.
 The editorial pipeline (Adobe InDesign CS6 + PDF Library 10.0.1) and
 the typographic family (``TimesTenLTStd``) are shared with the
 :class:`scabopdf_pipeline.profiles.compendio_utet.CompendioUtetProfile`
-plugin (Tesauro Compendio) but the two prodotti editoriali are
-structurally opposite: the Tesauro is a compendium with zero
-apparatus, the Mosconi is a treatise with apparato denso. The
+plugin (v32) but the two prodotti editoriali are
+structurally opposite: the v32 is a compendium with zero
+apparatus, the v26 is a treatise with apparato denso. The
 ``matches()`` discriminators on both plugins are deliberately
-symmetric: the Tesauro penalises apparato heavy with ``-0.30`` to stay
-below the dispatcher threshold on Mosconi, and this plugin penalises
+symmetric: the v32 penalises apparato heavy with ``-0.30`` to stay
+below the dispatcher threshold on v26, and this plugin penalises
 apparato assente by the same amount to stay below the threshold on
-the Tesauro.
+the v32.
 
 Heading levels.
 
@@ -36,13 +36,13 @@ Heading levels.
   12.0pt that follows. The Italian ordinal is preserved verbatim (e.g.
   ``"Capitolo Primo. NOZIONE E OGGETTO DEL DIRITTO INTERNAZIONALE
   PRIVATO E PROCESSUALE"``). The ordinal whitelist is closed on the
-  Mosconi 11th edition (``primo..settimo``); future editions will add
+  v26 11th edition (``primo..settimo``); future editions will add
   entries if needed.
 - **HEADING_3 — paragraph numerato.** Composite block: a short
   ``TimesTenLTStd-Roman`` 10.5pt span carrying ``"<n>."`` followed by a
   ``TimesTenLTStd-Bold`` 10.5pt span carrying the title. Numerazione
   restarts at 1 in each chapter; 148 paragraphs in total per
-  Mosconi-Campiglio 11th edition.
+  v26 11th edition.
 
 Apparatus.
 
@@ -55,11 +55,11 @@ Apparatus.
   :meth:`refine_reconstruction` fuses such continuations into the
   preceding NOTE. Cross-page note merging is performed by the tier 1
   resolver in :mod:`scabopdf_pipeline.apparatus.resolver` and needs no
-  plugin override on Mosconi.
+  plugin override on v26.
 - **MARGINAL_HEADING — marginal mini-title.** Block whose first span
   is ``TimesTenLTStd-Roman`` 7.0pt with the block bbox sitting against
   either the left margin (``x0 < 80``) or the right margin
-  (``x0 > 370``). 593 marginals in total per Mosconi-Campiglio 11th
+  (``x0 > 370``). 593 marginals in total per v26 11th
   edition, roughly 13 % of which the typesetter split across two
   consecutive nodes by a ``...`` continuation marker. The marginal
   ellipsis recomposition is performed in the
@@ -71,9 +71,9 @@ Apparatus.
   matter index minimum (100 characters) and not opening with one of
   the index section keywords (``Sezione``, ``Capitolo``, ``Parte``,
   ``Premessa``, ``Indice``, ``Abbreviazioni``). 420 boxes in total per
-  Mosconi-Campiglio 11th edition, the most extreme apparatus density
+  v26 11th edition, the most extreme apparatus density
   in the project.
-- **CROSS_REFERENCE — inline footnote marker.** Mosconi superscripts
+- **CROSS_REFERENCE — inline footnote marker.** v26 superscripts
   the footnote number inline inside the body text using a
   ``TimesTenLTStd-Roman`` span at 5.2pt or 5.8pt with PyMuPDF's
   ``SUPERSCRIPT`` flag (bit 0) set. The tier 1 generic classifier
@@ -89,15 +89,15 @@ Apparatus.
   :mod:`scabopdf_pipeline.apparatus.resolver` picks up the synthetic
   ``CROSS_REFERENCE`` nodes and binds each to its target NOTE within
   the scope of the nearest HEADING_2 ancestor (the chapter, in
-  Mosconi). The digit duplication is harmless: Layer 2 can render
+  v26). The digit duplication is harmless: Layer 2 can render
   either source.
 
 Artifacts.
 
 - **ARTIFACT_STAMP — editorial-proof watermark.** The InDesign
   filename pattern (``\\d+_<label>\\.indb?``) and the date/time pattern
-  (``dd/mm/yy H:MM``) inherited from the Tesauro plugin (commit
-  ``c7840ef``) cover the Mosconi front matter watermarks too: stamps
+  (``dd/mm/yy H:MM``) inherited from the v32 plugin (commit
+  ``c7840ef``) cover the v26 front matter watermarks too: stamps
   like ``265955_Terza_Bozza.indb`` and ``13/06/24 3:39 PM``. The
   rescue codepath that promotes ``ARTIFACT_FOOTER`` to
   ``ARTIFACT_STAMP`` when the text matches the stamp regex is the
@@ -110,14 +110,14 @@ Pipeline integration.
   dehyphenator handles end-of-line word hyphenations in the body and
   in the notes; the marginal ellipsis recomposition fuses the 13 %
   of marginals split across pages.
-- ``get_layouts_disabled`` returns the empty list. Mosconi is the
+- ``get_layouts_disabled`` returns the empty list. v26 is the
   first plugin in the project that exercises every layout the
   reader-side renderer offers: Layout 1 (linear prose), Layout 2
   (notes pinned), Layout 3 (marginal columns), Layout 4 (Dottrina
   with inline footnote markers).
 - ``refine_apparatus`` is pass-through. The five tier 1 resolvers in
   :mod:`scabopdf_pipeline.apparatus.resolver` already do the work
-  Mosconi needs: cross-page NOTE merging
+  v26 needs: cross-page NOTE merging
   (``_resolve_cross_page_note_merging``), inline ``CROSS_REFERENCE``
   binding to NOTE within HEADING_2 scope (``_resolve_cross_references``)
   and ``MARGINAL_HEADING`` body anchoring
@@ -133,7 +133,7 @@ classified as the ``"Capitolo <ord>"`` half and the title half of a
 chapter heading pair, so that :meth:`refine_reconstruction` can fuse
 the two consecutive ``HEADING_2`` siblings into a single node
 carrying the combined text and both ``block_indices``. This mirrors
-the convention established by the Tesauro plugin.
+the convention established by the v32 plugin.
 
 Closed warning vocabulary, prefixed ``plugin:utet_wolterskluwer:``.
 """
@@ -185,7 +185,7 @@ ITALIAN_ORDINALS: tuple[str, ...] = (
     "sesto",
     "settimo",
 )
-"""Closed list of Italian ordinals the Mosconi 11th edition chapter
+"""Closed list of Italian ordinals the v26 11th edition chapter
 headings use. Volume I of the manual is split into seven chapters; the
 whitelist is intentionally tight so that 12pt blocks carrying any
 other text — including the front matter headings — fall through the
@@ -206,7 +206,7 @@ case-insensitive flag covers minor casing drift across editions.
 _PARAGRAPH_NUMBER_PATTERN = re.compile(r"^\d+\.\s*$")
 """Pattern for the leading number-only span of a paragraph heading.
 
-In the Mosconi typesetting a paragraph heading opens with a short
+In the v26 typesetting a paragraph heading opens with a short
 ``TimesTenLTStd-Roman`` 10.5pt span carrying just ``"<n>."`` followed
 by a ``TimesTenLTStd-Bold`` 10.5pt span carrying the title. The
 pattern is anchored on both ends so that ``"1."`` matches but
@@ -228,7 +228,7 @@ _NOTE_MARKER_PATTERN = re.compile(r"^\s*\d+\.?\s")
 
 A note opens with a number followed by an optional ``"."`` and at
 least one whitespace character before the body. The dot is optional
-because the Mosconi typesetting renders the marker as the digit
+because the v26 typesetting renders the marker as the digit
 followed by an em-space (``\\u2002``) and the body text, without a
 literal ``"."`` in the PyMuPDF text layer. The pattern still admits
 the dotted form (``"5. Foo"``) so future UTET PDFs with that
@@ -242,7 +242,7 @@ the preceding NOTE.
 _STAMP_FILENAME_PATTERN = re.compile(r"^\d+_[A-Za-z0-9_]+\.indb?")
 """Pattern for the InDesign filename watermark.
 
-Same generalised pattern the Tesauro plugin uses (commit ``c7840ef``):
+Same generalised pattern the v32 plugin uses (commit ``c7840ef``):
 ``\\d+_<label>\\.indb`` or ``\\d+_<label>\\.indb`` covers UTET
 pre-print residue across both manuals.
 """
@@ -256,7 +256,7 @@ _FRONT_MATTER_INDEX_OPENERS = re.compile(
 )
 """Pattern that flags an italic-9.0pt block as front-matter index residue.
 
-The Mosconi front matter index (book pages 5-32) uses
+The v26 front matter index (book pages 5-32) uses
 ``TimesTenLTStd-Italic`` 9.0pt — the same signature as the
 ``EXAMPLE_BOX`` body — for the sub-section entries it lists. A
 candidate ``EXAMPLE_BOX`` block whose text opens with one of these
@@ -268,10 +268,10 @@ confirms the boxes never open that way.
 """
 
 BODY_FONT_PREFIX = "TimesTenLTStd"
-"""Font family prefix of the Mosconi body, headings and most apparatus."""
+"""Font family prefix of the v26 body, headings and most apparatus."""
 
 BODY_FONT_SIZE = 10.0
-"""Body size in points. Distinct from the Tesauro body size of 10.2."""
+"""Body size in points. Distinct from the v32 body size of 10.2."""
 
 PARAGRAPH_HEADING_SIZE = 10.5
 """Paragraph heading (HEADING_3) size in points."""
@@ -288,7 +288,7 @@ NOTE_BODY_SIZE = 8.0
 NOTE_MARKER_SIZE = 4.7
 """Nominal footnote marker (small leading number) size in points.
 
-The value reflects the dominant case in the Mosconi 11th edition; PyMuPDF
+The value reflects the dominant case in the v26 11th edition; PyMuPDF
 metrics drift across pages and editions, so the actual range admitted
 by :meth:`ManualeUtetWolterskluwerProfile._is_note` is
 ``[NOTE_MARKER_SIZE_MIN, NOTE_MARKER_SIZE_MAX]``.
@@ -311,7 +311,7 @@ EXAMPLE_BOX_SIZE = 9.0
 """Example box (EXAMPLE_BOX) size in points."""
 
 CROSS_REFERENCE_SIZES: frozenset[float] = frozenset({5.2, 5.8})
-"""Sizes (in points) at which Mosconi typesets inline superscript
+"""Sizes (in points) at which v26 typesets inline superscript
 cross-reference markers. PyMuPDF reports the size at either of these
 two values depending on the line; the plugin admits both.
 """
@@ -320,7 +320,7 @@ LEFT_MARGIN_X_THRESHOLD = 80.0
 """``bbox.x0`` upper bound for the left-margin marginal column.
 
 A 7.0pt block whose ``x0`` is below this threshold is on the left
-margin and qualifies as a marginal heading. The Mosconi body starts
+margin and qualifies as a marginal heading. The v26 body starts
 at ``x ≈ 87``; the threshold leaves a 7-pt cushion.
 """
 
@@ -328,7 +328,7 @@ RIGHT_MARGIN_X_THRESHOLD = 370.0
 """``bbox.x0`` lower bound for the right-margin marginal column.
 
 A 7.0pt block whose ``x0`` is above this threshold is on the right
-margin. The Mosconi body ends at ``x ≈ 413``; the threshold leaves a
+margin. The v26 body ends at ``x ≈ 413``; the threshold leaves a
 43-pt cushion for the marginal column.
 """
 
@@ -342,7 +342,7 @@ longest closed-list ordinal plus minor variants.
 CHAPTER_TITLE_TEXT_LIMIT = 200
 """Max text length for a candidate chapter-title block.
 
-The Mosconi chapter titles are short uppercase phrases. The cap
+The v26 chapter titles are short uppercase phrases. The cap
 discriminates against incidental 12.0pt blocks that carry more text
 (e.g. some front matter prose).
 """
@@ -375,7 +375,7 @@ BOLD_FLAG_BIT = 0x10
 
 Used to detect the Bold title span inside the composite ``HEADING_3``
 paragraph heading (number + bold title at 10.5pt). The chapter
-heading family in Mosconi is non-bold at 12.0pt for both number and
+heading family in v26 is non-bold at 12.0pt for both number and
 title, so the discriminator between chapter number and chapter title
 is purely textual (whether the text matches the chapter-number
 pattern), not typographic.
@@ -386,7 +386,7 @@ CONFIDENCE_BODY_DOMINANT = 0.40
 
 Sized to clear the 0.6 dispatcher threshold together with the
 apparatus-presence contributions. The threshold for body dominance is
-deliberately permissive: in apparatus-heavy documents like Mosconi
+deliberately permissive: in apparatus-heavy documents like v26
 the body share of total spans drops below the typical 70 %+ of a
 compendium, so a 25 % floor is used here.
 """
@@ -394,7 +394,7 @@ compendium, so a 25 % floor is used here.
 CONFIDENCE_FOOTNOTE_APPARATUS = 0.25
 """Confidence contribution when ``footnote_markers`` clears the apparatus threshold.
 
-The single strongest apparatus signal of the Mosconi profile: 965
+The single strongest apparatus signal of the v26 profile: 965
 footnote markers in volume I.
 """
 
@@ -404,7 +404,7 @@ CONFIDENCE_MARGINAL_APPARATUS = 0.15
 CONFIDENCE_BOX_APPARATUS = 0.10
 """Confidence contribution when ``italic_9pt_blocks`` clears the apparatus threshold.
 
-The signal proxies the ``EXAMPLE_BOX`` presence: Mosconi's 420 boxes
+The signal proxies the ``EXAMPLE_BOX`` presence: v26's 420 boxes
 are typeset in ``TimesTenLTStd-Italic`` 9.0pt, the apparatus-presence
 signature the profiling phase counts.
 """
@@ -416,15 +416,15 @@ CONFIDENCE_OUTLINE_ABSENT = 0.05
 """Confidence contribution when the PDF carries no outline.
 
 Wolters Kluwer / UTET PDFs typically have no outline; the bonus
-mirrors the Tesauro plugin.
+mirrors the v32 plugin.
 """
 
 CONFIDENCE_NO_APPARATUS_PENALTY = -0.30
 """Penalty when the document looks like a compendium instead of a treatise.
 
-Symmetric to the Tesauro plugin's
+Symmetric to the v32 plugin's
 :data:`scabopdf_pipeline.profiles.compendio_utet.CONFIDENCE_HAS_APPARATUS_PENALTY`:
-when every apparatus signal is zero the document is not a Mosconi
+when every apparatus signal is zero the document is not a v26
 treatise candidate and this plugin steps back. The score drops by 0.30
 so that even if the body and pipeline signals scored the maximum 0.55
 the final score lands at 0.25, safely below the 0.6 threshold.
@@ -435,14 +435,14 @@ BODY_DOMINANCE_MIN_PERCENT = 25.0
 
 Apparatus-heavy documents distribute their spans across many
 typographic signatures (body, notes, marginals, boxes, headings); the
-single most dominant signature on Mosconi is the body at roughly
+single most dominant signature on v26 is the body at roughly
 33 %. The threshold leaves headroom while still excluding documents
 where ``TimesTenLTStd`` is a minor incidental face.
 """
 
 # ``APPARATUS_PRESENCE_THRESHOLD`` was promoted to
 # :mod:`scabopdf_pipeline.profiling.typography_constants` (P-035).
-# Mosconi has 965/593/420 apparatus markers; the 50 floor leaves room
+# v26 has 965/593/420 apparatus markers; the 50 floor leaves room
 # for the treatise-vs-compendium discrimination on residual outliers.
 
 UTET_PRODUCER_FRAGMENT = "PDF Library"
@@ -461,7 +461,7 @@ editions of the same font; 0.3 is a conservative cushion.
 _BACK_MATTER_INDEX_COLUMN_MAX_WIDTH_PT = 250.0
 """Upper bound on the bbox width of a back-matter index column.
 
-The Mosconi 11th edition closes Vol. I with an ``Indice della
+The v26 11th edition closes Vol. I with an ``Indice della
 giurisprudenza`` typeset in two columns on pp.586-611. Each column
 measures ~159pt wide (left column ``x0=64``, right column ``x0=237``,
 both ending at the body-column right edge), well below the ~325pt of
@@ -474,7 +474,7 @@ calibrating fixture (52 blocks matched, 0 legitimate notes affected).
 _BACK_MATTER_INDEX_COLUMN_MIN_HEIGHT_PT = 300.0
 """Lower bound on the bbox height of a back-matter index column.
 
-Legitimate Mosconi footnotes sit at the bottom of a page above the
+Legitimate v26 footnotes sit at the bottom of a page above the
 ``ARTIFACT_FOOTER``: the empirical maximum height across all 1038
 NOTE-classified blocks of the calibrating fixture is well below 300pt
 (q3=49.5pt, max~250pt on the longest single-block legitimate note).
@@ -503,7 +503,7 @@ class _BlockView:
 
 
 class ManualeUtetWolterskluwerProfile(ProfilePlugin):
-    """Corpus plugin for the UTET / Wolters Kluwer treatise series — Mosconi-Campiglio 11th ed."""
+    """Corpus plugin for the UTET / Wolters Kluwer treatise series — v26 11th ed."""
 
     profile_id: ClassVar[str] = "manuale_utet_wolterskluwer"
     editorial_family: ClassVar[str] = "utet"
@@ -523,10 +523,10 @@ class ManualeUtetWolterskluwerProfile(ProfilePlugin):
 
     @classmethod
     def matches(cls, signals: ProfilingSignals) -> float:
-        """Score the document against the Mosconi-Campiglio fingerprint.
+        """Score the document against the v26 fingerprint.
 
         Six positive contributions and one apparatus-absence penalty,
-        deliberately symmetric to the Tesauro plugin's compendium
+        deliberately symmetric to the v32 plugin's compendium
         discrimination. See the module docstring for the editorial
         rationale.
         """
@@ -572,7 +572,7 @@ class ManualeUtetWolterskluwerProfile(ProfilePlugin):
         return max(0.0, score)
 
     def get_categories(self) -> set[SemanticCategory]:
-        """Closed set of categories the plugin may emit on Mosconi-Campiglio."""
+        """Closed set of categories the plugin may emit on v26."""
         return {
             SemanticCategory.HEADING_1,
             SemanticCategory.HEADING_2,
@@ -592,7 +592,7 @@ class ManualeUtetWolterskluwerProfile(ProfilePlugin):
         }
 
     def get_post_processing(self) -> list[str]:
-        """Return the ordered list of post-processing step IDs for Mosconi.
+        """Return the ordered list of post-processing step IDs for v26.
 
         Two steps in sequence: end-of-line word de-hyphenation against
         the Italian lexicon, then marginal-ellipsis recomposition for
@@ -601,7 +601,7 @@ class ManualeUtetWolterskluwerProfile(ProfilePlugin):
         return ["dehyphenate_with_log", "recompose_marginal_ellipsis"]
 
     def get_layouts_disabled(self) -> list[DisabledLayout]:
-        """No layout is disabled: Mosconi exercises every Layer 2 layout.
+        """No layout is disabled: v26 exercises every Layer 2 layout.
 
         The manual has the full editorial apparatus that Layer 2 was
         designed for: inline cross-reference markers binding the body
@@ -674,7 +674,7 @@ class ManualeUtetWolterskluwerProfile(ProfilePlugin):
 
         1. Fuse adjacent ``HEADING_2`` siblings registered as a chapter
            number / title pair into a single node (same pattern as the
-           Tesauro plugin).
+           v32 plugin).
         2. Mint synthetic ``CROSS_REFERENCE`` nodes as siblings after
            every BODY node that carries inline superscript-digit spans
            in its underlying extraction block. The synthetic node IDs
@@ -718,13 +718,13 @@ class ManualeUtetWolterskluwerProfile(ProfilePlugin):
         extraction: ExtractionResult,
         classified_blocks: list[ClassifiedBlock],
     ) -> Document:
-        """Pass-through: the five tier 1 resolvers cover every Mosconi case.
+        """Pass-through: the five tier 1 resolvers cover every v26 case.
 
         The generic ``_resolve_cross_page_note_merging``,
         ``_resolve_cross_references`` (scoped to the nearest
-        ``HEADING_2`` ancestor, which is the chapter in Mosconi),
+        ``HEADING_2`` ancestor, which is the chapter in v26),
         ``_resolve_marginal_positions`` and ``_resolve_marginal_glosses``
-        already produce the correct bindings on the Mosconi document
+        already produce the correct bindings on the v26 document
         tree. The plugin has no profile-specific apparatus refinement
         to add and returns the document unchanged.
         """
@@ -861,7 +861,7 @@ class ManualeUtetWolterskluwerProfile(ProfilePlugin):
     def _is_paragraph_heading(view: _BlockView) -> bool:
         """A paragraph heading opens with a 10.5pt number span.
 
-        The Mosconi typesetting puts the number in a non-bold
+        The v26 typesetting puts the number in a non-bold
         ``TimesTenLTStd-Roman`` 10.5pt span and the title in a bold
         ``TimesTenLTStd-Bold`` 10.5pt span. Both are required to be
         present: a bare number block without a following bold title is
@@ -969,7 +969,7 @@ class ManualeUtetWolterskluwerProfile(ProfilePlugin):
         downstream cross-page note merging resolver in
         :mod:`apparatus.resolver` chains every index column back to
         the most recent legitimate footnote, producing a single NOTE
-        Node of >100k chars (Mosconi outlier ``node_3479`` on the
+        Node of >100k chars (v26 outlier ``node_3479`` on the
         2026-05-19 panoramica). Detection is delegated to
         :meth:`_is_back_matter_index_column`; the guarded blocks fall
         through ``_reclassify`` to UNCLASSIFIED.

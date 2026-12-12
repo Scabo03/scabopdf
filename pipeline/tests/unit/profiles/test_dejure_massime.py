@@ -281,7 +281,7 @@ def test_matches_penalises_marginal_apparatus() -> None:
     assert DejureMassimeProfile.matches(clean) > DejureMassimeProfile.matches(apparatus)
 
 
-def test_matches_zero_on_torrente_signature() -> None:
+def test_matches_zero_on_v30_signature() -> None:
     signals = _massime_signals(
         body_family="MScotchRoman",
         body_size=11.47,

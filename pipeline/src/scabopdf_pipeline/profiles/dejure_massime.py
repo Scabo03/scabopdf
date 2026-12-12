@@ -38,8 +38,8 @@ The plugin extends the ScaboPDF profile vocabulary along three new
 dimensions that no prior plugin exercised:
 
 - **First plugin operating on a flat list of repeating records.**
-  Prior plugins target either hierarchical legal manuals (Patriarca,
-  Tesauro, Mosconi, Mandrioli, Torrente, Marrone) or single-document
+  Prior plugins target either hierarchical legal manuals (v27,
+  v32, v26, v17-v20, v30, v24) or single-document
   academic notes (DeJure NS). Massime is the first corpus whose
   primary semantic unit is a **flat sequence of homogeneous records**
   with no hierarchical relationship between them — each massima is
@@ -68,8 +68,8 @@ dimensions that no prior plugin exercised:
 
 - **No structural transformation in refine_reconstruction.** Unlike
   every prior corpus plugin which performs at least one tree mutation
-  in :meth:`refine_reconstruction` (chapter pair promotion in Mosconi,
-  body+notes split in Mandrioli/BIC, multi-sibling notes consolidation
+  in :meth:`refine_reconstruction` (chapter pair promotion in v26,
+  body+notes split in v17-v20/BIC, multi-sibling notes consolidation
   in NS, etc.), the MM plugin's :meth:`refine_reconstruction` is a
   pass-through: the tier 1 tree already places the six MASSIMA Nodes
   as flat siblings at root, and no synthetic Node minting, no merge
@@ -403,8 +403,8 @@ typographic signature above the body-share floor.
 
 The single strongest discriminator of the DeJure Aspose pipeline:
 no other corpus in the project uses Arial as its body family
-(Patriarca → Times-New-Roman, Tesauro/Mosconi → TimesTenLTStd,
-Mandrioli → SimonciniGaramondStd, Torrente → MScotchRoman, BIC →
+(v27 → Times-New-Roman, v32/v26 → TimesTenLTStd,
+v17-v20 → SimonciniGaramondStd, v30 → MScotchRoman, BIC →
 Verdana). A document whose body is Arial is a DeJure candidate.
 """
 
@@ -469,7 +469,7 @@ heading apparatus.
 
 DeJure MM documents have zero marginal headings (they are flat
 record-style documents with no apparatus). A document with hundreds
-of marginal headings is a Torrente, Mosconi or Mandrioli manual and
+of marginal headings is a v30, v26 or v17-v20 manual and
 the plugin must step back.
 """
 

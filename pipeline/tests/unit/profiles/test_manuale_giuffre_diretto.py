@@ -1,4 +1,4 @@
-"""Unit tests for the manuale_giuffre_diretto corpus plugin (Torrente-Schlesinger)."""
+"""Unit tests for the manuale_giuffre_diretto corpus plugin (v30)."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ SERIF_FLAG = 0x04
 # Helpers
 
 
-def _torrente_signals(
+def _v30_signals(
     *,
     body_size: float = BODY_SIZE,
     body_dominance: float = 62.0,
@@ -190,28 +190,26 @@ def test_class_attributes() -> None:
 # matches() — score and symmetric discrimination
 
 
-def test_matches_full_torrente_fingerprint_clears_threshold() -> None:
-    """A complete Torrente fingerprint scores at or near the maximum."""
-    score = ManualeGiuffreDirectoProfile.matches(_torrente_signals())
+def test_matches_full_v30_fingerprint_clears_threshold() -> None:
+    """A complete v30 fingerprint scores at or near the maximum."""
+    score = ManualeGiuffreDirectoProfile.matches(_v30_signals())
     # 0.35 (body) + 0.25 (marginal) + 0.15 (filigree) + 0.10 (parte) + 0.05 (PDFsharp) = 0.90
     assert score == pytest.approx(0.90)
     assert score >= 0.6
 
 
-def test_matches_minimal_torrente_signals_still_clears_threshold() -> None:
+def test_matches_minimal_v30_signals_still_clears_threshold() -> None:
     """The body + marginal + filigree combination alone clears 0.6."""
-    signals = _torrente_signals(
-        include_parte_family=False, producer="", creator="", has_outline=False
-    )
+    signals = _v30_signals(include_parte_family=False, producer="", creator="", has_outline=False)
     score = ManualeGiuffreDirectoProfile.matches(signals)
     # 0.35 + 0.25 + 0.15 = 0.75 — clears threshold.
     assert score == pytest.approx(0.75)
     assert score >= 0.6
 
 
-def test_matches_on_patriarca_like_signals_stays_below_threshold() -> None:
+def test_matches_on_v27_like_signals_stays_below_threshold() -> None:
     """Times-New-Roman body with Zanichelli outline does not clear 0.6."""
-    signals = _torrente_signals(
+    signals = _v30_signals(
         body_family="Times New Roman",
         include_filigree=False,
         include_parte_family=False,
@@ -227,9 +225,9 @@ def test_matches_on_patriarca_like_signals_stays_below_threshold() -> None:
     assert score == pytest.approx(0.0)
 
 
-def test_matches_on_tesauro_like_signals_stays_below_threshold() -> None:
+def test_matches_on_v32_like_signals_stays_below_threshold() -> None:
     """TimesTenLTStd compendium scores at 0 via the body-family penalty."""
-    signals = _torrente_signals(
+    signals = _v30_signals(
         body_family="TimesTenLTStd",
         include_filigree=False,
         include_parte_family=False,
@@ -243,13 +241,13 @@ def test_matches_on_tesauro_like_signals_stays_below_threshold() -> None:
     assert score == pytest.approx(0.0)
 
 
-def test_matches_on_mosconi_like_signals_stays_below_threshold() -> None:
+def test_matches_on_v26_like_signals_stays_below_threshold() -> None:
     """TimesTenLTStd treatise with apparato denso does not clear threshold.
 
     The body-family penalty (-0.20) plus the traditional-notes penalty
     (-0.30) net out the marginal apparatus and the producer signals.
     """
-    signals = _torrente_signals(
+    signals = _v30_signals(
         body_family="TimesTenLTStd",
         include_filigree=False,
         include_parte_family=False,
@@ -263,9 +261,9 @@ def test_matches_on_mosconi_like_signals_stays_below_threshold() -> None:
     assert score < 0.6
 
 
-def test_matches_on_mandrioli_like_signals_stays_below_threshold() -> None:
+def test_matches_on_v19_like_signals_stays_below_threshold() -> None:
     """SimonciniGaramondStd dense-apparatus document fails the threshold."""
-    signals = _torrente_signals(
+    signals = _v30_signals(
         body_family="SimonciniGaramondStd",
         include_filigree=False,
         include_parte_family=False,
@@ -278,9 +276,9 @@ def test_matches_on_mandrioli_like_signals_stays_below_threshold() -> None:
     assert score < 0.6
 
 
-def test_matches_on_marotta_like_signals_stays_below_threshold() -> None:
+def test_matches_on_v23_like_signals_stays_below_threshold() -> None:
     """TimesNewRomanPSMT Roman-law monograph fails the threshold."""
-    signals = _torrente_signals(
+    signals = _v30_signals(
         body_family="TimesNewRomanPSMT",
         include_filigree=False,
         include_parte_family=False,
@@ -297,9 +295,9 @@ def test_matches_on_marotta_like_signals_stays_below_threshold() -> None:
 
 def test_matches_pdf_with_traditional_notes_loses_30pt_penalty() -> None:
     """A document with footnote_markers above threshold takes the
-    symmetric penalty even if other Torrente signals are present.
+    symmetric penalty even if other v30 signals are present.
     """
-    signals = _torrente_signals(footnote_markers=1000)
+    signals = _v30_signals(footnote_markers=1000)
     score = ManualeGiuffreDirectoProfile.matches(signals)
     # 0.35 + 0.25 + 0.15 + 0.10 + 0.05 - 0.30 = 0.60. Just at threshold;
     # this asserts the penalty applied.
@@ -308,7 +306,7 @@ def test_matches_pdf_with_traditional_notes_loses_30pt_penalty() -> None:
 
 def test_matches_body_below_dominance_floor_loses_body_signal() -> None:
     """A MScotchRoman body below 40% dominance triggers the other-body penalty."""
-    signals = _torrente_signals(body_dominance=20.0)
+    signals = _v30_signals(body_dominance=20.0)
     score = ManualeGiuffreDirectoProfile.matches(signals)
     # -0.20 (other body penalty fires because no MScotchRoman cleared floor)
     # + 0.25 + 0.15 + 0.10 + 0.05 = 0.35
@@ -316,7 +314,7 @@ def test_matches_body_below_dominance_floor_loses_body_signal() -> None:
 
 
 def test_matches_without_pdfsharp_producer_drops_5pt() -> None:
-    signals = _torrente_signals(producer="Other", creator="Other")
+    signals = _v30_signals(producer="Other", creator="Other")
     score = ManualeGiuffreDirectoProfile.matches(signals)
     # 0.35 + 0.25 + 0.15 + 0.10 + 0 = 0.85
     assert score == pytest.approx(0.85)
@@ -324,7 +322,7 @@ def test_matches_without_pdfsharp_producer_drops_5pt() -> None:
 
 def test_matches_clamps_at_zero_floor() -> None:
     """Negative-summed signals clamp at 0.0, never below."""
-    signals = _torrente_signals(
+    signals = _v30_signals(
         body_family="OtherFont",
         include_filigree=False,
         include_parte_family=False,

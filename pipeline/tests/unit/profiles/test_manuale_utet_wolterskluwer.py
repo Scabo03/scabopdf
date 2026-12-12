@@ -1,4 +1,4 @@
-"""Unit tests for the manuale_utet_wolterskluwer corpus plugin (Mosconi-Campiglio)."""
+"""Unit tests for the manuale_utet_wolterskluwer corpus plugin (v26)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ SUPERSCRIPT_FLAG = 0x01
 # Helpers
 
 
-def _mosconi_signals(
+def _v26_signals(
     *,
     body_size: float = BODY_FONT_SIZE,
     body_dominance: float = 33.0,
@@ -69,7 +69,7 @@ def _mosconi_signals(
 
 
 class _SpanBuilder:
-    """Build a list of Span objects with reasonable Mosconi defaults."""
+    """Build a list of Span objects with reasonable v26 defaults."""
 
     def __init__(self) -> None:
         self._spans: list[Span] = []
@@ -151,23 +151,23 @@ def test_class_attributes() -> None:
 # matches()
 
 
-def test_matches_full_mosconi_fingerprint_clears_threshold() -> None:
-    """A complete Mosconi fingerprint scores at or near the maximum."""
-    score = ManualeUtetWolterskluwerProfile.matches(_mosconi_signals())
+def test_matches_full_v26_fingerprint_clears_threshold() -> None:
+    """A complete v26 fingerprint scores at or near the maximum."""
+    score = ManualeUtetWolterskluwerProfile.matches(_v26_signals())
     assert score == pytest.approx(1.00)
     assert score >= 0.6
 
 
-def test_matches_score_on_tesauro_like_signals_stays_below_threshold() -> None:
-    """A Tesauro-like document (body 10.2pt, zero apparatus) stays below 0.6.
+def test_matches_score_on_v32_like_signals_stays_below_threshold() -> None:
+    """A v32-like document (body 10.2pt, zero apparatus) stays below 0.6.
 
-    This is the symmetric discrimination axis to the Tesauro plugin's
-    apparatus-presence penalty. The body is at 10.2pt (Tesauro size),
-    not 10.0pt (Mosconi size), so the body bonus does not fire; and
+    This is the symmetric discrimination axis to the v32 plugin's
+    apparatus-presence penalty. The body is at 10.2pt (v32 size),
+    not 10.0pt (v26 size), so the body bonus does not fire; and
     all apparatus counts are zero, so the apparatus bonuses do not
     fire and the no-apparatus penalty does.
     """
-    signals = _mosconi_signals(
+    signals = _v26_signals(
         body_size=10.2,
         footnote_markers=0,
         marginal_headings=0,
@@ -177,7 +177,7 @@ def test_matches_score_on_tesauro_like_signals_stays_below_threshold() -> None:
     assert score < 0.6
 
 
-def test_matches_score_on_patriarca_like_signals_is_zero() -> None:
+def test_matches_score_on_v27_like_signals_is_zero() -> None:
     """A Times New Roman document with zero apparatus scores at the floor."""
     fonts = [FontDominance(family="TimesNewRoman", size=11.0, dominance_percent=81.0)]
     signals = ProfilingSignals(
@@ -211,8 +211,8 @@ def test_matches_missing_body_signal_drops_below_threshold() -> None:
 
 
 def test_matches_only_footnotes_still_clears_threshold() -> None:
-    """A Mosconi-like document with footnotes but no marginals or boxes still wins."""
-    signals = _mosconi_signals(marginal_headings=0, italic_9pt_blocks=0)
+    """A v26-like document with footnotes but no marginals or boxes still wins."""
+    signals = _v26_signals(marginal_headings=0, italic_9pt_blocks=0)
     score = ManualeUtetWolterskluwerProfile.matches(signals)
     # 0.40 + 0.25 + 0 + 0 + 0.05 + 0.05 = 0.75
     assert score == pytest.approx(0.75)
@@ -234,7 +234,7 @@ def test_matches_clamps_negative_score_to_zero() -> None:
 
 def test_matches_below_apparatus_threshold_does_not_credit_signal() -> None:
     """Apparatus counts below the threshold (50) do not award the bonus."""
-    signals = _mosconi_signals(
+    signals = _v26_signals(
         footnote_markers=10,
         marginal_headings=10,
         italic_9pt_blocks=10,
@@ -267,7 +267,7 @@ def test_get_categories_includes_apparatus_categories() -> None:
 
 
 def test_get_categories_excludes_legal_code_specific_categories() -> None:
-    """Mosconi is a treatise; categories specific to legal codes must not appear."""
+    """v26 is a treatise; categories specific to legal codes must not appear."""
     plugin = ManualeUtetWolterskluwerProfile()
     categories = plugin.get_categories()
     forbidden = {
@@ -287,7 +287,7 @@ def test_get_post_processing_declares_both_steps() -> None:
 
 
 def test_get_layouts_disabled_returns_empty() -> None:
-    """Mosconi exercises every Layer 2 layout."""
+    """v26 exercises every Layer 2 layout."""
     plugin = ManualeUtetWolterskluwerProfile()
     assert plugin.get_layouts_disabled() == []
 

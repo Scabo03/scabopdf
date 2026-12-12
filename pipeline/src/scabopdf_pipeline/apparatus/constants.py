@@ -31,8 +31,8 @@ The captured group is the marker number.
 
 Promoted to Layer 1 by the Promotion Analysis Fase 1 (P-014). Plugins
 whose marker has a different shape (e.g. ``r"^\\s*\\(\\d+\\)"`` for the
-Mandrioli plugin admitting leading whitespace, ``r"^\\s*\\d+\\.?\\s"`` for
-the Mosconi plugin) keep their own pattern at module level and the
+v17-v20 plugin admitting leading whitespace, ``r"^\\s*\\d+\\.?\\s"`` for
+the v26 plugin) keep their own pattern at module level and the
 divergence is documented in the plugin docstring.
 """
 
@@ -45,7 +45,7 @@ and not the inner pairs of a longer numeric literal. Used by the
 dejure_nota_sentenza and dejure_dottrina plugins for inline CR minting.
 
 Promoted to Layer 1 by the Promotion Analysis Fase 1 (P-014). The
-Mandrioli plugin's variant adds two more negative look-behinds for the
+v17-v20 plugin's variant adds two more negative look-behinds for the
 ``p. N`` page-reference pattern and is kept plugin-local; a future
 generalisation could parameterise the exclusion list and unify the
 two regexes.

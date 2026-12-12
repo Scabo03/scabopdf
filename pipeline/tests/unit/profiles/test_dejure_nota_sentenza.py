@@ -257,7 +257,7 @@ def test_matches_penalises_marginal_apparatus() -> None:
     assert score_clean > score_apparatus
 
 
-def test_matches_returns_zero_on_torrente_signature() -> None:
+def test_matches_returns_zero_on_v30_signature() -> None:
     signals = _dejure_signals(
         body_family="MScotchRoman",
         body_size=11.47,
@@ -387,7 +387,7 @@ def test_is_metadata_block_accepts_full_metadata() -> None:
         [
             _make_span("Fonte: Diritto & Giustizia, fasc.107, 2024", size=BANNER_SIZE),
             _make_span("Nota a: Cass. pen. n.22587", size=BANNER_SIZE),
-            _make_span("Autori: Fabio Piccioni", size=BANNER_SIZE),
+            _make_span("Autori: Mario Rossi", size=BANNER_SIZE),
         ]
     )
     assert DejureNotaSentenzaProfile._is_metadata_block(view)
@@ -743,7 +743,7 @@ def test_decompose_metadata_preserves_aspose_artefacts() -> None:
         text=(
             "Fonte: Responsabilita' Civile e Previdenza, fasc.4, 2024, pag. 1276"
             "Nota a: Cassazione penale , 18 aprile 2024, n.22587, sez. IV"
-            "Autori: Fabio Piccioni"
+            "Autori: Mario Rossi"
         ),
     )
     document = Document(root=(host,))
@@ -1349,7 +1349,7 @@ def test_matches_letter_geometry_with_landscape_fails() -> None:
     assert score < 0.8
 
 
-def test_matches_marotta_like_does_not_promote() -> None:
+def test_matches_v23_like_does_not_promote() -> None:
     signals = _dejure_signals(
         body_family="TimesNewRomanPSMT",
         body_size=11.0,

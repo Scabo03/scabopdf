@@ -1,23 +1,23 @@
-"""Corpus plugin for the Giuffrè diretto manual series — Torrente-Schlesinger.
+"""Corpus plugin for the Giuffrè diretto manual series — v30.
 
-Fifth real corpus plugin of the project. Handles the Torrente-Schlesinger
-"Manuale di diritto privato" 25th edition (Giuffrè Francis Lefebvre,
+Fifth real corpus plugin of the project. Handles the v30
+manual, 25th edition (Giuffrè Francis Lefebvre,
 2021, ISBN 9788828829546) — see ``docs/analysis/ANALYSIS_TORRENTE_SCHLESINGER.md``
 for the editorial analysis the plugin is built against. The plugin is
 calibrated on the integrale 1559-page fixture
-``pipeline/tests/fixtures/private/torrente_schlesinger.pdf``.
+``pipeline/tests/fixtures/private/v30.pdf``.
 
 The manual is structurally the most complex in the project to date and
 extends the ScaboPDF profile vocabulary along eight new dimensions:
 
 - **MScotchRoman + TimesNewRomanPS-BoldMT typographic system**, a family
-  pair never seen in the four prior plugins (Patriarca uses Times-New-Roman
-  with a Zanichelli outline, Tesauro/Mosconi use TimesTenLTStd from the
-  UTET/Wolters Kluwer pipeline, Mandrioli uses SimonciniGaramondStd from
+  pair never seen in the four prior plugins (v27 uses Times-New-Roman
+  with a Zanichelli outline, v32/v26 use TimesTenLTStd from the
+  UTET/Wolters Kluwer pipeline, v17-v20 uses SimonciniGaramondStd from
   Giappichelli);
 - **a four-level heading hierarchy** PARTE TEMATICA → CAPITOLO →
   SOTTO-SEZIONE → § PARAGRAFO, the first profile in the project that
-  uses every available HEADING_N rank. Mandrioli emits HEADING_1..4
+  uses every available HEADING_N rank. v17-v20 emits HEADING_1..4
   too but with sparser coverage across volumes;
 - **CAPITOLO recognised via the same small-caps three-span pattern
   that the Giappichelli plugin established** — ``("C", 11.47pt) +
@@ -48,8 +48,8 @@ extends the ScaboPDF profile vocabulary along eight new dimensions:
 
   Each match is materialised as a synthetic ``CROSS_REFERENCE`` Node
   appended as a sibling immediately after the originating BODY Node,
-  following the minting convention introduced by the Mosconi plugin
-  (commit ``265e6d9``) and reused by the Mandrioli plugin (commit
+  following the minting convention introduced by the v26 plugin
+  (commit ``265e6d9``) and reused by the v17-v20 plugin (commit
   ``6ee8efa``). The full marker text is preserved as the synthetic
   Node's ``text`` (``"§ 130"``, ``"art. 476 c.c."``, ``"Cass. 19
   luglio 2019 n. 19504"``) so that Layer 2 can distinguish the
@@ -59,10 +59,10 @@ extends the ScaboPDF profile vocabulary along eight new dimensions:
   internal target) and filters the tier 1 generic resolver's noisy
   ``unparseable_cross_reference_*`` warnings on every minted Node
   (they fail the generic ``CROSS_REF_DIGITS_REGEX`` because the
-  Torrente marker is never a pure digit);
+  v30 marker is never a pure digit);
 - **global-document scope for the § N binding**, in contrast to the
   scope-locale (HEADING_2 ancestor) scope used by every prior plugin.
-  The Torrente numbers paragrafi continuously from 1 to 693 across
+  The v30 numbers paragrafi continuously from 1 to 693 across
   the whole manual (plus 17 ``-bis``/``-ter`` variants), so a
   ``§ 130`` reference is an anchor into the unique HEADING_4 node
   whose marker is ``130`` regardless of which CAPITOLO it sits
@@ -185,7 +185,7 @@ Apparatus.
   to their HEADING_4 target in :meth:`refine_apparatus` via a
   marker → node_id index built over the whole document tree
   (overriding the tier 1 generic scope to HEADING_2 ancestor, which
-  would systematically fail on Torrente given the manual's
+  would systematically fail on v30 given the manual's
   continuative numbering); the ``art.`` and ``Cass.`` synthetic
   Nodes have no internal binding target and remain with empty
   ``apparatus_refs``.
@@ -209,7 +209,7 @@ Artifacts.
   keywords. 1558 occurrences across the body pages.
 - **ARTIFACT_RUNNING_HEADER** — caught by tier 1 generic
   ``header_zone`` heuristic (top 8% of page, low character count).
-  The Torrente page header is ``"<title parte> <num pagina libro>
+  The v30 page header is ``"<title parte> <num pagina libro>
   [§ N]"`` at MScotchRoman-Italic 11.47pt y ≈ 44-56; the plugin
   could in principle classify it as ``ARTIFACT_PAGE_HEADER`` (the
   semantically more precise category) but the v1 decision keeps the
@@ -251,13 +251,13 @@ Pipeline integration.
   rules); the generic dehyphenator with Italian lexicon recovers
   the unbroken word forms. No ``merge_cross_page_notes`` is declared
   because the manual has zero traditional notes; no
-  ``recompose_marginal_ellipsis`` because Torrente marginals are
+  ``recompose_marginal_ellipsis`` because v30 marginals are
   short single-line mini-headings without typographic continuation
   markers.
 - :meth:`get_layouts_disabled` returns ``[DisabledLayout(layout="L4",
   reason=...)]``. Layout 4 (Dottrina Inline) is the
   inline-footnote-marker rendering mode designed for treatises with
-  traditional footnote apparatus. The Torrente has zero such
+  traditional footnote apparatus. The v30 has zero such
   apparatus: every reference is inline in the body text and the
   apparatus categories the manual exposes are MARGINAL_HEADING
   (mini-titoletti, semantically distinct from notes) and synthetic
@@ -271,7 +271,7 @@ Pipeline integration.
   Document's warnings tuple to drop the tier 1 generic
   ``unparseable_cross_reference_node_<id>`` strings the resolver
   emitted for every synthetic Node minted by this plugin (every
-  Torrente cross-reference text starts with a non-digit character
+  v30 cross-reference text starts with a non-digit character
   so the generic ``CROSS_REF_DIGITS_REGEX`` fails universally,
   generating ~8600 spurious warnings the plugin owns and removes).
 
@@ -354,7 +354,7 @@ intended for audit; consumers can filter by the ``_minted_`` infix.
 # Typographic family fragments.
 
 BODY_FONT_PREFIX = "MScotchRoman"
-"""Font family prefix of the Torrente body, marginal headings, capitolo
+"""Font family prefix of the v30 body, marginal headings, capitolo
 small-caps composite, sotto-sezione marker, and index entries.
 
 PyMuPDF reports both ``MScotchRoman`` (Roman) and
@@ -446,7 +446,7 @@ check on ``(*)`` disambiguates.
 
 # ``SIZE_TOLERANCE`` was promoted to
 # :mod:`scabopdf_pipeline.profiling.typography_constants` (P-036). The
-# Torrente has tightly-clustered sizes (11.47 body, 10.98 § glyph, 12.97
+# v30 has tightly-clustered sizes (11.47 body, 10.98 § glyph, 12.97
 # PARTE, 13.02 in adjacent categories) and the 0.15 cushion avoids edge
 # misses without overlapping categories.
 
@@ -502,7 +502,7 @@ enumerations whose blocks centre around the body-column midpoint.
 """
 
 PAGE_WIDTH_STANDARD = 481.9
-"""Standard page width in points for the Torrente fixture. Used only by
+"""Standard page width in points for the v30 fixture. Used only by
 :data:`SUBSECTION_PAGE_CENTER_X`. Outlier pages (4 pre-frontespizio
 pages at 483.5pt and 1 backcover at 493.2pt) are tolerated within
 :data:`SUBSECTION_CENTER_TOLERANCE`.
@@ -589,7 +589,7 @@ Anchored on the ``§ N.`` prefix without a trailing post-dot whitespace
 check: the PDFsharp pipeline emits the dot in the number span and the
 title text in a separate bold-italic span with no joining whitespace
 (``§ 1.L'ordinamento giuridico.`` is the joined block text). A
-``\\.\\s+\\S`` trailer would reject every Torrente paragrafo. Numbers
+``\\.\\s+\\S`` trailer would reject every v30 paragrafo. Numbers
 are continuative 1…693 plus optional ``-bis``/``-ter``/``-quater``
 variants.
 """
@@ -681,7 +681,7 @@ CONFIDENCE_BODY_DOMINANT = 0.35
 typographic signature above the body-share floor.
 
 Sized to clear the 0.6 dispatcher threshold in combination with the
-marginal-apparatus and filigree contributions; the Torrente body
+marginal-apparatus and filigree contributions; the v30 body
 share is roughly 62 % of total spans on the fixture.
 """
 
@@ -689,9 +689,9 @@ CONFIDENCE_MARGINAL_APPARATUS = 0.25
 """Confidence contribution when the marginal-heading count clears the
 apparatus floor.
 
-The Torrente apparatus signal: 4051 marginal headings reported in the
+The v30 apparatus signal: 4051 marginal headings reported in the
 typographic signal. The single strongest discriminator vs prior
-plugins (Patriarca has 0, Tesauro/Mosconi/Mandrioli have hundreds at
+plugins (v27 has 0, v32/v26/v17-v20 have hundreds at
 most).
 """
 
@@ -699,7 +699,7 @@ CONFIDENCE_FILIGREE_BIC = 0.15
 """Confidence contribution when the BIC copyright filigrana is present
 via the TimesNewRoman 15.35pt signature.
 
-The filigrana is unique to BIC-distributed PDFs (the Marrone uses a
+The filigrana is unique to BIC-distributed PDFs (the v24 uses a
 different mechanism, the EdD and codici Giuffrè have none); the
 combination of TimesNewRoman 15.35pt + the MScotchRoman family is
 diagnostic of this profile.
@@ -726,23 +726,23 @@ CONFIDENCE_TRADITIONAL_NOTES_PENALTY = -0.30
 """Penalty when the document carries a traditional footnote apparatus.
 
 Symmetric to the discriminator penalties of the prior plugins. The
-Torrente has zero footnote markers; any document where the apparatus
+v30 has zero footnote markers; any document where the apparatus
 presence reports a substantial ``footnote_markers`` count is not a
-Torrente candidate and this plugin steps back.
+v30 candidate and this plugin steps back.
 """
 
 CONFIDENCE_OTHER_BODY_FAMILY_PENALTY = -0.20
 """Penalty when the dominant body family is not MScotchRoman.
 
 A document whose primary body font is TimesTenLTStd, SimonciniGaramondStd,
-Verdana or Times-New-Roman cannot be the Torrente. The penalty is
+Verdana or Times-New-Roman cannot be the v30. The penalty is
 applied when no MScotchRoman size clears the body-dominance floor.
 """
 
 # ``APPARATUS_PRESENCE_THRESHOLD`` was promoted to
 # :mod:`scabopdf_pipeline.profiling.typography_constants` (P-035). The
-# Torrente reports 4051 marginal headings; any document above the 50
-# floor is a candidate. Patriarca / Tesauro / Mandrioli Vol. I-II report
+# v30 reports 4051 marginal headings; any document above the 50
+# floor is a candidate. v27 / v32 / v17-v18 report
 # zero; the rest fail the contributions for other reasons.
 
 NOTES_PRESENCE_THRESHOLD = 50
@@ -753,7 +753,7 @@ NOTES_PRESENCE_THRESHOLD = 50
 BODY_DOMINANCE_MIN_PERCENT = 40.0
 """Minimum body-family dominance percent to credit the body signal.
 
-The Torrente body dominates at ~62 %; the 40 % floor leaves headroom
+The v30 body dominates at ~62 %; the 40 % floor leaves headroom
 while still discriminating against documents where MScotchRoman is a
 minor incidental face.
 """
@@ -831,7 +831,7 @@ def _is_sommario_page(page_index: int) -> bool:
 
 
 class ManualeGiuffreDirectoProfile(ProfilePlugin):
-    """Corpus plugin for the Giuffrè diretto manual series — Torrente-Schlesinger 25ª ed."""
+    """Corpus plugin for the Giuffrè diretto manual series — v30 25ª ed."""
 
     profile_id: ClassVar[str] = "manuale_giuffre_diretto"
     editorial_family: ClassVar[str] = "giuffre_diretto"
@@ -850,12 +850,12 @@ class ManualeGiuffreDirectoProfile(ProfilePlugin):
 
     @classmethod
     def matches(cls, signals: ProfilingSignals) -> float:
-        """Score the document against the Torrente-Schlesinger fingerprint.
+        """Score the document against the v30 fingerprint.
 
         Five positive contributions (body dominance, marginal apparatus,
         BIC filigrana, PARTE heading family, PDFsharp producer) and two
-        symmetric penalties (traditional notes apparatus → not Torrente;
-        non-MScotchRoman body family → not Torrente). The combination
+        symmetric penalties (traditional notes apparatus → not v30;
+        non-MScotchRoman body family → not v30). The combination
         on the fixture clears the 0.6 dispatcher threshold by a wide
         margin while staying below the threshold on the four prior
         plugins' fixtures via the body-family penalty.
@@ -912,7 +912,7 @@ class ManualeGiuffreDirectoProfile(ProfilePlugin):
         return max(0.0, score)
 
     def get_categories(self) -> set[SemanticCategory]:
-        """Closed set of categories the plugin may emit on the Torrente
+        """Closed set of categories the plugin may emit on the v30
         fixture and on any other manual of the Giuffrè diretto series.
         """
         return {
@@ -934,7 +934,7 @@ class ManualeGiuffreDirectoProfile(ProfilePlugin):
 
     def get_post_processing(self) -> list[str]:
         """Return the ordered list of post-processing step IDs for the
-        Torrente profile.
+        v30 profile.
 
         Only ``dehyphenate_with_log``: the empirical inspection of the
         fixture observed roughly 10 % of body lines ending in a hyphen
@@ -950,7 +950,7 @@ class ManualeGiuffreDirectoProfile(ProfilePlugin):
         """Disable Layout 4 (Dottrina Inline).
 
         The L4 layout renders inline footnote markers as anchored
-        cross-references to a pinned notes panel. The Torrente has
+        cross-references to a pinned notes panel. The v30 has
         zero traditional footnote apparatus: every cross-reference is
         a textual inline rinvio (``§ N``, ``art. N c.c.``,
         ``Cass. <date> n. N``) without a bound NOTE counterpart inside
@@ -962,7 +962,7 @@ class ManualeGiuffreDirectoProfile(ProfilePlugin):
             DisabledLayout(
                 layout="L4",
                 reason=(
-                    "Il manuale Torrente-Schlesinger non ha apparato note tradizionale: "
+                    "Il manuale v30 non ha apparato note tradizionale: "
                     "ogni rinvio (§ N, art. N c.c., Cass. <data> n. N) è inline al testo. "
                     "Il layout Dottrina Inline non si applica."
                 ),
@@ -1105,10 +1105,10 @@ class ManualeGiuffreDirectoProfile(ProfilePlugin):
            ``unparseable_cross_reference_node_<id>`` and
            ``unresolved_cross_reference_node_<id>_n_<N>`` string whose
            ``<id>`` belongs to one of this plugin's synthetic Nodes
-           (the tier 1 resolver fails universally on every Torrente
+           (the tier 1 resolver fails universally on every v30
            cross-reference because the generic
            ``CROSS_REF_DIGITS_REGEX`` requires the text to be a pure
-           digit, which the Torrente marker never is). Profile-level
+           digit, which the v30 marker never is). Profile-level
            ``cross_reference_paragraph_unresolved_node_<id>_marker_<marker>``
            warnings are emitted for any ``§ N`` synthetic Node whose
            marker is not present in the global index.
@@ -1493,7 +1493,7 @@ class ManualeGiuffreDirectoProfile(ProfilePlugin):
         to extract the marker, normalises via :func:`_normalise_marker`
         and stores the mapping. On collision (two HEADING_4 with the
         same canonical marker, which the empirical inspection
-        confirmed does not happen on the Torrente fixture) the first
+        confirmed does not happen on the v30 fixture) the first
         wins.
         """
         index: dict[str, str] = {}

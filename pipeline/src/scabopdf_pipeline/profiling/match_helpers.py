@@ -26,7 +26,7 @@ Fase 0 diagnostic:
 - :func:`is_geometry_close` — point ± tolerance check on
   ``signals.page_geometry``. The ``strict`` keyword preserves the
   per-plugin ``<`` vs ``<=`` convention (the DeJure / codici trio
-  uses strict ``<``; Zanichelli / Giappichelli / Torrente use ``<=``).
+  uses strict ``<``; Zanichelli / Giappichelli / v30 use ``<=``).
 
 - :func:`is_geometry_in_range` — min/max range check on
   ``signals.page_geometry``. Covers the EM and ES multi-pipeline
@@ -68,7 +68,7 @@ A ``str`` value is interpreted as a ``startswith`` prefix on the
 bool]`` receives the verbatim font family name and returns ``True``
 when the font qualifies. Plugins can therefore pass:
 
-- ``"TimesNewRomanPSMT"`` (prefix match for Patriarca, Tesauro, etc.)
+- ``"TimesNewRomanPSMT"`` (prefix match for v27, v32, etc.)
 - ``lambda f: f == "SimonciniGaramond"`` (exact match for EM)
 - ``lambda f: f in NOTE_FAMILY_SET`` (set membership for EM note)
 - ``lambda f: f.startswith("Times-") and "Italic" in f`` (compound)
@@ -159,7 +159,7 @@ def is_geometry_close(
     boundary semantics:
 
     - ``strict=False`` (default): ``abs(delta) <= tolerance`` —
-      the convention used by Zanichelli / Giappichelli / Torrente /
+      the convention used by Zanichelli / Giappichelli / v30 /
       codici (in the codici case the helper is called with
       ``strict=True`` since the codici predicate is ``<``).
     - ``strict=True``: ``abs(delta) < tolerance`` — the convention

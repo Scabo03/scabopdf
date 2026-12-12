@@ -76,7 +76,7 @@ Pipeline integration.
   global ``marker → NOTE node_id`` index, and attach an
   :class:`ApparatusRef` of kind ``CROSS_REF_TARGET``; (b) filter the
   Document's warnings tuple to drop tier 1 generic resolver warnings on
-  the plugin's synthetic Nodes (same convention as NS, DT, Torrente).
+  the plugin's synthetic Nodes (same convention as NS, DT, v30).
 
 Closed warning vocabulary, prefix ``plugin:enciclopedia_moderna:``.
 See :data:`WARNING_TEMPLATES`.
@@ -114,7 +114,7 @@ DT plugin's (ww) per the CLAUDE.md convention):
   regex patterns in sequence over the BODY text and mints one synthetic
   CROSS_REFERENCE Node per match, encoding the subtype in the leading
   character of ``Node.text`` (``"("`` for numbered footnote, ``"v."``
-  for intra-EdD voice). Generalises Torrente pattern (cc) which uses
+  for intra-EdD voice). Generalises v30 pattern (cc) which uses
   three patterns for ``§``, ``art.``, ``Cass.``; here two patterns
   serve the same purpose. The per-mint warning template encodes the
   subtype (``cross_reference_note_minted_*`` vs
@@ -298,7 +298,7 @@ storica on vocabulary.
 
 # ---------------------------------------------------------------------------
 # Typographic family names (exact match — EdD uses ``SimonciniGaramond``,
-# the Giappichelli/Mandrioli plugin uses ``SimonciniGaramondStd`` and they
+# the Giappichelli plugin uses ``SimonciniGaramondStd`` and they
 # must not collide).
 
 SIMONCINI_REGULAR_FAMILY = "SimonciniGaramond"
@@ -483,7 +483,7 @@ prefix) at body size dominates the typographic signature.
 Strong contribution because the SimonciniGaramond family is the
 single most diagnostic signal of EdD moderna across the three observed
 producer pipelines. The exact-match constraint excludes
-``SimonciniGaramondStd`` used by the Giappichelli/Mandrioli plugin.
+``SimonciniGaramondStd`` used by the Giappichelli plugin.
 """
 
 CONFIDENCE_NOTE_FAMILY_PRESENT = 0.10
@@ -514,14 +514,14 @@ moderna envelope.
 CONFIDENCE_NON_EDD_BODY_FAMILY_PENALTY = -0.40
 """Penalty when the dominant body family is not ``SimonciniGaramond``
 exactly. Catches Arial-bodies (DeJure NS/MM/DT), Times-Roman bodies
-(EdD storica OCR), TimesNewRomanPSMT (Marotta), Verdana (Marrone/BIC),
-MScotchRoman (Torrente), PalatinoLinotype (Codici/Tesauro/Mosconi) and
-``SimonciniGaramondStd`` (Giappichelli/Mandrioli).
+(EdD storica OCR), TimesNewRomanPSMT (v23), Verdana (v24/BIC),
+MScotchRoman (v30), PalatinoLinotype (Codici/v32/v26) and
+``SimonciniGaramondStd`` (Giappichelli).
 """
 
 CONFIDENCE_APPARATUS_MARGINAL_PENALTY = -0.20
 """Penalty when the document carries a substantial marginal-heading
-apparatus (Torrente, Mosconi, Mandrioli, Marrone, BIC).
+apparatus (v30, v26, v17-v20, v24, BIC).
 """
 
 BODY_DOMINANCE_MIN_PERCENT = 30.0
@@ -541,7 +541,7 @@ with a 7-8pt leading span and a left/right margin position. On EdD
 moderna two-column fixtures this includes the legitimate 7.5pt note
 blocks in the LEFT column (which legitimately sit at ``block_x0 ~ 50``),
 producing counts of 30-60 on dense fixtures. The 200 threshold keeps
-the penalty effective for Mosconi/Mandrioli/Torrente (which have
+the penalty effective for v26/v17-v20/v30 (which have
 hundreds-to-thousands of genuine marginal headings) while leaving
 the EdD moderna note column unaffected.
 """
@@ -1360,7 +1360,7 @@ class EnciclopediaModernaProfile(ProfilePlugin):
         return out
 
     # ------------------------------------------------------------------
-    # Tier 1 generic warning filter (parallel to NS/DT/Torrente convention)
+    # Tier 1 generic warning filter (parallel to NS/DT/v30 convention)
 
     def _filter_tier1_crossref_warnings(self, warnings: tuple[str, ...]) -> tuple[str, ...]:
         """Drop tier 1 cross-reference warnings on plugin synthetic Nodes.

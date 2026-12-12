@@ -90,7 +90,7 @@ moderna plugin's (zz) per the CLAUDE.md convention):
   exact-size predicates unreliable. The plugin uses size-banding:
   body band ``[8.0, 9.7]`` and note band ``[7.0, 8.0]`` cover the
   empirical drift while staying separable. Generalisation of pattern
-  (gg) (Torrente wider tolerance 0.15pt) to a much wider tolerance
+  (gg) (v30 wider tolerance 0.15pt) to a much wider tolerance
   ~0.85pt that OCR noise demands.
 
 - **(ccc) Tolerant LETTERATURA / SOMMARIO matching for OCR-fossilised
@@ -1270,7 +1270,7 @@ class EnciclopediaStoricaProfile(ProfilePlugin):
         return out
 
     # ------------------------------------------------------------------
-    # Tier 1 generic warning filter (parallel to NS / DT / Torrente / moderna)
+    # Tier 1 generic warning filter (parallel to NS / DT / v30 / moderna)
 
     def _filter_tier1_crossref_warnings(self, warnings: tuple[str, ...]) -> tuple[str, ...]:
         """Drop tier 1 cross-reference warnings on plugin synthetic Nodes.

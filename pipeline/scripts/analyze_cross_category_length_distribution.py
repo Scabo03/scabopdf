@@ -181,24 +181,24 @@ def _run_one(
 
 # Same shape as the NOTE-only script PLAN, extended with the four plugins
 # that the NOTE-only script omitted because they emit few or no notes
-# (Zanichelli/Patriarca, UTET/Tesauro, DeJure Massime, Materiali Studio):
+# (Zanichelli/v27, UTET/v32, DeJure Massime, Materiali Studio):
 # they matter here because the scope decision is about BODY / ARTICLE_BODY
 # / MARGINAL_GLOSS / EXAMPLE_BOX / CHAPTER_SUMMARY which they emit in
 # production.
 PLAN: list[tuple[str, str, type[ProfilePlugin]]] = [
     # (label, fixture filename, plugin class)
-    ("patriarca (zanichelli)", "patriarca_benazzo.pdf", ManualeZanichelliGiuridicaProfile),
-    ("tesauro (compendio UTET)", "tesauro_compendio.pdf", CompendioUtetProfile),
-    ("mosconi (UTET-WK)", "mosconi_campiglio.pdf", ManualeUtetWolterskluwerProfile),
-    ("mandrioli vol I (giappichelli)", "mandrioli_carratta_vol_i.pdf", ManualeGiappichelliProfile),
-    ("mandrioli vol II (giappichelli)", "mandrioli_carratta_vol_ii.pdf", ManualeGiappichelliProfile),
-    ("mandrioli vol III (giappichelli)", "mandrioli_carratta_vol_iii.pdf", ManualeGiappichelliProfile),
-    ("mandrioli vol IV (giappichelli)", "mandrioli_carratta_vol_iv.pdf", ManualeGiappichelliProfile),
-    ("torrente (giuffre_diretto)", "torrente_schlesinger.pdf", ManualeGiuffreDirectoProfile),
-    ("marrone (BIC)", "marrone_istituzioni.pdf", ManualeBicProfile),
+    ("v27 (zanichelli)", "v27.pdf", ManualeZanichelliGiuridicaProfile),
+    ("v32 (compendio UTET)", "v32.pdf", CompendioUtetProfile),
+    ("v26 (UTET-WK)", "v26.pdf", ManualeUtetWolterskluwerProfile),
+    ("v17 (giappichelli)", "v17.pdf", ManualeGiappichelliProfile),
+    ("v18 (giappichelli)", "v18.pdf", ManualeGiappichelliProfile),
+    ("v19 (giappichelli)", "v19.pdf", ManualeGiappichelliProfile),
+    ("v20 (giappichelli)", "v20.pdf", ManualeGiappichelliProfile),
+    ("v30 (giuffre_diretto)", "v30.pdf", ManualeGiuffreDirectoProfile),
+    ("v24 (BIC)", "v24.pdf", ManualeBicProfile),
     ("NS recisione", "dejure_ns_recisione_nesso_causale.pdf", DejureNotaSentenzaProfile),
     ("NS giudizio universale", "dejure_ns_giudizio_universale.pdf", DejureNotaSentenzaProfile),
-    ("NS stella raccolta", "dejure_ns_stella_raccolta.pdf", DejureNotaSentenzaProfile),
+    ("NS raccolta", "dejure_ns_raccolta.pdf", DejureNotaSentenzaProfile),
     ("MM procedura civile", "dejure_mm_procedura_civile.pdf", DejureMassimeProfile),
     ("MM concause naturali", "dejure_mm_concause_naturali.pdf", DejureMassimeProfile),
     ("MM responsabilita civile", "dejure_mm_responsabilita_civile_massivo.pdf", DejureMassimeProfile),

@@ -7,10 +7,10 @@ synthetic Node siblings driven by an editorial-pipeline-specific
 trigger" but diverge across four orthogonal axes (trigger predicate,
 host strategy, mint category, mint scope):
 
-- ``manuale_giappichelli`` (Mandrioli) — typographic size signature
+- ``manuale_giappichelli`` (v17-v20) — typographic size signature
   trigger (``SimonciniGaramondStd 10.98pt`` body + ≥30 % NOTE-sized
   spans), single-block scope, NOTE mint, ~350 LOC.
-- ``manuale_bic`` (Marrone) — line-level red marker trigger
+- ``manuale_bic`` (v24) — line-level red marker trigger
   (``Verdana,Bold 12pt color #ff0000`` exact match), multi-block
   scope plus a continuation-rescue layer, NOTE mint, ~425 LOC.
 - ``dejure_nota_sentenza`` (NS) — text-marker regex on the
@@ -34,7 +34,7 @@ any future session that touches mint order, host truncation, page
 allocation or text length surfaces as a digest divergence — even
 when ``category_counts`` and ``n_transformations`` are numerically
 unchanged. The digest combines Transformation ``split_into`` (the
-canonical mint trail for Mandrioli, BIC, NS, DT) with the
+canonical mint trail for v17-v20, BIC, NS, DT) with the
 warning-based mint trail (the codici intra-block splitter records
 mints via warnings rather than Transformations — a documented gap
 that the digest covers without retrofit).
@@ -43,12 +43,12 @@ Fixtures chosen to maximise coverage of the three structural
 variants (span-level size-band, span-level line-marker,
 text-level multi-sibling, signal-agnostic universal walk):
 
-- ``mandrioli_vol_i`` — Photoshop pipeline (NOTE 7.98 pt regime),
+- ``v17`` — Photoshop pipeline (NOTE 7.98 pt regime),
   Vol. I has clean block boundaries and minimal body+note gluing.
-- ``mandrioli_vol_iii`` — InDesign pipeline (NOTE 9.0 pt regime),
+- ``v19`` — InDesign pipeline (NOTE 9.0 pt regime),
   ~95 % of blocks are glued — the highest-stress fixture for the
   body+note glued splitter.
-- ``marrone`` — BIC accessibility pipeline, multi-block glued
+- ``v24`` — BIC accessibility pipeline, multi-block glued
   scenarios plus the cross-page continuation rescuer.
 - ``codici_penale`` — high-impact fixture for the codici
   intra-block splitter (5815 ARTICLE_HEADER post-consolidation).
@@ -117,16 +117,16 @@ def _run_pipeline(plugin: ProfilePlugin, fixture: Path) -> dict[str, Any]:
 
 _BASELINES: list[tuple[str, Callable[[], ProfilePlugin], str]] = [
     (
-        "p018_baseline_mandrioli_vol_i",
+        "p018_baseline_v17",
         ManualeGiappichelliProfile,
-        "mandrioli_carratta_vol_i.pdf",
+        "v17.pdf",
     ),
     (
-        "p018_baseline_mandrioli_vol_iii",
+        "p018_baseline_v19",
         ManualeGiappichelliProfile,
-        "mandrioli_carratta_vol_iii.pdf",
+        "v19.pdf",
     ),
-    ("p018_baseline_marrone", ManualeBicProfile, "marrone_istituzioni.pdf"),
+    ("p018_baseline_v24", ManualeBicProfile, "v24.pdf"),
     (
         "p018_baseline_codici_penale",
         GiuffreCodiciProfile,

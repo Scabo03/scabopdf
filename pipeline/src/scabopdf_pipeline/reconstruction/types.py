@@ -27,9 +27,9 @@ if TYPE_CHECKING:
 _NOTE_MARKER_STRIP_REGEX = re.compile(r"^\s*\(?\d+\)\s*")
 """Strip the leading numeric marker before measuring NOTE text length.
 
-Matches both the parenthesised form ``(N)`` (Mandrioli, BIC, NS, DT,
+Matches both the parenthesised form ``(N)`` (v17-v20, BIC, NS, DT,
 EM, ES, codici) and the bare form ``N`` followed by whitespace
-(Mosconi, Torrente asterisk-footnote-after-stripping). Identical in
+(v26, v30 asterisk-footnote-after-stripping). Identical in
 shape to the marker regex used by the empirical analyser
 ``pipeline/scripts/analyze_note_length_distribution.py`` that decided
 the six thresholds.
@@ -179,10 +179,10 @@ class Node:
     schema version. The field is populated at minting time by tier 1
     reconstruction (for ``NOTE`` Nodes materialised from a
     ``ClassifiedBlock``) and by each corpus plugin's helper that mints
-    synthetic ``NOTE`` Nodes (Mandrioli body+note splitter, BIC
+    synthetic ``NOTE`` Nodes (v17-v20 body+note splitter, BIC
     multi-block splitter and continuation rescuer, NS / DT
     multi-sibling notes consolidator, codici multi-note splitter,
-    Mosconi cross-page consolidator); the apparatus resolver preserves
+    v26 cross-page consolidator); the apparatus resolver preserves
     the value through its mutable / immutable round-trip, and the
     post-processing ``merge_cross_page_notes`` step recomputes it on
     the surviving head when a continuation extends the text.

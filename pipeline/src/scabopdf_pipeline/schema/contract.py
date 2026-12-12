@@ -91,7 +91,7 @@ class ChapterSummaryItem(BaseModel):
     ``refine_reconstruction`` when it recognises a chapter summary
     structure (today only ``manuale_zanichelli_giuridica`` does so).
 
-    ``number`` is a **string**, not an integer. The Patriarca-Benazzo
+    ``number`` is a **string**, not an integer. The v27
     fixture uses only flat integers (``"1"``, ``"2"``, ...) for which
     ``int`` would have been adequate, but other corpora are expected to
     use composite numerations (``"1.1"``, ``"2-bis"``, ...) that an
@@ -241,7 +241,7 @@ class TransformationDict(BaseModel):
       decomposes a glued BODY into BODY + N synthetic NOTE siblings,
       each id appears here on the surviving BODY's transformation).
     - ``merged_from`` lists the ids of sibling Nodes a step absorbed
-      into the host Node (the Mosconi marginal-ellipsis merger fuses
+      into the host Node (the v26 marginal-ellipsis merger fuses
       a chain of fragments into one head; the Giappichelli
       cross-page note merger fuses a continuation NOTE into its
       head NOTE; each absorbed id appears here on the surviving

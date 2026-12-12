@@ -1,10 +1,9 @@
-"""Corpus plugin for the Giappichelli manual series — Mandrioli-Carratta.
+"""Corpus plugin for the Giappichelli manual series — v17-v20.
 
 Fourth real corpus plugin of the project, consolidated on the
-integral Mandrioli-Carratta series. Handles all four volumes of the
-Mandrioli-Carratta "Corso di diritto processuale civile" / "Diritto
-processuale civile" (Giappichelli, 30th edition for Vol. IV, 20th
-edition for Vol. I/II, Vol. III at the 30th edition for processi
+integral v17-v20 series. Handles all four volumes of the
+v17-v20 series (Giappichelli, 30th edition for v20, 20th
+edition for v17/v18, v19 at the 30th edition for processi
 speciali). See ``docs/analysis/ANALYSIS_MANDRIOLI_CARRATTA.md`` for
 the editorial analysis on Vol. III; the consolidation pass on the
 remaining three volumes is empirically driven (no separate analysis
@@ -47,7 +46,7 @@ The plugin exercises:
   and the post-processing merge yields ≥ 700 NOTE Nodes on both
   Vol. III and Vol. IV;
 - ``CROSS_REFERENCE`` markers ``(N)`` minted from **textual regex**
-  rather than typographic superscript flag. The Mandrioli inline
+  rather than typographic superscript flag. The v17-v20 inline
   marker is a parenthesised digit sitting in a normal body span at
   10.98pt, so the plugin scans every BODY node's ``text`` with a
   regex and mints siblings at each match;
@@ -140,7 +139,7 @@ See :data:`WARNING_TEMPLATES` for the six entries:
   vol. III). Informational only.
 - ``chapter_summary_unparseable_node_<id>`` — the ``CHAPTER_SUMMARY``
   text could not be parsed into ``SummaryItem`` tuples by the
-  splitter. Same shape as the Zanichelli / Tesauro plugins.
+  splitter. Same shape as the Zanichelli / v32 plugins.
 - ``chapter_title_not_adjacent_block_<idx>_page_<p>`` — a chapter
   number block was registered but the immediately-following
   ``HEADING_2`` title candidate is missing or non-adjacent.
@@ -174,14 +173,14 @@ Pipeline integration.
   ``merged_from`` populated. Declaring it here also causes the
   tier 1 ``_resolve_cross_page_note_merging`` resolver to skip its
   own pass to avoid double-merging.
-- :meth:`get_layouts_disabled` returns the empty list. Mandrioli
+- :meth:`get_layouts_disabled` returns the empty list. v17-v20
   exercises every Layer 2 layout: linear prose (Layout 1), pinned
   notes (Layout 2), marginal columns via marginal glosses (Layout
   3), and inline footnote markers via the synthetic
   ``CROSS_REFERENCE`` nodes (Layout 4).
 - :meth:`refine_apparatus` is pass-through. The four remaining
   tier 1 resolvers (cross-reference binding, marginal position,
-  marginal gloss, box association) cover every Mandrioli case after
+  marginal gloss, box association) cover every v17-v20 case after
   cross-page note merging is delegated to the post-processing step.
 
 Instance state.
@@ -195,10 +194,10 @@ chapter heading pair, so that :meth:`refine_reconstruction` can fuse
 the two consecutive ``HEADING_2`` siblings into a single node.
 
 The ``matches()`` discriminator stays below the 0.6 dispatcher
-threshold on the three prior plugins' fixtures (Mosconi, Tesauro,
-Patriarca) thanks to the symmetric ``SimonciniGaramondStd`` family
+threshold on the three prior plugins' fixtures (v26, v32,
+v27) thanks to the symmetric ``SimonciniGaramondStd`` family
 penalty: a document whose primary font is not ``SimonciniGaramondStd``
-loses 0.30 from its raw score, which suffices to keep Mosconi's
+loses 0.30 from its raw score, which suffices to keep v26's
 body-dominant + apparatus-heavy signals from clearing the threshold
 on this plugin.
 """
@@ -282,7 +281,7 @@ the diagnostic for "glued blocks the splitter could not recover".
 
 PARTE_ORDINALS: tuple[str, ...] = ("Prima", "Seconda", "Terza", "Quarta")
 """Closed list of Italian ordinals used for the PARTE headings of the
-Mandrioli-Carratta series.
+v17-v20 series.
 
 Vol. III splits into four parts (Prima/Seconda/Terza/Quarta), Vol. IV
 into two (Prima/Seconda). Vol. I and Vol. II have no PARTE divisions
@@ -342,7 +341,7 @@ trip the discriminator.
 _NOTE_MARKER_PATTERN = re.compile(r"^\s*\(\d+\)")
 """Pattern matching the leading marker of a footnote text.
 
-The Mandrioli note marker is always parenthesised: ``(N)`` with one or
+The v17-v20 note marker is always parenthesised: ``(N)`` with one or
 more digits. The pattern matches the **block text** lstripped — every
 NOTE block observed on the fixture starts with this pattern.
 """
@@ -363,7 +362,7 @@ resolver in :mod:`apparatus.resolver` will bind the synthetic
 _SOMMARIO_HEAD_LETTER = "S"
 """Leading character of the small-caps SOMMARIO label.
 
-The Mandrioli typesetter renders the word as three spans:
+The v17-v20 typesetter renders the word as three spans:
 ``("S", 9.0pt) + ("OMMARIO", 7.02pt) + (": ...", 9.0pt)``. The plugin
 checks ``spans[0].text == "S"`` (or starts with ``"S"``) and the small
 size of ``spans[1]`` to identify a SOMMARIO block.
@@ -377,7 +376,7 @@ exact value is ``"OMMARIO"`` so a ``startswith`` check is sufficient.
 """
 
 BODY_FONT_PREFIX = "SimonciniGaramondStd"
-"""Font family prefix of the Mandrioli body, headings and notes.
+"""Font family prefix of the v17-v20 body, headings and notes.
 
 PyMuPDF reports both ``SimonciniGaramondStd`` (Roman) and
 ``SimonciniGaramondStd-Ita`` (Italic) for this family. The prefix
@@ -397,8 +396,8 @@ prefix-agnostic so all three name variants admit the gloss.
 BODY_FONT_SIZE = 10.98
 """Body and front-matter heading (Indice, Premessa) leading-span size, in points.
 
-PyMuPDF emits the Mandrioli body at 10.98pt across all four volumes
-of the Mandrioli-Carratta series — Vol. I/II (Photoshop-derived
+PyMuPDF emits the v17-v20 body at 10.98pt across all four volumes
+of the v17-v20 series — Vol. I/II (Photoshop-derived
 pipeline), Vol. III/IV (InDesign-derived pipeline). The nominal
 typesetting size is 11pt; the 0.02pt drift is a stable artefact of
 the Adobe Photoshop Image Conversion Plug-in producer that emits
@@ -433,7 +432,7 @@ Order is irrelevant; predicate iterates the tuple.
 PARAGRAPH_HEADING_SIZE = 11.52
 """Paragraph heading (HEADING_4) number-span and italic title-span size, in points.
 
-PyMuPDF emits the Mandrioli paragrafo numerato at 11.52pt across
+PyMuPDF emits the v17-v20 paragrafo numerato at 11.52pt across
 all four volumes (nominal 11.5pt with the same +0.02pt Photoshop
 drift as the body).
 """
@@ -510,7 +509,7 @@ MARGINAL_HEADING_LEFT_X1_MAX = 110.0
 """``bbox.x1`` upper bound for a Vol. I/II **left-margin**
 MARGINAL_HEADING block, in points.
 
-Vol. I and Vol. II of the Mandrioli series (Photoshop-derived
+Vol. I and Vol. II of the v17-v20 series (Photoshop-derived
 pipeline) typeset their marginal headings in SimonciniGaramondStd at
 7.98pt within both the left and the right margin columns.
 Empirical inspection of Vol. I reports left-margin marginal-heading
@@ -540,7 +539,7 @@ rejecting 13.98pt composite blocks that carry much more text.
 PARTE_MIN_SPANS = 4
 """Minimum span count for the PARTE five-span small-caps composite.
 
-The Mandrioli typesetter emits PARTE divisions as a composite of
+The v17-v20 typesetter emits PARTE divisions as a composite of
 five spans alternating between :data:`PARTE_LEADING_SIZE` (13.98pt,
 the bracketing capitals) and :data:`PARTE_MIDDLE_SIZE` (10.98pt, the
 small-caps tail). The minimum is set at 4 to admit edge cases where
@@ -595,8 +594,8 @@ NOTE_CONTINUATION_MIN_TEXT_LENGTH = 30
 The marker-less branch of :meth:`ManualeGiappichelliProfile._is_note`
 is permissive enough that, without a length guard, it absorbs short
 all-uppercase fragments from the front matter (CAPITOLO drop-cap
-tails like ``"APITOLO I"``, author-name fragments like
-``"NTONIO CARRATTA"``) that PyMuPDF emits as separate blocks. A
+tails like ``"APITOLO I"``, author-name fragments: a first name without
+its drop-cap initial, then the surname) that PyMuPDF emits as separate blocks. A
 real continuation note carries running prose with substantially more
 than 30 characters; the threshold filters the false positives
 without affecting any genuine continuation observed in the corpus.
@@ -619,7 +618,7 @@ CONFIDENCE_BODY_DOMINANT = 0.30
 as a dominant signature.
 
 The body dominance threshold is permissive: in apparatus-heavy
-documents like Mandrioli vol. III (where note bucket exceeds body
+documents like v19 (where note bucket exceeds body
 bucket) the body share drops well below the 70 % typical of
 compendia, so a 25 % floor applies here too.
 """
@@ -632,7 +631,7 @@ Giappichelli editorial pipeline.
 
 CONFIDENCE_NOTE_APPARATUS = 0.20
 """Confidence contribution when ``footnote_markers`` clears the
-apparatus presence threshold. Mandrioli vol. III has 744 markers.
+apparatus presence threshold. v19 has 744 markers.
 """
 
 CONFIDENCE_INDESIGN_20 = 0.10
@@ -640,15 +639,15 @@ CONFIDENCE_INDESIGN_20 = 0.10
 :data:`GIAPPICHELLI_CREATOR_FRAGMENTS` (currently ``"InDesign 20"``
 for Vol. III/IV and ``"Adobe Photoshop"`` for Vol. I/II).
 
-Mosconi uses InDesign CS6, the two UTET plugins use older InDesign
-versions, none of which contain either fragment. The Mandrioli
+v26 uses InDesign CS6, the two UTET plugins use older InDesign
+versions, none of which contain either fragment. The v17-v20
 fixtures contain at least one fragment in their creator field.
 """
 
 CONFIDENCE_PAGE_SIZE = 0.05
 """Confidence contribution when the page geometry matches 482x680 pt.
 
-Mandrioli pages are 482.0 x 680.0 pt. The bonus is small to leave room
+v19 pages are 482.0 x 680.0 pt. The bonus is small to leave room
 for other Giappichelli volumes that may use slightly different
 formats.
 """
@@ -656,19 +655,19 @@ formats.
 CONFIDENCE_OUTLINE_PRESENT = 0.05
 """Confidence contribution when the PDF outline has at least 100 entries.
 
-Mandrioli has 113 outline entries; smaller documents in the corpus
+v19 has 113 outline entries; smaller documents in the corpus
 (compendia, single-genre encyclopedia volumes) tend to have fewer.
 """
 
 CONFIDENCE_FAMILY_PENALTY = -0.30
 """Penalty when ``SimonciniGaramondStd`` is absent from the primary fonts.
 
-Symmetric to the Tesauro plugin's apparatus-presence penalty and the
-Mosconi plugin's no-apparatus penalty: when the discriminating
+Symmetric to the v32 plugin's apparatus-presence penalty and the
+v26 plugin's no-apparatus penalty: when the discriminating
 typographic family is absent the plugin steps back. The penalty
-suffices to keep Mosconi (body-dominant TimesTenLTStd + apparatus
+suffices to keep v26 (body-dominant TimesTenLTStd + apparatus
 heavy) and other competing plugins below the 0.6 threshold on the
-Mandrioli signals.
+v17-v20 signals.
 """
 
 BODY_DOMINANCE_MIN_PERCENT = 25.0
@@ -680,7 +679,7 @@ documents where SimonciniGaramondStd is a minor incidental face.
 
 # ``APPARATUS_PRESENCE_THRESHOLD`` was promoted to
 # :mod:`scabopdf_pipeline.profiling.typography_constants` (P-035).
-# Mandrioli carries 744 footnote markers; the 50 floor leaves headroom
+# v19 carries 744 footnote markers; the 50 floor leaves headroom
 # to discriminate the Giappichelli manual from a compendium.
 
 GIAPPICHELLI_CREATOR_FRAGMENT = "InDesign 20"
@@ -705,18 +704,18 @@ editorial pipeline.
   Image Conversion Plug-in producer)
 
 A document credits the bonus if its creator contains any of the
-fragments. Mosconi (InDesign CS6), Tesauro (InDesign older), Patriarca
-(Acrobat Distiller), Marotta (Acrobat Pro 9.4.5) contain none.
+fragments. v26 (InDesign CS6), v32 (InDesign older), v27
+(Acrobat Distiller), v23 (Acrobat Pro 9.4.5) contain none.
 """
 
 GIAPPICHELLI_PAGE_WIDTH = 482.0
-"""Mandrioli vol. III page width, in points."""
+"""v19 page width, in points."""
 
 GIAPPICHELLI_PAGE_HEIGHT = 680.0
-"""Mandrioli vol. III page height, in points."""
+"""v19 page height, in points."""
 
 GIAPPICHELLI_PAGE_SIZE_TOLERANCE = 2.0
-"""Tolerance on page geometry, in points. The Mandrioli fixture has 6
+"""Tolerance on page geometry, in points. The v19 fixture has 6
 pages at 481.9 x 680.3 pt and 2 cover pages at 485.0 x 702.7 pt; the
 dominant geometry is 482.0 x 680.0 pt.
 """
@@ -726,7 +725,7 @@ OUTLINE_ENTRIES_MIN = 100
 
 EN_DASH = "\u2013"
 """En-dash character (U+2013). Used as the separator inside CHAPTER_SUMMARY
-text on the Tesauro / Giappichelli compendium pattern. Kept as an
+text on the v32 / Giappichelli compendium pattern. Kept as an
 explicit escape so ruff's ``RUF001`` does not flag the character as
 ambiguous.
 """
@@ -763,7 +762,7 @@ class _BlockView:
 
 
 class ManualeGiappichelliProfile(ProfilePlugin):
-    """Corpus plugin for the Giappichelli manual series — Mandrioli-Carratta vol. III."""
+    """Corpus plugin for the Giappichelli manual series — v19."""
 
     profile_id: ClassVar[str] = "manuale_giappichelli"
     editorial_family: ClassVar[str] = "giappichelli"
@@ -783,7 +782,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
 
     @classmethod
     def matches(cls, signals: ProfilingSignals) -> float:
-        """Score the document against the Mandrioli-Carratta fingerprint.
+        """Score the document against the v17-v20 fingerprint.
 
         Six positive contributions and one typographic-family penalty,
         deliberately symmetric to the prior plugins' competing
@@ -834,7 +833,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
         return max(0.0, score)
 
     def get_categories(self) -> set[SemanticCategory]:
-        """Closed set of categories the plugin may emit on Mandrioli-Carratta."""
+        """Closed set of categories the plugin may emit on v17-v20."""
         return {
             SemanticCategory.HEADING_1,
             SemanticCategory.HEADING_2,
@@ -855,12 +854,12 @@ class ManualeGiappichelliProfile(ProfilePlugin):
         }
 
     def get_post_processing(self) -> list[str]:
-        """Return the ordered list of post-processing step IDs for Mandrioli.
+        """Return the ordered list of post-processing step IDs for v17-v20.
 
         Two steps are declared, in this order:
 
         1. ``dehyphenate_with_log`` — the generic end-of-line
-           de-hyphenator. Effectively a no-op on the Mandrioli
+           de-hyphenator. Effectively a no-op on the v17-v20
            digitally-typeset PDFs (no hyphenated line breaks in the
            extracted text layer) but kept for symmetry with the other
            plugins and as defence against future fixtures with hard
@@ -882,7 +881,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
         tier 1 ``_resolve_cross_page_note_merging`` resolver in
         :mod:`scabopdf_pipeline.apparatus.resolver` to skip its own
         pass on this plugin's documents, avoiding double-merging.
-        Patriarca, Tesauro and Mosconi do not declare the step and
+        v27, v32 and v26 do not declare the step and
         therefore keep their cross-page merging at tier 1 (which has
         no Transformation log but produces the same final tree
         shape).
@@ -890,7 +889,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
         return ["dehyphenate_with_log", "merge_cross_page_notes"]
 
     def get_layouts_disabled(self) -> list[DisabledLayout]:
-        """No layout is disabled: Mandrioli exercises every Layer 2 layout.
+        """No layout is disabled: v17-v20 exercises every Layer 2 layout.
 
         Linear prose body (Layout 1), pinned-note rendering of the
         744-note apparatus (Layout 2), marginal glosses columns
@@ -909,7 +908,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
     ) -> list[ClassifiedBlock]:
         """Promote UNCLASSIFIED blocks to the plugin's category vocabulary.
 
-        Two-pass sweep on the model of the Mosconi plugin: a first
+        Two-pass sweep on the model of the v26 plugin: a first
         pass classifies each block in isolation, a second pass walks
         the refined verdicts to register chapter-number/title pairs
         so :meth:`refine_reconstruction` can fuse them.
@@ -948,7 +947,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
         1. Fuse adjacent ``HEADING_2`` siblings registered as a chapter
            number / title pair into a single node carrying the
            concatenated text and both ``block_indices`` (same pattern
-           as the Mosconi and Tesauro plugins).
+           as the v26 and v32 plugins).
         2. **Split glued body+note BODY nodes** into a truncated BODY
            plus one or more synthetic NOTE siblings, each carrying the
            note text segmented at the ``(N)`` markers in the spans of
@@ -997,7 +996,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
         extraction: ExtractionResult,
         classified_blocks: list[ClassifiedBlock],
     ) -> Document:
-        """Pass-through: the five tier 1 resolvers cover every Mandrioli case.
+        """Pass-through: the five tier 1 resolvers cover every v17-v20 case.
 
         - ``_resolve_cross_page_note_merging`` merges cross-page note
           continuations using the parentheses-optional
@@ -1147,7 +1146,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
     def _is_parte_signature(view: _BlockView) -> bool:
         """A PARTE block opens with the five-span small-caps composite at 13.98pt.
 
-        The Mandrioli typesetter renders PARTE divisions as a composite
+        The v17-v20 typesetter renders PARTE divisions as a composite
         of at least four spans alternating between
         :data:`PARTE_LEADING_SIZE` (13.98pt, the bracketing capitals
         of "PARTE PRIMA/SECONDA/...") and :data:`PARTE_MIDDLE_SIZE`
@@ -1369,7 +1368,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
     def _is_marginal_heading(view: _BlockView) -> bool:
         """A SimonciniGaramondStd 7.98pt block in the left margin column.
 
-        Vol. I and Vol. II of the Mandrioli series typeset their
+        Vol. I and Vol. II of the v17-v20 series typeset their
         marginal headings in SimonciniGaramondStd at
         :data:`NOTE_ALT_BODY_SIZE` (7.98pt) sitting in the left margin
         column (``bbox.x0 < MARGINAL_HEADING_X_THRESHOLD``). The
@@ -1380,7 +1379,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
         AGaramondPro at 8.52pt (caught upstream by
         :meth:`_is_marginal_gloss`) and their notes at 9.0pt; neither
         path satisfies this predicate, so the rule is editorial-
-        family-correct on every Mandrioli volume.
+        family-correct on every v17-v20 volume.
 
         The predicate inspects the **effective leading span** (skipping
         leading whitespace fallback spans) per
@@ -1404,7 +1403,7 @@ class ManualeGiappichelliProfile(ProfilePlugin):
     def _is_marginal_gloss_outside_margin(view: _BlockView) -> bool:
         """An AGaramondPro* block whose ``bbox.x0`` sits inside the body column.
 
-        The Mandrioli typesetter occasionally substitutes a few glyphs
+        The v17-v20 typesetter occasionally substitutes a few glyphs
         with AGaramondPro-SemiboldItalic at 11.5pt INSIDE the body
         column (e.g. p.170 "cu-/ratore del minore"). This is NOT a
         marginal gloss but a typographic anomaly; the plugin surfaces
@@ -2041,10 +2040,10 @@ class ManualeGiappichelliProfile(ProfilePlugin):
             if match is None:
                 return None
             title = _INTERNAL_WHITESPACE.sub(" ", match.group("title")).strip()
-            # Mandrioli summary entries are written as
+            # v17-v20 summary entries are written as
             # ``1. Alpha. <en-dash> 2. Beta.`` with a trailing dot at
             # the end of each entry; strip it so the parsed title is
-            # uniform with the Tesauro convention (no trailing dot).
+            # uniform with the v32 convention (no trailing dot).
             title = title.rstrip(".").strip()
             if not title:
                 return None

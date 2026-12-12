@@ -357,7 +357,7 @@ def test_matches_drops_below_threshold_on_times_roman_body() -> None:
 
 
 def test_matches_drops_below_threshold_on_palatino_body() -> None:
-    """Codici Giuffrè / Tesauro / Mosconi use PalatinoLinotype — must not collide."""
+    """Codici Giuffrè / v32 / v26 use PalatinoLinotype — must not collide."""
     signals = _moderna_signals(
         body_family="PalatinoLinotype",
         include_note_family=False,
@@ -383,7 +383,7 @@ def test_matches_drops_below_threshold_on_low_body_dominance() -> None:
 
 
 def test_matches_drops_below_threshold_on_marginal_apparatus() -> None:
-    """Mosconi/Mandrioli/Torrente/BIC carry substantial marginal apparatus
+    """v26/v17-v20/v30/BIC carry substantial marginal apparatus
     (hundreds to thousands of marginal headings).
     """
     signals = _moderna_signals(marginal_headings=500)

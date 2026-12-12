@@ -32,14 +32,14 @@ from scabopdf_pipeline.reconstruction.types import Document, Node, SummaryItem, 
 from scabopdf_pipeline.schema.categories import SemanticCategory
 
 DASH = f" {EN_DASH} "
-"""En-dash separator with spaces, matching the Tesauro typesetting."""
+"""En-dash separator with spaces, matching the v32 typesetting."""
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 
 
-def _tesauro_signals(
+def _v32_signals(
     *,
     body_size: float = BODY_FONT_SIZE,
     body_dominance: float = 88.7,
@@ -157,14 +157,14 @@ def test_class_attributes() -> None:
 # matches()
 
 
-def test_matches_full_tesauro_fingerprint_clears_threshold() -> None:
-    """A complete Tesauro fingerprint scores well above 0.6."""
-    score = CompendioUtetProfile.matches(_tesauro_signals())
+def test_matches_full_v32_fingerprint_clears_threshold() -> None:
+    """A complete v32 fingerprint scores well above 0.6."""
+    score = CompendioUtetProfile.matches(_v32_signals())
     assert score == pytest.approx(0.95)
     assert score >= 0.6
 
 
-def test_matches_drops_when_apparatus_heavy_like_mosconi() -> None:
+def test_matches_drops_when_apparatus_heavy_like_v26() -> None:
     """A document with treatise-level apparatus scores below 0.6.
 
     This is the discrimination axis that separates the compendium
@@ -173,8 +173,8 @@ def test_matches_drops_when_apparatus_heavy_like_mosconi() -> None:
     Library) and the typographic family (TimesTenLTStd) but has a
     dense apparatus.
     """
-    signals = _tesauro_signals(
-        body_size=10.0,  # Mosconi has 10.0pt body, not 10.2
+    signals = _v32_signals(
+        body_size=10.0,  # v26 has 10.0pt body, not 10.2
         include_sc700=False,
         include_toc_font=False,
         footnote_markers=965,
@@ -186,14 +186,14 @@ def test_matches_drops_when_apparatus_heavy_like_mosconi() -> None:
 
 def test_matches_drops_when_only_footnotes_present() -> None:
     """The penalty triggers on footnote_markers alone, even with the body match."""
-    signals = _tesauro_signals(footnote_markers=200)
+    signals = _v32_signals(footnote_markers=200)
     score = CompendioUtetProfile.matches(signals)
     assert score < 0.6, f"expected < 0.6 under treatise-level footnotes, got {score}"
 
 
 def test_matches_misses_when_body_size_is_wrong() -> None:
-    """Body at 10.0pt (Mosconi) misses the dominant-body credit (10.2 required)."""
-    signals = _tesauro_signals(body_size=10.0, include_sc700=False, include_toc_font=False)
+    """Body at 10.0pt (v26) misses the dominant-body credit (10.2 required)."""
+    signals = _v32_signals(body_size=10.0, include_sc700=False, include_toc_font=False)
     score = CompendioUtetProfile.matches(signals)
     # Only producer/creator (0.05) + no outline (0.05) + no apparatus bonus (0.10) = 0.20
     assert score == pytest.approx(0.20)
@@ -273,7 +273,7 @@ def test_get_layouts_disabled_disables_L4_with_italian_reason() -> None:
     entry = disabled[0]
     assert isinstance(entry, DisabledLayout)
     assert entry.layout == "L4"
-    assert "Tesauro" in entry.reason
+    assert "v32" in entry.reason
     assert "Layout 4" in entry.reason
 
 
@@ -292,7 +292,7 @@ def test_refine_classification_promotes_chapter_number_block() -> None:
     extraction = _make_extraction(spans, [block])
     refined = CompendioUtetProfile().refine_classification(extraction, [_verdict(0)])
     assert refined[0].category is SemanticCategory.HEADING_2
-    assert refined[0].reason == "tesauro_chapter_number"
+    assert refined[0].reason == "utet_chapter_number"
 
 
 def test_refine_classification_promotes_chapter_title_block() -> None:
@@ -311,7 +311,7 @@ def test_refine_classification_promotes_chapter_title_block() -> None:
     extraction = _make_extraction(spans, [block])
     refined = CompendioUtetProfile().refine_classification(extraction, [_verdict(0)])
     assert refined[0].category is SemanticCategory.HEADING_2
-    assert refined[0].reason == "tesauro_chapter_title"
+    assert refined[0].reason == "utet_chapter_title"
 
 
 def test_refine_classification_registers_chapter_pair() -> None:
@@ -335,8 +335,8 @@ def test_refine_classification_registers_chapter_pair() -> None:
     extraction = _make_extraction(spans, blocks)
     plugin = CompendioUtetProfile()
     refined = plugin.refine_classification(extraction, [_verdict(0), _verdict(1)])
-    assert refined[0].reason == "tesauro_chapter_number"
-    assert refined[1].reason == "tesauro_chapter_title"
+    assert refined[0].reason == "utet_chapter_number"
+    assert refined[1].reason == "utet_chapter_title"
     assert plugin._chapter_number_blocks == {0}
     assert plugin._chapter_title_blocks == {1}
 
@@ -397,7 +397,7 @@ def test_refine_classification_paragraph_l1_takes_priority_over_body() -> None:
     extraction = _make_extraction(spans, [block])
     refined = CompendioUtetProfile().refine_classification(extraction, [_verdict(0)])
     assert refined[0].category is SemanticCategory.HEADING_3
-    assert refined[0].reason == "tesauro_paragraph_l1"
+    assert refined[0].reason == "utet_paragraph_l1"
 
 
 def test_refine_classification_paragraph_l2_takes_priority_over_l1_and_body() -> None:
@@ -422,7 +422,7 @@ def test_refine_classification_paragraph_l2_takes_priority_over_l1_and_body() ->
     extraction = _make_extraction(spans, [block])
     refined = CompendioUtetProfile().refine_classification(extraction, [_verdict(0)])
     assert refined[0].category is SemanticCategory.HEADING_4
-    assert refined[0].reason == "tesauro_paragraph_l2"
+    assert refined[0].reason == "utet_paragraph_l2"
 
 
 # ---------------------------------------------------------------------------
@@ -444,7 +444,7 @@ def test_refine_classification_promotes_body() -> None:
     extraction = _make_extraction(spans, [block])
     refined = CompendioUtetProfile().refine_classification(extraction, [_verdict(0)])
     assert refined[0].category is SemanticCategory.BODY
-    assert refined[0].reason == "tesauro_body"
+    assert refined[0].reason == "utet_body"
 
 
 def test_refine_classification_promotes_list_item_with_en_dash_marker() -> None:
@@ -463,7 +463,7 @@ def test_refine_classification_promotes_list_item_with_en_dash_marker() -> None:
     extraction = _make_extraction(spans, [block])
     refined = CompendioUtetProfile().refine_classification(extraction, [_verdict(0)])
     assert refined[0].category is SemanticCategory.LIST_ITEM
-    assert refined[0].reason == "tesauro_list_item"
+    assert refined[0].reason == "utet_list_item"
 
 
 # ---------------------------------------------------------------------------
@@ -511,7 +511,7 @@ def test_refine_classification_promotes_chapter_summary_with_8pt_lead() -> None:
     extraction = _make_extraction(spans, [block])
     refined = CompendioUtetProfile().refine_classification(extraction, [_verdict(0)])
     assert refined[0].category is SemanticCategory.CHAPTER_SUMMARY
-    assert refined[0].reason == "tesauro_chapter_summary"
+    assert refined[0].reason == "utet_chapter_summary"
 
 
 def test_refine_classification_promotes_toc_general() -> None:
@@ -528,7 +528,7 @@ def test_refine_classification_promotes_toc_general() -> None:
     extraction = _make_extraction(spans, [block])
     refined = CompendioUtetProfile().refine_classification(extraction, [_verdict(0)])
     assert refined[0].category is SemanticCategory.TOC_GENERAL
-    assert refined[0].reason == "tesauro_toc_general"
+    assert refined[0].reason == "utet_toc_general"
 
 
 def test_refine_classification_toc_general_requires_marker() -> None:
@@ -568,7 +568,7 @@ def test_refine_classification_promotes_stamp_indb_filename() -> None:
     extraction = _make_extraction(spans, [block])
     refined = CompendioUtetProfile().refine_classification(extraction, [_verdict(0)])
     assert refined[0].category is SemanticCategory.ARTIFACT_STAMP
-    assert refined[0].reason == "tesauro_stamp"
+    assert refined[0].reason == "utet_stamp"
 
 
 def test_refine_classification_promotes_stamp_datetime() -> None:

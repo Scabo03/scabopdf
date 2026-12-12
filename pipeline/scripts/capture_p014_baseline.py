@@ -17,9 +17,9 @@ Fixtures chosen to maximise coverage with minimal runtime:
   ``(N)`` + ``v. VOCE`` dual cross-reference subtypes.
 - ``edd_storica_lavoro`` — 13 pp, ES voce-contenitore with OCR-fossilised
   numbered notes.
-- ``mandrioli_vol_iii`` — 488 pp, Giappichelli heavy ``(N)`` CR minting
+- ``v19`` — 488 pp, Giappichelli heavy ``(N)`` CR minting
   driven by textual regex (largest CR-minting plugin).
-- ``marrone`` — 684 pp, BIC heavy multi-block body+note splitter.
+- ``v24`` — 684 pp, BIC heavy multi-block body+note splitter.
 - ``codici_penale`` — 2640 pp, Giuffrè codici intra-block article
   splitter with bracketed ``[N]`` cross-references.
 
@@ -95,8 +95,8 @@ _BASELINES: list[tuple[str, Callable[[], ProfilePlugin], str]] = [
     ("p014_baseline_dejure_dt_concause", DejureDottrinaProfile, "dejure_dt_concause_causalita.pdf"),
     ("p014_baseline_edd_moderna_factoring", EnciclopediaModernaProfile, "edd_factoring.pdf"),
     ("p014_baseline_edd_storica_lavoro", EnciclopediaStoricaProfile, "edd_lavoro.pdf"),
-    ("p014_baseline_mandrioli_vol_iii", ManualeGiappichelliProfile, "mandrioli_carratta_vol_iii.pdf"),
-    ("p014_baseline_marrone", ManualeBicProfile, "marrone_istituzioni.pdf"),
+    ("p014_baseline_v19", ManualeGiappichelliProfile, "v19.pdf"),
+    ("p014_baseline_v24", ManualeBicProfile, "v24.pdf"),
     ("p014_baseline_codici_penale", GiuffreCodiciProfile, "giuffre_codice_penale.pdf"),
 ]
 

@@ -69,7 +69,7 @@ is real.
 Empirical typographic system (PyMuPDF 1.27 on both fixtures, sample of
 30 pages each, sizes are PyMuPDF metrics — **-0.02 pt drift below
 nominal** is a stable PDFsharp pipeline artefact, identical to the
--0.03 pt drift documented for the Torrente plugin). The same family
+-0.03 pt drift documented for the v30 plugin). The same family
 fragment appears at multiple sizes, each carrying a distinct
 structural role:
 
@@ -486,7 +486,7 @@ The codici sizes cluster tightly (4.50, 4.99, 5.20, 6.49, 7.48, 8.98,
 11.38) with the smallest inter-category gap at 4.99-5.20 = 0.21 pt,
 so a 0.10 pt tolerance avoids overlap while absorbing the typical
 PyMuPDF measurement drift (-0.02 to -0.03 pt across the PDFsharp
-pipeline). Slightly tighter than the Torrente 0.15 pt because the
+pipeline). Slightly tighter than the v30 0.15 pt because the
 codici gaps are tighter.
 """
 
@@ -509,7 +509,7 @@ number trigger.
 Empirical: the article-number trigger sits at 8.98 pt (nominal 9.0 pt);
 the 8.5 pt floor admits the size with a 0.48 pt cushion below the
 nominal, well above the body 7.48 pt and below the banner 8.98 pt
-(which is discriminated by family, not size). The Torrente plugin uses
+(which is discriminated by family, not size). The v30 plugin uses
 the same construction principle for its category-level signature
 checks.
 """
@@ -563,7 +563,7 @@ CONFIDENCE_PAGE_GEOMETRY = 0.15
 "tascabile" 357 × 547 pt format within :data:`PAGE_GEOMETRY_TOLERANCE`.
 
 Strong corroboration: the pocket format is unique to the codici
-pocket series in the project corpus (Torrente uses 481.9 × ... and
+pocket series in the project corpus (v30 uses 481.9 × ... and
 EdD uses 482-510 × 697-730).
 """
 
@@ -572,7 +572,7 @@ CONFIDENCE_PDFSHARP_PRODUCER = 0.05
 ``PDFsharp``.
 
 Weak but corroborating: the PDFsharp 1.31.1789-g pipeline is shared
-with Torrente (Giuffrè diretto manuals) and the EdD Tematici, so the
+with v30 (Giuffrè diretto manuals) and the EdD Tematici, so the
 producer alone is not diagnostic but its absence on a candidate
 codici document would be a strong negative signal.
 """
@@ -581,9 +581,9 @@ CONFIDENCE_OTHER_BODY_FAMILY_PENALTY = -0.30
 """Penalty when the dominant body family is not PalatinoLinotype.
 
 Symmetric to the sister-discriminator penalties of the prior plugins.
-A document whose body face is MScotchRoman (Torrente),
+A document whose body face is MScotchRoman (v30),
 SimonciniGaramondStd (Giappichelli, EdD moderna), TimesTenLTStd (UTET
-manuals), Verdana (BIC), Arial (DeJure), Times-New-Roman (Patriarca)
+manuals), Verdana (BIC), Arial (DeJure), Times-New-Roman (v27)
 or Times-Roman (EdD storica) cannot be a codici volume.
 """
 
@@ -690,7 +690,7 @@ chunks.
 
 The lookahead-only pattern preserves the ``(N)`` opening of each chunk
 in the resulting list. Used identically to the convention established
-by the DeJure NS body+notes splitter and reused by the Mandrioli
+by the DeJure NS body+notes splitter and reused by the v17-v20
 splitter at schema 0.5.0.
 """
 

@@ -34,7 +34,7 @@ continuum:
 
 - ``pipeline/tests/fixtures/private/materiali_diritto_privato_i.pdf`` —
   552-page Google Docs export (Skia/PDF m115) of personal notes on
-  Diritto Privato I derived from Torrente. **Monoculture**:
+  Diritto Privato I derived from v30. **Monoculture**:
   ``Arial-BoldMT 22.0pt`` at 100 %. The fixture exercises the **full
   four-level heading hierarchy** via text patterns: 2 HEADING_1
   PARTE banners (``I DIRITTI REALI`` p.265, ``I DIRITTI DI CREDITO``
@@ -48,7 +48,7 @@ continuum:
 
 - ``pipeline/tests/fixtures/private/materiali_diritto_privato_ii.pdf`` —
   857-page Google Docs export (Skia/PDF m132) of personal notes on
-  Diritto Privato II derived from Torrente. **The only fixture
+  Diritto Privato II derived from v30. **The only fixture
   carrying a color-driven discriminator**: the Skia/PDF rendering
   preserves an ``ArialMT`` regular family at three distinct grey
   colors for the headings (26 ``RGB(102,102,102)`` grey-light banner-

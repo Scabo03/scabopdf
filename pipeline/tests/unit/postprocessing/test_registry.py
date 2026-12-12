@@ -70,7 +70,7 @@ def test_default_registry_dehyphenate_resolves_to_real_callable() -> None:
 
 
 def test_default_registry_recompose_marginal_ellipsis_resolves_to_real_callable() -> None:
-    """The step was promoted from placeholder when the Mosconi plugin landed."""
+    """The step was promoted from placeholder when the v26 plugin landed."""
     registry = PostProcessingRegistry.default()
     assert registry.get("recompose_marginal_ellipsis") is recompose_marginal_ellipsis
 

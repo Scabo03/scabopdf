@@ -75,16 +75,16 @@ from tests import snapshot_utils
 from tests.conftest import NoOpProfilePlugin
 
 FIXTURES_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "private"
-PATRIARCA_FIXTURE = FIXTURES_DIR / "patriarca_benazzo.pdf"
-MOSCONI_FIXTURE = FIXTURES_DIR / "mosconi_campiglio.pdf"
-TESAURO_FIXTURE = FIXTURES_DIR / "tesauro_compendio.pdf"
-MANDRIOLI_FIXTURE = FIXTURES_DIR / "mandrioli_carratta_vol_iii.pdf"
-MANDRIOLI_VOL_I_FIXTURE = FIXTURES_DIR / "mandrioli_carratta_vol_i.pdf"
-MANDRIOLI_VOL_II_FIXTURE = FIXTURES_DIR / "mandrioli_carratta_vol_ii.pdf"
-MANDRIOLI_VOL_IV_FIXTURE = FIXTURES_DIR / "mandrioli_carratta_vol_iv.pdf"
-MAROTTA_FIXTURE = FIXTURES_DIR / "marotta_cittadinanza_romana.pdf"
-TORRENTE_FIXTURE = FIXTURES_DIR / "torrente_schlesinger.pdf"
-MARRONE_FIXTURE = FIXTURES_DIR / "marrone_istituzioni.pdf"
+V27_FIXTURE = FIXTURES_DIR / "v27.pdf"
+V26_FIXTURE = FIXTURES_DIR / "v26.pdf"
+V32_FIXTURE = FIXTURES_DIR / "v32.pdf"
+V19_FIXTURE = FIXTURES_DIR / "v19.pdf"
+V17_FIXTURE = FIXTURES_DIR / "v17.pdf"
+V18_FIXTURE = FIXTURES_DIR / "v18.pdf"
+V20_FIXTURE = FIXTURES_DIR / "v20.pdf"
+V23_FIXTURE = FIXTURES_DIR / "v23.pdf"
+V30_FIXTURE = FIXTURES_DIR / "v30.pdf"
+V24_FIXTURE = FIXTURES_DIR / "v24.pdf"
 DEJURE_NS_RECISIONE_FIXTURE = FIXTURES_DIR / "dejure_ns_recisione_nesso_causale.pdf"
 DEJURE_NS_GIUDIZIO_FIXTURE = FIXTURES_DIR / "dejure_ns_giudizio_universale.pdf"
 DEJURE_NS_STELLA_FIXTURE = FIXTURES_DIR / "dejure_ns_stella_raccolta.pdf"
@@ -291,14 +291,14 @@ def _make_profile_for_plugin(
     )
 
 
-def _make_tesauro_profile() -> DocumentProfile:
+def _make_v32_profile() -> DocumentProfile:
     """Build a DocumentProfile pinned to the compendio_utet plugin identity."""
     return _make_profile_for_plugin(
         CompendioUtetProfile(), confidence=0.95, layouts_available=["L1", "L2", "L3"]
     )
 
 
-def _make_patriarca_profile() -> DocumentProfile:
+def _make_v27_profile() -> DocumentProfile:
     """Build a DocumentProfile pinned to the Zanichelli plugin's identity."""
     return _make_profile_for_plugin(
         ManualeZanichelliGiuridicaProfile(),
@@ -307,8 +307,8 @@ def _make_patriarca_profile() -> DocumentProfile:
     )
 
 
-def _make_mosconi_profile() -> DocumentProfile:
-    """Build a DocumentProfile pinned to the Mosconi plugin's identity."""
+def _make_v26_profile() -> DocumentProfile:
+    """Build a DocumentProfile pinned to the v26 plugin's identity."""
     return _make_profile_for_plugin(
         ManualeUtetWolterskluwerProfile(),
         confidence=0.95,
@@ -316,8 +316,8 @@ def _make_mosconi_profile() -> DocumentProfile:
     )
 
 
-def _make_mandrioli_profile() -> DocumentProfile:
-    """Build a DocumentProfile pinned to the Mandrioli/Giappichelli plugin's identity."""
+def _make_v17_v20_profile() -> DocumentProfile:
+    """Build a DocumentProfile pinned to the Giappichelli plugin's identity."""
     return _make_profile_for_plugin(
         ManualeGiappichelliProfile(),
         confidence=0.90,
@@ -325,7 +325,7 @@ def _make_mandrioli_profile() -> DocumentProfile:
     )
 
 
-def _make_torrente_profile() -> DocumentProfile:
+def _make_v30_profile() -> DocumentProfile:
     """Build a DocumentProfile pinned to the manuale_giuffre_diretto plugin's identity."""
     return _make_profile_for_plugin(
         ManualeGiuffreDirectoProfile(),
@@ -343,7 +343,7 @@ def _make_dejure_ns_profile() -> DocumentProfile:
     )
 
 
-def _make_marrone_profile() -> DocumentProfile:
+def _make_v24_profile() -> DocumentProfile:
     """Build a DocumentProfile pinned to the manuale_bic plugin's identity."""
     return _make_profile_for_plugin(
         ManualeBicProfile(),
@@ -353,33 +353,33 @@ def _make_marrone_profile() -> DocumentProfile:
 
 
 @pytest.mark.slow
-def test_pipeline_runs_on_patriarca() -> None:
+def test_pipeline_runs_on_v27() -> None:
     """End-to-end test of the Layer 1 pipeline with the Zanichelli plugin.
 
     Runs the full pipeline (extract → classify → reconstruct →
     resolve_apparatus → apply_post_processing → convert) on the
-    Patriarca-Benazzo fixture with the
+    v27 fixture with the
     :class:`ManualeZanichelliGiuridicaProfile` plugin active. The
     assertions are positive: the plugin must recognise chapter
     headings, section sub-headings, paragraph headings and chapter
     summaries, parse most summaries into structured items, and emit no
-    apparatus refs (Patriarca has zero apparatus). Tree depth must
+    apparatus refs (v27 has zero apparatus). Tree depth must
     exceed 1 — proof that the hierarchy is no longer flat as it was
     under unknown_generic.
     """
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE} — see pipeline/tests/fixtures/README.md")
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
-    profile = _make_patriarca_profile()
+    profile = _make_v27_profile()
     plugin = ManualeZanichelliGiuridicaProfile()
 
-    extraction = extract(PATRIARCA_FIXTURE)
+    extraction = extract(V27_FIXTURE)
     classified = classify(extraction, profile, plugin)
     document = reconstruct(extraction, classified, profile, plugin)
     document = resolve_apparatus(document, extraction, classified, plugin)
     document = apply_post_processing(document, extraction, classified, plugin)
 
-    scabopdf_document = convert_document(document, extraction, profile, PATRIARCA_FIXTURE)
+    scabopdf_document = convert_document(document, extraction, profile, V27_FIXTURE)
 
     non_sentinel = [cb for cb in classified if cb.block_index >= 0]
 
@@ -407,7 +407,7 @@ def test_pipeline_runs_on_patriarca() -> None:
     max_depth = _max_depth(document.root)
 
     print(
-        f"\nPatriarca-Benazzo Layer 1 end-to-end summary (zanichelli plugin):"
+        f"\nv27 Layer 1 end-to-end summary (zanichelli plugin):"
         f"\n  page_count={extraction.page_count}"
         f"\n  n_blocks={len(extraction.blocks)}"
         f"\n  n_spans={len(extraction.spans)}"
@@ -483,7 +483,7 @@ def test_pipeline_runs_on_patriarca() -> None:
             f"unexpected warning outside closed vocabulary: {warning!r}"
         )
 
-    # Patriarca has no apparatus: zero footnotes, zero marginals, zero
+    # v27 has no apparatus: zero footnotes, zero marginals, zero
     # example boxes per the editorial analysis. The plugin's
     # refine_apparatus is a pure pass-through.
     assert n_apparatus_refs_total == 0
@@ -505,12 +505,12 @@ def test_pipeline_runs_on_patriarca() -> None:
 
 
 @pytest.mark.slow
-def test_pipeline_runs_on_tesauro() -> None:
+def test_pipeline_runs_on_v32() -> None:
     """End-to-end test of the Layer 1 pipeline with the compendio_utet plugin.
 
     Runs the full pipeline (extract → classify → reconstruct →
     resolve_apparatus → apply_post_processing → convert) on the
-    Tesauro Compendio di Diritto Tributario fixture with
+    v32 fixture with
     :class:`CompendioUtetProfile` active. The assertions are positive:
     the plugin must recognise chapter headings (fused number+title
     nodes), paragraph headings at two levels, chapter summaries
@@ -519,19 +519,19 @@ def test_pipeline_runs_on_tesauro() -> None:
     proof watermark filtered as ARTIFACT_STAMP. The compendium has no
     apparatus, so ``n_apparatus_refs_total`` must be zero.
     """
-    if not TESAURO_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TESAURO_FIXTURE} — see pipeline/tests/fixtures/README.md")
+    if not V32_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V32_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
-    profile = _make_tesauro_profile()
+    profile = _make_v32_profile()
     plugin = CompendioUtetProfile()
 
-    extraction = extract(TESAURO_FIXTURE)
+    extraction = extract(V32_FIXTURE)
     classified = classify(extraction, profile, plugin)
     document = reconstruct(extraction, classified, profile, plugin)
     document = resolve_apparatus(document, extraction, classified, plugin)
     document = apply_post_processing(document, extraction, classified, plugin)
 
-    scabopdf_document = convert_document(document, extraction, profile, TESAURO_FIXTURE)
+    scabopdf_document = convert_document(document, extraction, profile, V32_FIXTURE)
 
     non_sentinel = [cb for cb in classified if cb.block_index >= 0]
 
@@ -563,7 +563,7 @@ def test_pipeline_runs_on_tesauro() -> None:
     max_depth = _max_depth(document.root)
 
     print(
-        f"\nTesauro Compendio Layer 1 end-to-end summary (compendio_utet plugin):"
+        f"\nv32 Layer 1 end-to-end summary (compendio_utet plugin):"
         f"\n  page_count={extraction.page_count}"
         f"\n  n_blocks={len(extraction.blocks)}"
         f"\n  n_spans={len(extraction.spans)}"
@@ -699,12 +699,12 @@ def test_pipeline_runs_on_tesauro() -> None:
 
 
 @pytest.mark.slow
-def test_pipeline_runs_on_mosconi() -> None:
-    """End-to-end test of the Layer 1 pipeline with the Mosconi plugin.
+def test_pipeline_runs_on_v26() -> None:
+    """End-to-end test of the Layer 1 pipeline with the v26 plugin.
 
     Runs the full pipeline (extract → classify → reconstruct →
     resolve_apparatus → apply_post_processing → convert_document) on
-    the Mosconi-Campiglio Volume I fixture with the
+    the v26 Volume I fixture with the
     ``manuale_utet_wolterskluwer`` plugin. This is the first plugin in
     the project that exercises every apparatus axis: dense footnotes,
     marginal headings on both edges, example boxes interleaved with
@@ -714,19 +714,19 @@ def test_pipeline_runs_on_mosconi() -> None:
     ``dehyphenate_with_log`` and ``recompose_marginal_ellipsis`` — and
     the ``Document.transformations`` field is expected to be non-empty.
     """
-    if not MOSCONI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MOSCONI_FIXTURE} — see pipeline/tests/fixtures/README.md")
+    if not V26_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V26_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
-    profile = _make_mosconi_profile()
+    profile = _make_v26_profile()
     plugin = ManualeUtetWolterskluwerProfile()
 
-    extraction = extract(MOSCONI_FIXTURE)
+    extraction = extract(V26_FIXTURE)
     classified = classify(extraction, profile, plugin)
     document = reconstruct(extraction, classified, profile, plugin)
     document = resolve_apparatus(document, extraction, classified, plugin)
     document = apply_post_processing(document, extraction, classified, plugin)
 
-    scabopdf_document = convert_document(document, extraction, profile, MOSCONI_FIXTURE)
+    scabopdf_document = convert_document(document, extraction, profile, V26_FIXTURE)
 
     n_nodes_total = sum(1 for node in document.root for _ in _iter_nodes(node))
     n_apparatus_refs_total = sum(
@@ -754,7 +754,7 @@ def test_pipeline_runs_on_mosconi() -> None:
     )
 
     print(
-        f"\nMosconi Layer 1 end-to-end summary:"
+        f"\nv26 Layer 1 end-to-end summary:"
         f"\n  page_count={extraction.page_count}"
         f"\n  n_blocks={len(extraction.blocks)}"
         f"\n  n_spans={len(extraction.spans)}"
@@ -790,7 +790,7 @@ def test_pipeline_runs_on_mosconi() -> None:
             f"unexpected warning outside closed vocabulary: {warning!r}"
         )
 
-    # Volume I of the Mosconi has seven chapters; the plugin fuses each
+    # Volume I of the v26 has seven chapters; the plugin fuses each
     # chapter number/title pair into one HEADING_2 node. The bar is set
     # conservatively below the theoretical count to absorb minor
     # extraction noise on the fixture.
@@ -824,7 +824,7 @@ def test_pipeline_runs_on_mosconi() -> None:
 
     # The plugin emits the inline_cross_reference_minted warning for
     # every synthetic CROSS_REFERENCE it mints. Many should surface.
-    assert n_warnings > 0, "expected plugin-emitted warnings on the dense Mosconi apparatus"
+    assert n_warnings > 0, "expected plugin-emitted warnings on the dense v26 apparatus"
 
     # § 9 emission conformance.
     assert scabopdf_document.schema_version == "0.7.0"
@@ -842,12 +842,12 @@ def test_pipeline_runs_on_mosconi() -> None:
 
 
 @pytest.mark.slow
-def test_pipeline_runs_on_mandrioli() -> None:
-    """End-to-end test of the Layer 1 pipeline with the Mandrioli/Giappichelli plugin.
+def test_pipeline_runs_on_v19() -> None:
+    """End-to-end test of the Layer 1 pipeline with the Giappichelli plugin.
 
     Runs the full pipeline (extract → classify → reconstruct →
     resolve_apparatus → apply_post_processing → convert_document) on
-    the Mandrioli-Carratta vol. III fixture with the
+    the v19 fixture with the
     ``manuale_giappichelli`` plugin. The manual exercises:
 
     - PARTE / CAPITOLO / Sezione / paragrafo four-level hierarchy
@@ -863,22 +863,22 @@ def test_pipeline_runs_on_mandrioli() -> None:
 
     The post-processing phase runs only ``dehyphenate_with_log``,
     which is a no-op on digitally-typeset Giappichelli output (same
-    rationale as Patriarca and Mosconi), so the transformations list
+    rationale as v27 and v26), so the transformations list
     stays empty.
     """
-    if not MANDRIOLI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MANDRIOLI_FIXTURE} — see pipeline/tests/fixtures/README.md")
+    if not V19_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V19_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
-    profile = _make_mandrioli_profile()
+    profile = _make_v17_v20_profile()
     plugin = ManualeGiappichelliProfile()
 
-    extraction = extract(MANDRIOLI_FIXTURE)
+    extraction = extract(V19_FIXTURE)
     classified = classify(extraction, profile, plugin)
     document = reconstruct(extraction, classified, profile, plugin)
     document = resolve_apparatus(document, extraction, classified, plugin)
     document = apply_post_processing(document, extraction, classified, plugin)
 
-    scabopdf_document = convert_document(document, extraction, profile, MANDRIOLI_FIXTURE)
+    scabopdf_document = convert_document(document, extraction, profile, V19_FIXTURE)
 
     n_nodes_total = sum(1 for node in document.root for _ in _iter_nodes(node))
     n_apparatus_refs_total = sum(
@@ -900,7 +900,7 @@ def test_pipeline_runs_on_mandrioli() -> None:
     n_crossref = n_by_category.get(SemanticCategory.CROSS_REFERENCE, 0)
 
     print(
-        f"\nMandrioli Layer 1 end-to-end summary:"
+        f"\nv19 Layer 1 end-to-end summary:"
         f"\n  page_count={extraction.page_count}"
         f"\n  n_blocks={len(extraction.blocks)}"
         f"\n  n_spans={len(extraction.spans)}"
@@ -1002,7 +1002,7 @@ def test_pipeline_runs_on_mandrioli() -> None:
     # The plugin emits the inline_cross_reference_minted warning for
     # every synthetic CROSS_REFERENCE it mints; the warning bag is
     # therefore large on this dense-apparatus corpus.
-    assert n_warnings > 0, "expected plugin-emitted warnings on the dense Mandrioli apparatus"
+    assert n_warnings > 0, "expected plugin-emitted warnings on the dense v19 apparatus"
 
     # Schema 0.6.0: every NOTE Node carries a length_category from the
     # closed enum of six values. Tier 1 reconstruction populates the
@@ -1033,7 +1033,7 @@ def test_pipeline_runs_on_mandrioli() -> None:
     # Vol. III is known to exercise the long-tail regimes (the analysis
     # documented mega-notes up to 4 073 char).
     assert length_distribution.get("VERY_LONG", 0) > 0, (
-        f"expected VERY_LONG NOTEs on Mandrioli Vol. III (~17 % share empirically), "
+        f"expected VERY_LONG NOTEs on v19 (~17 % share empirically), "
         f"got distribution {length_distribution}"
     )
 
@@ -1059,7 +1059,7 @@ def test_pipeline_runs_on_mandrioli() -> None:
     # therefore non-empty on this fixture.
     assert isinstance(scabopdf_document.transformations, list)
     assert len(scabopdf_document.transformations) > 0, (
-        "Mandrioli Vol. III: expected non-empty transformations log "
+        "v19: expected non-empty transformations log "
         "from body+note splitter + merge_cross_page_notes"
     )
     n_split = sum(
@@ -1070,22 +1070,20 @@ def test_pipeline_runs_on_mandrioli() -> None:
     n_merge = sum(
         1 for t in scabopdf_document.transformations if t.step_id == "merge_cross_page_notes"
     )
-    assert n_split > 0, "Mandrioli Vol. III: expected at least one splitter Transformation"
-    assert n_merge > 0, (
-        "Mandrioli Vol. III: expected at least one merge_cross_page_notes Transformation"
-    )
+    assert n_split > 0, "v19: expected at least one splitter Transformation"
+    assert n_merge > 0, "v19: expected at least one merge_cross_page_notes Transformation"
     payload = scabopdf_document.model_dump(mode="json")
     validate_document(payload)
     validate_against_schema(payload, _load_shared_schema())
 
 
 @pytest.mark.slow
-def test_emit_to_file_on_patriarca(tmp_path: Path) -> None:
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE} — see pipeline/tests/fixtures/README.md")
+def test_emit_to_file_on_v27(tmp_path: Path) -> None:
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
-    output_path = tmp_path / "patriarca.scabopdf.json"
-    returned = emit_to_file(PATRIARCA_FIXTURE, output_path)
+    output_path = tmp_path / "v27.scabopdf.json"
+    returned = emit_to_file(V27_FIXTURE, output_path)
 
     assert returned == output_path
     assert output_path.exists()
@@ -1099,7 +1097,7 @@ def test_emit_to_file_on_patriarca(tmp_path: Path) -> None:
     n_nodes_total = _count_nodes_recursive(document.structure)
 
     print(
-        f"\nPatriarca-Benazzo § 9 emit_to_file summary:"
+        f"\nv27 § 9 emit_to_file summary:"
         f"\n  file_size_kb={file_size_kb:.1f}"
         f"\n  schema_version={document.schema_version}"
         f"\n  pages_pdf={document.metadata.pages_pdf}"
@@ -1118,12 +1116,12 @@ def test_emit_to_file_on_patriarca(tmp_path: Path) -> None:
 
 
 @pytest.mark.slow
-def test_emit_to_file_on_mosconi(tmp_path: Path) -> None:
-    if not MOSCONI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MOSCONI_FIXTURE} — see pipeline/tests/fixtures/README.md")
+def test_emit_to_file_on_v26(tmp_path: Path) -> None:
+    if not V26_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V26_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
-    output_path = tmp_path / "mosconi.scabopdf.json"
-    returned = emit_to_file(MOSCONI_FIXTURE, output_path)
+    output_path = tmp_path / "v26.scabopdf.json"
+    returned = emit_to_file(V26_FIXTURE, output_path)
 
     assert returned == output_path
     assert output_path.exists()
@@ -1137,7 +1135,7 @@ def test_emit_to_file_on_mosconi(tmp_path: Path) -> None:
     n_nodes_total = _count_nodes_recursive(document.structure)
 
     print(
-        f"\nMosconi § 9 emit_to_file summary:"
+        f"\nv26 § 9 emit_to_file summary:"
         f"\n  file_size_kb={file_size_kb:.1f}"
         f"\n  schema_version={document.schema_version}"
         f"\n  pages_pdf={document.metadata.pages_pdf}"
@@ -1167,13 +1165,13 @@ class _DehyphenatingProfile(NoOpProfilePlugin):
 
 
 @pytest.mark.slow
-def test_pipeline_with_dehyphenation_on_patriarca_is_a_noop() -> None:
+def test_pipeline_with_dehyphenation_on_v27_is_a_noop() -> None:
     """End-to-end gate of the post-processing phase on a real fixture.
 
     The test runs the full pipeline (extract → classify → reconstruct →
     resolve_apparatus → apply_post_processing → convert_document) with
     a profile that declares ``dehyphenate_with_log`` and asserts that
-    **zero** transformations are recorded on Patriarca-Benazzo. The
+    **zero** transformations are recorded on v27. The
     invariant is intentional and worth pinning as a regression test.
 
     Why zero. ``dehyphenate_with_log`` is designed for OCR-derived
@@ -1181,7 +1179,7 @@ def test_pipeline_with_dehyphenation_on_patriarca_is_a_noop() -> None:
     only ``enciclopedia_storica``, an OCR corpus). The step matches a
     literal ``-\\n`` or soft-hyphen-newline pattern in ``Node.text``,
     which presupposes that line breaks are physically present as ``\\n``
-    characters in the text. On digitally-typeset PDFs like Patriarca,
+    characters in the text. On digitally-typeset PDFs like v27,
     PyMuPDF represents line breaks geometrically: each line is a
     separate span with its own ``y0`` coordinate, and ``Span.text``
     never contains ``\\n``. Tier 1's ``_block_text`` then concatenates
@@ -1198,24 +1196,24 @@ def test_pipeline_with_dehyphenation_on_patriarca_is_a_noop() -> None:
     ``test_dehyphenation_end_to_end_synthetic`` below, which builds a
     synthetic Document and exercises the full conversion path.
     """
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE} — see pipeline/tests/fixtures/README.md")
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
     profile = _make_profile()
     plugin = _DehyphenatingProfile()
 
-    extraction = extract(PATRIARCA_FIXTURE)
+    extraction = extract(V27_FIXTURE)
     classified = classify(extraction, profile, plugin)
     document = reconstruct(extraction, classified, profile, plugin)
     document = resolve_apparatus(document, extraction, classified, plugin)
     input_document = document
     document = apply_post_processing(document, extraction, classified, plugin)
 
-    scabopdf_document = convert_document(document, extraction, profile, PATRIARCA_FIXTURE)
+    scabopdf_document = convert_document(document, extraction, profile, V27_FIXTURE)
 
     n_transformations = len(document.transformations)
     print(
-        f"\nPatriarca-Benazzo § 7 dehyphenation summary (expected no-op):"
+        f"\nv27 § 7 dehyphenation summary (expected no-op):"
         f"\n  n_transformations={n_transformations} (frozen at 0 by regression test)"
         f"\n  schema_version={scabopdf_document.schema_version}"
     )
@@ -1230,7 +1228,7 @@ def test_pipeline_with_dehyphenation_on_patriarca_is_a_noop() -> None:
         "behavioural contract"
     )
     assert n_transformations == 0, (
-        "dehyphenate_with_log is OCR-targeted; on digitally-typeset Patriarca "
+        "dehyphenate_with_log is OCR-targeted; on digitally-typeset v27 "
         "PyMuPDF emits no \\n in span text so the step has nothing to match"
     )
     assert scabopdf_document.transformations == []
@@ -1330,20 +1328,20 @@ def test_dehyphenation_end_to_end_synthetic() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Mandrioli-Carratta consolidation: Vol. I, II, IV integration tests
+# v17-v20 consolidation: Vol. I, II, IV integration tests
 # ---------------------------------------------------------------------------
 
 
-def _run_mandrioli_pipeline_on(
+def _run_v17_v20_pipeline_on(
     fixture: Path,
 ) -> tuple[Document, ExtractionResult, list[ClassifiedBlock], Any]:
-    """Run the full Layer 1 pipeline on a Mandrioli-series fixture.
+    """Run the full Layer 1 pipeline on a v17-v20 series fixture.
 
     Helper used by the Vol. I/II/IV integration tests below. Returns
     the (Document, ExtractionResult, classified_blocks, scabopdf_doc)
     tuple so each test can compute its own category histogram.
     """
-    profile = _make_mandrioli_profile()
+    profile = _make_v17_v20_profile()
     plugin = ManualeGiappichelliProfile()
 
     extraction = extract(fixture)
@@ -1364,8 +1362,8 @@ def _category_histogram(document: Document) -> dict[SemanticCategory, int]:
 
 
 @pytest.mark.slow
-def test_pipeline_runs_on_mandrioli_vol_i() -> None:
-    """End-to-end pipeline on Mandrioli-Carratta Vol. I (Corso di diritto processuale civile).
+def test_pipeline_runs_on_v17() -> None:
+    """End-to-end pipeline on v17.
 
     Vol. I is the lightest of the four-volume series: ~288 pages,
     Photoshop-derived pipeline (creator "Adobe Photoshop 26.3"), no
@@ -1380,12 +1378,10 @@ def test_pipeline_runs_on_mandrioli_vol_i() -> None:
     NOTE detector fires at 7.98pt, no HEADING_1 (no PARTE), no
     MARGINAL_GLOSS, no body+note glued warnings.
     """
-    if not MANDRIOLI_VOL_I_FIXTURE.exists():
-        pytest.skip(
-            f"fixture missing: {MANDRIOLI_VOL_I_FIXTURE} — see pipeline/tests/fixtures/README.md"
-        )
+    if not V17_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V17_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
-    document, extraction, _, scabopdf_document = _run_mandrioli_pipeline_on(MANDRIOLI_VOL_I_FIXTURE)
+    document, extraction, _, scabopdf_document = _run_v17_v20_pipeline_on(V17_FIXTURE)
     by_category = _category_histogram(document)
     n_h1 = by_category.get(SemanticCategory.HEADING_1, 0)
     n_h2 = by_category.get(SemanticCategory.HEADING_2, 0)
@@ -1398,7 +1394,7 @@ def test_pipeline_runs_on_mandrioli_vol_i() -> None:
     n_warnings = len(document.warnings)
 
     print(
-        f"\nMandrioli Vol. I Layer 1 end-to-end summary:"
+        f"\nv17 Layer 1 end-to-end summary:"
         f"\n  page_count={extraction.page_count}"
         f"\n  n_blocks={len(extraction.blocks)}"
         f"\n  n_spans={len(extraction.spans)}"
@@ -1459,16 +1455,12 @@ def test_pipeline_runs_on_mandrioli_vol_i() -> None:
 
 
 @pytest.mark.slow
-def test_pipeline_runs_on_mandrioli_vol_ii() -> None:
-    """End-to-end pipeline on Mandrioli-Carratta Vol. II (Corso di diritto processuale civile)."""
-    if not MANDRIOLI_VOL_II_FIXTURE.exists():
-        pytest.skip(
-            f"fixture missing: {MANDRIOLI_VOL_II_FIXTURE} — see pipeline/tests/fixtures/README.md"
-        )
+def test_pipeline_runs_on_v18() -> None:
+    """End-to-end pipeline on v18."""
+    if not V18_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V18_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
-    document, extraction, _, scabopdf_document = _run_mandrioli_pipeline_on(
-        MANDRIOLI_VOL_II_FIXTURE
-    )
+    document, extraction, _, scabopdf_document = _run_v17_v20_pipeline_on(V18_FIXTURE)
     by_category = _category_histogram(document)
     n_h1 = by_category.get(SemanticCategory.HEADING_1, 0)
     n_h2 = by_category.get(SemanticCategory.HEADING_2, 0)
@@ -1481,7 +1473,7 @@ def test_pipeline_runs_on_mandrioli_vol_ii() -> None:
     n_warnings = len(document.warnings)
 
     print(
-        f"\nMandrioli Vol. II Layer 1 end-to-end summary:"
+        f"\nv18 Layer 1 end-to-end summary:"
         f"\n  page_count={extraction.page_count}"
         f"\n  n_blocks={len(extraction.blocks)}"
         f"\n  n_spans={len(extraction.spans)}"
@@ -1527,8 +1519,8 @@ def test_pipeline_runs_on_mandrioli_vol_ii() -> None:
 
 
 @pytest.mark.slow
-def test_pipeline_runs_on_mandrioli_vol_iv() -> None:
-    """End-to-end pipeline on Mandrioli-Carratta Vol. IV (Diritto processuale civile).
+def test_pipeline_runs_on_v20() -> None:
+    """End-to-end pipeline on v20.
 
     Vol. IV is structurally the richest of the four: 2 PARTE
     divisions in the body, 18 CAPITOLO, 20 Sezione, ~60 paragrafi,
@@ -1536,14 +1528,10 @@ def test_pipeline_runs_on_mandrioli_vol_iv() -> None:
     6.96 % body+note glued rate (146 of 2099 blocks — substantial
     splitting work). InDesign 20.0 creator.
     """
-    if not MANDRIOLI_VOL_IV_FIXTURE.exists():
-        pytest.skip(
-            f"fixture missing: {MANDRIOLI_VOL_IV_FIXTURE} — see pipeline/tests/fixtures/README.md"
-        )
+    if not V20_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V20_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
-    document, extraction, _, scabopdf_document = _run_mandrioli_pipeline_on(
-        MANDRIOLI_VOL_IV_FIXTURE
-    )
+    document, extraction, _, scabopdf_document = _run_v17_v20_pipeline_on(V20_FIXTURE)
     by_category = _category_histogram(document)
     n_h1 = by_category.get(SemanticCategory.HEADING_1, 0)
     n_h2 = by_category.get(SemanticCategory.HEADING_2, 0)
@@ -1556,7 +1544,7 @@ def test_pipeline_runs_on_mandrioli_vol_iv() -> None:
     n_warnings = len(document.warnings)
 
     print(
-        f"\nMandrioli Vol. IV Layer 1 end-to-end summary:"
+        f"\nv20 Layer 1 end-to-end summary:"
         f"\n  page_count={extraction.page_count}"
         f"\n  n_blocks={len(extraction.blocks)}"
         f"\n  n_spans={len(extraction.spans)}"
@@ -1620,11 +1608,11 @@ def test_pipeline_runs_on_mandrioli_vol_iv() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Marotta — regression protection on matches() non-promotion
+# v23 — regression protection on matches() non-promotion
 # ---------------------------------------------------------------------------
 #
-# V. Marotta, "La cittadinanza romana in età imperiale" is published
-# by Giappichelli — the same editor as the Mandrioli series — but is
+# v23 is published
+# by Giappichelli — the same editor as the v17-v20 series — but is
 # editorially a different book: a Roman-law monograph rather than a
 # civil-procedure manual, with the body typeset in TimesNewRomanPSMT
 # (not SimonciniGaramondStd), produced by Adobe Acrobat Pro 9.4.5
@@ -1634,17 +1622,17 @@ def test_pipeline_runs_on_mandrioli_vol_iv() -> None:
 #
 # The two tests below protect against future regressions of the
 # manuale_giappichelli plugin's matches() that would erroneously
-# extend its scope to non-Mandrioli Giappichelli corpora.
+# extend its scope to Giappichelli corpora outside the v17-v20 series.
 
 
-def _build_marotta_signals_from_fixture(fixture: Path) -> ProfilingSignals:
-    """Build a ProfilingSignals instance from real Marotta fixture data.
+def _build_v23_signals_from_fixture(fixture: Path) -> ProfilingSignals:
+    """Build a ProfilingSignals instance from real v23 fixture data.
 
     Reads the fixture with PyMuPDF, walks every span on every page to
     build the (font, size) dominance histogram, reads metadata for
     creator/producer/outline, and reports apparatus_presence as
     empty (the production signal builder is still a stub and
-    Marotta footnote markers are bare 6pt-superscript digits the
+    v23 footnote markers are bare 6pt-superscript digits the
     future builder may or may not detect; for non-promotion testing
     this conservatism is fine because matches() does not need the
     apparatus signal to correctly stay below threshold).
@@ -1710,14 +1698,14 @@ def _make_unknown_generic_profile() -> DocumentProfile:
 
 
 @pytest.mark.slow
-def test_manuale_giappichelli_does_not_promote_on_marotta_fixture() -> None:
-    """The plugin's matches() stays below 0.6 on real Marotta signals.
+def test_manuale_giappichelli_does_not_promote_on_v23_fixture() -> None:
+    """The plugin's matches() stays below 0.6 on real v23 signals.
 
-    Builds ProfilingSignals from the real Marotta fixture and
+    Builds ProfilingSignals from the real v23 fixture and
     asserts that ManualeGiappichelliProfile.matches() returns a
     score strictly below 0.6. The symmetric family penalty (-0.30)
     plus the failure of every positive signal (no Giappichelli
-    creator fragment, page geometry far from Mandrioli, outline
+    creator fragment, page geometry far from v19, outline
     below 100 entries, zero apparatus markers from the stub builder)
     drives the score to the clamped 0.0 floor.
 
@@ -1725,14 +1713,14 @@ def test_manuale_giappichelli_does_not_promote_on_marotta_fixture() -> None:
     catches the over-extension before the plugin starts promoting
     on Roman-law monographs and other unrelated Giappichelli output.
     """
-    if not MAROTTA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MAROTTA_FIXTURE} — see pipeline/tests/fixtures/README.md")
+    if not V23_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V23_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
-    signals = _build_marotta_signals_from_fixture(MAROTTA_FIXTURE)
+    signals = _build_v23_signals_from_fixture(V23_FIXTURE)
     score = ManualeGiappichelliProfile.matches(signals)
 
     print(
-        f"\nMarotta non-promotion summary:"
+        f"\nv23 non-promotion summary:"
         f"\n  primary_font={signals.typographic_signature.fonts[0].family!r}"
         f"\n  primary_size={signals.typographic_signature.fonts[0].size}"
         f"\n  creator={signals.producer_creator.creator!r}"
@@ -1743,7 +1731,7 @@ def test_manuale_giappichelli_does_not_promote_on_marotta_fixture() -> None:
     )
 
     assert score < 0.6, (
-        f"matches() promoted manuale_giappichelli on Marotta: score {score} "
+        f"matches() promoted manuale_giappichelli on v23: score {score} "
         f"clears the 0.6 threshold; the plugin must NOT extend to Roman-law "
         f"monographs"
     )
@@ -1751,40 +1739,40 @@ def test_manuale_giappichelli_does_not_promote_on_marotta_fixture() -> None:
     # positive but sub-threshold score would still be a regression
     # worth surfacing as a failure.
     assert score == pytest.approx(0.0), (
-        f"matches() on Marotta should clamp to 0.0; got {score} — a positive "
+        f"matches() on v23 should clamp to 0.0; got {score} — a positive "
         f"but sub-threshold score is suspicious"
     )
 
 
 @pytest.mark.slow
-def test_pipeline_runs_on_marotta_with_unknown_generic_fallback() -> None:
-    """Full pipeline on the Marotta fixture with unknown_generic produces a flat tree.
+def test_pipeline_runs_on_v23_with_unknown_generic_fallback() -> None:
+    """Full pipeline on the v23 fixture with unknown_generic produces a flat tree.
 
     Companion test: verifies that when the plugin correctly declines
     to promote, the dispatcher fallback (unknown_generic) processes
-    the Marotta cleanly and the resulting document tree is flat
+    the v23 cleanly and the resulting document tree is flat
     (max depth 1).
     """
-    if not MAROTTA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MAROTTA_FIXTURE} — see pipeline/tests/fixtures/README.md")
+    if not V23_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V23_FIXTURE} — see pipeline/tests/fixtures/README.md")
 
     from scabopdf_pipeline.profiles.unknown_generic import UnknownGenericProfile
 
     profile = _make_unknown_generic_profile()
     plugin = UnknownGenericProfile()
 
-    extraction = extract(MAROTTA_FIXTURE)
+    extraction = extract(V23_FIXTURE)
     classified = classify(extraction, profile, plugin)
     document = reconstruct(extraction, classified, profile, plugin)
     document = resolve_apparatus(document, extraction, classified, plugin)
     document = apply_post_processing(document, extraction, classified, plugin)
-    scabopdf_document = convert_document(document, extraction, profile, MAROTTA_FIXTURE)
+    scabopdf_document = convert_document(document, extraction, profile, V23_FIXTURE)
 
     max_depth = _max_depth(document.root)
     n_nodes_total = sum(1 for node in document.root for _ in _iter_nodes(node))
 
     print(
-        f"\nMarotta unknown_generic fallback summary:"
+        f"\nv23 unknown_generic fallback summary:"
         f"\n  page_count={extraction.page_count}"
         f"\n  n_nodes_root={len(document.root)}"
         f"\n  n_nodes_total={n_nodes_total}"
@@ -1812,7 +1800,7 @@ def test_pipeline_runs_on_marotta_with_unknown_generic_fallback() -> None:
 # manuale_giuffre_diretto plugin — full pipeline + non-promotion regression
 # tests on the four prior plugins' fixtures.
 #
-# The plugin is calibrated on the integral Torrente-Schlesinger 25th edition
+# The plugin is calibrated on the integral v30 25th edition
 # fixture (1559 pages). Quality gates from the session briefing:
 #
 #   - HEADING_1 >= 13 (PARTE TEMATICA + front/back matter sections)
@@ -1824,8 +1812,8 @@ def test_pipeline_runs_on_marotta_with_unknown_generic_fallback() -> None:
 #   - CROSS_REFERENCE >= 7000 (synthetic ~8000 across three sub-types)
 #
 # The non-promotion tests assert that ManualeGiuffreDirectoProfile.matches()
-# stays below the 0.6 dispatcher threshold on Patriarca, Tesauro, Mosconi,
-# Mandrioli Vol. III, and Marotta.
+# stays below the 0.6 dispatcher threshold on v27, v32, v26,
+# v19, and v23.
 
 
 def _build_signals_from_fixture(fixture: Path) -> ProfilingSignals:
@@ -1998,16 +1986,16 @@ def _scan_giuffre_codici_banner(doc: Any) -> str | None:
 
 
 @pytest.mark.slow
-def test_manuale_giuffre_diretto_matches_torrente_fixture() -> None:
-    """ManualeGiuffreDirectoProfile.matches() clears 0.6 on the real Torrente fixture."""
-    if not TORRENTE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TORRENTE_FIXTURE} - see pipeline/tests/fixtures/README.md")
+def test_manuale_giuffre_diretto_matches_v30_fixture() -> None:
+    """ManualeGiuffreDirectoProfile.matches() clears 0.6 on the real v30 fixture."""
+    if not V30_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V30_FIXTURE} - see pipeline/tests/fixtures/README.md")
 
-    signals = _build_signals_from_fixture(TORRENTE_FIXTURE)
+    signals = _build_signals_from_fixture(V30_FIXTURE)
     score = ManualeGiuffreDirectoProfile.matches(signals)
 
     print(
-        f"\nTorrente matches() summary:"
+        f"\nv30 matches() summary:"
         f"\n  primary_font={signals.typographic_signature.fonts[0].family!r}"
         f"\n  primary_size={signals.typographic_signature.fonts[0].size}"
         f"\n  primary_dominance={signals.typographic_signature.fonts[0].dominance_percent:.1f}%"
@@ -2018,27 +2006,27 @@ def test_manuale_giuffre_diretto_matches_torrente_fixture() -> None:
     )
 
     assert score >= 0.6, (
-        f"matches() failed to promote manuale_giuffre_diretto on the Torrente "
+        f"matches() failed to promote manuale_giuffre_diretto on the v30 "
         f"fixture: score {score} below 0.6 threshold"
     )
 
 
 @pytest.mark.slow
-def test_pipeline_runs_on_torrente_schlesinger() -> None:
-    """End-to-end Layer 1 pipeline test on the Torrente-Schlesinger fixture."""
-    if not TORRENTE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TORRENTE_FIXTURE} - see pipeline/tests/fixtures/README.md")
+def test_pipeline_runs_on_v30() -> None:
+    """End-to-end Layer 1 pipeline test on the v30 fixture."""
+    if not V30_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V30_FIXTURE} - see pipeline/tests/fixtures/README.md")
 
-    profile = _make_torrente_profile()
+    profile = _make_v30_profile()
     plugin = ManualeGiuffreDirectoProfile()
 
-    extraction = extract(TORRENTE_FIXTURE)
+    extraction = extract(V30_FIXTURE)
     classified = classify(extraction, profile, plugin)
     document = reconstruct(extraction, classified, profile, plugin)
     document = resolve_apparatus(document, extraction, classified, plugin)
     document = apply_post_processing(document, extraction, classified, plugin)
 
-    scabopdf_document = convert_document(document, extraction, profile, TORRENTE_FIXTURE)
+    scabopdf_document = convert_document(document, extraction, profile, V30_FIXTURE)
 
     non_sentinel = [cb for cb in classified if cb.block_index >= 0]
     chars_extraction = sum(len(s.text) for s in extraction.spans)
@@ -2073,7 +2061,7 @@ def test_pipeline_runs_on_torrente_schlesinger() -> None:
     max_depth = _max_depth(document.root)
 
     print(
-        f"\nTorrente-Schlesinger Layer 1 end-to-end summary:"
+        f"\nv30 Layer 1 end-to-end summary:"
         f"\n  page_count={extraction.page_count}"
         f"\n  n_blocks={len(extraction.blocks)}"
         f"\n  n_spans={len(extraction.spans)}"
@@ -2128,66 +2116,66 @@ def test_pipeline_runs_on_torrente_schlesinger() -> None:
 
 
 @pytest.mark.slow
-def test_manuale_giuffre_diretto_does_not_promote_on_patriarca_fixture() -> None:
-    """matches() stays below 0.6 on the Patriarca-Benazzo fixture."""
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(PATRIARCA_FIXTURE)
+def test_manuale_giuffre_diretto_does_not_promote_on_v27_fixture() -> None:
+    """matches() stays below 0.6 on the v27 fixture."""
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V27_FIXTURE)
     score = ManualeGiuffreDirectoProfile.matches(signals)
-    assert score < 0.6, f"promoted on Patriarca: score {score}"
+    assert score < 0.6, f"promoted on v27: score {score}"
 
 
 @pytest.mark.slow
-def test_manuale_giuffre_diretto_does_not_promote_on_tesauro_fixture() -> None:
-    """matches() stays below 0.6 on the Tesauro Compendio fixture."""
-    if not TESAURO_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TESAURO_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(TESAURO_FIXTURE)
+def test_manuale_giuffre_diretto_does_not_promote_on_v32_fixture() -> None:
+    """matches() stays below 0.6 on the v32 fixture."""
+    if not V32_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V32_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V32_FIXTURE)
     score = ManualeGiuffreDirectoProfile.matches(signals)
-    assert score < 0.6, f"promoted on Tesauro: score {score}"
+    assert score < 0.6, f"promoted on v32: score {score}"
 
 
 @pytest.mark.slow
-def test_manuale_giuffre_diretto_does_not_promote_on_mosconi_fixture() -> None:
-    """matches() stays below 0.6 on the Mosconi-Campiglio fixture."""
-    if not MOSCONI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MOSCONI_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MOSCONI_FIXTURE)
+def test_manuale_giuffre_diretto_does_not_promote_on_v26_fixture() -> None:
+    """matches() stays below 0.6 on the v26 fixture."""
+    if not V26_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V26_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V26_FIXTURE)
     score = ManualeGiuffreDirectoProfile.matches(signals)
-    assert score < 0.6, f"promoted on Mosconi: score {score}"
+    assert score < 0.6, f"promoted on v26: score {score}"
 
 
 @pytest.mark.slow
-def test_manuale_giuffre_diretto_does_not_promote_on_mandrioli_fixture() -> None:
-    """matches() stays below 0.6 on Mandrioli Vol. III (Giappichelli)."""
-    if not MANDRIOLI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MANDRIOLI_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MANDRIOLI_FIXTURE)
+def test_manuale_giuffre_diretto_does_not_promote_on_v19_fixture() -> None:
+    """matches() stays below 0.6 on v19 (Giappichelli)."""
+    if not V19_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V19_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V19_FIXTURE)
     score = ManualeGiuffreDirectoProfile.matches(signals)
-    assert score < 0.6, f"promoted on Mandrioli Vol. III: score {score}"
+    assert score < 0.6, f"promoted on v19: score {score}"
 
 
 @pytest.mark.slow
-def test_manuale_giuffre_diretto_does_not_promote_on_marotta_fixture() -> None:
-    """matches() stays below 0.6 on the Marotta control sample."""
-    if not MAROTTA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MAROTTA_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MAROTTA_FIXTURE)
+def test_manuale_giuffre_diretto_does_not_promote_on_v23_fixture() -> None:
+    """matches() stays below 0.6 on the v23 control sample."""
+    if not V23_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V23_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V23_FIXTURE)
     score = ManualeGiuffreDirectoProfile.matches(signals)
-    assert score < 0.6, f"promoted on Marotta: score {score}"
+    assert score < 0.6, f"promoted on v23: score {score}"
 
 
 @pytest.mark.slow
-def test_manuale_bic_matches_marrone_fixture() -> None:
-    """ManualeBicProfile.matches() clears 0.6 on the real Marrone fixture."""
-    if not MARRONE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MARRONE_FIXTURE} - see pipeline/tests/fixtures/README.md")
+def test_manuale_bic_matches_v24_fixture() -> None:
+    """ManualeBicProfile.matches() clears 0.6 on the real v24 fixture."""
+    if not V24_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V24_FIXTURE} - see pipeline/tests/fixtures/README.md")
 
-    signals = _build_signals_from_fixture(MARRONE_FIXTURE)
+    signals = _build_signals_from_fixture(V24_FIXTURE)
     score = ManualeBicProfile.matches(signals)
 
     print(
-        f"\nMarrone matches() summary:"
+        f"\nv24 matches() summary:"
         f"\n  primary_font={signals.typographic_signature.fonts[0].family!r}"
         f"\n  primary_size={signals.typographic_signature.fonts[0].size}"
         f"\n  primary_dominance={signals.typographic_signature.fonts[0].dominance_percent:.1f}%"
@@ -2198,27 +2186,27 @@ def test_manuale_bic_matches_marrone_fixture() -> None:
     )
 
     assert score >= 0.6, (
-        f"matches() failed to promote manuale_bic on the Marrone "
+        f"matches() failed to promote manuale_bic on the v24 "
         f"fixture: score {score} below 0.6 threshold"
     )
 
 
 @pytest.mark.slow
-def test_pipeline_runs_on_marrone() -> None:
-    """End-to-end Layer 1 pipeline test on the Marrone Istituzioni fixture."""
-    if not MARRONE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MARRONE_FIXTURE} - see pipeline/tests/fixtures/README.md")
+def test_pipeline_runs_on_v24() -> None:
+    """End-to-end Layer 1 pipeline test on the v24 fixture."""
+    if not V24_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V24_FIXTURE} - see pipeline/tests/fixtures/README.md")
 
-    profile = _make_marrone_profile()
+    profile = _make_v24_profile()
     plugin = ManualeBicProfile()
 
-    extraction = extract(MARRONE_FIXTURE)
+    extraction = extract(V24_FIXTURE)
     classified = classify(extraction, profile, plugin)
     document = reconstruct(extraction, classified, profile, plugin)
     document = resolve_apparatus(document, extraction, classified, plugin)
     document = apply_post_processing(document, extraction, classified, plugin)
 
-    scabopdf_document = convert_document(document, extraction, profile, MARRONE_FIXTURE)
+    scabopdf_document = convert_document(document, extraction, profile, V24_FIXTURE)
 
     non_sentinel = [cb for cb in classified if cb.block_index >= 0]
     chars_extraction = sum(len(s.text) for s in extraction.spans)
@@ -2252,7 +2240,7 @@ def test_pipeline_runs_on_marrone() -> None:
     max_depth = _max_depth(document.root)
 
     print(
-        f"\nMarrone Istituzioni Layer 1 end-to-end summary:"
+        f"\nv24 Layer 1 end-to-end summary:"
         f"\n  page_count={extraction.page_count}"
         f"\n  n_blocks={len(extraction.blocks)}"
         f"\n  n_spans={len(extraction.spans)}"
@@ -2312,63 +2300,63 @@ def test_pipeline_runs_on_marrone() -> None:
 
 
 @pytest.mark.slow
-def test_manuale_bic_does_not_promote_on_patriarca_fixture() -> None:
-    """matches() stays below 0.6 on the Patriarca-Benazzo fixture."""
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(PATRIARCA_FIXTURE)
+def test_manuale_bic_does_not_promote_on_v27_fixture() -> None:
+    """matches() stays below 0.6 on the v27 fixture."""
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V27_FIXTURE)
     score = ManualeBicProfile.matches(signals)
-    assert score < 0.6, f"promoted on Patriarca: score {score}"
+    assert score < 0.6, f"promoted on v27: score {score}"
 
 
 @pytest.mark.slow
-def test_manuale_bic_does_not_promote_on_tesauro_fixture() -> None:
-    """matches() stays below 0.6 on the Tesauro Compendio fixture."""
-    if not TESAURO_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TESAURO_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(TESAURO_FIXTURE)
+def test_manuale_bic_does_not_promote_on_v32_fixture() -> None:
+    """matches() stays below 0.6 on the v32 fixture."""
+    if not V32_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V32_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V32_FIXTURE)
     score = ManualeBicProfile.matches(signals)
-    assert score < 0.6, f"promoted on Tesauro: score {score}"
+    assert score < 0.6, f"promoted on v32: score {score}"
 
 
 @pytest.mark.slow
-def test_manuale_bic_does_not_promote_on_mosconi_fixture() -> None:
-    """matches() stays below 0.6 on the Mosconi-Campiglio fixture."""
-    if not MOSCONI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MOSCONI_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MOSCONI_FIXTURE)
+def test_manuale_bic_does_not_promote_on_v26_fixture() -> None:
+    """matches() stays below 0.6 on the v26 fixture."""
+    if not V26_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V26_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V26_FIXTURE)
     score = ManualeBicProfile.matches(signals)
-    assert score < 0.6, f"promoted on Mosconi: score {score}"
+    assert score < 0.6, f"promoted on v26: score {score}"
 
 
 @pytest.mark.slow
-def test_manuale_bic_does_not_promote_on_mandrioli_vol_iii_fixture() -> None:
-    """matches() stays below 0.6 on Mandrioli Vol. III (Giappichelli)."""
-    if not MANDRIOLI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MANDRIOLI_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MANDRIOLI_FIXTURE)
+def test_manuale_bic_does_not_promote_on_v19_fixture() -> None:
+    """matches() stays below 0.6 on v19 (Giappichelli)."""
+    if not V19_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V19_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V19_FIXTURE)
     score = ManualeBicProfile.matches(signals)
-    assert score < 0.6, f"promoted on Mandrioli Vol. III: score {score}"
+    assert score < 0.6, f"promoted on v19: score {score}"
 
 
 @pytest.mark.slow
-def test_manuale_bic_does_not_promote_on_torrente_fixture() -> None:
-    """matches() stays below 0.6 on the Torrente-Schlesinger fixture."""
-    if not TORRENTE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TORRENTE_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(TORRENTE_FIXTURE)
+def test_manuale_bic_does_not_promote_on_v30_fixture() -> None:
+    """matches() stays below 0.6 on the v30 fixture."""
+    if not V30_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V30_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V30_FIXTURE)
     score = ManualeBicProfile.matches(signals)
-    assert score < 0.6, f"promoted on Torrente: score {score}"
+    assert score < 0.6, f"promoted on v30: score {score}"
 
 
 @pytest.mark.slow
-def test_manuale_bic_does_not_promote_on_marotta_fixture() -> None:
-    """matches() stays below 0.6 on the Marotta control sample."""
-    if not MAROTTA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MAROTTA_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MAROTTA_FIXTURE)
+def test_manuale_bic_does_not_promote_on_v23_fixture() -> None:
+    """matches() stays below 0.6 on the v23 control sample."""
+    if not V23_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V23_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V23_FIXTURE)
     score = ManualeBicProfile.matches(signals)
-    assert score < 0.6, f"promoted on Marotta: score {score}"
+    assert score < 0.6, f"promoted on v23: score {score}"
 
 
 # ---------------------------------------------------------------------------
@@ -2605,73 +2593,73 @@ def test_pipeline_runs_on_dejure_ns_giudizio() -> None:
 
 
 @pytest.mark.slow
-def test_dejure_nota_sentenza_does_not_promote_on_patriarca_fixture() -> None:
-    """matches() stays below 0.6 on the Patriarca-Benazzo fixture."""
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(PATRIARCA_FIXTURE)
+def test_dejure_nota_sentenza_does_not_promote_on_v27_fixture() -> None:
+    """matches() stays below 0.6 on the v27 fixture."""
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V27_FIXTURE)
     score = DejureNotaSentenzaProfile.matches(signals)
-    assert score < 0.6, f"promoted on Patriarca: score {score}"
+    assert score < 0.6, f"promoted on v27: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_nota_sentenza_does_not_promote_on_tesauro_fixture() -> None:
-    """matches() stays below 0.6 on the Tesauro Compendio fixture."""
-    if not TESAURO_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TESAURO_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(TESAURO_FIXTURE)
+def test_dejure_nota_sentenza_does_not_promote_on_v32_fixture() -> None:
+    """matches() stays below 0.6 on the v32 fixture."""
+    if not V32_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V32_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V32_FIXTURE)
     score = DejureNotaSentenzaProfile.matches(signals)
-    assert score < 0.6, f"promoted on Tesauro: score {score}"
+    assert score < 0.6, f"promoted on v32: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_nota_sentenza_does_not_promote_on_mosconi_fixture() -> None:
-    """matches() stays below 0.6 on the Mosconi-Campiglio fixture."""
-    if not MOSCONI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MOSCONI_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MOSCONI_FIXTURE)
+def test_dejure_nota_sentenza_does_not_promote_on_v26_fixture() -> None:
+    """matches() stays below 0.6 on the v26 fixture."""
+    if not V26_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V26_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V26_FIXTURE)
     score = DejureNotaSentenzaProfile.matches(signals)
-    assert score < 0.6, f"promoted on Mosconi: score {score}"
+    assert score < 0.6, f"promoted on v26: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_nota_sentenza_does_not_promote_on_mandrioli_vol_iii_fixture() -> None:
-    """matches() stays below 0.6 on Mandrioli Vol. III (Giappichelli)."""
-    if not MANDRIOLI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MANDRIOLI_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MANDRIOLI_FIXTURE)
+def test_dejure_nota_sentenza_does_not_promote_on_v19_fixture() -> None:
+    """matches() stays below 0.6 on v19 (Giappichelli)."""
+    if not V19_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V19_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V19_FIXTURE)
     score = DejureNotaSentenzaProfile.matches(signals)
-    assert score < 0.6, f"promoted on Mandrioli Vol. III: score {score}"
+    assert score < 0.6, f"promoted on v19: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_nota_sentenza_does_not_promote_on_torrente_fixture() -> None:
-    """matches() stays below 0.6 on the Torrente-Schlesinger fixture."""
-    if not TORRENTE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TORRENTE_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(TORRENTE_FIXTURE)
+def test_dejure_nota_sentenza_does_not_promote_on_v30_fixture() -> None:
+    """matches() stays below 0.6 on the v30 fixture."""
+    if not V30_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V30_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V30_FIXTURE)
     score = DejureNotaSentenzaProfile.matches(signals)
-    assert score < 0.6, f"promoted on Torrente: score {score}"
+    assert score < 0.6, f"promoted on v30: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_nota_sentenza_does_not_promote_on_marrone_fixture() -> None:
-    """matches() stays below 0.6 on the Marrone Istituzioni (BIC) fixture."""
-    if not MARRONE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MARRONE_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MARRONE_FIXTURE)
+def test_dejure_nota_sentenza_does_not_promote_on_v24_fixture() -> None:
+    """matches() stays below 0.6 on the v24 (BIC) fixture."""
+    if not V24_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V24_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V24_FIXTURE)
     score = DejureNotaSentenzaProfile.matches(signals)
-    assert score < 0.6, f"promoted on Marrone: score {score}"
+    assert score < 0.6, f"promoted on v24: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_nota_sentenza_does_not_promote_on_marotta_fixture() -> None:
-    """matches() stays below 0.6 on the Marotta control sample."""
-    if not MAROTTA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MAROTTA_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MAROTTA_FIXTURE)
+def test_dejure_nota_sentenza_does_not_promote_on_v23_fixture() -> None:
+    """matches() stays below 0.6 on the v23 control sample."""
+    if not V23_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V23_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V23_FIXTURE)
     score = DejureNotaSentenzaProfile.matches(signals)
-    assert score < 0.6, f"promoted on Marotta: score {score}"
+    assert score < 0.6, f"promoted on v23: score {score}"
 
 
 @pytest.mark.slow
@@ -2991,73 +2979,73 @@ def test_dejure_massime_does_not_promote_on_ns_stella_fixture() -> None:
 
 
 @pytest.mark.slow
-def test_dejure_massime_does_not_promote_on_patriarca_fixture() -> None:
-    """matches() stays below 0.6 on the Patriarca-Benazzo fixture."""
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(PATRIARCA_FIXTURE)
+def test_dejure_massime_does_not_promote_on_v27_fixture() -> None:
+    """matches() stays below 0.6 on the v27 fixture."""
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V27_FIXTURE)
     score = DejureMassimeProfile.matches(signals)
-    assert score < 0.6, f"MM promoted on Patriarca: score {score}"
+    assert score < 0.6, f"MM promoted on v27: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_massime_does_not_promote_on_tesauro_fixture() -> None:
-    """matches() stays below 0.6 on the Tesauro Compendio fixture."""
-    if not TESAURO_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TESAURO_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(TESAURO_FIXTURE)
+def test_dejure_massime_does_not_promote_on_v32_fixture() -> None:
+    """matches() stays below 0.6 on the v32 fixture."""
+    if not V32_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V32_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V32_FIXTURE)
     score = DejureMassimeProfile.matches(signals)
-    assert score < 0.6, f"MM promoted on Tesauro: score {score}"
+    assert score < 0.6, f"MM promoted on v32: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_massime_does_not_promote_on_mosconi_fixture() -> None:
-    """matches() stays below 0.6 on the Mosconi-Campiglio fixture."""
-    if not MOSCONI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MOSCONI_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MOSCONI_FIXTURE)
+def test_dejure_massime_does_not_promote_on_v26_fixture() -> None:
+    """matches() stays below 0.6 on the v26 fixture."""
+    if not V26_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V26_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V26_FIXTURE)
     score = DejureMassimeProfile.matches(signals)
-    assert score < 0.6, f"MM promoted on Mosconi: score {score}"
+    assert score < 0.6, f"MM promoted on v26: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_massime_does_not_promote_on_mandrioli_fixture() -> None:
-    """matches() stays below 0.6 on Mandrioli Vol. III (Giappichelli)."""
-    if not MANDRIOLI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MANDRIOLI_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MANDRIOLI_FIXTURE)
+def test_dejure_massime_does_not_promote_on_v19_fixture() -> None:
+    """matches() stays below 0.6 on v19 (Giappichelli)."""
+    if not V19_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V19_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V19_FIXTURE)
     score = DejureMassimeProfile.matches(signals)
-    assert score < 0.6, f"MM promoted on Mandrioli Vol. III: score {score}"
+    assert score < 0.6, f"MM promoted on v19: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_massime_does_not_promote_on_torrente_fixture() -> None:
-    """matches() stays below 0.6 on the Torrente-Schlesinger fixture."""
-    if not TORRENTE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TORRENTE_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(TORRENTE_FIXTURE)
+def test_dejure_massime_does_not_promote_on_v30_fixture() -> None:
+    """matches() stays below 0.6 on the v30 fixture."""
+    if not V30_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V30_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V30_FIXTURE)
     score = DejureMassimeProfile.matches(signals)
-    assert score < 0.6, f"MM promoted on Torrente: score {score}"
+    assert score < 0.6, f"MM promoted on v30: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_massime_does_not_promote_on_marrone_fixture() -> None:
-    """matches() stays below 0.6 on the Marrone Istituzioni (BIC) fixture."""
-    if not MARRONE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MARRONE_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MARRONE_FIXTURE)
+def test_dejure_massime_does_not_promote_on_v24_fixture() -> None:
+    """matches() stays below 0.6 on the v24 (BIC) fixture."""
+    if not V24_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V24_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V24_FIXTURE)
     score = DejureMassimeProfile.matches(signals)
-    assert score < 0.6, f"MM promoted on Marrone: score {score}"
+    assert score < 0.6, f"MM promoted on v24: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_massime_does_not_promote_on_marotta_fixture() -> None:
-    """matches() stays below 0.6 on the Marotta control sample."""
-    if not MAROTTA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MAROTTA_FIXTURE} - see pipeline/tests/fixtures/README.md")
-    signals = _build_signals_from_fixture(MAROTTA_FIXTURE)
+def test_dejure_massime_does_not_promote_on_v23_fixture() -> None:
+    """matches() stays below 0.6 on the v23 control sample."""
+    if not V23_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V23_FIXTURE} - see pipeline/tests/fixtures/README.md")
+    signals = _build_signals_from_fixture(V23_FIXTURE)
     score = DejureMassimeProfile.matches(signals)
-    assert score < 0.6, f"MM promoted on Marotta: score {score}"
+    assert score < 0.6, f"MM promoted on v23: score {score}"
 
 
 # ---------------------------------------------------------------------------
@@ -3412,39 +3400,39 @@ def test_dejure_dottrina_does_not_promote_on_mm_massivo_fixture() -> None:
 
 # Non-promotion of DT on representative non-DeJure manual fixtures
 @pytest.mark.slow
-def test_dejure_dottrina_does_not_promote_on_patriarca_fixture() -> None:
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE}")
-    signals = _build_signals_from_fixture(PATRIARCA_FIXTURE)
+def test_dejure_dottrina_does_not_promote_on_v27_fixture() -> None:
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE}")
+    signals = _build_signals_from_fixture(V27_FIXTURE)
     score = DejureDottrinaProfile.matches(signals)
-    assert score < 0.6, f"DT promoted on Patriarca: score {score}"
+    assert score < 0.6, f"DT promoted on v27: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_dottrina_does_not_promote_on_torrente_fixture() -> None:
-    if not TORRENTE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TORRENTE_FIXTURE}")
-    signals = _build_signals_from_fixture(TORRENTE_FIXTURE)
+def test_dejure_dottrina_does_not_promote_on_v30_fixture() -> None:
+    if not V30_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V30_FIXTURE}")
+    signals = _build_signals_from_fixture(V30_FIXTURE)
     score = DejureDottrinaProfile.matches(signals)
-    assert score < 0.6, f"DT promoted on Torrente: score {score}"
+    assert score < 0.6, f"DT promoted on v30: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_dottrina_does_not_promote_on_marrone_fixture() -> None:
-    if not MARRONE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MARRONE_FIXTURE}")
-    signals = _build_signals_from_fixture(MARRONE_FIXTURE)
+def test_dejure_dottrina_does_not_promote_on_v24_fixture() -> None:
+    if not V24_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V24_FIXTURE}")
+    signals = _build_signals_from_fixture(V24_FIXTURE)
     score = DejureDottrinaProfile.matches(signals)
-    assert score < 0.6, f"DT promoted on Marrone: score {score}"
+    assert score < 0.6, f"DT promoted on v24: score {score}"
 
 
 @pytest.mark.slow
-def test_dejure_dottrina_does_not_promote_on_marotta_fixture() -> None:
-    if not MAROTTA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MAROTTA_FIXTURE}")
-    signals = _build_signals_from_fixture(MAROTTA_FIXTURE)
+def test_dejure_dottrina_does_not_promote_on_v23_fixture() -> None:
+    if not V23_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V23_FIXTURE}")
+    signals = _build_signals_from_fixture(V23_FIXTURE)
     score = DejureDottrinaProfile.matches(signals)
-    assert score < 0.6, f"DT promoted on Marotta: score {score}"
+    assert score < 0.6, f"DT promoted on v23: score {score}"
 
 
 # Non-promotion of NS on DT fixtures (three-way symmetry)
@@ -3787,22 +3775,22 @@ def test_enciclopedia_storica_does_not_promote_on_giudizio_fixture() -> None:
 
 
 @pytest.mark.slow
-def test_enciclopedia_moderna_does_not_promote_on_patriarca_fixture() -> None:
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE}")
-    signals = _build_signals_from_fixture(PATRIARCA_FIXTURE)
+def test_enciclopedia_moderna_does_not_promote_on_v27_fixture() -> None:
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE}")
+    signals = _build_signals_from_fixture(V27_FIXTURE)
     score = EnciclopediaModernaProfile.matches(signals)
-    assert score < 0.6, f"moderna promoted on Patriarca (Times-NR manuali): score {score}"
+    assert score < 0.6, f"moderna promoted on v27 (Times-NR manuali): score {score}"
 
 
 @pytest.mark.slow
-def test_enciclopedia_moderna_does_not_promote_on_mandrioli_fixture() -> None:
-    """Critical: Mandrioli uses SimonciniGaramondStd (close family name)."""
-    if not MANDRIOLI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MANDRIOLI_FIXTURE}")
-    signals = _build_signals_from_fixture(MANDRIOLI_FIXTURE)
+def test_enciclopedia_moderna_does_not_promote_on_v19_fixture() -> None:
+    """Critical: v19 uses SimonciniGaramondStd (close family name)."""
+    if not V19_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V19_FIXTURE}")
+    signals = _build_signals_from_fixture(V19_FIXTURE)
     score = EnciclopediaModernaProfile.matches(signals)
-    assert score < 0.6, f"moderna promoted on Mandrioli (SimonciniGaramondStd): score {score}"
+    assert score < 0.6, f"moderna promoted on v19 (SimonciniGaramondStd): score {score}"
 
 
 @pytest.mark.slow
@@ -3815,30 +3803,30 @@ def test_enciclopedia_moderna_does_not_promote_on_dejure_ns_recisione() -> None:
 
 
 @pytest.mark.slow
-def test_enciclopedia_moderna_does_not_promote_on_torrente_fixture() -> None:
-    if not TORRENTE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TORRENTE_FIXTURE}")
-    signals = _build_signals_from_fixture(TORRENTE_FIXTURE)
+def test_enciclopedia_moderna_does_not_promote_on_v30_fixture() -> None:
+    if not V30_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V30_FIXTURE}")
+    signals = _build_signals_from_fixture(V30_FIXTURE)
     score = EnciclopediaModernaProfile.matches(signals)
-    assert score < 0.6, f"moderna promoted on Torrente (MScotchRoman): score {score}"
+    assert score < 0.6, f"moderna promoted on v30 (MScotchRoman): score {score}"
 
 
 @pytest.mark.slow
-def test_enciclopedia_storica_does_not_promote_on_patriarca_fixture() -> None:
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE}")
-    signals = _build_signals_from_fixture(PATRIARCA_FIXTURE)
+def test_enciclopedia_storica_does_not_promote_on_v27_fixture() -> None:
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE}")
+    signals = _build_signals_from_fixture(V27_FIXTURE)
     score = EnciclopediaStoricaProfile.matches(signals)
-    assert score < 0.6, f"storica promoted on Patriarca: score {score}"
+    assert score < 0.6, f"storica promoted on v27: score {score}"
 
 
 @pytest.mark.slow
-def test_enciclopedia_storica_does_not_promote_on_mandrioli_fixture() -> None:
-    if not MANDRIOLI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MANDRIOLI_FIXTURE}")
-    signals = _build_signals_from_fixture(MANDRIOLI_FIXTURE)
+def test_enciclopedia_storica_does_not_promote_on_v19_fixture() -> None:
+    if not V19_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V19_FIXTURE}")
+    signals = _build_signals_from_fixture(V19_FIXTURE)
     score = EnciclopediaStoricaProfile.matches(signals)
-    assert score < 0.6, f"storica promoted on Mandrioli: score {score}"
+    assert score < 0.6, f"storica promoted on v19: score {score}"
 
 
 @pytest.mark.slow
@@ -3851,13 +3839,13 @@ def test_enciclopedia_storica_does_not_promote_on_dejure_ns_recisione() -> None:
 
 
 @pytest.mark.slow
-def test_enciclopedia_storica_does_not_promote_on_marotta_fixture() -> None:
-    """Marotta is TimesNewRomanPSMT — but no Paper Capture producer."""
-    if not MAROTTA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MAROTTA_FIXTURE}")
-    signals = _build_signals_from_fixture(MAROTTA_FIXTURE)
+def test_enciclopedia_storica_does_not_promote_on_v23_fixture() -> None:
+    """v23 is TimesNewRomanPSMT — but no Paper Capture producer."""
+    if not V23_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V23_FIXTURE}")
+    signals = _build_signals_from_fixture(V23_FIXTURE)
     score = EnciclopediaStoricaProfile.matches(signals)
-    assert score < 0.6, f"storica promoted on Marotta (TimesNewRomanPSMT): score {score}"
+    assert score < 0.6, f"storica promoted on v23 (TimesNewRomanPSMT): score {score}"
 
 
 # Reverse non-promotion: sister plugins do NOT promote on EdD fixtures
@@ -4078,40 +4066,40 @@ def test_pipeline_runs_on_giuffre_codice_civile() -> None:
 
 
 @pytest.mark.slow
-def test_giuffre_codici_does_not_promote_on_torrente() -> None:
-    """Torrente uses MScotchRoman + 481.9 width — must stay below threshold."""
-    if not TORRENTE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {TORRENTE_FIXTURE}")
-    signals = _build_signals_from_fixture(TORRENTE_FIXTURE)
+def test_giuffre_codici_does_not_promote_on_v30() -> None:
+    """v30 uses MScotchRoman + 481.9 width — must stay below threshold."""
+    if not V30_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V30_FIXTURE}")
+    signals = _build_signals_from_fixture(V30_FIXTURE)
     score = GiuffreCodiciProfile.matches(signals)
-    assert score < 0.6, f"codici promoted on Torrente (MScotchRoman): score {score}"
+    assert score < 0.6, f"codici promoted on v30 (MScotchRoman): score {score}"
 
 
 @pytest.mark.slow
-def test_giuffre_codici_does_not_promote_on_patriarca() -> None:
-    if not PATRIARCA_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {PATRIARCA_FIXTURE}")
-    signals = _build_signals_from_fixture(PATRIARCA_FIXTURE)
+def test_giuffre_codici_does_not_promote_on_v27() -> None:
+    if not V27_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V27_FIXTURE}")
+    signals = _build_signals_from_fixture(V27_FIXTURE)
     score = GiuffreCodiciProfile.matches(signals)
-    assert score < 0.6, f"codici promoted on Patriarca: score {score}"
+    assert score < 0.6, f"codici promoted on v27: score {score}"
 
 
 @pytest.mark.slow
-def test_giuffre_codici_does_not_promote_on_mandrioli() -> None:
-    if not MANDRIOLI_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MANDRIOLI_FIXTURE}")
-    signals = _build_signals_from_fixture(MANDRIOLI_FIXTURE)
+def test_giuffre_codici_does_not_promote_on_v19() -> None:
+    if not V19_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V19_FIXTURE}")
+    signals = _build_signals_from_fixture(V19_FIXTURE)
     score = GiuffreCodiciProfile.matches(signals)
-    assert score < 0.6, f"codici promoted on Mandrioli: score {score}"
+    assert score < 0.6, f"codici promoted on v19: score {score}"
 
 
 @pytest.mark.slow
-def test_giuffre_codici_does_not_promote_on_marrone() -> None:
-    if not MARRONE_FIXTURE.exists():
-        pytest.skip(f"fixture missing: {MARRONE_FIXTURE}")
-    signals = _build_signals_from_fixture(MARRONE_FIXTURE)
+def test_giuffre_codici_does_not_promote_on_v24() -> None:
+    if not V24_FIXTURE.exists():
+        pytest.skip(f"fixture missing: {V24_FIXTURE}")
+    signals = _build_signals_from_fixture(V24_FIXTURE)
     score = GiuffreCodiciProfile.matches(signals)
-    assert score < 0.6, f"codici promoted on Marrone (Verdana BIC): score {score}"
+    assert score < 0.6, f"codici promoted on v24 (Verdana BIC): score {score}"
 
 
 @pytest.mark.slow
@@ -4166,12 +4154,12 @@ def test_giuffre_codici_does_not_promote_on_edd_pagamento() -> None:
 
 @pytest.mark.slow
 def test_manuale_giuffre_diretto_does_not_promote_on_codice_penale() -> None:
-    """Torrente plugin (PDFsharp Giuffrè manuali) must not promote on codici."""
+    """v30 plugin (PDFsharp Giuffrè manuali) must not promote on codici."""
     if not GIUFFRE_CODICE_PENALE_FIXTURE.exists():
         pytest.skip(f"fixture missing: {GIUFFRE_CODICE_PENALE_FIXTURE}")
     signals = _build_signals_from_fixture(GIUFFRE_CODICE_PENALE_FIXTURE)
     score = ManualeGiuffreDirectoProfile.matches(signals)
-    assert score < 0.6, f"Torrente plugin promoted on Codice Penale: score {score}"
+    assert score < 0.6, f"v30 plugin promoted on Codice Penale: score {score}"
 
 
 @pytest.mark.slow
@@ -4180,7 +4168,7 @@ def test_manuale_giuffre_diretto_does_not_promote_on_codice_civile() -> None:
         pytest.skip(f"fixture missing: {GIUFFRE_CODICE_CIVILE_FIXTURE}")
     signals = _build_signals_from_fixture(GIUFFRE_CODICE_CIVILE_FIXTURE)
     score = ManualeGiuffreDirectoProfile.matches(signals)
-    assert score < 0.6, f"Torrente plugin promoted on Codice Civile: score {score}"
+    assert score < 0.6, f"v30 plugin promoted on Codice Civile: score {score}"
 
 
 @pytest.mark.slow
@@ -4217,7 +4205,7 @@ def test_manuale_zanichelli_giuridica_does_not_promote_on_codice_penale() -> Non
         pytest.skip(f"fixture missing: {GIUFFRE_CODICE_PENALE_FIXTURE}")
     signals = _build_signals_from_fixture(GIUFFRE_CODICE_PENALE_FIXTURE)
     score = ManualeZanichelliGiuridicaProfile.matches(signals)
-    assert score < 0.6, f"Patriarca plugin promoted on Codice Penale: score {score}"
+    assert score < 0.6, f"v27 plugin promoted on Codice Penale: score {score}"
 
 
 @pytest.mark.slow
@@ -4253,7 +4241,7 @@ def test_compendio_utet_does_not_promote_on_codice_penale() -> None:
         pytest.skip(f"fixture missing: {GIUFFRE_CODICE_PENALE_FIXTURE}")
     signals = _build_signals_from_fixture(GIUFFRE_CODICE_PENALE_FIXTURE)
     score = CompendioUtetProfile.matches(signals)
-    assert score < 0.6, f"Tesauro promoted on Codice Penale: score {score}"
+    assert score < 0.6, f"v32 promoted on Codice Penale: score {score}"
 
 
 @pytest.mark.slow
@@ -4262,7 +4250,7 @@ def test_manuale_utet_wolterskluwer_does_not_promote_on_codice_civile() -> None:
         pytest.skip(f"fixture missing: {GIUFFRE_CODICE_CIVILE_FIXTURE}")
     signals = _build_signals_from_fixture(GIUFFRE_CODICE_CIVILE_FIXTURE)
     score = ManualeUtetWolterskluwerProfile.matches(signals)
-    assert score < 0.6, f"Mosconi promoted on Codice Civile: score {score}"
+    assert score < 0.6, f"v26 promoted on Codice Civile: score {score}"
 
 
 @pytest.mark.slow
@@ -4639,12 +4627,12 @@ def test_pipeline_runs_on_materiali_privato_con_toc() -> None:
 @pytest.mark.parametrize(
     "fixture_const_name",
     [
-        "PATRIARCA_FIXTURE",
-        "TESAURO_FIXTURE",
-        "MOSCONI_FIXTURE",
-        "MANDRIOLI_FIXTURE",
-        "TORRENTE_FIXTURE",
-        "MARRONE_FIXTURE",
+        "V27_FIXTURE",
+        "V32_FIXTURE",
+        "V26_FIXTURE",
+        "V19_FIXTURE",
+        "V30_FIXTURE",
+        "V24_FIXTURE",
         "DEJURE_NS_GIUDIZIO_FIXTURE",
         "DEJURE_MM_MASSIVO_FIXTURE",
         "DEJURE_DT_CARTABIA_FIXTURE",
@@ -4731,13 +4719,13 @@ _P040_PLUGIN_CLASSES: tuple[type[ProfilePlugin], ...] = (
 
 
 _P040_BASELINES: tuple[tuple[str, Path], ...] = (
-    ("p040_baseline_patriarca", PATRIARCA_FIXTURE),
-    ("p040_baseline_tesauro", TESAURO_FIXTURE),
-    ("p040_baseline_mosconi", MOSCONI_FIXTURE),
-    ("p040_baseline_mandrioli_vol_iii", MANDRIOLI_FIXTURE),
-    ("p040_baseline_marotta", MAROTTA_FIXTURE),
-    ("p040_baseline_torrente", TORRENTE_FIXTURE),
-    ("p040_baseline_marrone", MARRONE_FIXTURE),
+    ("p040_baseline_v27", V27_FIXTURE),
+    ("p040_baseline_v32", V32_FIXTURE),
+    ("p040_baseline_v26", V26_FIXTURE),
+    ("p040_baseline_v19", V19_FIXTURE),
+    ("p040_baseline_v23", V23_FIXTURE),
+    ("p040_baseline_v30", V30_FIXTURE),
+    ("p040_baseline_v24", V24_FIXTURE),
     ("p040_baseline_dejure_ns_recisione", DEJURE_NS_RECISIONE_FIXTURE),
     ("p040_baseline_dejure_ns_giudizio", DEJURE_NS_GIUDIZIO_FIXTURE),
     ("p040_baseline_dejure_mm_concause", DEJURE_MM_CONCAUSE_FIXTURE),

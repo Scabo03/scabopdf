@@ -42,7 +42,7 @@ PyMuPDF reports font sizes with a small drift below the nominal value
 (typically -0.02 to -0.03pt on PDFsharp-derived pipelines and slightly
 larger on InDesign-derived ones). The 0.15pt cushion absorbs this drift
 while staying below the smallest inter-category gap observed across the
-corpus (~0.50pt between Torrente's 10.98pt § glyph and 11.47pt body).
+corpus (~0.50pt between v30's 10.98pt § glyph and 11.47pt body).
 
 Plugins that work on OCR-noisy typography (``enciclopedia_storica``
 with Adobe Paper Capture output) use wider band tolerances inside their

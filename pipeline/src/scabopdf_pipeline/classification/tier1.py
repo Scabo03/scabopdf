@@ -16,7 +16,7 @@ all profiles. Five heuristics are tried in a fixed order, "first match wins":
 4. ``footer_zone`` — block-level. Symmetric to ``header_zone`` at the
    bottom of the page.
 5. ``tiny_font_anchor`` — block-level. Every span in the block has
-   ``size < TINY_FONT_MAX_SIZE`` (Marrone-style invisible anchors).
+   ``size < TINY_FONT_MAX_SIZE`` (v24-style invisible anchors).
 6. ``superscript_cross_reference`` — block-level. The block has a single
    superscript span whose text is one to four digits.
 

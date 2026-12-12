@@ -106,7 +106,7 @@ class Transformation:
     merged_from
         Tuple of ids of sibling Nodes that this transformation absorbed
         into the host Node. Populated by structural steps that fuse
-        Nodes (the Mosconi marginal-ellipsis merger absorbs continuation
+        Nodes (the v26 marginal-ellipsis merger absorbs continuation
         fragments into a head; the Giappichelli cross-page note merger
         absorbs a continuation NOTE into its head NOTE). ``None`` for
         purely textual transformations.

@@ -1,4 +1,4 @@
-"""Unit tests for the manuale_bic corpus plugin (Marrone — BIC accessible series)."""
+"""Unit tests for the manuale_bic corpus plugin (v24 — BIC accessible series)."""
 
 from __future__ import annotations
 
@@ -203,7 +203,7 @@ def test_class_attributes() -> None:
 # matches()
 
 
-def test_matches_full_marrone_fingerprint_clears_threshold() -> None:
+def test_matches_full_v24_fingerprint_clears_threshold() -> None:
     """Verdana body + iLovePDF + outline scores at the top of the BIC range."""
     score = ManualeBicProfile.matches(_bic_signals())
     # 0.50 (body) + 0.15 (iLovePDF) + 0.10 (outline) = 0.75
@@ -232,25 +232,25 @@ def test_matches_verdana_plus_outline_clears_threshold() -> None:
     assert score >= 0.6
 
 
-def test_matches_on_patriarca_like_signals_returns_zero() -> None:
+def test_matches_on_v27_like_signals_returns_zero() -> None:
     """A TimesNewRomanPSMT body short-circuits to 0.0."""
     score = ManualeBicProfile.matches(_bic_signals(body_family="TimesNewRomanPSMT"))
     assert score == 0.0
 
 
-def test_matches_on_torrente_like_signals_returns_zero() -> None:
+def test_matches_on_v30_like_signals_returns_zero() -> None:
     """MScotchRoman body short-circuits to 0.0."""
     score = ManualeBicProfile.matches(_bic_signals(body_family="MScotchRoman"))
     assert score == 0.0
 
 
-def test_matches_on_mandrioli_like_signals_returns_zero() -> None:
+def test_matches_on_v17_v20_like_signals_returns_zero() -> None:
     """SimonciniGaramondStd body short-circuits to 0.0."""
     score = ManualeBicProfile.matches(_bic_signals(body_family="SimonciniGaramondStd"))
     assert score == 0.0
 
 
-def test_matches_on_mosconi_like_signals_returns_zero() -> None:
+def test_matches_on_v26_like_signals_returns_zero() -> None:
     """TimesTenLTStd body short-circuits to 0.0."""
     score = ManualeBicProfile.matches(_bic_signals(body_family="TimesTenLTStd"))
     assert score == 0.0
@@ -633,7 +633,7 @@ def test_is_body_empty_spans_rejected() -> None:
 
 
 def test_volume_marker_kind_primo_volume_frontispiece() -> None:
-    view = _make_view([_make_span("Primo volume da pagina 1 a pagina 110.")])
+    view = _make_view([_make_span("Primo volume da pagina 3 a pagina 77.")])
     assert ManualeBicProfile._volume_marker_kind(view) == "frontispiece"
 
 
@@ -810,7 +810,7 @@ def test_refine_classification_empty_spans_passes_through() -> None:
 def test_refine_classification_volume_frontispiece_becomes_stamp() -> None:
     spans = [
         _make_span(
-            "Matteo Marrone ... Primo volume da pagina 1 a pagina 110 del testo originale.",
+            "v24 ... Primo volume da pagina 3 a pagina 77 di prova.",
             font="Verdana,Bold",
             size=24.0,
         )
@@ -2276,7 +2276,7 @@ def test_crossref_minting_runs_under_chapter_heading() -> None:
 
 
 def test_note_marker_max_value_above_observed_chapter_max() -> None:
-    """NOTE_MARKER_MAX_VALUE is comfortably above the densest Marrone
+    """NOTE_MARKER_MAX_VALUE is comfortably above the densest v24
     chapter's max marker (395 in Capitolo VII).
     """
     assert NOTE_MARKER_MAX_VALUE > 395

@@ -31,7 +31,7 @@ across all profiles:
    within ±2pt, whose vertical gap sits in [0, 8pt], and whose
    combined length stays under 500 chars. Skipped if the prior item
    ends with a sentence terminator. Plugin-specific fusion patterns
-   (Tesauro chapter pair, Mandrioli CAPITOLO composite) have
+   (v32 chapter pair, v17-v20 CAPITOLO composite) have
    heterogeneous signatures across halves and are therefore not
    touched by this generic pass.
 
@@ -344,8 +344,8 @@ def _consolidate_adjacent_headings(items: list[_Item], extraction: ExtractionRes
 
     The fusion predicate is deliberately strict to stay corpus-agnostic
     and avoid interfering with the plugin-specific fusion patterns
-    already established (Tesauro chapter heading "Capitolo N" + title,
-    Mosconi chapter pair, Mandrioli CAPITOLO small-caps composite —
+    already established (v32 chapter heading "Capitolo N" + title,
+    v26 chapter pair, v17-v20 CAPITOLO small-caps composite —
     these typically have *different* typographic signatures between
     halves and are therefore skipped by this generic pass). Two adjacent
     ``_Item``s are fused into one only when *all* of the following hold:

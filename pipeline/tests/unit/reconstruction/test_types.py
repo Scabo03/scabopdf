@@ -171,7 +171,7 @@ class TestComputeNoteLengthCategory:
         assert compute_note_length_category("(99) " + body) == "SHORT"
 
     def test_bare_marker_form_stripped(self) -> None:
-        # The bare "1 " form (Mosconi pattern after marker stripping)
+        # The bare "1 " form (v26 pattern after marker stripping)
         # is also recognised by the strip regex.
         body = "y" * 50
         assert compute_note_length_category("1 " + body) == "SHORT"

@@ -1,16 +1,16 @@
-"""Corpus plugin for the BIC accessible-manual series — Marrone "Istituzioni di Diritto Romano".
+"""Corpus plugin for the BIC accessible-manual series — v24.
 
-Sixth real corpus plugin of the project. Handles the Marrone
-"Istituzioni di Diritto Romano" manual originally published by
+Sixth real corpus plugin of the project. Handles the v24
+manual originally published by
 G.B. Palumbo & C. Editore S.P.A. (2006, ISBN 9788860170224) and adapted
 in 2009 by the Biblioteca Italiana per i Ciechi "Regina Margherita" -
 Monza for the Servizio Nazionale del Libro Informatico under the
 accessibility framework of legge 9.1.2004 n. 4 and D.P.R. 1.3.2005
 n. 75. See ``docs/analysis/ANALYSIS_MARRONE.md`` for the editorial
 analysis the plugin is built against. The plugin is calibrated on the
-684-page fixture ``pipeline/tests/fixtures/private/marrone_istituzioni.pdf``.
+684-page fixture ``pipeline/tests/fixtures/private/v24.pdf``.
 
-The Marrone is the first plugin of the BIC family and extends the
+The v24 is the first plugin of the BIC family and extends the
 ScaboPDF profile vocabulary along five new structural dimensions:
 
 - **First tagged PDF/UA in the project.** The catalog carries a
@@ -23,7 +23,7 @@ ScaboPDF profile vocabulary along five new structural dimensions:
   corroboration in :meth:`matches` via the outline-presence weight.
   A diagnostic warning flags the language-metadata mismatch.
 
-- **Five concatenated BIC volumes in a single PDF.** The Marrone is
+- **Five concatenated BIC volumes in a single PDF.** The v24 is
   published by BIC as five separate volumes (Volume I pp.1-110, Volume
   II pp.111-261, Volume III pp.262-383, Volume IV pp.384-536, Volume
   V pp.537-684) physically concatenated into one 684-page PDF. The
@@ -49,7 +49,7 @@ ScaboPDF profile vocabulary along five new structural dimensions:
   number as numeric text. Roughly 1352 such anchors exist across the
   fixture. The tier 1 generic ``tiny_font_anchor`` heuristic in
   :mod:`classification.tier1` already classifies blocks whose every
-  span is below 2.0pt as ``BOOK_PAGE_ANCHOR``; the Marrone anchors
+  span is below 2.0pt as ``BOOK_PAGE_ANCHOR``; the v24 anchors
   satisfy the predicate uniformly so the plugin does not override
   classification for them. The reconstructed ``BOOK_PAGE_ANCHOR``
   Nodes carry the book-page number as their ``text`` and Layer 2
@@ -59,7 +59,7 @@ ScaboPDF profile vocabulary along five new structural dimensions:
   string.
 
 - **Notes grouped per paragrafo, line-level "Note" marker.** The
-  Marrone does NOT carry traditional footnotes at the bottom of each
+  v24 does NOT carry traditional footnotes at the bottom of each
   page. Instead, every § paragrafo whose body contains at least one
   cross-reference closes with a "Note" section: a line ``Note`` typeset
   in ``Verdana,Bold`` 12.0pt color ``#ff0000`` (red), immediately
@@ -98,13 +98,13 @@ ScaboPDF profile vocabulary along five new structural dimensions:
   such spans exist across the fixture. The tier 1 generic
   ``superscript_cross_reference`` heuristic only catches a
   superscript span that constitutes the **entire block**; the
-  Marrone superscripts are inline inside larger BODY blocks and so
+  v24 superscripts are inline inside larger BODY blocks and so
   invisible to tier 1. The plugin's :meth:`refine_reconstruction`
   walks every BODY Node, inspects its spans, and mints one synthetic
   ``CROSS_REFERENCE`` Node per qualifying span — same minting
   framework as the body+note splitter, and the same one used by
-  the Mosconi (commit ``265e6d9``), Mandrioli (``6ee8efa``) and
-  Torrente (``022357a``) plugins. The synthetic Node's ``text`` is
+  the v26 (commit ``265e6d9``), v17-v20 (``6ee8efa``) and
+  v30 (``022357a``) plugins. The synthetic Node's ``text`` is
   the verbatim digit ``"12"`` (without any leading or trailing
   whitespace), so the tier 1 generic resolver's
   :data:`apparatus.constants.CROSS_REF_DIGITS_REGEX` matches and
@@ -205,7 +205,7 @@ Pipeline integration.
   — well above the trivial-noise threshold and worth recovering with
   the generic Italian-lexicon dehyphenator.
 - :meth:`get_layouts_disabled` returns an empty list: every layout
-  L1..L4 is applicable to the Marrone. The cross-references in body
+  L1..L4 is applicable to the v24. The cross-references in body
   plus the bound NOTE Nodes make L4 (Dottrina Inline) meaningful;
   the structured heading hierarchy makes L3 (Struttura Visibile)
   natural; L1 and L2 always apply.
@@ -213,7 +213,7 @@ Pipeline integration.
   generic resolver already binds the synthetic CROSS_REFERENCE Nodes
   to their target NOTE via the scope-locale HEADING_1 mechanism,
   and no plugin-specific post-binding work is required on the
-  Marrone. The hook is used only to emit a single one-off
+  v24. The hook is used only to emit a single one-off
   ``language_metadata_mismatch`` warning recording that the PDF
   declares ``Lang en-US`` while the textual content is Italian.
 
@@ -288,7 +288,7 @@ at emission time. Consumers should match on the prefix.
 # Typographic family fragments.
 
 BODY_FONT_PREFIX = "Verdana"
-"""Font family prefix of the Marrone body. The BIC pipeline uses the
+"""Font family prefix of the v24 body. The BIC pipeline uses the
 ``Verdana``, ``Verdana,Bold``, ``Verdana,Italic`` and
 ``Verdana,BoldItalic`` variants for the four orthogonal styles. The
 prefix check accepts every variant via :meth:`str.startswith`.
@@ -342,7 +342,7 @@ color and by the y-band position (handled at tier 1 by
 
 VOLUME_FRONTISPIECE_SIZE = 24.0
 """``Verdana,Bold`` 24.0pt size for the volume frontispiece title
-``"Istituzioni di Diritto Romano"``. The plugin checks for the
+(the title of v24). The plugin checks for the
 frontispiece typographic signature on the nine volume-boundary pages
 but the structural classification of those pages as ARTIFACT_STAMP is
 driven by the text-prefix predicate of
@@ -351,7 +351,7 @@ driven by the text-prefix predicate of
 
 # ``SIZE_TOLERANCE`` was promoted to
 # :mod:`scabopdf_pipeline.profiling.typography_constants` (P-036). The
-# Marrone has tightly clustered sizes between 7.9pt and 24pt with the
+# v24 has tightly clustered sizes between 7.9pt and 24pt with the
 # body at 12pt; the 0.15pt cushion absorbs the empirical
 # -0.05..-0.08pt drift without overlapping adjacent categories.
 
@@ -461,7 +461,7 @@ generic resolver can bind the corresponding CROSS_REFERENCE.
 NOTE_MARKER_MAX_VALUE = 500
 """Upper bound on a numeric marker recognised as a note marker.
 
-The Marrone fixture's densest chapter (VII Obbligazioni) has 395
+The v24 fixture's densest chapter (VII Obbligazioni) has 395
 notes; chapter VI follows with 290 and chapter IX with 250. Every
 other chapter stays below 210. A leading-digit value above 500 is
 therefore not a note marker but typically a year reference
@@ -475,7 +475,7 @@ _BACK_MATTER_HEADING_PATTERN = re.compile(
     re.IGNORECASE,
 )
 """Pattern recognising the text of back-matter HEADING_1 sections on
-the Marrone: the Bibliografia ragionata and the Indice analitico.
+the v24: the Bibliografia ragionata and the Indice analitico.
 
 Used by :meth:`_mint_cross_references_in_forest` to skip inline
 CROSS_REFERENCE minting under these subtrees: the back-matter
@@ -490,7 +490,7 @@ unresolvable references.
 
 
 def _is_back_matter_heading(node: Node) -> bool:
-    """Return True if a HEADING_1 Node is a Marrone back-matter section."""
+    """Return True if a HEADING_1 Node is a v24 back-matter section."""
     if node.text is None:
         return False
     return bool(_BACK_MATTER_HEADING_PATTERN.match(node.text.strip()))
@@ -533,10 +533,10 @@ _VOLUME_FRONTISPIECE_PATTERN = re.compile(
 block. The pattern is anchored on the ``"<ord> volume da pagina N a
 pagina M"`` form that opens every BIC volume.
 
-The Marrone BIC adaptation segments the manual into five volumes,
+The v24 BIC adaptation segments the manual into five volumes,
 each opening with a frontispiece block that begins with the editorial
-banner ``"Matteo Marrone Istituzioni di Diritto Romano © by G.B.
-Palumbo & C. Editore S.P.A., 2006 …"`` and ends with the volume
+banner (author and title of v24, then ``"© by G.B.
+Palumbo & C. Editore S.P.A., 2006 …"``) and ends with the volume
 marker. PyMuPDF fuses the entire frontispiece into one large block so
 the marker sits at the END of the block text. The plugin's predicate
 uses :func:`re.search` semantics to find the marker anywhere in the
@@ -570,14 +570,14 @@ none of the five prior plugins' corpora use Verdana for the body.
 CONFIDENCE_ILOVEPDF_PRODUCER = 0.15
 """Confidence contribution when the producer metadata starts with the
 ``iLovePDF`` fragment. The iLovePDF web service is a known
-post-processing step in the BIC distribution pipeline; the Marrone
+post-processing step in the BIC distribution pipeline; the v24
 PDF was processed through it in October 2022.
 """
 
 CONFIDENCE_TAGGED_OUTLINE = 0.10
 """Confidence contribution when the PDF carries a substantial outline
 (over 100 entries). The BIC accessibility framework emits a 1562-entry
-outline on the Marrone, including a per-book-page bookmark layer that
+outline on the v24, including a per-book-page bookmark layer that
 is unique to this profile. The threshold ensures small embedded
 outlines from other corpora do not trigger the bonus.
 """
@@ -591,7 +591,7 @@ a non-Verdana document is definitively not a BIC manual.
 VERDANA_DOMINANCE_MIN_PERCENT = 50.0
 """Minimum Verdana family dominance percent to credit the body signal.
 
-The Marrone empirical body dominance is ~99.8 % (Verdana family
+The v24 empirical body dominance is ~99.8 % (Verdana family
 covers 78263 of 78449 spans); the 50 % floor is generous to admit
 slightly different print runs of the same editorial pipeline but
 strict enough to keep out documents where Verdana is a minor
@@ -601,7 +601,7 @@ incidental face.
 OUTLINE_ENTRIES_MIN = 100
 """Minimum outline entries to credit the tagged-outline signal.
 
-The Marrone has 1562; the 100 floor admits slightly smaller BIC
+The v24 has 1562; the 100 floor admits slightly smaller BIC
 adaptations while rejecting incidentally outline-bearing documents
 from other corpora (which typically have under 50 entries).
 """
@@ -621,7 +621,7 @@ class _BlockView:
     """Pre-computed view of a block exposed to the plugin's tier 2 logic.
 
     Wraps the original ``Block``, its slice of spans and the
-    concatenated text. Marrone classification predicates rely heavily
+    concatenated text. v24 classification predicates rely heavily
     on the leading span's font / size / color triplet, so
     :meth:`primary_font`, :meth:`primary_size` and :meth:`primary_color`
     are exposed as convenience accessors.
@@ -650,7 +650,7 @@ class _BlockView:
 
 
 class ManualeBicProfile(ProfilePlugin):
-    """Corpus plugin for the BIC accessible-manual series — Marrone first sample."""
+    """Corpus plugin for the BIC accessible-manual series — v24 first sample."""
 
     profile_id: ClassVar[str] = "manuale_bic"
     editorial_family: ClassVar[str] = "bic"
@@ -671,11 +671,11 @@ class ManualeBicProfile(ProfilePlugin):
 
     @classmethod
     def matches(cls, signals: ProfilingSignals) -> float:
-        """Score the document against the BIC-Marrone fingerprint.
+        """Score the document against the BIC v24 fingerprint.
 
         Three positive contributions (Verdana body dominance, iLovePDF
         producer, tagged outline) and one early-return for non-Verdana
-        body families. The combination on the Marrone fixture clears
+        body families. The combination on the v24 fixture clears
         the 0.6 dispatcher threshold by a wide margin (~0.75 with all
         three signals present) while staying below the threshold on
         the five prior plugins' fixtures (none of which use Verdana
@@ -702,7 +702,7 @@ class ManualeBicProfile(ProfilePlugin):
         return score
 
     def get_categories(self) -> set[SemanticCategory]:
-        """Closed set of categories the plugin may emit on the Marrone
+        """Closed set of categories the plugin may emit on the v24
         fixture and on any other BIC accessible manual of comparable
         structure.
         """
@@ -724,14 +724,14 @@ class ManualeBicProfile(ProfilePlugin):
 
     def get_post_processing(self) -> list[str]:
         """Return the ordered list of post-processing step IDs for the
-        Marrone profile.
+        v24 profile.
 
         Only ``dehyphenate_with_log``: the empirical inspection of the
         fixture observed 169 end-of-line hyphenations (PyMuPDF
         ``\\n``-separated form), substantially higher than the upstream
         analysis's estimate of 12. The generic Italian-lexicon
         dehyphenator recovers the unbroken word forms. No
-        ``merge_cross_page_notes`` because the Marrone groups its notes
+        ``merge_cross_page_notes`` because the v24 groups its notes
         per paragrafo (no cross-page note continuation); no
         ``recompose_marginal_ellipsis`` because the manual has no
         marginal annotations.
@@ -741,7 +741,7 @@ class ManualeBicProfile(ProfilePlugin):
     def get_layouts_disabled(self) -> list[DisabledLayout]:
         """No layouts disabled.
 
-        The Marrone has cross-references in body bound to NOTE Nodes,
+        The v24 has cross-references in body bound to NOTE Nodes,
         which makes L4 (Dottrina Inline) meaningful; the four-level
         heading hierarchy makes L3 (Struttura Visibile) natural; L1
         and L2 always apply. Layer 2 offers every layout for this
@@ -818,7 +818,7 @@ class ManualeBicProfile(ProfilePlugin):
             # rescue, 12 of the 13 HEADING_1 blocks would stay
             # mis-categorised. The rescue is bounded by the
             # color-specific predicates so the genuine running headers
-            # ("Matteo Marrone" page header at 12pt #333399) are
+            # (the author-name page header at 12pt #333399) are
             # untouched.
             heading_rescue = self._heading_rescue(
                 verdict,
@@ -972,7 +972,7 @@ class ManualeBicProfile(ProfilePlugin):
         # synthetic NOTE Nodes (the same multi-note splitting framework
         # the body+note splitter uses on the marker-bearing block) so
         # that each individual note is bindable independently. Recovers
-        # ~270 notes on the Marrone fixture (split across the same ~30
+        # ~270 notes on the v24 fixture (split across the same ~30
         # rescued BODYs that previously produced one NOTE each).
         new_roots = self._rescue_note_continuations_in_forest(
             new_roots, extraction, new_warnings, minter
@@ -986,7 +986,7 @@ class ManualeBicProfile(ProfilePlugin):
         # Mint synthetic BOOK_PAGE_ANCHOR Nodes for the 1pt Verdana/Arial
         # spans buried inside mixed blocks that tier 1 ``tiny_font_anchor``
         # could not catch. Tier 1 emits an anchor Node only when *every*
-        # span of the block is <2pt; on the Marrone fixture this catches
+        # span of the block is <2pt; on the v24 fixture this catches
         # ~665 anchors out of 1352 because the BIC pipeline embeds many
         # anchors at the leading position of body blocks. The plugin
         # walker recovers the remaining ~670 anchors as synthetic Nodes
@@ -1011,7 +1011,7 @@ class ManualeBicProfile(ProfilePlugin):
         """Override CR->NOTE binding with per-chapter forward scan; emit one-off
         language-metadata warning.
 
-        The Marrone has an editorial convention that diverges from the
+        The v24 has an editorial convention that diverges from the
         scholarly footnote default the tier 1 generic resolver in
         :mod:`apparatus.resolver` assumes: cross-references appear in
         the body **before** their target NOTE (the Note section sits at
@@ -1026,7 +1026,7 @@ class ManualeBicProfile(ProfilePlugin):
            current_chapter survives across orphan HEADING_3 siblings
            that the tier 1 hierarchy assembler emits at root level
            when no HEADING_2 separates the HEADING_3 from its
-           HEADING_1 (Marrone § paragrafi go directly under a
+           HEADING_1 (v24 § paragrafi go directly under a
            chapter without an intervening sub-section).
         2. Records every plugin-minted NOTE in
            ``chapter -> {marker: note_node_id}`` and every plugin-
@@ -1082,7 +1082,7 @@ class ManualeBicProfile(ProfilePlugin):
         scan with a forward chapter-scoped scan; tier 1 warnings on
         plugin-minted CR Nodes are therefore obsolete and would pollute
         the audit log if kept. Warnings on CR Nodes the plugin did NOT
-        mint (none exist on the Marrone fixture, but the filter stays
+        mint (none exist on the v24 fixture, but the filter stays
         defensive) are preserved.
 
         Thin wrapper over
@@ -1223,7 +1223,7 @@ class ManualeBicProfile(ProfilePlugin):
 
         The tier 1 cross-page paragraph merger refuses to merge a
         top-of-page BODY block into the previous BODY when the second
-        block's text matches a heading pattern. The Marrone note
+        block's text matches a heading pattern. The v24 note
         continuations after a page break begin with ``"12. New note
         text..."`` (the leading numeric marker of the next note),
         which the generic ``detect_heading_pattern`` recognises as a
@@ -1280,7 +1280,7 @@ class ManualeBicProfile(ProfilePlugin):
         and return True if the first encountered content sibling is a
         ``NOTE``.
 
-        The Marrone reading-order tree interleaves
+        The v24 reading-order tree interleaves
         :class:`SemanticCategory.ARTIFACT_FOOTER` and
         :class:`SemanticCategory.BOOK_PAGE_ANCHOR` Nodes between
         consecutive content Nodes at every page boundary (the tier 1c
@@ -1319,7 +1319,7 @@ class ManualeBicProfile(ProfilePlugin):
         with ``"200. ..."`` is preceded by a BODY or HEADING after
         the same artifact skip — distinguishable. Without this guard
         the rescuer spuriously promotes ~40 body paragraphs on the
-        Marrone fixture.
+        v24 fixture.
         """
         if node.category is not SemanticCategory.BODY:
             return False
@@ -1428,7 +1428,7 @@ class ManualeBicProfile(ProfilePlugin):
         carries the digit text in its ``text`` field so Layer 2 can
         expose a "go to printed page N" navigation surface.
 
-        Recovers ~670 additional anchors on the Marrone fixture
+        Recovers ~670 additional anchors on the v24 fixture
         (combined with the ~665 tier 1 catches the total reaches
         ~1335 of the 1352 anchors empirically present in the source).
         """
@@ -1524,7 +1524,7 @@ class ManualeBicProfile(ProfilePlugin):
         The HEADING_1 / HEADING_2 / HEADING_3 predicates are already
         applied by :meth:`_heading_rescue` for every tier 1 verdict
         upstream (including UNCLASSIFIED); the rescue covers the
-        Marrone-specific case where chapter titles fall inside tier 1's
+        v24-specific case where chapter titles fall inside tier 1's
         header-zone heuristic and would otherwise be classified as
         ARTIFACT_RUNNING_HEADER. This method handles the remaining
         cases for genuinely UNCLASSIFIED blocks: HEADING_3 residue
@@ -1640,7 +1640,7 @@ class ManualeBicProfile(ProfilePlugin):
     def _is_body(view: _BlockView) -> bool:
         """Return True if any span of the block carries the body signature.
 
-        The Marrone interleaves small spans inside body paragraphs:
+        The v24 interleaves small spans inside body paragraphs:
         cross-reference superscripts (Verdana,Bold 10.56pt flag=17),
         BIC book-page anchors (Verdana 0.96pt) and rare italic / bold
         emphasis. PyMuPDF emits them as the LEADING span of the block
@@ -1671,7 +1671,7 @@ class ManualeBicProfile(ProfilePlugin):
 
         Diagnostic predicate used by the body+note splitter: the
         Verdana,Bold 12pt color #ff0000 signature with text "Note"
-        is unique to the section separator in the Marrone fixture.
+        is unique to the section separator in the v24 fixture.
         """
         return (
             span.font.startswith(BODY_FONT_PREFIX + ",Bold")
@@ -1701,7 +1701,7 @@ class ManualeBicProfile(ProfilePlugin):
         return bool(_CROSSREF_NUMERIC_PATTERN.match(span.text.strip()))
 
     # ------------------------------------------------------------------
-    # Body+note splitter — pattern (u) from Mandrioli adapted for Marrone
+    # Body+note splitter — pattern (u) from v17-v20 adapted for v24
 
     def _split_body_note_in_forest(
         self,
@@ -1754,7 +1754,7 @@ class ManualeBicProfile(ProfilePlugin):
         """Walk every block of the (possibly multi-block) BODY Node and
         split at the first Note marker found.
 
-        The Marrone fixture exercises both single-block BODY Nodes
+        The v24 fixture exercises both single-block BODY Nodes
         (the splitter handles them directly) and multi-block BODY
         Nodes produced by the tier 1 cross-page paragraph merger
         (around 60 % of the Note-bearing blocks). For multi-block
@@ -1952,7 +1952,7 @@ class ManualeBicProfile(ProfilePlugin):
         return [g for g in groups if g[1]]
 
     # ------------------------------------------------------------------
-    # Inline CROSS_REFERENCE walker — pattern from Mosconi
+    # Inline CROSS_REFERENCE walker — pattern from v26
 
     def _mint_cross_references_in_forest(
         self,
@@ -2019,7 +2019,7 @@ class ManualeBicProfile(ProfilePlugin):
         """Mint a synthetic CROSS_REFERENCE Node per inline superscript span.
 
         Walks every span of every block_index of the (possibly
-        multi-block) BODY Node. The Marrone fixture exercises BODY
+        multi-block) BODY Node. The v24 fixture exercises BODY
         Nodes with 1..42 block_indices (the 42-block outlier is the
         index analitico page); each block can independently contain
         zero or more inline superscript cross-reference spans.
@@ -2083,7 +2083,7 @@ class ManualeBicProfile(ProfilePlugin):
             ):
                 if child.page_index in seen_pages:
                     # Drop the duplicate; do not recurse into its
-                    # subtree (it should be empty on the Marrone but
+                    # subtree (it should be empty on the v24 but
                     # the drop is unconditional).
                     continue
                 seen_pages.add(child.page_index)

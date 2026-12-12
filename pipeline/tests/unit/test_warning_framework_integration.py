@@ -39,7 +39,7 @@ from scabopdf_pipeline.reconstruction.tier1 import (
 from scabopdf_pipeline.warning_framework import template_to_regex
 
 ALL_PROFILE_PLUGINS: tuple[tuple[str, type[ProfilePlugin], str], ...] = (
-    ("compendio_utet", CompendioUtetProfile, "plugin:tesauro"),
+    ("compendio_utet", CompendioUtetProfile, "plugin:utet"),
     ("dejure_dottrina", DejureDottrinaProfile, "plugin:dejure_dottrina"),
     ("dejure_massime", DejureMassimeProfile, "plugin:dejure_massime"),
     ("dejure_nota_sentenza", DejureNotaSentenzaProfile, "plugin:dejure_nota_sentenza"),

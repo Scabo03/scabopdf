@@ -64,7 +64,7 @@ def _by_id(document: Document, node_id: str) -> Node:
     raise KeyError(node_id)
 
 
-# (a) Patriarca-like: zero apparatus → resolve_apparatus is a no-op.
+# (a) v27-like: zero apparatus → resolve_apparatus is a no-op.
 def test_document_without_apparatus_is_unchanged() -> None:
     document = Document(
         root=(

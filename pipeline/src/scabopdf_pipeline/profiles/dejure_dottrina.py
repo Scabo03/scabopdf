@@ -32,7 +32,7 @@ not anticipated by the analysis:
   (Style B in the plugin's vocabulary).
 
 - ``pipeline/tests/fixtures/private/dejure_dt_concause_causalita.pdf`` —
-  59-page single-article export by Rizzo on causality in civil
+  59-page single-article export by a single author on causality in civil
   liability law, with a dense apparatus of 96 footnotes that includes
   two **mega-notes** (note 15 at ~11,366 chars, note 46 at ~7,955
   chars), a HEADING_2 sub-section level (4.1, 4.2), and an editorial
@@ -45,8 +45,8 @@ not anticipated by the analysis:
   184-page massive bundle packaging **seven** independent articles
   on the Cartabia judicial reform. Several articles carry a bilingual
   title (Italian + " - " + English subtitle), several authors per
-  article (the multi-author case ``"Francesco Callari,Vittorio
-  Coppola"`` etc.), and each article has its own editorial note ``(*)``
+  article (the multi-author case ``"Nome Cognome,Nome Cognome"``
+  etc.), and each article has its own editorial note ``(*)``
   alongside or in place of its numbered notes. Section headings on
   this fixture are uniformly Style A (Arial-BoldMT 12pt UPPERCASE).
 
@@ -74,8 +74,8 @@ dimensions:
   the sister NS plugin which binds cross-references globally across
   the whole document, the DT plugin scopes binding to the article
   boundaries established by consecutive ``GENRE_BANNER`` Nodes. This
-  is the same intuition behind the Marrone per-chapter scope (pattern
-  (ll)) and the Torrente global scope (pattern (dd)), but with a
+  is the same intuition behind the v24 per-chapter scope (pattern
+  (ll)) and the v30 global scope (pattern (dd)), but with a
   different scope unit (article).
 
 - **EDITORIAL_NOTE category in production for the first time.** The
@@ -126,7 +126,7 @@ plugin's (tt) per the CLAUDE.md convention):
   field.
 
 - **(ww) EDITORIAL_NOTE minted alongside NOTE splitter via extended
-  split regex.** The body+notes splitter framework that NS, Mandrioli
+  split regex.** The body+notes splitter framework that NS, v17-v20
   and BIC introduced is signal-agnostic on the marker shape; the DT
   plugin extends the splitter regex from ``r"(?=\(\d+\)\s)"`` (NS
   numeric-only) to ``r"(?=\(\d+\)\s|\(\*\)\s|\(\*\) )"`` so the
@@ -588,7 +588,7 @@ CONFIDENCE_OTHER_BODY_FAMILY_PENALTY = -0.40
 
 CONFIDENCE_MARGINAL_APPARATUS_PENALTY = -0.20
 """Penalty when the document carries a substantial marginal-heading
-apparatus (Torrente, Mosconi, Mandrioli manuals).
+apparatus (v30, v26, v17-v20 manuals).
 """
 
 CONFIDENCE_NS_BANNER_PRESENT_PENALTY = -0.25

@@ -40,9 +40,9 @@ class ProfilePlugin(ABC):
         ``0.0`` means "I do not handle this document"; the fallback
         ``unknown_generic`` always returns ``0.0``.
 
-        Example. A plugin matching Patriarca-Benazzo would build
+        Example. A plugin matching v27 would build
         confidence from a Times-New-Roman dominant family at ~81 %, a
-        Zanichelli "Diritto delle imprese" outline and an absent
+        Zanichelli outline and an absent
         apparatus, and might return ``0.92``.
         """
 
@@ -64,7 +64,7 @@ class ProfilePlugin(ABC):
         at tier 1 dispatch time, so a plugin advertising a category it
         never emits is a smell but never a runtime error.
 
-        Example. A ``manuale_zanichelli_giuridica`` plugin for Patriarca
+        Example. A ``manuale_zanichelli_giuridica`` plugin for v27
         would return ``{HEADING_1, HEADING_2, HEADING_3, HEADING_4,
         BODY, CHAPTER_SUMMARY, UNCLASSIFIED, ARTIFACT_RUNNING_HEADER,
         ARTIFACT_FOOTER, EMPTY_PAGE}`` — no apparatus categories, since
@@ -121,7 +121,7 @@ class ProfilePlugin(ABC):
         ``[DisabledLayout(layout="L4", reason="Document has no inline
         footnotes")]`` signals to Layer 2 that the L4 layout, which
         relies on inline footnote markers, is not meaningful for
-        Patriarca-Benazzo.
+        v27.
         """
 
     @abstractmethod
@@ -176,8 +176,8 @@ class ProfilePlugin(ABC):
         already enriched by the five tier 1 resolvers (cross-page note
         merging, cross-references, marginal positions, gloss positions,
         box associations) and returns a possibly modified ``Document``.
-        Profile-specific behaviours like Mosconi marginal ellipsis
-        recomposition, Marrone book-page anchor extraction or Giuffrè
+        Profile-specific behaviours like v26 marginal ellipsis
+        recomposition, v24 book-page anchor extraction or Giuffrè
         per-article scope refinement of cross-references live here.
         """
 

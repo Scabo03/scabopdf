@@ -1,7 +1,7 @@
-"""Corpus plugin for the UTET "Compendio" series — Tesauro tax law manual.
+"""Corpus plugin for the UTET "Compendio" series — v32 tax law manual.
 
-Second real corpus plugin of the project. Handles the Tesauro
-"Compendio di Diritto Tributario" (UTET Giuridica, 9th edition, 2023) —
+Second real corpus plugin of the project. Handles the v32 compendium
+(UTET Giuridica, 9th edition, 2023) —
 see ``docs/analysis/ANALYSIS_TESAURO_COMPENDIO.md`` for the editorial
 analysis the plugin is built against.
 
@@ -64,8 +64,8 @@ carrying analogous pre-print residue will be handled by the same
 plugin without modification.
 
 The plugin's ``matches()`` discriminator is built to clear 0.6
-confidence on Tesauro and stay safely below 0.6 on the future
-``manuale_utet_wolterskluwer`` profile (Mosconi-Campiglio), which
+confidence on v32 and stay safely below 0.6 on the future
+``manuale_utet_wolterskluwer`` profile (v26), which
 shares the editorial pipeline (Adobe InDesign CS6 + PDF Library
 10.0.1) and the typographic family (TimesTenLTStd) but has a dense
 apparatus (≈965 footnotes + ≈593 marginal headings). The
@@ -73,7 +73,7 @@ discrimination uses **negative apparatus signals**: a low
 ``footnote_markers`` / ``marginal_headings`` count contributes a
 positive bonus, a high one a negative penalty large enough to drive
 the score below the 0.6 threshold. The current matches() returns
-~0.95 on Tesauro signals and ~0.30 on Mosconi-like signals.
+~0.95 on v32 signals and ~0.30 on v26-like signals.
 
 The plugin keeps a small bag of pending warnings and a pair of
 block-index sets as instance state between
@@ -85,7 +85,7 @@ pair, so that ``refine_reconstruction`` can fuse the two consecutive
 ``HEADING_2`` siblings into a single node carrying the combined text
 and both ``block_indices``.
 
-The closed warning vocabulary uses the ``plugin:tesauro:`` prefix and
+The closed warning vocabulary uses the ``plugin:utet:`` prefix and
 is documented in ``docs/SCHEMA_v0.4.0.md`` § 6.
 """
 
@@ -105,7 +105,7 @@ from scabopdf_pipeline.profiling.typography_constants import APPARATUS_PRESENCE_
 from scabopdf_pipeline.reconstruction.types import Document, Node, SummaryItem, TocGeneralItem
 from scabopdf_pipeline.schema.categories import SemanticCategory
 
-WARNING_PREFIX = "plugin:tesauro"
+WARNING_PREFIX = "plugin:utet"
 """Common prefix for every warning string this plugin may emit.
 
 The closed vocabulary lives in :data:`WARNING_TEMPLATES`. See
@@ -114,9 +114,9 @@ convention.
 """
 
 WARNING_TEMPLATES: tuple[str, ...] = (
-    "plugin:tesauro:chapter_summary_unparseable_node_<id>",
-    "plugin:tesauro:toc_general_unparseable_node_<id>",
-    "plugin:tesauro:chapter_title_not_adjacent_block_<idx>_page_<p>",
+    "plugin:utet:chapter_summary_unparseable_node_<id>",
+    "plugin:utet:toc_general_unparseable_node_<id>",
+    "plugin:utet:chapter_title_not_adjacent_block_<idx>_page_<p>",
 )
 """Closed vocabulary of warnings the plugin may emit on
 ``Document.warnings``. Placeholders are replaced with concrete values
@@ -127,7 +127,7 @@ EN_DASH = "\u2013"
 """En-dash character (U+2013) used as a separator and a list marker.
 
 Kept as an explicit escape so ruff's ``RUF001`` does not flag the
-character as ambiguous. This is the codepoint the Tesauro typesetting
+character as ambiguous. This is the codepoint the v32 typesetting
 emits in PyMuPDF's text output (both as a list marker at the start of
 a body sub-block and as the separator inside CHAPTER_SUMMARY entries).
 """
@@ -162,7 +162,7 @@ ITALIAN_ORDINALS: tuple[str, ...] = (
     "ventisettesimo",
     "ventottesimo",
 )
-"""Closed list of Italian ordinals the Tesauro chapter headings use.
+"""Closed list of Italian ordinals the v32 chapter headings use.
 
 The 9th-edition table of contents enumerates 27 chapters; ``ventottesimo``
 is kept in the whitelist for forward compatibility with the 10th
@@ -181,7 +181,7 @@ _CHAPTER_NUMBER_PATTERN = re.compile(
 Anchored on both ends with optional trailing whitespace; the
 case-insensitive flag covers minor casing drift across editions
 without sacrificing diagnostic power on the editorial intent
-(``Capitolo decimo`` is what the Tesauro typesets).
+(``Capitolo decimo`` is what the v32 typesets).
 """
 
 _PARAGRAPH_L1_PATTERN = re.compile(r"^\d+\.\s+\S")
@@ -208,7 +208,7 @@ to match the body's 10.2pt rather than the L1's nominal 10.0pt.
 _LIST_ITEM_PATTERN = re.compile(rf"^\s*{re.escape(EN_DASH)}\s+\S")
 """Pattern for inline list items: en-dash (U+2013) + whitespace + text.
 
-The en-dash plus whitespace prefix is the convention the Tesauro uses
+The en-dash plus whitespace prefix is the convention the v32 uses
 to introduce list items inside body paragraphs (see ANALYSIS § 5.4).
 The plugin surfaces these as their own category so Layer 2 can
 announce list semantics on screen-reader playback.
@@ -217,7 +217,7 @@ announce list semantics on screen-reader playback.
 _STAMP_FILENAME_PATTERN = re.compile(r"^\d+_[A-Za-z0-9_]+\.indb")
 """Pattern for the InDesign filename watermark.
 
-Tesauro's pre-print artefact is ``261887_Quarta_Bozza.indb`` — a numeric
+v32's pre-print artefact is ``261887_Quarta_Bozza.indb`` — a numeric
 product code, an editorial label, and the ``.indb`` extension.
 Generalised to ``\\d+_[A-Za-z0-9_]+\\.indb`` so the same plugin
 recognises analogous residue in any future UTET PDF.
@@ -226,13 +226,13 @@ recognises analogous residue in any future UTET PDF.
 _STAMP_DATETIME_PATTERN = re.compile(r"^\d{2}/\d{2}/\d{2}\s+\d{1,2}:\d{2}")
 """Pattern for the date/time watermark accompanying the filename stamp.
 
-Tesauro's stamp reads ``05/09/23 3:50 PM`` (a calendar date plus a
+v32's stamp reads ``05/09/23 3:50 PM`` (a calendar date plus a
 24h-ish clock value). Generalised to allow any two-digit dd/mm/yy and
 H:MM or HH:MM combination.
 """
 
 BODY_FONT_PREFIX_LT = "TimesTenLTStd"
-"""Font family of the body, headings, footer and stamp on Tesauro."""
+"""Font family of the body, headings, footer and stamp on v32."""
 
 BODY_FONT_PREFIX_NON_LT = "TimesTen"
 """Font family of the front-matter TOC and the chapter summaries.
@@ -299,7 +299,7 @@ CONFIDENCE_HAS_APPARATUS_PENALTY = -0.30
 
 When ``footnote_markers >= 50`` or ``marginal_headings >= 50`` the
 document is structurally a treatise and a future ``manuale_utet_wolters
-kluwer`` plugin should handle it. The Tesauro plugin steps back by
+kluwer`` plugin should handle it. The v32 plugin steps back by
 applying a large negative contribution: the typographic signals will
 add up to ~0.6, the penalty drives the final score to ~0.3, safely
 below the 0.6 dispatcher threshold.
@@ -308,7 +308,7 @@ below the 0.6 dispatcher threshold.
 BODY_DOMINANCE_MIN_PERCENT = 70.0
 """Minimum dominance required to credit the TimesTenLTStd body signal.
 
-Tesauro measures 88.7 %; the threshold leaves headroom for editorial
+v32 measures 88.7 %; the threshold leaves headroom for editorial
 variants of the same pipeline.
 """
 
@@ -350,7 +350,7 @@ title block (bold) at the 12pt signature.
 _SOMMARIO_LABEL = "Sommario"
 """Textual label that opens every chapter summary block.
 
-The Tesauro typesets ``Sommario:`` with a colon; the plugin accepts
+The v32 typesets ``Sommario:`` with a colon; the plugin accepts
 both ``Sommario`` and ``Sommario:`` by stripping the trailing colon
 during parsing.
 """
@@ -411,7 +411,7 @@ class _BlockView:
     """Pre-computed view of a block exposed to the plugin's tier 2 logic.
 
     ``primary_font`` and ``primary_size`` reflect the first span. The
-    Tesauro is uniform enough at the block level that the first span
+    v32 is uniform enough at the block level that the first span
     is a reliable proxy for the whole block's signature: heading
     blocks are single-font, paragraph blocks open with the bold number
     span, body blocks open with the Roman variant.
@@ -451,7 +451,7 @@ def _font_family(font: str) -> str:
 
 
 class CompendioUtetProfile(ProfilePlugin):
-    """Corpus plugin for the UTET "Compendio" series — Tesauro 9th ed."""
+    """Corpus plugin for the UTET "Compendio" series — v32 9th ed."""
 
     profile_id: ClassVar[str] = "compendio_utet"
     editorial_family: ClassVar[str] = "utet"
@@ -468,10 +468,10 @@ class CompendioUtetProfile(ProfilePlugin):
 
     @classmethod
     def matches(cls, signals: ProfilingSignals) -> float:
-        """Score the document against the Tesauro compendium fingerprint.
+        """Score the document against the v32 compendium fingerprint.
 
         Six additive contributions, with a deliberate sign flip on the
-        apparatus presence axis to discriminate the Tesauro compendium
+        apparatus presence axis to discriminate the v32 compendium
         from the future ``manuale_utet_wolterskluwer`` profile that
         shares the editorial pipeline. See the module docstring for the
         editorial rationale.
@@ -526,7 +526,7 @@ class CompendioUtetProfile(ProfilePlugin):
         return max(0.0, score)
 
     def get_categories(self) -> set[SemanticCategory]:
-        """Closed set of categories the plugin may emit on Tesauro."""
+        """Closed set of categories the plugin may emit on v32."""
         return {
             SemanticCategory.HEADING_2,
             SemanticCategory.HEADING_3,
@@ -548,7 +548,7 @@ class CompendioUtetProfile(ProfilePlugin):
     def get_post_processing(self) -> list[str]:
         """No post-processing steps.
 
-        Tesauro is digitally typeset (no OCR cleanup needed) and the
+        v32 is digitally typeset (no OCR cleanup needed) and the
         editorial-proof watermark is filtered upstream by the tier 2
         classifier, not by a post-processing step. Layout 4 is
         disabled (no inline notes), so no acoustic-regime
@@ -562,7 +562,7 @@ class CompendioUtetProfile(ProfilePlugin):
             DisabledLayout(
                 layout="L4",
                 reason=(
-                    "Il compendio Tesauro è privo di apparato: niente note a "
+                    "Il compendio v32 è privo di apparato: niente note a "
                     "piè di pagina, niente note marginali, niente box. Il "
                     "Layout 4 (Dottrina), che si fonda sui marcatori inline "
                     "delle note, non si applica."
@@ -614,7 +614,7 @@ class CompendioUtetProfile(ProfilePlugin):
                     ClassifiedBlock(
                         block_index=verdict.block_index,
                         category=SemanticCategory.ARTIFACT_STAMP,
-                        reason="tesauro_stamp_from_footer",
+                        reason="utet_stamp_from_footer",
                     )
                 )
                 continue
@@ -675,7 +675,7 @@ class CompendioUtetProfile(ProfilePlugin):
         extraction: ExtractionResult,
         classified_blocks: list[ClassifiedBlock],
     ) -> Document:
-        """Pass-through: the Tesauro compendium has no apparatus to resolve.
+        """Pass-through: the v32 compendium has no apparatus to resolve.
 
         The editorial analysis confirms zero footnotes, zero marginals,
         zero example boxes and zero inline cross-references. Every
@@ -693,21 +693,21 @@ class CompendioUtetProfile(ProfilePlugin):
             return ClassifiedBlock(
                 block_index=verdict.block_index,
                 category=SemanticCategory.ARTIFACT_STAMP,
-                reason="tesauro_stamp",
+                reason="utet_stamp",
             )
 
         if self._is_toc_general(view):
             return ClassifiedBlock(
                 block_index=verdict.block_index,
                 category=SemanticCategory.TOC_GENERAL,
-                reason="tesauro_toc_general",
+                reason="utet_toc_general",
             )
 
         if self._is_summary_signature(view):
             return ClassifiedBlock(
                 block_index=verdict.block_index,
                 category=SemanticCategory.CHAPTER_SUMMARY,
-                reason="tesauro_chapter_summary",
+                reason="utet_chapter_summary",
             )
 
         if self._is_chapter_12pt_signature(view) and len(view.text) <= CHAPTER_HEADING_TEXT_LIMIT:
@@ -716,13 +716,13 @@ class CompendioUtetProfile(ProfilePlugin):
                 return ClassifiedBlock(
                     block_index=verdict.block_index,
                     category=SemanticCategory.HEADING_2,
-                    reason="tesauro_chapter_number",
+                    reason="utet_chapter_number",
                 )
             if view.primary_is_bold:
                 return ClassifiedBlock(
                     block_index=verdict.block_index,
                     category=SemanticCategory.HEADING_2,
-                    reason="tesauro_chapter_title",
+                    reason="utet_chapter_title",
                 )
 
         if self._is_paragraph_signature(view) and len(view.text) <= PARAGRAPH_HEADING_TEXT_LIMIT:
@@ -730,13 +730,13 @@ class CompendioUtetProfile(ProfilePlugin):
                 return ClassifiedBlock(
                     block_index=verdict.block_index,
                     category=SemanticCategory.HEADING_4,
-                    reason="tesauro_paragraph_l2",
+                    reason="utet_paragraph_l2",
                 )
             if _PARAGRAPH_L1_PATTERN.match(view.text):
                 return ClassifiedBlock(
                     block_index=verdict.block_index,
                     category=SemanticCategory.HEADING_3,
-                    reason="tesauro_paragraph_l1",
+                    reason="utet_paragraph_l1",
                 )
 
         if self._is_body_signature(view):
@@ -744,12 +744,12 @@ class CompendioUtetProfile(ProfilePlugin):
                 return ClassifiedBlock(
                     block_index=verdict.block_index,
                     category=SemanticCategory.LIST_ITEM,
-                    reason="tesauro_list_item",
+                    reason="utet_list_item",
                 )
             return ClassifiedBlock(
                 block_index=verdict.block_index,
                 category=SemanticCategory.BODY,
-                reason="tesauro_body",
+                reason="utet_body",
             )
 
         return verdict
@@ -788,7 +788,7 @@ class CompendioUtetProfile(ProfilePlugin):
         Two corroborating signals must hold: an 8.0pt size on the
         leading span, and either the ``Sommario`` label opening the
         text or the presence of a ``SC700`` small-caps span in the
-        block. The combination is highly specific to the Tesauro
+        block. The combination is highly specific to the v32
         compendium: TOC entries use 8.5pt (not 8.0), and the footer
         uses 8.0pt but never opens with ``Sommario``.
         """
@@ -833,11 +833,11 @@ class CompendioUtetProfile(ProfilePlugin):
     ) -> None:
         """Walk the refined verdicts to register chapter heading pairs.
 
-        For every block classified with reason ``tesauro_chapter_number``
+        For every block classified with reason ``utet_chapter_number``
         we record its block_index in
         :attr:`_chapter_number_blocks`. We then scan forward in the
         same sweep for the **next non-stamp block** and, if it is a
-        ``HEADING_2`` with reason ``tesauro_chapter_title``, we add its
+        ``HEADING_2`` with reason ``utet_chapter_title``, we add its
         index to :attr:`_chapter_title_blocks`. The forward scan
         tolerates intervening ``ARTIFACT_STAMP`` blocks because the
         editorial-proof watermark may sit between the two halves of
@@ -850,7 +850,7 @@ class CompendioUtetProfile(ProfilePlugin):
         for i, verdict in enumerate(refined):
             if verdict.category is not SemanticCategory.HEADING_2:
                 continue
-            if verdict.reason != "tesauro_chapter_number":
+            if verdict.reason != "utet_chapter_number":
                 continue
             self._chapter_number_blocks.add(verdict.block_index)
             for j in range(i + 1, n):
@@ -859,7 +859,7 @@ class CompendioUtetProfile(ProfilePlugin):
                     continue
                 if (
                     candidate.category is SemanticCategory.HEADING_2
-                    and candidate.reason == "tesauro_chapter_title"
+                    and candidate.reason == "utet_chapter_title"
                 ):
                     self._chapter_title_blocks.add(candidate.block_index)
                 break

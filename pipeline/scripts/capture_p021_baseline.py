@@ -10,7 +10,7 @@ divergent scope predicates today:
 - ``dejure_dottrina`` — per-article scope (the ``GENRE_BANNER``
   boundary defines the article scope; ~100 % CR binding rate on the
   three DT fixtures).
-- ``manuale_giuffre_diretto`` (Torrente) — global scope (no
+- ``manuale_giuffre_diretto`` (v30) — global scope (no
   hierarchy; ~7000 CR globally indexed via marker → HEADING_4).
 
 The Fase 3 diagnostic (CARRYOVER v2.22) concluded that the three
@@ -32,11 +32,11 @@ target_id)`` triple changes when any single binding rebinds.
 
 Fixtures chosen to maximise coverage of the three scope strategies:
 
-- ``marrone`` — BIC per-chapter scope, 13 HEADING_1 chapters,
+- ``v24`` — BIC per-chapter scope, 13 HEADING_1 chapters,
   1430 / 1489 CR_TARGET bindings.
 - ``dejure_dt_cartabia`` — DT per-article scope, 7 articles (largest
   multi-article bundle), 460 CR_TARGET bindings.
-- ``torrente`` — Torrente global scope, 1559-page fixture with
+- ``v30`` — v30 global scope, 1559-page fixture with
   several thousand CR_TARGET bindings.
 
 Usage::
@@ -100,13 +100,13 @@ def _run_pipeline(plugin: ProfilePlugin, fixture: Path) -> dict[str, Any]:
 
 
 _BASELINES: list[tuple[str, Callable[[], ProfilePlugin], str]] = [
-    ("p021_baseline_marrone", ManualeBicProfile, "marrone_istituzioni.pdf"),
+    ("p021_baseline_v24", ManualeBicProfile, "v24.pdf"),
     (
         "p021_baseline_dejure_dt_cartabia",
         DejureDottrinaProfile,
         "dejure_dt_riforma_cartabia.pdf",
     ),
-    ("p021_baseline_torrente", ManualeGiuffreDirectoProfile, "torrente_schlesinger.pdf"),
+    ("p021_baseline_v30", ManualeGiuffreDirectoProfile, "v30.pdf"),
 ]
 
 

@@ -5,7 +5,7 @@ post-processing phase. This module promotes the placeholder previously
 listed in :data:`postprocessing.registry._PROFILE_SPECIFIC_PLACEHOLDERS`
 to a real implementation, introduced together with the third corpus
 plugin :class:`scabopdf_pipeline.profiles.manuale_utet_wolterskluwer.
-ManualeUtetWolterskluwerProfile` (Mosconi-Campiglio treatise, UTET /
+ManualeUtetWolterskluwerProfile` (v26 treatise, UTET /
 Wolters Kluwer 2024). Approximately 13 % of the marginal headings in
 that manual are split across two consecutive nodes by a typographic
 ``...`` continuation marker that the original page layout uses to
@@ -83,7 +83,7 @@ Documented limitations.
   untouched. The corpus plugin's :meth:`refine_reconstruction` emits
   the appropriate diagnostic warnings during its own tree walk.
 - **Absorbed segments' children are discarded.** Marginal nodes in
-  Mosconi never carry children; the step does not attempt subtree
+  v26 never carry children; the step does not attempt subtree
   merging.
 
 The function is pure: it takes the current :class:`Document` plus the

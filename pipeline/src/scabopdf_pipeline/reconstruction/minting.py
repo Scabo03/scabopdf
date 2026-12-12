@@ -3,10 +3,10 @@
 The tier 1 reconstructor assigns ``node_NNNN`` ids monotonically, zero
 padded to four digits, conforming to the JSON schema's
 ``NodeDict.id`` pattern ``^node_\\d+$``. Tier 2 plugins that materialise
-synthetic Nodes (Mosconi inline cross-references, Mandrioli body+note
+synthetic Nodes (v26 inline cross-references, v17-v20 body+note
 splitter, BIC multi-block splitter and continuation rescuer, NS / DT
 multi-sibling notes consolidator, codici intra-block article splitter,
-EM / ES dual-subtype cross-references, Torrente three-subtype rinvii)
+EM / ES dual-subtype cross-references, v30 three-subtype rinvii)
 must respect the same convention so the downstream apparatus resolver
 and emission converter see a uniform id space.
 

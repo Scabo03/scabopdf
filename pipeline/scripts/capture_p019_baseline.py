@@ -10,11 +10,11 @@ tracking, scope boundary, conditional dispatch, geometric guards):
 Family A — span-level / typographic
 -----------------------------------
 
-- ``manuale_utet_wolterskluwer`` (Mosconi) — single typographic
+- ``manuale_utet_wolterskluwer`` (v26) — single typographic
   superscript predicate (``TimesTenLTStd-Roman`` + ``size in {5.2, 5.8}pt``
   + ``span.is_superscript``), 1 subtype, scope per-chapter via tier 1
   resolver, ~34 LOC.
-- ``manuale_bic`` (Marrone) — single typographic superscript predicate
+- ``manuale_bic`` (v24) — single typographic superscript predicate
   (``Verdana,Bold`` + ``size 10.56pt`` + ``is_superscript`` + back-matter
   filter on ``Bibliografia`` / ``Indice analitico``), 1 subtype, scope
   per-chapter override forward, ~111 LOC plus ~117 LOC of binding
@@ -23,7 +23,7 @@ Family A — span-level / typographic
 Family B1 — textual single-pattern
 ----------------------------------
 
-- ``manuale_giappichelli`` (Mandrioli) — single textual regex
+- ``manuale_giappichelli`` (v17-v20) — single textual regex
   ``(?<!p\\.\\s)(?<!p\\.)\\((\\d+)\\)`` with negative lookaround
   excluding ``p. NN`` page references, 1 subtype, scope per-chapter
   via tier 1 resolver, ~39 LOC.
@@ -54,7 +54,7 @@ Family B2 — textual two-patterns
 Family B3 — textual three-patterns global
 -----------------------------------------
 
-- ``manuale_giuffre_diretto`` (Torrente) — three textual regexes
+- ``manuale_giuffre_diretto`` (v30) — three textual regexes
   ``§ N``, ``art. N c.c.`` and ``Cass. <date> n. <n>`` with
   marker normalisation (``130-bis``/``130 bis``/``130bis`` → ``130-bis``),
   three subtypes encoded by leading-char (``§``/``art.``/``Cass.``) and
@@ -76,13 +76,13 @@ binding scope surfaces as a digest divergence — even when
 Fixtures chosen to maximise coverage of the four structural families
 listed above:
 
-- ``mosconi`` — Mosconi-Campiglio (Family A span-level superscript,
+- ``v26`` — v26 (Family A span-level superscript,
   per-chapter via tier 1).
-- ``mandrioli_vol_iii`` — Mandrioli Vol. III (Family B1 textual
+- ``v19`` — v19 (Family B1 textual
   regex, negative lookaround, per-chapter via tier 1).
-- ``marrone`` — BIC Marrone (Family A span-level superscript +
+- ``v24`` — BIC v24 (Family A span-level superscript +
   back-matter filter + per-chapter override forward).
-- ``torrente`` — Torrente-Schlesinger (Family B3 three-subtype
+- ``v30`` — v30 (Family B3 three-subtype
   global scope with marker normalisation).
 - ``dejure_ns_recisione`` — NS Recisione (Family B1 shared regex via
   ``apparatus.constants``; the short narrative archetype carries
@@ -172,20 +172,20 @@ def _run_pipeline(plugin: ProfilePlugin, fixture: Path) -> dict[str, Any]:
 
 _BASELINES: list[tuple[str, Callable[[], ProfilePlugin], str]] = [
     (
-        "p019_baseline_mosconi",
+        "p019_baseline_v26",
         ManualeUtetWolterskluwerProfile,
-        "mosconi_campiglio.pdf",
+        "v26.pdf",
     ),
     (
-        "p019_baseline_mandrioli_vol_iii",
+        "p019_baseline_v19",
         ManualeGiappichelliProfile,
-        "mandrioli_carratta_vol_iii.pdf",
+        "v19.pdf",
     ),
-    ("p019_baseline_marrone", ManualeBicProfile, "marrone_istituzioni.pdf"),
+    ("p019_baseline_v24", ManualeBicProfile, "v24.pdf"),
     (
-        "p019_baseline_torrente",
+        "p019_baseline_v30",
         ManualeGiuffreDirectoProfile,
-        "torrente_schlesinger.pdf",
+        "v30.pdf",
     ),
     (
         "p019_baseline_dejure_ns_recisione",

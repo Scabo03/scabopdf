@@ -181,7 +181,7 @@ _BODY_NOTE_SPLITTER_WARNING_PATTERN = re.compile(
 The body+note glued splitter family of pattern P-018 (CARRYOVER v2.23
 and CLAUDE.md pattern ``(www)``) covers six emission templates across
 the five span-level + text-level splitters: ``body_note_split_minted``
-(Mandrioli), ``note_section_split_minted`` (BIC, NS, DT),
+(v17-v20), ``note_section_split_minted`` (BIC, NS, DT),
 ``editorial_note_minted`` (DT), ``multi_note_split_minted`` (codici
 body+notes), ``intra_block_article_split_minted`` (codici intra-block),
 plus the BIC ``note_continuation_rescued`` rescuer. The pattern is
@@ -218,7 +218,7 @@ def body_note_splitter_digest(document: Document) -> str:
     """Return a SHA-256 hex digest of every body+note splitter mint event.
 
     The digest combines two independent sources of mint provenance so
-    that the P-018 family of splitters (Mandrioli body+note glued, BIC
+    that the P-018 family of splitters (v17-v20 body+note glued, BIC
     multi-block body+note + continuation rescuer, NS / DT multi-sibling
     notes consolidator, codici signal-agnostic intra-block article
     splitter and multi-note splitter) is uniformly protected against
@@ -279,7 +279,7 @@ def body_note_splitter_summary(document: Document) -> dict[str, Any]:
     minted synthetic Nodes broken down by category.
 
     Used by the P-018 mitigation baselines for fixtures whose plugins
-    implement the body+note glued splitter family (Mandrioli, BIC,
+    implement the body+note glued splitter family (v17-v20, BIC,
     NS / DT, codici) to catch silent regressions in mint provenance
     that ``category_counts`` and ``n_transformations`` alone cannot
     detect — see CLAUDE.md pattern ``(www)``.
@@ -334,15 +334,15 @@ and CLAUDE.md pattern ``(xxx)``) covers seven emission templates across
 the nine plugin implementations that mint synthetic ``CROSS_REFERENCE``
 Nodes:
 
-- ``inline_cross_reference_minted`` (Mosconi span-level superscript,
-  Mandrioli textual ``(N)`` regex with negative lookaround)
+- ``inline_cross_reference_minted`` (v26 span-level superscript,
+  v17-v20 textual ``(N)`` regex with negative lookaround)
 - ``cross_reference_minted`` (BIC span-level superscript per-chapter,
   NS / DT textual ``(N)`` regex via the shared
   ``_dejure_shared`` helper, codici dual-mode ``[N]`` / ``[N c.c.]``)
 - ``cross_reference_note_minted`` and ``cross_reference_voce_minted``
   (EM / ES two-subtype ``(N)`` numeric + ``v. NOMEVOCE`` voice)
 - ``cross_reference_paragraph_minted``, ``cross_reference_article_minted``
-  and ``cross_reference_sentence_minted`` (Torrente three-subtype
+  and ``cross_reference_sentence_minted`` (v30 three-subtype
   ``§ N`` paragrafo + ``art. N c.c.`` codice civile + ``Cass. <date>``
   sentence)
 
@@ -358,8 +358,8 @@ def _iter_cross_ref_minting_warnings(document: Document) -> list[tuple[str, str,
 
     The ``subtype`` field is the literal regex capture (``note``,
     ``voce``, ``paragraph``, ``article``, ``sentence``) for the
-    multi-subtype emitters (EM / ES / Torrente) and the empty string
-    for the single-subtype emitters (Mosconi, Mandrioli, BIC, NS, DT,
+    multi-subtype emitters (EM / ES / v30) and the empty string
+    for the single-subtype emitters (v26, v17-v20, BIC, NS, DT,
     codici).
     """
     matches: list[tuple[str, str, str]] = []
@@ -391,8 +391,8 @@ def cross_ref_minting_digest(document: Document) -> str:
     """Return a SHA-256 hex digest of every cross-reference mint event.
 
     The digest combines two independent sources of mint provenance so
-    that the P-019 family of CR minters (Mosconi inline superscript,
-    Mandrioli textual ``(N)``, BIC per-chapter forward-scan, Torrente
+    that the P-019 family of CR minters (v26 inline superscript,
+    v17-v20 textual ``(N)``, BIC per-chapter forward-scan, v30
     three-subtype global, NS / DT shared ``(N)`` via ``_dejure_shared``,
     EM / ES two-subtype ``(N)`` + ``v. NOMEVOCE``, codici dual-mode
     ``[N]`` / ``[N c.c.]``) is uniformly protected against silent
@@ -456,8 +456,8 @@ def cross_ref_minting_summary(document: Document) -> dict[str, Any]:
     counts of warning-trail mints decomposed by subtype.
 
     Used by the P-019 mitigation baselines for fixtures whose plugins
-    mint synthetic ``CROSS_REFERENCE`` Nodes (Mosconi, Mandrioli, BIC,
-    Torrente, NS, DT, EM, ES, codici) to catch silent regressions in
+    mint synthetic ``CROSS_REFERENCE`` Nodes (v26, v17-v20, BIC,
+    v30, NS, DT, EM, ES, codici) to catch silent regressions in
     mint provenance that ``category_counts`` and ``n_warnings`` alone
     cannot detect — see CLAUDE.md pattern ``(xxx)``.
     """
@@ -490,7 +490,7 @@ def apparatus_binding_summary(document: Document) -> dict[str, Any]:
 
     Used by the P-021 mitigation baselines for fixtures whose plugins
     override the tier 1 generic apparatus binding (BIC per-chapter
-    scope, DT per-article scope, Torrente global scope) to catch
+    scope, DT per-article scope, v30 global scope) to catch
     silent rebind regressions that a category-count check cannot
     detect on its own.
     """

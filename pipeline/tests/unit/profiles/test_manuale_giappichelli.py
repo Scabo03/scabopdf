@@ -1,4 +1,4 @@
-"""Unit tests for the manuale_giappichelli corpus plugin (Mandrioli-Carratta)."""
+"""Unit tests for the manuale_giappichelli corpus plugin (v17-v20)."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ ITALIC_FLAG = 0x02
 # Helpers
 
 
-def _mandrioli_signals(
+def _v19_signals(
     *,
     body_size: float = BODY_FONT_SIZE,
     body_dominance: float = 33.0,
@@ -70,7 +70,7 @@ def _mandrioli_signals(
 
 
 class _SpanBuilder:
-    """Build a list of Span objects with reasonable Mandrioli defaults."""
+    """Build a list of Span objects with reasonable v17-v20 defaults."""
 
     def __init__(self) -> None:
         self._spans: list[Span] = []
@@ -174,24 +174,24 @@ def test_class_attributes() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_matches_full_mandrioli_fingerprint_clears_threshold() -> None:
-    """A complete Mandrioli fingerprint scores at or near the maximum."""
-    score = ManualeGiappichelliProfile.matches(_mandrioli_signals())
+def test_matches_full_v19_fingerprint_clears_threshold() -> None:
+    """A complete v19 fingerprint scores at or near the maximum."""
+    score = ManualeGiappichelliProfile.matches(_v19_signals())
     # 0.30 (body) + 0.20 (family) + 0.20 (apparatus) + 0.10 (InDesign 20)
     # + 0.05 (page size) + 0.05 (outline) = 0.90
     assert score == pytest.approx(0.90)
     assert score >= 0.6
 
 
-def test_matches_score_on_mosconi_like_signals_stays_below_threshold() -> None:
-    """A Mosconi-like document (TimesTenLTStd + dense apparatus) stays below 0.6.
+def test_matches_score_on_v26_like_signals_stays_below_threshold() -> None:
+    """A v26-like document (TimesTenLTStd + dense apparatus) stays below 0.6.
 
     The family penalty (-0.30) is the symmetric discriminator: even
-    though Mosconi has body dominance and apparatus heavy, the
+    though v26 has body dominance and apparatus heavy, the
     absence of SimonciniGaramondStd suffices to drive the score
     below threshold.
     """
-    signals = _mandrioli_signals(
+    signals = _v19_signals(
         family="TimesTenLTStd",
         creator="Adobe InDesign CS6",
         producer="Adobe PDF Library 10.0.1",
@@ -207,9 +207,9 @@ def test_matches_score_on_mosconi_like_signals_stays_below_threshold() -> None:
     assert score < 0.6
 
 
-def test_matches_score_on_tesauro_like_signals_stays_below_threshold() -> None:
-    """A Tesauro-like document (TimesTenLTStd compendium, zero apparatus) stays below 0.6."""
-    signals = _mandrioli_signals(
+def test_matches_score_on_v32_like_signals_stays_below_threshold() -> None:
+    """A v32-like document (TimesTenLTStd compendium, zero apparatus) stays below 0.6."""
+    signals = _v19_signals(
         family="TimesTenLTStd",
         footnote_markers=0,
         creator="Adobe InDesign CS6",
@@ -224,9 +224,9 @@ def test_matches_score_on_tesauro_like_signals_stays_below_threshold() -> None:
     assert score == pytest.approx(0.0)
 
 
-def test_matches_score_on_patriarca_like_signals_is_zero() -> None:
+def test_matches_score_on_v27_like_signals_is_zero() -> None:
     """A Times New Roman document with zero apparatus scores at the floor."""
-    signals = _mandrioli_signals(
+    signals = _v19_signals(
         family="TimesNewRoman",
         footnote_markers=0,
         producer="Acrobat Distiller",
@@ -240,7 +240,7 @@ def test_matches_score_on_patriarca_like_signals_is_zero() -> None:
 
 def test_matches_missing_apparatus_signal_drops_below_threshold() -> None:
     """Without the dense-apparatus signal the score does not clear 0.6."""
-    signals = _mandrioli_signals(footnote_markers=0)
+    signals = _v19_signals(footnote_markers=0)
     score = ManualeGiappichelliProfile.matches(signals)
     # 0.30 + 0.20 + 0.10 + 0.05 + 0.05 = 0.70 — still clears actually.
     # Recompute: 0.30 body + 0.20 family + 0 apparatus + 0.10 InDesign
@@ -252,7 +252,7 @@ def test_matches_missing_apparatus_signal_drops_below_threshold() -> None:
 
 def test_matches_missing_family_triggers_penalty() -> None:
     """An apparatus-heavy document without SimonciniGaramondStd loses 0.30."""
-    signals = _mandrioli_signals(family="OtherFamily")
+    signals = _v19_signals(family="OtherFamily")
     score = ManualeGiappichelliProfile.matches(signals)
     # -0.30 (family penalty) + 0.20 (apparatus) + 0.10 (InDesign) +
     # 0.05 (page) + 0.05 (outline) = 0.10
@@ -262,7 +262,7 @@ def test_matches_missing_family_triggers_penalty() -> None:
 
 def test_matches_only_family_and_body_does_not_clear_threshold() -> None:
     """A SimonciniGaramondStd document without apparatus or modern InDesign stays below."""
-    signals = _mandrioli_signals(
+    signals = _v19_signals(
         footnote_markers=0,
         creator="Some old InDesign",
         has_outline=False,
@@ -278,7 +278,7 @@ def test_matches_only_family_and_body_does_not_clear_threshold() -> None:
 
 def test_matches_clamps_negative_score_to_zero() -> None:
     """The family penalty cannot drag the score below zero."""
-    signals = _mandrioli_signals(
+    signals = _v19_signals(
         family="OtherFamily",
         body_size=15.0,
         footnote_markers=0,
@@ -293,7 +293,7 @@ def test_matches_clamps_negative_score_to_zero() -> None:
 
 def test_matches_below_apparatus_threshold_does_not_credit_signal() -> None:
     """Apparatus counts below the threshold (50) do not award the bonus."""
-    signals = _mandrioli_signals(footnote_markers=10)
+    signals = _v19_signals(footnote_markers=10)
     score = ManualeGiappichelliProfile.matches(signals)
     # 0.30 + 0.20 + 0 + 0.10 + 0.05 + 0.05 = 0.70
     assert score == pytest.approx(0.70)
@@ -301,7 +301,7 @@ def test_matches_below_apparatus_threshold_does_not_credit_signal() -> None:
 
 def test_matches_old_indesign_creator_does_not_credit_signal() -> None:
     """InDesign CS6 (not InDesign 20) does not credit the modern-InDesign bonus."""
-    signals = _mandrioli_signals(creator="Adobe InDesign CS6")
+    signals = _v19_signals(creator="Adobe InDesign CS6")
     score = ManualeGiappichelliProfile.matches(signals)
     # 0.30 + 0.20 + 0.20 + 0 + 0.05 + 0.05 = 0.80
     assert score == pytest.approx(0.80)
@@ -309,7 +309,7 @@ def test_matches_old_indesign_creator_does_not_credit_signal() -> None:
 
 def test_matches_page_size_outside_tolerance_does_not_credit() -> None:
     """A page geometry far from 482x680 does not credit the bonus."""
-    signals = _mandrioli_signals(width_pt=595.0, height_pt=842.0)
+    signals = _v19_signals(width_pt=595.0, height_pt=842.0)
     score = ManualeGiappichelliProfile.matches(signals)
     # 0.30 + 0.20 + 0.20 + 0.10 + 0 + 0.05 = 0.85
     assert score == pytest.approx(0.85)
@@ -317,7 +317,7 @@ def test_matches_page_size_outside_tolerance_does_not_credit() -> None:
 
 def test_matches_low_outline_count_does_not_credit() -> None:
     """An outline with fewer than 100 entries does not credit the bonus."""
-    signals = _mandrioli_signals(entries_count=50)
+    signals = _v19_signals(entries_count=50)
     score = ManualeGiappichelliProfile.matches(signals)
     # 0.30 + 0.20 + 0.20 + 0.10 + 0.05 + 0 = 0.85
     assert score == pytest.approx(0.85)
@@ -347,11 +347,11 @@ def test_get_categories_includes_apparatus_and_heading_categories() -> None:
 
 
 def test_get_categories_excludes_legal_code_specific_categories() -> None:
-    """Mandrioli is a treatise; categories specific to legal codes must not appear.
+    """v17-v20 is a treatise; categories specific to legal codes must not appear.
 
     ``MARGINAL_HEADING`` is intentionally **included** as of the
     schema 0.5.0 consolidation: Vol. I and Vol. II of the
-    Mandrioli-Carratta series typeset their marginal annotations in
+    v17-v20 series typeset their marginal annotations in
     SimonciniGaramondStd 7.98pt (not AGaramondPro 8.52pt like Vol.
     III/IV); the plugin's :meth:`_is_marginal_heading` predicate
     intercepts them before :meth:`_is_note` so the 7.98pt note
@@ -392,7 +392,7 @@ def test_get_post_processing_declares_merge_cross_page_notes() -> None:
 
 
 def test_get_layouts_disabled_returns_empty() -> None:
-    """Mandrioli exercises every Layer 2 layout."""
+    """v17-v20 exercises every Layer 2 layout."""
     plugin = ManualeGiappichelliProfile()
     assert plugin.get_layouts_disabled() == []
 
@@ -452,7 +452,7 @@ def test_refine_classification_preserves_tier1_running_header() -> None:
 def test_refine_classification_promotes_parte_heading_h1() -> None:
     """A five-span small-caps composite at 13.98pt+10.98pt becomes HEADING_1.
 
-    The Mandrioli body PARTE divisions are rendered as a five-span
+    The v17-v20 body PARTE divisions are rendered as a five-span
     composite alternating between :data:`PARTE_LEADING_SIZE` (13.98pt,
     the bracketing capitals) and :data:`PARTE_MIDDLE_SIZE` (10.98pt,
     the small-caps tail). The joined text reads "PARTE PRIMA"
@@ -544,7 +544,7 @@ def test_refine_classification_promotes_section_header_h3() -> None:
     """An italic 12.0pt block matching the Sezione pattern becomes HEADING_3.
 
     The body-side Sezione header is uniformly typeset at
-    :data:`SECTION_HEADER_SIZE` (12.0pt) italic across the Mandrioli
+    :data:`SECTION_HEADER_SIZE` (12.0pt) italic across the v17-v20
     series. The prior plugin generation incorrectly looked for the
     BODY_FONT_SIZE (10.98pt) variant and missed every real match.
     """
@@ -1826,21 +1826,21 @@ def test_refine_classification_body_note_glued_at_alt_size_emits_warning() -> No
 
 
 # ---------------------------------------------------------------------------
-# Consolidation pass: matches() — Marotta exclusion + Photoshop creator
+# Consolidation pass: matches() — v23 exclusion + Photoshop creator
 # ---------------------------------------------------------------------------
 
 
-def test_matches_marotta_like_signals_stays_below_threshold() -> None:
-    """A Marotta-like document (TimesNewRomanPSMT body, Acrobat Pro 9.4.5)
+def test_matches_v23_like_signals_stays_below_threshold() -> None:
+    """A v23-like document (TimesNewRomanPSMT body, Acrobat Pro 9.4.5)
     stays well below 0.6.
 
-    The Marotta corpus is editorially distinct from the Mandrioli
+    The v23 corpus is editorially distinct from the v17-v20
     series (Roman law monograph, Adobe Acrobat Pro 9.4.5 production
     pipeline, TimesNewRomanPSMT body at 10.5pt). The plugin must NOT
     promote on this document; the symmetric family penalty plus the
     absence of creator/page/outline signals does the work.
     """
-    signals = _mandrioli_signals(
+    signals = _v19_signals(
         family="TimesNewRomanPSMT",
         body_size=10.5,
         creator="Adobe Acrobat Pro 9.4.5",
@@ -1866,7 +1866,7 @@ def test_matches_photoshop_creator_credits_giappichelli_signal() -> None:
     :data:`GIAPPICHELLI_CREATOR_FRAGMENTS` to include "Adobe
     Photoshop" so both pipeline regimes credit the same bonus.
     """
-    signals = _mandrioli_signals(
+    signals = _v19_signals(
         creator="Adobe Photoshop 26.3 (Windows)",
         producer="Adobe Photoshop for Windows -- Image Conversion Plug-in",
     )
@@ -1883,7 +1883,7 @@ def test_matches_acrobat_creator_does_not_credit_signal() -> None:
     Regression protection: Acrobat Pro and other non-Giappichelli
     creators must NOT credit the bonus even if other signals fire.
     """
-    signals = _mandrioli_signals(creator="Adobe Acrobat Pro 9.4.5")
+    signals = _v19_signals(creator="Adobe Acrobat Pro 9.4.5")
     score = ManualeGiappichelliProfile.matches(signals)
     # 0.30 + 0.20 + 0.20 + 0 + 0.05 + 0.05 = 0.80
     assert score == pytest.approx(0.80)

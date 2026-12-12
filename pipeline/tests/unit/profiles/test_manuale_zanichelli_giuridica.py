@@ -36,14 +36,14 @@ from scabopdf_pipeline.reconstruction.types import Document, Node, SummaryItem
 from scabopdf_pipeline.schema.categories import SemanticCategory
 
 DASH = f" {EN_DASH} "
-"""Standard ``EN DASH`` separator used in Patriarca chapter summaries."""
+"""Standard ``EN DASH`` separator used in v27 chapter summaries."""
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 
 
-def _patriarca_signals(
+def _v27_signals(
     *,
     body_dominance: float = 81.0,
     include_summary: bool = True,
@@ -152,21 +152,21 @@ def test_class_attributes() -> None:
 # matches()
 
 
-def test_matches_full_patriarca_fingerprint_clears_threshold() -> None:
-    score = ManualeZanichelliGiuridicaProfile.matches(_patriarca_signals())
+def test_matches_full_v27_fingerprint_clears_threshold() -> None:
+    score = ManualeZanichelliGiuridicaProfile.matches(_v27_signals())
     assert score == pytest.approx(0.9)
     assert score >= 0.6
 
 
 def test_matches_misses_when_body_not_dominant() -> None:
-    signals = _patriarca_signals(body_dominance=BODY_DOMINANCE_MIN_PERCENT - 5.0)
+    signals = _v27_signals(body_dominance=BODY_DOMINANCE_MIN_PERCENT - 5.0)
     score = ManualeZanichelliGiuridicaProfile.matches(signals)
     assert score == pytest.approx(0.4)
     assert score < 0.6
 
 
 def test_matches_misses_when_summary_font_absent() -> None:
-    signals = _patriarca_signals(include_summary=False)
+    signals = _v27_signals(include_summary=False)
     score = ManualeZanichelliGiuridicaProfile.matches(signals)
     assert score == pytest.approx(0.7)
     assert score >= 0.6
@@ -174,7 +174,7 @@ def test_matches_misses_when_summary_font_absent() -> None:
 
 def test_matches_with_only_body_marker_clears_threshold() -> None:
     """Body dominance alone is not enough to clear 0.6: it's worth exactly 0.5."""
-    signals = _patriarca_signals(
+    signals = _v27_signals(
         include_summary=False,
         producer="SomeDTP",
         creator="SomeCreator",
@@ -223,7 +223,7 @@ def test_get_categories_is_closed_superset() -> None:
         SemanticCategory.EMPTY_PAGE,
     }
     assert categories == expected
-    # No apparatus categories: Patriarca has none.
+    # No apparatus categories: v27 has none.
     forbidden = {
         SemanticCategory.NOTE,
         SemanticCategory.MARGINAL_HEADING,
@@ -352,7 +352,7 @@ def test_refine_classification_preserves_tier1_artifacts() -> None:
     spans = (
         _SpanBuilder()
         .add(
-            "30 | Diritto delle imprese",
+            "30 | v27",
             font="TimesNewRomanPSMT",
             size=BODY_FONT_SIZE,
         )

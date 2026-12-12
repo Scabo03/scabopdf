@@ -11,8 +11,8 @@ steps that need to validate whether a candidate string is a real Italian word
   debt (xi) "Lexicon coverage gap unaccented-only"). The richer wordlist
   includes Italian accented forms (`città`, `perché`, `così`, `libertà`,
   `qualità`, `università`, `più`, `già`, `caffè`, …, ~9 700 accented entries
-  total, ~1.1 % of the wordlist), proper names, surnames (Mandrioli, Torrente,
-  Patriarca, Pomponio, Gaio, …) and compound words from across the
+  total, ~1.1 % of the wordlist), proper names, surnames (Pomponio, Gaio,
+  …) and compound words from across the
   paroleitaliane corpus.
 
 ## Source and licence

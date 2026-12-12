@@ -298,7 +298,7 @@ def test_chain_with_non_marginal_intervening_node_still_merges() -> None:
     reading order starting with ``...``. Intervening body / heading
     nodes are skipped: the editorial continuation marker is a
     typographic layout cue that crosses semantic boundaries between
-    consecutive paragraphs in the Mosconi treatise.
+    consecutive paragraphs in the v26 treatise.
     """
     document = Document(
         root=(
@@ -345,7 +345,7 @@ def test_chain_inside_heading_subtree_is_merged() -> None:
 def test_chains_across_different_parents_are_merged() -> None:
     """An ellipsis head under one parent pairs with a tail under another.
 
-    Real Mosconi continuations cross sibling boundaries: the head
+    Real v26 continuations cross sibling boundaries: the head
     segment can live under one HEADING_3 paragraph and the terminal
     segment under the next HEADING_3 paragraph, because the typesetter
     breaks the marginal phrase across the page boundary that happens

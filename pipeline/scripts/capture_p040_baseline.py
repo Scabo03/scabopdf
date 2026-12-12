@@ -9,8 +9,8 @@ structural families:
 Family A — additive accumulator (8 plugin)
 ------------------------------------------
 
-- Patriarca / Zanichelli, Tesauro / Compendio UTET, Mosconi / UWK,
-  Mandrioli / Giappichelli, Torrente / Giuffrè diretto, EM, ES:
+- v27 / Zanichelli, v32 / Compendio UTET, v26 / UWK,
+  v17-v20 / Giappichelli, v30 / Giuffrè diretto, EM, ES:
   ``score = 0.0`` followed by a sequence of positive contributions
   (font signature predicates, page geometry checks, producer
   substring checks, outline presence, apparatus thresholds) and
@@ -59,13 +59,13 @@ referenced by CLAUDE.md pattern ``(yyy)``.
 
 Fixtures chosen to maximise coverage of the four families above:
 
-- ``patriarca`` — Zanichelli ~150 pp (Family A simple, no clamp)
-- ``tesauro`` — Compendio UTET, sister of Mosconi (Family A symmetric)
-- ``mosconi`` — UWK 600 pp (Family A with multi-axis apparatus)
-- ``mandrioli_vol_iii`` — Giappichelli 498 pp (Family A dense)
-- ``marotta`` — Roman-law control sample (Family A non-promotion)
-- ``torrente`` — Giuffrè diretto 1559 pp (Family A with penalty)
-- ``marrone`` — BIC Marrone 684 pp (Family C short-circuit)
+- ``v27`` — Zanichelli ~150 pp (Family A simple, no clamp)
+- ``v32`` — Compendio UTET, sister of v26 (Family A symmetric)
+- ``v26`` — UWK 600 pp (Family A with multi-axis apparatus)
+- ``v19`` — Giappichelli 498 pp (Family A dense)
+- ``v23`` — Roman-law control sample (Family A non-promotion)
+- ``v30`` — Giuffrè diretto 1559 pp (Family A with penalty)
+- ``v24`` — BIC v24 684 pp (Family C short-circuit)
 - ``dejure_ns_recisione`` — NS short narrative (Family B empty marker)
 - ``dejure_ns_giudizio`` — NS long academic (Family B dense marker)
 - ``dejure_mm_concause`` — MM single massima (Family B)
@@ -130,13 +130,13 @@ _PLUGIN_CLASSES: tuple[type[ProfilePlugin], ...] = (
 )
 
 _BASELINES: tuple[tuple[str, str], ...] = (
-    ("p040_baseline_patriarca", "patriarca_benazzo.pdf"),
-    ("p040_baseline_tesauro", "tesauro_compendio.pdf"),
-    ("p040_baseline_mosconi", "mosconi_campiglio.pdf"),
-    ("p040_baseline_mandrioli_vol_iii", "mandrioli_carratta_vol_iii.pdf"),
-    ("p040_baseline_marotta", "marotta_cittadinanza_romana.pdf"),
-    ("p040_baseline_torrente", "torrente_schlesinger.pdf"),
-    ("p040_baseline_marrone", "marrone_istituzioni.pdf"),
+    ("p040_baseline_v27", "v27.pdf"),
+    ("p040_baseline_v32", "v32.pdf"),
+    ("p040_baseline_v26", "v26.pdf"),
+    ("p040_baseline_v19", "v19.pdf"),
+    ("p040_baseline_v23", "v23.pdf"),
+    ("p040_baseline_v30", "v30.pdf"),
+    ("p040_baseline_v24", "v24.pdf"),
     ("p040_baseline_dejure_ns_recisione", "dejure_ns_recisione_nesso_causale.pdf"),
     ("p040_baseline_dejure_ns_giudizio", "dejure_ns_giudizio_universale.pdf"),
     ("p040_baseline_dejure_mm_concause", "dejure_mm_concause_naturali.pdf"),

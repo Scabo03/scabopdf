@@ -130,7 +130,7 @@ own pass to avoid double-merging: the structurally-equivalent post-
 processing step (see :mod:`postprocessing.steps.merge_cross_page_notes`)
 will run after this resolver and produce the reversible
 :class:`Transformation` log per schema 0.5.0. Plugins that do not
-declare the step (Patriarca, Tesauro, Mosconi today) keep getting
+declare the step (v27, v32, v26 today) keep getting
 their cross-page continuations merged here, without a Transformation
 record — historical behaviour preserved.
 """
@@ -391,7 +391,7 @@ def filter_tier1_crossref_warnings(
 
     Plugins that mint synthetic CROSS_REFERENCE Nodes in
     :meth:`refine_reconstruction` and resolve them with custom logic in
-    :meth:`refine_apparatus` (BIC per-chapter, DT per-article, Torrente /
+    :meth:`refine_apparatus` (BIC per-chapter, DT per-article, v30 /
     NS / codici global) own those Nodes. The tier 1 generic resolver's
     warnings on those Nodes are uninformative noise that must be filtered
     out at the end of :meth:`refine_apparatus`. Promoted to Layer 1 from

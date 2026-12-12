@@ -5,7 +5,7 @@ post-processing phase. This module promotes the placeholder previously
 listed in :data:`postprocessing.registry._PROFILE_SPECIFIC_PLACEHOLDERS`
 to a real implementation, introduced together with the consolidation
 of the :class:`scabopdf_pipeline.profiles.manuale_giappichelli.
-ManualeGiappichelliProfile` (Mandrioli-Carratta series, Giappichelli
+ManualeGiappichelliProfile` (v17-v20 series, Giappichelli
 30th edition). The step closes the cross-page note residue that the
 pre-promotion plugin left behind: empirical inspection on the Vol. III
 fixture identifies ~241 pages whose footnote band opens with the
@@ -36,7 +36,7 @@ Algorithm.
      fresh note with its own marker, not a continuation;
    - **boundary guard**: if ``prev.text`` already starts with a marker
      ``(M)`` and ``M >= 100`` (suspiciously high), keep the merge
-     (Mandrioli notes are numbered per chapter and a chapter can have
+     (v17-v20 notes are numbered per chapter and a chapter can have
      more than 100 notes); the guard is not about marker value but
      about a different invariant — see below.
    - **scope guard**: limit the merge to NOTE nodes whose
@@ -72,7 +72,7 @@ Algorithm.
 Marker pattern is the canonical
 :data:`apparatus.constants.NOTE_MARKER_REGEX` shared with the tier 1
 generic resolver (post P-005 promotion). The default
-``r"^\\s*\\(?\\d+\\)?[\\.\\s]"`` matches both the Mandrioli
+``r"^\\s*\\(?\\d+\\)?[\\.\\s]"`` matches both the v17-v20
 parenthesised ``(N)`` form and the bare ``N.`` form. A future plugin
 whose marker is differently shaped (e.g. OCR-derived variants) can
 either patch the constant at import time or, preferably, the step can

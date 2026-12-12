@@ -1,7 +1,7 @@
-"""Empirical width / height distribution of NOTE-classified blocks on Mosconi.
+"""Empirical width / height distribution of NOTE-classified blocks on v26.
 
 Quick auxiliary diagnostic for the 121399-char outlier fix. Runs the
-Mosconi pipeline up to classification (not full reconstruction), filters
+v26 pipeline up to classification (not full reconstruction), filters
 every ClassifiedBlock whose category is NOTE, and reports per-block
 (width, height, span_count, leading_text_30). The goal is to verify that
 the proposed geometric guard (width >= 250pt) safely separates the
@@ -28,7 +28,7 @@ FIXTURE = (
     / "tests"
     / "fixtures"
     / "private"
-    / "mosconi_campiglio.pdf"
+    / "v26.pdf"
 )
 
 

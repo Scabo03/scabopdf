@@ -1,6 +1,6 @@
-"""Diagnose the Mosconi 121399-char NOTE outlier.
+"""Diagnose the v26 121399-char NOTE outlier.
 
-Runs the full Layer 1 pipeline on the Mosconi fixture, finds the NOTE
+Runs the full Layer 1 pipeline on the v26 fixture, finds the NOTE
 Node(s) whose stripped text length exceeds a high threshold, and reports
 for each of them:
 
@@ -38,7 +38,7 @@ FIXTURE = (
     / "tests"
     / "fixtures"
     / "private"
-    / "mosconi_campiglio.pdf"
+    / "v26.pdf"
 )
 
 OUTLIER_THRESHOLD_CHARS = 10000
@@ -94,7 +94,7 @@ def main() -> int:
     if not FIXTURE.exists():
         print(f"FIXTURE MISSING: {FIXTURE}")
         return 2
-    print(f"--> running Mosconi pipeline on {FIXTURE.name}", flush=True)
+    print(f"--> running v26 pipeline on {FIXTURE.name}", flush=True)
     t0 = time.monotonic()
     plugin = ManualeUtetWolterskluwerProfile()
     profile = _make_profile(plugin)

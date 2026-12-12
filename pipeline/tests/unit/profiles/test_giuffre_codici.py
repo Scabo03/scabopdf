@@ -389,7 +389,7 @@ def test_matches_no_footnote_apparatus() -> None:
     assert score == pytest.approx(0.90)
 
 
-def test_matches_on_patriarca_like_signals_well_below_threshold() -> None:
+def test_matches_on_v27_like_signals_well_below_threshold() -> None:
     """Times-New-Roman + A4 geometry + no banner stays well below 0.6."""
     signals = ProfilingSignals(
         typographic_signature=TypographicSignature(
@@ -405,7 +405,7 @@ def test_matches_on_patriarca_like_signals_well_below_threshold() -> None:
     assert score == pytest.approx(0.00)
 
 
-def test_matches_on_torrente_like_signals_well_below_threshold() -> None:
+def test_matches_on_v30_like_signals_well_below_threshold() -> None:
     """MScotchRoman body + 481.9 width + no banner stays below 0.6."""
     signals = ProfilingSignals(
         typographic_signature=TypographicSignature(

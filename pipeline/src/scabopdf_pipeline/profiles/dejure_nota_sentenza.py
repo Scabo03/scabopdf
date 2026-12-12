@@ -33,9 +33,9 @@ dimensions that no prior plugin exercised:
   PDFs are exported by Aspose.PDF for .NET 18.4 with the Arial family
   (``ArialMT``, ``Arial-BoldMT``, ``Arial-ItalicMT``, ``ArialItalic``)
   in Letter (612 x 792 pt) format. The pipeline shares no font family
-  with the prior six plugins (Patriarca uses Times-New-Roman, Tesauro/
-  Mosconi use TimesTenLTStd, Mandrioli uses SimonciniGaramondStd,
-  Torrente uses MScotchRoman, BIC uses Verdana), so the Arial family
+  with the prior six plugins (v27 uses Times-New-Roman, v32/
+  v26 use TimesTenLTStd, v17-v20 uses SimonciniGaramondStd,
+  v30 uses MScotchRoman, BIC uses Verdana), so the Arial family
   is itself a strong primary discriminator. Aspose carries a few known
   encoding artefacts the plugin tolerates: the literal ``Responsabilita'``
   (straight apostrophe in place of ``à``) and the literal
@@ -102,13 +102,13 @@ the prior six plugins):
   :data:`_SOMMARIO_ENTRY_PATTERN` and attaches it to the
   ``TOC_GENERAL`` Node's ``toc_items`` field. The TOC entries carry
   no page number (DeJure NS does not advertise per-section
-  pagination, unlike the Tesauro corpus where ``TOC_GENERAL.items``
+  pagination, unlike the v32 corpus where ``TOC_GENERAL.items``
   carries the printed book-page numbers). The page_number field is
   always ``None`` for DeJure NS — the converter handles ``None``
   correctly per the schema 0.5.0 contract.
 
 - **Multi-pattern body+notes section splitter** akin to the
-  Mandrioli/BIC body+note splitter but adapted to the DeJure
+  v17-v20/BIC body+note splitter but adapted to the DeJure
   convention. After the ``Note:`` ``SECTION_LABEL`` Node, the
   following ``BODY``-classified Node(s) carry the entire concatenated
   ``(1) ... (2) ... (3) ...`` notes section as one block of prose.
@@ -125,8 +125,8 @@ the prior six plugins):
   before the first ``(1)`` marker.
 
 - **Inline cross-reference minting via textual regex on Node.text**,
-  identical in machinery to the Mandrioli plugin and distinct from
-  the Mosconi span-based approach. The Aspose pipeline emits each
+  identical in machinery to the v17-v20 plugin and distinct from
+  the v26 span-based approach. The Aspose pipeline emits each
   ``(N)`` inline marker as part of the surrounding ``ArialMT 12pt``
   body span, with no superscript flag or size difference. The plugin
   walks every body Node, scans ``Node.text`` with
@@ -140,7 +140,7 @@ the prior six plugins):
   global per-document marker → node_id index. The binding is global
   because the DeJure NS numbers its notes continuatively across the
   whole document (1..54 in the long fixture), without any chapter
-  scope, mirroring the Torrente global scope pattern but with a
+  scope, mirroring the v30 global scope pattern but with a
   simpler marker form (pure digits).
 
 The empirical inspection (PyMuPDF 1.27.2.3) of the two real DeJure NS
@@ -520,8 +520,8 @@ typographic signature above the body-share floor.
 
 The single strongest discriminator of the DeJure Aspose pipeline:
 no other corpus in the project uses Arial as its body family
-(Patriarca → Times-New-Roman, Tesauro/Mosconi → TimesTenLTStd,
-Mandrioli → SimonciniGaramondStd, Torrente → MScotchRoman, BIC →
+(v27 → Times-New-Roman, v32/v26 → TimesTenLTStd,
+v17-v20 → SimonciniGaramondStd, v30 → MScotchRoman, BIC →
 Verdana). A document whose body is Arial is a DeJure candidate.
 """
 
@@ -592,7 +592,7 @@ heading apparatus.
 
 DeJure NS documents have zero marginal headings (they are short
 documents with inline-only apparatus). A document with hundreds of
-marginal headings is a Torrente, Mosconi or Mandrioli manual and
+marginal headings is a v30, v26 or v17-v20 manual and
 the plugin must step back.
 """
 
@@ -689,7 +689,7 @@ class DejureNotaSentenzaProfile(ProfilePlugin):
         substantial marginal-heading apparatus). The Stella
         ``raccolta`` fixture (Skia/PDF + OpenSans + A4 + zero
         DeJure-specific signals) clamps to 0.0 and falls below the
-        dispatcher threshold, mirroring the precedent of the Marotta
+        dispatcher threshold, mirroring the precedent of the v23
         control sample for the Giappichelli plugin.
         """
         score = 0.0

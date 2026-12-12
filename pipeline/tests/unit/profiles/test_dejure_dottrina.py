@@ -380,7 +380,7 @@ def test_matches_penalises_marginal_apparatus() -> None:
     assert DejureDottrinaProfile.matches(clean) > DejureDottrinaProfile.matches(apparatus)
 
 
-def test_matches_zero_on_torrente_signature() -> None:
+def test_matches_zero_on_v30_signature() -> None:
     signals = _dottrina_signals(
         body_family="MScotchRoman",
         body_size=11.47,
@@ -1323,12 +1323,12 @@ def test_decompose_metadata_multi_author_value_preserved() -> None:
         category=SemanticCategory.META_VALUE,
         page_index=0,
         block_indices=(2,),
-        text="Fonte: AAutori: Francesco Callari,Vittorio Coppola",
+        text="Fonte: AAutori: Mario Rossi,Luigi Bianchi",
     )
     refined = plugin.refine_reconstruction(Document(root=(host,)), _make_extraction([], []), [])
     authors = next(n for n in refined.root if n.category is SemanticCategory.AUTHORS)
     assert authors.text is not None
-    assert "Francesco Callari,Vittorio Coppola" in authors.text
+    assert "Mario Rossi,Luigi Bianchi" in authors.text
 
 
 def test_decompose_metadata_unparseable_node_with_no_block_indices() -> None:

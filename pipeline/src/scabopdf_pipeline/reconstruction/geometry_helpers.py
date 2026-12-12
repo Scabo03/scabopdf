@@ -18,7 +18,7 @@ def is_centered_x(
     ``tolerance`` points of ``page_center_x``.
 
     Used by plugins whose corpus discriminates a structural category
-    primarily on horizontal centering (the Torrente SOTTO-SEZIONE
+    primarily on horizontal centering (the v30 SOTTO-SEZIONE
     HEADING_3, pattern (ff) of CLAUDE.md): the typographic signature is
     indistinguishable from the body, and only the bbox midpoint
     discriminates a centered heading from a left-aligned inline
