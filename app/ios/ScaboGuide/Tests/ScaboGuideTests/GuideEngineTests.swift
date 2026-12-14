@@ -1,0 +1,410 @@
+//
+//  GuideEngineTests.swift
+//  ScaboGuideTests — il motore della guida con ospite, voce, cancello e orologio finti, sul copione e sui percorsi veri: il
+//  percorso intero, gli errori, il silenzio, le interruzioni di VoiceOver, il tocco magico e «Ripeti», VoiceOver spento a
+//  metà, il documento chiuso, un'altra scheda, la ripresa dopo la riapertura dell'app, l'uscita, l'importazione fallita, la
+//  dimensione del testo che vale solo a reimpaginazione finita, il Mac a turni.
+//
+
+import XCTest
+@testable import ScaboGuide
+
+final class GuideEngineTests: XCTestCase {
+
+    // MARK: - Percorso intero
+
+    /// iPad con VoiceOver: ogni passo parla, aspetta lo stato vero, conferma e avanza fino alle scelte e al saluto.
+    func testFullIPadTourWithVoiceOver() throws {
+        let b = try GuideBench(platform: .ipad, voiceOver: true)
+        b.engine.start(snapshot: GuideSnapshot(values: ["prova": "1"]))
+        XCTAssertEqual(b.speaker.currentId, "benvenuto.saluto")
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "home.importa")
+        XCTAssertEqual(Array(b.speaker.played), ["benvenuto.saluto", "benvenuto.comandi", "home.panoramica",
+                                                 "home.importa.istruzione"])
+
+        b.change { $0.voiceOverFocusId = "home.importa" }
+        XCTAssertEqual(b.speaker.currentId, "home.importa.conferma")
+        b.drain()   // conferma, poi l'annuncio dell'importazione, poi l'importazione (l'ospite finto apre subito), poi «aperto»
+        XCTAssertTrue(b.host.performed.contains(.importTourDocument))
+        XCTAssertEqual(b.engine.currentStepId, "lettore.scorri")
+        XCTAssertTrue(b.speaker.played.contains("importa.aperto"))
+
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertNil(b.speaker.currentId, "un passo solo non basta")
+        b.change { $0.readerFocusMoves += 1 }
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.zeta")
+
+        b.change { $0.readerContainer = .interface }
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.ritorno")
+        b.change { $0.readerContainer = .text }
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.dimensione")
+        XCTAssertTrue(b.speaker.played.contains("lettore.dimensione.istruzione"))
+
+        b.change { $0.textSizeChangesApplied += 1 }
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.segnalibro")
+        b.change { $0.screen = .modal("bookmarkEditor") }
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.finestra", "la finestra del segnalibro ha la sua frase")
+        b.drain()
+        b.change { $0.screen = .reader; $0.bookmarkCount = 1 }
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.nota", "con VoiceOver la sottolineatura si salta")
+
+        b.change { $0.readerFocusIsNote = true }
+        XCTAssertEqual(b.speaker.currentId, "lettore.nota.trovata")
+        b.drain()
+        b.change { $0.readerFocusIsNote = false; $0.noteToCallJumps = 1 }
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.uscita")
+
+        b.change { $0.screen = .home; $0.tourDocumentOpen = false; $0.readerContainer = nil }
+        XCTAssertFalse(b.speaker.played.contains(GuideFlows.Clips.documentClosed), "chiudere il documento qui è il passo")
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "fine")
+        XCTAssertEqual(b.host.performed.last, .showFinalChoices)
+
+        b.engine.finalChoicesMade(GuideFinalChoices(keepDocument: false, keepTextSize: true))
+        XCTAssertEqual(b.host.applied, [GuideFinalChoices(keepDocument: false, keepTextSize: true)])
+        XCTAssertEqual(b.speaker.currentId, "fine.saluto")
+        b.drain()
+        XCTAssertEqual(b.engine.state, .finished)
+        XCTAssertEqual(b.host.ended, 1)
+        XCTAssertEqual(b.host.saved.last!, nil, "a guida finita il punto salvato si cancella")
+    }
+
+    /// Senza VoiceOver: niente contenitori, niente nota; la sottolineatura sì; lo scorrimento col dito vale come avanzare.
+    func testTourWithoutVoiceOverSkipsVoiceOverSteps() throws {
+        let b = try GuideBench(platform: .iphone, voiceOver: false)
+        b.engine.start(snapshot: GuideSnapshot())
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.scorri", "senza VoiceOver la ricerca di «Importa» non c'è")
+        b.change { $0.readerScrolls += 1 }
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.dimensione")
+        b.change { $0.textSizeChangesApplied += 1 }
+        b.drain()
+        b.change { $0.bookmarkCount += 1 }
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.sottolineatura")
+        b.change { $0.screen = .modal("underline") }
+        XCTAssertNil(b.speaker.currentId, "la finestra della sottolineatura è attesa: nessun avviso")
+        b.change { $0.screen = .reader; $0.underlineCount += 1 }
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.uscita")
+        XCTAssertFalse(b.speaker.played.contains("lettore.zeta.istruzione"))
+        XCTAssertFalse(b.speaker.played.contains("lettore.nota.istruzione"))
+    }
+
+    // MARK: - Errori, silenzio, interruzioni
+
+    func testMistakeIsExplainedAtMostTwiceAndNotTooOften() throws {
+        let b = try goTo("lettore.zeta")
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertEqual(b.speaker.currentId, "lettore.zeta.scorrimento")
+        b.drain()
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertNil(b.speaker.currentId, "non prima di venti secondi")
+        b.clock.advance(21)
+        b.drain()   // il promemoria può essere scattato nel frattempo
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertEqual(b.speaker.currentId, "lettore.zeta.scorrimento")
+        b.drain()
+        b.clock.advance(30)
+        b.drain()
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertNotEqual(b.speaker.currentId, "lettore.zeta.scorrimento", "al più due volte")
+    }
+
+    func testSilenceGetsAReminderThenHelpThenNothingMore() throws {
+        let b = try goTo("lettore.zeta")
+        b.clock.advance(24)
+        XCTAssertNil(b.speaker.currentId)
+        b.clock.advance(2)
+        XCTAssertEqual(b.speaker.currentId, "lettore.zeta.promemoria")
+        b.drain()
+        b.clock.advance(41)
+        XCTAssertEqual(b.speaker.currentId, "lettore.zeta.aiuto")
+        b.drain()
+        b.clock.advance(600)
+        XCTAssertNil(b.speaker.currentId, "dopo l'aiuto la guida tace (resta «Ripeti»)")
+    }
+
+    /// Un'istruzione interrotta da VoiceOver si ridice una volta, quando il cancello riapre; la seconda volta no.
+    func testInterruptedInstructionIsRepeatedOnceAfterVoiceOverFinishes() throws {
+        let b = try GuideBench(platform: .ipad, voiceOver: true)
+        b.gate.automatic = false
+        b.engine.start(snapshot: GuideSnapshot())
+        b.gate.open()
+        XCTAssertEqual(b.speaker.currentId, "benvenuto.saluto")
+        b.engine.handle(.voiceOverActivity)
+        XCTAssertNil(b.speaker.currentId, "la guida tace subito")
+        XCTAssertTrue(b.gate.isWaiting, "e aspetta che VoiceOver finisca")
+        b.gate.open()
+        XCTAssertEqual(b.speaker.currentId, "benvenuto.saluto", "ridetta una volta")
+        b.engine.handle(.voiceOverActivity)
+        b.gate.open()
+        XCTAssertEqual(b.speaker.currentId, "benvenuto.comandi", "la seconda interruzione non la ridice")
+    }
+
+    func testMagicTapPausesResumesAndRepeats() throws {
+        let b = try goTo("lettore.zeta")
+        b.engine.handle(.repeatRequested)
+        XCTAssertEqual(b.speaker.currentId, "lettore.contenitori")
+        b.engine.handle(.magicTap)
+        XCTAssertNil(b.speaker.currentId)
+        XCTAssertTrue(b.engine.isPaused)
+        b.clock.advance(120)
+        XCTAssertNil(b.speaker.currentId, "in pausa nessun promemoria")
+        b.engine.handle(.magicTap)
+        XCTAssertEqual(b.speaker.currentId, "lettore.contenitori", "riprende dalla frase fermata")
+        b.drain()
+        b.engine.handle(.magicTap)
+        XCTAssertEqual(b.speaker.currentId, "lettore.contenitori", "a voce ferma il tocco magico ripete l'istruzione")
+    }
+
+    func testAudioInterruptionStopsAndResumesWithANotice() throws {
+        let b = try goTo("lettore.segnalibro")
+        b.engine.handle(.repeatRequested)
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.istruzione")
+        b.engine.handle(.interruption(began: true))
+        XCTAssertNil(b.speaker.currentId)
+        b.clock.advance(300)
+        XCTAssertNil(b.speaker.currentId, "durante l'interruzione nessuna voce")
+        b.engine.handle(.interruption(began: false))
+        XCTAssertEqual(b.speaker.currentId, GuideFlows.Clips.resume)
+        b.speaker.finishCurrent()
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.istruzione")
+    }
+
+    // MARK: - VoiceOver a metà, documento chiuso, altra scheda
+
+    func testVoiceOverTurnedOffMidStepSkipsVoiceOverOnlySteps() throws {
+        let b = try goTo("lettore.zeta")
+        b.engine.handle(.voiceOverChanged(false))
+        XCTAssertEqual(b.speaker.currentId, GuideFlows.Clips.voiceOverOff)
+        XCTAssertEqual(b.engine.currentStepId, "lettore.dimensione", "i passi dei contenitori esistono solo con VoiceOver")
+        b.speaker.finishCurrent()
+        XCTAssertEqual(b.speaker.currentId, "lettore.dimensione.istruzione")
+        XCTAssertEqual(b.host.captions.last, "lettore.dimensione.istruzione")
+        // La variante è cambiata: la frase è quella senza VoiceOver.
+        let c = try Copione.bundled()
+        XCTAssertEqual(c.resolve("lettore.dimensione.istruzione", for: b.engine.variant)?.key.voiceOver, false)
+    }
+
+    func testVoiceOverTurnedOnMidStepSpeaksTheVoiceOverInstruction() throws {
+        let b = try GuideBench(platform: .iphone, voiceOver: false)
+        b.engine.start(snapshot: GuideSnapshot())
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.scorri")
+        b.engine.handle(.voiceOverChanged(true))
+        XCTAssertEqual(b.speaker.currentId, GuideFlows.Clips.voiceOverOn)
+        b.speaker.finishCurrent()
+        XCTAssertEqual(b.speaker.currentId, "lettore.scorri.istruzione")
+        XCTAssertTrue(b.engine.variant.voiceOver)
+    }
+
+    func testDocumentClosedTooEarlyIsReopenedAndTheInstructionRepeated() throws {
+        let b = try goTo("lettore.segnalibro")
+        let opened = b.host.performed.filter { $0 == .openTourDocument }.count
+        b.change { $0.screen = .home; $0.tourDocumentOpen = false }
+        XCTAssertEqual(b.host.performed.filter { $0 == .openTourDocument }.count, opened + 1, "la guida riapre il documento")
+        XCTAssertEqual(b.speaker.currentId, GuideFlows.Clips.documentClosed)
+        b.speaker.finishCurrent()
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.istruzione", "e ridice l'istruzione")
+        XCTAssertEqual(b.engine.currentStepId, "lettore.segnalibro")
+    }
+
+    func testUnexpectedWindowIsNamedAndAfterClosingTheInstructionReturns() throws {
+        let b = try goTo("lettore.dimensione")
+        b.change { $0.screen = .modal("bookmarksWindow") }
+        XCTAssertEqual(b.speaker.currentId, GuideFlows.Clips.otherWindow)
+        b.drain()
+        b.change { $0.textSizeChangesApplied += 1 }
+        XCTAssertNotEqual(b.engine.currentStepId, "lettore.segnalibro", "fuori posto il passo non si valuta")
+        b.change { $0.screen = .reader }
+        XCTAssertEqual(b.speaker.currentId, "lettore.dimensione.conferma",
+                       "tornati a posto, il cambio già avvenuto conta: il passo è fatto")
+    }
+
+    func testOtherTabDuringHomeStepsAsksToComeBack() throws {
+        let b = try GuideBench(platform: .iphone, voiceOver: true)
+        b.engine.start(snapshot: GuideSnapshot())
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "home.importa")
+        b.change { $0.screen = .otherTab }
+        XCTAssertEqual(b.speaker.currentId, GuideFlows.Clips.otherTab)
+        b.drain()
+        b.change { $0.screen = .home }
+        XCTAssertEqual(b.speaker.currentId, "home.importa.istruzione")
+    }
+
+    func testDocumentPickerOpenedByMistakeCountsAsFoundOnceClosed() throws {
+        let b = try GuideBench(platform: .ipad, voiceOver: true)
+        b.engine.start(snapshot: GuideSnapshot())
+        b.drain()
+        b.change { $0.screen = .modal("documentPicker"); $0.documentPickerOpenedCount = 1 }
+        XCTAssertEqual(b.speaker.currentId, "home.importa.aperto")
+        b.drain()
+        b.change { $0.screen = .home }
+        XCTAssertEqual(b.speaker.currentId, "home.importa.conferma")
+    }
+
+    // MARK: - Dimensione del testo, segnalibro annullato
+
+    /// La conferma arriva solo a reimpaginazione FINITA (il contatore dei cambi applicati), non al tocco.
+    func testTextSizeConfirmsOnlyWhenTheRepaginationIsDone() throws {
+        let b = try goTo("lettore.dimensione")
+        b.change { $0.readerContainer = .interface; $0.canIncreaseTextSize = true }
+        XCTAssertNil(b.speaker.currentId)
+        b.change { $0.textSizeChangesApplied += 1 }
+        XCTAssertEqual(b.speaker.currentId, "lettore.dimensione.conferma")
+    }
+
+    func testTextAlreadyAtMaximumAsksForTheOtherButton() throws {
+        let b = try GuideBench(platform: .ipad, voiceOver: true)
+        b.host.obs.canIncreaseTextSize = false
+        b.engine.start(snapshot: GuideSnapshot())
+        walk(b, to: "lettore.dimensione")
+        b.engine.handle(.repeatRequested)
+        XCTAssertEqual(b.speaker.currentId, "lettore.dimensione.istruzione_piu_piccolo")
+    }
+
+    func testBookmarkEditorCancelledIsExplained() throws {
+        let b = try goTo("lettore.segnalibro")
+        b.change { $0.screen = .modal("bookmarkEditor") }
+        b.drain()
+        b.change { $0.screen = .reader }
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.annullato")
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.segnalibro")
+    }
+
+    // MARK: - Ripresa, uscita, importazione fallita
+
+    func testResumeAfterRelaunchReopensTheDocumentSilently() throws {
+        let b = try GuideBench(platform: .ipad, voiceOver: true)
+        b.host.obs.screen = .home
+        b.host.obs.tourDocumentOpen = false
+        b.engine.resume(GuideProgress(stepId: "lettore.segnalibro", snapshot: GuideSnapshot(values: ["k": "v"]),
+                                      startedAt: Date()))
+        XCTAssertTrue(b.host.performed.contains(.openTourDocument))
+        XCTAssertEqual(b.speaker.currentId, GuideFlows.Clips.reopened)
+        b.speaker.finishCurrent()
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.istruzione")
+        XCTAssertFalse(b.speaker.played.contains(GuideFlows.Clips.documentClosed), "dopo una riapertura nessun «si è chiuso»")
+    }
+
+    func testResumeSkipsStepsAlreadyDone() throws {
+        let b = try GuideBench(platform: .ipad, voiceOver: true)
+        b.host.obs.screen = .reader
+        b.host.obs.tourDocumentOpen = true
+        b.host.obs.readerContainer = .text
+        b.engine.resume(GuideProgress(stepId: "importa", snapshot: GuideSnapshot(), startedAt: Date()))
+        XCTAssertEqual(b.engine.currentStepId, "lettore.scorri", "il documento è già aperto: l'importazione si salta")
+        XCTAssertFalse(b.host.performed.contains(.importTourDocument))
+    }
+
+    func testExitMidwayAppliesTheChoicesAndSaysGoodbye() throws {
+        let b = try goTo("lettore.zeta")
+        b.engine.exit(choices: .restoreAll)
+        XCTAssertEqual(b.host.applied, [.restoreAll])
+        XCTAssertEqual(b.speaker.currentId, GuideFlows.Clips.exit)
+        b.drain()
+        XCTAssertEqual(b.engine.state, .finished)
+        XCTAssertEqual(b.host.ended, 1)
+        b.change { $0.readerContainer = .interface }
+        XCTAssertNil(b.speaker.currentId, "a guida chiusa nulla parla più")
+    }
+
+    func testImportFailureEndsTheTourRestoringEverything() throws {
+        let b = try GuideBench(platform: .ipad, voiceOver: true)
+        b.host.autoOpenReader = false
+        b.engine.start(snapshot: GuideSnapshot())
+        b.drain()
+        b.change { $0.voiceOverFocusId = "home.importa" }
+        b.drain()
+        XCTAssertEqual(b.host.performed.last, .importTourDocument)
+        b.engine.hostActionFinished(.importTourDocument, success: false)
+        XCTAssertEqual(b.speaker.currentId, GuideFlows.Clips.importFailed)
+        b.drain()
+        XCTAssertEqual(b.host.applied, [.restoreAll])
+        XCTAssertEqual(b.engine.state, .finished)
+    }
+
+    func testProgressIsSavedAtEveryStep() throws {
+        let b = try goTo("lettore.dimensione")
+        let ids = b.host.saved.compactMap { $0?.stepId }
+        XCTAssertEqual(ids.prefix(5), ["benvenuto", "home.panoramica", "home.importa", "importa", "lettore.scorri"])
+        XCTAssertEqual(ids.last, "lettore.dimensione")
+    }
+
+    // MARK: - Mac
+
+    /// Sul Mac con VoiceOver la voce aspetta «Ascolta»; a fatto compiuto in un'altra finestra l'avviso lo dice VoiceOver.
+    func testMacWithVoiceOverIsTurnBased() throws {
+        let b = try GuideBench(platform: .mac, voiceOver: true)
+        b.engine.start(snapshot: GuideSnapshot())
+        XCTAssertNil(b.speaker.currentId, "a turni: nessuna voce prima di «Ascolta»")
+        XCTAssertEqual(b.host.captions.last, "benvenuto.saluto", "il riquadro mostra già la frase")
+        b.engine.handle(.listenRequested)
+        XCTAssertEqual(b.speaker.currentId, "benvenuto.saluto")
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.scorri", "il turno dura fino alla prima azione richiesta")
+        XCTAssertTrue(b.speaker.played.contains("home.modelli"))
+        XCTAssertTrue(b.speaker.played.contains("importa.aperto"))
+        b.change { $0.readerFocusMoves += 2 }
+        XCTAssertNil(b.speaker.currentId, "fuori turno la voce della guida non parla")
+        XCTAssertEqual(b.host.announcements.count, 1)
+        XCTAssertTrue(b.host.announcements[0].hasSuffix(GuideWording.turnHint))
+        XCTAssertEqual(b.engine.currentStepId, "lettore.titoli")
+        b.engine.handle(.listenRequested)
+        XCTAssertEqual(b.speaker.currentId, "lettore.titoli")
+    }
+
+    func testMacWithoutVoiceOverSpeaksByItself() throws {
+        let b = try GuideBench(platform: .mac, voiceOver: false)
+        b.engine.start(snapshot: GuideSnapshot())
+        XCTAssertEqual(b.speaker.currentId, "benvenuto.saluto")
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.scorri")
+        b.change { $0.readerFocusMoves += 2 }
+        XCTAssertEqual(b.speaker.currentId, "lettore.scorri.conferma")
+        b.drain()
+        XCTAssertEqual(b.engine.currentStepId, "lettore.titoli")
+    }
+
+    // MARK: - Aiuti
+
+    /// Porta il banco (iPad con VoiceOver) fino al passo dato, facendo le azioni giuste.
+    private func goTo(_ stepId: String) throws -> GuideBench {
+        let b = try GuideBench(platform: .ipad, voiceOver: true)
+        b.engine.start(snapshot: GuideSnapshot())
+        walk(b, to: stepId)
+        return b
+    }
+
+    private func walk(_ b: GuideBench, to stepId: String) {
+        var guardCount = 0
+        b.drain()
+        while b.engine.currentStepId != stepId && guardCount < 30 {
+            guardCount += 1
+            switch b.engine.currentStepId {
+            case "home.importa": b.change { $0.voiceOverFocusId = "home.importa" }
+            case "lettore.scorri": b.change { $0.readerFocusMoves += 2 }
+            case "lettore.zeta": b.change { $0.readerContainer = .interface }
+            case "lettore.ritorno": b.change { $0.readerContainer = .text }
+            case "lettore.dimensione": b.change { $0.textSizeChangesApplied += 1 }
+            case "lettore.segnalibro": b.change { $0.bookmarkCount += 1 }
+            case "lettore.sottolineatura": b.change { $0.underlineCount += 1 }
+            case "lettore.nota": b.change { $0.noteToCallJumps += 1 }
+            default: break
+            }
+            b.drain()
+        }
+        XCTAssertEqual(b.engine.currentStepId, stepId)
+    }
+}

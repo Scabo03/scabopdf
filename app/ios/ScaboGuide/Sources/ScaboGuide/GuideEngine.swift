@@ -1,0 +1,604 @@
+//
+//  GuideEngine.swift
+//  ScaboGuide — il MOTORE della guida. Esegue i passi di un percorso (`GuideFlows`) parlando con le frasi del copione, sempre
+//  attraverso il cancello di VoiceOver dell'ospite: la voce della guida parte solo quando VoiceOver ha finito, e si ferma appena
+//  VoiceOver riprende a parlare per un'azione della persona. Fra una frase e l'altra legge lo stato VERO dell'app dall'ospite e
+//  avanza solo quando il passo è davvero fatto.
+//
+//  Le regole, in breve (il perché nel referto del giro e nella decisione 47):
+//  - una frase sola per volta, in coda; ogni frase aspetta il cancello (VoiceOver zitto);
+//  - un'attività di VoiceOver (fuoco spostato, schermata cambiata…) ferma la frase in corso; un'istruzione interrotta si
+//    ridice una volta sola, dopo il silenzio; le conferme e gli avvisi interrotti no;
+//  - un passo è fatto quando la sua condizione sullo stato vero è vera; allora la guida conferma (dopo il silenzio) e avanza;
+//  - chi non agisce riceve un promemoria dopo un po', poi un aiuto più ampio, poi più nulla (c'è sempre «Ripeti»);
+//  - un errore riconoscibile riceve una spiegazione calma, al più due volte e non troppo spesso;
+//  - fuori posto (un'altra scheda, una finestra inattesa, il documento chiuso) la guida lo dice una volta, aspetta (o riapre
+//    il documento) e, tornato tutto a posto, ridice l'istruzione;
+//  - il tocco magico ferma la voce (pausa) o, a voce ferma, ripete; «Ripeti» ridice l'istruzione del passo;
+//  - VoiceOver acceso o spento a metà: la guida lo dice, passa alle frasi dell'altra variante e salta i passi che lì non
+//    esistono;
+//  - un'interruzione (chiamata, app in secondo piano) ferma la voce; al ritorno «Riprendiamo» e l'istruzione;
+//  - sul Mac con VoiceOver la guida parla a turni: le frasi aspettano che la persona chieda di ascoltare; a fatto compiuto in
+//    un'altra finestra l'avviso lo dice VoiceOver stesso, in coda (nessuna sovrapposizione per costruzione).
+//
+
+import Foundation
+
+public final class GuideEngine {
+
+    public enum State: Equatable, Sendable {
+        case notStarted, running, finishing, finished
+    }
+
+    /// I tempi del motore.
+    public struct Timing: Equatable, Sendable {
+        /// Silenzio senza il passo fatto prima del promemoria.
+        public var reminderAfter: TimeInterval = 25
+        /// Silenzio dopo il promemoria prima dell'aiuto più ampio.
+        public var helpAfter: TimeInterval = 40
+        public init() {}
+    }
+
+    public private(set) var state: State = .notStarted
+    public private(set) var variant: GuideVariant
+    public var timing = Timing()
+
+    /// Il passo in corso.
+    public var currentStepId: String? { state == .running && stepIndex < steps.count ? steps[stepIndex].id : nil }
+    /// Il testo dell'ultima frase detta o in attesa (quello del riquadro).
+    public private(set) var currentCaption: String?
+    /// La voce è in pausa (tocco magico).
+    public private(set) var isPaused = false
+    /// Sul Mac con VoiceOver: le frasi aspettano che la persona chieda di ascoltare.
+    public var isTurnBased: Bool { variant.platform == .mac && variant.voiceOver }
+    /// Le frasi in coda (per le prove).
+    public var queuedClipIds: [String] { queue.map(\.clipId) }
+    /// La frase che sta suonando (per le prove).
+    public var playingClipId: String? { playing?.clipId }
+
+    private let copione: Copione
+    private let steps: [GuideStep]
+    private weak var host: GuideHost?
+    private let speaker: GuideSpeaker
+    private let gate: GuideVoiceOverGate
+    private let clock: GuideClock
+
+    private var stepIndex = 0
+    private var snapshot = GuideSnapshot()
+    private var startedAt = Date()
+
+    // La coda delle frasi.
+    private struct Queued: Equatable {
+        enum Kind: Equatable { case instruction, confirmation, notice, reminder }
+        let clipId: String
+        let kind: Kind
+    }
+    private var queue: [Queued] = []
+    private var playing: Queued?
+    private var waitingForGate = false
+    /// La prossima fermata della frase in corso non la rimette in coda (ripeti, tocco magico, fine).
+    private var dropOnStop = false
+    private var turnGranted = false
+
+    // Lo stato del passo.
+    private var base = GuideObservation()
+    private var previous = GuideObservation()
+    private var instruction: [String] = []
+    private var reminderClip: String?
+    private var milestonesReached: Set<String> = []
+    private var mistakeTimes: [String: [TimeInterval]] = [:]
+    private var replayedThisStep: Set<String> = []
+    private var stepDone = false
+    private var actionRequested = false
+    private var awaitingFinalChoices = false
+    private var reminderTimer: GuideTimer?
+    private var reminderStage = 0
+    private var activeGuard: Guard?
+    private var interrupted = false
+    /// Appena ripresa la guida dopo una riapertura dell'app: il documento chiuso si riapre senza avviso.
+    private var resumingSilently = false
+
+    private enum Guard: Equatable { case otherTab, otherWindow, documentClosed }
+
+    public init(copione: Copione, platform: GuidePlatform, voiceOver: Bool, host: GuideHost,
+                speaker: GuideSpeaker, gate: GuideVoiceOverGate, clock: GuideClock = GuideMainClock(),
+                steps: [GuideStep]? = nil) {
+        self.copione = copione
+        self.variant = GuideVariant(platform: platform, voiceOver: voiceOver)
+        self.host = host
+        self.speaker = speaker
+        self.gate = gate
+        self.clock = clock
+        self.steps = steps ?? GuideFlows.steps(for: platform)
+    }
+
+    // MARK: - Avvio, ripresa, uscita
+
+    /// Comincia dal primo passo. `snapshot`: ciò che l'ospite ha fotografato prima di cambiare qualcosa.
+    public func start(snapshot: GuideSnapshot) {
+        guard state == .notStarted else { return }
+        self.snapshot = snapshot
+        startedAt = Date()
+        state = .running
+        stepIndex = firstApplicable(from: 0)
+        enterStep()
+    }
+
+    /// Riprende dal passo salvato (l'app si era chiusa a metà guida).
+    public func resume(_ progress: GuideProgress) {
+        guard state == .notStarted else { return }
+        snapshot = progress.snapshot
+        startedAt = progress.startedAt
+        state = .running
+        let saved = steps.firstIndex { $0.id == progress.stepId } ?? 0
+        stepIndex = firstApplicable(from: saved)
+        enqueue([GuideFlows.Clips.reopened], .notice)
+        resumingSilently = true
+        enterStep()
+    }
+
+    /// La persona esce dalla guida a metà (dopo la conferma dell'ospite), con le sue scelte.
+    public func exit(choices: GuideFinalChoices) {
+        guard state == .running else { return }
+        stopEverything()
+        state = .finishing
+        host?.saveProgress(nil)
+        host?.applyFinalChoices(choices, snapshot: snapshot)
+        enqueue([GuideFlows.Clips.exit], .notice)
+        pump()
+    }
+
+    /// L'ospite ha mostrato le scelte finali e la persona ha scelto.
+    public func finalChoicesMade(_ choices: GuideFinalChoices) {
+        guard state == .running, awaitingFinalChoices else { return }
+        awaitingFinalChoices = false
+        stopEverything()
+        state = .finishing
+        host?.saveProgress(nil)
+        host?.applyFinalChoices(choices, snapshot: snapshot)
+        enqueue([GuideFlows.Clips.goodbye], .confirmation)
+        pump()
+    }
+
+    /// L'ospite ha finito un'azione chiesta dal motore.
+    public func hostActionFinished(_ action: GuideHostAction, success: Bool) {
+        guard state == .running else { return }
+        switch action {
+        case .importTourDocument, .openTourDocument:
+            if success {
+                evaluate()
+            } else {
+                // Il documento della guida non si prepara: lo si dice e la guida si chiude rimettendo tutto com'era.
+                stopEverything()
+                state = .finishing
+                host?.saveProgress(nil)
+                host?.applyFinalChoices(.restoreAll, snapshot: snapshot)
+                enqueue([GuideFlows.Clips.importFailed], .notice)
+                pump()
+            }
+        case .showFinalChoices:
+            if !success {
+                // Le scelte non si sono potute mostrare: nessuna scelta, tutto torna com'era.
+                awaitingFinalChoices = true
+                finalChoicesMade(.restoreAll)
+            }
+        }
+    }
+
+    // MARK: - Eventi
+
+    public func handle(_ event: GuideEvent) {
+        guard state == .running || state == .finishing else { return }
+        switch event {
+        case .stateChanged:
+            evaluate()
+
+        case .voiceOverActivity:
+            // VoiceOver parla per un'azione della persona: la guida tace subito; il cancello aspetta il silenzio.
+            if playing != nil { speaker.stop() }
+            if state == .running { restartReminderCountdown() }
+
+        case .voiceOverChanged(let on):
+            guard on != variant.voiceOver else { return }
+            variant.voiceOver = on
+            guard state == .running else { return }
+            dropOnStop = true
+            if playing != nil { speaker.stop() }
+            dropOnStop = false
+            queue.removeAll()
+            turnGranted = false
+            enqueue([on ? GuideFlows.Clips.voiceOverOn : GuideFlows.Clips.voiceOverOff], .notice)
+            if !steps[stepIndex].applies(variant) {
+                advance()
+            } else {
+                refreshInstructionForVariant()
+                enqueue(instruction, .instruction)
+                pump()
+            }
+
+        case .interruption(let began):
+            if began {
+                guard !interrupted else { return }
+                interrupted = true
+                if playing != nil { speaker.stop() }   // la frase interrotta resta in testa alla coda
+                gate.cancel()
+                waitingForGate = false
+                reminderTimer?.cancel()
+            } else {
+                guard interrupted else { return }
+                interrupted = false
+                guard state == .running else { pump(); return }
+                if queue.isEmpty && !stepDone {
+                    enqueue(instruction, .instruction)
+                }
+                queue.insert(Queued(clipId: GuideFlows.Clips.resume, kind: .notice), at: 0)
+                pump()
+            }
+
+        case .repeatRequested:
+            repeatInstruction()
+
+        case .magicTap:
+            if playing != nil {
+                // Pausa: la frase si ferma e resta in testa alla coda.
+                isPaused = true
+                reminderTimer?.cancel()
+                speaker.stop()
+            } else if isPaused {
+                isPaused = false
+                pump()
+            } else {
+                repeatInstruction()
+            }
+
+        case .listenRequested:
+            turnGranted = true
+            isPaused = false
+            if queue.isEmpty && state == .running {
+                enqueue(stepDone ? [] : instruction, .instruction)
+            }
+            pump()
+        }
+    }
+
+    // MARK: - Passi
+
+    private func firstApplicable(from index: Int) -> Int {
+        var i = index
+        while i < steps.count && !steps[i].applies(variant) { i += 1 }
+        return i
+    }
+
+    private func enterStep() {
+        guard state == .running else { return }
+        guard stepIndex < steps.count else {
+            // Nessun passo in più (il percorso finisce sempre con le scelte: qui solo per sicurezza).
+            awaitingFinalChoices = true
+            finalChoicesMade(.restoreAll)
+            return
+        }
+        let step = steps[stepIndex]
+        host?.saveProgress(GuideProgress(stepId: step.id, snapshot: snapshot, startedAt: startedAt))
+        let obs = host?.observe() ?? GuideObservation()
+        base = obs
+        previous = obs
+        milestonesReached = []
+        mistakeTimes = [:]
+        replayedThisStep = []
+        stepDone = false
+        actionRequested = false
+        reminderStage = 0
+        reminderTimer?.cancel()
+        reminderClip = step.reminder
+        instruction = step.intro(variant, obs)
+        activeGuard = nil
+        // Un passo già fatto all'ingresso (per esempio dopo una ripresa: il documento è già aperto) si salta in silenzio.
+        if let done = step.done, done(obs, obs) {
+            advance()
+            return
+        }
+        enqueue(instruction, .instruction)
+        // La valutazione controlla subito le guardie (dopo una ripresa il documento può essere chiuso) e fa partire la voce.
+        evaluate()
+    }
+
+    private func advance() {
+        stepIndex = firstApplicable(from: stepIndex + 1)
+        enterStep()
+    }
+
+    /// Le frasi dell'istruzione per la variante di adesso (dopo un cambio di VoiceOver): quelle del traguardo raggiunto, se
+    /// ce n'è uno, altrimenti quelle d'ingresso.
+    private func refreshInstructionForVariant() {
+        let step = steps[stepIndex]
+        instruction = step.intro(variant, base)
+        reminderClip = step.reminder
+        for m in step.milestones where milestonesReached.contains(m.id) {
+            if m.becomesInstruction { instruction = m.clips }
+            if let r = m.reminder { reminderClip = r }
+        }
+    }
+
+    // MARK: - Valutazione dello stato vero
+
+    private func evaluate() {
+        guard state == .running, stepIndex < steps.count, let host else { return }
+        let step = steps[stepIndex]
+        let obs = host.observe()
+        let before = previous
+        // La fotografia «di prima» si aggiorna SUBITO: un'azione chiesta all'ospite qui sotto può tornare con una nuova
+        // valutazione dentro questa, che deve partire da quella di adesso.
+        previous = obs
+
+        // Le guardie: fuori posto non si valuta il passo.
+        let wanted = guardFor(step, obs)
+        if wanted != activeGuard {
+            let was = activeGuard
+            activeGuard = wanted
+            if let g = wanted {
+                reminderTimer?.cancel()
+                dropQueued(kinds: [.instruction, .reminder])
+                if playing?.kind == .instruction || playing?.kind == .reminder {
+                    dropOnStop = true
+                    speaker.stop()
+                    dropOnStop = false
+                }
+                switch g {
+                case .otherTab: deliverNotice(GuideFlows.Clips.otherTab)
+                case .otherWindow: deliverNotice(GuideFlows.Clips.otherWindow)
+                case .documentClosed:
+                    // Dopo una riapertura dell'app il documento è chiuso per forza: si riapre senza dirlo.
+                    if !resumingSilently { deliverNotice(GuideFlows.Clips.documentClosed) }
+                    resumingSilently = false
+                    pump()
+                    host.perform(.openTourDocument)
+                    return
+                }
+                pump()
+                return
+            } else if was != nil {
+                // Tutto di nuovo a posto: si ridice l'istruzione.
+                enqueue(instruction, .instruction)
+            }
+        }
+        resumingSilently = false
+        if activeGuard != nil { return }
+
+        // I traguardi intermedi.
+        for m in step.milestones where !milestonesReached.contains(m.id) && m.reached(base, obs) {
+            milestonesReached.insert(m.id)
+            isPaused = false
+            dropQueued(kinds: [.reminder])
+            enqueue(m.clips, .instruction)
+            if m.becomesInstruction { instruction = m.clips }
+            if let r = m.reminder { reminderClip = r }
+            reminderStage = 0
+        }
+
+        // Gli errori riconoscibili.
+        for m in step.mistakes where m.happened(before, obs) {
+            let times = mistakeTimes[m.id] ?? []
+            if times.count < m.maxTimes, (times.last.map { clock.now - $0 >= m.cooldown } ?? true) {
+                mistakeTimes[m.id] = times + [clock.now]
+                deliverNotice(m.clip)
+            }
+        }
+
+        // Il passo fatto.
+        if !stepDone, let done = step.done, done(base, obs) {
+            stepDone = true
+            isPaused = false
+            reminderTimer?.cancel()
+            dropQueued(kinds: [.instruction, .reminder, .notice])
+            if playing != nil && playing?.kind != .confirmation {
+                dropOnStop = true
+                speaker.stop()
+                dropOnStop = false
+            }
+            if isTurnBased && !turnGranted {
+                // Sul Mac con VoiceOver, a fatto compiuto in un'altra finestra: lo dice VoiceOver, in coda.
+                let text = step.confirm.compactMap { copione.resolve($0, for: variant)?.displayText }.joined(separator: " ")
+                host.announceForTurn([text, GuideWording.turnHint].filter { !$0.isEmpty }.joined(separator: " "))
+            } else {
+                enqueue(step.confirm, .confirmation)
+            }
+            if step.confirm.isEmpty || (isTurnBased && !turnGranted) {
+                // Nessuna conferma da dire con la voce della guida: si passa subito al passo dopo.
+                if queue.isEmpty && playing == nil { advance(); return }
+            }
+        }
+        pump()
+    }
+
+    /// La guardia che vale adesso, o nessuna.
+    private func guardFor(_ step: GuideStep, _ obs: GuideObservation) -> Guard? {
+        if obs.isGuideModal || obs.screen == .unknown { return activeGuard }   // le finestre della guida non contano
+        switch step.phase {
+        case .welcome, .importing, .closing:
+            return nil
+        case .home:
+            switch obs.screen {
+            case .home: return nil
+            case .otherTab: return .otherTab
+            case .modal(let kind): return step.allowedModals.contains(kind) ? nil : .otherWindow
+            case .reader, .processing: return .otherWindow
+            case .unknown: return nil
+            }
+        case .reader:
+            if !obs.tourDocumentOpen {
+                if step.expectsReaderToClose { return nil }
+                if case .processing = obs.screen { return activeGuard }
+                return .documentClosed
+            }
+            if case .modal(let kind) = obs.screen, !step.allowedModals.contains(kind) { return .otherWindow }
+            return nil
+        }
+    }
+
+    // MARK: - La coda e il cancello
+
+    private func enqueue(_ ids: [String], _ kind: Queued.Kind) {
+        for id in ids where copione.resolve(id, for: variant) != nil {
+            queue.append(Queued(clipId: id, kind: kind))
+        }
+    }
+
+    private func dropQueued(kinds: [Queued.Kind]) {
+        queue.removeAll { kinds.contains($0.kind) }
+    }
+
+    /// Un avviso fuori dal passo: con la voce della guida, o (Mac con VoiceOver fuori turno) detto da VoiceOver in coda.
+    private func deliverNotice(_ clipId: String) {
+        if isTurnBased && !turnGranted {
+            if let text = copione.resolve(clipId, for: variant)?.displayText {
+                host?.announceForTurn(text)
+            }
+            return
+        }
+        dropQueued(kinds: [.notice])
+        enqueue([clipId], .notice)
+    }
+
+    private func pump() {
+        guard state == .running || state == .finishing else { return }
+        guard playing == nil, !waitingForGate, !interrupted else { return }
+        guard let first = queue.first else {
+            queueDrained()
+            return
+        }
+        if isPaused { return }
+        if isTurnBased && !turnGranted && state == .running {
+            // Il Mac con VoiceOver: la frase aspetta che la persona chieda di ascoltare; il riquadro la mostra già.
+            if let r = copione.resolve(first.clipId, for: variant) { show(r.displayText, clipId: r.clipId) }
+            return
+        }
+        waitingForGate = true
+        gate.whenQuiet { [weak self] in self?.gateOpened() }
+    }
+
+    private func gateOpened() {
+        waitingForGate = false
+        guard state == .running || state == .finishing, playing == nil, !interrupted, !isPaused, !queue.isEmpty else {
+            pump()
+            return
+        }
+        let next = queue.removeFirst()
+        guard let resolved = copione.resolve(next.clipId, for: variant) else { pump(); return }
+        playing = next
+        show(resolved.displayText, clipId: resolved.clipId)
+        speaker.play(resolved) { [weak self] completed in
+            self?.playFinished(next, completed: completed)
+        }
+    }
+
+    private func playFinished(_ clip: Queued, completed: Bool) {
+        guard playing == clip else { return }
+        playing = nil
+        if !completed && !dropOnStop {
+            if isPaused || interrupted {
+                // Pausa o interruzione: la frase resta in testa, si ridice per intero alla ripresa.
+                queue.insert(clip, at: 0)
+            } else if clip.kind == .instruction && !stepDone && !replayedThisStep.contains(clip.clipId) {
+                // Un'istruzione interrotta da VoiceOver si ridice una volta, quando VoiceOver ha finito.
+                replayedThisStep.insert(clip.clipId)
+                queue.insert(clip, at: 0)
+            }
+        }
+        pump()
+    }
+
+    private func queueDrained() {
+        switch state {
+        case .finishing:
+            state = .finished
+            reminderTimer?.cancel()
+            host?.tourDidEnd()
+        case .running:
+            guard stepIndex < steps.count else { return }
+            let step = steps[stepIndex]
+            if activeGuard != nil { turnGranted = false; return }
+            if stepDone { advance(); return }
+            if let action = step.action, !actionRequested {
+                actionRequested = true
+                if action == .showFinalChoices { awaitingFinalChoices = true }
+                host?.perform(action)
+                return
+            }
+            if step.done == nil && step.action == nil { advance(); return }
+            // In attesa dell'azione della persona.
+            turnGranted = false
+            restartReminderCountdown()
+        default:
+            break
+        }
+    }
+
+    // MARK: - Promemoria
+
+    private func restartReminderCountdown() {
+        reminderTimer?.cancel()
+        guard state == .running, stepIndex < steps.count, !stepDone, activeGuard == nil, !isPaused,
+              steps[stepIndex].done != nil, reminderStage < 2 else { return }
+        let delay = reminderStage == 0 ? timing.reminderAfter : timing.helpAfter
+        reminderTimer = clock.schedule(after: delay) { [weak self] in self?.reminderFired() }
+    }
+
+    private func reminderFired() {
+        guard state == .running, !stepDone, activeGuard == nil, !isPaused, stepIndex < steps.count else { return }
+        guard playing == nil, queue.isEmpty, !waitingForGate else { restartReminderCountdown(); return }
+        let step = steps[stepIndex]
+        let clip = reminderStage == 0 ? reminderClip : (step.help ?? reminderClip)
+        reminderStage += 1
+        guard let clip else { return }
+        if isTurnBased {
+            // A turni non si parla da soli: il riquadro mostra il promemoria, la persona lo ascolta quando vuole.
+            if let r = copione.resolve(clip, for: variant) { show(r.displayText, clipId: r.clipId) }
+            restartReminderCountdown()
+            return
+        }
+        enqueue([clip], .reminder)
+        pump()
+    }
+
+    // MARK: - Ripeti
+
+    private func repeatInstruction() {
+        guard state == .running else { return }
+        isPaused = false
+        reminderTimer?.cancel()
+        dropOnStop = true
+        if playing != nil { speaker.stop() }
+        dropOnStop = false
+        dropQueued(kinds: [.instruction, .reminder, .notice])
+        if isTurnBased { turnGranted = true }
+        if stepDone {
+            if queue.isEmpty { enqueue(steps[stepIndex].confirm, .confirmation) }
+        } else {
+            enqueue(instruction, .instruction)
+        }
+        pump()
+    }
+
+    private func stopEverything() {
+        reminderTimer?.cancel()
+        gate.cancel()
+        waitingForGate = false
+        queue.removeAll()
+        isPaused = false
+        dropOnStop = true
+        if playing != nil { speaker.stop() }
+        dropOnStop = false
+        playing = nil
+    }
+
+    private func show(_ text: String, clipId: String) {
+        currentCaption = text
+        host?.showCaption(text, clipId: clipId)
+    }
+}
+
+/// Le parole fisse del motore.
+public enum GuideWording {
+    /// Sul Mac con VoiceOver, in coda all'avviso a fatto compiuto.
+    public static let turnHint = "Per continuare, torna alla guida con Comando Opzione G."
+}
