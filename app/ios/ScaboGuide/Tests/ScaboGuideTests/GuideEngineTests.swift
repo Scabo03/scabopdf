@@ -419,16 +419,42 @@ final class GuideEngineTests: XCTestCase {
         b.engine.handle(.listenRequested)
         XCTAssertEqual(b.speaker.currentId, "benvenuto.saluto")
         b.drain()
-        XCTAssertEqual(b.engine.currentStepId, "lettore.scorri", "il turno dura fino alla prima azione richiesta")
+        // Il turno dura fino all'azione dell'ospite (l'importazione) e lì si chiude: il documento aperto in una finestra nuova
+        // lo dice VoiceOver, in coda al suo annuncio della finestra, mai la voce della guida sopra.
         XCTAssertTrue(b.speaker.played.contains("home.modelli"))
-        XCTAssertTrue(b.speaker.played.contains("importa.aperto"))
-        b.change { $0.readerFocusMoves += 2 }
-        XCTAssertNil(b.speaker.currentId, "fuori turno la voce della guida non parla")
+        XCTAssertTrue(b.speaker.played.contains("importa.annuncio"))
+        XCTAssertFalse(b.speaker.played.contains("importa.aperto"), "la conferma dell'importazione non è della voce della guida")
+        XCTAssertEqual(b.host.turnsEnded, 1, "l'azione chiude il turno")
         XCTAssertEqual(b.host.announcements.count, 1)
         XCTAssertTrue(b.host.announcements[0].hasSuffix(GuideWording.turnHint))
+        XCTAssertEqual(b.engine.currentStepId, "lettore.scorri")
+        XCTAssertNil(b.speaker.currentId, "il passo dopo aspetta «Ascolta»")
+        b.engine.handle(.listenRequested)
+        XCTAssertEqual(b.speaker.currentId, "lettore.scorri.istruzione")
+        b.drain()
+        XCTAssertEqual(b.host.turnsEnded, 2, "finito l'ascolto, la finestra della prova torna davanti")
+        b.change { $0.readerFocusMoves += 2 }
+        XCTAssertNil(b.speaker.currentId, "fuori turno la voce della guida non parla")
+        XCTAssertEqual(b.host.announcements.count, 2)
+        XCTAssertTrue(b.host.announcements[1].hasSuffix(GuideWording.turnHint))
         XCTAssertEqual(b.engine.currentStepId, "lettore.titoli")
         b.engine.handle(.listenRequested)
         XCTAssertEqual(b.speaker.currentId, "lettore.titoli")
+    }
+
+    /// Sul Mac con VoiceOver, a guida finita (qui dopo l'uscita, quando la domanda si è appena chiusa e VoiceOver dice la finestra
+    /// che torna), l'ultima frase la dice VoiceOver in coda: mai la voce della guida sopra.
+    func testMacWithVoiceOverFinishingIsAnnouncedByVoiceOver() throws {
+        let b = try GuideBench(platform: .mac, voiceOver: true)
+        b.engine.start(snapshot: GuideSnapshot())
+        b.engine.handle(.listenRequested)
+        b.drain()
+        let before = b.host.announcements.count
+        b.engine.exit(choices: .restoreAll)
+        XCTAssertNil(b.speaker.currentId, "nessuna voce della guida")
+        XCTAssertEqual(b.host.announcements.count, before + 1)
+        XCTAssertEqual(b.engine.state, .finished)
+        XCTAssertEqual(b.host.ended, 1)
     }
 
     func testMacWithoutVoiceOverSpeaksByItself() throws {

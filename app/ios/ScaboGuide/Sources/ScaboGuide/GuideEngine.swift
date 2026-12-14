@@ -537,6 +537,17 @@ public final class GuideEngine {
             if let r = copione.resolve(first.clipId, for: variant) { show(r.displayText, clipId: r.clipId) }
             return
         }
+        if isTurnBased && state == .finishing {
+            // Il Mac con VoiceOver, a guida finita (dopo le scelte o l'uscita, quando una domanda si è appena chiusa e VoiceOver
+            // dice la finestra che torna): le ultime frasi le dice VoiceOver stesso, in coda, mai la voce della guida sopra.
+            let testi = queue.compactMap { copione.resolve($0.clipId, for: variant) }
+            queue.removeAll()
+            if let ultimo = testi.last { show(ultimo.displayText, clipId: ultimo.clipId) }
+            let frase = testi.map(\.displayText).joined(separator: " ")
+            if !frase.isEmpty { host?.announceForTurn(frase) }
+            queueDrained()
+            return
+        }
         waitingForGate = true
         gate.whenQuiet { [weak self] in self?.gateOpened() }
     }
@@ -586,6 +597,13 @@ public final class GuideEngine {
             if let action = step.action, !actionRequested {
                 actionRequested = true
                 if action == .showFinalChoices { awaitingFinalChoices = true }
+                // A turni (Mac con VoiceOver) un'azione dell'ospite chiude il turno: ciò che ne segue (il documento aperto in
+                // una finestra nuova, una domanda) lo dice VoiceOver, e la conferma arriva in coda al suo annuncio, non con la
+                // voce della guida sopra la finestra che si apre.
+                if isTurnBased && turnGranted {
+                    turnGranted = false
+                    host?.turnEnded()
+                }
                 host?.perform(action)
                 return
             }

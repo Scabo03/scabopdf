@@ -51,6 +51,8 @@ final class FakeHost: GuideHost {
         appliedSnapshots.append(snapshot)
     }
     func tourDidEnd() { ended += 1 }
+    var turnsEnded = 0
+    func turnEnded() { turnsEnded += 1 }
     func saveProgress(_ progress: GuideProgress?) { saved.append(progress) }
 }
 
