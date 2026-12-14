@@ -239,9 +239,19 @@ public final class GuideEngine {
             // VoiceOver parla per un'azione della persona: la guida tace subito; il cancello aspetta il silenzio.
             stopPlaying(drop: false)
             // A turni (Mac con VoiceOver) la persona che agisce altrove chiude il turno: ciò che segue lo dice VoiceOver in
-            // coda, non la voce della guida dopo un silenzio breve sopra l'annuncio di VoiceOver (revisione del giro).
-            if isTurnBased { turnGranted = false }
+            // coda, non la voce della guida dopo un silenzio breve sopra l'annuncio di VoiceOver; anche un'attesa del cancello
+            // già armata si annulla (revisioni del giro).
+            if isTurnBased {
+                turnGranted = false
+                gate.cancel()
+                waitingForGate = false
+            }
             if state == .running { restartReminderCountdown() }
+            // Una frase da ridire riparte subito (il cancello aspetta comunque il silenzio). Se non c'è nulla da dire, i passaggi
+            // che ne seguono (un passo fatto che avanza, un'azione dell'ospite) aspettano il giro dopo: un cambio di VoiceOver
+            // annunciato insieme a questa attività deve arrivare prima (seconda revisione: altrimenti il passo avanzava con la
+            // variante vecchia e i passi dei contenitori si saltavano).
+            if queue.isEmpty { pumpSoon() } else { pump() }
 
         case .voiceOverChanged(let on):
             guard on != variant.voiceOver else { return }
@@ -257,8 +267,9 @@ public final class GuideEngine {
                 advance()
             } else {
                 refreshInstructionForVariant()
-                // Un passo già fatto non ridice la sua istruzione (revisione del giro).
-                if !stepDone { enqueue(instruction, .instruction) }
+                // Un passo già fatto non ridice la sua istruzione, e con le scelte finali aperte il riepilogo non si ridice
+                // sopra la schermata (revisioni del giro).
+                if !stepDone && !awaitingFinalChoices { enqueue(instruction, .instruction) }
                 pump()
             }
 
@@ -576,6 +587,12 @@ public final class GuideEngine {
             pump()
             return
         }
+        if isTurnBased && !turnGranted && state == .running {
+            // Il turno si è chiuso mentre il cancello aspettava (seconda revisione): la frase resta in coda, il riquadro la
+            // mostra, e la voce della guida aspetta di nuovo «Ascolta».
+            if let first = queue.first, let r = copione.resolve(first.clipId, for: variant) { show(r.displayText, clipId: r.clipId) }
+            return
+        }
         let next = queue.removeFirst()
         guard let resolved = copione.resolve(next.clipId, for: variant) else { pump(); return }
         playing = next
@@ -606,7 +623,8 @@ public final class GuideEngine {
                 queue.insert(clip, at: 0)
             }
         }
-        pump()
+        // Dentro `stopPlaying` la coda non riparte: la fa ripartire il gestore che ha fermato, quando ha finito.
+        if !insideStop { pump() }
     }
 
     private func queueDrained() {
@@ -691,6 +709,7 @@ public final class GuideEngine {
 
     private func stopEverything() {
         reminderTimer?.cancel()
+        pumpSoonTimer?.cancel()
         settleTimers.forEach { $0.cancel() }
         settleTimers = []
         gate.cancel()
@@ -710,8 +729,22 @@ public final class GuideEngine {
     private func stopPlaying(drop: Bool) {
         guard let p = playing else { return }
         if drop { droppedClip = p }
+        insideStop = true
         speaker.stop()
+        insideStop = false
     }
+
+    /// Vero mentre la voce si ferma dentro `stopPlaying`: una fine data subito, lì dentro, non fa ripartire la coda dal di dentro
+    /// del gestore che ha fermato (seconda revisione: la coda ripartita a metà gestore faceva avanzare un passo prima della sua
+    /// conferma, saltare un passo a «Ripeti», partire l'importazione durante il suo annuncio). Ci pensa il gestore, alla fine.
+    private var insideStop = false
+
+    /// La coda riparte al giro dopo (vedi `.voiceOverActivity`).
+    private func pumpSoon() {
+        pumpSoonTimer?.cancel()
+        pumpSoonTimer = clock.schedule(after: 0.01) { [weak self] in self?.pump() }
+    }
+    private var pumpSoonTimer: GuideTimer?
 
     private func show(_ text: String, clipId: String) {
         currentCaption = text
