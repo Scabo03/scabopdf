@@ -24,6 +24,17 @@ class GuideTextScreen: ReprocessTextViewController {
         addParagraph(paragraph)
     }
 
+    /// Chiusa la finestra, chi l'aveva presentata (di solito il lettore) riprende i comandi da tastiera: una finestra a foglio non
+    /// lo fa ripassare da `viewWillAppear`, dove se li riprende di solito (lo stesso recupero della finestra della ricerca).
+    /// Misurato nel simulatore dell'iPhone: dopo la domanda della ripresa sopra il lettore riaperto all'avvio, ⌘+ non arrivava.
+    override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+        let presenter = navigationController?.presentingViewController ?? presentingViewController
+        super.dismiss(animated: flag) {
+            if let presenter, presenter.canBecomeFirstResponder { presenter.becomeFirstResponder() }
+            completion?()
+        }
+    }
+
     /// Un interruttore con la sua etichetta, letto da VoiceOver come un interruttore solo.
     func addSwitch(_ text: String, isOn: Bool, identifier: String, changed: @escaping (Bool) -> Void) -> UISwitch {
         let label = UILabel()
