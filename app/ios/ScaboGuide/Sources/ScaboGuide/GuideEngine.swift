@@ -91,6 +91,8 @@ public final class GuideEngine {
     private var reminderClip: String?
     private var milestonesReached: Set<String> = []
     private var mistakeTimes: [String: [TimeInterval]] = [:]
+    /// A turni: il promemoria mostrato nel riquadro, da far sentire al prossimo «Ascolta».
+    private var pendingTurnReminder: String?
     /// Cresce a ogni passo: un controllo rimandato (assestamento di un errore) di un passo vecchio non vale più.
     private var stepGeneration = 0
     private var settleTimers: [GuideTimer] = []
@@ -341,8 +343,15 @@ public final class GuideEngine {
                     stopPlaying(drop: true)
                     queue.removeAll { $0 == current }
                     queue.insert(current, at: 0)
-                } else if queue.isEmpty && playing == nil {
-                    enqueue(stepDone ? [] : instruction, .instruction)
+                } else if queue.isEmpty && playing == nil && !stepDone {
+                    if let r = pendingTurnReminder, activeGuard == nil {
+                        // Sul Mac con VoiceOver il riquadro mostrava un promemoria: «Ascolta» fa sentire quello (quarta
+                        // revisione: si sentiva l'istruzione, e i comandi di VoiceOver, che stanno nei promemoria, mai).
+                        enqueue([r], .reminder)
+                    } else {
+                        enqueue(whatToRepeat(), whatToRepeatKind())
+                    }
+                    pendingTurnReminder = nil
                 }
             }
             pump()
@@ -372,6 +381,7 @@ public final class GuideEngine {
         previous = obs
         milestonesReached = []
         mistakeTimes = [:]
+        pendingTurnReminder = nil
         stepGeneration += 1
         settleTimers.forEach { $0.cancel() }
         settleTimers = []
@@ -454,7 +464,10 @@ public final class GuideEngine {
                     queue.removeAll { $0.kind == .notice && $0.clipId == Self.noticeClip(for: g) }
                     if playing?.kind == .notice && playing?.clipId == Self.noticeClip(for: g) { stopPlaying(drop: true) }
                 }
-                if !stepDone { enqueue(instruction, .instruction) }
+                if !stepDone {
+                    dropQueued(kinds: [.instruction])   // una volta sola, anche se «Ripeti» l'aveva già messa in coda
+                    enqueue(instruction, .instruction)
+                }
             }
         }
         resumingSilently = false
@@ -488,6 +501,7 @@ public final class GuideEngine {
         // Il passo fatto.
         if !stepDone, let done = step.done, done(base, obs) {
             stepDone = true
+            pendingTurnReminder = nil
             isPaused = false
             reminderTimer?.cancel()
             dropQueued(kinds: [.instruction, .reminder, .notice])
@@ -546,12 +560,19 @@ public final class GuideEngine {
             // L'importazione parte solo dalla Home libera (terza revisione: partiva con la scelta dei file ancora aperta, o con
             // un'altra scheda davanti). Una volta chiesta, la sua schermata d'elaborazione e il lettore che si apre vanno bene.
             guard !actionRequested else { return nil }
+            if case .otherTab = obs.screen { return .otherTab }
+            // Se l'ospite dice che cosa blocca l'importazione, vale il suo giudizio (quarta revisione: sul Mac ogni finestra
+            // principale diversa dalla Home contava come «un'altra finestra», e la guida restava muta al passo «importa»).
+            if let can = obs.canStartImport { return can ? nil : .otherWindow }
             switch obs.screen {
-            case .otherTab: return .otherTab
-            case .modal: return .otherWindow
+            case .modal, .processing: return .otherWindow
+            case .reader where !obs.tourDocumentOpen: return .otherWindow
             default: return nil
             }
         case .home:
+            // Sul Mac le finestre convivono: un'altra finestra davanti non è «fuori posto» nei passi della Home (lì l'avviso è
+            // vuoto, e un passo solo parlato restava fermo in silenzio: quarta revisione).
+            if variant.platform == .mac { return nil }
             switch obs.screen {
             case .home: return nil
             case .otherTab: return .otherTab
@@ -590,7 +611,11 @@ public final class GuideEngine {
             }
             return
         }
-        dropQueued(kinds: [.notice])
+        // Un avviso nuovo prende il posto degli avvisi in attesa, ma non di quelli che dicono un cambio di stato della guida
+        // stessa (VoiceOver acceso o spento, la ripresa): quelli restano (quarta revisione: andavano persi).
+        let durable: Set<String> = [GuideFlows.Clips.voiceOverOn, GuideFlows.Clips.voiceOverOff, GuideFlows.Clips.resume,
+                                    GuideFlows.Clips.reopened]
+        queue.removeAll { $0.kind == .notice && !durable.contains($0.clipId) }
         enqueue([clipId], .notice)
     }
 
@@ -721,8 +746,11 @@ public final class GuideEngine {
         reminderStage += 1
         guard let clip else { return }
         if isTurnBased {
-            // A turni non si parla da soli: il riquadro mostra il promemoria, la persona lo ascolta quando vuole.
-            if let r = copione.resolve(clip, for: variant) { show(r.displayText, clipId: r.clipId) }
+            // A turni non si parla da soli: il riquadro mostra il promemoria, la persona lo ascolta con «Ascolta».
+            if let r = copione.resolve(clip, for: variant) {
+                show(r.displayText, clipId: r.clipId)
+                pendingTurnReminder = clip
+            }
             restartReminderCountdown()
             return
         }
@@ -744,9 +772,22 @@ public final class GuideEngine {
         if stepDone {
             if queue.isEmpty { enqueue(steps[stepIndex].confirm, .confirmation) }
         } else {
-            enqueue(instruction, .instruction)
+            enqueue(whatToRepeat(), whatToRepeatKind())
         }
         pump()
+    }
+
+    /// Che cosa ridire a richiesta (Ripeti, tocco magico, Ascolta) a passo non fatto: fuori posto l'avviso della guardia, se in
+    /// questa variante ne ha uno (quarta revisione: si diceva l'istruzione con la finestra ancora aperta); altrimenti
+    /// l'istruzione del passo.
+    private func whatToRepeat() -> [String] {
+        if let g = activeGuard, copione.resolve(Self.noticeClip(for: g), for: variant) != nil { return [Self.noticeClip(for: g)] }
+        return instruction
+    }
+
+    private func whatToRepeatKind() -> Queued.Kind {
+        if let g = activeGuard, copione.resolve(Self.noticeClip(for: g), for: variant) != nil { return .notice }
+        return .instruction
     }
 
     private func stopEverything() {

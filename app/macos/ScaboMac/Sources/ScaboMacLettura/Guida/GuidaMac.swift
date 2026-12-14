@@ -215,6 +215,9 @@ public final class GuidaMac: GuideHost {
         }
         o.readerFocusMoves = mosseFuoco
         o.noteToCallJumps = saltiRichiamo
+        // Sul Mac le finestre convivono: l'importazione del documento della guida la bloccano solo un foglio sulla Home (il
+        // pannello d'apertura, una domanda) o un'importazione già in corso (quarta revisione).
+        o.canStartImport = !importazione.occupato && app?.finestraHome?.attachedSheet == nil
         return o
     }
 

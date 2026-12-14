@@ -251,6 +251,29 @@ final class GuidaMacTests: XCTestCase {
         XCTAssertTrue(libreria.libri().isEmpty)
     }
 
+    /// Quarta revisione: con la finestra di un altro libro davanti (per esempio riaperto all'avvio), la ripresa al passo
+    /// «importa» importa il documento della guida e prosegue; prima la guida restava muta, perché ogni finestra principale diversa
+    /// dalla Home contava come «fuori posto».
+    func test_ripresaAlPassoImporta_conUnAltroLibroDavanti() async throws {
+        let altro = try LibroSintetico.scrivi(in: radice.deletingLastPathComponent()
+            .appendingPathComponent("Libro di prova \(UUID().uuidString).pdf"))
+        defer { try? FileManager.default.removeItem(at: altro) }
+        importazione.importa(altro)
+        var attese = 0
+        while app.letture.isEmpty && attese < 240 { await pausa(0.5); attese += 1 }
+        let finestraAltro = try XCTUnwrap(app.letture.first?.window, "il libro della persona aperto")
+        app.principale = finestraAltro
+        let progresso = GuideProgress(stepId: "importa", snapshot: GuideSnapshot(), startedAt: Date())
+        libreria.prefs.setItem(GuidaMac.Chiavi.progresso, String(decoding: try JSONEncoder().encode(progresso), as: UTF8.self))
+        guida.domandaRipresa = { .riprendi }
+        guida.controllaAllAvvio(utenteEsistente: true, proposteSospese: false)
+        await aspetta("riquadro:lettore.scorri.istruzione", timeout: 180)
+        XCTAssertEqual(libreria.libri().count, 2, "il libro della persona e il documento della guida")
+        guida.chiediUscita()
+        await aspetta("guida:fine")
+        XCTAssertEqual(libreria.libri().count, 1, "resta solo il libro della persona")
+    }
+
     /// La proposta una volta sola; sospesa nelle prove.
     func test_propostaUnaVoltaSola() async throws {
         var proposte = 0

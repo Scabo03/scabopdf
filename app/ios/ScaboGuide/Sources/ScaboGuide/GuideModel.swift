@@ -63,6 +63,10 @@ public struct GuideObservation: Equatable, Sendable {
     public var voiceOverFocusId: String? = nil
     /// La scelta dei file è stata aperta almeno una volta durante il passo in corso (iOS).
     public var documentPickerOpenedCount = 0
+    /// L'importazione del documento della guida può partire adesso: lo dice l'ospite, che sa che cosa la bloccherebbe (sul Mac
+    /// un foglio sulla Home o un'importazione in corso, non le altre finestre, che convivono). `nil`: l'ospite non lo dice, e
+    /// vale la regola della schermata (una finestra sopra la Home, un'elaborazione, un altro libro aperto la bloccano).
+    public var canStartImport: Bool? = nil
 
     public init() {}
 
