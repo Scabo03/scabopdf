@@ -865,7 +865,7 @@ final class GuideSpeakerTap: GuideSpeaker {
 
 #if DEBUG
 /// Solo per le prove (`-uiTestGuideVoceVeloce`): una voce che «parla» per un tempo breve, proporzionale al testo (al più
-/// un secondo e mezzo), senza audio.
+/// un secondo e mezzo; con `-uiTestGuideVoceLenta` quanto la voce vera), senza audio.
 final class GuideQuickSpeaker: GuideSpeaker {
     private var pending: ((Bool) -> Void)?
     private var item: DispatchWorkItem?

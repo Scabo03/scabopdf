@@ -220,11 +220,12 @@ final class GuideUITests: XCTestCase {
         confirmExit.tap()
         XCTAssertTrue(app.switches["guida.scelte.documento"].waitForExistence(timeout: 10), "si può scegliere il documento")
         XCTAssertTrue(app.switches["guida.scelte.dimensione"].exists, "si può scegliere la dimensione: è cambiata")
-        // L'interruttore resta intero (fotografie del giro: sull'iPhone in verticale arrivava al bordo dell'area scorrevole, a 16
-        // punti dal bordo dello schermo, e lì restava tagliato, perché si disegna qualche punto oltre la sua cornice).
-        let screen = app.windows.firstMatch.frame
+        // L'interruttore resta intero (fotografie del giro: sull'iPhone in verticale arrivava al bordo dell'area scorrevole e lì
+        // restava tagliato, perché si disegna qualche punto oltre la sua cornice): deve stare qualche punto dentro il bordo del
+        // contenuto, che il pulsante «Chiudi la guida» occupa per intero (vale anche sull'iPad, dove la finestra è più stretta).
+        let edge = app.buttons["guida.scelte.chiudi"].frame.maxX
         for id in ["guida.scelte.documento", "guida.scelte.dimensione"] {
-            XCTAssertLessThanOrEqual(app.switches[id].frame.maxX, screen.maxX - 20, "«\(id)» intero, lontano dal bordo")
+            XCTAssertLessThanOrEqual(app.switches[id].frame.maxX, edge - 4, "«\(id)» intero, dentro il bordo del contenuto")
         }
         closeWithDefaultChoices(app)
         waitClip(app, "imprevisto.uscita")

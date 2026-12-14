@@ -18,7 +18,7 @@ import UIKit
 
 final class GuidePanelView: UIView {
 
-    let captionLabel = UILabel()
+    let captionLabel = GuideCaptionLabel()
     /// Il testo della frase scorre quando non ci sta: il riquadro è alto al più il 45 per cento dello schermo, e una frase lunga
     /// sull'iPhone in orizzontale, o col testo molto grande, restava tagliata per chi legge con gli occhi (revisione del giro).
     private let captionScroll = UIScrollView()
@@ -64,7 +64,13 @@ final class GuidePanelView: UIView {
         captionScroll.translatesAutoresizingMaskIntoConstraints = false
         captionScroll.alwaysBounceVertical = false
         captionScroll.showsVerticalScrollIndicator = true
+        // Nessuno spazio automatico dalla zona sicura: nel lettore il riquadro sta proprio nella fascia che il lettore gli lascia
+        // libera in fondo, e lo scorrimento avrebbe ricevuto uno spazio vuoto alto quanto lui (settima revisione).
+        captionScroll.contentInsetAdjustmentBehavior = .never
         captionLabel.translatesAutoresizingMaskIntoConstraints = false
+        // L'etichetta resta alta quanto il suo testo (sopra l'altezza minima di due righe, priorità 745): una frase di una riga
+        // non si allunga su due (settima revisione).
+        captionLabel.setContentHuggingPriority(UILayoutPriority(760), for: .vertical)
         captionScroll.addSubview(captionLabel)
         // Alto quanto il testo se c'è posto (mai di più); più basso, e scorrevole, quando il riquadro arriva alla sua altezza
         // massima: questa priorità sta sotto la resistenza dei pulsanti, che restano interi. Quando si accorcia, il testo tiene
@@ -183,6 +189,19 @@ final class GuidePanelView: UIView {
 
     private var proxies: [UIAccessibilityElement] = []
     private weak var proxyContainer: UIView?
+}
+
+/// L'etichetta della frase: dentro l'area che scorre, per VoiceOver la sua cornice è la parte visibile, non l'etichetta intera
+/// (che con una frase lunga copriva i pulsanti e usciva dallo schermo: settima revisione).
+final class GuideCaptionLabel: UILabel {
+    override var accessibilityFrame: CGRect {
+        get {
+            guard let scroll = superview as? UIScrollView else { return super.accessibilityFrame }
+            let visible = scroll.bounds.intersection(frame)
+            return UIAccessibility.convertToScreenCoordinates(visible.isNull ? scroll.bounds : visible, in: scroll)
+        }
+        set { super.accessibilityFrame = newValue }
+    }
 }
 
 /// Un elemento d'accessibilità con la cornice (sempre attuale) di una vista vera del riquadro; se ha un'azione, la esegue come
