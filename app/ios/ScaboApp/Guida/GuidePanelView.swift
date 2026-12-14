@@ -19,6 +19,11 @@ import UIKit
 final class GuidePanelView: UIView {
 
     let captionLabel = UILabel()
+    /// Il testo della frase scorre quando non ci sta: il riquadro è alto al più il 45 per cento dello schermo, e una frase lunga
+    /// sull'iPhone in orizzontale, o col testo molto grande, restava tagliata per chi legge con gli occhi (revisione del giro).
+    private let captionScroll = UIScrollView()
+    /// L'altezza minima del testo visibile: due righe del carattere attuale (si aggiorna col testo dinamico).
+    private lazy var captionMinHeight = captionScroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
     let repeatButton = UIButton(configuration: .bordered())
     let exitButton = UIButton(configuration: .bordered())
 
@@ -56,10 +61,32 @@ final class GuidePanelView: UIView {
         buttons.addArrangedSubview(repeatButton)
         buttons.addArrangedSubview(exitButton)
 
+        captionScroll.translatesAutoresizingMaskIntoConstraints = false
+        captionScroll.alwaysBounceVertical = false
+        captionScroll.showsVerticalScrollIndicator = true
+        captionLabel.translatesAutoresizingMaskIntoConstraints = false
+        captionScroll.addSubview(captionLabel)
+        // Alto quanto il testo se c'è posto (mai di più); più basso, e scorrevole, quando il riquadro arriva alla sua altezza
+        // massima: questa priorità sta sotto la resistenza dei pulsanti, che restano interi. Quando si accorcia, il testo tiene
+        // almeno due righe se lo spazio c'è (priorità appena più alta, sempre sotto i pulsanti).
+        let fit = captionScroll.heightAnchor.constraint(equalTo: captionLabel.heightAnchor)
+        fit.priority = UILayoutPriority(740)
+        captionMinHeight.priority = UILayoutPriority(745)
+        NSLayoutConstraint.activate([
+            captionLabel.topAnchor.constraint(equalTo: captionScroll.contentLayoutGuide.topAnchor),
+            captionLabel.bottomAnchor.constraint(equalTo: captionScroll.contentLayoutGuide.bottomAnchor),
+            captionLabel.leadingAnchor.constraint(equalTo: captionScroll.contentLayoutGuide.leadingAnchor),
+            captionLabel.trailingAnchor.constraint(equalTo: captionScroll.contentLayoutGuide.trailingAnchor),
+            captionLabel.widthAnchor.constraint(equalTo: captionScroll.frameLayoutGuide.widthAnchor),
+            captionScroll.heightAnchor.constraint(lessThanOrEqualTo: captionLabel.heightAnchor),
+            fit,
+            captionMinHeight,
+        ])
+
         stack.axis = .vertical
         stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
-        stack.addArrangedSubview(captionLabel)
+        stack.addArrangedSubview(captionScroll)
         stack.addArrangedSubview(buttons)
         addSubview(stack)
         NSLayoutConstraint.activate([
@@ -71,7 +98,8 @@ final class GuidePanelView: UIView {
         isAccessibilityElement = false
         accessibilityElements = [captionLabel, repeatButton, exitButton]
         updateCaptionAccessibility()
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (panel: GuidePanelView, _: UITraitCollection) in
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitVerticalSizeClass.self]) {
+            (panel: GuidePanelView, _: UITraitCollection) in
             panel.updateButtonAxis()
         }
         updateButtonAxis()
@@ -86,6 +114,14 @@ final class GuidePanelView: UIView {
         captionLabel.text = text
         captionLabel.accessibilityIdentifier = clipId.map { "guida.testo.\($0)" } ?? "guida.testo"
         updateCaptionAccessibility()
+        // Una frase nuova si legge dall'inizio; se non ci sta, la barra di scorrimento si mostra un momento.
+        captionScroll.setContentOffset(.zero, animated: false)
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if self.captionScroll.contentSize.height > self.captionScroll.bounds.height + 1 {
+                self.captionScroll.flashScrollIndicators()
+            }
+        }
     }
 
     private func updateCaptionAccessibility() {
@@ -93,9 +129,13 @@ final class GuidePanelView: UIView {
         captionLabel.accessibilityLabel = text.isEmpty ? GuideWording.captionEmpty : "\(GuideWording.captionPrefix) \(text)"
     }
 
-    /// Con il testo molto grande i due pulsanti vanno uno sotto l'altro (niente testo tagliato).
+    /// Con il testo molto grande i due pulsanti vanno uno sotto l'altro (niente testo tagliato), ma non quando l'altezza è compatta
+    /// (l'iPhone in orizzontale): lì la larghezza basta per affiancarli, e impilati lasciavano al testo della frase una riga sola
+    /// (misura del giro). Il testo ha sempre almeno due righe del suo carattere.
     private func updateButtonAxis() {
-        buttons.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+        let large = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        buttons.axis = large && traitCollection.verticalSizeClass != .compact ? .vertical : .horizontal
+        captionMinHeight.constant = ceil(UIFont.preferredFont(forTextStyle: .body, compatibleWith: traitCollection).lineHeight * 2)
     }
 
     private func configure(_ button: UIButton, title: String, identifier: String, hint: String, action: @escaping () -> Void) {
@@ -119,7 +159,8 @@ final class GuidePanelView: UIView {
         // Gli stessi elementi a ogni aggiornamento (etichette e cornici si leggono al momento): elementi nuovi a ogni frase o a
         // ogni spostamento sostituivano quello sotto il cursore di VoiceOver, che poteva perdere la posizione (revisione del giro).
         if proxyContainer === container, !proxies.isEmpty { return proxies }
-        let caption = PanelProxyElement(accessibilityContainer: container, view: captionLabel)
+        // La cornice è quella della parte visibile del testo (il riquadro scorrevole), non dell'etichetta intera.
+        let caption = PanelProxyElement(accessibilityContainer: container, view: captionScroll)
         caption.labelProvider = { [weak self] in self?.captionLabel.accessibilityLabel }
         caption.identifierProvider = { [weak self] in self?.captionLabel.accessibilityIdentifier }
         caption.accessibilityTraits = .staticText

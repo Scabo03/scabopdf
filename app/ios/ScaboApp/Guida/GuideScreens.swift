@@ -57,6 +57,10 @@ class GuideTextScreen: ReprocessTextViewController {
         row.axis = .horizontal
         row.alignment = .center
         row.spacing = 12
+        // L'interruttore di iOS 27 si disegna qualche punto oltre la sua cornice, e l'area scorrevole della schermata taglia ciò
+        // che esce: un margine a destra lo tiene intero (fotografia del giro, sull'iPhone in verticale).
+        row.isLayoutMarginsRelativeArrangement = true
+        row.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 8)
         stack.addArrangedSubview(row)
         return toggle
     }

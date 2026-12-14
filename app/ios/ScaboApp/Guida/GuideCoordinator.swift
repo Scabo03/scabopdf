@@ -873,7 +873,11 @@ final class GuideQuickSpeaker: GuideSpeaker {
     func play(_ clip: ResolvedClip, finished: @escaping (Bool) -> Void) {
         stop()
         pending = finished
-        let seconds = min(1.5, 0.3 + Double(clip.displayText.count) / 300)
+        // Con `-uiTestGuideVoceLenta` la frase resta quanto la direbbe la voce vera (circa 14 caratteri al secondo), sempre senza
+        // audio: per misurare il riquadro con una frase lunga in vista.
+        let seconds = CommandLine.arguments.contains("-uiTestGuideVoceLenta")
+            ? Double(clip.displayText.count) / 14
+            : min(1.5, 0.3 + Double(clip.displayText.count) / 300)
         let work = DispatchWorkItem { [weak self] in
             let f = self?.pending
             self?.pending = nil

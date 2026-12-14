@@ -158,6 +158,11 @@ final class GuideUITests: XCTestCase {
         waitClip(app, "home.panoramica")
         XCTAssertFalse(history(app).contains("home.importa.istruzione"), "senza VoiceOver la ricerca di «Importa» non c'è")
         goToTextSizeStep(app)
+        // Nel lettore il riquadro della guida sta in fondo allo schermo (misura del giro: saliva della propria altezza, sull'iPhone
+        // in orizzontale fino a metà schermo).
+        let ripeti = app.buttons["guida.ripeti"]
+        XCTAssertTrue(ripeti.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(ripeti.frame.midY, app.windows.firstMatch.frame.height * 0.8, "il riquadro in fondo allo schermo")
         typeTextLarger(app)
         waitClip(app, "lettore.dimensione.conferma")
         waitClip(app, "lettore.segnalibro.istruzione")
@@ -215,6 +220,12 @@ final class GuideUITests: XCTestCase {
         confirmExit.tap()
         XCTAssertTrue(app.switches["guida.scelte.documento"].waitForExistence(timeout: 10), "si può scegliere il documento")
         XCTAssertTrue(app.switches["guida.scelte.dimensione"].exists, "si può scegliere la dimensione: è cambiata")
+        // L'interruttore resta intero (fotografie del giro: sull'iPhone in verticale arrivava al bordo dell'area scorrevole, a 16
+        // punti dal bordo dello schermo, e lì restava tagliato, perché si disegna qualche punto oltre la sua cornice).
+        let screen = app.windows.firstMatch.frame
+        for id in ["guida.scelte.documento", "guida.scelte.dimensione"] {
+            XCTAssertLessThanOrEqual(app.switches[id].frame.maxX, screen.maxX - 20, "«\(id)» intero, lontano dal bordo")
+        }
         closeWithDefaultChoices(app)
         waitClip(app, "imprevisto.uscita")
         waitClip(app, "FINE")
@@ -569,6 +580,63 @@ final class GuideUITests: XCTestCase {
             sleep(1)
             measure(app, "impostazioni-fondo")
             for _ in 0..<15 { app.swipeDown() }
+        }
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// La Home vuota del primo avvio, com'è quando la guida si propone, con la frase lunga della panoramica in vista (voce finta
+    /// lenta, senza audio): in verticale, in orizzontale, e in orizzontale col testo molto grande (revisione del giro: la Home vuota
+    /// non era misurata; il testo lungo del riquadro poteva restare tagliato). Da lanciare da sola, su un simulatore appena pulito.
+    func testMeasureLayout_emptyHomeWithTheGuide() throws {
+        guard measuring else { throw XCTSkip("solo a richiesta: TEST_RUNNER_SCABO_GUIDA_MISURE=1") }
+        if #available(iOS 27.0, *) { try voiceOver(false) }
+        for (orientation, extra, name) in [(UIDeviceOrientation.portrait, [String](), "home-vuota-guida"),
+                                           (.landscapeLeft, [], "home-vuota-guida"),
+                                           (.landscapeLeft, ["-UIPreferredContentSizeCategoryName",
+                                                             "UICTContentSizeCategoryAccessibilityL"], "home-vuota-guida-testo-grande")] {
+            XCUIDevice.shared.orientation = orientation
+            sleep(1)
+            let app = XCUIApplication()
+            app.launchArguments += ["-uiTestFreshStart", "-uiTestGuideReset", "-uiTestGuideProposal", "-uiTestGuideVoceLenta"]
+                + Self.fast + extra
+            app.launch()
+            let firstTheme = app.cells.firstMatch
+            XCTAssertTrue(firstTheme.waitForExistence(timeout: 30), "la scelta del tema")
+            firstTheme.tap()
+            let start = app.buttons["guida.proposta.inizia"]
+            XCTAssertTrue(start.waitForExistence(timeout: 20), "la proposta della guida")
+            start.tap()
+            waitClip(app, "home.panoramica", timeout: 90)
+            sleep(2)
+            measure(app, name)
+            app.terminate()
+        }
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Il lettore senza la guida sull'iPhone e sull'iPad in orizzontale e in verticale: per capire se il testo che esce dal bordo
+    /// destro (visto sull'iPhone in orizzontale con la guida) c'era anche senza (revisione del giro, fuori perimetro).
+    func testMeasureLayout_readerWithoutTheGuide() throws {
+        guard measuring else { throw XCTSkip("solo a richiesta: TEST_RUNNER_SCABO_GUIDA_MISURE=1") }
+        if #available(iOS 27.0, *) { try voiceOver(false) }
+        // Il libro si apre già in orizzontale, come la guida apre il suo documento nelle misure con la guida.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(1)
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedHomeOrder", "-uiTestGuideReset"]
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30))
+        let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Libro di prova uno")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 20), "il libro di prova")
+        book.tap()
+        // Il lettore: col contenitore del testo attivo i comandi non si vedono dalle prove; basta che la Home non ci sia più.
+        let home = app.buttons["home.importa"]
+        for _ in 0..<60 where home.exists { sleep(1) }
+        sleep(5)
+        for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = orientation
+            sleep(3)
+            measure(app, "lettore-senza-guida")
         }
         XCUIDevice.shared.orientation = .portrait
     }
