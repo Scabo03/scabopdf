@@ -36,11 +36,14 @@ let package = Package(
             resources: [
                 .copy("Resources/COPIONE.md"),
                 .copy("Resources/Audio"),
+                .copy("Resources/Documento della guida.pdf"),
             ]
         ),
         // Lo strumento dell'audio (righe da registrare, segnaposto, importazione dell'audio vero, verifica): solo sul Mac di
         // sviluppo, mai dentro l'app.
         .executableTarget(name: "scaboguide-audio", dependencies: ["ScaboGuide"]),
+        // Lo strumento che scrive il documento della guida (un PDF vero, testo originale): solo sul Mac di sviluppo.
+        .executableTarget(name: "scaboguide-documento"),
         .testTarget(name: "ScaboGuideTests", dependencies: ["ScaboGuide"]),
     ]
 )

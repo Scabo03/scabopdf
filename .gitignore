@@ -35,6 +35,9 @@ Thumbs.db
 
 # Project-specific
 *.pdf
+# L'unica eccezione: il documento della guida (decisione 47, 14 dicembre 2026), un testo originale scritto per la guida
+# e generato da scaboguide-documento, che non viene da nessun libro.
+!app/ios/ScaboGuide/Sources/ScaboGuide/Resources/Documento della guida.pdf
 *.scabopdf.json
 docs/analysis/private/
 # Copyright-protected PDF samples for local testing only
