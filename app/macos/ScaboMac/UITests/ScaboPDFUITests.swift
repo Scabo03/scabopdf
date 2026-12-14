@@ -577,4 +577,49 @@ final class ScaboPDFUITests: XCTestCase {
         XCTAssertTrue(pannello.waitForNonExistence(timeout: 5), "Esc chiude il pannello")
         scrivi("diagnostica", ["varianti": 0])
     }
+
+    /// LA GUIDA CON LA VOCE (decisione 47, giro «tutorial guidato con voce», 14 dicembre 2026), avviata da sola con la voce finta
+    /// (`--guida-avvia --guida-voce-veloce`, nessun audio): la finestra «Guida di ScaboPDF» col testo della frase e i pulsanti
+    /// «Ascolta» ed «Esci dalla guida»; il menu «Aiuto» con la guida; il documento della guida importato con la catena vera e aperto
+    /// in una finestra sua; l'audit d'accessibilità del sistema; «Esci dalla guida» chiede conferma e le scelte; alla fine la guida
+    /// si chiude, le sue finestre se ne vanno e il documento non resta nella libreria.
+    func test_guida_finestraMenuDocumentoEUscita() throws {
+        let app = app(["--libreria-di-prova", "--guida-azzera", "--guida-avvia", "--guida-voce-veloce"])
+        app.launch()
+        defer { app.terminate() }
+        let guida = app.windows["guida.finestra"]
+        XCTAssertTrue(guida.waitForExistence(timeout: 30), "la finestra della guida")
+        XCTAssertEqual(guida.title, "Guida di ScaboPDF")
+        XCTAssertTrue(guida.buttons["guida.ascolta"].exists, "«Ascolta»")
+        XCTAssertTrue(guida.buttons["guida.esci"].exists, "«Esci dalla guida»")
+        XCTAssertTrue(guida.staticTexts["guida.testo"].exists, "il testo della frase")
+        let aiuto = app.menuBars.menuBarItems["Aiuto"]
+        XCTAssertTrue(aiuto.exists, "il menu «Aiuto»")
+        aiuto.click()
+        XCTAssertTrue(aiuto.menuItems["Guida di ScaboPDF…"].exists)
+        XCTAssertTrue(aiuto.menuItems["Torna alla guida"].exists)
+        app.typeKey(.escape, modifierFlags: [])
+        let lettura = app.windows["lettura.finestra"]
+        XCTAssertTrue(lettura.waitForExistence(timeout: 120), "il documento della guida in una finestra sua")
+        XCTAssertEqual(lettura.title, "Documento della guida")
+        // Senza VoiceOver la guida chiede di avanzare con le frecce: il testo della frase è quello del passo.
+        let testo = guida.staticTexts["guida.testo"]
+        let passo = expectation(for: NSPredicate(format: "value CONTAINS[c] %@", "frecc"), evaluatedWith: testo)
+        wait(for: [passo], timeout: 30)
+        try audit(app, "guida")
+        guida.buttons["guida.esci"].click()
+        let domanda = app.dialogs["guida.uscita"]
+        XCTAssertTrue(domanda.waitForExistence(timeout: 10), "la conferma dell'uscita")
+        XCTAssertTrue(domanda.buttons["Continua la guida"].exists, "«Continua la guida» c'è")
+        domanda.buttons["Esci dalla guida"].click()
+        let scelte = app.dialogs["guida.scelte"]
+        XCTAssertTrue(scelte.waitForExistence(timeout: 10), "le scelte: il documento si può tenere")
+        XCTAssertEqual(scelte.checkBoxes["guida.scelte.documento"].value as? Int, 0, "di serie non si tiene")
+        scelte.buttons["Chiudi la guida"].click()
+        XCTAssertTrue(guida.waitForNonExistence(timeout: 30), "la finestra della guida se ne va")
+        XCTAssertTrue(lettura.waitForNonExistence(timeout: 30), "il documento della guida si chiude")
+        let home = app.windows["home.finestra"]
+        XCTAssertTrue(home.staticTexts["home.vuota"].waitForExistence(timeout: 10), "il documento non resta nella libreria")
+        scrivi("guida", ["finita": true])
+    }
 }

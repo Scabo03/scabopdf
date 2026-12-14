@@ -104,7 +104,7 @@ final class GuideUITests: XCTestCase {
     private func goToTextSizeStep(_ app: XCUIApplication) {
         waitClip(app, "lettore.scorri.istruzione", timeout: 90)
         sleep(1)
-        app.collectionViews.firstMatch.swipeUp()
+        app.swipeUp()   // sulla finestra: il lettore la riempie (sull'iPhone il primo elenco trovato può essere quello della Home, sotto)
         waitClip(app, "lettore.dimensione.istruzione")
         warmUpKeyboard(app)
     }
@@ -366,7 +366,7 @@ final class GuideUITests: XCTestCase {
         warmUpKeyboard(app)
         typeTextLarger(app)
         sleep(1)
-        app.collectionViews.firstMatch.swipeUp()
+        app.swipeUp()   // sulla finestra: il lettore la riempie (sull'iPhone il primo elenco trovato può essere quello della Home, sotto)
         waitClip(app, "lettore.dimensione.istruzione")
         sleep(4)
         XCTAssertFalse(history(app).contains("lettore.dimensione.conferma"), "il cambio di prima non vale per il passo")
@@ -448,7 +448,7 @@ final class GuideUITests: XCTestCase {
         let before = history(app).count
         try voiceOver(false)
         waitClip(app, "imprevisto.voiceover_spento", after: before, timeout: 30)
-        app.collectionViews.firstMatch.swipeUp()
+        app.swipeUp()   // sulla finestra: il lettore la riempie (sull'iPhone il primo elenco trovato può essere quello della Home, sotto)
         waitClip(app, "lettore.dimensione.istruzione", after: before, timeout: 60)
         XCTAssertFalse(Array(history(app).dropFirst(before)).contains("lettore.zeta.istruzione"),
                        "senza VoiceOver lo strofinamento non si chiede")
