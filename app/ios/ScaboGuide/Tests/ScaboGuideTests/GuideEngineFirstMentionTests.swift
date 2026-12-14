@@ -164,7 +164,8 @@ final class GuideEngineFirstMentionTests: XCTestCase {
         let b = try GuideBench(platform: .iphone, voiceOver: true)
         b.engine.start(snapshot: GuideSnapshot())
         toFirstExplanation(b)
-        b.clock.advance(7)                     // il nome è nella prima frase: circa cinque secondi
+        // Subito dopo il momento stimato del nome (settima revisione: prima la stima lasciava una finestra di uno-tre secondi).
+        b.clock.advance(try nameMoment("lettore.zeta.istruzione") + 0.1)
         b.change { $0.readerContainer = .interface }
         walk(b, to: "lettore.dimensione")
         b.drain()
@@ -200,16 +201,72 @@ final class GuideEngineFirstMentionTests: XCTestCase {
         XCTAssertFalse(b.speaker.played.contains("lettore.ritorno.istruzione"))
     }
 
-    /// La stima di quando il nome è detto: dalla posizione nel testo, alla voce più lenta.
-    func testTheMomentTheNameIsSaidComesFromItsPlaceInTheText() throws {
+    /// Il momento stimato del nome in una frase (variante iPhone con VoiceOver).
+    private func nameMoment(_ clipId: String) throws -> TimeInterval {
+        let c = try Copione.bundled()
+        let clip = try XCTUnwrap(c.resolve(clipId, for: GuideVariant(platform: .iphone, voiceOver: true)))
+        return try XCTUnwrap(GuideEngine.secondsUntilScrubIsNamed(in: clip))
+    }
+
+    /// Fermata appena prima del momento stimato del nome: la forma completa non conta ancora come detta.
+    func testStoppingJustBeforeTheNameDoesNotCountAsNamed() throws {
+        let b = try GuideBench(platform: .iphone, voiceOver: true)
+        b.engine.start(snapshot: GuideSnapshot())
+        toFirstExplanation(b)
+        b.clock.advance(try nameMoment("lettore.zeta.istruzione") - 0.3)
+        b.change { $0.readerContainer = .interface }
+        walk(b, to: "lettore.dimensione")
+        b.drain()
+        XCTAssertEqual(firstMentions(b), ["lettore.ritorno.istruzione" + prima], "storia: \(b.speaker.played)")
+    }
+
+    /// La stima di quando il nome è detto: con il file audio, la posizione del nome nel testo in proporzione alla durata del
+    /// file, più il margine, e sempre dentro il file; per ogni frase che dice la forma completa.
+    func testTheMomentTheNameIsSaidComesFromTheRealAudio() throws {
         let c = try Copione.bundled()
         let v = GuideVariant(platform: .iphone, voiceOver: true)
-        let zeta = try XCTUnwrap(c.resolve("lettore.zeta.istruzione", for: v)?.displayText)
-        let at = try XCTUnwrap(GuideEngine.secondsUntilScrubIsNamed(in: zeta))
-        XCTAssertGreaterThan(at, 4)
-        XCTAssertLessThan(at, 9)
-        let short = try XCTUnwrap(c.resolve("lettore.ritorno.istruzione", for: v)?.displayText)
+        let manifest = try XCTUnwrap(GuideAudioLibrary.manifest())
+        var checked = 0
+        for clip in c.clips {
+            guard let r = c.resolve(clip.id, for: v), r.displayText.contains(GuideEngine.scrubFullForm) else { continue }
+            let at = try XCTUnwrap(GuideEngine.secondsUntilScrubIsNamed(in: r), clip.id)
+            let duration = Double(try XCTUnwrap(manifest.voci[r.audioFileName], clip.id).durataMs) / 1000
+            let text = r.displayText
+            let upTo = Double(text.distance(from: text.startIndex, to: try XCTUnwrap(text.range(of: GuideEngine.scrubFullForm)).upperBound))
+            XCTAssertEqual(at, upTo / Double(text.count) * duration + GuideEngine.nameMarginSeconds, accuracy: 0.001, clip.id)
+            // Una frase che chiude col nome ha la stima oltre la fine del file: conta come detta solo arrivando in fondo.
+            XCTAssertLessThanOrEqual(at, duration + GuideEngine.nameMarginSeconds + 0.001, clip.id)
+            checked += 1
+        }
+        XCTAssertGreaterThanOrEqual(checked, 14, "la prima spiegazione e le frasi .prima")
+        let short = try XCTUnwrap(c.resolve("lettore.ritorno.istruzione", for: v))
         XCTAssertNil(GuideEngine.secondsUntilScrubIsNamed(in: short), "la forma breve non conta")
+    }
+
+    /// Una frase .prima fermata prima del nome (qui da «Ripeti») non ha ancora nominato lo scrub: si ridice nella forma completa,
+    /// e solo detta fino in fondo conta (settima revisione: la frase contava come sentita appena partita).
+    func testFirstMentionStoppedBeforeTheNameIsNotRememberedAsHeard() throws {
+        let b = try GuideBench(platform: .ipad, voiceOver: true)
+        b.gate.automatic = false
+        b.host.obs.screen = .reader
+        b.host.obs.tourDocumentOpen = true
+        b.host.obs.readerContainer = .interface
+        b.engine.resume(GuideProgress(stepId: "lettore.ritorno", snapshot: GuideSnapshot(), startedAt: Date()))
+        var n = 0
+        while b.speaker.currentId != "lettore.ritorno.istruzione" + prima && n < 10 {
+            n += 1
+            if b.gate.isWaiting { b.gate.open() } else if b.speaker.isPlaying { b.speaker.finishCurrent() }
+        }
+        XCTAssertEqual(b.speaker.currentId, "lettore.ritorno.istruzione" + prima)
+        // «Ripeti» subito, prima del nome: la frase si ferma e torna in testa; detta fino in fondo, il nome conta.
+        b.engine.handle(.repeatRequested)
+        n = 0
+        while (b.gate.isWaiting || b.speaker.isPlaying) && n < 10 {
+            n += 1
+            if b.gate.isWaiting { b.gate.open() } else { b.speaker.finishCurrent() }
+        }
+        XCTAssertEqual(firstMentions(b), ["lettore.ritorno.istruzione" + prima, "lettore.ritorno.istruzione" + prima],
+                       "la frase fermata prima del nome si ridice completa: lo scrub non è ancora stato nominato; storia: \(b.speaker.played)")
     }
 
     /// VoiceOver acceso a metà (dopo i passi dei contenitori, che senza VoiceOver non ci sono): l'istruzione rifatta nella variante

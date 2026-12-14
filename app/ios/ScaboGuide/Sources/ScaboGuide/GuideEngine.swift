@@ -691,16 +691,17 @@ public final class GuideEngine {
         playSerial += 1
         let serial = playSerial
         show(resolved.displayText, clipId: resolved.clipId)
-        if playId == firstMentionId { heardInFirstMentionForm.insert(next.clipId) }
         // Quando la forma completa è stata pronunciata: la frase può essere fermata subito dopo (la persona fa il gesto mentre la
-        // guida lo spiega e il passo si chiude): conta come detta se la voce è arrivata oltre il nome (revisione del giro: senza
-        // questo, chi faceva subito lo scrub sentiva di nuovo la forma completa nelle due frasi dopo).
-        let namedAfter = Self.secondsUntilScrubIsNamed(in: resolved.displayText)
+        // guida lo spiega e il passo si chiude): conta come detta se la voce è arrivata oltre il nome (revisioni del giro: senza
+        // questo, chi faceva subito lo scrub sentiva di nuovo la forma completa nelle due frasi dopo). Solo allora la frase conta
+        // anche come «sentita nella versione .prima» (ripetuta, si ridice uguale).
+        let namedAfter = Self.secondsUntilScrubIsNamed(in: resolved)
         let started = clock.now
         speaker.play(resolved) { [weak self] completed in
             guard let self else { return }
             if let at = namedAfter, completed || self.clock.now - started >= at {
                 self.scrubNamed = true
+                if playId == firstMentionId { self.heardInFirstMentionForm.insert(next.clipId) }
             }
             self.playFinished(next, serial: serial, completed: completed)
         }
@@ -708,14 +709,24 @@ public final class GuideEngine {
 
     /// La forma completa dello scrub, come la dice il copione nella prima spiegazione e nelle frasi `.prima`.
     public static let scrubFullForm = "strofinamento a due dita, detto anche scrub"
-    /// La voce più lenta misurata nell'audio della guida, in caratteri al secondo (giro del 14 dicembre 2026: da 13,8 a 16,2), un
-    /// po' più lenta ancora per prudenza.
+    /// Senza il file audio (le prove con la voce finta): una voce più lenta della più lenta misurata nell'audio della guida (giro
+    /// del 14 dicembre 2026: da 12,8 a 16,6 caratteri al secondo, da 13,4 nelle frasi con la forma completa).
     static let slowestCharactersPerSecond = 12.0
-    /// Dopo quanti secondi dall'inizio della frase la forma completa è stata pronunciata (stima prudente dalla posizione nel testo);
-    /// `nil` se la frase non la contiene.
-    static func secondsUntilScrubIsNamed(in text: String) -> TimeInterval? {
-        guard let r = text.range(of: scrubFullForm, options: .caseInsensitive) else { return nil }
-        return Double(text.distance(from: text.startIndex, to: r.upperBound)) / slowestCharactersPerSecond
+    /// Il margine dopo il punto stimato del nome, con la durata vera del file (settima revisione: con 0,4 secondi la stima resta
+    /// dopo il nome vero in tutte le frasi misurate, con una finestra fra 0,2 e 1 secondo).
+    static let nameMarginSeconds = 0.4
+    /// Le durate dei file audio, dal manifesto delle risorse.
+    private static let audioDurationsMs: [String: Int] = (GuideAudioLibrary.manifest()?.voci ?? [:]).mapValues(\.durataMs)
+    /// Dopo quanti secondi dall'inizio della frase la forma completa è stata pronunciata; `nil` se la frase non la contiene. Con il
+    /// file audio: la posizione del nome nel testo, in proporzione alla durata del file, più un margine; senza: alla voce più lenta.
+    static func secondsUntilScrubIsNamed(in clip: ResolvedClip) -> TimeInterval? {
+        let text = clip.displayText
+        guard let r = text.range(of: scrubFullForm, options: .caseInsensitive), !text.isEmpty else { return nil }
+        let upToName = Double(text.distance(from: text.startIndex, to: r.upperBound))
+        if let ms = audioDurationsMs[clip.audioFileName], ms > 0 {
+            return upToName / Double(text.count) * Double(ms) / 1000 + nameMarginSeconds
+        }
+        return upToName / slowestCharactersPerSecond
     }
     /// Lo scrub è stato nominato per intero («lo strofinamento a due dita, detto anche scrub») in questa guida. Una guida ripresa
     /// ricomincia da capo (è un motore nuovo).
