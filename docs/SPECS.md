@@ -396,6 +396,8 @@ Tutti i layout condividono:
 - La voce della guida non si sovrappone mai a VoiceOver (iOS: parte quando VoiceOver tace e si ferma quando riprende; Mac: a turni, col
   pulsante «Ascolta», quando VoiceOver è acceso)
 - Ogni frase ha il suo testo, leggibile con VoiceOver e col braille; l'ultima istruzione si ripete; funziona anche senza VoiceOver
+- Ogni passo dice com'è fatto lo schermo e dove sta ogni cosa, anche con VoiceOver, con le posizioni misurate sull'interfaccia vera;
+  lo scrub si nomina per intero («lo strofinamento a due dita, detto anche scrub») solo la prima volta, poi «scrub»
 - Proposta al primo avvio, mai imposta; si esce in ogni momento; si riapre dalle Impostazioni (e dal menu «Aiuto» sul Mac)
 - Alla fine tutto torna com'era, salvo ciò che la persona sceglie di tenere (il documento della guida, la dimensione del testo)
 - Audio generato una volta (ElevenLabs, Eleven v4) e incluso nell'app: nessuna rete

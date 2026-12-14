@@ -1992,7 +1992,17 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
       «Guida di ScaboPDF» sul Mac); l'ultima istruzione si ripete («Ripeti», il tocco magico; «Ascolta» sul Mac); la guida funziona anche
       senza VoiceOver, con le frasi della sua variante;
     - **le combinazioni di tasti e i gesti di VoiceOver si dicono solo dopo un errore, un'inazione o un'incertezza** (si presume che la
-      persona li conosca); lo strofinamento si spiega subito; i tasti dell'app si dicono sempre;
+      persona li conosca); lo scrub si spiega subito; i tasti dell'app si dicono sempre;
+    - **lo scrub si nomina per intero una volta sola** (correzione del maintainer, 14 dicembre 2026): la prima frase che lo nomina dice
+      «lo strofinamento a due dita, detto anche scrub», tutte quelle dopo solo «scrub». Nel percorso normale è la prima spiegazione;
+      dopo una ripresa della guida, con VoiceOver acceso a metà o con la prima spiegazione interrotta, la prima frase che lo nomina è
+      un'altra, e la guida ne dice la versione completa (le frasi `.prima` del copione);
+    - **ogni passo dice com'è fatto lo schermo e dove sta ogni cosa** (correzione del maintainer, 14 dicembre 2026): in alto, in basso, a
+      sinistra, a destra e in che ordine, anche e soprattutto con VoiceOver (con l'ordine in cui VoiceOver legge): la Home, il lettore con
+      la barra dei comandi e il testo, la finestra del segnalibro, il riquadro della guida, le Impostazioni e, sul Mac, le finestre e la
+      loro disposizione. Le posizioni sono misurate sull'interfaccia vera, su iPhone e iPad in verticale e in orizzontale e sul Mac; dove
+      cambiano col dispositivo la frase ha la sua variante, altrimenti le dice in un modo che vale sempre. Descrizioni chiare e brevi,
+      non elenchi lunghi;
     - **proposta al primo avvio, mai imposta**: sull'iPad e sull'iPhone dopo la scelta del tema, sul Mac all'avvio; a chi ha già l'app una
       volta sola, al primo avvio dopo l'aggiornamento («Novità: una guida con la voce»). Si esce in ogni momento («Esci dalla guida», con la
       conferma); si riapre dalle Impostazioni e, sul Mac, dal menu «Aiuto» (con ⌥⌘G per tornare alla guida). Se l'app si chiude a metà, al
@@ -2011,8 +2021,9 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
       guida riprende il filo: al più due richiami per chi non agisce, al più due spiegazioni per errore.
     Il copione, con le varianti per piattaforma e con o senza VoiceOver, è la fonte unica del testo: `app/ios/ScaboGuide/Sources/ScaboGuide/
     Resources/COPIONE.md`. *[Attuazione: giro «tutorial guidato con voce», laboratorio `giro_tutorial_20261214_e7769d5`; il primo tempo con
-    una voce di sistema segnaposto, il secondo con l'audio definitivo. Nella prima stesura la guida non propone la sottolineatura con
-    VoiceOver, perché con VoiceOver le sottolineature non si offrono (§ 6): domanda aperta per il maintainer.]*
+    una voce di sistema segnaposto, il secondo con l'audio definitivo: 126 frasi, circa 23 minuti di voce, 9,0 MB in AAC mono a 48 kbit/s.
+    Con VoiceOver la guida non propone la sottolineatura, perché con VoiceOver le sottolineature non si offrono (§ 6): il maintainer l'ha
+    confermato il 14 dicembre (basta la frase della conferma del segnalibro); sul Mac i turni con «Ascolta» restano.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta
