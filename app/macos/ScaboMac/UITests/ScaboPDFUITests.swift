@@ -11,6 +11,7 @@
 //  dalla vista la scrive l'app in SCABOMAC_DESCRIZIONE). Il runner non può scrivere nel laboratorio: i risultati escono sul
 //  registro come righe «RISULTATO <nome> <json>».
 //
+import AppKit
 import XCTest
 
 final class ScaboPDFUITests: XCTestCase {
@@ -576,6 +577,79 @@ final class ScaboPDFUITests: XCTestCase {
         pannello.typeKey(.escape, modifierFlags: [])
         XCTAssertTrue(pannello.waitForNonExistence(timeout: 5), "Esc chiude il pannello")
         scrivi("diagnostica", ["varianti": 0])
+    }
+
+    /// Solo a richiesta (`TEST_RUNNER_SCABO_GUIDA_MISURE=1`): le posizioni vere delle finestre e dei loro elementi sullo schermo,
+    /// per le frasi del copione della guida che dicono dove stanno le cose (correzione del maintainer, 14 dicembre 2026). Una
+    /// riga per elemento («MISURA|…»: centro e misura in frazioni dello schermo) e la fotografia.
+    func test_guida_misureDellaDisposizione() throws {
+        guard ProcessInfo.processInfo.environment["SCABO_GUIDA_MISURE"] == "1" else { throw XCTSkip("solo a richiesta") }
+        let app = app(["--libreria-di-prova", "--guida-azzera", "--guida-avvia", "--guida-voce-veloce"])
+        app.launch()
+        // Anche quando la prova cade a metà (un `defer` non basta: un fallimento interrompe il metodo).
+        addTeardownBlock { app.terminate() }
+        let schermo = NSScreen.main?.frame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
+        let tipi: [XCUIElement.ElementType: String] = [.button: "pulsante", .staticText: "testo", .checkBox: "casella",
+                                                       .radioButton: "scelta", .table: "elenco", .outline: "elenco",
+                                                       .group: "gruppo", .scrollView: "scorrimento", .textView: "testo-lungo"]
+        func misura(_ nome: String) {
+            var righe: [String] = []
+            // Per nome, e da una fotografia della gerarchia presa una volta sola: durante l'elaborazione un foglio compare e
+            // sparisce, e interrogare gli elementi uno per uno fallirebbe a metà.
+            for id in ["home.finestra", "guida.finestra", "lettura.finestra", "impostazioni.finestra", "guida.uscita", "guida.scelte"] {
+                let w = id.hasPrefix("guida.") && id != "guida.finestra" ? app.dialogs[id] : app.windows[id]
+                guard w.exists, let foto = try? w.snapshot() else { continue }
+                let f = foto.frame
+                righe.append(String(format: "MISURA|mac|%@|finestra|%@|%@|cx=%.2f cy=%.2f w=%.2f h=%.2f", nome, foto.title, id,
+                                    (f.midX - schermo.minX) / schermo.width, (f.midY - schermo.minY) / schermo.height,
+                                    f.width / schermo.width, f.height / schermo.height))
+                var coda: [XCUIElementSnapshot] = foto.children
+                var visti = 0
+                while !coda.isEmpty, visti < 400 {
+                    let e = coda.removeFirst()
+                    visti += 1
+                    coda.append(contentsOf: e.children)
+                    guard let nomeTipo = tipi[e.elementType] else { continue }
+                    let g = e.frame
+                    guard g.width > 1, g.height > 1 else { continue }
+                    // Nella finestra: frazioni della finestra (0 = in alto a sinistra).
+                    righe.append(String(format: "MISURA|mac|%@|%@|%@|%@|%@|nella-finestra cx=%.2f cy=%.2f w=%.2f h=%.2f", nome, id,
+                                        nomeTipo, String(e.label.prefix(50)), e.identifier,
+                                        (g.midX - f.minX) / max(f.width, 1), (g.midY - f.minY) / max(f.height, 1),
+                                        g.width / max(f.width, 1), g.height / max(f.height, 1)))
+                }
+            }
+            print(righe.joined(separator: "\n"))
+            let foto = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            foto.name = "misura-mac-\(nome)"
+            foto.lifetime = .keepAlways
+            add(foto)
+        }
+        XCTAssertTrue(app.windows["guida.finestra"].waitForExistence(timeout: 30))
+        sleep(2)
+        misura("home-guida")
+        XCTAssertTrue(app.windows["lettura.finestra"].waitForExistence(timeout: 120))
+        sleep(2)
+        misura("lettura")
+        app.typeKey(",", modifierFlags: [.command])
+        XCTAssertTrue(app.windows["impostazioni.finestra"].waitForExistence(timeout: 10))
+        sleep(1)
+        misura("impostazioni")
+        app.windows["impostazioni.finestra"].typeKey("w", modifierFlags: [.command])
+        sleep(1)
+        // La domanda d'uscita e le scelte finali (avvisi del sistema).
+        app.windows["guida.finestra"].buttons["guida.esci"].click()
+        let domanda = app.dialogs["guida.uscita"]
+        XCTAssertTrue(domanda.waitForExistence(timeout: 10))
+        sleep(1)
+        misura("uscita")
+        domanda.buttons["Esci dalla guida"].click()
+        let scelte = app.dialogs["guida.scelte"]
+        XCTAssertTrue(scelte.waitForExistence(timeout: 10))
+        sleep(1)
+        misura("scelte")
+        scelte.buttons["Chiudi la guida"].click()
+        sleep(2)
     }
 
     /// LA GUIDA CON LA VOCE (decisione 47, giro «tutorial guidato con voce», 14 dicembre 2026), avviata da sola con la voce finta

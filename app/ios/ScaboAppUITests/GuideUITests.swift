@@ -495,4 +495,139 @@ final class GuideUITests: XCTestCase {
         app.buttons["guida.uscita.esci"].tap()
         waitClip(app, "FINE")
     }
+
+    // MARK: - Misure della disposizione (per il copione)
+
+    /// Solo a richiesta (`TEST_RUNNER_SCABO_GUIDA_MISURE=1`): le posizioni vere degli elementi, per le frasi del copione che dicono
+    /// dove stanno le cose (correzione del maintainer, 14 dicembre 2026). Per ogni schermata, in verticale e in orizzontale, una
+    /// riga per elemento con il centro e la misura in frazioni della finestra («MISURA|…»), e la fotografia allegata.
+    private func measure(_ app: XCUIApplication, _ screen: String) {
+        let win = app.windows.firstMatch.frame
+        guard win.width > 0, win.height > 0 else { return }
+        let orientation = win.width > win.height ? "orizzontale" : "verticale"
+        let types: [XCUIElement.ElementType: String] = [.button: "pulsante", .staticText: "testo", .cell: "cella",
+                                                        .textField: "campo", .switch: "interruttore",
+                                                        .searchField: "ricerca", .segmentedControl: "segmenti"]
+        var lines: [String] = []
+        // Da una fotografia della gerarchia presa una volta sola: una schermata che cambia mentre la si misura (la scelta dei
+        // file, un'elaborazione) farebbe fallire le richieste elemento per elemento.
+        if let root = try? app.snapshot() {
+            var queue: [XCUIElementSnapshot] = root.children
+            var seen = 0
+            while !queue.isEmpty, seen < 1500 {
+                let e = queue.removeFirst()
+                seen += 1
+                queue.append(contentsOf: e.children)
+                guard let name = types[e.elementType] else { continue }
+                let f = e.frame
+                guard f.width > 1, f.height > 1, f.intersects(win) else { continue }
+                let cx = (f.midX - win.minX) / win.width, cy = (f.midY - win.minY) / win.height
+                let label = e.label.replacingOccurrences(of: "\n", with: " ")
+                lines.append(String(format: "MISURA|%@|%@|%@|%@|%@|cx=%.2f cy=%.2f w=%.2f h=%.2f", orientation, screen, name,
+                                    String(label.prefix(60)), e.identifier, cx, cy, f.width / win.width, f.height / win.height))
+            }
+        }
+        lines.append(String(format: "MISURA|%@|%@|finestra|%.0fx%.0f", orientation, screen, win.width, win.height))
+        print(lines.joined(separator: "\n"))
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "misura-\(screen)-\(orientation)"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private var measuring: Bool { ProcessInfo.processInfo.environment["SCABO_GUIDA_MISURE"] == "1" }
+
+    /// La Home e le Impostazioni (in cima e in fondo), senza guida, in verticale e in orizzontale.
+    func testMeasureLayout_homeAndSettings() throws {
+        guard measuring else { throw XCTSkip("solo a richiesta: TEST_RUNNER_SCABO_GUIDA_MISURE=1") }
+        if #available(iOS 27.0, *) { try voiceOver(false) }
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedHomeOrder", "-uiTestGuideReset"]
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30))
+        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+            XCUIDevice.shared.orientation = orientation
+            sleep(2)
+            _ = app.tapTab("Home")
+            sleep(1)
+            measure(app, "home")
+            // La scelta dei file (la frase `home.importa.aperto` dice dov'è «Annulla»).
+            let importa = app.buttons["home.importa"]
+            if importa.exists {
+                importa.tap()
+                sleep(3)
+                measure(app, "scelta-file")
+                let annulla = app.buttons["Annulla"].firstMatch
+                if annulla.exists { annulla.tap() } else { escape(app) }
+                sleep(2)
+            }
+            XCTAssertTrue(app.tapTab("Impostazioni"))
+            sleep(1)
+            measure(app, "impostazioni")
+            let row = app.cells["impostazioni.guida"]
+            for _ in 0..<15 where !row.isHittable { app.swipeUp() }
+            sleep(1)
+            measure(app, "impostazioni-fondo")
+            for _ in 0..<15 { app.swipeDown() }
+        }
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Con la guida: la Home col riquadro, il lettore con la barra dei comandi e il riquadro, la finestra del segnalibro; in
+    /// verticale e in orizzontale (una partenza per orientamento).
+    func testMeasureLayout_withTheGuide() throws {
+        guard measuring else { throw XCTSkip("solo a richiesta: TEST_RUNNER_SCABO_GUIDA_MISURE=1") }
+        if #available(iOS 27.0, *) { try voiceOver(false) }
+        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+            XCUIDevice.shared.orientation = orientation
+            sleep(1)
+            let app = launchTour()
+            waitClip(app, "home.panoramica", timeout: 60)
+            sleep(1)
+            measure(app, "home-guida")
+            waitClip(app, "lettore.scorri.istruzione", timeout: 120)
+            sleep(2)
+            measure(app, "lettore")
+            warmUpKeyboard(app)
+            app.typeKey("b", modifierFlags: .command)
+            let confirm = app.navigationBars.buttons["Conferma"]
+            if confirm.waitForExistence(timeout: 10) {
+                sleep(1)
+                measure(app, "segnalibro")
+                escape(app)
+                sleep(1)
+            }
+            // La finestra della sottolineatura (senza VoiceOver).
+            app.typeKey("e", modifierFlags: .command)
+            let add = app.buttons["Aggiungi sottolineatura"]
+            if add.waitForExistence(timeout: 10) {
+                add.tap()
+                if app.navigationBars.buttons["Conferma"].waitForExistence(timeout: 10) {
+                    sleep(1)
+                    measure(app, "sottolineatura")
+                }
+                escape(app)
+                sleep(1)
+            }
+            // La domanda d'uscita e le scelte finali.
+            let exit = app.buttons["guida.esci"]
+            if exit.waitForExistence(timeout: 10) {
+                exit.tap()
+                let confirmExit = app.buttons["guida.uscita.esci"]
+                if confirmExit.waitForExistence(timeout: 10) {
+                    sleep(1)
+                    measure(app, "uscita")
+                    confirmExit.tap()
+                    if app.buttons["guida.scelte.chiudi"].waitForExistence(timeout: 30) {
+                        sleep(1)
+                        measure(app, "scelte")
+                        app.buttons["guida.scelte.chiudi"].tap()
+                        sleep(1)
+                    }
+                }
+            }
+            app.terminate()
+        }
+        XCUIDevice.shared.orientation = .portrait
+    }
 }
