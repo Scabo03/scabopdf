@@ -54,6 +54,8 @@ final class GuideCoordinator: GuideHost {
     private weak var panelHost: UIView?
     private weak var panelReader: ContinuousReadingViewController?
     private var panelConstraints: [NSLayoutConstraint] = []
+    /// L'ancora del fondo del riquadro (nel lettore compensa la zona sicura allargata dalla guida).
+    private var panelBottom: NSLayoutConstraint?
     /// Un'importazione del documento della guida è in corso; se la guida finisce intanto, il documento si toglie all'arrivo.
     private var importInProgress = false
     private var removeImportedOnArrival = false
@@ -751,13 +753,16 @@ final class GuideCoordinator: GuideHost {
                 panel.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -12),
                 panel.heightAnchor.constraint(lessThanOrEqualTo: host.heightAnchor, multiplier: 0.45),
             ]
+            let bottom: NSLayoutConstraint
             if targetReader == nil, root.traitCollection.userInterfaceIdiom == .phone {
-                cs.append(panel.bottomAnchor.constraint(equalTo: root.tabBar.topAnchor, constant: -8))
+                bottom = panel.bottomAnchor.constraint(equalTo: root.tabBar.topAnchor, constant: -8)
             } else {
-                cs.append(panel.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -8))
+                bottom = panel.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -8)
             }
+            cs.append(bottom)
             NSLayoutConstraint.activate(cs)
             panelConstraints = cs
+            panelBottom = bottom
             panelHost = host
             panelReader = targetReader
         }
@@ -766,6 +771,12 @@ final class GuideCoordinator: GuideHost {
         let inset = panel.bounds.height + 16
         if let reader = targetReader {
             reader.additionalSafeAreaInsets.bottom = inset
+            // Il riquadro è ancorato alla zona sicura del lettore, che la riga qui sopra allarga della sua altezza (perché il
+            // testo si possa scorrere fin sopra il riquadro): l'ancora compensa, e il riquadro resta in fondo allo schermo.
+            // Misurato nei simulatori prima di questa riga: il riquadro saliva della sua altezza, a metà schermo sull'iPhone in
+            // orizzontale, sopra il testo.
+            panelBottom?.constant = inset - 8
+            host.layoutIfNeeded()
             if UIAccessibility.isVoiceOverRunning {
                 // Con VoiceOver il riquadro sta nel contenitore dei comandi (mai in quello del testo, § 2.3): si raggiunge
                 // con lo strofinamento a due dita, come ogni comando.
@@ -791,6 +802,7 @@ final class GuideCoordinator: GuideHost {
     private func detachPanel() {
         NSLayoutConstraint.deactivate(panelConstraints)
         panelConstraints = []
+        panelBottom = nil
         if let reader = panelReader {
             reader.additionalSafeAreaInsets.bottom = 0
             reader.guideSetAccessory([])

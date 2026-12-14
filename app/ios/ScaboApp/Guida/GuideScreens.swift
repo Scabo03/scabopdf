@@ -48,6 +48,11 @@ class GuideTextScreen: ReprocessTextViewController {
         toggle.accessibilityLabel = text
         toggle.accessibilityIdentifier = identifier
         toggle.addAction(UIAction { [weak toggle] _ in changed(toggle?.isOn ?? false) }, for: .valueChanged)
+        // L'etichetta va a capo e l'interruttore resta intero (misura del giro: sull'iPhone in verticale l'etichetta lunga
+        // spingeva l'interruttore oltre il bordo destro, tagliato a metà).
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        toggle.setContentCompressionResistancePriority(.required, for: .horizontal)
+        toggle.setContentHuggingPriority(.required, for: .horizontal)
         let row = UIStackView(arrangedSubviews: [label, toggle])
         row.axis = .horizontal
         row.alignment = .center
