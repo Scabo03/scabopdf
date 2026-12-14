@@ -50,6 +50,8 @@ public final class GuideEngine {
     public private(set) var currentCaption: String?
     /// La voce è in pausa (tocco magico).
     public private(set) var isPaused = false
+    /// Silenzio chiesto da una finestra della guida (`hold()`/`release()`).
+    public private(set) var held = false
     /// Sul Mac con VoiceOver: le frasi aspettano che la persona chieda di ascoltare.
     public var isTurnBased: Bool { variant.platform == .mac && variant.voiceOver }
     /// Le frasi in coda (per le prove).
@@ -88,6 +90,9 @@ public final class GuideEngine {
     private var reminderClip: String?
     private var milestonesReached: Set<String> = []
     private var mistakeTimes: [String: [TimeInterval]] = [:]
+    /// Cresce a ogni passo: un controllo rimandato (assestamento di un errore) di un passo vecchio non vale più.
+    private var stepGeneration = 0
+    private var settleTimers: [GuideTimer] = []
     private var replayedThisStep: Set<String> = []
     private var stepDone = false
     private var actionRequested = false
@@ -136,6 +141,41 @@ public final class GuideEngine {
         enqueue([GuideFlows.Clips.reopened], .notice)
         resumingSilently = true
         enterStep()
+    }
+
+    /// L'ospite aggiunge alla fotografia qualcosa nato durante la guida (per esempio l'identificatore del documento della
+    /// guida, appena importato): la fotografia del motore è l'unica che va alle scelte finali e alla ripresa, quindi
+    /// l'aggiunta si salva subito anche nell'avanzamento.
+    public func noteSnapshot(_ key: String, _ value: String) {
+        guard state == .running || state == .finishing else { return }
+        snapshot[key] = value
+        guard state == .running, stepIndex < steps.count else { return }
+        host?.saveProgress(GuideProgress(stepId: steps[stepIndex].id, snapshot: snapshot, startedAt: startedAt))
+    }
+
+    /// Una finestra della guida (la domanda d'uscita, le scelte dell'uscita) chiede silenzio: la frase in corso si ferma e
+    /// resta in testa alla coda; nulla parte, nemmeno i promemoria, e nessun passo avanza finché `release()`. Diversa dal
+    /// tocco magico, che a voce ferma vuol dire «ripeti» (difetto trovato nel simulatore: con la domanda d'uscita aperta la
+    /// guida ridiceva l'istruzione).
+    public func hold() {
+        guard state == .running, !held else { return }
+        held = true
+        reminderTimer?.cancel()
+        if playing != nil { speaker.stop() }
+    }
+
+    /// Fine del silenzio chiesto da `hold()`: la frase fermata riparte per intero; se nessuna frase era in corso, la guida
+    /// ridice l'istruzione del passo (chi torna da una finestra ritrova il filo). Poi tutto riprende.
+    public func release() {
+        guard held else { return }
+        held = false
+        guard state == .running else { return }
+        if queue.isEmpty && playing == nil && !stepDone && !awaitingFinalChoices && activeGuard == nil {
+            enqueue(instruction, .instruction)
+        }
+        // Lo stato può essere cambiato mentre la finestra era aperta: si rivaluta (e la valutazione fa ripartire la coda).
+        evaluate()
+        pump()
     }
 
     /// La persona esce dalla guida a metà (dopo la conferma dell'ospite), con le sue scelte.
@@ -285,6 +325,9 @@ public final class GuideEngine {
         previous = obs
         milestonesReached = []
         mistakeTimes = [:]
+        stepGeneration += 1
+        settleTimers.forEach { $0.cancel() }
+        settleTimers = []
         replayedThisStep = []
         stepDone = false
         actionRequested = false
@@ -376,12 +419,15 @@ public final class GuideEngine {
             reminderStage = 0
         }
 
-        // Gli errori riconoscibili.
+        // Gli errori riconoscibili (quelli con assestamento si giudicano più tardi, sullo stato di allora).
         for m in step.mistakes where m.happened(before, obs) {
-            let times = mistakeTimes[m.id] ?? []
-            if times.count < m.maxTimes, (times.last.map { clock.now - $0 >= m.cooldown } ?? true) {
-                mistakeTimes[m.id] = times + [clock.now]
-                deliverNotice(m.clip)
+            if m.settle > 0 {
+                let generation = stepGeneration
+                settleTimers.append(clock.schedule(after: m.settle) { [weak self] in
+                    self?.settledMistake(m, before: before, generation: generation)
+                })
+            } else {
+                noteMistake(m)
             }
         }
 
@@ -408,6 +454,24 @@ public final class GuideEngine {
                 if queue.isEmpty && playing == nil { advance(); return }
             }
         }
+        pump()
+    }
+
+    /// Un errore riconosciuto: la spiegazione, al più `maxTimes` volte e non più spesso di `cooldown`.
+    private func noteMistake(_ m: GuideMistake) {
+        let times = mistakeTimes[m.id] ?? []
+        if times.count < m.maxTimes, (times.last.map { clock.now - $0 >= m.cooldown } ?? true) {
+            mistakeTimes[m.id] = times + [clock.now]
+            deliverNotice(m.clip)
+        }
+    }
+
+    /// Un errore con assestamento, passato il suo tempo: vale solo se lo stesso passo è ancora in corso, non è fatto, nessuna
+    /// guardia è attiva, e la condizione vale ancora sullo stato di adesso.
+    private func settledMistake(_ m: GuideMistake, before: GuideObservation, generation: Int) {
+        guard state == .running, generation == stepGeneration, !stepDone, activeGuard == nil, let host else { return }
+        guard m.happened(before, host.observe()) else { return }
+        noteMistake(m)
         pump()
     }
 
@@ -462,7 +526,7 @@ public final class GuideEngine {
 
     private func pump() {
         guard state == .running || state == .finishing else { return }
-        guard playing == nil, !waitingForGate, !interrupted else { return }
+        guard playing == nil, !waitingForGate, !interrupted, !held else { return }
         guard let first = queue.first else {
             queueDrained()
             return
@@ -479,7 +543,7 @@ public final class GuideEngine {
 
     private func gateOpened() {
         waitingForGate = false
-        guard state == .running || state == .finishing, playing == nil, !interrupted, !isPaused, !queue.isEmpty else {
+        guard state == .running || state == .finishing, playing == nil, !interrupted, !isPaused, !held, !queue.isEmpty else {
             pump()
             return
         }
@@ -496,7 +560,7 @@ public final class GuideEngine {
         guard playing == clip else { return }
         playing = nil
         if !completed && !dropOnStop {
-            if isPaused || interrupted {
+            if isPaused || interrupted || held {
                 // Pausa o interruzione: la frase resta in testa, si ridice per intero alla ripresa.
                 queue.insert(clip, at: 0)
             } else if clip.kind == .instruction && !stepDone && !replayedThisStep.contains(clip.clipId) {
@@ -526,7 +590,8 @@ public final class GuideEngine {
                 return
             }
             if step.done == nil && step.action == nil { advance(); return }
-            // In attesa dell'azione della persona.
+            // In attesa dell'azione della persona. A turni: il turno d'ascolto è finito, l'ospite riporta la finestra di lavoro.
+            if isTurnBased && turnGranted { host?.turnEnded() }
             turnGranted = false
             restartReminderCountdown()
         default:
@@ -538,14 +603,14 @@ public final class GuideEngine {
 
     private func restartReminderCountdown() {
         reminderTimer?.cancel()
-        guard state == .running, stepIndex < steps.count, !stepDone, activeGuard == nil, !isPaused,
+        guard state == .running, stepIndex < steps.count, !stepDone, activeGuard == nil, !isPaused, !held,
               steps[stepIndex].done != nil, reminderStage < 2 else { return }
         let delay = reminderStage == 0 ? timing.reminderAfter : timing.helpAfter
         reminderTimer = clock.schedule(after: delay) { [weak self] in self?.reminderFired() }
     }
 
     private func reminderFired() {
-        guard state == .running, !stepDone, activeGuard == nil, !isPaused, stepIndex < steps.count else { return }
+        guard state == .running, !stepDone, activeGuard == nil, !isPaused, !held, stepIndex < steps.count else { return }
         guard playing == nil, queue.isEmpty, !waitingForGate else { restartReminderCountdown(); return }
         let step = steps[stepIndex]
         let clip = reminderStage == 0 ? reminderClip : (step.help ?? reminderClip)
@@ -582,10 +647,13 @@ public final class GuideEngine {
 
     private func stopEverything() {
         reminderTimer?.cancel()
+        settleTimers.forEach { $0.cancel() }
+        settleTimers = []
         gate.cancel()
         waitingForGate = false
         queue.removeAll()
         isPaused = false
+        held = false
         dropOnStop = true
         if playing != nil { speaker.stop() }
         dropOnStop = false

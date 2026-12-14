@@ -109,7 +109,7 @@ public enum GuideFlows {
                                      reached: { _, now in now.isModal("bookmarkEditor") }),
                   ],
                   mistakes: [
-                      GuideMistake(id: "annullato", clip: "lettore.segnalibro.annullato", cooldown: 5,
+                      GuideMistake(id: "annullato", clip: "lettore.segnalibro.annullato", cooldown: 5, settle: 1.5,
                                    happened: { before, now in
                                        before.isModal("bookmarkEditor") && !now.isModal("bookmarkEditor")
                                            && now.bookmarkCount <= before.bookmarkCount

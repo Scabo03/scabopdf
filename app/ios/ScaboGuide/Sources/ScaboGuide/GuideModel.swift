@@ -146,6 +146,13 @@ public protocol GuideHost: AnyObject {
     func tourDidEnd()
     /// Salva il punto della guida (per ritrovarlo dopo una chiusura dell'app); `nil` = guida finita.
     func saveProgress(_ progress: GuideProgress?)
+    /// Sul Mac con VoiceOver (a turni): la persona ha ascoltato tutto ciò che c'era da dire e ora la guida aspetta la sua prova.
+    /// L'ospite del Mac riporta in primo piano la finestra dove la prova si fa; altrove non serve (c'è un'implementazione vuota).
+    func turnEnded()
+}
+
+public extension GuideHost {
+    func turnEnded() {}
 }
 
 /// La voce: riproduce il file di una frase.

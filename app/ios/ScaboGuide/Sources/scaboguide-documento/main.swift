@@ -32,15 +32,29 @@ let blocchi: [Blocco] = [
                + "andare.", richiamo: nil),
     .paragrafo("Nel testo si avanza da un elemento all'altro senza ostacoli, anche quando continua nella pagina seguente. "
                + "La nota non interrompe la lettura: arriva dopo la frase che la richiama", richiamo: 1),
+    .paragrafo("Gli elementi hanno una misura pensata per l'ascolto: abbastanza lunghi da contenere un pensiero compiuto, "
+               + "abbastanza brevi da poterli riascoltare senza perdere il filo. La misura si sceglie nelle Impostazioni, alla "
+               + "voce della granularità di lettura.", richiamo: nil),
+    .paragrafo("I titoli sono elementi a sé. Chi usa VoiceOver li riconosce dal ruolo di intestazione e li raggiunge col "
+               + "rotore, uno dopo l'altro; chi legge con gli occhi li vede in un corpo più grande, con lo spazio prima e dopo.",
+               richiamo: nil),
+    .nuovaPagina,
     .intestazione("2. I comandi stanno a parte"),
     .paragrafo("Nel testo non c'è nessun pulsante. I comandi del documento, come la dimensione del testo e i segnalibri, "
                + "stanno in un contenitore separato, che si raggiunge con un gesto apposta", richiamo: 2),
     .paragrafo("Questa separazione permette di leggere un libro di mille pagine senza mai inciampare in un comando a metà "
                + "di un capitolo. Fra i comandi c'è anche Indietro, che riporta alla Home.", richiamo: nil),
+    .paragrafo("Nella barra dei comandi ci sono il selettore del layout, la ricerca nel libro, i segnalibri e i due tasti "
+               + "della dimensione del testo. Quando la dimensione cambia, l'app rifà l'impaginazione di tutto il documento: su "
+               + "un libro lungo serve qualche secondo.", richiamo: nil),
+    .paragrafo("Il punto di lettura non si perde: chiudendo il documento e riaprendolo, la lettura riparte dall'ultimo "
+               + "elemento raggiunto, anche quando nel frattempo si sono letti altri libri.", richiamo: nil),
     .nuovaPagina,
     .intestazione("3. Segni e richiami"),
     .paragrafo("Un segnalibro ricorda un punto del documento: si mette con le azioni dell'elemento e si ritrova nella "
                + "finestra dei segnalibri, anche dopo aver chiuso e riaperto il documento", richiamo: 3),
+    .paragrafo("Un segnalibro può avere un nome e uno o più tag. I tag valgono per tutta la libreria: dalla Home si "
+               + "ritrovano insieme i segnalibri di ogni documento che porta lo stesso tag.", richiamo: nil),
     .paragrafo("Questa è l'ultima sezione. Quando hai finito di provare, torna alla Home: la guida ti chiede che cosa "
                + "tenere e rimette il resto com'era.", richiamo: nil),
 ]

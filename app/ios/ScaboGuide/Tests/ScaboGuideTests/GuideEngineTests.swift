@@ -279,9 +279,25 @@ final class GuideEngineTests: XCTestCase {
         b.change { $0.screen = .modal("bookmarkEditor") }
         b.drain()
         b.change { $0.screen = .reader }
+        XCTAssertNil(b.speaker.currentId, "l'annullamento si giudica dopo l'assestamento, non alla chiusura")
+        b.clock.advance(1.6)
         XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.annullato")
         b.drain()
         XCTAssertEqual(b.engine.currentStepId, "lettore.segnalibro")
+    }
+
+    /// Il salvataggio del segnalibro arriva un attimo DOPO la chiusura della finestra (misurato nel simulatore): nessun
+    /// «annullato», solo la conferma.
+    func testBookmarkSavedJustAfterTheEditorClosesIsNotACancellation() throws {
+        let b = try goTo("lettore.segnalibro")
+        b.change { $0.screen = .modal("bookmarkEditor") }
+        b.drain()
+        b.change { $0.screen = .reader }
+        b.clock.advance(0.3)
+        b.change { $0.bookmarkCount += 1 }
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.conferma")
+        b.clock.advance(2)
+        XCTAssertFalse(b.speaker.played.contains("lettore.segnalibro.annullato"), "nessun annullamento detto")
     }
 
     // MARK: - Ripresa, uscita, importazione fallita
@@ -334,6 +350,55 @@ final class GuideEngineTests: XCTestCase {
         b.drain()
         XCTAssertEqual(b.host.applied, [.restoreAll])
         XCTAssertEqual(b.engine.state, .finished)
+    }
+
+    /// L'identificatore del documento importato durante la guida arriva alla fotografia del MOTORE: le scelte finali lo
+    /// ricevono (per toglierlo) e l'avanzamento salvato lo porta (per la ripresa). Difetto trovato dalla prima prova del
+    /// percorso intero nel simulatore: la fotografia aggiornata era solo quella dell'ospite e il documento restava.
+    func testSnapshotNotedByTheHostReachesChoicesAndProgress() throws {
+        let b = try goTo("lettore.dimensione")
+        b.engine.noteSnapshot("documento", "doc-guida")
+        XCTAssertEqual(b.host.saved.last??.snapshot["documento"], "doc-guida")
+        XCTAssertEqual(b.host.saved.last??.stepId, "lettore.dimensione")
+        b.engine.exit(choices: .restoreAll)
+        XCTAssertEqual(b.host.appliedSnapshots.last?["documento"], "doc-guida")
+    }
+
+    /// La domanda d'uscita chiede silenzio: a voce ferma nessun «ripeti», nessun promemoria, nessun passo che avanza; alla
+    /// ripresa la frase fermata riparte per intero. Difetto trovato nel simulatore: la pausa passava per il tocco magico, che
+    /// a voce ferma vuol dire «ripeti», e l'istruzione si ridiceva con la domanda aperta.
+    func testHoldKeepsSilenceUntilRelease() throws {
+        let b = try goTo("lettore.segnalibro")
+        b.drain()
+        XCTAssertNil(b.speaker.currentId, "istruzione detta, la guida aspetta")
+        let played = b.speaker.played.count
+        b.engine.hold()
+        b.clock.advance(120)
+        b.change { $0.bookmarkCount += 1 }
+        XCTAssertEqual(b.speaker.played.count, played, "con la domanda aperta nulla parla")
+        XCTAssertEqual(b.engine.currentStepId, "lettore.segnalibro", "e nessun passo avanza")
+        b.engine.release()
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.conferma", "alla ripresa la conferma del fatto avvenuto")
+    }
+
+    func testReleaseAfterSilentHoldSaysTheInstructionAgain() throws {
+        let b = try goTo("lettore.segnalibro")
+        XCTAssertNil(b.speaker.currentId)
+        b.engine.hold()
+        b.engine.release()
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.istruzione", "chi torna dalla domanda ritrova il filo")
+        b.drain()
+        XCTAssertNil(b.speaker.currentId, "una volta sola")
+    }
+
+    func testHoldStopsTheSentenceAndReleaseReplaysItWhole() throws {
+        let b = try goTo("lettore.segnalibro")
+        b.engine.handle(.repeatRequested)
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.istruzione")
+        b.engine.hold()
+        XCTAssertNil(b.speaker.currentId, "la frase si ferma")
+        b.engine.release()
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.istruzione", "e riparte per intero")
     }
 
     func testProgressIsSavedAtEveryStep() throws {

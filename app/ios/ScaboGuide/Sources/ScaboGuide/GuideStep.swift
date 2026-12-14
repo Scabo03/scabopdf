@@ -37,14 +37,19 @@ public struct GuideMistake: Sendable {
     public let clip: String
     public let cooldown: TimeInterval
     public let maxTimes: Int
+    /// Se maggiore di zero: l'errore si conferma solo se, passato questo tempo, la condizione vale ancora rispetto alla
+    /// fotografia di prima (per esempio: la finestra del segnalibro si è chiusa, e dopo un secondo e mezzo il segnalibro non
+    /// c'è: il salvataggio arriva un attimo dopo la chiusura, e senza assestamento sembrerebbe un annullamento).
+    public let settle: TimeInterval
     public let happened: @Sendable (_ before: GuideObservation, _ now: GuideObservation) -> Bool
 
-    public init(id: String, clip: String, cooldown: TimeInterval = 20, maxTimes: Int = 2,
+    public init(id: String, clip: String, cooldown: TimeInterval = 20, maxTimes: Int = 2, settle: TimeInterval = 0,
                 happened: @escaping @Sendable (_ before: GuideObservation, _ now: GuideObservation) -> Bool) {
         self.id = id
         self.clip = clip
         self.cooldown = cooldown
         self.maxTimes = maxTimes
+        self.settle = settle
         self.happened = happened
     }
 }

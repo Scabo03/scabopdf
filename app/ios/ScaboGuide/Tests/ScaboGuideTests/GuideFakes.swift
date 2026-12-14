@@ -14,6 +14,7 @@ final class FakeHost: GuideHost {
     var captions: [String] = []
     var announcements: [String] = []
     var applied: [GuideFinalChoices] = []
+    var appliedSnapshots: [GuideSnapshot] = []
     var ended = 0
     var saved: [GuideProgress?] = []
     /// Se vero, l'azione d'importazione e d'apertura riesce subito aprendo il lettore sul documento della guida.
@@ -45,7 +46,10 @@ final class FakeHost: GuideHost {
 
     func showCaption(_ text: String, clipId: String) { captions.append(clipId) }
     func announceForTurn(_ text: String) { announcements.append(text) }
-    func applyFinalChoices(_ choices: GuideFinalChoices, snapshot: GuideSnapshot) { applied.append(choices) }
+    func applyFinalChoices(_ choices: GuideFinalChoices, snapshot: GuideSnapshot) {
+        applied.append(choices)
+        appliedSnapshots.append(snapshot)
+    }
     func tourDidEnd() { ended += 1 }
     func saveProgress(_ progress: GuideProgress?) { saved.append(progress) }
 }
