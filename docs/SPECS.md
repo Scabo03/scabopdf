@@ -391,6 +391,17 @@ Tutti i layout condividono:
 - Impostazione "includi tutto" vs "includi solo classificato con certezza"
 - Default per uso giuridico: "includi tutto" (ogni parola ha rilevanza potenziale)
 
+### 5.4 Guida con la voce (decisione 47, dicembre 2026)
+- Una visita guidata parlata, a passi, dentro l'app (iPhone, iPad, Mac): Home, poi un documento scritto apposta che passa dalla catena vera
+- La voce della guida non si sovrappone mai a VoiceOver (iOS: parte quando VoiceOver tace e si ferma quando riprende; Mac: a turni, col
+  pulsante «Ascolta», quando VoiceOver è acceso)
+- Ogni frase ha il suo testo, leggibile con VoiceOver e col braille; l'ultima istruzione si ripete; funziona anche senza VoiceOver
+- Proposta al primo avvio, mai imposta; si esce in ogni momento; si riapre dalle Impostazioni (e dal menu «Aiuto» sul Mac)
+- Alla fine tutto torna com'era, salvo ciò che la persona sceglie di tenere (il documento della guida, la dimensione del testo)
+- Audio generato una volta (ElevenLabs, Eleven v4) e incluso nell'app: nessuna rete
+- Dettagli e motivazioni: `docs/LAYER2_PRODUCT_DECISIONS.md`, decisione 47 (§ 12.16); il testo nel copione
+  `app/ios/ScaboGuide/Sources/ScaboGuide/Resources/COPIONE.md`
+
 ---
 
 ## 6. Stack Tecnologico

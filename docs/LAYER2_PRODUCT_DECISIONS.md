@@ -1975,6 +1975,41 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     1.300 segmenti in più in ciascuno dei due codici tascabili, dalle linguette).
 46. **La cura del testo chiaro entra come cura 70, con l'offerta di rielaborazione; la cura che scrive con le lettere i segni di legatura «ff»,
     «ffi» e «ffl» entra spenta.** Accesa cambierebbe la lettura di 5 volumi del banco; «fi» esce già con le due lettere. *9 dicembre 2026.*
+47. **Una guida con la voce, dentro l'app, su iPhone, iPad e Mac.** *14 dicembre 2026*, dal brief del giro «tutorial guidato con voce». Parte
+    dalla Home (dove stanno le cose e che cosa fanno), apre un documento scritto apposta e fa lo stesso lì: i contenitori separati del lettore e
+    il gesto d'uscita (lo strofinamento a due dita, spiegato fin dal primo tentativo: chi non lo conosce crede che manchino i tasti per tornare
+    indietro, mentre è la separazione dei contenitori), le azioni personalizzate per segnalibri e sottolineature, i tasti della dimensione del
+    testo (avvertendo che dopo il tocco l'app rielabora e reimpagina), e poco altro, con misura. Tono neutro, professionale, paziente; niente
+    frasi che infantilizzano. Le regole:
+    - **la voce della guida e VoiceOver non si sovrappongono mai**. La guida va a passi: parla, aspetta l'azione, verifica lo stato vero
+      dell'app (per la dimensione del testo la fine vera della reimpaginazione) e conferma solo quando VoiceOver ha finito. Sull'iPhone e
+      sull'iPad la guida parte quando VoiceOver tace (un annuncio vuoto di priorità bassa, che VoiceOver mette in coda dopo ciò che sta
+      dicendo, più un breve silenzio) e si ferma appena VoiceOver riprende per un'azione della persona; un'istruzione interrotta si ridice una
+      volta. Sul Mac, dove nessuna notifica dice quando VoiceOver ha finito, con VoiceOver la guida parla **a turni**: quando la persona preme
+      «Ascolta» nella finestra della guida; a fatto compiuto in un'altra finestra l'avviso lo dice VoiceOver stesso, in coda; senza VoiceOver
+      la guida parla da sé;
+    - **ogni frase ha il suo testo**, leggibile con VoiceOver e col braille (il riquadro della guida sull'iPhone e sull'iPad, la finestra
+      «Guida di ScaboPDF» sul Mac); l'ultima istruzione si ripete («Ripeti», il tocco magico; «Ascolta» sul Mac); la guida funziona anche
+      senza VoiceOver, con le frasi della sua variante;
+    - **le combinazioni di tasti e i gesti di VoiceOver si dicono solo dopo un errore, un'inazione o un'incertezza** (si presume che la
+      persona li conosca); lo strofinamento si spiega subito; i tasti dell'app si dicono sempre;
+    - **proposta al primo avvio, mai imposta**: sull'iPad e sull'iPhone dopo la scelta del tema, sul Mac all'avvio; a chi ha già l'app una
+      volta sola, al primo avvio dopo l'aggiornamento («Novità: una guida con la voce»). Si esce in ogni momento («Esci dalla guida», con la
+      conferma); si riapre dalle Impostazioni e, sul Mac, dal menu «Aiuto» (con ⌥⌘G per tornare alla guida). Se l'app si chiude a metà, al
+      riavvio la guida chiede se riprendere o chiudere; Esc rimanda la domanda;
+    - **il documento della guida** è un testo originale, scritto per la guida (nessun testo dei volumi, nessun nome d'autore o titolo): passa
+      dalla catena vera come ogni PDF e non resta nella libreria, salvo che la persona scelga di tenerlo; alla fine la guida rimette tutto
+      com'era (la dimensione del testo, i tag nati durante la guida, l'ultimo libro aperto) salvo quello che la persona sceglie di tenere;
+    - **la voce**: ElevenLabs, modello Eleven v4 (rilasciato a settembre 2026, non è un servizio in prova: la licenza commerciale del piano
+      vale), voce «Giulia», pochi tag; l'audio si genera una volta sola e viaggia dentro l'app, in AAC mono; l'app non si collega mai a
+      ElevenLabs né alla rete per la guida;
+    - **gli imprevisti** (azione sbagliata, nessuna azione, gesti nel momento sbagliato, uscita a metà, app chiusa e riaperta, rotazione,
+      dimensione cambiata mentre la guida parla, interruzioni dell'audio, VoiceOver spento o acceso a metà) ricevono una risposta calma e la
+      guida riprende il filo: al più due richiami per chi non agisce, al più due spiegazioni per errore.
+    Il copione, con le varianti per piattaforma e con o senza VoiceOver, è la fonte unica del testo: `app/ios/ScaboGuide/Sources/ScaboGuide/
+    Resources/COPIONE.md`. *[Attuazione: giro «tutorial guidato con voce», laboratorio `giro_tutorial_20261214_e7769d5`; il primo tempo con
+    una voce di sistema segnaposto, il secondo con l'audio definitivo. Nella prima stesura la guida non propone la sottolineatura con
+    VoiceOver, perché con VoiceOver le sottolineature non si offrono (§ 6): domanda aperta per il maintainer.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta
