@@ -333,6 +333,11 @@ Se si apre una schermata che il passo non chiede (Segnalibri, Cerca nel libro, i
 - iOS: Si è aperta un'altra schermata. Chiudila con Annulla, Chiudi o Indietro, e riprendiamo.
 - Mac: (niente)
 
+### `imprevisto.importazione_attesa`
+Sul Mac, se al momento di importare il documento della guida la finestra principale ha un foglio aperto o sta già importando un altro file.
+- iOS: (niente)
+- Mac: Prima di importare il documento della guida aspetto che la finestra principale sia libera: chiudi il foglio che vi è aperto, o lascia finire l'importazione in corso.
+
 ### `imprevisto.altra_scheda`
 Se, durante i passi della Home, si passa a un'altra scheda.
 - iOS: Ora sei in un'altra scheda. Torna alla Home per continuare la guida.

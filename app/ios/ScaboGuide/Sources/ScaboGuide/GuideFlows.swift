@@ -19,14 +19,16 @@ public enum GuideFlows {
         public static let reopened = "imprevisto.riaperta"
         public static let documentClosed = "imprevisto.documento_chiuso"
         public static let otherWindow = "imprevisto.finestra_aperta"
+        /// Sul Mac: l'importazione del documento della guida aspetta la finestra principale libera.
+        public static let importBlocked = "imprevisto.importazione_attesa"
         public static let otherTab = "imprevisto.altra_scheda"
         public static let voiceOverOff = "imprevisto.voiceover_spento"
         public static let voiceOverOn = "imprevisto.voiceover_acceso"
         public static let exit = "imprevisto.uscita"
         public static let importFailed = "importa.errore"
         public static let goodbye = "fine.saluto"
-        public static let all = [resume, reopened, documentClosed, otherWindow, otherTab, voiceOverOff, voiceOverOn, exit,
-                                 importFailed, goodbye]
+        public static let all = [resume, reopened, documentClosed, otherWindow, importBlocked, otherTab, voiceOverOff,
+                                 voiceOverOn, exit, importFailed, goodbye]
     }
 
     // MARK: - iPhone e iPad

@@ -107,7 +107,7 @@ public final class GuideEngine {
     /// Appena ripresa la guida dopo una riapertura dell'app: il documento chiuso si riapre senza avviso.
     private var resumingSilently = false
 
-    private enum Guard: Equatable { case otherTab, otherWindow, documentClosed }
+    private enum Guard: Equatable { case otherTab, otherWindow, documentClosed, importBlocked }
 
     public init(copione: Copione, platform: GuidePlatform, voiceOver: Bool, host: GuideHost,
                 speaker: GuideSpeaker, gate: GuideVoiceOverGate, clock: GuideClock? = nil,
@@ -307,7 +307,10 @@ public final class GuideEngine {
                 if queue.isEmpty && !stepDone && activeGuard == nil && !awaitingFinalChoices {
                     enqueue(instruction, .instruction)
                 }
-                queue.insert(Queued(clipId: GuideFlows.Clips.resume, kind: .notice), at: 0)
+                // Una volta sola, anche dopo più interruzioni di fila (quinta revisione: si accumulava).
+                if !queue.contains(where: { $0.clipId == GuideFlows.Clips.resume }) {
+                    queue.insert(Queued(clipId: GuideFlows.Clips.resume, kind: .notice), at: 0)
+                }
                 pump()
             }
 
@@ -445,6 +448,7 @@ public final class GuideEngine {
                 switch g {
                 case .otherTab: deliverNotice(GuideFlows.Clips.otherTab)
                 case .otherWindow: deliverNotice(GuideFlows.Clips.otherWindow)
+                case .importBlocked: deliverNotice(GuideFlows.Clips.importBlocked)
                 case .documentClosed:
                     // Dopo una riapertura dell'app il documento è chiuso per forza: si riapre senza dirlo.
                     if !resumingSilently { deliverNotice(GuideFlows.Clips.documentClosed) }
@@ -464,9 +468,13 @@ public final class GuideEngine {
                     queue.removeAll { $0.kind == .notice && $0.clipId == Self.noticeClip(for: g) }
                     if playing?.kind == .notice && playing?.clipId == Self.noticeClip(for: g) { stopPlaying(drop: true) }
                 }
-                if !stepDone {
-                    dropQueued(kinds: [.instruction])   // una volta sola, anche se «Ripeti» l'aveva già messa in coda
+                if !stepDone && playing?.kind != .instruction {
+                    // Una volta sola: anche se «Ripeti» l'aveva già messa in coda, e non se la si sta già dicendo (quinta
+                    // revisione).
+                    dropQueued(kinds: [.instruction])
                     enqueue(instruction, .instruction)
+                    // A turni, chi è tornato al posto in un'altra finestra sente da VoiceOver come tornare alla guida.
+                    if isTurnBased && !turnGranted { host.announceForTurn(GuideWording.turnHint) }
                 }
             }
         }
@@ -504,8 +512,12 @@ public final class GuideEngine {
             pendingTurnReminder = nil
             isPaused = false
             reminderTimer?.cancel()
-            dropQueued(kinds: [.instruction, .reminder, .notice])
-            if playing != nil && playing?.kind != .confirmation {
+            // Via istruzioni, promemoria e avvisi del passo; restano gli avvisi della guida stessa (VoiceOver cambiato, la
+            // ripresa: quinta revisione, «Riprendiamo la guida da qui» si perdeva se il passo si chiudeva subito).
+            queue.removeAll { $0.kind == .instruction || $0.kind == .reminder
+                || ($0.kind == .notice && !Self.durableNotices.contains($0.clipId)) }
+            if playing != nil && playing?.kind != .confirmation
+                && !(playing?.kind == .notice && Self.durableNotices.contains(playing?.clipId ?? "")) {
                 stopPlaying(drop: true)
             }
             if isTurnBased && !turnGranted {
@@ -547,6 +559,7 @@ public final class GuideEngine {
         case .otherTab: return GuideFlows.Clips.otherTab
         case .otherWindow: return GuideFlows.Clips.otherWindow
         case .documentClosed: return GuideFlows.Clips.documentClosed
+        case .importBlocked: return GuideFlows.Clips.importBlocked
         }
     }
 
@@ -560,10 +573,14 @@ public final class GuideEngine {
             // L'importazione parte solo dalla Home libera (terza revisione: partiva con la scelta dei file ancora aperta, o con
             // un'altra scheda davanti). Una volta chiesta, la sua schermata d'elaborazione e il lettore che si apre vanno bene.
             guard !actionRequested else { return nil }
+            // Il documento della guida già aperto (una ripresa dopo la registrazione): niente da bloccare, il passo è fatto
+            // (quinta revisione).
+            if obs.tourDocumentOpen { return nil }
             if case .otherTab = obs.screen { return .otherTab }
             // Se l'ospite dice che cosa blocca l'importazione, vale il suo giudizio (quarta revisione: sul Mac ogni finestra
-            // principale diversa dalla Home contava come «un'altra finestra», e la guida restava muta al passo «importa»).
-            if let can = obs.canStartImport { return can ? nil : .otherWindow }
+            // principale diversa dalla Home contava come «un'altra finestra», e la guida restava muta al passo «importa»); col suo
+            // avviso (quinta revisione: sul Mac l'avviso della finestra è vuoto, e la guida taceva).
+            if let can = obs.canStartImport { return can ? nil : .importBlocked }
             switch obs.screen {
             case .modal, .processing: return .otherWindow
             case .reader where !obs.tourDocumentOpen: return .otherWindow
@@ -613,9 +630,7 @@ public final class GuideEngine {
         }
         // Un avviso nuovo prende il posto degli avvisi in attesa, ma non di quelli che dicono un cambio di stato della guida
         // stessa (VoiceOver acceso o spento, la ripresa): quelli restano (quarta revisione: andavano persi).
-        let durable: Set<String> = [GuideFlows.Clips.voiceOverOn, GuideFlows.Clips.voiceOverOff, GuideFlows.Clips.resume,
-                                    GuideFlows.Clips.reopened]
-        queue.removeAll { $0.kind == .notice && !durable.contains($0.clipId) }
+        queue.removeAll { $0.kind == .notice && !Self.durableNotices.contains($0.clipId) }
         enqueue([clipId], .notice)
     }
 
@@ -834,8 +849,15 @@ public final class GuideEngine {
 
     private func show(_ text: String, clipId: String) {
         currentCaption = text
+        // Il promemoria in attesa di «Ascolta» vale solo finché il riquadro lo mostra (quinta revisione: dopo un traguardo
+        // «Ascolta» faceva sentire un promemoria vecchio).
+        if clipId != pendingTurnReminder { pendingTurnReminder = nil }
         host?.showCaption(text, clipId: clipId)
     }
+
+    /// Gli avvisi che dicono un cambio di stato della guida stessa: non li toglie né un avviso nuovo né un passo fatto.
+    private static let durableNotices: Set<String> = [GuideFlows.Clips.voiceOverOn, GuideFlows.Clips.voiceOverOff,
+                                                     GuideFlows.Clips.resume, GuideFlows.Clips.reopened]
 }
 
 /// Le parole fisse della guida fuori dal copione: pulsanti, schermate, avvisi di VoiceOver. Le stesse su iPhone, iPad e Mac.

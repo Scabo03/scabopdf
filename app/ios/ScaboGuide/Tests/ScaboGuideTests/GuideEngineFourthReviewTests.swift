@@ -141,6 +141,95 @@ final class GuideEngineFourthReviewTests: XCTestCase {
         XCTAssertEqual(Array(b.speaker.played.dropFirst(mark)), ["lettore.scorri.promemoria"])
     }
 
+    // MARK: - Quinta revisione
+
+    /// Mac senza VoiceOver: l'importazione bloccata (un foglio sulla Home) ha il suo avviso, detto dalla guida; poi parte.
+    func testMacBlockedImportIsSaidAndThenStarts() throws {
+        let b = try bench(.mac, false)
+        b.host.autoOpenReader = false
+        b.host.obs.screen = .home
+        b.host.obs.canStartImport = false
+        b.engine.start(snapshot: GuideSnapshot())
+        macToImport(b)
+        settle(b)
+        XCTAssertTrue(b.speaker.played.contains(GuideFlows.Clips.importBlocked))
+        XCTAssertFalse(b.host.performed.contains(.importTourDocument))
+        b.host.obs.canStartImport = true
+        b.engine.handle(.stateChanged)
+        settle(b)
+        XCTAssertTrue(b.host.performed.contains(.importTourDocument))
+    }
+
+    /// Mac con VoiceOver: dentro il turno d'ascolto l'avviso dell'importazione bloccata lo dice la voce della guida (la persona
+    /// sta ascoltando); poi il turno si chiude, e al ritorno libero VoiceOver dice come tornare alla guida.
+    func testMacBlockedImportWithVoiceOverIsSaidThenTheWayBackIsAnnounced() throws {
+        let b = try bench(.mac, true)
+        b.host.autoOpenReader = false
+        b.host.obs.screen = .home
+        b.host.obs.canStartImport = false
+        b.engine.start(snapshot: GuideSnapshot())
+        b.engine.handle(.listenRequested)
+        macToImport(b)
+        settle(b)
+        XCTAssertTrue(b.speaker.played.contains(GuideFlows.Clips.importBlocked))
+        XCTAssertFalse(b.host.performed.contains(.importTourDocument))
+        let before = b.host.announcements.count
+        b.host.obs.canStartImport = true
+        b.engine.handle(.stateChanged)
+        XCTAssertEqual(b.host.announcements.count, before + 1)
+        XCTAssertEqual(b.host.announcements.last, GuideWording.turnHint)
+    }
+
+    /// Il documento della guida già aperto al passo «importa» (una ripresa): la guardia non vale, anche se l'ospite dice che
+    /// l'importazione sarebbe bloccata.
+    func testTourDocumentAlreadyOpenAtImportIsNotBlocked() throws {
+        let b = try bench(.mac, false)
+        b.host.obs.screen = .reader
+        b.host.obs.tourDocumentOpen = true
+        b.host.obs.canStartImport = false
+        b.engine.resume(GuideProgress(stepId: "importa", snapshot: GuideSnapshot(values: ["documento": "d"]), startedAt: Date()))
+        settle(b)
+        XCTAssertNotEqual(b.engine.currentStepId, "importa", "il passo è fatto: si va avanti")
+        XCTAssertFalse(b.speaker.played.contains(GuideFlows.Clips.importBlocked))
+    }
+
+    /// Mac con VoiceOver: dopo un traguardo «Ascolta» non fa sentire il promemoria vecchio.
+    func testMacListenAfterAMilestoneDoesNotPlayAStaleReminder() throws {
+        let b = try bench(.mac, true)
+        b.host.obs.screen = .reader
+        b.host.obs.tourDocumentOpen = true
+        b.engine.resume(GuideProgress(stepId: "lettore.nota", snapshot: GuideSnapshot(), startedAt: Date()))
+        b.engine.handle(.listenRequested)
+        settle(b)
+        b.clock.advance(26)
+        XCTAssertEqual(b.host.captions.last, "lettore.nota.promemoria")
+        b.host.obs.readerFocusIsNote = true
+        b.engine.handle(.stateChanged)
+        b.engine.handle(.listenRequested)
+        settle(b)
+        let mark = b.speaker.played.count
+        b.engine.handle(.listenRequested)
+        settle(b)
+        XCTAssertFalse(Array(b.speaker.played.dropFirst(mark)).contains("lettore.nota.promemoria"),
+                       "\(Array(b.speaker.played.dropFirst(mark)))")
+    }
+
+    /// Più interruzioni di fila con la domanda d'uscita aperta: «Riprendiamo» una volta sola.
+    func testResumeNoticeIsNotDuplicated() throws {
+        let b = try bench(.ipad, true)
+        b.engine.start(snapshot: GuideSnapshot())
+        walk(b, to: "lettore.dimensione")
+        b.engine.hold()
+        for _ in 0..<3 {
+            b.engine.handle(.interruption(began: true))
+            b.engine.handle(.interruption(began: false))
+        }
+        let mark = b.speaker.played.count
+        b.engine.release()
+        settle(b)
+        XCTAssertEqual(Array(b.speaker.played.dropFirst(mark)).filter { $0 == GuideFlows.Clips.resume }.count, 1)
+    }
+
     /// iPad: VoiceOver spento con una finestra inattesa aperta in un passo che vale solo con VoiceOver: si sentono l'avviso di
     /// VoiceOver e quello della finestra (prima il secondo cancellava il primo).
     func testVoiceOverOffOutOfPlaceInAStepThatNoLongerAppliesKeepsBothNotices() throws {
