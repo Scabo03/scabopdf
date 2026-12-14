@@ -22,7 +22,8 @@ final class GuidePanelView: UIView {
     /// Il testo della frase scorre quando non ci sta: il riquadro è alto al più il 45 per cento dello schermo, e una frase lunga
     /// sull'iPhone in orizzontale, o col testo molto grande, restava tagliata per chi legge con gli occhi (revisione del giro).
     private let captionScroll = UIScrollView()
-    /// L'altezza minima del testo visibile: due righe del carattere attuale (si aggiorna col testo dinamico).
+    /// L'altezza minima del testo visibile quando la frase ha almeno due righe: due righe del carattere attuale (si aggiorna col
+    /// testo dinamico); una frase di una riga resta di una riga.
     private lazy var captionMinHeight = captionScroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
     let repeatButton = UIButton(configuration: .bordered())
     let exitButton = UIButton(configuration: .bordered())
@@ -67,6 +68,7 @@ final class GuidePanelView: UIView {
         // Nessuno spazio automatico dalla zona sicura: nel lettore il riquadro sta proprio nella fascia che il lettore gli lascia
         // libera in fondo, e lo scorrimento avrebbe ricevuto uno spazio vuoto alto quanto lui (settima revisione).
         captionScroll.contentInsetAdjustmentBehavior = .never
+        captionScroll.automaticallyAdjustsScrollIndicatorInsets = false
         captionLabel.translatesAutoresizingMaskIntoConstraints = false
         // L'etichetta resta alta quanto il suo testo (sopra l'altezza minima di due righe, priorità 745): una frase di una riga
         // non si allunga su due (settima revisione).
@@ -137,7 +139,7 @@ final class GuidePanelView: UIView {
 
     /// Con il testo molto grande i due pulsanti vanno uno sotto l'altro (niente testo tagliato), ma non quando l'altezza è compatta
     /// (l'iPhone in orizzontale): lì la larghezza basta per affiancarli, e impilati lasciavano al testo della frase una riga sola
-    /// (misura del giro). Il testo ha sempre almeno due righe del suo carattere.
+    /// (misura del giro). Il testo visibile tiene almeno due righe del suo carattere, quando la frase ne ha almeno due.
     private func updateButtonAxis() {
         let large = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         buttons.axis = large && traitCollection.verticalSizeClass != .compact ? .vertical : .horizontal

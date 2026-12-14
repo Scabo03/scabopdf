@@ -243,11 +243,11 @@ final class GuideEngineFirstMentionTests: XCTestCase {
         XCTAssertNil(GuideEngine.secondsUntilScrubIsNamed(in: short), "la forma breve non conta")
     }
 
-    /// Una frase .prima fermata prima del nome (qui da «Ripeti») non ha ancora nominato lo scrub: si ridice nella forma completa,
-    /// e solo detta fino in fondo conta (settima revisione: la frase contava come sentita appena partita).
+    /// Una frase .prima fermata prima del nome non conta come «sentita»: se poi lo scrub lo nomina per intero un'altra frase (qui il
+    /// promemoria), «Ripeti» ridice la prima frase nella forma breve (settima e ottava revisione: col codice di prima la frase
+    /// contava come sentita appena partita, e tornava completa).
     func testFirstMentionStoppedBeforeTheNameIsNotRememberedAsHeard() throws {
         let b = try GuideBench(platform: .ipad, voiceOver: true)
-        b.gate.automatic = false
         b.host.obs.screen = .reader
         b.host.obs.tourDocumentOpen = true
         b.host.obs.readerContainer = .interface
@@ -255,18 +255,26 @@ final class GuideEngineFirstMentionTests: XCTestCase {
         var n = 0
         while b.speaker.currentId != "lettore.ritorno.istruzione" + prima && n < 10 {
             n += 1
-            if b.gate.isWaiting { b.gate.open() } else if b.speaker.isPlaying { b.speaker.finishCurrent() }
+            b.speaker.finishCurrent()
         }
         XCTAssertEqual(b.speaker.currentId, "lettore.ritorno.istruzione" + prima)
-        // «Ripeti» subito, prima del nome: la frase si ferma e torna in testa; detta fino in fondo, il nome conta.
+        // Fermata due volte da VoiceOver nel primo secondo, prima del nome: la seconda volta non si ridice più.
+        b.clock.advance(1)
+        b.engine.handle(.voiceOverActivity)
+        b.clock.advance(0.05)
+        XCTAssertEqual(b.speaker.currentId, "lettore.ritorno.istruzione" + prima, "ridetta una volta")
+        b.clock.advance(1)
+        b.engine.handle(.voiceOverActivity)
+        b.clock.advance(0.05)
+        XCTAssertNil(b.speaker.currentId)
+        // Il silenzio: il promemoria, nella forma completa (lo scrub non è ancora stato nominato), detto fino in fondo.
+        b.clock.advance(30)
+        XCTAssertEqual(b.speaker.currentId, "lettore.ritorno.promemoria" + prima, "storia: \(b.speaker.played)")
+        b.speaker.finishCurrent()
+        // «Ripeti»: l'istruzione, fermata prima del nome, torna nella forma breve.
         b.engine.handle(.repeatRequested)
-        n = 0
-        while (b.gate.isWaiting || b.speaker.isPlaying) && n < 10 {
-            n += 1
-            if b.gate.isWaiting { b.gate.open() } else { b.speaker.finishCurrent() }
-        }
-        XCTAssertEqual(firstMentions(b), ["lettore.ritorno.istruzione" + prima, "lettore.ritorno.istruzione" + prima],
-                       "la frase fermata prima del nome si ridice completa: lo scrub non è ancora stato nominato; storia: \(b.speaker.played)")
+        b.drain()
+        XCTAssertEqual(b.speaker.played.last, "lettore.ritorno.istruzione", "storia: \(b.speaker.played)")
     }
 
     /// VoiceOver acceso a metà (dopo i passi dei contenitori, che senza VoiceOver non ci sono): l'istruzione rifatta nella variante

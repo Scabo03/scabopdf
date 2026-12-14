@@ -709,7 +709,7 @@ public final class GuideEngine {
 
     /// La forma completa dello scrub, come la dice il copione nella prima spiegazione e nelle frasi `.prima`.
     public static let scrubFullForm = "strofinamento a due dita, detto anche scrub"
-    /// Senza il file audio (le prove con la voce finta): una voce più lenta della più lenta misurata nell'audio della guida (giro
+    /// Senza il file audio (una frase assente dal manifesto): una voce più lenta della più lenta misurata nell'audio della guida (giro
     /// del 14 dicembre 2026: da 12,8 a 16,6 caratteri al secondo, da 13,4 nelle frasi con la forma completa).
     static let slowestCharactersPerSecond = 12.0
     /// Il margine dopo il punto stimato del nome, con la durata vera del file (settima revisione: con 0,4 secondi la stima resta

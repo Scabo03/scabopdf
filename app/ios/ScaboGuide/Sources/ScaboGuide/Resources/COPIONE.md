@@ -31,8 +31,8 @@ Le scelte di scrittura (dal maintainer, 14 dicembre 2026):
 - Lo scrub ha la forma completa solo la prima volta che la guida lo nomina, in `lettore.zeta.istruzione`: «lo strofinamento
   a due dita, detto anche scrub». Da lì in poi è solo «scrub», in tutte le frasi che vengono dopo. Le frasi che possono essere
   le prime a nominarlo (dopo una ripresa della guida, con VoiceOver acceso a metà, o quando la prima spiegazione è stata
-  interrotta prima del nome) hanno la loro versione `.prima` con la forma completa e il gesto spiegato (correzione del
-  maintainer, 14 dicembre 2026). Una frase sentita nella versione `.prima`, ripetuta, si ridice uguale.
+  interrotta prima del nome) hanno la loro versione `.prima` con la forma completa; le istruzioni e i promemoria anche col gesto
+  spiegato (correzione del maintainer, 14 dicembre 2026). Una frase sentita nella versione `.prima`, ripetuta, si ridice uguale.
 - Dove stanno le cose: ogni passo dice com'è fatto lo schermo e dove sta ogni cosa, in alto, in basso, a sinistra, a destra e
   in che ordine; con VoiceOver anche l'ordine in cui VoiceOver le legge (correzione del maintainer, 14 dicembre 2026). Le
   posizioni sono misurate sull'interfaccia vera, senza VoiceOver, su iPhone e iPad in verticale e in orizzontale e sul Mac

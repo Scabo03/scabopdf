@@ -1996,8 +1996,8 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     - **lo scrub si nomina per intero una volta sola** (correzione del maintainer, 14 dicembre 2026): la prima frase che lo nomina dice
       «lo strofinamento a due dita, detto anche scrub», tutte quelle dopo solo «scrub». Nel percorso normale è la prima spiegazione;
       dopo una ripresa della guida, con VoiceOver acceso a metà o con la prima spiegazione interrotta prima del nome, la prima frase
-      che lo nomina è un'altra, e la guida ne dice la versione completa, col gesto spiegato (le frasi `.prima` del copione); una frase
-      già sentita in quella forma, ripetuta, si ridice uguale;
+      che lo nomina è un'altra, e la guida ne dice la versione completa (le frasi `.prima` del copione; nelle istruzioni e nei
+      promemoria anche col gesto spiegato); una frase già sentita in quella forma, ripetuta, si ridice uguale;
     - **ogni passo dice com'è fatto lo schermo e dove sta ogni cosa** (correzione del maintainer, 14 dicembre 2026): in alto, in basso, a
       sinistra, a destra e in che ordine, anche e soprattutto con VoiceOver (con l'ordine in cui VoiceOver legge): la Home, il lettore con
       la barra dei comandi e il testo, la finestra del segnalibro, il riquadro della guida, le Impostazioni e, sul Mac, le finestre e la
