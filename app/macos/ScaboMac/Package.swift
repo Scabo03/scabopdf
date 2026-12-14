@@ -55,6 +55,9 @@ let package = Package(
         // La catena condivisa con l'iPad (estrazione con le cure, risorse visive, corpo): riusata, mai duplicata.
         .package(path: "../../ios/ScaboChain"),
         .package(path: "../../ios/ScaboPageStructure"),
+        // La guida con la voce (decisione 47): copione, motore e voce condivisi con l'iPad; l'ospite del Mac sta in
+        // ScaboMacLettura (`Guida/`).
+        .package(path: "../../ios/ScaboGuide"),
     ],
     targets: [
         // llama.cpp, release ufficiale b11429 (ggml-org), impronta verificata contro quella pubblicata da
@@ -86,6 +89,7 @@ let package = Package(
             dependencies: [
                 .product(name: "ScaboCore", package: "ScaboCore"),
                 .product(name: "ScaboChain", package: "ScaboChain"),
+                .product(name: "ScaboGuide", package: "ScaboGuide"),
             ]
         ),
         .executableTarget(
@@ -102,6 +106,7 @@ let package = Package(
                 "ScaboMacLettura",
                 .product(name: "ScaboCore", package: "ScaboCore"),
                 .product(name: "ScaboChain", package: "ScaboChain"),
+                .product(name: "ScaboGuide", package: "ScaboGuide"),
             ]
         ),
         .testTarget(

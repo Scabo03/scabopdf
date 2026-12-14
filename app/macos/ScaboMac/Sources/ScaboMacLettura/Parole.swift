@@ -10,6 +10,7 @@
 import Foundation
 import ScaboChain
 import ScaboCore
+import ScaboGuide
 
 public enum Parole {
     // La lettura (il nome del gruppo è quello del disegno, DISEGNO_LETTURA_MAC § 2.2)
@@ -92,6 +93,16 @@ public enum Parole {
     public static let chiudiFinestra = "Chiudi la finestra"
     public static let riduci = "Riduci a icona"
 
+    // La guida con la voce (decisione 47): il menu «Aiuto» e le Impostazioni. Le parole della guida stanno in ScaboGuide
+    // (`GuideWording`), le stesse dell'iPad.
+    public static let menuAiuto = "Aiuto"
+    public static let guidaApri = GuideWording.macMenuOpen
+    public static let guidaTorna = GuideWording.macMenuBack
+    public static let guidaAscolta = GuideWording.macMenuRepeat
+    public static let impostazioniGuida = GuideWording.settingsSection
+    public static let impostazioniGuidaApri = GuideWording.settingsOpen
+    public static let impostazioniGuidaSpiegazione = GuideWording.settingsFooter
+
     /// Tutte le frasi fisse di questo file (per il test anti-gergo).
     public static var tutteLeFrasiFisse: [String] {
         [gruppoTesto, menuLettura, vaiNotaRichiamo, titoloSuccessivo, titoloPrecedente, saltaRisorsa, elencoLibri,
@@ -104,6 +115,7 @@ public enum Parole {
          diagnosticaDiarioAcceso("diario_20261112_120000.txt"), diagnosticaMostraCartella, diagnosticaEsporta,
          diagnosticaEsportaNessuno, diagnosticaEsportaFatto, diagnosticaEsportaProblema,
          diagnosticaProveTitolo, diagnosticaProveSpiegazione, diagnosticaFinestraPiccola,
-         diagnosticaApriLibroDiProva, diagnosticaIstruzioni, diagnosticaChiudi]
+         diagnosticaApriLibroDiProva, diagnosticaIstruzioni, diagnosticaChiudi,
+         menuAiuto, guidaApri, guidaTorna, guidaAscolta, impostazioniGuida, impostazioniGuidaApri, impostazioniGuidaSpiegazione]
     }
 }

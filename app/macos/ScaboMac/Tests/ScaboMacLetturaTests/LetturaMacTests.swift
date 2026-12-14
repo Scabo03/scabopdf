@@ -521,7 +521,9 @@ final class LetturaMacTests: XCTestCase {
     func test_menu_vociEScorciatoie_senzaTastoVO() {
         let barra = MenuPrincipale.barra(comandi: ComandiFinti())
         let titoli = barra.items.compactMap { $0.submenu?.title }
-        XCTAssertEqual(titoli, [Parole.nomeApp, Parole.menuArchivio, Parole.menuLibro, Parole.menuLettura, Parole.menuFinestra])
+        // Dal giro «tutorial guidato con voce» (decisione 47) anche il menu «Aiuto», con la guida.
+        XCTAssertEqual(titoli, [Parole.nomeApp, Parole.menuArchivio, Parole.menuLibro, Parole.menuLettura, Parole.menuFinestra,
+                                Parole.menuAiuto])
         let lettura = try! XCTUnwrap(barra.items.first { $0.submenu?.title == Parole.menuLettura }?.submenu)
         let voci = lettura.items.filter { !$0.isSeparatorItem }
         XCTAssertEqual(voci.map(\.title), MenuPrincipale.vociLettura.map(\.titolo))

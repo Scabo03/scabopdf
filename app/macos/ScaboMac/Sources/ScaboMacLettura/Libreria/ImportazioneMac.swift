@@ -96,6 +96,23 @@ public final class ImportazioneMac {
         importa(coda.removeFirst())
     }
 
+    /// La GUIDA (decisione 47): chi aspetta l'identità del libro importato per la guida (o `nil` se l'importazione non riesce).
+    private var richiestaGuida: ((String?) -> Void)?
+
+    /// La guida importa il suo documento con la catena vera — la stessa elaborazione, registrazione e apertura di ogni PDF —
+    /// ma senza la domanda «Libro già presente»: lavora sempre su una copia sua, e alla fine la toglie o la tiene secondo la
+    /// scelta. `registrato` riceve l'identità del libro, o `nil`.
+    public func importaPerLaGuida(_ url: URL, nome: String, registrato: @escaping (String?) -> Void) {
+        guard presentatore != nil, !occupato,
+              let copia = LibraryService.copyIntoTemporary(url, ext: "pdf") else { registrato(nil); return }
+        occupato = true
+        richiestaGuida = registrato
+        DocumentIdentity.existingDocuments(matchingFileAt: copia, service: service) { [weak self] sha, _ in
+            guard let self else { try? FileManager.default.removeItem(at: copia); registrato(nil); return }
+            self.elabora(copia: copia, nome: nome, isAkn: false, sha: sha)
+        }
+    }
+
     /// Importa il file `url` (scelto dall'utente: pannello, trascinamento, «Apri con»).
     public func importa(_ url: URL) {
         guard let presentatore else { return }
@@ -176,6 +193,8 @@ public final class ImportazioneMac {
                 try? FileManager.default.removeItem(at: copia)
                 self.occupato = false
                 if case .failure(let messaggio) = esito { self.presentatore?.mostraErrore(messaggio) }
+                self.richiestaGuida?(nil)
+                self.richiestaGuida = nil
                 return
             }
             let provenienza = estrattore.flatMap { self.scansioni?.provenienza(di: $0) }
@@ -188,6 +207,8 @@ public final class ImportazioneMac {
                 guard let self else { return }
                 if let provenienza, provenienza.pagineLette > 0 { self.libreria.provenienze.registra(provenienza, per: r.document.id) }
                 self.libreria.avvisa()
+                self.richiestaGuida?(r.document.id)
+                self.richiestaGuida = nil
                 let apri = { [weak self] in
                     guard let self else { return }
                     self.presentatore?.apriLettura(

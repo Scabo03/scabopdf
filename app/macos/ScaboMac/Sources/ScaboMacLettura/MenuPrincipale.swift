@@ -17,6 +17,12 @@ import AppKit
     /// Il pannello «Diagnostica» (giro «ScaboPDF per Mac su TestFlight», 2026-11-12): la voce si vede solo se le Impostazioni lo
     /// chiedono (`PreferenzeDiagnostica.mostrata`).
     func mostraDiagnostica(_ sender: Any?)
+    /// La guida con la voce (decisione 47), dal menu «Aiuto»: comincia (o, in corso, viene davanti).
+    @objc optional func mostraGuida(_ sender: Any?)
+    /// ⌥⌘G: la finestra della guida davanti, col fuoco su «Ascolta».
+    @objc optional func tornaAllaGuida(_ sender: Any?)
+    /// La frase della guida in attesa (con VoiceOver) o l'istruzione, di nuovo.
+    @objc optional func ascoltaLaGuida(_ sender: Any?)
 }
 
 public enum MenuPrincipale {
@@ -110,6 +116,17 @@ public enum MenuPrincipale {
             m.addItem(.separator())
             m.addItem(withTitle: Parole.riduci, action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
             NSApp?.windowsMenu = m
+        }
+        // La guida con la voce (decisione 47). ⌥⌘G: nessun tasto di VoiceOver (che vuole Control e Opzione insieme), nessun
+        // comando del sistema o della lettura.
+        menu(Parole.menuAiuto) { m in
+            aggiungi(m, Voce(titolo: Parole.guidaApri, tasto: "", modificatori: [],
+                             selettore: #selector(ComandiApp.mostraGuida(_:))), verso: comandi)
+            aggiungi(m, Voce(titolo: Parole.guidaTorna, tasto: "g", modificatori: [.command, .option],
+                             selettore: #selector(ComandiApp.tornaAllaGuida(_:))), verso: comandi)
+            aggiungi(m, Voce(titolo: Parole.guidaAscolta, tasto: "", modificatori: [],
+                             selettore: #selector(ComandiApp.ascoltaLaGuida(_:))), verso: comandi)
+            NSApp?.helpMenu = m
         }
         return barra
     }

@@ -28,6 +28,14 @@
 //    --apri-primo             apre all'avvio il primo libro dell'elenco della Home (misure di tempi e memoria)
 //    --raggio-finestra <n>    i figli finestrati con una finestra di 2n+1 elementi invece di 401 (prove d'orecchio e test da fuori)
 //    -ScaboMacProvaPannello   la prova del laboratorio sul pannello (giro del 2026-10-16), poi l'app si chiude
+//    La GUIDA con la voce (decisione 47, giro «tutorial guidato con voce», 14 dicembre 2026). Con uno qualunque degli argomenti
+//    di prova qui sopra la proposta della guida e la domanda della ripresa non compaiono (i test e le misure non vedono domande),
+//    salvo con --guida-proposta. Per le prove della guida:
+//    --guida-azzera           la guida riparte da zero (nessuna proposta fatta, nessuna guida a metà)
+//    --guida-avvia            la guida parte da sola, un secondo dopo l'avvio
+//    --guida-proposta         la proposta compare anche con gli argomenti di prova
+//    --guida-voce-veloce      la voce finta e breve (nessun audio)
+//    --guida-traccia <percorso>  una riga per ogni fatto della guida (frasi, passi, cancello), in quel file
 //
 import AppKit
 import Combine
@@ -70,7 +78,7 @@ struct ModelliEOfficinaView: View {
 }
 
 @main
-final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp {
+final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItemValidation {
 
     static func main() {
         let app = NSApplication.shared
@@ -106,6 +114,9 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp {
     /// L'ultima richiesta d'apertura per libro e in assoluto (la preparazione gira su un filo a parte).
     private var richiesteDiApertura: [String: UUID] = [:]
     private var ultimaRichiesta: UUID?
+    /// La guida con la voce (decisione 47).
+    private var guida: GuidaMac!
+    private var tracciaGuida: FileHandle?
 
     private func argomento(_ nome: String) -> String? {
         guard let i = argomenti.firstIndex(of: nome), i + 1 < argomenti.count else { return nil }
@@ -190,6 +201,7 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp {
         NSApp.activate(ignoringOtherApps: true)
         // I libri importati prima dell'impronta la ricevono in sottofondo, come sull'iPad.
         DocumentIdentity.fingerprintMissingDocumentsInBackground(service: service)
+        preparaGuida()
         pronto = true
 
         if argomenti.contains("--libro-di-prova") {
@@ -208,6 +220,7 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp {
             if FileManager.default.fileExists(atPath: url.path) || (try? LibroSintetico.scriviScansioneRuotata(in: url)) != nil { fileInArrivo.append(url) }
         }
         if let p = argomento("--importa") { fileInArrivo.append(URL(fileURLWithPath: p)) }
+        let utenteEsistente = !libreria.libri().isEmpty
         if !fileInArrivo.isEmpty {
             importazione.importa(fileInArrivo)
             fileInArrivo.removeAll()
@@ -217,6 +230,64 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp {
             // Riapertura all'avvio (§ 2.5): l'ultimo libro lasciato aperto, solo se la sua lettura in cache si apre; mai una
             // rielaborazione all'avvio, come l'iPad.
             importazione.riapriAllAvvio(ultimo)
+        }
+        // La guida: in prova parte da sola; altrimenti la ripresa (se era a metà) o, una volta sola, la proposta.
+        if argomenti.contains("--guida-avvia") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in MainActor.assumeIsolated { self?.guida.avvia() } }
+        } else {
+            guida.controllaAllAvvio(utenteEsistente: utenteEsistente, proposteSospese: proposteDellaGuidaSospese)
+        }
+    }
+
+    // MARK: La guida con la voce (decisione 47)
+
+    /// Gli argomenti dei test e delle misure: con uno di questi la guida non propone nulla all'avvio (salvo --guida-proposta).
+    private static let argomentiDiProva = ["--libreria-di-prova", "--libreria-di-prova-continua", "--libro-di-prova",
+                                           "--scansione-di-prova", "--scansione-ruotata-di-prova", "--importa", "--descrivi-in",
+                                           "--diario", "--apri-primo", "--raggio-finestra", "-ScaboMacProvaPannello"]
+
+    private var proposteDellaGuidaSospese: Bool {
+        if argomenti.contains("--guida-proposta") { return false }
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return true }
+        return Self.argomentiDiProva.contains { argomenti.contains($0) }
+    }
+
+    @MainActor private func preparaGuida() {
+        guida = GuidaMac(libreria: libreria, importazione: importazione, app: self)
+        if argomenti.contains("--guida-voce-veloce") { guida.voceVeloce = true }
+        if argomenti.contains("--guida-azzera") {
+            for k in [GuidaMac.Chiavi.progresso, GuidaMac.Chiavi.proposta, GuidaMac.Chiavi.completata] { libreria.prefs.setItem(k, "") }
+        }
+        if let p = argomento("--guida-traccia") {
+            FileManager.default.createFile(atPath: p, contents: nil)
+            tracciaGuida = FileHandle(forWritingAtPath: p)
+            let inizio = Date()
+            guida.traccia = { [weak self] riga in
+                let ms = Int(Date().timeIntervalSince(inizio) * 1000)
+                self?.tracciaGuida?.write(Data("\(ms) \(riga)\n".utf8))
+            }
+        }
+    }
+
+    @objc func mostraGuida(_ sender: Any?) {
+        MainActor.assumeIsolated { guida.avvia() }
+    }
+
+    @objc func tornaAllaGuida(_ sender: Any?) {
+        MainActor.assumeIsolated { guida.tornaAllaGuida() }
+    }
+
+    @objc func ascoltaLaGuida(_ sender: Any?) {
+        MainActor.assumeIsolated { guida.ascolta() }
+    }
+
+    /// «Torna alla guida» e «Ascolta la guida» valgono solo a guida in corso; le altre voci dell'app sempre.
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        MainActor.assumeIsolated {
+            if menuItem.action == #selector(tornaAllaGuida(_:)) || menuItem.action == #selector(ascoltaLaGuida(_:)) {
+                return guida?.attiva ?? false
+            }
+            return true
         }
     }
 
@@ -387,6 +458,7 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp {
                 impostazioni?.quandoCambianoLeNote = { [weak self] in self?.letture.forEach { $0.aggiornaImpostazioni() } }
                 // La scelta della diagnostica: la voce del menu «Finestra» compare o sparisce; nascondendola, il diario si spegne
                 // e il pannello si chiude (nessuno strumento resta acceso senza che si veda).
+                impostazioni?.quandoApreLaGuida = { [weak self] in self?.guida.avvia() }
                 impostazioni?.quandoCambiaLaDiagnostica = { [weak self] si in
                     guard let self else { return }
                     MenuPrincipale.voceDiagnostica(in: NSApp.mainMenu)?.isHidden = !si
@@ -470,4 +542,11 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp {
         if ProvaPannello.richiesta { ProvaPannello.esegui(catalog: catalog) }
         return PanelViewModel(service: service, announcer: VoiceOverAnnouncer(), problemaCatalogo: problema)
     }
+}
+
+/// Ciò che la guida chiede all'app: la Home, le finestre di lettura aperte.
+extension ScaboMacApp: AppPerLaGuida {
+    var finestraHome: NSWindow? { home?.window }
+    var finestreDiLettura: [FinestraLettura] { letture }
+    func mostraLaHome() { mostraHome(nil) }
 }

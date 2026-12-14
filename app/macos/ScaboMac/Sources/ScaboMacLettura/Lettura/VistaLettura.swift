@@ -304,6 +304,7 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
             if provaASecco { ultimoBersaglioProva = t } else {
                 diario.registra(i, "azione:\(Self.codiceDiario(a))")
                 spostaFuoco(a: t)
+                if case .goToCall = a { NotificationCenter.default.post(name: GuidaEventi.richiamo, object: self) }
             }
             return true
         case .addBookmark, .editBookmark, .removeBookmark, .extractVisualResource, .elementTools:
@@ -355,7 +356,12 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         if !segnali.isEmpty, !provaASecco, !descrizioneInCorso { suonatore?(segnali) }
         if let p = precedente { setNeedsDisplay(rettangolo(p)) }
         setNeedsDisplay(rettangolo(i))
-        if !provaASecco, !descrizioneInCorso { quandoCambiaIlFuoco?(i) }
+        if !provaASecco, !descrizioneInCorso {
+            quandoCambiaIlFuoco?(i)
+            // La guida (decisione 47) conta i passi e sente VoiceOver arrivare; quando la guida non c'è nessuno ascolta.
+            NotificationCenter.default.post(name: GuidaEventi.fuoco, object: self,
+                                            userInfo: ["indice": i, "origine": origine.rawValue])
+        }
     }
 
     /// Sposta il fuoco per programma o da tastiera — azioni, menu, ⌘J, titoli, frecce; e i salti delle tappe dopo (risultati
@@ -473,7 +479,12 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         guard let f = fuoco, let t = modello.noteCallJumpTarget(from: f) else {
             annuncia(ReadingSpeech.noNoteOrCallToReach); return false
         }
-        spostaFuoco(a: t); return true
+        spostaFuoco(a: t)
+        let ruolo = segmento(f).role
+        if ruolo == "NOTE" || ruolo == "NOTE_CONTINUATION" {
+            NotificationCenter.default.post(name: GuidaEventi.richiamo, object: self)   // la guida (decisione 47)
+        }
+        return true
     }
     /// Titolo successivo o precedente (qualsiasi livello).
     @discardableResult public func titolo(avanti: Bool) -> Bool {

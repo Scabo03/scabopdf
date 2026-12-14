@@ -22,6 +22,9 @@ public final class FinestraImpostazioni: NSWindowController {
     public var quandoCambianoLeNote: (() -> Void)?
     /// Chiamata quando cambia «Mostra la diagnostica nel menu Finestra»: l'app mostra o nasconde la voce del menu «Finestra».
     public var quandoCambiaLaDiagnostica: ((Bool) -> Void)?
+    /// «Apri la guida di ScaboPDF» (decisione 47): l'app avvia la guida.
+    public var quandoApreLaGuida: (() -> Void)?
+    let guida = NSButton(title: Parole.impostazioniGuidaApri, target: nil, action: nil)
 
     public init(prefs: KeyValueStore) {
         self.prefs = prefs
@@ -55,6 +58,16 @@ public final class FinestraImpostazioni: NSWindowController {
         let spiegazioneNote = NSTextField(wrappingLabelWithString: Parole.noteAVoceSpiegazione)
         spiegazioneNote.preferredMaxLayoutWidth = 470
         viste += [note, spiegazioneNote]
+        // La guida con la voce (decisione 47): si riapre da qui o dal menu «Aiuto».
+        let titoloGuida = NSTextField(labelWithString: Parole.impostazioniGuida)
+        titoloGuida.font = .boldSystemFont(ofSize: 13)
+        titoloGuida.setAccessibilityRole(.staticText)
+        guida.target = self
+        guida.action = #selector(apriGuida(_:))
+        guida.setAccessibilityIdentifier("impostazioni.guida")
+        let spiegazioneGuida = NSTextField(wrappingLabelWithString: Parole.impostazioniGuidaSpiegazione)
+        spiegazioneGuida.preferredMaxLayoutWidth = 470
+        viste += [titoloGuida, guida, spiegazioneGuida]
         let titoloSviluppo = NSTextField(labelWithString: Parole.impostazioniSviluppo)
         titoloSviluppo.font = .boldSystemFont(ofSize: 13)
         titoloSviluppo.setAccessibilityRole(.staticText)
@@ -71,8 +84,16 @@ public final class FinestraImpostazioni: NSWindowController {
         pila.spacing = 8
         pila.setCustomSpacing(16, after: spiegazione)
         pila.setCustomSpacing(16, after: spiegazioneNote)
+        pila.setCustomSpacing(16, after: spiegazioneGuida)
         pila.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
         w.contentView = pila
+        // Con la sezione della guida il contenuto è più alto: la finestra prende l'altezza che serve.
+        w.setContentSize(NSSize(width: 520, height: max(360, pila.fittingSize.height)))
+    }
+
+    @objc func apriGuida(_ sender: Any?) {
+        window?.close()
+        quandoApreLaGuida?()
     }
 
     required init?(coder: NSCoder) { fatalError("non si usa") }
