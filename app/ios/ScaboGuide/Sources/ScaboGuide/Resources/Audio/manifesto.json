@@ -2,29 +2,29 @@
   "versione" : 1,
   "voci" : {
     "benvenuto.comandi__ipad-novo.m4a" : {
-      "durataMs" : 14480,
-      "impronta" : "0ebf5e113d395a2a07c0d1839d83c912e497d003b15f02592916d2738b4754c8",
+      "durataMs" : 14240,
+      "impronta" : "2855b99da9e28c2f4408f04f86691c1fdca1261d8f9e9a18bb0a44bba1303269",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "benvenuto.comandi__ipad-vo.m4a" : {
-      "durataMs" : 24320,
-      "impronta" : "0e3cdd9b5db068013927a9c7db1b502d65ee3687cdb74f6992ffa543128080a0",
+      "durataMs" : 21760,
+      "impronta" : "882115b6506d3a18e6c10c53248c088badd94121dde1b3c6df3653745cb68a8f",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "benvenuto.comandi__iphone-novo.m4a" : {
-      "durataMs" : 15680,
-      "impronta" : "2a47a2f98d456cb3b070162e4b627c9d5c56d13bc6f3984dc0f8ff33cb5dd897",
+      "durataMs" : 14880,
+      "impronta" : "b35be5abd1aaf31571b6a4c075f281586ee6c353f1068b5778ee5912ba970b7d",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "benvenuto.comandi__iphone-vo.m4a" : {
-      "durataMs" : 25600,
-      "impronta" : "17e947e9c6e436788dee1f160f961e89ca133495b23d31f09e2472f346e5387f",
+      "durataMs" : 21920,
+      "impronta" : "8342cb4c16df290ac06149f8ee6a8bc5148033b3d6994923fd6a754dc78269ba",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "benvenuto.comandi__mac-novo.m4a" : {
-      "durataMs" : 19520,
-      "impronta" : "f7a17a8d471f1c1d2790aa8e11bfdfd3a2aa5221c20962b9f8c5c20760fd780f",
-      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme2412"
+      "durataMs" : 19920,
+      "impronta" : "aa8c8521cb4902a8ad282112df2e5e2c5c672e8ab1b7099bdcff504bd6488cd7",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "benvenuto.comandi__mac-vo.m4a" : {
       "durataMs" : 24400,
@@ -63,12 +63,12 @@
     },
     "fine.scelte__ios.m4a" : {
       "durataMs" : 16080,
-      "impronta" : "086a7c043039d2f0628ba5cb3c8f396478c3159f3c1b856f6fabc85f62b28c5c",
+      "impronta" : "2eca75d955b592029b22d752d21357cac09ed1ab709006b53c7a496ad6c74b17",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "fine.scelte__mac.m4a" : {
-      "durataMs" : 14240,
-      "impronta" : "f5b184e7124a8d3fb33df1a5c8d9a8fb5b79e40cc354ed1b061fcf6fa595094e",
+      "durataMs" : 15840,
+      "impronta" : "a9e62adab38cab0f4550c02ceeda97ceaa54490f5b4c340437959013b0eb18e3",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.importa.aiuto__ios-vo.m4a" : {
@@ -97,8 +97,8 @@
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.importa.promemoria__ios-vo.m4a" : {
-      "durataMs" : 12320,
-      "impronta" : "5a90405d8b73eb4e5d2aa6746899ce8fca4c3fc7349193aedef2011054e42cb1",
+      "durataMs" : 12240,
+      "impronta" : "5eda13a5d0683c1ea5325d23218fb3e9ba8458188e685dc705a4260bf1dc239b",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.modelli__mac.m4a" : {
@@ -107,28 +107,28 @@
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.panoramica__ipad-novo.m4a" : {
-      "durataMs" : 28480,
-      "impronta" : "9fbfcbdabe15c032a8684fb87b55370605c95eecfd81de7b28cbaa262623e90a",
+      "durataMs" : 26800,
+      "impronta" : "37bfbf5946ab402ee53e2e517f3431d229af54d3e2102cef12d4448c422e9592",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.panoramica__ipad-vo.m4a" : {
-      "durataMs" : 28320,
-      "impronta" : "147917a7d5b8107faeffdcbc69af2f84c83762ad690f8f10bb43ff2290e49cea",
+      "durataMs" : 26400,
+      "impronta" : "f07a3ee1d7723943d9475624abc645e51d7425e1fa879349d683bf24538a8b1a",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.panoramica__iphone-novo.m4a" : {
-      "durataMs" : 26160,
-      "impronta" : "974a29d771e3266b017d19422d5ac0b46f6e4974af4b3cc8fc0d543daee7a528",
+      "durataMs" : 24720,
+      "impronta" : "e2dba5bbcd2c7b883c54d37ba07fab86b95d3c60f4526fced6e89a51f2767aaa",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.panoramica__iphone-vo.m4a" : {
-      "durataMs" : 27440,
-      "impronta" : "50a362a7c86c30eac0a32db11c91ea907cbb50234f60cb4afaad60833cc02262",
+      "durataMs" : 25360,
+      "impronta" : "de1e33e8d105ca517c06e736ea86f7e49d029065178f9b844fbae3de9951f9cd",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.panoramica__mac.m4a" : {
-      "durataMs" : 23760,
-      "impronta" : "d9270424a9ff57e3681cb3055e0cc0afdd9a5b9c5459746b914fbd22710aad5e",
+      "durataMs" : 26640,
+      "impronta" : "6d9f0d4b32e2f9c553789da57c00a373f9038d83601443639dbe7648f2033859",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "importa.annuncio__ios-novo.m4a" : {
@@ -137,8 +137,8 @@
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "importa.annuncio__ios-vo.m4a" : {
-      "durataMs" : 10880,
-      "impronta" : "906e08e8c3dc905ba3b3e8f11781c7ed4dcd1172e925b63fe23ce8efbf1ac8a9",
+      "durataMs" : 12720,
+      "impronta" : "f814271f6fbcbde99a76305c6db9fd814d4685846343e5c556fcaada4119988b",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "importa.annuncio__mac.m4a" : {
@@ -161,9 +161,14 @@
       "impronta" : "d79f22a4faf38aab101d66cf85279fd3c9ff606404585b63659a176e13733c81",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
-    "importa.errore__tutti.m4a" : {
-      "durataMs" : 7040,
-      "impronta" : "fbe62b93834ec40f058da8fbca24dfedd4b284fe43c11c99d98f131c4d18af4f",
+    "importa.errore__ios.m4a" : {
+      "durataMs" : 8480,
+      "impronta" : "a39b2999604c920c2c1761c6cf7a5cd512e9a05aee33d7577fd4733705f9cdf8",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "importa.errore__mac.m4a" : {
+      "durataMs" : 7280,
+      "impronta" : "7d1ed9c9b61461ce7990c1ccab03127e00a97dcc5f4209afdb84041767661718",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.altra_scheda__ipad-novo.m4a" : {
@@ -217,8 +222,8 @@
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.uscita__ios.m4a" : {
-      "durataMs" : 7760,
-      "impronta" : "881541451211ff4382329800fd18e7437e5bc3a39a7ebeb8e3f8f9577cd15a45",
+      "durataMs" : 5760,
+      "impronta" : "5652e43780b4e28b9c7edd8e21dedc583c8f2753b9f6e4997091c4bb7a2a4402",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.uscita__mac.m4a" : {
@@ -257,8 +262,8 @@
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.istruzione.prima__ios-vo.m4a" : {
-      "durataMs" : 21040,
-      "impronta" : "823c2a531aaf2b611890d28d386743764c1928cc2565e8346dea9ee626576557",
+      "durataMs" : 23920,
+      "impronta" : "5a3ce633c351c276b71766e5b2b70d8969edb799592fed103bfe74fb09c28124",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.istruzione__ios-novo.m4a" : {
@@ -272,8 +277,8 @@
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.istruzione_piu_piccolo.prima__ios-vo.m4a" : {
-      "durataMs" : 23440,
-      "impronta" : "4d5ff41b5eb58c4162c8a8968d36fbeed6743e2c993d5b4b0236c3be95a99230",
+      "durataMs" : 24160,
+      "impronta" : "ceda473307d2fd8dc3eb834e59ddbc449b9aa19976aa912be8fcf6ece13a0151",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.istruzione_piu_piccolo__ios-novo.m4a" : {
@@ -472,8 +477,8 @@
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.istruzione.prima__ios-vo.m4a" : {
-      "durataMs" : 12240,
-      "impronta" : "f8e49e222e267730d377d3df64e1fd8deec642bac41a485e22709b5cf7475a7c",
+      "durataMs" : 14800,
+      "impronta" : "d6315f3732068a94759090d8d0b550d56225533691f4e08f681789c725b237b0",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.istruzione__ios-novo.m4a" : {
@@ -552,8 +557,8 @@
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.uscita.istruzione.prima__ios-vo.m4a" : {
-      "durataMs" : 11200,
-      "impronta" : "b379afbbf72286cf0da05daa5855219bb80507c83d1527d9751a1ef9b5111244",
+      "durataMs" : 13520,
+      "impronta" : "8185f9764b06003ef7b28c037ff174c29ad6461e052a78dff3ddd9de2f8778cf",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.uscita.istruzione__ios-novo.m4a" : {
@@ -597,13 +602,13 @@
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme2412"
     },
     "lettore.zeta.conferma__ipad-vo.m4a" : {
-      "durataMs" : 25920,
-      "impronta" : "4c381444b0f1dd54993879d9197cc0e1018226104bea2cac5e406a5b0a4a0489",
+      "durataMs" : 20480,
+      "impronta" : "79b03bf89b343c3a727f52ae2f412e3a3afe1a0c0de70840bf0bd4b6bd028153",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.zeta.conferma__iphone-vo.m4a" : {
-      "durataMs" : 24560,
-      "impronta" : "7c05b924762142925263678c2c71ab795c180da9ce1b63b04716a99c64c68f96",
+      "durataMs" : 19920,
+      "impronta" : "5f5ef02399da458c195ba5ea48cf0f0d108bcc8d3b91b944c7611d647b4cb5f8",
       "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.zeta.istruzione__ios-vo.m4a" : {
