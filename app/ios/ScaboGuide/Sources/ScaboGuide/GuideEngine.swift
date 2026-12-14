@@ -262,14 +262,29 @@ public final class GuideEngine {
             // variante nuova.
             dropQueued(kinds: [.instruction, .reminder, .notice])
             turnGranted = false
-            queue.insert(Queued(clipId: on ? GuideFlows.Clips.voiceOverOn : GuideFlows.Clips.voiceOverOff, kind: .notice), at: 0)
+            let notice = on ? GuideFlows.Clips.voiceOverOn : GuideFlows.Clips.voiceOverOff
+            if isTurnBased {
+                // Sul Mac, VoiceOver appena acceso: l'avviso lo dice VoiceOver stesso, in coda, col modo di tornare alla guida
+                // (terza revisione: nella coda della voce della guida restava muto, in attesa di un «Ascolta» che la persona non
+                // sapeva di dover premere).
+                if let text = copione.resolve(notice, for: variant)?.displayText {
+                    host?.announceForTurn(text + " " + GuideWording.turnHint)
+                }
+            } else {
+                queue.insert(Queued(clipId: notice, kind: .notice), at: 0)
+            }
             if !steps[stepIndex].applies(variant) {
                 advance()
             } else {
                 refreshInstructionForVariant()
-                // Un passo già fatto non ridice la sua istruzione, e con le scelte finali aperte il riepilogo non si ridice
-                // sopra la schermata (revisioni del giro).
-                if !stepDone && !awaitingFinalChoices { enqueue(instruction, .instruction) }
+                if let g = activeGuard, g != .documentClosed {
+                    // Fuori posto: si ridice l'avviso della guardia nella variante nuova, non l'istruzione (terza revisione).
+                    enqueue([Self.noticeClip(for: g)], .notice)
+                } else if !stepDone && !awaitingFinalChoices && activeGuard == nil {
+                    // Un passo già fatto non ridice la sua istruzione, e con le scelte finali aperte il riepilogo non si ridice
+                    // sopra la schermata (revisioni del giro).
+                    enqueue(instruction, .instruction)
+                }
                 pump()
             }
 
@@ -430,15 +445,24 @@ public final class GuideEngine {
                 }
                 pump()
                 return
-            } else if was != nil {
-                // Tutto di nuovo a posto: si ridice l'istruzione.
-                enqueue(instruction, .instruction)
+            } else if let g = was {
+                // Tutto di nuovo a posto. L'avviso della guardia ancora in coda non vale più (terza revisione: si diceva «si è
+                // aperta un'altra schermata» a schermata già chiusa), e si ridice l'istruzione, se il passo non è già fatto.
+                // Il documento chiuso fa eccezione: lo riapre la guida stessa, e l'avviso («lo riapro») va detto anche se la
+                // riapertura è immediata.
+                if g != .documentClosed {
+                    queue.removeAll { $0.kind == .notice && $0.clipId == Self.noticeClip(for: g) }
+                    if playing?.kind == .notice && playing?.clipId == Self.noticeClip(for: g) { stopPlaying(drop: true) }
+                }
+                if !stepDone { enqueue(instruction, .instruction) }
             }
         }
         resumingSilently = false
         if activeGuard != nil { return }
 
-        // I traguardi intermedi.
+        // I traguardi intermedi e gli errori riconoscibili valgono solo finché il passo non è fatto (terza revisione: a passo
+        // fatto, una finestra aperta e richiusa ridiceva la frase della finestra, uno scorrimento la spiegazione dell'errore).
+        guard !stepDone else { pump(); return }
         for m in step.milestones where !milestonesReached.contains(m.id) && m.reached(base, obs) {
             milestonesReached.insert(m.id)
             isPaused = false
@@ -503,12 +527,30 @@ public final class GuideEngine {
         pump()
     }
 
+    /// L'avviso di una guardia.
+    private static func noticeClip(for g: Guard) -> String {
+        switch g {
+        case .otherTab: return GuideFlows.Clips.otherTab
+        case .otherWindow: return GuideFlows.Clips.otherWindow
+        case .documentClosed: return GuideFlows.Clips.documentClosed
+        }
+    }
+
     /// La guardia che vale adesso, o nessuna.
     private func guardFor(_ step: GuideStep, _ obs: GuideObservation) -> Guard? {
         if obs.isGuideModal || obs.screen == .unknown { return activeGuard }   // le finestre della guida non contano
         switch step.phase {
-        case .welcome, .importing, .closing:
+        case .welcome, .closing:
             return nil
+        case .importing:
+            // L'importazione parte solo dalla Home libera (terza revisione: partiva con la scelta dei file ancora aperta, o con
+            // un'altra scheda davanti). Una volta chiesta, la sua schermata d'elaborazione e il lettore che si apre vanno bene.
+            guard !actionRequested else { return nil }
+            switch obs.screen {
+            case .otherTab: return .otherTab
+            case .modal: return .otherWindow
+            default: return nil
+            }
         case .home:
             switch obs.screen {
             case .home: return nil
@@ -717,6 +759,9 @@ public final class GuideEngine {
         queue.removeAll()
         isPaused = false
         held = false
+        // Un'interruzione dell'audio di cui non è arrivata la fine non trattiene la chiusura (terza revisione: la guida restava
+        // «in chiusura» finché l'app non andava in secondo piano e tornava).
+        interrupted = false
         stopPlaying(drop: true)
         // La frase fermata non conta più, anche se la voce ne darà la fine più tardi (la sua fine non trova `playing`).
         playing = nil
