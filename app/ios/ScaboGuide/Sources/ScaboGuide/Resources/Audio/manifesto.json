@@ -1,535 +1,635 @@
 {
   "versione" : 1,
   "voci" : {
-    "benvenuto.comandi__ios-novo.m4a" : {
-      "durataMs" : 7789,
-      "impronta" : "3b089f453424dfae4fee661ec29599e94cb41b5c99f3d7f56eb9d55ad6901a82",
-      "origine" : "segnaposto:Alice"
+    "benvenuto.comandi__ipad-novo.m4a" : {
+      "durataMs" : 14480,
+      "impronta" : "0ebf5e113d395a2a07c0d1839d83c912e497d003b15f02592916d2738b4754c8",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
-    "benvenuto.comandi__ios-vo.m4a" : {
-      "durataMs" : 14578,
-      "impronta" : "201ea4959f45e849238929eca154ce249ba6adaea3b1946391f8520b137c57f4",
-      "origine" : "segnaposto:Alice"
+    "benvenuto.comandi__ipad-vo.m4a" : {
+      "durataMs" : 24320,
+      "impronta" : "0e3cdd9b5db068013927a9c7db1b502d65ee3687cdb74f6992ffa543128080a0",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "benvenuto.comandi__iphone-novo.m4a" : {
+      "durataMs" : 15680,
+      "impronta" : "2a47a2f98d456cb3b070162e4b627c9d5c56d13bc6f3984dc0f8ff33cb5dd897",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "benvenuto.comandi__iphone-vo.m4a" : {
+      "durataMs" : 25600,
+      "impronta" : "17e947e9c6e436788dee1f160f961e89ca133495b23d31f09e2472f346e5387f",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "benvenuto.comandi__mac-novo.m4a" : {
-      "durataMs" : 11511,
-      "impronta" : "2740586743dab7ab8ecd13ef131b21176401b76c6d4bde7a0360e596ff469daa",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 19520,
+      "impronta" : "f7a17a8d471f1c1d2790aa8e11bfdfd3a2aa5221c20962b9f8c5c20760fd780f",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme2412"
     },
     "benvenuto.comandi__mac-vo.m4a" : {
-      "durataMs" : 15118,
-      "impronta" : "5ca0bd81fe87536ec101d05817617e93d0eea387379d18c0996f9f01857cb82a",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 24400,
+      "impronta" : "bdfd24453096a8e6a1c7d7c87cf9474765c4765e40647e87312ec485307afab9",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme2412"
     },
     "benvenuto.saluto__tutti.m4a" : {
-      "durataMs" : 10105,
+      "durataMs" : 10240,
       "impronta" : "c0e3e90c3f9fa5c5c01c3fc26a7bc660bd16f49382b4ed0ba1c54646aba1f597",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "fine.riepilogo.prima__ios-vo.m4a" : {
+      "durataMs" : 21200,
+      "impronta" : "622712d911b4d6dfa8a35701efed1e48b568f5acf7bbdb25a8d3f32690b9c3f3",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme2412"
     },
     "fine.riepilogo__ios-novo.m4a" : {
-      "durataMs" : 3933,
-      "impronta" : "cf33bd3013d4d5cb65bdfbbf2f79753a676c1da19ae766f70aec8916d5add24f",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 7680,
+      "impronta" : "d976ee6a2e9c598fbef40b414210a69b6bd7d269554f9cfbdedbdc4b133618de",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme4814"
     },
     "fine.riepilogo__ios-vo.m4a" : {
-      "durataMs" : 14417,
-      "impronta" : "e2f2fb0ee0a7efdbd0f71c385e369f8ce4fbe4ab8c93f7cebea982550305ff28",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 18800,
+      "impronta" : "f10e97a5ae01d5103cdbf4268a9a40afab0427bc732e109c9c86368ab346db6b",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme2412"
     },
     "fine.riepilogo__mac.m4a" : {
-      "durataMs" : 5094,
+      "durataMs" : 5920,
       "impronta" : "914ee2757dfa4abd07a8a2bc8782af6775167688f673b1345ee4909273c6a561",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "fine.saluto__tutti.m4a" : {
-      "durataMs" : 1743,
+      "durataMs" : 1920,
       "impronta" : "1abc36c8a6b917a35d4e9d7f083a1cb4602c03044c961c7110bc7102df559e00",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
-    "fine.scelte__tutti.m4a" : {
-      "durataMs" : 9670,
-      "impronta" : "92bc0752eaa33bb74932bf3eb619af18fc5905b75a0d350ecb15b7dc80cb9de0",
-      "origine" : "segnaposto:Alice"
+    "fine.scelte__ios.m4a" : {
+      "durataMs" : 16080,
+      "impronta" : "086a7c043039d2f0628ba5cb3c8f396478c3159f3c1b856f6fabc85f62b28c5c",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "fine.scelte__mac.m4a" : {
+      "durataMs" : 14240,
+      "impronta" : "f5b184e7124a8d3fb33df1a5c8d9a8fb5b79e40cc354ed1b061fcf6fa595094e",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.importa.aiuto__ios-vo.m4a" : {
-      "durataMs" : 8124,
+      "durataMs" : 9360,
       "impronta" : "fd7d4cd1e6d466e20a7f8bb6d1ac73ac43a1f5bcd18c5fc3035acd749b91c585",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
-    "home.importa.aperto__ios.m4a" : {
-      "durataMs" : 5928,
-      "impronta" : "8ae2aba4bd4959016fa3dead27e2eb5bc9cb17a15685ed30a78023fd33091cdc",
-      "origine" : "segnaposto:Alice"
+    "home.importa.aperto__ipad.m4a" : {
+      "durataMs" : 9120,
+      "impronta" : "4e8c7bb63dea1439ef3fb02696d5ea9d52c96d1de25270b1314bd05a9961a6f0",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "home.importa.aperto__iphone.m4a" : {
+      "durataMs" : 7360,
+      "impronta" : "e5112daa93c48511258778ee3faef15cb57076b52acb1e490266b50232a572ee",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.importa.conferma__ios-vo.m4a" : {
-      "durataMs" : 7141,
+      "durataMs" : 7600,
       "impronta" : "a25281c2c090e15d58c09b0cdc1085a73813214d2d4b748609414e9a6866de33",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.importa.istruzione__ios-vo.m4a" : {
-      "durataMs" : 7783,
+      "durataMs" : 8800,
       "impronta" : "de15a20e87bd8bdf2363f55f952845135e31e27e95f36ad4b0ba2bfaf4494398",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.importa.promemoria__ios-vo.m4a" : {
-      "durataMs" : 8005,
-      "impronta" : "dd9138894df769c542552ea5d612e304f8dd8e0e88535e2c347c625b4c394131",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 12320,
+      "impronta" : "5a90405d8b73eb4e5d2aa6746899ce8fca4c3fc7349193aedef2011054e42cb1",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.modelli__mac.m4a" : {
-      "durataMs" : 11758,
-      "impronta" : "f5e5669d27486a38a0e9ab36ac96792fc436aedc61534d871c66cbfc8b476206",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 20240,
+      "impronta" : "edc8e2c5f82bc911ce39645182c53460c06df93a7d27fc5f0294c77fd1c0fee8",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.panoramica__ipad-novo.m4a" : {
-      "durataMs" : 24525,
-      "impronta" : "495de85905fcc129040c61b9822e09411acf73adca598efd07d8f316786274a5",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 28480,
+      "impronta" : "9fbfcbdabe15c032a8684fb87b55370605c95eecfd81de7b28cbaa262623e90a",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.panoramica__ipad-vo.m4a" : {
-      "durataMs" : 22723,
-      "impronta" : "46c4517d22436d4fbbf68ae40a65ce344faf8db16371774bc8178092147ff6ff",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 28320,
+      "impronta" : "147917a7d5b8107faeffdcbc69af2f84c83762ad690f8f10bb43ff2290e49cea",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.panoramica__iphone-novo.m4a" : {
-      "durataMs" : 21193,
-      "impronta" : "967934fb2a363df1af6100e7b65ae01a6ceb68c627ad2bf3d5aaaa70ea2a8c1e",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 26160,
+      "impronta" : "974a29d771e3266b017d19422d5ac0b46f6e4974af4b3cc8fc0d543daee7a528",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.panoramica__iphone-vo.m4a" : {
-      "durataMs" : 21167,
-      "impronta" : "215e467c591cd68bcc38516e306acc7af00010a1e52ebd35c4c6f66e0fe81959",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 27440,
+      "impronta" : "50a362a7c86c30eac0a32db11c91ea907cbb50234f60cb4afaad60833cc02262",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "home.panoramica__mac.m4a" : {
-      "durataMs" : 15817,
-      "impronta" : "1bcc18a8bb6cfa996d874c6b0ca58fdbaa6f699bc76873035e164f6cdd32139f",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 23760,
+      "impronta" : "d9270424a9ff57e3681cb3055e0cc0afdd9a5b9c5459746b914fbd22710aad5e",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "importa.annuncio__ios-novo.m4a" : {
-      "durataMs" : 8229,
-      "impronta" : "81c2ea8056fac7f513d6c6a8a598050b8c54a3240a2e629e997ef2ba08f4739e",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 10480,
+      "impronta" : "493572577b5bd1a1145b8d2d882067bcc957a9fa48139ce7ae6a54df9e9cdcf5",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "importa.annuncio__ios-vo.m4a" : {
-      "durataMs" : 9843,
+      "durataMs" : 10880,
       "impronta" : "906e08e8c3dc905ba3b3e8f11781c7ed4dcd1172e925b63fe23ce8efbf1ac8a9",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "importa.annuncio__mac.m4a" : {
-      "durataMs" : 6732,
+      "durataMs" : 7680,
       "impronta" : "d6776d797ab73c205c64f229652964793a323f30b32c43ed021bf10147f33d76",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "importa.aperto__ios-novo.m4a" : {
-      "durataMs" : 1471,
-      "impronta" : "69faa3c415412a0cb431a7c7e367aa5887f0b9c2ef4d535ecca2dc34264f8a7c",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 15040,
+      "impronta" : "92a5357284a86f923033c3bd38a38c0e343a48d178480546858f5645425b1fdd",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "importa.aperto__ios-vo.m4a" : {
-      "durataMs" : 2923,
-      "impronta" : "71feba926688062d5e47a7f50f0744b73348bbb862dcd5bbbadf52281b1c6685",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 10480,
+      "impronta" : "b39aa1355e8841a12c7de95cd6dbe44dab4b12814467679aeea067f8d0f96214",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "importa.aperto__mac.m4a" : {
-      "durataMs" : 2749,
-      "impronta" : "8dbf12ed9bd5072cacbc54b17c443ea1e3962bd46b47099c4d81995c059c20e9",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 8480,
+      "impronta" : "d79f22a4faf38aab101d66cf85279fd3c9ff606404585b63659a176e13733c81",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "importa.errore__tutti.m4a" : {
-      "durataMs" : 6603,
+      "durataMs" : 7040,
       "impronta" : "fbe62b93834ec40f058da8fbca24dfedd4b284fe43c11c99d98f131c4d18af4f",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
-    "imprevisto.altra_scheda__ios.m4a" : {
-      "durataMs" : 3759,
-      "impronta" : "b54814cc5dacab059af1925c12f4afef6f09bd88d25898efe62eb0b1e23d8fe6",
-      "origine" : "segnaposto:Alice"
+    "imprevisto.altra_scheda__ipad-novo.m4a" : {
+      "durataMs" : 7040,
+      "impronta" : "47de37c9ad1f9263241e05d2796c50a706e1eaf3f4b3d23cce3398c914bba0fe",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "imprevisto.altra_scheda__ipad-vo.m4a" : {
+      "durataMs" : 9520,
+      "impronta" : "ddb3200f9fbbc49842f314e51f49e8ec9eb01b2d78cd009de46f7c09117eafe2",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "imprevisto.altra_scheda__iphone-novo.m4a" : {
+      "durataMs" : 7200,
+      "impronta" : "ed4b6e50dfeaa91d4e20fdd4bd522a10f614411ba8d48ef5f18da38e52b39c6d",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "imprevisto.altra_scheda__iphone-vo.m4a" : {
+      "durataMs" : 9840,
+      "impronta" : "c89c710e691305758933727ba93fe406befbce849106fa0200ca84bf0b8d6277",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.documento_chiuso__ios.m4a" : {
-      "durataMs" : 4095,
+      "durataMs" : 4640,
       "impronta" : "81371766f4cf4769d7a2ff62cc5c0fd569273032a61c5a6403d1511cce77b1f7",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.documento_chiuso__mac.m4a" : {
-      "durataMs" : 4235,
+      "durataMs" : 4800,
       "impronta" : "7444eeda8897cc8540e65ec2d20a5571dc79c6edacfe286d3fd7dee97d6eef81",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.finestra_aperta__ios.m4a" : {
-      "durataMs" : 5545,
+      "durataMs" : 6640,
       "impronta" : "5f84bc135827507438c38b6ddae056ba540455c9b9fd6f4f8eee42d7d06a4d0f",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.importazione_attesa__mac.m4a" : {
-      "durataMs" : 8869,
+      "durataMs" : 9440,
       "impronta" : "81b89379e383412648c37b65b1ab8b8a0b88b065457dc2a8310d682b6c2dcfb9",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.riaperta__tutti.m4a" : {
-      "durataMs" : 1681,
+      "durataMs" : 1600,
       "impronta" : "5ccd9fcae4586efae393f3fe2b15f38b9ba1b6fe03499a09f68d35d743684fd1",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.ripresa__tutti.m4a" : {
-      "durataMs" : 1786,
+      "durataMs" : 1840,
       "impronta" : "99511e6e19e100d6216075d6bb4206e01f711bc95494eb0ed884cce4e5d1c1a7",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.uscita__ios.m4a" : {
-      "durataMs" : 3840,
-      "impronta" : "9670113af0bcfb22b01716baf4dfb73f06fa82cbaec980c86b0a1bdb55536287",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 7760,
+      "impronta" : "881541451211ff4382329800fd18e7437e5bc3a39a7ebeb8e3f8f9577cd15a45",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.uscita__mac.m4a" : {
-      "durataMs" : 3643,
+      "durataMs" : 4320,
       "impronta" : "ea679ca9819054edf881bde26ea66ef50ca40540ba3f176fa9d402bf71ba9155",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.voiceover_acceso__ios.m4a" : {
-      "durataMs" : 3736,
+      "durataMs" : 4800,
       "impronta" : "549970844d542a98279cca40971d40fc2e490083ac54f488cc9cc2235f8adddb",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.voiceover_acceso__mac.m4a" : {
-      "durataMs" : 4572,
+      "durataMs" : 5840,
       "impronta" : "e5d67427d2e84115bb1485a2cefc2d6ac442e92c0f9aaeaa74a0486d0edf807e",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.voiceover_spento__ios.m4a" : {
-      "durataMs" : 5025,
+      "durataMs" : 5520,
       "impronta" : "33c155c6490b3617ea37765e0c5abced50d54b608b557b58813ec81cabcc8dab",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "imprevisto.voiceover_spento__mac.m4a" : {
-      "durataMs" : 3213,
+      "durataMs" : 3680,
       "impronta" : "035106de864b9efa810b87ea261dd3d9106dbc16e32f597bb5b73dcec20721a2",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.contenitori__ios-vo.m4a" : {
-      "durataMs" : 14766,
-      "impronta" : "455031d5ed74c891b162f00574443e926afa2fc3f3090e124b65a486048b224a",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 17600,
+      "impronta" : "28da5afd3531fa0ff778fc73141fb4f5b488604706e03c756b3353b6376e5d44",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.conferma__ios.m4a" : {
-      "durataMs" : 6824,
+      "durataMs" : 7680,
       "impronta" : "2407082ac1de68d26fee61ba8979bc3cfdbafa6d10f977d0f0a4035b6395b342",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.dimensione.istruzione.prima__ios-vo.m4a" : {
+      "durataMs" : 21040,
+      "impronta" : "823c2a531aaf2b611890d28d386743764c1928cc2565e8346dea9ee626576557",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.istruzione__ios-novo.m4a" : {
-      "durataMs" : 14665,
-      "impronta" : "935f3e363e55b7abae5edda709a3e78d66f25e610031c3920bc11d375a72c108",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 19120,
+      "impronta" : "730970734046eacf4b3219c0d26fed471bf8f80ea32cdcdba86b5101919b51f1",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.istruzione__ios-vo.m4a" : {
-      "durataMs" : 13988,
-      "impronta" : "4c8bc36f6bfe1df45989e525d10cd2ba432c9bb37c1ba126b093fe78ba252f20",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 19040,
+      "impronta" : "c00023b91fb82ceaca1af9c0ce2ca15160f40747527c639f7f3785453cdcb507",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.dimensione.istruzione_piu_piccolo.prima__ios-vo.m4a" : {
+      "durataMs" : 23440,
+      "impronta" : "4d5ff41b5eb58c4162c8a8968d36fbeed6743e2c993d5b4b0236c3be95a99230",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.istruzione_piu_piccolo__ios-novo.m4a" : {
-      "durataMs" : 14781,
-      "impronta" : "d12d324cbbc870465d03dced869a9d6284eda5de69a6199aa17353dcf5a22361",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 19120,
+      "impronta" : "39b8742557e554f789f7498820d3a6361e44f6bc5be3b80a377146aa7ae08b49",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.istruzione_piu_piccolo__ios-vo.m4a" : {
-      "durataMs" : 15722,
-      "impronta" : "cd8c92615a025eca8a91240a360481b14b0245672c16e9553157fc6f33e40402",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 21280,
+      "impronta" : "67a30c8cdcc4f62b4c70031e087cd4b9b0bc19431523cba9097c36b0d2954de2",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.dimensione.promemoria.prima__ios-vo.m4a" : {
+      "durataMs" : 10640,
+      "impronta" : "45c9bb26d343bb2a76a400a1aed0dacf15696a3251c32ba2fc91e679eda89dc4",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.promemoria__ios-novo.m4a" : {
-      "durataMs" : 2946,
-      "impronta" : "226ab1dad9f773f70c93fa85d4d14599cefa19df26e4061d0db8d23c18214acc",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 4080,
+      "impronta" : "630b90c5830552e87af3eafbc3b8134533a2eb7e3e6da689f5d7224e1acdc742",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.dimensione.promemoria__ios-vo.m4a" : {
-      "durataMs" : 6571,
-      "impronta" : "3c07d58b11d84773ddce75b9a76b782c28537074950e7f6b31042d3bc73652d7",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 8400,
+      "impronta" : "d5674fda9544bac035cdbe6e9e1b6a5643a5ac2d0cf52a88df565724d020e5a3",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.impostazioni__mac.m4a" : {
-      "durataMs" : 10225,
-      "impronta" : "4b3492f929a91d9418d7b6a1fb100eea857a753a09424f284b13c43e0352d605",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 18320,
+      "impronta" : "1fc6c0c74ab444f8d9ac32a755a8f55f2048914433a23f74e5e7952620d4145d",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.nota.conferma__ios-vo.m4a" : {
-      "durataMs" : 8717,
+      "durataMs" : 10240,
       "impronta" : "5510ce7c8e6235ecb8e9633ba7cb9bf5cd960d857343318422baa258cfe264e5",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.nota.conferma__mac-vo.m4a" : {
-      "durataMs" : 5129,
+      "durataMs" : 5840,
       "impronta" : "9ea13205e5f10634619d7f3ecad14095721e2a6af241788a5381d2f19b586361",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.nota.istruzione__ios-vo.m4a" : {
-      "durataMs" : 9889,
-      "impronta" : "97e9fbed921bd0bf449a4b2b0314a6581995587342d32d81df9e6cd0bde6c3d4",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 13200,
+      "impronta" : "a9f5e13ad711acd809102eebd8e87b4fc6da4bcdbd720293783a44c3429aa11e",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.nota.istruzione__mac-vo.m4a" : {
-      "durataMs" : 10644,
+      "durataMs" : 12640,
       "impronta" : "1661f0053b25d0d872e31be74e53290d785eb1186d0bee8ad6340874e389ba3c",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.nota.promemoria__ios-vo.m4a" : {
-      "durataMs" : 3976,
+      "durataMs" : 4960,
       "impronta" : "9d163b18f6506085e4cb32430d036aa8dd451c70513be29aee8e4d131840b141",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.nota.promemoria__mac-vo.m4a" : {
-      "durataMs" : 6069,
+      "durataMs" : 6240,
       "impronta" : "d676813b249637f8544b48f48183cbcf96c863663d3741b8641079efe29251f6",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.nota.promemoria_azione__ios-vo.m4a" : {
-      "durataMs" : 6170,
+      "durataMs" : 8160,
       "impronta" : "676d3dffda3d302b848f80b65732c6b71ce8450d20a76da636127f5c10e2bb5d",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.nota.promemoria_azione__mac-vo.m4a" : {
-      "durataMs" : 7772,
+      "durataMs" : 9680,
       "impronta" : "7ffdd6847640f24a00cc4b1cf50759c41a2b91dc083f8174fdefbc15275b3904",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.nota.trovata__ios-vo.m4a" : {
-      "durataMs" : 4900,
+      "durataMs" : 5920,
       "impronta" : "08b4e65a8822d801774e9a267337c0025ae95017e800101e6f05fd0faceb6967",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.nota.trovata__mac-vo.m4a" : {
-      "durataMs" : 8058,
+      "durataMs" : 9360,
       "impronta" : "defd8c38adaa203aac60c72c1dd26a4e403fc622c365ed7c08af4de7e22c4945",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.ritorno.conferma.prima__ios-vo.m4a" : {
+      "durataMs" : 11280,
+      "impronta" : "d1beebe2eb47bb283fb367f4e24571636e23569db8832f835f54f5dbb9a2a9a9",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.ritorno.conferma__ios-vo.m4a" : {
-      "durataMs" : 8065,
-      "impronta" : "d34daec4ad0875af3b06cdc36b7206241a2f4501e36774df509295342543561b",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 8880,
+      "impronta" : "e385ebf1fe2c0a71982d3f4b0c32657dbf467dd2c90f6958d011c785aef8335b",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.ritorno.istruzione.prima__ios-vo.m4a" : {
+      "durataMs" : 12320,
+      "impronta" : "6dee584088c4ab2640c2b501d81f02a084652ed55b6569e0a36f00dd1ad6aafc",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme2412"
     },
     "lettore.ritorno.istruzione__ios-vo.m4a" : {
-      "durataMs" : 6408,
-      "impronta" : "0cf1fb931876836053dca6f3873d240597c32ca21b312f2d49ac4b56a44cd867",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 6640,
+      "impronta" : "dcb5ba965cb3b59b3145b1e418974465b9bf3aeae605420f96c146b30f62d9e9",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.ritorno.promemoria.prima__ios-vo.m4a" : {
+      "durataMs" : 7680,
+      "impronta" : "c3a0a82e447d21972a8c5e13298a5c39c0a89c8745f0a4379a402024e30d72d7",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.ritorno.promemoria__ios-vo.m4a" : {
-      "durataMs" : 5654,
-      "impronta" : "abba584e7b820ddcd25f3d8599ccf71cbddff028c3eb5f28d091c4640757e765",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 6160,
+      "impronta" : "72a3a0cf5aa31d270c771a1dab61ff2554ded42d6ce3657c9d35e7f02f8e984e",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.conferma__ios-novo.m4a" : {
-      "durataMs" : 4425,
+      "durataMs" : 5440,
       "impronta" : "f80acdd05da46ce033823ab334fe6d36e1328ec357465c5852bf3c67a21c259c",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.conferma__ios-vo.m4a" : {
-      "durataMs" : 7288,
+      "durataMs" : 9280,
       "impronta" : "3d1f47343eeba0d2574f8f9dd7eff8d0a001cc96ed0c77caba279447056b8e6f",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.conferma__mac-novo.m4a" : {
-      "durataMs" : 5226,
+      "durataMs" : 5920,
       "impronta" : "4364c3ba7fa4764f7b1178880b1d9443bf51338eb1d7f5b083cb4930eea12bc7",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.conferma__mac-vo.m4a" : {
-      "durataMs" : 8206,
+      "durataMs" : 9040,
       "impronta" : "04f54310ac6deb8daffe6f68f08c7d424e2876eb838b811f0eb8ce8961fd719d",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.istruzione__ios-novo.m4a" : {
-      "durataMs" : 4307,
+      "durataMs" : 4640,
       "impronta" : "4cd5a0d734d8d51a71930b505cd8a2be69b6be1ed71e7be84e5eafd401032d57",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.istruzione__ios-vo.m4a" : {
-      "durataMs" : 7989,
+      "durataMs" : 8800,
       "impronta" : "fbc13d1d69a9eb4e720c6446eb6bd4569f157e542482f42d79a3dfcfe06a5ac7",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.istruzione__mac-novo.m4a" : {
-      "durataMs" : 6441,
-      "impronta" : "bcd648af92685a185f3fdfc517c512fb2186b79a41e048ab087bb24bf585d687",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 9520,
+      "impronta" : "4d13c595df7afcee7bfb815326a82dfb6fb155fd94cba13e38917c0d4f083ac0",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.istruzione__mac-vo.m4a" : {
-      "durataMs" : 9471,
+      "durataMs" : 11200,
       "impronta" : "422fe429f8594d410f80b5123cac0af78f1aeb29119b35393245e1b3edb7ddea",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.promemoria__ios-novo.m4a" : {
-      "durataMs" : 2444,
+      "durataMs" : 2800,
       "impronta" : "309362fb67b4070071a82f043e070ee2bce788b1364d54bc8173c41e8f3a0fd5",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.promemoria__ios-vo.m4a" : {
-      "durataMs" : 3831,
+      "durataMs" : 4080,
       "impronta" : "acf7ed8c8cd7ec45177026bf636b638eaea602a393232327d8adcb3611c45bb2",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.promemoria__mac-novo.m4a" : {
-      "durataMs" : 3004,
+      "durataMs" : 3200,
       "impronta" : "d08012e526b73f29dabaea7fc8c7872be93d617f6604dd34ebc34fca246aa23f",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.scorri.promemoria__mac-vo.m4a" : {
-      "durataMs" : 7509,
+      "durataMs" : 9200,
       "impronta" : "71984532430f053449226ab069af7b7148897a127fa8b40c16b27ce720a4f73d",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.annullato__ios.m4a" : {
-      "durataMs" : 6336,
+      "durataMs" : 7600,
       "impronta" : "9f51c2c6b5f46b7f77b56e5e2fa0f7450b4ad3272fc5570fe46d083bfb6c5ac4",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.conferma__ios-novo.m4a" : {
-      "durataMs" : 4885,
-      "impronta" : "5b4d8eef63bbcbc7ac4c5b9b29561e2bdf3e10575ba2f47a02d32b25877c5e0d",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 7360,
+      "impronta" : "2bd6dbcb3503dad136cb41d3db8f7c02fb8949bc5d716c5e8cc6cbf2b3afddef",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.conferma__ios-vo.m4a" : {
-      "durataMs" : 12989,
-      "impronta" : "ce0f3219fd361117e7ddfd8a005acf83495f22dcaf7914e5e57a046076b98a74",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 16720,
+      "impronta" : "10751d29c64d7bcd98ad58b2c8491033e36dc6abe0361517b3e34df2776a591c",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.finestra__ios-novo.m4a" : {
-      "durataMs" : 6536,
-      "impronta" : "7089aaa5e358e19a6a6c891b81c51ef886c645d3093743ab3506ac5247da6bad",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 13920,
+      "impronta" : "b6f75c02486d80ae02557425dbfd4d22581c64d6cc1b2a32bdc9ce820e1fcfe9",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.finestra__ios-vo.m4a" : {
-      "durataMs" : 7757,
-      "impronta" : "5a3608d6903a0f3d1f4aa399732bf997c0c4b2a9e5750b03b9009a257c9e2bde",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 15440,
+      "impronta" : "7800267d810701063ad14721eb797631e82166d4a5244c8073267207c97eb498",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.segnalibro.istruzione.prima__ios-vo.m4a" : {
+      "durataMs" : 12240,
+      "impronta" : "f8e49e222e267730d377d3df64e1fd8deec642bac41a485e22709b5cf7475a7c",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.istruzione__ios-novo.m4a" : {
-      "durataMs" : 5977,
+      "durataMs" : 7520,
       "impronta" : "01256512c833917fe5b1b500bbc2ec428618b94c74b2276968d807ba3835ddb5",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.istruzione__ios-vo.m4a" : {
-      "durataMs" : 8578,
-      "impronta" : "54b91fd3a26f890fa733fd1ed11aceb5558cc906d20474c9797e463af6c60a5d",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 9920,
+      "impronta" : "00b8495057a031a701f598b360aa9e15b9afa5b5d4c52c1f4c78bd4aa3b15ec4",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.segnalibro.promemoria.prima__ios-vo.m4a" : {
+      "durataMs" : 15200,
+      "impronta" : "c24a6c2f6e58fa687986b25344d86a573f71fa3cf2d87d5a70d52f24e3a35a27",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.promemoria__ios-novo.m4a" : {
-      "durataMs" : 3099,
+      "durataMs" : 4080,
       "impronta" : "4ac506040a423c9fbc56ac1d5ecf9e907ed28947217649578b2b56e34cfca707",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.segnalibro.promemoria__ios-vo.m4a" : {
-      "durataMs" : 11348,
-      "impronta" : "5258b335829cdbfba039023b661fe8b48ced6541536a57cb3a601836c36bf8c0",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 12720,
+      "impronta" : "2de7e35e1264bdfa5e57f557a9f5327d026e42214513f1effca39372fad8d1dd",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.sottolineatura.conferma__ios-novo.m4a" : {
-      "durataMs" : 4200,
+      "durataMs" : 4320,
       "impronta" : "3eded00aebc01453afd9c5d17f878992c09e744eb73a4e052873a846f0475ba0",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme2412"
     },
     "lettore.sottolineatura.istruzione__ios-novo.m4a" : {
-      "durataMs" : 9193,
-      "impronta" : "4f1970412b96ef321676273a1e164003929528670f152ffc1c146f0a6508dff6",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 14880,
+      "impronta" : "c6266625a55d3ea2d9883876509259cef4834c05b3a181888ab702b5c0c18291",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.sottolineatura.promemoria__ios-novo.m4a" : {
-      "durataMs" : 3354,
+      "durataMs" : 4400,
       "impronta" : "b4dd3215ff0f0fbf3b57d70a8c6cc61d0db671941f7761f23aaf642cd7687cdc",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.titoli.conferma__mac.m4a" : {
-      "durataMs" : 5504,
+      "durataMs" : 6400,
       "impronta" : "f239f303b1cf8aa659d9ae765e4071185aebb0564b974b8aecbf110c371d3a4e",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.titoli.promemoria__mac-novo.m4a" : {
-      "durataMs" : 5698,
+      "durataMs" : 6240,
       "impronta" : "8e28dffef91745ff858008fc2148a16dbac5d2a96d192d5f3c02597dab397ae9",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.titoli.promemoria__mac-vo.m4a" : {
-      "durataMs" : 7474,
+      "durataMs" : 8800,
       "impronta" : "cf3225f8f072874a4ed5ed4959d639e9b8c4f06dd923480ced1e77a4868e2544",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.titoli__mac-novo.m4a" : {
-      "durataMs" : 7476,
+      "durataMs" : 9200,
       "impronta" : "777c2e60bd42aa220e8643d5c63ae28dae6065b1bd50c3d8809b9bc9c0b88b17",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.titoli__mac-vo.m4a" : {
-      "durataMs" : 8951,
+      "durataMs" : 10240,
       "impronta" : "6599f3d0b3391353f0dec0a0461bdc168be993bbf092940e3abf3cfc5d50242f",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.uscita.conferma__ios.m4a" : {
-      "durataMs" : 1437,
+      "durataMs" : 2000,
       "impronta" : "0df55ea6c9b79c43862712310e88ec65ac725f919194015b54a1c065c7376d93",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.uscita.conferma__mac.m4a" : {
-      "durataMs" : 2459,
+      "durataMs" : 2880,
       "impronta" : "8a5a18b1580293812ef6563030789ace567e3777610df1987d1d2286caeb2966",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.uscita.istruzione.prima__ios-vo.m4a" : {
+      "durataMs" : 11200,
+      "impronta" : "b379afbbf72286cf0da05daa5855219bb80507c83d1527d9751a1ef9b5111244",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.uscita.istruzione__ios-novo.m4a" : {
-      "durataMs" : 5338,
+      "durataMs" : 5840,
       "impronta" : "12fc7c5556408022fb4cbc44719f823adc28768224dc0ae60025f09ed8a6c622",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.uscita.istruzione__ios-vo.m4a" : {
-      "durataMs" : 6035,
-      "impronta" : "f7a3a29d94b51a3ca0c28a1d0dd57443a2932a27c988e2979c0c14cde25b772a",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 9040,
+      "impronta" : "02e0c378b882c518263acf991feb9c90118c56f481c8b477071b88681a88f1be",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.uscita.istruzione__mac.m4a" : {
-      "durataMs" : 6697,
+      "durataMs" : 7520,
       "impronta" : "3c46c1582d0e443c225521939c55d889e6a99958dc5cfd9c0d0d46bcb1ebbb48",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.uscita.promemoria.prima__ios-vo.m4a" : {
+      "durataMs" : 8640,
+      "impronta" : "469bdb9c88cf24c6ca8309c0ca2ea42ca7607f0c895fe6001527fc999a1298fe",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.uscita.promemoria__ios-novo.m4a" : {
-      "durataMs" : 2356,
+      "durataMs" : 2560,
       "impronta" : "c297e507f8d12e8e8975a1190554cc9db41b192fe19c365ceeb73a442135ac1d",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.uscita.promemoria__ios-vo.m4a" : {
-      "durataMs" : 6766,
-      "impronta" : "8f8486a3a1e7f6b8e2500505b315f886919903969fe6c1a94b35235148a1d08f",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 6240,
+      "impronta" : "dea0511d825af9885fba80500c935074311101da2e43e2b33089738592104aa2",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.uscita.promemoria__mac.m4a" : {
-      "durataMs" : 3225,
+      "durataMs" : 3600,
       "impronta" : "a22776ca3b635a346903700ec6a825ee4e1d64666bb186f5192d51e0b38966db",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.zeta.aiuto__ios-vo.m4a" : {
-      "durataMs" : 13848,
+      "durataMs" : 13920,
       "impronta" : "4912461203601f23b96f0bfc54cc2b98537d67df78a60729a6a7022763aa48c0",
-      "origine" : "segnaposto:Alice"
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme2412"
     },
     "lettore.zeta.conferma__ipad-vo.m4a" : {
-      "durataMs" : 12467,
-      "impronta" : "0d410c734e72d33344f7330becf00a1ecd8c2967cd13dc941ab7ccb71e643298",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 25920,
+      "impronta" : "4c381444b0f1dd54993879d9197cc0e1018226104bea2cac5e406a5b0a4a0489",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.zeta.conferma__iphone-vo.m4a" : {
-      "durataMs" : 11550,
-      "impronta" : "6b4f8fb1b683e4cddd20d80cd32647f3e8de3a02e0cf4ab0731f63f2b31fbc48",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 24560,
+      "impronta" : "7c05b924762142925263678c2c71ab795c180da9ce1b63b04716a99c64c68f96",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.zeta.istruzione__ios-vo.m4a" : {
-      "durataMs" : 11203,
-      "impronta" : "f0deb8c5684ccbbc6eb04f4383387912f9aa67309397b2589ee289b290486770",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 13840,
+      "impronta" : "10579e287768277552eb77b7555a20018352ce90f4a0970b849259aa9dc56f5a",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.zeta.promemoria.prima__ios-vo.m4a" : {
+      "durataMs" : 8400,
+      "impronta" : "0bca2e5e51c24a8c24a073cbe4beb6a731e31427e82efdbfbf921d6bacc4786d",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.zeta.promemoria__ios-vo.m4a" : {
-      "durataMs" : 5012,
-      "impronta" : "3dd9ea5acd7e0298fb0312cd4a57653a5d17a1dd721dc84abf4cce08480df006",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 5360,
+      "impronta" : "93891646463eaf820b6b2e64276f7a8b2260a3fef009a157feb0be8f8ed9d99e",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
+    },
+    "lettore.zeta.scorrimento.prima__ios-vo.m4a" : {
+      "durataMs" : 13600,
+      "impronta" : "a9c25522b54cc81b76828cf90572739605e06f5ad7322d7851eddb16a5933feb",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     },
     "lettore.zeta.scorrimento__ios-vo.m4a" : {
-      "durataMs" : 10903,
-      "impronta" : "b4ca3e989ca72c2de69ce29966057f9820ddfdbbeedc9704db444346ecfb8087",
-      "origine" : "segnaposto:Alice"
+      "durataMs" : 11920,
+      "impronta" : "a8c5a9496c2827dfb1e2ffb1cced2af3c2ad1ccea31ee6806c013b103167fdad",
+      "origine" : "elevenlabs:eleven_v4:7itfebRFmfmZSBSR31JR:seme1214"
     }
   }
 }

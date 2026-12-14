@@ -135,6 +135,10 @@ public struct CopioneError: Error, Equatable, CustomStringConvertible {
 
 /// Il copione letto.
 public struct Copione: Equatable, Sendable {
+    /// Il suffisso delle frasi «per la prima volta» (`<nome>.prima`): la stessa frase con la forma completa di un nome che dopo
+    /// si accorcia (lo scrub); il motore la sceglie al posto della frase quando la forma completa non è ancora stata detta.
+    public static let firstMentionSuffix = ".prima"
+
     /// Le frasi nell'ordine del file.
     public let clips: [CopioneClip]
     private let byId: [String: CopioneClip]

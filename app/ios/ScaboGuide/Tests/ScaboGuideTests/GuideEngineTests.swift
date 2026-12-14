@@ -311,7 +311,8 @@ final class GuideEngineTests: XCTestCase {
         XCTAssertTrue(b.host.performed.contains(.openTourDocument))
         XCTAssertEqual(b.speaker.currentId, GuideFlows.Clips.reopened)
         b.speaker.finishCurrent()
-        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.istruzione")
+        // Dopo la riapertura è la prima frase che nomina lo scrub: la sua versione «per la prima volta».
+        XCTAssertEqual(b.speaker.currentId, "lettore.segnalibro.istruzione" + Copione.firstMentionSuffix)
         XCTAssertFalse(b.speaker.played.contains(GuideFlows.Clips.documentClosed), "dopo una riapertura nessun «si è chiuso»")
     }
 

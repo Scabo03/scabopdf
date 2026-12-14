@@ -676,15 +676,33 @@ public final class GuideEngine {
             return
         }
         let next = queue.removeFirst()
-        guard let resolved = copione.resolve(next.clipId, for: variant) else { pump(); return }
+        // La versione «per la prima volta» (`<nome>.prima`), se il copione ne ha una per questa variante e lo scrub non è ancora
+        // stato nominato per intero in questa guida: dopo una ripresa, o con VoiceOver acceso a metà, la prima frase che lo
+        // nomina dice la forma completa (correzione del maintainer, 14 dicembre 2026).
+        var playId = next.clipId
+        if !scrubNamed, copione.resolve(next.clipId + Copione.firstMentionSuffix, for: variant) != nil {
+            playId = next.clipId + Copione.firstMentionSuffix
+        }
+        guard let resolved = copione.resolve(playId, for: variant) else { pump(); return }
         playing = next
         playSerial += 1
         let serial = playSerial
         show(resolved.displayText, clipId: resolved.clipId)
         speaker.play(resolved) { [weak self] completed in
-            self?.playFinished(next, serial: serial, completed: completed)
+            guard let self else { return }
+            // Detta per intero, la forma completa vale per il resto della guida.
+            if completed && (playId.hasSuffix(Copione.firstMentionSuffix) || Self.scrubFullFormClips.contains(playId)) {
+                self.scrubNamed = true
+            }
+            self.playFinished(next, serial: serial, completed: completed)
         }
     }
+
+    /// Le frasi che nominano lo scrub per intero anche nel percorso normale (la prima spiegazione).
+    static let scrubFullFormClips: Set<String> = ["lettore.zeta.istruzione"]
+    /// Lo scrub è stato nominato per intero («lo strofinamento a due dita, detto anche scrub») in questa guida. Una guida ripresa
+    /// ricomincia da capo (è un motore nuovo).
+    private var scrubNamed = false
 
     /// Il numero della riproduzione in corso: la fine di una riproduzione vecchia (arrivata tardi) non tocca quella nuova, anche
     /// se è la stessa frase.

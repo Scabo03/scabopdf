@@ -42,7 +42,52 @@ final class CopioneTests: XCTestCase {
             for step in GuideFlows.steps(for: platform) { used.formUnion(step.allClipIds(variants: variants)) }
         }
         for clip in c.clips {
-            XCTAssertTrue(used.contains(clip.id), "la frase «\(clip.id)» non la chiama nessun passo")
+            // La versione «per la prima volta» (`<nome>.prima`) è usata se è usata la sua frase.
+            let suffix = Copione.firstMentionSuffix
+            let base = clip.id.hasSuffix(suffix) ? String(clip.id.dropLast(suffix.count)) : clip.id
+            XCTAssertTrue(used.contains(base), "la frase «\(clip.id)» non la chiama nessun passo")
+            if base != clip.id {
+                XCTAssertNotNil(c.clip(base), "la versione per la prima volta «\(clip.id)» non ha la sua frase")
+            }
+        }
+    }
+
+    /// Lo scrub: la forma completa («lo strofinamento a due dita, detto anche scrub») nella prima spiegazione e in ogni versione
+    /// «per la prima volta»; altrove, dopo, solo «scrub» (correzione del maintainer, 14 dicembre 2026).
+    func testScrubIsNamedInFullOnlyWhereItCanBeTheFirstMention() throws {
+        let c = try Copione.bundled()
+        let full = "strofinamento a due dita, detto anche scrub"
+        for clip in c.clips {
+            for line in clip.lines {
+                guard let text = line.audioText?.lowercased(), text.contains("scrub") || text.contains("strofinamento") else { continue }
+                if clip.id == "lettore.zeta.istruzione" || clip.id.hasSuffix(Copione.firstMentionSuffix) {
+                    XCTAssertTrue(text.contains(full), "«\(clip.id)» deve dire la forma completa")
+                } else {
+                    XCTAssertFalse(text.contains("strofinamento"), "«\(clip.id)» dice solo «scrub»")
+                }
+            }
+        }
+    }
+
+    /// Le versioni «per la prima volta» valgono solo su iPhone e iPad con VoiceOver (altrove lo scrub non si nomina), e ogni
+    /// frase che nomina lo scrub, tranne la prima spiegazione, ne ha una: dopo una ripresa può essere la prima a nominarlo.
+    func testFirstMentionVersionsOnlyOnIOSWithVoiceOver() throws {
+        let c = try Copione.bundled()
+        for clip in c.clips where clip.id.hasSuffix(Copione.firstMentionSuffix) {
+            for v in allVariants {
+                let resolved = c.resolve(clip.id, for: v)
+                if v.platform != .mac && v.voiceOver {
+                    XCTAssertNotNil(resolved, "«\(clip.id)» manca per \(v)")
+                } else {
+                    XCTAssertNil(resolved, "«\(clip.id)» non deve valere per \(v)")
+                }
+            }
+        }
+        for clip in c.clips where !clip.id.hasSuffix(Copione.firstMentionSuffix) && clip.id != "lettore.zeta.istruzione" {
+            let names = clip.lines.contains { ($0.audioText ?? "").lowercased().contains("scrub") }
+            if names {
+                XCTAssertNotNil(c.clip(clip.id + Copione.firstMentionSuffix), "«\(clip.id)» nomina lo scrub: serve la sua versione .prima")
+            }
         }
     }
 

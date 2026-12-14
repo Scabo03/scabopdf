@@ -44,7 +44,9 @@ public struct GuideAudioManifest: Codable, Equatable, Sendable {
 public enum GuideVoiceSettings {
     /// Stabilità della voce di ElevenLabs: 0,25 per il saluto e la chiusura, 0,35 per le conferme, 0,5 per il resto
     /// (decisione del maintainer dopo i campioni del 14 dicembre 2026: fra 0,2 e 0,5, alternata secondo il contenuto).
-    public static func stability(forClipId id: String) -> Double {
+    public static func stability(forClipId raw: String) -> Double {
+        // Una frase `.prima` ha la stabilità della sua frase di sempre.
+        let id = raw.hasSuffix(Copione.firstMentionSuffix) ? String(raw.dropLast(Copione.firstMentionSuffix.count)) : raw
         if ["benvenuto.saluto", "fine.riepilogo", "fine.saluto"].contains(id) { return 0.25 }
         if id.hasSuffix(".conferma") || id == "importa.aperto" { return 0.35 }
         return 0.5

@@ -1,0 +1,191 @@
+//
+//  GuideEngineFirstMentionTests.swift
+//  ScaboGuideTests — lo scrub nominato per intero la prima volta (correzione del maintainer, 14 dicembre 2026): la prima frase
+//  che lo nomina dice «lo strofinamento a due dita, detto anche scrub», tutte quelle dopo solo «scrub». Nel percorso normale la
+//  prima è `lettore.zeta.istruzione`; dopo una ripresa, con VoiceOver acceso a metà o con la prima spiegazione interrotta, la
+//  prima è un'altra, e la guida ne dice la versione `.prima`.
+//
+
+import XCTest
+@testable import ScaboGuide
+
+@MainActor
+final class GuideEngineFirstMentionTests: XCTestCase {
+
+    private let prima = Copione.firstMentionSuffix
+
+    private func walk(_ b: GuideBench, to stepId: String) {
+        var n = 0
+        b.drain()
+        while b.engine.currentStepId != stepId && n < 30 {
+            n += 1
+            switch b.engine.currentStepId {
+            case "home.importa": b.change { $0.voiceOverFocusId = "home.importa" }
+            case "lettore.scorri": b.change { $0.readerFocusMoves += 2 }
+            case "lettore.zeta": b.change { $0.readerContainer = .interface }
+            case "lettore.ritorno": b.change { $0.readerContainer = .text }
+            case "lettore.dimensione": b.change { $0.textSizeChangesApplied += 1 }
+            case "lettore.segnalibro": b.change { $0.bookmarkCount += 1 }
+            case "lettore.sottolineatura": b.change { $0.underlineCount += 1 }
+            case "lettore.nota": b.change { $0.noteToCallJumps += 1 }
+            case "lettore.uscita": b.change { $0.tourDocumentOpen = false; $0.screen = .home }
+            default: break
+            }
+            b.drain()
+        }
+        XCTAssertEqual(b.engine.currentStepId, stepId)
+    }
+
+    private func firstMentions(_ b: GuideBench) -> [String] {
+        b.speaker.played.filter { $0.hasSuffix(prima) }
+    }
+
+    /// Il percorso normale con VoiceOver: la forma completa una volta sola, nella prima spiegazione; poi solo le frasi di sempre.
+    func testNormalPathNamesTheScrubInFullOnlyInTheFirstExplanation() throws {
+        for platform in [GuidePlatform.iphone, .ipad] {
+            let b = try GuideBench(platform: platform, voiceOver: true)
+            b.engine.start(snapshot: GuideSnapshot())
+            walk(b, to: "fine")
+            b.drain()
+            let played = b.speaker.played
+            for id in ["lettore.zeta.istruzione", "lettore.ritorno.istruzione", "lettore.ritorno.conferma",
+                       "lettore.dimensione.istruzione", "lettore.segnalibro.istruzione", "lettore.uscita.istruzione",
+                       "fine.riepilogo"] {
+                XCTAssertTrue(played.contains(id), "\(platform): «\(id)» detta; storia: \(played)")
+            }
+            XCTAssertEqual(firstMentions(b), [], "\(platform): nessuna versione «per la prima volta»")
+        }
+    }
+
+    /// La guida ripresa dopo la riapertura dell'app al passo del ritorno: è la prima frase che nomina lo scrub in questa guida,
+    /// quindi la forma completa; le frasi dopo tornano a «scrub».
+    func testResumeAtTheReturnStepSaysTheFullFormFirst() throws {
+        let b = try GuideBench(platform: .iphone, voiceOver: true)
+        b.host.obs.screen = .reader
+        b.host.obs.tourDocumentOpen = true
+        b.host.obs.readerContainer = .interface
+        b.engine.resume(GuideProgress(stepId: "lettore.ritorno", snapshot: GuideSnapshot(), startedAt: Date()))
+        b.drain()
+        XCTAssertTrue(b.speaker.played.contains("lettore.ritorno.istruzione" + prima), "storia: \(b.speaker.played)")
+        XCTAssertFalse(b.speaker.played.contains("lettore.ritorno.istruzione"))
+        walk(b, to: "lettore.uscita")
+        b.drain()
+        XCTAssertTrue(b.speaker.played.contains("lettore.ritorno.conferma"), "dopo la forma completa, solo «scrub»")
+        XCTAssertTrue(b.speaker.played.contains("lettore.dimensione.istruzione"))
+        XCTAssertTrue(b.speaker.played.contains("lettore.uscita.istruzione"))
+        XCTAssertEqual(firstMentions(b), ["lettore.ritorno.istruzione" + prima])
+    }
+
+    /// Ripresa al passo del segnalibro e all'uscita: la loro istruzione è la prima che nomina lo scrub.
+    func testResumeLaterSaysTheFullFormInThatStepsInstruction() throws {
+        for (step, clip) in [("lettore.segnalibro", "lettore.segnalibro.istruzione"),
+                             ("lettore.uscita", "lettore.uscita.istruzione"),
+                             ("lettore.dimensione", "lettore.dimensione.istruzione")] {
+            let b = try GuideBench(platform: .ipad, voiceOver: true)
+            b.host.obs.screen = .reader
+            b.host.obs.tourDocumentOpen = true
+            b.host.obs.readerContainer = .text
+            b.engine.resume(GuideProgress(stepId: step, snapshot: GuideSnapshot(), startedAt: Date()))
+            b.drain()
+            XCTAssertEqual(firstMentions(b), [clip + prima], "ripresa a «\(step)»; storia: \(b.speaker.played)")
+        }
+    }
+
+    /// Ripresa al passo della nota (che non nomina lo scrub): la forma completa passa all'istruzione dell'uscita.
+    func testResumeAtTheNoteStepLeavesTheFullFormToTheExit() throws {
+        let b = try GuideBench(platform: .iphone, voiceOver: true)
+        b.host.obs.screen = .reader
+        b.host.obs.tourDocumentOpen = true
+        b.host.obs.readerContainer = .text
+        b.engine.resume(GuideProgress(stepId: "lettore.nota", snapshot: GuideSnapshot(), startedAt: Date()))
+        walk(b, to: "lettore.uscita")
+        b.drain()
+        XCTAssertEqual(firstMentions(b), ["lettore.uscita.istruzione" + prima])
+        b.change { $0.tourDocumentOpen = false; $0.screen = .home }
+        b.drain()
+        XCTAssertTrue(b.speaker.played.contains("fine.riepilogo"), "il riepilogo, dopo, dice solo «scrub»")
+    }
+
+    /// La prima spiegazione interrotta due volte da VoiceOver (non arriva in fondo): il promemoria che segue è la prima frase
+    /// sentita per intero che nomina lo scrub, e dice la forma completa.
+    func testInterruptedFirstExplanationLeavesTheFullFormToTheReminder() throws {
+        let b2 = try GuideBench(platform: .iphone, voiceOver: true)
+        b2.engine.start(snapshot: GuideSnapshot())
+        // Una frase alla volta, fino alla spiegazione dello scrub (che resta in corso).
+        var n = 0
+        while b2.speaker.currentId != "lettore.zeta.istruzione" && n < 80 {
+            n += 1
+            if b2.speaker.isPlaying { b2.speaker.finishCurrent(); continue }
+            switch b2.engine.currentStepId {
+            case "home.importa": b2.change { $0.voiceOverFocusId = "home.importa" }
+            case "lettore.scorri": b2.change { $0.readerFocusMoves += 2 }
+            default: break
+            }
+        }
+        XCTAssertEqual(b2.engine.currentStepId, "lettore.zeta")
+        XCTAssertEqual(b2.speaker.currentId, "lettore.zeta.istruzione")
+        b2.engine.handle(.voiceOverActivity)          // fermata: si ridice una volta
+        b2.clock.advance(0.05)
+        XCTAssertEqual(b2.speaker.currentId, "lettore.zeta.istruzione", "ridetta una volta")
+        b2.engine.handle(.voiceOverActivity)          // fermata di nuovo: non si ridice più
+        b2.clock.advance(0.05)
+        XCTAssertNil(b2.speaker.currentId)
+        b2.clock.advance(30)                          // il silenzio: arriva il promemoria
+        XCTAssertEqual(b2.speaker.currentId, "lettore.zeta.promemoria" + prima, "storia: \(b2.speaker.played)")
+        b2.speaker.finishCurrent()
+        b2.clock.advance(45)                          // l'aiuto non nomina lo scrub
+        b2.drain()
+        b2.change { $0.readerContainer = .interface }
+        b2.drain()
+        walk(b2, to: "lettore.dimensione")
+        b2.drain()
+        XCTAssertTrue(b2.speaker.played.contains("lettore.dimensione.istruzione"), "dopo il promemoria completo, solo «scrub»")
+        XCTAssertEqual(firstMentions(b2), ["lettore.zeta.promemoria" + prima])
+    }
+
+    /// VoiceOver acceso a metà (dopo i passi dei contenitori, che senza VoiceOver non ci sono): l'istruzione rifatta nella variante
+    /// con VoiceOver è la prima a nominare lo scrub.
+    func testVoiceOverTurnedOnLateUsesTheFullFormAtTheFirstMention() throws {
+        let b = try GuideBench(platform: .iphone, voiceOver: false)
+        b.engine.start(snapshot: GuideSnapshot())
+        walk(b, to: "lettore.dimensione")
+        b.drain()
+        XCTAssertEqual(firstMentions(b), [], "senza VoiceOver lo scrub non si nomina")
+        b.engine.handle(.voiceOverChanged(true))
+        b.drain()
+        XCTAssertEqual(firstMentions(b), ["lettore.dimensione.istruzione" + prima], "storia: \(b.speaker.played)")
+    }
+
+    /// Sul Mac e senza VoiceOver non ci sono versioni «per la prima volta»: lo scrub non si nomina.
+    func testNoFirstMentionVersionsOnTheMacOrWithoutVoiceOver() throws {
+        for (platform, vo) in [(GuidePlatform.mac, true), (.mac, false), (.iphone, false), (.ipad, false)] {
+            let b = try GuideBench(platform: platform, voiceOver: vo)
+            b.engine.start(snapshot: GuideSnapshot())
+            var n = 0
+            while b.engine.state == .running && n < 60 {
+                n += 1
+                b.drain()
+                switch b.engine.currentStepId {
+                case "lettore.scorri": b.change { $0.readerFocusMoves += 2; $0.readerScrolls += 1 }
+                case "lettore.dimensione": b.change { $0.textSizeChangesApplied += 1 }
+                case "lettore.segnalibro": b.change { $0.bookmarkCount += 1 }
+                case "lettore.sottolineatura": b.change { $0.underlineCount += 1 }
+                case "lettore.nota": b.change { $0.noteToCallJumps += 1 }
+                case "lettore.uscita": b.change { $0.tourDocumentOpen = false; $0.screen = .home }
+                default: b.engine.handle(.listenRequested)
+                }
+            }
+            XCTAssertEqual(firstMentions(b), [], "\(platform) \(vo ? "con" : "senza") VoiceOver")
+        }
+    }
+
+    /// La stabilità della voce di una versione `.prima` è quella della sua frase.
+    func testFirstMentionVersionsKeepTheStabilityOfTheirClip() {
+        XCTAssertEqual(GuideVoiceSettings.stability(forClipId: "fine.riepilogo" + prima),
+                       GuideVoiceSettings.stability(forClipId: "fine.riepilogo"))
+        XCTAssertEqual(GuideVoiceSettings.stability(forClipId: "lettore.ritorno.conferma" + prima),
+                       GuideVoiceSettings.stability(forClipId: "lettore.ritorno.conferma"))
+        XCTAssertEqual(GuideVoiceSettings.stability(forClipId: "lettore.zeta.promemoria" + prima),
+                       GuideVoiceSettings.stability(forClipId: "lettore.zeta.promemoria"))
+    }
+}
