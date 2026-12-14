@@ -676,33 +676,52 @@ public final class GuideEngine {
             return
         }
         let next = queue.removeFirst()
-        // La versione «per la prima volta» (`<nome>.prima`), se il copione ne ha una per questa variante e lo scrub non è ancora
-        // stato nominato per intero in questa guida: dopo una ripresa, o con VoiceOver acceso a metà, la prima frase che lo
-        // nomina dice la forma completa (correzione del maintainer, 14 dicembre 2026).
+        // La versione `<nome>.prima`, se il copione ne ha una per questa variante e lo scrub non è ancora stato nominato per
+        // intero in questa guida: dopo una ripresa, o con VoiceOver acceso a metà, la prima frase che lo nomina dice la forma
+        // completa (correzione del maintainer, 14 dicembre 2026). Una frase già sentita in quella forma la ridice uguale («Ripeti»,
+        // un promemoria ripetuto: revisione del giro, la frase breve dava meno di quella appena sentita).
         var playId = next.clipId
-        if !scrubNamed, copione.resolve(next.clipId + Copione.firstMentionSuffix, for: variant) != nil {
-            playId = next.clipId + Copione.firstMentionSuffix
+        let firstMentionId = next.clipId + Copione.firstMentionSuffix
+        if !scrubNamed || heardInFirstMentionForm.contains(next.clipId),
+           copione.resolve(firstMentionId, for: variant) != nil {
+            playId = firstMentionId
         }
         guard let resolved = copione.resolve(playId, for: variant) else { pump(); return }
         playing = next
         playSerial += 1
         let serial = playSerial
         show(resolved.displayText, clipId: resolved.clipId)
+        if playId == firstMentionId { heardInFirstMentionForm.insert(next.clipId) }
+        // Quando la forma completa è stata pronunciata: la frase può essere fermata subito dopo (la persona fa il gesto mentre la
+        // guida lo spiega e il passo si chiude): conta come detta se la voce è arrivata oltre il nome (revisione del giro: senza
+        // questo, chi faceva subito lo scrub sentiva di nuovo la forma completa nelle due frasi dopo).
+        let namedAfter = Self.secondsUntilScrubIsNamed(in: resolved.displayText)
+        let started = clock.now
         speaker.play(resolved) { [weak self] completed in
             guard let self else { return }
-            // Detta per intero, la forma completa vale per il resto della guida.
-            if completed && (playId.hasSuffix(Copione.firstMentionSuffix) || Self.scrubFullFormClips.contains(playId)) {
+            if let at = namedAfter, completed || self.clock.now - started >= at {
                 self.scrubNamed = true
             }
             self.playFinished(next, serial: serial, completed: completed)
         }
     }
 
-    /// Le frasi che nominano lo scrub per intero anche nel percorso normale (la prima spiegazione).
-    static let scrubFullFormClips: Set<String> = ["lettore.zeta.istruzione"]
+    /// La forma completa dello scrub, come la dice il copione nella prima spiegazione e nelle frasi `.prima`.
+    public static let scrubFullForm = "strofinamento a due dita, detto anche scrub"
+    /// La voce più lenta misurata nell'audio della guida, in caratteri al secondo (giro del 14 dicembre 2026: da 13,8 a 16,2), un
+    /// po' più lenta ancora per prudenza.
+    static let slowestCharactersPerSecond = 12.0
+    /// Dopo quanti secondi dall'inizio della frase la forma completa è stata pronunciata (stima prudente dalla posizione nel testo);
+    /// `nil` se la frase non la contiene.
+    static func secondsUntilScrubIsNamed(in text: String) -> TimeInterval? {
+        guard let r = text.range(of: scrubFullForm, options: .caseInsensitive) else { return nil }
+        return Double(text.distance(from: text.startIndex, to: r.upperBound)) / slowestCharactersPerSecond
+    }
     /// Lo scrub è stato nominato per intero («lo strofinamento a due dita, detto anche scrub») in questa guida. Una guida ripresa
     /// ricomincia da capo (è un motore nuovo).
     private var scrubNamed = false
+    /// Le frasi già dette nella loro versione `.prima`: ripetute, si ridicono uguali.
+    private var heardInFirstMentionForm: Set<String> = []
 
     /// Il numero della riproduzione in corso: la fine di una riproduzione vecchia (arrivata tardi) non tocca quella nuova, anche
     /// se è la stessa frase.

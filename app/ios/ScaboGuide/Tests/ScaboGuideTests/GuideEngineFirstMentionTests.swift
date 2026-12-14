@@ -143,6 +143,75 @@ final class GuideEngineFirstMentionTests: XCTestCase {
         XCTAssertEqual(firstMentions(b2), ["lettore.zeta.promemoria" + prima])
     }
 
+    /// Porta la guida, una frase alla volta, fino alla prima spiegazione dello scrub, che resta in corso.
+    private func toFirstExplanation(_ b: GuideBench) {
+        var n = 0
+        while b.speaker.currentId != "lettore.zeta.istruzione" && n < 80 {
+            n += 1
+            if b.speaker.isPlaying { b.speaker.finishCurrent(); continue }
+            switch b.engine.currentStepId {
+            case "home.importa": b.change { $0.voiceOverFocusId = "home.importa" }
+            case "lettore.scorri": b.change { $0.readerFocusMoves += 2 }
+            default: break
+            }
+        }
+        XCTAssertEqual(b.speaker.currentId, "lettore.zeta.istruzione")
+    }
+
+    /// Chi fa lo scrub mentre la guida lo spiega, dopo che il nome è stato detto: la forma completa conta come detta, e le frasi
+    /// dopo dicono solo «scrub» (revisione del giro: prima le due frasi dopo ridicevano la forma completa).
+    func testDoingTheGestureAfterTheNameCountsAsNamed() throws {
+        let b = try GuideBench(platform: .iphone, voiceOver: true)
+        b.engine.start(snapshot: GuideSnapshot())
+        toFirstExplanation(b)
+        b.clock.advance(7)                     // il nome è nella prima frase: circa cinque secondi
+        b.change { $0.readerContainer = .interface }
+        walk(b, to: "lettore.dimensione")
+        b.drain()
+        XCTAssertTrue(b.speaker.played.contains("lettore.ritorno.istruzione"), "storia: \(b.speaker.played)")
+        XCTAssertEqual(firstMentions(b), [])
+    }
+
+    /// Chi fa lo scrub nei primi secondi, prima che il nome sia stato detto: la forma completa passa alla frase dopo.
+    func testDoingTheGestureBeforeTheNameLeavesTheFullFormToTheNextStep() throws {
+        let b = try GuideBench(platform: .iphone, voiceOver: true)
+        b.engine.start(snapshot: GuideSnapshot())
+        toFirstExplanation(b)
+        b.clock.advance(2)
+        b.change { $0.readerContainer = .interface }
+        walk(b, to: "lettore.dimensione")
+        b.drain()
+        XCTAssertEqual(firstMentions(b), ["lettore.ritorno.istruzione" + prima], "storia: \(b.speaker.played)")
+    }
+
+    /// «Ripeti» dopo una frase sentita nella forma completa la ridice uguale, non nella forma breve.
+    func testRepeatKeepsTheFirstMentionForm() throws {
+        let b = try GuideBench(platform: .ipad, voiceOver: true)
+        b.host.obs.screen = .reader
+        b.host.obs.tourDocumentOpen = true
+        b.host.obs.readerContainer = .interface
+        b.engine.resume(GuideProgress(stepId: "lettore.ritorno", snapshot: GuideSnapshot(), startedAt: Date()))
+        b.drain()
+        XCTAssertEqual(firstMentions(b), ["lettore.ritorno.istruzione" + prima])
+        b.engine.handle(.repeatRequested)
+        b.drain()
+        XCTAssertEqual(firstMentions(b), ["lettore.ritorno.istruzione" + prima, "lettore.ritorno.istruzione" + prima],
+                       "storia: \(b.speaker.played)")
+        XCTAssertFalse(b.speaker.played.contains("lettore.ritorno.istruzione"))
+    }
+
+    /// La stima di quando il nome è detto: dalla posizione nel testo, alla voce più lenta.
+    func testTheMomentTheNameIsSaidComesFromItsPlaceInTheText() throws {
+        let c = try Copione.bundled()
+        let v = GuideVariant(platform: .iphone, voiceOver: true)
+        let zeta = try XCTUnwrap(c.resolve("lettore.zeta.istruzione", for: v)?.displayText)
+        let at = try XCTUnwrap(GuideEngine.secondsUntilScrubIsNamed(in: zeta))
+        XCTAssertGreaterThan(at, 4)
+        XCTAssertLessThan(at, 9)
+        let short = try XCTUnwrap(c.resolve("lettore.ritorno.istruzione", for: v)?.displayText)
+        XCTAssertNil(GuideEngine.secondsUntilScrubIsNamed(in: short), "la forma breve non conta")
+    }
+
     /// VoiceOver acceso a metà (dopo i passi dei contenitori, che senza VoiceOver non ci sono): l'istruzione rifatta nella variante
     /// con VoiceOver è la prima a nominare lo scrub.
     func testVoiceOverTurnedOnLateUsesTheFullFormAtTheFirstMention() throws {
@@ -167,6 +236,7 @@ final class GuideEngineFirstMentionTests: XCTestCase {
                 b.drain()
                 switch b.engine.currentStepId {
                 case "lettore.scorri": b.change { $0.readerFocusMoves += 2; $0.readerScrolls += 1 }
+                case "lettore.titoli": b.change { $0.readerFocusIsHeading = true; $0.readerFocusMoves += 1 }
                 case "lettore.dimensione": b.change { $0.textSizeChangesApplied += 1 }
                 case "lettore.segnalibro": b.change { $0.bookmarkCount += 1 }
                 case "lettore.sottolineatura": b.change { $0.underlineCount += 1 }
@@ -176,6 +246,8 @@ final class GuideEngineFirstMentionTests: XCTestCase {
                 }
             }
             XCTAssertEqual(firstMentions(b), [], "\(platform) \(vo ? "con" : "senza") VoiceOver")
+            XCTAssertTrue(b.speaker.played.contains("fine.riepilogo") || b.host.announcements.contains { $0.contains("Abbiamo finito") },
+                          "\(platform) \(vo ? "con" : "senza") VoiceOver: la guida arriva in fondo; storia: \(b.speaker.played)")
         }
     }
 
