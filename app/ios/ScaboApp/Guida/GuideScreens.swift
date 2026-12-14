@@ -87,11 +87,13 @@ final class GuideProposalScreen: GuideTextScreen {
     }
 }
 
-/// La ripresa: «Riprendi la guida» o «Chiudi la guida». Esc = nessuna scelta adesso (la domanda torna al prossimo avvio).
+/// La ripresa: «Riprendi la guida» o «Chiudi la guida». Esc = nessuna scelta adesso: la guida non riparte (mai imposta) e la
+/// domanda torna al prossimo avvio, o quando la si riapre dalle Impostazioni.
 final class GuideResumeScreen: GuideTextScreen {
-    private let onChoice: (Bool) -> Void
+    enum Choice { case resume, close, later }
+    private let onChoice: (Choice) -> Void
 
-    init(onChoice: @escaping (Bool) -> Void) {
+    init(onChoice: @escaping (Choice) -> Void) {
         self.onChoice = onChoice
         super.init(nibName: nil, bundle: nil)
     }
@@ -103,17 +105,17 @@ final class GuideResumeScreen: GuideTextScreen {
         super.viewDidLoad()
         setUp(title: GuideWording.settingsSection, heading: GuideWording.resumeTitle, paragraph: GuideWording.resumeText)
         addButton(GuideWording.resumeContinue, prominent: true, identifier: "guida.ripresa.riprendi") { [weak self] in
-            self?.close(resume: true)
+            self?.close(.resume)
         }
         addButton(GuideWording.resumeClose, prominent: false, identifier: "guida.ripresa.chiudi") { [weak self] in
-            self?.close(resume: false)
+            self?.close(.close)
         }
-        escapeAction = { [weak self] in self?.close(resume: true) }
+        escapeAction = { [weak self] in self?.close(.later) }
     }
 
-    private func close(resume: Bool) {
+    private func close(_ choice: Choice) {
         let onChoice = self.onChoice
-        dismiss(animated: Motion.animated()) { onChoice(resume) }
+        dismiss(animated: Motion.animated()) { onChoice(choice) }
     }
 }
 

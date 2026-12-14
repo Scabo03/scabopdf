@@ -73,7 +73,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
         if CommandLine.arguments.contains("-uiTestGuideStart") {
             setStoredFirstOpenCompleted(prefs, true)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { GuideCoordinator.shared.start() }
+            // `-uiTestGuideStartAfter <secondi>`: la guida parte più tardi. Nel simulatore, con VoiceOver acceso PRIMA
+            // dell'avvio il cursore resta sulla maniglia «Ridimensiona» della finestra e non entra nell'app (misurato anche
+            // senza guida): le prove accendono VoiceOver ad app aperta, e la guida parte dopo, già con VoiceOver.
+            let args = CommandLine.arguments
+            let delay = args.firstIndex(of: "-uiTestGuideStartAfter").flatMap { i in
+                i + 1 < args.count ? Double(args[i + 1]) : nil
+            } ?? 1.0
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { GuideCoordinator.shared.start() }
         }
         #endif
 
