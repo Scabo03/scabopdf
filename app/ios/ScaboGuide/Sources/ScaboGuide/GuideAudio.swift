@@ -85,7 +85,6 @@ public final class GuideAudioPlayer: NSObject, GuideSpeaker, AVAudioPlayerDelega
 
     private var player: AVAudioPlayer?
     private var finished: ((Bool) -> Void)?
-    private var stopping = false
     /// Chiamato appena prima di ogni riproduzione (l'ospite attiva la sessione audio).
     public var willPlay: (() -> Void)?
     /// Chiamato dopo ogni fine o fermata (l'ospite può rilasciare la sessione).
@@ -117,18 +116,31 @@ public final class GuideAudioPlayer: NSObject, GuideSpeaker, AVAudioPlayerDelega
         }
     }
 
-    /// Ferma con una dissolvenza breve (60 ms), poi chiama la fine con `false`.
+    /// Ferma la frase: la fine (`false`) si dà SUBITO, prima di tornare (il motore conta su questo: con la fine data dopo la
+    /// dissolvenza, la revisione del giro ha misurato istruzioni ripetute due o tre volte); il suono sfuma per conto suo in 60
+    /// ms, su un riproduttore che non avvisa più nessuno.
     public func stop() {
-        guard let p = player, !stopping else { return }
-        stopping = true
+        guard let p = player else { return }
+        player = nil
+        p.delegate = nil
+        fading.append(p)
         p.setVolume(0, fadeDuration: 0.06)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.07) { [weak self] in
-            guard let self, self.player === p else { return }
-            self.complete(false)
+            p.stop()
+            self?.fading.removeAll { $0 === p }
         }
+        let f = finished
+        finished = nil
+        didStop?()
+        f?(false)
     }
 
+    /// I riproduttori che stanno sfumando dopo `stop()`.
+    private var fading: [AVAudioPlayer] = []
+
     private func stopImmediately() {
+        for p in fading { p.stop() }
+        fading.removeAll()
         guard player != nil else { return }
         complete(false)
     }
@@ -136,7 +148,6 @@ public final class GuideAudioPlayer: NSObject, GuideSpeaker, AVAudioPlayerDelega
     private func complete(_ ok: Bool) {
         player?.stop()
         player = nil
-        stopping = false
         let f = finished
         finished = nil
         didStop?()

@@ -79,8 +79,9 @@ public final class GuideEngine {
     private var queue: [Queued] = []
     private var playing: Queued?
     private var waitingForGate = false
-    /// La prossima fermata della frase in corso non la rimette in coda (ripeti, tocco magico, fine).
-    private var dropOnStop = false
+    /// La frase in corso che si sta fermando e non torna in coda (ripeti, cambio di variante, guardia, fine), anche se la voce
+    /// ne dà la fine più tardi.
+    private var droppedClip: Queued?
     private var turnGranted = false
 
     // Lo stato del passo.
@@ -161,7 +162,7 @@ public final class GuideEngine {
         guard state == .running, !held else { return }
         held = true
         reminderTimer?.cancel()
-        if playing != nil { speaker.stop() }
+        stopPlaying(drop: false)   // con `held` la frase fermata torna in testa alla coda
     }
 
     /// Fine del silenzio chiesto da `hold()`: la frase fermata riparte per intero; se nessuna frase era in corso, la guida
@@ -236,24 +237,28 @@ public final class GuideEngine {
 
         case .voiceOverActivity:
             // VoiceOver parla per un'azione della persona: la guida tace subito; il cancello aspetta il silenzio.
-            if playing != nil { speaker.stop() }
+            stopPlaying(drop: false)
+            // A turni (Mac con VoiceOver) la persona che agisce altrove chiude il turno: ciò che segue lo dice VoiceOver in
+            // coda, non la voce della guida dopo un silenzio breve sopra l'annuncio di VoiceOver (revisione del giro).
+            if isTurnBased { turnGranted = false }
             if state == .running { restartReminderCountdown() }
 
         case .voiceOverChanged(let on):
             guard on != variant.voiceOver else { return }
             variant.voiceOver = on
             guard state == .running else { return }
-            dropOnStop = true
-            if playing != nil { speaker.stop() }
-            dropOnStop = false
-            queue.removeAll()
+            stopPlaying(drop: true)
+            // Le conferme in coda restano (il passo fatto si conferma); istruzioni, promemoria e avvisi si rifanno per la
+            // variante nuova.
+            dropQueued(kinds: [.instruction, .reminder, .notice])
             turnGranted = false
-            enqueue([on ? GuideFlows.Clips.voiceOverOn : GuideFlows.Clips.voiceOverOff], .notice)
+            queue.insert(Queued(clipId: on ? GuideFlows.Clips.voiceOverOn : GuideFlows.Clips.voiceOverOff, kind: .notice), at: 0)
             if !steps[stepIndex].applies(variant) {
                 advance()
             } else {
                 refreshInstructionForVariant()
-                enqueue(instruction, .instruction)
+                // Un passo già fatto non ridice la sua istruzione (revisione del giro).
+                if !stepDone { enqueue(instruction, .instruction) }
                 pump()
             }
 
@@ -261,7 +266,7 @@ public final class GuideEngine {
             if began {
                 guard !interrupted else { return }
                 interrupted = true
-                if playing != nil { speaker.stop() }   // la frase interrotta resta in testa alla coda
+                stopPlaying(drop: false)   // la frase interrotta resta in testa alla coda
                 gate.cancel()
                 waitingForGate = false
                 reminderTimer?.cancel()
@@ -269,7 +274,9 @@ public final class GuideEngine {
                 guard interrupted else { return }
                 interrupted = false
                 guard state == .running else { pump(); return }
-                if queue.isEmpty && !stepDone {
+                // L'istruzione si ridice solo se il passo aspetta davvero la persona: non fuori posto (una guardia attiva,
+                // il suo avviso è già stato detto) né sopra le scelte finali (revisione del giro).
+                if queue.isEmpty && !stepDone && activeGuard == nil && !awaitingFinalChoices {
                     enqueue(instruction, .instruction)
                 }
                 queue.insert(Queued(clipId: GuideFlows.Clips.resume, kind: .notice), at: 0)
@@ -280,11 +287,17 @@ public final class GuideEngine {
             repeatInstruction()
 
         case .magicTap:
-            if playing != nil {
+            if state == .finishing {
+                // A guida che si chiude il tocco magico non mette in pausa (la fine non arriverebbe mai: revisione del
+                // giro): la frase d'uscita o di saluto si ferma e la guida finisce.
+                queue.removeAll()
+                stopPlaying(drop: true)
+                if playing == nil { pump() }
+            } else if playing != nil {
                 // Pausa: la frase si ferma e resta in testa alla coda.
                 isPaused = true
                 reminderTimer?.cancel()
-                speaker.stop()
+                stopPlaying(drop: false)
             } else if isPaused {
                 isPaused = false
                 pump()
@@ -295,8 +308,16 @@ public final class GuideEngine {
         case .listenRequested:
             turnGranted = true
             isPaused = false
-            if queue.isEmpty && state == .running {
-                enqueue(stepDone ? [] : instruction, .instruction)
+            if state == .running {
+                if let current = playing, current.kind != .confirmation {
+                    // «Ascolta» mentre la guida parla: la frase riparte da capo, una volta sola, anche se la voce dà la fine
+                    // della fermata più tardi.
+                    stopPlaying(drop: true)
+                    queue.removeAll { $0 == current }
+                    queue.insert(current, at: 0)
+                } else if queue.isEmpty && playing == nil {
+                    enqueue(stepDone ? [] : instruction, .instruction)
+                }
             }
             pump()
         }
@@ -383,9 +404,7 @@ public final class GuideEngine {
                 reminderTimer?.cancel()
                 dropQueued(kinds: [.instruction, .reminder])
                 if playing?.kind == .instruction || playing?.kind == .reminder {
-                    dropOnStop = true
-                    speaker.stop()
-                    dropOnStop = false
+                    stopPlaying(drop: true)
                 }
                 switch g {
                 case .otherTab: deliverNotice(GuideFlows.Clips.otherTab)
@@ -438,9 +457,7 @@ public final class GuideEngine {
             reminderTimer?.cancel()
             dropQueued(kinds: [.instruction, .reminder, .notice])
             if playing != nil && playing?.kind != .confirmation {
-                dropOnStop = true
-                speaker.stop()
-                dropOnStop = false
+                stopPlaying(drop: true)
             }
             if isTurnBased && !turnGranted {
                 // Sul Mac con VoiceOver, a fatto compiuto in un'altra finestra: lo dice VoiceOver, in coda.
@@ -531,7 +548,7 @@ public final class GuideEngine {
             queueDrained()
             return
         }
-        if isPaused { return }
+        if isPaused && state == .running { return }   // a guida che si chiude la pausa non trattiene la fine
         if isTurnBased && !turnGranted && state == .running {
             // Il Mac con VoiceOver: la frase aspetta che la persona chieda di ascoltare; il riquadro la mostra già.
             if let r = copione.resolve(first.clipId, for: variant) { show(r.displayText, clipId: r.clipId) }
@@ -554,23 +571,32 @@ public final class GuideEngine {
 
     private func gateOpened() {
         waitingForGate = false
-        guard state == .running || state == .finishing, playing == nil, !interrupted, !isPaused, !held, !queue.isEmpty else {
+        guard state == .running || state == .finishing, playing == nil, !interrupted, !(isPaused && state == .running), !held,
+              !queue.isEmpty else {
             pump()
             return
         }
         let next = queue.removeFirst()
         guard let resolved = copione.resolve(next.clipId, for: variant) else { pump(); return }
         playing = next
+        playSerial += 1
+        let serial = playSerial
         show(resolved.displayText, clipId: resolved.clipId)
         speaker.play(resolved) { [weak self] completed in
-            self?.playFinished(next, completed: completed)
+            self?.playFinished(next, serial: serial, completed: completed)
         }
     }
 
-    private func playFinished(_ clip: Queued, completed: Bool) {
-        guard playing == clip else { return }
+    /// Il numero della riproduzione in corso: la fine di una riproduzione vecchia (arrivata tardi) non tocca quella nuova, anche
+    /// se è la stessa frase.
+    private var playSerial = 0
+
+    private func playFinished(_ clip: Queued, serial: Int, completed: Bool) {
+        guard serial == playSerial, playing == clip else { return }
         playing = nil
-        if !completed && !dropOnStop {
+        let dropped = droppedClip == clip
+        droppedClip = nil
+        if !completed && !dropped {
             if isPaused || interrupted || held {
                 // Pausa o interruzione: la frase resta in testa, si ridice per intero alla ripresa.
                 queue.insert(clip, at: 0)
@@ -649,10 +675,10 @@ public final class GuideEngine {
     private func repeatInstruction() {
         guard state == .running else { return }
         isPaused = false
+        // La persona chiede di ripetere: un'interruzione dell'audio di cui non è arrivata la fine non tiene più muta la guida.
+        interrupted = false
         reminderTimer?.cancel()
-        dropOnStop = true
-        if playing != nil { speaker.stop() }
-        dropOnStop = false
+        stopPlaying(drop: true)
         dropQueued(kinds: [.instruction, .reminder, .notice])
         if isTurnBased { turnGranted = true }
         if stepDone {
@@ -672,10 +698,19 @@ public final class GuideEngine {
         queue.removeAll()
         isPaused = false
         held = false
-        dropOnStop = true
-        if playing != nil { speaker.stop() }
-        dropOnStop = false
+        stopPlaying(drop: true)
+        // La frase fermata non conta più, anche se la voce ne darà la fine più tardi (la sua fine non trova `playing`).
         playing = nil
+        droppedClip = nil
+    }
+
+    /// Ferma la frase in corso. `drop`: la frase non torna in coda, qualunque cosa succeda e QUANDO la voce ne dia la fine
+    /// (subito o dopo la dissolvenza: la revisione del giro ha trovato istruzioni dette due o tre volte quando la fine arrivava
+    /// dopo); altrimenti decide la fine (pausa, interruzione, silenzio chiesto, istruzione interrotta da VoiceOver).
+    private func stopPlaying(drop: Bool) {
+        guard let p = playing else { return }
+        if drop { droppedClip = p }
+        speaker.stop()
     }
 
     private func show(_ text: String, clipId: String) {

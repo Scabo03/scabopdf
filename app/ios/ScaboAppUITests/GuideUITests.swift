@@ -34,6 +34,8 @@ final class GuideUITests: XCTestCase {
     // MARK: - Aiuti
 
     private static let fast = ["-uiTestGuideVoceVeloce", "-uiTestGuideTraccia"]
+    /// La riapertura dopo una chiusura a metà guida: la domanda della ripresa, che nelle prove è sospesa, qui si chiede.
+    private static let relaunch = fast + ["-uiTestGuideResume"]
 
     /// Lancia l'app con la guida che parte da sola, ripartendo da zero.
     private func launchTour(_ extra: [String] = [], fastVoice: Bool = true) -> XCUIApplication {
@@ -249,7 +251,7 @@ final class GuideUITests: XCTestCase {
         waitClip(app, "lettore.scorri.istruzione", timeout: 90)
         app.terminate()
         let again = XCUIApplication()
-        again.launchArguments += Self.fast
+        again.launchArguments += Self.relaunch
         again.launch()
         let resume = again.buttons["guida.ripresa.riprendi"]
         XCTAssertTrue(resume.waitForExistence(timeout: 30), "la schermata della ripresa")
@@ -279,7 +281,7 @@ final class GuideUITests: XCTestCase {
         goToTextSizeStep(app)
         app.terminate()
         let again = XCUIApplication()
-        again.launchArguments += Self.fast
+        again.launchArguments += Self.relaunch
         again.launch()
         let resume = again.buttons["guida.ripresa.riprendi"]
         XCTAssertTrue(resume.waitForExistence(timeout: 30), "la schermata della ripresa")
@@ -303,7 +305,7 @@ final class GuideUITests: XCTestCase {
         waitClip(app, "lettore.scorri.istruzione", timeout: 90)
         app.terminate()
         let again = XCUIApplication()
-        again.launchArguments += Self.fast
+        again.launchArguments += Self.relaunch
         again.launch()
         let close = again.buttons["guida.ripresa.chiudi"]
         XCTAssertTrue(close.waitForExistence(timeout: 30), "la schermata della ripresa")

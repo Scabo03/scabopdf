@@ -95,11 +95,14 @@ public final class GuidaMac: GuideHost {
     /// All'avvio dell'app: se la guida era a metà, la domanda della ripresa; altrimenti, una volta sola, la proposta.
     /// `proposteSospese`: le prove e i lanci di misura non vedono domande.
     public func controllaAllAvvio(utenteEsistente: Bool, proposteSospese: Bool) {
+        // Con gli argomenti di prova e di misura nessuna domanda: né la proposta né la ripresa (un lancio di misura con le
+        // preferenze vere si fermerebbe su un avviso modale; revisione del giro).
+        guard !proposteSospese else { return }
         if progressoSalvato() != nil {
             Self.dopo(0.8) { [weak self] in self?.chiediRipresa() }
             return
         }
-        guard !proposteSospese, prefs.getItem(Chiavi.proposta) != "1" else { return }
+        guard prefs.getItem(Chiavi.proposta) != "1" else { return }
         Self.dopo(0.8) { [weak self] in
             guard let self, !self.attiva else { return }
             self.prefs.setItem(Chiavi.proposta, "1")
@@ -248,16 +251,23 @@ public final class GuidaMac: GuideHost {
     public func applyFinalChoices(_ choices: GuideFinalChoices, snapshot: GuideSnapshot) {
         traccia?("scelte:documento-\(choices.keepDocument)")
         let tieni = choices.keepDocument && !copiaGiaPresente(snapshot)
-        if let id = snapshot["documento"], !tieni, libreria.service.store.document(id: id) != nil {
+        let documento = snapshot["documento"]
+        // L'ultimo libro aperto prima di togliere il documento (la chiusura della sua finestra lo tocca).
+        let ultimoAdesso = libreria.service.store.lastOpenDocumentId
+        if let id = documento, !tieni, libreria.service.store.document(id: id) != nil {
             // `eliminaDefinitivamente` chiude anche la finestra di lettura del libro (l'app ascolta `quandoElimina`).
             libreria.eliminaDefinitivamente(id)
             traccia?("documento:tolto")
         }
-        let ultimo = snapshot["ultimoAperto"].flatMap { $0.isEmpty ? nil : $0 }
-        if let ultimo, libreria.service.store.document(id: ultimo) != nil {
-            libreria.service.store.setLastOpenDocument(id: ultimo)
-        } else if !tieni {
-            libreria.service.store.setLastOpenDocument(id: nil)
+        // Si rimette solo se è ancora il documento della guida (o nessuno): una guida rimasta sospesa per giorni non riporta
+        // indietro l'ultimo libro che la persona ha aperto nel frattempo (revisione del giro).
+        if ultimoAdesso == nil || ultimoAdesso == documento {
+            let ultimo = snapshot["ultimoAperto"].flatMap { $0.isEmpty ? nil : $0 }
+            if let ultimo, libreria.service.store.document(id: ultimo) != nil {
+                libreria.service.store.setLastOpenDocument(id: ultimo)
+            } else if !tieni {
+                libreria.service.store.setLastOpenDocument(id: nil)
+            }
         }
         prefs.setItem(Chiavi.completata, "1")
         libreria.avvisa()
@@ -299,6 +309,12 @@ public final class GuidaMac: GuideHost {
     private static var urlDocumento: URL? { GuideResourceLocator.tourDocumentURL }
 
     private func importaDocumento() {
+        // Una ripresa al passo «importa» dopo che il documento era già registrato: si apre quello, mai una seconda copia
+        // (revisione del giro).
+        if let id = snapshot["documento"], libreria.service.store.document(id: id) != nil {
+            apriDocumento(rispondendoA: .importTourDocument)
+            return
+        }
         guard let url = Self.urlDocumento else {
             motore?.hostActionFinished(.importTourDocument, success: false)
             return
@@ -309,9 +325,11 @@ public final class GuidaMac: GuideHost {
                 self.motore?.hostActionFinished(.importTourDocument, success: false)
                 return
             }
-            guard let motore = self.motore else {
-                // La guida si è chiusa durante l'importazione: il documento non resta.
+            guard let motore = self.motore, motore.state == .running else {
+                // La guida si è chiusa (o si sta chiudendo) durante l'importazione: il documento non resta, e la sua finestra
+                // non si apre (la lettura di un libro eliminato non si mostra).
                 self.libreria.eliminaDefinitivamente(id)
+                self.traccia?("documento:arrivato-dopo-uscita")
                 return
             }
             self.snapshot["documento"] = id
@@ -320,13 +338,14 @@ public final class GuidaMac: GuideHost {
         }
     }
 
-    private func apriDocumento() {
+    /// Apre il documento della guida già registrato; `azione`: l'azione del motore a cui rispondere.
+    private func apriDocumento(rispondendoA azione: GuideHostAction = .openTourDocument) {
         guard let id = snapshot["documento"], libreria.service.store.document(id: id) != nil else {
             importaDocumento()   // il documento non c'è più: si importa di nuovo, con la catena vera
             return
         }
         importazione.apri(id)
-        motore?.hostActionFinished(.openTourDocument, success: true)
+        motore?.hostActionFinished(azione, success: true)
     }
 
     private func letturaDellaGuida() -> FinestraLettura? {

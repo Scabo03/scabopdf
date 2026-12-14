@@ -91,6 +91,17 @@ final class GuideCoordinator: GuideHost {
     }
 
     /// Le prove (unitarie e d'interfaccia) non vedono la proposta, salvo chiederla esplicitamente.
+    /// La domanda della ripresa all'avvio: sospesa nelle prove, salvo `-uiTestGuideResume` (le prove della ripresa).
+    static var resumeSuppressed: Bool {
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return true }
+        #if DEBUG
+        let args = CommandLine.arguments
+        if args.contains("-uiTestGuideResume") { return false }
+        if args.contains(where: { $0.hasPrefix("-uiTest") }) { return true }
+        #endif
+        return false
+    }
+
     static var proposalsSuppressed: Bool {
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return true }
         #if DEBUG
@@ -106,6 +117,9 @@ final class GuideCoordinator: GuideHost {
     func launchCheck(existingUser: Bool) {
         guard !isActive, let root = rootController else { return }
         if savedProgress() != nil {
+            // Nelle prove (e nei lanci di misura) la domanda della ripresa non compare: una suite lanciata dopo le prove della
+            // guida la troverebbe sopra la Home (revisione del giro). Le prove della ripresa la chiedono con un argomento.
+            guard !Self.resumeSuppressed else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
                 guard let self, let presenter = self.topmostController, presenter.presentedViewController == nil else { return }
                 self.askResume(from: presenter)
@@ -303,28 +317,39 @@ final class GuideCoordinator: GuideHost {
         let before = Set((snapshot["documentiPrima"] ?? "").split(separator: ",").map(String.init))
         let imported = snapshot["documento"]
         let keepDocument = choices.keepDocument && before.isEmpty
+        // Si rimette solo ciò che la guida ha cambiato davvero. Una guida può restare sospesa anche per giorni (Esc alla domanda
+        // della ripresa) mentre la persona usa l'app: ciò che cambia nel frattempo è suo e resta (revisione del giro).
+        // I tag nati durante la guida: solo quelli usati soltanto dai segnalibri del documento della guida (prima di toglierlo).
+        if !keepDocument, let imported, let raw = snapshot["tag"] {
+            let old = Set(raw.split(separator: ",").map(String.init))
+            for tag in service.store.tags() where !old.contains(tag.id) {
+                let users = service.store.bookmarksAcrossLibrary(withAnyTag: [tag.id])
+                if !users.isEmpty && users.allSatisfy({ $0.document.id == imported }) {
+                    service.store.deleteTag(id: tag.id)
+                    trace("tag:tolto")
+                }
+            }
+        }
         // Il documento della guida: si toglie se non si tiene (o se una copia c'era già).
         if let imported, !keepDocument {
             closeReaderIfShowing(documentId: imported) { [weak self] in self?.deleteDocument(imported) }
         }
         if importInProgress && !keepDocument { removeImportedOnArrival = true }
-        // La dimensione del testo.
-        if !choices.keepTextSize, let raw = snapshot["dimensioneTesto"], let offset = Int(raw) {
+        // La dimensione del testo: torna com'era solo se è ancora quella lasciata dalla guida.
+        if !choices.keepTextSize, textSizeChanged(snapshot: snapshot), let raw = snapshot["dimensioneTesto"], let offset = Int(raw) {
             setStoredReadingTextSizeOffset(prefs, offset)
             readerController?.guideApplyTextSizeOffset(offset)
             trace("dimensione:rimessa:\(offset)")
         }
-        // I tag nati durante la guida, se il documento non resta.
-        if !keepDocument, let raw = snapshot["tag"] {
-            let old = Set(raw.split(separator: ",").map(String.init))
-            for tag in service.store.tags() where !old.contains(tag.id) { service.store.deleteTag(id: tag.id) }
-        }
-        // L'ultimo libro aperto.
-        let last = snapshot["ultimoAperto"].flatMap { $0.isEmpty ? nil : $0 }
-        if let last, service.store.document(id: last) != nil {
-            service.store.setLastOpenDocument(id: last)
-        } else if !keepDocument {
-            service.store.setLastOpenDocument(id: nil)
+        // L'ultimo libro aperto: si rimette solo se è ancora il documento della guida (o nessuno).
+        let current = service.store.lastOpenDocumentId
+        if current == nil || current == imported {
+            let last = snapshot["ultimoAperto"].flatMap { $0.isEmpty ? nil : $0 }
+            if let last, service.store.document(id: last) != nil {
+                service.store.setLastOpenDocument(id: last)
+            } else if !keepDocument {
+                service.store.setLastOpenDocument(id: nil)
+            }
         }
         prefs.setItem(Keys.completed, "1")
     }
@@ -391,9 +416,14 @@ final class GuideCoordinator: GuideHost {
         return imported || textSizeChanged(snapshot: snapshot)
     }
 
+    /// La dimensione del testo l'ha cambiata la guida, e da allora nessuno l'ha toccata: è ancora quella lasciata dalla guida
+    /// (`dimensioneGuida`, annotata a ogni cambio applicato durante la guida) e diversa da quella di prima. Solo allora la si
+    /// offre fra le scelte e, se non la si tiene, la si rimette.
     private func textSizeChanged(snapshot: GuideSnapshot) -> Bool {
-        guard let raw = snapshot["dimensioneTesto"], let offset = Int(raw) else { return false }
-        return getStoredReadingTextSizeOffset(prefs) != offset
+        guard let raw = snapshot["dimensioneTesto"], let offset = Int(raw),
+              let guided = snapshot["dimensioneGuida"].flatMap(Int.init) else { return false }
+        let current = getStoredReadingTextSizeOffset(prefs)
+        return current != offset && current == guided
     }
 
     private func makeChoicesScreen(snapshot: GuideSnapshot, onDone: @escaping (GuideFinalChoices) -> Void) -> GuideChoicesScreen {
@@ -442,6 +472,12 @@ final class GuideCoordinator: GuideHost {
     // MARK: - Il documento della guida
 
     private func importTourDocument() {
+        // Una ripresa al passo «importa» dopo che il documento era già registrato (l'app si è chiusa fra la registrazione e la
+        // conferma): si apre quello, mai una seconda copia che resterebbe in libreria (revisione del giro).
+        if let id = snapshot["documento"], service.store.document(id: id) != nil {
+            openTourDocument(reporting: .importTourDocument)
+            return
+        }
         guard let url = Self.tourDocumentURL, let presenter = homePresenter else {
             engine?.hostActionFinished(.importTourDocument, success: false)
             return
@@ -470,26 +506,28 @@ final class GuideCoordinator: GuideHost {
         }
     }
 
-    private func openTourDocument() {
+    /// Apre il documento della guida già registrato; `action`: l'azione del motore a cui rispondere (anche l'importazione, quando
+    /// il documento c'è già).
+    private func openTourDocument(reporting action: GuideHostAction = .openTourDocument) {
         guard let id = snapshot["documento"], service.store.document(id: id) != nil else {
             // Il documento non c'è più (eliminato a metà guida): si importa di nuovo, con la catena vera.
             importTourDocument()
             return
         }
         guard let presenter = homePresenter else {
-            engine?.hostActionFinished(.openTourDocument, success: false)
+            engine?.hostActionFinished(action, success: false)
             return
         }
         // Se un lettore è ancora sopra (un altro libro), prima si chiude.
         if let root = rootController, root.presentedViewController != nil {
             root.dismiss(animated: false) { [weak self] in
                 DocumentOpener.open(documentId: id, from: presenter)
-                self?.engine?.hostActionFinished(.openTourDocument, success: true)
+                self?.engine?.hostActionFinished(action, success: true)
             }
             return
         }
         DocumentOpener.open(documentId: id, from: presenter)
-        engine?.hostActionFinished(.openTourDocument, success: true)
+        engine?.hostActionFinished(action, success: true)
     }
 
     private func deleteDocument(_ id: String) {
@@ -554,9 +592,14 @@ final class GuideCoordinator: GuideHost {
             self.readerScrolls += 1
             self.changed()
         }
-        on(GuideAppEvents.textSizeApplied) { [weak self] _ in
+        on(GuideAppEvents.textSizeApplied) { [weak self] note in
             guard let self else { return }
             self.textSizeChangesApplied += 1
+            // La dimensione lasciata dalla guida: alla fine si rimette quella di prima solo se è ancora questa.
+            if let passi = note.userInfo?["passi"] as? Int {
+                self.snapshot["dimensioneGuida"] = String(passi)
+                self.engine?.noteSnapshot("dimensioneGuida", String(passi))
+            }
             // La reimpaginazione fa ripetere a VoiceOver l'elemento: la guida tace e aspetta.
             self.gate?.noteActivity("reimpaginazione")
             self.changed()

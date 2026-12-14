@@ -203,7 +203,7 @@ final class GuidaMacTests: XCTestCase {
         righe = []
         guida = nuovaGuida()
         guida.domandaRipresa = { .dopo }
-        guida.controllaAllAvvio(utenteEsistente: true, proposteSospese: true)
+        guida.controllaAllAvvio(utenteEsistente: true, proposteSospese: false)
         await aspetta("ripresa:rimandata")
         XCTAssertFalse(guida.attiva)
         // Di nuovo dal menu: la domanda torna, e «Riprendi».
@@ -214,6 +214,38 @@ final class GuidaMacTests: XCTestCase {
         XCTAssertFalse(righe.contains("riquadro:imprevisto.documento_chiuso"), "dopo una riapertura nessun «si è chiusa»")
         XCTAssertEqual(app.letture.count, 1, "il documento si è riaperto")
         XCTAssertEqual(libreria.libri().count, 1, "lo stesso documento, non una copia nuova")
+        guida.chiediUscita()
+        await aspetta("guida:fine")
+        XCTAssertTrue(libreria.libri().isEmpty)
+    }
+
+    /// Revisione del giro: l'app chiusa fra la registrazione del documento e la conferma, con il punto salvato su «importa»;
+    /// alla ripresa la guida apre il documento che c'è, senza importarne una seconda copia. E nelle prove (argomenti di prova)
+    /// la domanda della ripresa non compare.
+    func test_ripresaAlPassoImporta_nessunaSecondaCopia_eDomandaSospesaNelleProve() async throws {
+        guida.avvia()
+        await aspetta("riquadro:lettore.scorri.istruzione", timeout: 180)
+        let salvato = try XCTUnwrap(libreria.prefs.getItem(GuidaMac.Chiavi.progresso))
+        let progresso = try JSONDecoder().decode(GuideProgress.self, from: Data(salvato.utf8))
+        XCTAssertNotNil(progresso.snapshot["documento"])
+        guida.tourDidEnd()
+        for f in app.letture { app.chiudiLettura(f) }
+        let alImporta = GuideProgress(stepId: "importa", snapshot: progresso.snapshot, startedAt: progresso.startedAt)
+        libreria.prefs.setItem(GuidaMac.Chiavi.progresso, String(decoding: try JSONEncoder().encode(alImporta), as: UTF8.self))
+        // Con gli argomenti di prova: nessuna domanda.
+        righe = []
+        guida = nuovaGuida()
+        var domande = 0
+        guida.domandaRipresa = { domande += 1; return .riprendi }
+        guida.controllaAllAvvio(utenteEsistente: true, proposteSospese: true)
+        await pausa(1.5)
+        XCTAssertEqual(domande, 0, "nelle prove la domanda della ripresa non compare")
+        // Senza: la domanda, «Riprendi», e il documento di prima.
+        guida.controllaAllAvvio(utenteEsistente: true, proposteSospese: false)
+        await aspetta("riquadro:lettore.scorri.istruzione", timeout: 120)
+        XCTAssertEqual(domande, 1)
+        XCTAssertEqual(libreria.libri().count, 1, "nessuna seconda copia del documento della guida")
+        XCTAssertEqual(app.letture.first?.documentId, progresso.snapshot["documento"], "si è aperto quello di prima")
         guida.chiediUscita()
         await aspetta("guida:fine")
         XCTAssertTrue(libreria.libri().isEmpty)

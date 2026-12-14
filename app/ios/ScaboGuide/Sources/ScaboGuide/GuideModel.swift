@@ -161,7 +161,9 @@ public protocol GuideSpeaker: AnyObject {
     /// Riproduce la frase; `finished(true)` se è arrivata in fondo, `finished(false)` se è stata fermata o non si è potuta
     /// riprodurre. Una frase sola per volta.
     func play(_ clip: ResolvedClip, finished: @escaping (Bool) -> Void)
-    /// Ferma la frase in corso (con una dissolvenza di poche decine di millisecondi); chiama il suo `finished(false)`.
+    /// Ferma la frase in corso (con una dissolvenza di poche decine di millisecondi); chiama il suo `finished(false)`, di
+    /// preferenza subito, prima di tornare. Il motore regge anche una fine data più tardi (la frase fermata per «ripeti» o per
+    /// un cambio non torna in coda comunque).
     func stop()
     var isPlaying: Bool { get }
 }

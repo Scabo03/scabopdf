@@ -38,8 +38,13 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
 
     /// Silenzio richiesto prima della sentinella.
     var quietPeriod: TimeInterval = 0.9
-    /// Il tetto di sicurezza della sentinella.
+    /// Dopo quanto una sentinella senza risposta si manda di nuovo (potrebbe essersi persa).
     var sentinelTimeout: TimeInterval = 10
+    /// Quante sentinelle senza risposta al più, prima che la guida parli comunque (l'ultima difesa contro un avviso perso: circa
+    /// 50 secondi). Prima del giro di revisione il cancello apriva alla prima scadenza, dopo 10 secondi, e la guida poteva
+    /// partire sopra VoiceOver che leggeva ancora un paragrafo lungo (la sonda ha misurato 11-12 secondi per una frase lunga).
+    var maxSentinels = 5
+    private var sentinelsSent = 0
     /// Il testo della sentinella (vedi l'intestazione).
     var sentinelText = GuideVoiceOverGateIOS.defaultSentinel
     /// L'unione di parola (U+2060): in coda come ogni annuncio a priorità bassa, e muta (vedi l'intestazione).
@@ -90,6 +95,7 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     func cancel() {
         ready = nil
         sentinelPostedAt = nil
+        sentinelsSent = 0
         check?.cancel()
         check = nil
     }
@@ -100,6 +106,7 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     func noteActivity(_ what: String) {
         lastActivity = ProcessInfo.processInfo.systemUptime
         sentinelPostedAt = nil
+        sentinelsSent = 0
         trace?("attivita:\(what)")
         guard UIAccessibility.isVoiceOverRunning || what == "voiceover" else { return }
         onActivity?()
@@ -130,13 +137,22 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
         }
         if let posted = sentinelPostedAt {
             if now - posted >= sentinelTimeout {
-                trace?("aperto:tetto")
-                open()
+                if sentinelsSent >= maxSentinels {
+                    trace?("aperto:tetto")
+                    open()
+                } else {
+                    // Nessuna risposta: forse VoiceOver legge ancora (un paragrafo lungo), forse la sentinella si è persa.
+                    // Se ne manda un'altra, che VoiceOver mette in coda come la prima.
+                    trace?("sentinella:scaduta")
+                    sentinelPostedAt = nil
+                    schedule(after: 0)
+                }
             } else {
                 schedule(after: sentinelTimeout - (now - posted))
             }
             return
         }
+        sentinelsSent += 1
         sentinelPostedAt = now
         trace?("sentinella:inviata")
         let text = NSAttributedString(string: sentinelText, attributes: [
@@ -165,6 +181,7 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
         check?.cancel()
         check = nil
         sentinelPostedAt = nil
+        sentinelsSent = 0
         let r = ready
         ready = nil
         r?()

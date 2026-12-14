@@ -116,6 +116,9 @@ final class GuidePanelView: UIView {
     /// Gli elementi d'accessibilità che rappresentano il riquadro dentro un altro contenitore (la barra del lettore): stessa
     /// etichetta, stessa cornice, stessa azione delle viste vere.
     func accessoryElements(in container: UIView) -> [UIAccessibilityElement] {
+        // Gli stessi elementi a ogni aggiornamento (etichette e cornici si leggono al momento): elementi nuovi a ogni frase o a
+        // ogni spostamento sostituivano quello sotto il cursore di VoiceOver, che poteva perdere la posizione (revisione del giro).
+        if proxyContainer === container, !proxies.isEmpty { return proxies }
         let caption = PanelProxyElement(accessibilityContainer: container, view: captionLabel)
         caption.labelProvider = { [weak self] in self?.captionLabel.accessibilityLabel }
         caption.identifierProvider = { [weak self] in self?.captionLabel.accessibilityIdentifier }
@@ -132,8 +135,13 @@ final class GuidePanelView: UIView {
         ex.accessibilityTraits = .button
         ex.accessibilityIdentifier = "guida.esci"
         ex.onActivate = { [weak self] in self?.onExit?() }
-        return [caption, rep, ex]
+        proxies = [caption, rep, ex]
+        proxyContainer = container
+        return proxies
     }
+
+    private var proxies: [UIAccessibilityElement] = []
+    private weak var proxyContainer: UIView?
 }
 
 /// Un elemento d'accessibilità con la cornice (sempre attuale) di una vista vera del riquadro; se ha un'azione, la esegue come
