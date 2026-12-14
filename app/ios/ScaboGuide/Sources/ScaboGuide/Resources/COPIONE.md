@@ -31,7 +31,8 @@ Le scelte di scrittura (dal maintainer, 14 dicembre 2026):
 - Lo scrub ha la forma completa solo la prima volta che la guida lo nomina, in `lettore.zeta.istruzione`: «lo strofinamento
   a due dita, detto anche scrub». Da lì in poi è solo «scrub», in tutte le frasi che vengono dopo. Le frasi che possono essere
   le prime a nominarlo (dopo una ripresa della guida, con VoiceOver acceso a metà, o quando la prima spiegazione è stata
-  interrotta) hanno la loro versione `.prima` con la forma completa (correzione del maintainer, 14 dicembre 2026).
+  interrotta prima del nome) hanno la loro versione `.prima` con la forma completa e il gesto spiegato (correzione del
+  maintainer, 14 dicembre 2026). Una frase sentita nella versione `.prima`, ripetuta, si ridice uguale.
 - Dove stanno le cose: ogni passo dice com'è fatto lo schermo e dove sta ogni cosa, in alto, in basso, a sinistra, a destra e
   in che ordine; con VoiceOver anche l'ordine in cui VoiceOver le legge (correzione del maintainer, 14 dicembre 2026). Le
   posizioni sono misurate sull'interfaccia vera, senza VoiceOver, su iPhone e iPad in verticale e in orizzontale e sul Mac
@@ -55,12 +56,12 @@ All'avvio della guida, dalla Home. Nessuna azione attesa.
 ### `benvenuto.comandi`
 Il riquadro della guida: sull'iPhone sta subito sopra le schede, sull'iPad in fondo allo schermo; nella Home VoiceOver lo
 legge per ultimo. Sul Mac la guida è una finestra a parte, in alto a destra dello schermo.
-- iPhone con VoiceOver: Parlo solo quando VoiceOver ha finito, e prima di andare avanti aspetto il tuo passo. Un doppio tocco con due dita mi fa tacere, o ripetere l'ultima istruzione. Quello che dico è scritto anche nel riquadro della guida, in basso, subito sopra le schede; sotto il testo ci sono Ripeti ed Esci dalla guida. VoiceOver lo legge per ultimo.
-- iPad con VoiceOver: Parlo solo quando VoiceOver ha finito, e prima di andare avanti aspetto il tuo passo. Un doppio tocco con due dita mi fa tacere, o ripetere l'ultima istruzione. Quello che dico è scritto anche nel riquadro della guida, in fondo allo schermo; sotto il testo ci sono Ripeti ed Esci dalla guida. VoiceOver lo legge per ultimo.
+- iPhone con VoiceOver: Parlo solo quando VoiceOver ha finito, e prima di andare avanti aspetto il tuo passo. Un doppio tocco con due dita mi fa tacere, o ripetere l'ultima istruzione. Quello che dico è scritto anche nel riquadro della guida, in basso, subito sopra le schede; sotto il testo ci sono, uno dopo l'altro, Ripeti ed Esci dalla guida. VoiceOver legge il riquadro per ultimo.
+- iPad con VoiceOver: Parlo solo quando VoiceOver ha finito, e prima di andare avanti aspetto il tuo passo. Un doppio tocco con due dita mi fa tacere, o ripetere l'ultima istruzione. Quello che dico è scritto anche nel riquadro della guida, in fondo allo schermo; sotto il testo ci sono, uno dopo l'altro, Ripeti ed Esci dalla guida. VoiceOver legge il riquadro per ultimo.
 - iPhone senza VoiceOver: Prima di andare avanti aspetto il tuo passo. Quello che dico è scritto anche nel riquadro della guida, in basso, subito sopra le schede; sotto il testo ci sono i pulsanti Ripeti, a sinistra, ed Esci dalla guida, a destra.
 - iPad senza VoiceOver: Prima di andare avanti aspetto il tuo passo. Quello che dico è scritto anche nel riquadro della guida, in fondo allo schermo; sotto il testo ci sono i pulsanti Ripeti, a sinistra, ed Esci dalla guida, a destra.
 - Mac con VoiceOver: Sul Mac la guida sta in una piccola finestra a parte, «Guida di ScaboPDF», in alto a destra dello schermo e davanti alle altre: il testo di quello che dico e, sotto, i pulsanti Ascolta ed Esci dalla guida. Parlo quando premi Ascolta; quando fai una prova in un'altra finestra, VoiceOver ti avvisa a fatto compiuto. Alla guida torni con Comando Opzione G.
-- Mac senza VoiceOver: Sul Mac la guida sta in una piccola finestra a parte, «Guida di ScaboPDF», in alto a destra dello schermo e davanti alle altre: il testo di quello che dico e, sotto, i pulsanti Ascolta, a sinistra, ed Esci dalla guida, a destra. Alla guida torni quando vuoi con Comando Opzione G.
+- Mac senza VoiceOver: Sul Mac la guida sta in una piccola finestra a parte, «Guida di ScaboPDF», in alto a destra dello schermo e davanti alle altre: il testo di quello che dico e, sotto, a sinistra, i pulsanti Ascolta ed Esci dalla guida, uno accanto all'altro. Alla guida torni quando vuoi con Comando Opzione G.
 
 ## Passo «home»
 
@@ -72,8 +73,8 @@ libreria è vuota).
 ### `home.panoramica`
 - iPhone con VoiceOver: Siamo nella Home. VoiceOver legge prima il titolo, poi le tre schede, Home, Ricerca e Impostazioni, che sullo schermo stanno in basso; poi i comandi in alto, Tag a sinistra e Importa un documento a destra; infine, al centro, i Recenti, quando ci sono, e i Workspaces, le raccolte dei tuoi libri. Ogni libro e ogni workspace ha a destra il suo pulsante Opzioni.
 - iPad con VoiceOver: Siamo nella Home. VoiceOver legge prima il titolo, poi le tre schede, Home, Ricerca e Impostazioni, che stanno in alto al centro; poi i comandi, Tag e Affianca due documenti in alto a sinistra, Importa un documento in alto a destra; infine, al centro, i Recenti, quando ci sono, e i Workspaces, le raccolte dei tuoi libri. Ogni libro e ogni workspace ha a destra il suo pulsante Opzioni.
-- iPhone senza VoiceOver: Siamo nella Home. In basso ci sono le tre schede, da sinistra: Home, Ricerca e Impostazioni. In alto a sinistra c'è il pulsante Tag, in alto a destra il più, che importa un documento. Al centro i Recenti, quando ci sono, e i Workspaces, le raccolte dei tuoi libri. Il pulsante coi tre puntini, a destra di ogni libro e di ogni workspace, apre le sue opzioni.
-- iPad senza VoiceOver: Siamo nella Home. In alto al centro ci sono le tre schede, da sinistra: Home, Ricerca e Impostazioni. In alto a sinistra i pulsanti Tag e Affianca due documenti, in alto a destra il più, che importa un documento. Al centro i Recenti, quando ci sono, e i Workspaces, le raccolte dei tuoi libri. Il pulsante coi tre puntini, a destra di ogni libro e di ogni workspace, apre le sue opzioni.
+- iPhone senza VoiceOver: Siamo nella Home. In basso ci sono le tre schede, da sinistra: Home, Ricerca e Impostazioni. In alto a sinistra c'è il pulsante Tag, in alto a destra il pulsante col segno più, che importa un documento. Al centro i Recenti, quando ci sono, e i Workspaces, le raccolte dei tuoi libri. Il pulsante coi tre puntini, a destra di ogni libro e di ogni workspace, apre le sue opzioni.
+- iPad senza VoiceOver: Siamo nella Home. In alto al centro ci sono le tre schede, da sinistra: Home, Ricerca e Impostazioni. In alto a sinistra i pulsanti Tag e Affianca due documenti, in alto a destra il pulsante col segno più, che importa un documento. Al centro i Recenti, quando ci sono, e i Workspaces, le raccolte dei tuoi libri. Il pulsante coi tre puntini, a destra di ogni libro e di ogni workspace, apre le sue opzioni.
 - Mac: La finestra principale si chiama ScaboPDF. In cima alla finestra ci sono i pulsanti Importa un documento e, a destra, Modelli e officina; sotto, l'elenco dei tuoi libri, dal più recente, o una riga che dice che la libreria è vuota. Un libro si apre con Invio. Gli stessi comandi stanno nei menu Archivio, Libro, Lettura e Finestra, nella barra in cima allo schermo.
 
 ### `home.importa.istruzione`
@@ -190,8 +191,8 @@ Se, invece dello scrub, la persona scorre nel testo.
 ### `lettore.zeta.conferma`
 L'ordine dei comandi è quello di VoiceOver, ed è anche quello sullo schermo, da sinistra a destra (sull'iPhone in verticale gli
 ultimi stanno su una seconda riga, a destra); in fondo al contenitore, gli elementi del riquadro della guida.
-- iPhone con VoiceOver: Ora sei nella barra dei comandi, in cima allo schermo: Indietro a sinistra, poi il selettore del layout, e a destra Cerca nel libro, Segnalibri e i due tasti della dimensione del testo. In fondo ci sono anche i pulsanti della guida, Ripeti ed Esci. Da qui, avanzando, non torni nel testo.
-- iPad con VoiceOver: Ora sei nella barra dei comandi, in cima allo schermo: Indietro a sinistra, poi il selettore del layout, e a destra Cerca nel libro, Affianca, Segnalibri e i due tasti della dimensione del testo. In fondo ci sono anche i pulsanti della guida, Ripeti ed Esci. Da qui, avanzando, non torni nel testo.
+- iPhone con VoiceOver: Ora sei nella barra dei comandi, in cima allo schermo: Indietro a sinistra, poi il selettore del layout, e a destra Cerca nel libro, Segnalibri, i due tasti della dimensione del testo e l'indicatore della pagina. In fondo ci sono anche la frase della guida e i suoi pulsanti, Ripeti ed Esci. Da qui, avanzando, non torni nel testo.
+- iPad con VoiceOver: Ora sei nella barra dei comandi, in cima allo schermo: Indietro a sinistra, poi il selettore del layout, e a destra Cerca nel libro, Affianca, Segnalibri, i due tasti della dimensione del testo e l'indicatore della pagina. In fondo ci sono anche la frase della guida e i suoi pulsanti, Ripeti ed Esci. Da qui, avanzando, non torni nel testo.
 - iOS senza VoiceOver: (niente)
 - Mac: (niente)
 
@@ -235,7 +236,7 @@ Quando il testo è già alla dimensione più grande: si prova il tasto opposto.
 - Mac: (niente)
 
 ### `lettore.dimensione.istruzione_piu_piccolo.prima`
-- iOS con VoiceOver: Ora la dimensione del testo. Il tuo testo è già alla dimensione più grande, quindi si prova l'altro tasto: passa ai comandi con lo strofinamento a due dita, detto anche scrub, avanti e indietro come una zeta, e attiva «Testo più piccolo», subito prima di «Testo più grande». Dopo, aspetta un momento: l'app rielabora e reimpagina il documento. Ti avviso io quando ha finito.
+- iOS con VoiceOver: Ora la dimensione del testo. Il tuo testo è già alla dimensione più grande, quindi si prova l'altro tasto: passa ai comandi con lo strofinamento a due dita, detto anche scrub, avanti e indietro come una zeta, e attiva «Testo più piccolo», a destra nella barra, subito prima di «Testo più grande». Dopo, aspetta un momento: l'app rielabora e reimpagina il documento. Ti avviso io quando ha finito.
 
 ### `lettore.dimensione.promemoria`
 Vale per tutti e due i tasti: il promemoria è lo stesso, qualunque tasto abbia chiesto l'istruzione.
@@ -244,7 +245,7 @@ Vale per tutti e due i tasti: il promemoria è lo stesso, qualunque tasto abbia 
 - Mac: (niente)
 
 ### `lettore.dimensione.promemoria.prima`
-- iOS con VoiceOver: Fai lo strofinamento a due dita, detto anche scrub, per passare ai comandi, poi scorri a destra fino ai due tasti della dimensione del testo, e attiva quello che ti ho indicato.
+- iOS con VoiceOver: Fai lo strofinamento a due dita, detto anche scrub, avanti e indietro come una zeta, per passare ai comandi; poi scorri a destra fino ai due tasti della dimensione del testo, e attiva quello che ti ho indicato.
 
 ### `lettore.dimensione.conferma`
 - iOS: La dimensione è cambiata e il documento è reimpaginato. Alla fine della guida potrai tenerla, o tornare a quella di prima.
@@ -264,7 +265,7 @@ Vale per tutti e due i tasti: il promemoria è lo stesso, qualunque tasto abbia 
 - Mac: (niente)
 
 ### `lettore.segnalibro.promemoria.prima`
-- iOS con VoiceOver: Sul testo, scorri in su o in giù con un dito finché senti «Aggiungi segnalibro», poi tocca due volte. Se senti i nomi dei comandi, sei ancora nella barra: torna al testo con lo strofinamento a due dita, detto anche scrub.
+- iOS con VoiceOver: Sul testo, scorri in su o in giù con un dito finché senti «Aggiungi segnalibro», poi tocca due volte. Se senti i nomi dei comandi, sei ancora nella barra: torna al testo con lo strofinamento a due dita, detto anche scrub, avanti e indietro come una zeta.
 
 ### `lettore.segnalibro.finestra`
 Quando si apre la finestra del segnalibro: in cima Annulla a sinistra e Conferma a destra (anche nell'ordine di VoiceOver),
@@ -364,7 +365,7 @@ delle note a voce, il pulsante della guida, e in fondo la diagnostica per chi sv
 - Mac: Nella finestra del documento, premi Comando W.
 
 ### `lettore.uscita.promemoria.prima`
-- iOS con VoiceOver: Lo strofinamento a due dita, detto anche scrub, per passare ai comandi; poi, sul primo comando, Indietro, tocca due volte.
+- iOS con VoiceOver: Lo strofinamento a due dita, detto anche scrub, avanti e indietro come una zeta, per passare ai comandi; poi, sul primo comando, Indietro, tocca due volte.
 
 ### `lettore.uscita.conferma`
 - iOS: Ora sei di nuovo nella Home.

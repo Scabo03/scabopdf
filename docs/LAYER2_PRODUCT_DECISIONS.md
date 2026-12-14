@@ -2022,7 +2022,7 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
       guida riprende il filo: al più due richiami per chi non agisce, al più due spiegazioni per errore.
     Il copione, con le varianti per piattaforma e con o senza VoiceOver, è la fonte unica del testo: `app/ios/ScaboGuide/Sources/ScaboGuide/
     Resources/COPIONE.md`. *[Attuazione: giro «tutorial guidato con voce», laboratorio `giro_tutorial_20261214_e7769d5`; il primo tempo con
-    una voce di sistema segnaposto, il secondo con l'audio definitivo: 127 frasi, circa 23 minuti di voce, 9,0 MB in AAC mono a 48 kbit/s.
+    una voce di sistema segnaposto, il secondo con l'audio definitivo: 127 frasi, circa 23 minuti di voce, 9,1 MB in AAC mono a 48 kbit/s.
     Con VoiceOver la guida non propone la sottolineatura, perché con VoiceOver le sottolineature non si offrono (§ 6): il maintainer l'ha
     confermato il 14 dicembre (basta la frase della conferma del segnalibro); sul Mac i turni con «Ascolta» restano.]*
 
