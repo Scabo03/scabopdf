@@ -1996,10 +1996,13 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     - **proposta al primo avvio, mai imposta**: sull'iPad e sull'iPhone dopo la scelta del tema, sul Mac all'avvio; a chi ha già l'app una
       volta sola, al primo avvio dopo l'aggiornamento («Novità: una guida con la voce»). Si esce in ogni momento («Esci dalla guida», con la
       conferma); si riapre dalle Impostazioni e, sul Mac, dal menu «Aiuto» (con ⌥⌘G per tornare alla guida). Se l'app si chiude a metà, al
-      riavvio la guida chiede se riprendere o chiudere; Esc rimanda la domanda;
+      riavvio la guida chiede se riprendere o chiudere; Esc rimanda la domanda (la guida resta sospesa, e dalle Impostazioni si
+      riprende o si chiude, non si ricomincia sopra);
     - **il documento della guida** è un testo originale, scritto per la guida (nessun testo dei volumi, nessun nome d'autore o titolo): passa
       dalla catena vera come ogni PDF e non resta nella libreria, salvo che la persona scelga di tenerlo; alla fine la guida rimette tutto
-      com'era (la dimensione del testo, i tag nati durante la guida, l'ultimo libro aperto) salvo quello che la persona sceglie di tenere;
+      com'era (la dimensione del testo, i tag nati durante la guida, l'ultimo libro aperto) salvo quello che la persona sceglie di tenere,
+      e rimette solo ciò che ha cambiato lei: un tag usato anche altrove, un libro aperto o una dimensione scelta mentre la guida era
+      sospesa restano;
     - **la voce**: ElevenLabs, modello Eleven v4 (rilasciato a settembre 2026, non è un servizio in prova: la licenza commerciale del piano
       vale), voce «Giulia», pochi tag; l'audio si genera una volta sola e viaggia dentro l'app, in AAC mono; l'app non si collega mai a
       ElevenLabs né alla rete per la guida;
