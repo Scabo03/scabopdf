@@ -125,6 +125,13 @@ final class GuidaMacTests: XCTestCase {
         }
     }
 
+    /// Una pausa che fa girare il ciclo degli eventi (i timer della guida scattano).
+    private func pausa(_ secondi: TimeInterval) async {
+        let e = expectation(description: "pausa")
+        e.isInverted = true
+        await fulfillment(of: [e], timeout: secondi)
+    }
+
     /// Senza VoiceOver, dall'inizio alla fine: benvenuto, Home (col cenno a «Modelli e officina»), importazione con la catena
     /// vera, due elementi avanti, un titolo, le Impostazioni, la chiusura della finestra del documento, il saluto. Il documento
     /// della guida non resta; nessun imprevisto. In mezzo, la schermata letta dalle finestre.
@@ -217,13 +224,13 @@ final class GuidaMacTests: XCTestCase {
         var proposte = 0
         guida.domandaProposta = { _ in proposte += 1; return false }
         guida.controllaAllAvvio(utenteEsistente: false, proposteSospese: true)
-        try await Task.sleep(nanoseconds: 1_200_000_000)
+        await pausa(1.2)
         XCTAssertEqual(proposte, 0, "nelle prove nessuna proposta")
         guida.controllaAllAvvio(utenteEsistente: false, proposteSospese: false)
-        try await Task.sleep(nanoseconds: 1_200_000_000)
+        await pausa(1.2)
         XCTAssertEqual(proposte, 1)
         guida.controllaAllAvvio(utenteEsistente: false, proposteSospese: false)
-        try await Task.sleep(nanoseconds: 1_200_000_000)
+        await pausa(1.2)
         XCTAssertEqual(proposte, 1, "una volta sola")
         XCTAssertFalse(guida.attiva, "«Non ora»: la guida non parte")
     }

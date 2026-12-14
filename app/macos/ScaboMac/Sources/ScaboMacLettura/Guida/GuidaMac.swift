@@ -96,15 +96,21 @@ public final class GuidaMac: GuideHost {
     /// `proposteSospese`: le prove e i lanci di misura non vedono domande.
     public func controllaAllAvvio(utenteEsistente: Bool, proposteSospese: Bool) {
         if progressoSalvato() != nil {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.chiediRipresa() }
+            Self.dopo(0.8) { [weak self] in self?.chiediRipresa() }
             return
         }
         guard !proposteSospese, prefs.getItem(Chiavi.proposta) != "1" else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+        Self.dopo(0.8) { [weak self] in
             guard let self, !self.attiva else { return }
             self.prefs.setItem(Chiavi.proposta, "1")
             if self.domandaProposta(utenteEsistente) { self.avvia() }
         }
+    }
+
+    /// Le domande sono modali: partono da un timer del ciclo degli eventi, non da un blocco della coda principale di GCD, che
+    /// resterebbe occupato per tutta la domanda (la coda è seriale: nessun altro blocco del filo principale girerebbe).
+    static func dopo(_ secondi: TimeInterval, _ blocco: @escaping @MainActor () -> Void) {
+        Timer.scheduledTimer(withTimeInterval: secondi, repeats: false) { _ in MainActor.assumeIsolated { blocco() } }
     }
 
     /// «Guida di ScaboPDF…» (menu Aiuto, Impostazioni): comincia. Con la guida che sta già andando, mette davanti la sua finestra;
@@ -214,8 +220,8 @@ public final class GuidaMac: GuideHost {
         case .importTourDocument: importaDocumento()
         case .openTourDocument: apriDocumento()
         case .showFinalChoices:
-            // Fuori dal giro del motore: la domanda è modale.
-            DispatchQueue.main.async { [weak self] in
+            // Fuori dal giro del motore (la domanda è modale), da un timer e non da GCD (vedi `dopo`).
+            Self.dopo(0.05) { [weak self] in
                 guard let self, let motore = self.motore else { return }
                 let scelte = self.documentoDellaGuidaPresente(self.snapshot)
                     ? self.domandaScelte(self.copiaGiaPresente(self.snapshot)) : .restoreAll
