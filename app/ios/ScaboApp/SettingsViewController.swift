@@ -15,6 +15,7 @@
 import UIKit
 import ScaboChain
 import ScaboCore
+import ScaboGuide
 
 final class SettingsViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
@@ -41,6 +42,8 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
 
     private enum Section: Int, CaseIterable {
         case appearance, spacing, colorSignals, readingGuide, notes, systemFilters, keyboard, search, granularity, pages
+        /// La guida con la voce (decisione 47), in fondo: si riapre da qui.
+        case guide
     }
 
     override func viewDidLoad() {
@@ -78,6 +81,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
         case .search: return 1
         case .granularity: return granularities.count
         case .pages: return 1
+        case .guide: return 1
         }
     }
 
@@ -93,6 +97,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
         case .search: return SearchSettingsWording.title
         case .granularity: return ReadingSettingsWording.granularityTitle
         case .pages: return "Pagine del file originale"
+        case .guide: return GuideWording.settingsSection
         }
     }
 
@@ -127,6 +132,8 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             return ReadingSettingsWording.granularityFooter + " " + ReadingSettingsWording.granularityWhenItApplies
         case .pages:
             return "Quando attivo, gli indicatori di pagina mostrano anche la pagina del PDF di origine."
+        case .guide:
+            return GuideWording.settingsFooter
         }
     }
 
@@ -211,6 +218,18 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             return switchCell(
                 "Mostra numero pagine file originale", isOn: getStoredShowOriginalPageNumbers(prefs),
                 action: #selector(togglePages(_:)))
+
+        case .guide:
+            let cell = freshCell()
+            var config = cell.defaultContentConfiguration()
+            config.text = GuideWording.settingsOpen
+            config.textProperties.numberOfLines = 0
+            cell.contentConfiguration = config
+            cell.accessoryType = .none
+            cell.accessibilityTraits = .button
+            cell.accessibilityHint = GuideWording.settingsHint
+            cell.accessibilityIdentifier = "impostazioni.guida"
+            return cell
         }
     }
 
@@ -240,6 +259,12 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
         case .readingGuide, .notes, .pages:
             break
+        case .guide:
+            if GuideCoordinator.shared.isActive {
+                UIAccessibility.post(notification: .announcement, argument: GuideWording.settingsRunning)
+            } else {
+                GuideCoordinator.shared.start()
+            }
         }
     }
 
@@ -266,6 +291,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
         cell.accessibilityLabel = nil
         cell.accessibilityHint = nil
         cell.accessibilityValue = nil
+        cell.accessibilityIdentifier = nil   // la riga della guida ha il suo; una riga riusata non deve portarselo dietro
         return cell
     }
 

@@ -51,6 +51,14 @@ public enum GuideVoiceSettings {
     }
 }
 
+/// Le risorse della guida che non sono audio.
+public enum GuideResourceLocator {
+    /// Il documento della guida (`Documento della guida.pdf`), che la guida importa con la catena vera.
+    public static var tourDocumentURL: URL? {
+        Bundle.module.url(forResource: "Documento della guida", withExtension: "pdf")
+    }
+}
+
 /// Dove stanno i file audio e il manifesto.
 public enum GuideAudioLibrary {
     /// La cartella `Audio` delle risorse del pacchetto.
@@ -72,6 +80,7 @@ public enum GuideAudioLibrary {
 }
 
 /// La voce della guida: riproduce i file con AVAudioPlayer. La sessione audio (su iOS) la prepara l'ospite.
+@MainActor
 public final class GuideAudioPlayer: NSObject, GuideSpeaker, AVAudioPlayerDelegate {
 
     private var player: AVAudioPlayer?
@@ -134,13 +143,24 @@ public final class GuideAudioPlayer: NSObject, GuideSpeaker, AVAudioPlayerDelega
         f?(ok)
     }
 
-    public func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        guard player === self.player else { return }
-        complete(flag)
+    // I richiami del riproduttore possono arrivare da un altro filo: si torna sul principale prima di toccare lo stato.
+    nonisolated public func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        let id = ObjectIdentifier(player)
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, let current = self.player, ObjectIdentifier(current) == id else { return }
+                self.complete(flag)
+            }
+        }
     }
 
-    public func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
-        guard player === self.player else { return }
-        complete(false)
+    nonisolated public func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        let id = ObjectIdentifier(player)
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, let current = self.player, ObjectIdentifier(current) == id else { return }
+                self.complete(false)
+            }
+        }
     }
 }

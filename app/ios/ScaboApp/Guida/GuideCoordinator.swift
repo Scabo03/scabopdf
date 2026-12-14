@@ -1,0 +1,789 @@
+//
+//  GuideCoordinator.swift
+//  ScaboApp — l'OSPITE della guida su iPhone e iPad (decisione 47). Tiene il motore (`ScaboGuide.GuideEngine`), la voce
+//  (`GuideAudioPlayer`), il cancello di VoiceOver (`GuideVoiceOverGateIOS`) e il riquadro (`GuidePanelView`); legge lo stato
+//  VERO dell'app (schermata in primo piano, lettore e suo contenitore attivo, fuoco, dimensione del testo reimpaginata,
+//  segnalibri e sottolineature del documento della guida); importa il documento della guida con la catena vera e lo riapre se
+//  si chiude; alla fine applica le scelte della persona e rimette il resto com'era.
+//
+//  Quando la guida non è in corso, nulla di tutto questo esiste: nessun osservatore, nessun riquadro, nessuna voce. L'app è
+//  identica a prima.
+//
+//  ── Ciò che la guida cambia e rimette ─────────────────────────────────────────────────────────────────────────────────
+//
+//  All'inizio si fotografa (`GuideSnapshot`): la dimensione del testo, l'ultimo libro aperto, i tag, le copie del documento
+//  della guida già in libreria. Alla fine (o all'uscita, o alla chiusura dopo una riapertura dell'app): il documento importato
+//  dalla guida si toglie dall'archivio (libro, sorgente, cache, testo di ricerca, segnalibri e sottolineature con lui), salvo che
+//  la persona scelga di tenerlo e non ne avesse già una copia; la dimensione del testo torna quella di prima, salvo che la persona
+//  scelga di tenere la nuova; i tag nati durante la guida si tolgono col documento; l'ultimo libro aperto torna quello di prima.
+//
+
+import ScaboChain
+import ScaboCore
+import ScaboGuide
+import UIKit
+import AVFoundation
+
+final class GuideCoordinator: GuideHost {
+
+    static let shared = GuideCoordinator()
+
+    // MARK: - Chiavi delle preferenze
+
+    enum Keys {
+        /// Il punto della guida (JSON di `GuideProgress`), finché la guida non è finita.
+        static let progress = "scabo.guida.progresso"
+        /// La proposta è già stata fatta (al primo avvio, o una volta a chi aveva già l'app).
+        static let proposed = "scabo.guida.proposta"
+        /// La guida è stata finita almeno una volta.
+        static let completed = "scabo.guida.completata"
+    }
+
+    // MARK: - Stato
+
+    private(set) var engine: GuideEngine?
+    private var gate: GuideVoiceOverGateIOS?
+    private let player = GuideAudioPlayer()
+    let panel = GuidePanelView()
+    private weak var window: UIWindow?
+    private var observers: [NSObjectProtocol] = []
+    private var pollTimer: Timer?
+    private var copione: Copione?
+    private var snapshot = GuideSnapshot()
+    private var lastObservation: GuideObservation?
+    private weak var panelHost: UIView?
+    private weak var panelReader: ContinuousReadingViewController?
+    private var panelConstraints: [NSLayoutConstraint] = []
+    /// Un'importazione del documento della guida è in corso; se la guida finisce intanto, il documento si toglie all'arrivo.
+    private var importInProgress = false
+    private var removeImportedOnArrival = false
+
+    // I contatori dello stato vero (da quando la guida è partita).
+    private var readerFocusMoves = 0
+    private var readerScrolls = 0
+    private var noteToCallJumps = 0
+    private var textSizeChangesApplied = 0
+    private var documentPickerOpenedCount = 0
+    private var lastReaderFocusIndex: Int?
+    private var voiceOverFocusId: String?
+    private var pickerWasShown = false
+
+    private var prefs: KeyValueStore { LibraryService.shared.prefs }
+    private var service: LibraryService { .shared }
+
+    /// La guida è in corso (sta parlando, aspetta un passo o dice l'ultima frase).
+    var isActive: Bool {
+        guard let engine else { return false }
+        return engine.state == .running || engine.state == .finishing
+    }
+
+    private init() {
+        panel.onRepeat = { [weak self] in self?.engine?.handle(.repeatRequested) }
+        panel.onExit = { [weak self] in self?.exitRequested() }
+        player.willPlay = { GuideCoordinator.prepareAudioSession() }
+    }
+
+    // MARK: - Avvio, proposta, ripresa
+
+    /// La finestra della scena (dal `SceneDelegate`).
+    func attach(window: UIWindow) {
+        self.window = window
+    }
+
+    /// Le prove (unitarie e d'interfaccia) non vedono la proposta, salvo chiederla esplicitamente.
+    static var proposalsSuppressed: Bool {
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return true }
+        #if DEBUG
+        let args = CommandLine.arguments
+        if args.contains("-uiTestGuideProposal") { return false }
+        if args.contains(where: { $0.hasPrefix("-uiTest") }) { return true }
+        #endif
+        return false
+    }
+
+    /// All'avvio, con la Home in vista: se la guida era a metà, la schermata della ripresa; altrimenti, una volta sola, la
+    /// proposta (a chi ha appena scelto il tema, e a chi aveva già l'app).
+    func launchCheck(existingUser: Bool) {
+        guard !isActive, let root = rootController else { return }
+        if let progress = savedProgress() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+                guard let self, let presenter = self.topmostController, presenter.presentedViewController == nil else { return }
+                GuideTextScreen.present(GuideResumeScreen { [weak self] resume in
+                    if resume { self?.resume(progress) } else { self?.closeAfterRelaunch(progress) }
+                }, from: presenter)
+            }
+            return
+        }
+        guard !Self.proposalsSuppressed, prefs.getItem(Keys.proposed) != "1" else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self, root.presentedViewController == nil else { return }
+            self.prefs.setItem(Keys.proposed, "1")
+            GuideTextScreen.present(GuideProposalScreen(existingUser: existingUser) { [weak self] start in
+                if start { self?.start() }
+            }, from: root)
+        }
+    }
+
+    /// Avvia la guida dall'inizio (dalla proposta o dalle Impostazioni): si torna alla Home, poi si parte.
+    func start() {
+        guard !isActive, let root = rootController else { return }
+        root.selectedIndex = 0
+        (root.selectedViewController as? UINavigationController)?.popToRootViewController(animated: false)
+        snapshot = takeSnapshot()
+        resetCounters()
+        let e = makeEngine()
+        prefs.setItem(Keys.proposed, "1")
+        e.start(snapshot: snapshot)
+    }
+
+    /// Riprende la guida salvata (dopo una chiusura dell'app).
+    private func resume(_ progress: GuideProgress) {
+        guard !isActive else { return }
+        snapshot = progress.snapshot
+        resetCounters()
+        let e = makeEngine()
+        e.resume(progress)
+    }
+
+    /// La guida era a metà e la persona sceglie di chiuderla: le scelte, poi si rimette tutto com'era.
+    private func closeAfterRelaunch(_ progress: GuideProgress) {
+        snapshot = progress.snapshot
+        let apply: (GuideFinalChoices) -> Void = { [weak self] choices in
+            guard let self else { return }
+            self.applyFinalChoices(choices, snapshot: progress.snapshot)
+            self.saveProgress(nil)
+        }
+        if needsChoices(snapshot: progress.snapshot), let presenter = topmostController {
+            GuideTextScreen.present(makeChoicesScreen(snapshot: progress.snapshot, onDone: apply), from: presenter)
+        } else {
+            apply(.restoreAll)
+        }
+    }
+
+    private func makeEngine() -> GuideEngine {
+        let copione = (try? Copione.bundled()) ?? Copione(clips: [])
+        self.copione = copione
+        let gate = GuideVoiceOverGateIOS()
+        gate.trace = { [weak self] in self?.trace("cancello:\($0)") }
+        self.gate = gate
+        var inner: GuideSpeaker = player
+        #if DEBUG
+        // Solo per le prove della guida: una voce finta e veloce (le prove del percorso non aspettano l'audio vero).
+        if CommandLine.arguments.contains("-uiTestGuideVoceVeloce") { inner = GuideQuickSpeaker() }
+        #endif
+        let tap = GuideSpeakerTap(inner: inner)
+        tap.log = { [weak self] in self?.trace($0) }
+        speakerTap = tap
+        let engine = GuideEngine(copione: copione, platform: platform, voiceOver: UIAccessibility.isVoiceOverRunning,
+                                 host: self, speaker: tap, gate: gate)
+        #if DEBUG
+        if CommandLine.arguments.contains("-uiTestGuideTempiBrevi") {
+            engine.timing.reminderAfter = 4
+            engine.timing.helpAfter = 6
+        }
+        #endif
+        gate.onActivity = { [weak engine] in engine?.handle(.voiceOverActivity) }
+        self.engine = engine
+        trace("guida:inizio:voiceover-\(UIAccessibility.isVoiceOverRunning)")
+        startObserving()
+        placePanel()
+        return engine
+    }
+
+    /// La voce con la sua traccia (la voce vera o, nelle prove, quella finta).
+    private var speakerTap: GuideSpeakerTap?
+
+    /// La traccia degli eventi della guida, solo nelle prove (`-uiTestGuideTraccia`): `Documents/guida_traccia.txt`.
+    private func trace(_ event: String) {
+        #if DEBUG
+        guard CommandLine.arguments.contains("-uiTestGuideTraccia") else { return }
+        let ms = Int(ProcessInfo.processInfo.systemUptime * 1000)
+        let line = "\(ms) \(event)\n"
+        guard let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let url = dir.appendingPathComponent("guida_traccia.txt")
+        if let h = try? FileHandle(forWritingTo: url) {
+            h.seekToEndOfFile()
+            h.write(Data(line.utf8))
+            try? h.close()
+        } else {
+            try? Data(line.utf8).write(to: url)
+        }
+        #endif
+    }
+
+    // MARK: - GuideHost
+
+    var platform: GuidePlatform { UIDevice.current.userInterfaceIdiom == .pad ? .ipad : .iphone }
+
+    var isVoiceOverRunning: Bool { UIAccessibility.isVoiceOverRunning }
+
+    func observe() -> GuideObservation {
+        var o = GuideObservation()
+        let (screen, reader) = currentScreen()
+        o.screen = screen
+        if case .modal("documentPicker") = screen {
+            if !pickerWasShown { pickerWasShown = true; documentPickerOpenedCount += 1 }
+        } else {
+            pickerWasShown = false
+        }
+        let tourId = snapshot["documento"]
+        if let reader, let tourId, reader.guideDocumentId == tourId {
+            o.tourDocumentOpen = true
+            o.readerContainer = GuideObservation.Container(rawValue: reader.guideActiveContainer) ?? .other
+            o.readerFocusIndex = reader.guideFocusIndex
+            if let role = reader.guideFocusRole {
+                o.readerFocusIsNote = role == "NOTE" || role == "NOTE_CONTINUATION"
+                o.readerFocusIsHeading = ReadingSpeech.isHeadingRole(role)
+            }
+            o.canIncreaseTextSize = reader.guideCanIncreaseTextSize
+        }
+        if let tourId {
+            o.bookmarkCount = service.store.bookmarks(documentId: tourId).count
+            o.underlineCount = service.store.underlines(documentId: tourId).count
+        }
+        o.readerFocusMoves = readerFocusMoves
+        o.readerScrolls = readerScrolls
+        o.noteToCallJumps = noteToCallJumps
+        o.textSizeChangesApplied = textSizeChangesApplied
+        o.voiceOverFocusId = voiceOverFocusId
+        o.documentPickerOpenedCount = documentPickerOpenedCount
+        return o
+    }
+
+    func perform(_ action: GuideHostAction) {
+        switch action {
+        case .importTourDocument: importTourDocument()
+        case .openTourDocument: openTourDocument()
+        case .showFinalChoices: showFinalChoices()
+        }
+    }
+
+    func showCaption(_ text: String, clipId: String) {
+        panel.setCaption(text, clipId: clipId)
+        trace("riquadro:\(clipId)")
+        placePanel()
+    }
+
+    func announceForTurn(_ text: String) {
+        // Su iPhone e iPad la guida non parla a turni: qui non arriva nulla. Se arrivasse, lo dice VoiceOver in coda.
+        let s = NSAttributedString(string: text, attributes: [.accessibilitySpeechAnnouncementPriority: UIAccessibilityPriority.low])
+        UIAccessibility.post(notification: .announcement, argument: s)
+    }
+
+    func applyFinalChoices(_ choices: GuideFinalChoices, snapshot: GuideSnapshot) {
+        let before = Set((snapshot["documentiPrima"] ?? "").split(separator: ",").map(String.init))
+        let imported = snapshot["documento"]
+        let keepDocument = choices.keepDocument && before.isEmpty
+        // Il documento della guida: si toglie se non si tiene (o se una copia c'era già).
+        if let imported, !keepDocument {
+            closeReaderIfShowing(documentId: imported) { [weak self] in self?.deleteDocument(imported) }
+        }
+        if importInProgress && !keepDocument { removeImportedOnArrival = true }
+        // La dimensione del testo.
+        if !choices.keepTextSize, let raw = snapshot["dimensioneTesto"], let offset = Int(raw) {
+            setStoredReadingTextSizeOffset(prefs, offset)
+            readerController?.guideApplyTextSizeOffset(offset)
+        }
+        // I tag nati durante la guida, se il documento non resta.
+        if !keepDocument, let raw = snapshot["tag"] {
+            let old = Set(raw.split(separator: ",").map(String.init))
+            for tag in service.store.tags() where !old.contains(tag.id) { service.store.deleteTag(id: tag.id) }
+        }
+        // L'ultimo libro aperto.
+        let last = snapshot["ultimoAperto"].flatMap { $0.isEmpty ? nil : $0 }
+        if let last, service.store.document(id: last) != nil {
+            service.store.setLastOpenDocument(id: last)
+        } else if !keepDocument {
+            service.store.setLastOpenDocument(id: nil)
+        }
+        prefs.setItem(Keys.completed, "1")
+    }
+
+    func tourDidEnd() {
+        stopObserving()
+        removePanel()
+        player.stop()
+        engine = nil
+        gate?.cancel()
+        gate = nil
+    }
+
+    func saveProgress(_ progress: GuideProgress?) {
+        trace("passo:\(progress?.stepId ?? "fine")")
+        guard let progress else {
+            prefs.setItem(Keys.progress, "")
+            return
+        }
+        // La fotografia del coordinatore è la più fresca (il documento importato vi si aggiunge dopo l'avvio).
+        var p = progress
+        p.snapshot = snapshot
+        if let data = try? JSONEncoder().encode(p), let text = String(data: data, encoding: .utf8) {
+            prefs.setItem(Keys.progress, text)
+        }
+    }
+
+    private func savedProgress() -> GuideProgress? {
+        guard let text = prefs.getItem(Keys.progress), !text.isEmpty, let data = text.data(using: .utf8),
+              let p = try? JSONDecoder().decode(GuideProgress.self, from: data), p.version == GuideProgress.currentVersion
+        else { return nil }
+        return p
+    }
+
+    // MARK: - Fotografia e scelte
+
+    private func takeSnapshot() -> GuideSnapshot {
+        var s = GuideSnapshot()
+        s["dimensioneTesto"] = String(getStoredReadingTextSizeOffset(prefs))
+        s["ultimoAperto"] = service.store.lastOpenDocumentId ?? ""
+        s["tag"] = service.store.tags().map(\.id).joined(separator: ",")
+        s["documentiPrima"] = existingTourDocumentIds().joined(separator: ",")
+        return s
+    }
+
+    /// Le copie del documento della guida già in libreria (riconosciute dall'impronta del contenuto, mai dal nome).
+    private func existingTourDocumentIds() -> [String] {
+        guard let fp = Self.tourDocumentFingerprint else { return [] }
+        return service.store.state.documents.filter { $0.sourceSha256 == fp }.map(\.id)
+    }
+
+    static let tourDocumentURL: URL? = GuideResources.tourDocumentURL
+    static let tourDocumentFingerprint: String? = tourDocumentURL.flatMap { try? DocumentFingerprint.sha256Hex(ofFileAt: $0) }
+
+    private func needsChoices(snapshot: GuideSnapshot) -> Bool {
+        let imported = snapshot["documento"].map { service.store.document(id: $0) != nil } ?? false
+        return imported || textSizeChanged(snapshot: snapshot)
+    }
+
+    private func textSizeChanged(snapshot: GuideSnapshot) -> Bool {
+        guard let raw = snapshot["dimensioneTesto"], let offset = Int(raw) else { return false }
+        return getStoredReadingTextSizeOffset(prefs) != offset
+    }
+
+    private func makeChoicesScreen(snapshot: GuideSnapshot, onDone: @escaping (GuideFinalChoices) -> Void) -> GuideChoicesScreen {
+        let before = (snapshot["documentiPrima"] ?? "").split(separator: ",").map(String.init)
+        return GuideChoicesScreen(documentAlreadyKept: !before.isEmpty, textSizeChanged: textSizeChanged(snapshot: snapshot),
+                                  onDone: onDone)
+    }
+
+    private func showFinalChoices() {
+        guard let presenter = topmostController else {
+            engine?.hostActionFinished(.showFinalChoices, success: false)
+            return
+        }
+        GuideTextScreen.present(makeChoicesScreen(snapshot: snapshot) { [weak self] choices in
+            self?.engine?.finalChoicesMade(choices)
+        }, from: presenter)
+    }
+
+    /// «Esci dalla guida»: la conferma; poi, se c'è qualcosa da scegliere, le scelte.
+    private func exitRequested() {
+        guard isActive, engine?.state == .running, let presenter = topmostController else { return }
+        engine?.handle(.magicTap)   // la voce si ferma mentre la persona decide (pausa)
+        GuideTextScreen.present(GuideExitScreen { [weak self] exit in
+            guard let self, let engine = self.engine else { return }
+            guard exit else {
+                if engine.isPaused { engine.handle(.magicTap) }   // riprende la frase fermata
+                return
+            }
+            if self.needsChoices(snapshot: self.snapshot), let presenter = self.topmostController {
+                GuideTextScreen.present(self.makeChoicesScreen(snapshot: self.snapshot) { [weak self] choices in
+                    self?.engine?.exit(choices: choices)
+                }, from: presenter)
+            } else {
+                engine.exit(choices: .restoreAll)
+            }
+        }, from: presenter)
+    }
+
+    /// Il tocco magico (due tocchi con due dita), dalla finestra della scena: solo a guida in corso.
+    func handleMagicTap() -> Bool {
+        guard isActive else { return false }
+        engine?.handle(.magicTap)
+        return true
+    }
+
+    // MARK: - Il documento della guida
+
+    private func importTourDocument() {
+        guard let url = Self.tourDocumentURL, let presenter = homePresenter else {
+            engine?.hostActionFinished(.importTourDocument, success: false)
+            return
+        }
+        importInProgress = true
+        DocumentOpener.importTourDocument(at: url, title: GuideWording.documentTitle, from: presenter) { [weak self] id in
+            guard let self else { return }
+            self.importInProgress = false
+            guard let id else {
+                self.engine?.hostActionFinished(.importTourDocument, success: false)
+                return
+            }
+            if self.removeImportedOnArrival {
+                self.removeImportedOnArrival = false
+                self.closeReaderIfShowing(documentId: id) { [weak self] in self?.deleteDocument(id) }
+                return
+            }
+            self.snapshot["documento"] = id
+            if let engine = self.engine, let step = engine.currentStepId {
+                self.saveProgress(GuideProgress(stepId: step, snapshot: self.snapshot, startedAt: Date()))
+            }
+            // Il lettore si apre da sé dopo l'importazione; la valutazione arriva con l'osservazione.
+            self.engine?.hostActionFinished(.importTourDocument, success: true)
+        }
+    }
+
+    private func openTourDocument() {
+        guard let id = snapshot["documento"], service.store.document(id: id) != nil else {
+            // Il documento non c'è più (eliminato a metà guida): si importa di nuovo, con la catena vera.
+            importTourDocument()
+            return
+        }
+        guard let presenter = homePresenter else {
+            engine?.hostActionFinished(.openTourDocument, success: false)
+            return
+        }
+        // Se un lettore è ancora sopra (un altro libro), prima si chiude.
+        if let root = rootController, root.presentedViewController != nil {
+            root.dismiss(animated: false) { [weak self] in
+                DocumentOpener.open(documentId: id, from: presenter)
+                self?.engine?.hostActionFinished(.openTourDocument, success: true)
+            }
+            return
+        }
+        DocumentOpener.open(documentId: id, from: presenter)
+        engine?.hostActionFinished(.openTourDocument, success: true)
+    }
+
+    private func deleteDocument(_ id: String) {
+        guard service.store.document(id: id) != nil else { return }
+        service.store.deleteDocumentFromArchive(id: id)
+        service.deleteFiles(forDocumentId: id)
+        NotificationCenter.default.post(name: ReceivedReadings.didChange, object: nil)   // la Home si aggiorna
+    }
+
+    private func closeReaderIfShowing(documentId: String, then: @escaping () -> Void) {
+        guard let reader = readerController, reader.guideDocumentId == documentId, let presenter = reader.presentingViewController
+        else { then(); return }
+        presenter.dismiss(animated: false, completion: then)
+    }
+
+    // MARK: - Osservazione
+
+    private func resetCounters() {
+        readerFocusMoves = 0
+        readerScrolls = 0
+        noteToCallJumps = 0
+        textSizeChangesApplied = 0
+        documentPickerOpenedCount = 0
+        lastReaderFocusIndex = nil
+        voiceOverFocusId = nil
+        pickerWasShown = false
+        lastObservation = nil
+    }
+
+    private func startObserving() {
+        stopObserving()
+        let c = NotificationCenter.default
+        func on(_ name: Notification.Name, _ block: @escaping (Notification) -> Void) {
+            observers.append(c.addObserver(forName: name, object: nil, queue: .main, using: block))
+        }
+        on(GuideAppEvents.readerFocusMoved) { [weak self] note in
+            guard let self, let index = note.userInfo?["indice"] as? Int else { return }
+            if index != self.lastReaderFocusIndex {
+                self.lastReaderFocusIndex = index
+                if self.readerController?.guideActiveContainer == "text" { self.readerFocusMoves += 1 }
+            }
+            self.changed()
+        }
+        on(GuideAppEvents.readerUserScrolled) { [weak self] _ in
+            guard let self else { return }
+            self.readerScrolls += 1
+            self.changed()
+        }
+        on(GuideAppEvents.textSizeApplied) { [weak self] _ in
+            guard let self else { return }
+            self.textSizeChangesApplied += 1
+            // La reimpaginazione fa ripetere a VoiceOver l'elemento: la guida tace e aspetta.
+            self.gate?.noteActivity("reimpaginazione")
+            self.changed()
+        }
+        on(GuideAppEvents.noteToCallJump) { [weak self] _ in
+            guard let self else { return }
+            self.noteToCallJumps += 1
+            self.changed()
+        }
+        on(GuideAppEvents.readerContainerChanged) { [weak self] _ in
+            self?.placePanel()
+            self?.changed()
+        }
+        on(UIAccessibility.elementFocusedNotification) { [weak self] note in
+            guard let self else { return }
+            if let element = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject {
+                let id = (element as? UIAccessibilityIdentification)?.accessibilityIdentifier
+                let label = element.accessibilityLabel
+                self.voiceOverFocusId = (id == "home.importa" || label == LibraryWording.importDocument) ? "home.importa" : (id ?? label)
+            }
+            self.changed()
+        }
+        on(UIAccessibility.voiceOverStatusDidChangeNotification) { [weak self] _ in
+            self?.engine?.handle(.voiceOverChanged(UIAccessibility.isVoiceOverRunning))
+            self?.placePanel()
+        }
+        on(AVAudioSession.interruptionNotification) { [weak self] note in
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+            self?.engine?.handle(.interruption(began: type == .began))
+        }
+        on(AVAudioSession.routeChangeNotification) { [weak self] note in
+            // Le cuffie staccate: la voce va in pausa (non continua dall'altoparlante); riprende col tocco magico o «Ripeti».
+            guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable,
+                  let engine = self?.engine, engine.playingClipId != nil else { return }
+            engine.handle(.magicTap)
+        }
+        on(UIApplication.willResignActiveNotification) { [weak self] _ in self?.engine?.handle(.interruption(began: true)) }
+        on(UIApplication.didBecomeActiveNotification) { [weak self] _ in self?.engine?.handle(.interruption(began: false)) }
+        // Il controllo periodico dello stato vero (il timer gira sul ciclo principale).
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.changed() }
+        }
+    }
+
+    private func stopObserving() {
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
+        pollTimer?.invalidate()
+        pollTimer = nil
+    }
+
+    /// Qualcosa può essere cambiato: il motore rilegge lo stato vero se la fotografia è diversa da quella di prima.
+    private func changed() {
+        guard let engine, engine.state == .running else { return }
+        let now = observe()
+        if now != lastObservation {
+            lastObservation = now
+            placePanel()
+            engine.handle(.stateChanged)
+        }
+    }
+
+    // MARK: - Schermate
+
+    private var rootController: RootTabBarController? { window?.rootViewController as? RootTabBarController }
+
+    /// La schermata più in alto (per presentare le schermate della guida).
+    private var topmostController: UIViewController? {
+        var top: UIViewController? = rootController
+        while let next = top?.presentedViewController, !next.isBeingDismissed { top = next }
+        return top
+    }
+
+    /// Da dove si importa e si apre il documento della guida: la Home.
+    private var homePresenter: UIViewController? {
+        guard let root = rootController else { return nil }
+        let nav = root.viewControllers?.first as? UINavigationController
+        return nav?.topViewController ?? root
+    }
+
+    /// Il lettore presentato, se c'è (anche sotto una finestra).
+    private var readerController: ContinuousReadingViewController? {
+        var p = rootController?.presentedViewController
+        while let x = p {
+            if let r = x as? ContinuousReadingViewController { return r }
+            p = x.presentedViewController
+        }
+        return nil
+    }
+
+    private func currentScreen() -> (GuideObservation.Screen, ContinuousReadingViewController?) {
+        guard let root = rootController else { return (.unknown, nil) }
+        let reader = readerController
+        var chain: [UIViewController] = []
+        var p = root.presentedViewController
+        while let x = p, !x.isBeingDismissed { chain.append(x); p = x.presentedViewController }
+        guard let top = chain.last else {
+            let nav = root.selectedViewController as? UINavigationController
+            let isHome = root.selectedIndex == 0 && nav?.topViewController is HomeViewController
+            return (isHome ? .home : .otherTab, nil)
+        }
+        let shown = (top as? UINavigationController)?.topViewController ?? top
+        switch shown {
+        case is ContinuousReadingViewController: return (.reader, reader)
+        case is ProcessingViewController: return (.processing, reader)
+        case is UIDocumentPickerViewController: return (.modal("documentPicker"), reader)
+        case is BookmarkEditorViewController: return (.modal("bookmarkEditor"), reader)
+        case is UnderlineSelectionViewController: return (.modal("underline"), reader)
+        case is BookmarksWindowViewController: return (.modal("bookmarksWindow"), reader)
+        case is BookSearchViewController: return (.modal("search"), reader)
+        case is DuplicateImportViewController: return (.modal("duplicateImport"), reader)
+        case is GuideTextScreen: return (.modal("guide"), reader)
+        case let alert as UIAlertController:
+            if alert.view.accessibilityIdentifier == "lettore.menuElemento" { return (.modal("elementMenu"), reader) }
+            return (.modal("other"), reader)
+        default:
+            return (.modal("other"), reader)
+        }
+    }
+
+    // MARK: - Il riquadro
+
+    /// Mette il riquadro nella schermata giusta: nel lettore, se il lettore è in primo piano; altrimenti nella schermata con le
+    /// schede. Sotto una finestra resta dov'è (la finestra lo copre).
+    private func placePanel() {
+        guard isActive, let root = rootController else { return }
+        let (screen, reader) = currentScreen()
+        let host: UIView
+        var targetReader: ContinuousReadingViewController? = nil
+        switch screen {
+        case .reader:
+            guard let reader else { return }
+            host = reader.view
+            targetReader = reader
+        case .home, .otherTab:
+            host = root.view
+        default:
+            return
+        }
+        if panel.superview !== host {
+            detachPanel()
+            panel.translatesAutoresizingMaskIntoConstraints = false
+            host.addSubview(panel)
+            let guide = host.safeAreaLayoutGuide
+            var cs = [
+                panel.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 12),
+                panel.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -12),
+                panel.heightAnchor.constraint(lessThanOrEqualTo: host.heightAnchor, multiplier: 0.45),
+            ]
+            if targetReader == nil, root.traitCollection.userInterfaceIdiom == .phone {
+                cs.append(panel.bottomAnchor.constraint(equalTo: root.tabBar.topAnchor, constant: -8))
+            } else {
+                cs.append(panel.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -8))
+            }
+            NSLayoutConstraint.activate(cs)
+            panelConstraints = cs
+            panelHost = host
+            panelReader = targetReader
+        }
+        host.bringSubviewToFront(panel)
+        host.layoutIfNeeded()
+        let inset = panel.bounds.height + 16
+        if let reader = targetReader {
+            reader.additionalSafeAreaInsets.bottom = inset
+            if UIAccessibility.isVoiceOverRunning {
+                // Con VoiceOver il riquadro sta nel contenitore dei comandi (mai in quello del testo, § 2.3): si raggiunge
+                // con lo strofinamento a due dita, come ogni comando.
+                panel.accessibilityElementsHidden = true
+                reader.guideExtraRootElements = []
+                reader.guideSetAccessory(panel.accessoryElements(in: reader.guideInterfaceContainer))
+            } else {
+                // Senza VoiceOver (Controllo vocale, Controllo interruttori, tastiera, le prove) il riquadro è una vista
+                // della schermata accanto al contenitore attivo: «Ripeti» ed «Esci dalla guida» si possono chiamare.
+                panel.accessibilityElementsHidden = false
+                reader.guideSetAccessory([])
+                reader.guideExtraRootElements = [panel]
+            }
+        } else {
+            panel.accessibilityElementsHidden = false
+            for case let nav as UINavigationController in root.viewControllers ?? [] {
+                nav.additionalSafeAreaInsets.bottom = inset
+            }
+            root.refreshReadingOrder()
+        }
+    }
+
+    private func detachPanel() {
+        NSLayoutConstraint.deactivate(panelConstraints)
+        panelConstraints = []
+        if let reader = panelReader {
+            reader.additionalSafeAreaInsets.bottom = 0
+            reader.guideSetAccessory([])
+            reader.guideExtraRootElements = []
+        } else if let root = rootController, panelHost === root.view {
+            for case let nav as UINavigationController in root.viewControllers ?? [] {
+                nav.additionalSafeAreaInsets.bottom = 0
+            }
+        }
+        panel.removeFromSuperview()
+        panelHost = nil
+        panelReader = nil
+        rootController?.refreshReadingOrder()
+    }
+
+    private func removePanel() {
+        detachPanel()
+        panel.setCaption("")
+    }
+
+    // MARK: - Sessione audio
+
+    /// La stessa sessione dei segnali acustici (`SignalPlayer`): riproduzione, mescolata agli altri suoni.
+    static func prepareAudioSession() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        try? session.setActive(true)
+    }
+}
+
+/// Gli eventi dell'app che la guida ascolta (li manda il lettore; nessuno li ascolta quando la guida non è in corso).
+enum GuideAppEvents {
+    /// Il fuoco si è spostato su un elemento del testo (userInfo «indice»).
+    static let readerFocusMoved = Notification.Name("scabo.guida.lettore.fuoco")
+    /// La persona ha fatto scorrere il testo col dito (senza VoiceOver).
+    static let readerUserScrolled = Notification.Name("scabo.guida.lettore.scorrimento")
+    /// Un cambio di dimensione del testo è arrivato in fondo: reimpaginazione finita.
+    static let textSizeApplied = Notification.Name("scabo.guida.lettore.dimensione")
+    /// Un salto dalla nota al testo del richiamo.
+    static let noteToCallJump = Notification.Name("scabo.guida.lettore.richiamo")
+    /// Il contenitore attivo del lettore è cambiato (testo, comandi, albero).
+    static let readerContainerChanged = Notification.Name("scabo.guida.lettore.contenitore")
+}
+
+/// La voce con la traccia: inoltra a quella vera e annota inizio, fine e fermata di ogni frase.
+final class GuideSpeakerTap: GuideSpeaker {
+    let inner: GuideSpeaker
+    var log: ((String) -> Void)?
+    init(inner: GuideSpeaker) { self.inner = inner }
+    var isPlaying: Bool { inner.isPlaying }
+    func play(_ clip: ResolvedClip, finished: @escaping (Bool) -> Void) {
+        log?("voce:inizio:\(clip.clipId)")
+        inner.play(clip) { [weak self] ok in
+            self?.log?("voce:\(ok ? "fine" : "fermata"):\(clip.clipId)")
+            finished(ok)
+        }
+    }
+    func stop() { inner.stop() }
+}
+
+#if DEBUG
+/// Solo per le prove (`-uiTestGuideVoceVeloce`): una voce che «parla» per un tempo breve, proporzionale al testo (al più
+/// un secondo e mezzo), senza audio.
+final class GuideQuickSpeaker: GuideSpeaker {
+    private var pending: ((Bool) -> Void)?
+    private var item: DispatchWorkItem?
+    var isPlaying: Bool { pending != nil }
+    func play(_ clip: ResolvedClip, finished: @escaping (Bool) -> Void) {
+        stop()
+        pending = finished
+        let seconds = min(1.5, 0.3 + Double(clip.displayText.count) / 300)
+        let work = DispatchWorkItem { [weak self] in
+            let f = self?.pending
+            self?.pending = nil
+            f?(true)
+        }
+        item = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
+    }
+    func stop() {
+        item?.cancel()
+        item = nil
+        let f = pending
+        pending = nil
+        f?(false)
+    }
+}
+#endif
+
+/// Le risorse della guida.
+enum GuideResources {
+    /// Il documento della guida fra le risorse del pacchetto.
+    static var tourDocumentURL: URL? { GuideResourceLocator.tourDocumentURL }
+}

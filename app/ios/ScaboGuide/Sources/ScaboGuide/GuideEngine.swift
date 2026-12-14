@@ -24,6 +24,7 @@
 
 import Foundation
 
+@MainActor
 public final class GuideEngine {
 
     public enum State: Equatable, Sendable {
@@ -101,14 +102,14 @@ public final class GuideEngine {
     private enum Guard: Equatable { case otherTab, otherWindow, documentClosed }
 
     public init(copione: Copione, platform: GuidePlatform, voiceOver: Bool, host: GuideHost,
-                speaker: GuideSpeaker, gate: GuideVoiceOverGate, clock: GuideClock = GuideMainClock(),
+                speaker: GuideSpeaker, gate: GuideVoiceOverGate, clock: GuideClock? = nil,
                 steps: [GuideStep]? = nil) {
         self.copione = copione
         self.variant = GuideVariant(platform: platform, voiceOver: voiceOver)
         self.host = host
         self.speaker = speaker
         self.gate = gate
-        self.clock = clock
+        self.clock = clock ?? GuideMainClock()
         self.steps = steps ?? GuideFlows.steps(for: platform)
     }
 
@@ -597,8 +598,67 @@ public final class GuideEngine {
     }
 }
 
-/// Le parole fisse del motore.
+/// Le parole fisse della guida fuori dal copione: pulsanti, schermate, avvisi di VoiceOver. Le stesse su iPhone, iPad e Mac.
 public enum GuideWording {
     /// Sul Mac con VoiceOver, in coda all'avviso a fatto compiuto.
     public static let turnHint = "Per continuare, torna alla guida con Comando Opzione G."
+
+    // Il riquadro.
+    public static let repeatButton = "Ripeti"
+    public static let repeatHint = "Ripete l'ultima istruzione della guida"
+    public static let listenButton = "Ascolta"
+    public static let listenHint = "La guida dice la frase in attesa, o ripete l'ultima istruzione"
+    public static let exitButton = "Esci dalla guida"
+    public static let exitHint = "Chiude la guida e chiede che cosa tenere"
+    public static let captionPrefix = "Guida:"
+    public static let captionEmpty = "Guida"
+    public static let paused = "La guida è in pausa: un doppio tocco con due dita la fa riprendere."
+
+    // La proposta.
+    public static let proposalTitle = "Una guida con la voce"
+    public static let proposalTitleExisting = "Novità: una guida con la voce"
+    public static let proposalText = "ScaboPDF ha una guida parlata: in pochi minuti ti mostra com'è fatta l'app e ti fa provare "
+        + "le cose più importanti, su un documento scritto apposta. Puoi uscire quando vuoi, e riaprirla dalle Impostazioni."
+    public static let proposalStart = "Inizia la guida"
+    public static let proposalLater = "Non ora"
+    public static let proposalLaterNote = "La guida resta nelle Impostazioni, alla voce «Guida di ScaboPDF»."
+
+    // La ripresa dopo una chiusura dell'app.
+    public static let resumeTitle = "La guida era a metà"
+    public static let resumeText = "L'ultima volta l'app si è chiusa con la guida a metà. Puoi riprenderla da dove eri, oppure "
+        + "chiuderla: in quel caso scegli che cosa tenere e il resto torna com'era."
+    public static let resumeContinue = "Riprendi la guida"
+    public static let resumeClose = "Chiudi la guida"
+
+    // L'uscita a metà.
+    public static let exitTitle = "Uscire dalla guida?"
+    public static let exitText = "La guida si chiude adesso. Prima scegli che cosa tenere; il resto torna com'era."
+    public static let exitContinue = "Continua la guida"
+    public static let exitConfirm = "Esci dalla guida"
+
+    // Le scelte finali.
+    public static let choicesTitle = "Prima di chiudere la guida"
+    public static let choicesText = "Scegli che cosa tenere. Quello che non tieni torna com'era prima della guida."
+    public static let keepDocument = "Tieni il documento della guida nella libreria"
+    public static let keepDocumentAlreadyThere = "Il documento della guida c'era già nella tua libreria: resta com'era, e la "
+        + "copia aperta dalla guida si toglie."
+    public static let keepTextSize = "Tieni la nuova dimensione del testo"
+    public static let choicesDone = "Chiudi la guida"
+
+    // Le Impostazioni.
+    public static let settingsSection = "Guida di ScaboPDF"
+    public static let settingsOpen = "Apri la guida di ScaboPDF"
+    public static let settingsHint = "Una visita guidata con la voce, su un documento di prova"
+    public static let settingsFooter = "La guida mostra com'è fatta l'app e fa provare le cose più importanti su un documento "
+        + "scritto apposta. Si chiude quando vuoi, e alla fine rimette tutto com'era, salvo quello che scegli di tenere."
+    public static let settingsRunning = "La guida è già in corso"
+
+    // Il Mac.
+    public static let macWindowTitle = "Guida di ScaboPDF"
+    public static let macMenuOpen = "Guida di ScaboPDF…"
+    public static let macMenuBack = "Torna alla guida"
+    public static let macMenuRepeat = "Ascolta la guida"
+
+    /// Il nome del documento della guida nella libreria.
+    public static let documentTitle = "Documento della guida"
 }

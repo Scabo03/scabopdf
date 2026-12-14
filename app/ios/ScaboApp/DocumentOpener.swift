@@ -450,6 +450,19 @@ enum DocumentOpener {
     }
     #endif
 
+    /// La GUIDA (decisione 47): importa il documento della guida con la catena vera — la stessa elaborazione, la stessa
+    /// schermata d'avanzamento, la stessa registrazione e la stessa apertura automatica di ogni PDF — ma senza la schermata
+    /// «Libro già presente» (una copia tenuta da una guida di prima non si apre al suo posto: la guida lavora sempre su una
+    /// copia sua, e alla fine la toglie o la tiene secondo la scelta). `completion` riceve l'identità del libro registrato,
+    /// o `nil` se l'elaborazione non è riuscita.
+    static func importTourDocument(at url: URL, title: String, from presenter: UIViewController,
+                                   completion: @escaping (String?) -> Void) {
+        let controller = ImportController(destination: nil, onImported: nil)
+        controller.skipDuplicateCheck = true
+        controller.onRegistered = completion
+        controller.begin(withFile: url, sourceName: title + ".pdf", from: presenter)
+    }
+
     // MARK: - Errore in prosa (§ 12.10)
 
     static func presentError(_ message: String, from presenter: UIViewController) {
@@ -474,10 +487,25 @@ private final class ImportController: NSObject, UIDocumentPickerDelegate {
     private let destination: ContainerRef?
     private let onImported: (() -> Void)?
     private weak var presenter: UIViewController?
+    /// La guida: niente schermata «Libro già presente» (vedi `DocumentOpener.importTourDocument`).
+    var skipDuplicateCheck = false
+    /// La guida: l'identità del libro registrato (o `nil` se l'elaborazione non è riuscita).
+    var onRegistered: ((String?) -> Void)?
+    /// Il nome con cui registrare il file (la guida: «Documento della guida.pdf»); altrimenti quello del file scelto.
+    private var sourceNameOverride: String?
 
     init(destination: ContainerRef?, onImported: (() -> Void)?) {
         self.destination = destination
         self.onImported = onImported
+    }
+
+    /// La guida: comincia da un file dato (le risorse dell'app), col nome dato.
+    func begin(withFile url: URL, sourceName: String, from presenter: UIViewController) {
+        guard !Self.identityCheckInProgress else { onRegistered?(nil); return }
+        self.presenter = presenter
+        sourceNameOverride = sourceName
+        Self.active.insert(self)
+        startProcessing(originalURL: url, presenter: presenter)
     }
 
     func begin(from presenter: UIViewController) {
@@ -520,10 +548,23 @@ private final class ImportController: NSObject, UIDocumentPickerDelegate {
         let isAkn = originalURL.pathExtension.lowercased() == "xml"
         guard let localCopy = LibraryService.copyIntoTemporary(originalURL, ext: isAkn ? "xml" : "pdf") else {
             DocumentOpener.presentError(LibraryWording.unreadablePickedFile, from: presenter)
+            onRegistered?(nil)
             finish()
             return
         }
-        let sourceName = originalURL.lastPathComponent
+        let sourceName = sourceNameOverride ?? originalURL.lastPathComponent
+        if skipDuplicateCheck {
+            // La guida: l'impronta serve alla registrazione, la schermata «Libro già presente» no.
+            Self.identityCheckInProgress = true
+            DocumentIdentity.existingDocuments(matchingFileAt: localCopy) { [weak self, weak presenter] sha256, _ in
+                Self.identityCheckInProgress = false
+                guard let self, let presenter else {
+                    try? FileManager.default.removeItem(at: localCopy); self?.onRegistered?(nil); self?.finish(); return
+                }
+                self.process(localCopy: localCopy, sourceName: sourceName, isAkn: isAkn, sha256: sha256, presenter: presenter)
+            }
+            return
+        }
 
         // LIBRO GIÀ PRESENTE (§ 12.8): l'impronta del file, prima di elaborare. Un file identico a un
         // libro in libreria non si rielabora in silenzio come copia nuova: l'app lo dice e propone di
@@ -597,6 +638,7 @@ private final class ImportController: NSObject, UIDocumentPickerDelegate {
             presenter?.dismiss(animated: true) { [weak self, weak presenter] in
                 try? FileManager.default.removeItem(at: localCopy)
                 if case .failure(let message) = outcome, let presenter { DocumentOpener.presentError(message, from: presenter) }
+                self?.onRegistered?(nil)
                 self?.finish()
             }
             return
@@ -610,6 +652,7 @@ private final class ImportController: NSObject, UIDocumentPickerDelegate {
             visualResourcesSkipped: visualSkipped, destination: destination, contentTarget: contentTarget) { [weak self, weak presenter] registered in
             try? FileManager.default.removeItem(at: localCopy)
             self?.onImported?()
+            self?.onRegistered?(registered.document.id)
             presenter?.dismiss(animated: true) { [weak self, weak presenter] in
                 // Apertura automatica del lettore sul documento appena importato (al primo elemento).
                 if let presenter {

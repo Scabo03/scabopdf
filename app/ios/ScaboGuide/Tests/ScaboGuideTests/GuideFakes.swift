@@ -104,7 +104,7 @@ final class FakeClock: GuideClock {
     var now: TimeInterval = 1000
     private var timers: [(at: TimeInterval, timer: T, block: () -> Void)] = []
 
-    final class T: GuideTimer {
+    nonisolated final class T: GuideTimer {
         var cancelled = false
         func cancel() { cancelled = true }
     }
@@ -130,6 +130,7 @@ final class FakeClock: GuideClock {
 }
 
 /// Il banco di prova: copione vero, percorso vero, ospite e servizi finti.
+@MainActor
 final class GuideBench {
     let host: FakeHost
     let speaker = FakeSpeaker()

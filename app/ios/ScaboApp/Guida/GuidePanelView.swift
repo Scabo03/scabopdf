@@ -1,0 +1,172 @@
+//
+//  GuidePanelView.swift
+//  ScaboApp — il RIQUADRO DELLA GUIDA (decisione 47): in fondo allo schermo, il testo della frase che la guida dice (lo stesso
+//  della voce, senza i tag), e i pulsanti «Ripeti» ed «Esci dalla guida». Si legge con VoiceOver e col display braille, si
+//  vede in grande col testo dinamico, si tocca senza VoiceOver.
+//
+//  ── Dove sta per VoiceOver ─────────────────────────────────────────────────────────────────────────────────────────────
+//
+//  Nella Home il riquadro è una vista della schermata con le schede: l'ordine di lettura (`ScreenReadingOrder`) lo mette
+//  DOPO il contenuto, l'ultimo blocco, raggiungibile anche toccando il fondo dello schermo. Nel lettore i contenitori sono
+//  chiusi (§ 2.3): il riquadro non entra nel contenitore del testo, mai; i suoi tre elementi stanno in fondo al contenitore
+//  dei COMANDI, come elementi d'accessibilità della barra (`accessoryElements`) con la cornice delle viste vere, che lì restano
+//  nascoste all'accessibilità. Così, nel lettore, la guida si raggiunge come ogni comando: con lo strofinamento a due dita.
+//
+
+import ScaboGuide
+import UIKit
+
+final class GuidePanelView: UIView {
+
+    let captionLabel = UILabel()
+    let repeatButton = UIButton(configuration: .bordered())
+    let exitButton = UIButton(configuration: .bordered())
+
+    var onRepeat: (() -> Void)?
+    var onExit: (() -> Void)?
+
+    private let stack = UIStackView()
+    private let buttons = UIStackView()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .secondarySystemBackground
+        layer.cornerRadius = 14
+        layer.borderWidth = 1
+        layer.borderColor = UIColor.separator.cgColor
+        accessibilityIdentifier = "guida.riquadro"
+        accessibilityLanguage = "it"
+
+        captionLabel.numberOfLines = 0
+        captionLabel.font = .preferredFont(forTextStyle: .body)
+        captionLabel.adjustsFontForContentSizeCategory = true
+        captionLabel.textColor = .label
+        captionLabel.accessibilityIdentifier = "guida.testo"
+        captionLabel.accessibilityTraits = .staticText
+        captionLabel.setContentCompressionResistancePriority(.defaultHigh, for: .vertical)
+
+        configure(repeatButton, title: GuideWording.repeatButton, identifier: "guida.ripeti",
+                  hint: GuideWording.repeatHint) { [weak self] in self?.onRepeat?() }
+        configure(exitButton, title: GuideWording.exitButton, identifier: "guida.esci",
+                  hint: GuideWording.exitHint) { [weak self] in self?.onExit?() }
+
+        buttons.axis = .horizontal
+        buttons.spacing = 12
+        buttons.distribution = .fillEqually
+        buttons.addArrangedSubview(repeatButton)
+        buttons.addArrangedSubview(exitButton)
+
+        stack.axis = .vertical
+        stack.spacing = 10
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.addArrangedSubview(captionLabel)
+        stack.addArrangedSubview(buttons)
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+        ])
+        isAccessibilityElement = false
+        accessibilityElements = [captionLabel, repeatButton, exitButton]
+        updateCaptionAccessibility()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (panel: GuidePanelView, _: UITraitCollection) in
+            panel.updateButtonAxis()
+        }
+        updateButtonAxis()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) non supportato.") }
+
+    /// La frase della guida: il testo si vede e si legge; VoiceOver la legge come «Guida: …». L'identificatore porta il nome
+    /// della frase (per le prove d'interfaccia; VoiceOver non lo dice).
+    func setCaption(_ text: String, clipId: String? = nil) {
+        captionLabel.text = text
+        captionLabel.accessibilityIdentifier = clipId.map { "guida.testo.\($0)" } ?? "guida.testo"
+        updateCaptionAccessibility()
+    }
+
+    private func updateCaptionAccessibility() {
+        let text = captionLabel.text ?? ""
+        captionLabel.accessibilityLabel = text.isEmpty ? GuideWording.captionEmpty : "\(GuideWording.captionPrefix) \(text)"
+    }
+
+    /// Con il testo molto grande i due pulsanti vanno uno sotto l'altro (niente testo tagliato).
+    private func updateButtonAxis() {
+        buttons.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+    }
+
+    private func configure(_ button: UIButton, title: String, identifier: String, hint: String, action: @escaping () -> Void) {
+        var config = UIButton.Configuration.bordered()
+        config.title = title
+        config.buttonSize = .medium
+        config.titleLineBreakMode = .byWordWrapping
+        button.configuration = config
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
+        button.accessibilityIdentifier = identifier
+        button.accessibilityHint = hint
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        button.addAction(UIAction { _ in action() }, for: .touchUpInside)
+    }
+
+    // MARK: - I tre elementi dentro il contenitore dei comandi del lettore
+
+    /// Gli elementi d'accessibilità che rappresentano il riquadro dentro un altro contenitore (la barra del lettore): stessa
+    /// etichetta, stessa cornice, stessa azione delle viste vere.
+    func accessoryElements(in container: UIView) -> [UIAccessibilityElement] {
+        let caption = PanelProxyElement(accessibilityContainer: container, view: captionLabel)
+        caption.labelProvider = { [weak self] in self?.captionLabel.accessibilityLabel }
+        caption.identifierProvider = { [weak self] in self?.captionLabel.accessibilityIdentifier }
+        caption.accessibilityTraits = .staticText
+        let rep = PanelProxyElement(accessibilityContainer: container, view: repeatButton)
+        rep.labelProvider = { GuideWording.repeatButton }
+        rep.accessibilityHint = GuideWording.repeatHint
+        rep.accessibilityTraits = .button
+        rep.accessibilityIdentifier = "guida.ripeti"
+        rep.onActivate = { [weak self] in self?.onRepeat?() }
+        let ex = PanelProxyElement(accessibilityContainer: container, view: exitButton)
+        ex.labelProvider = { GuideWording.exitButton }
+        ex.accessibilityHint = GuideWording.exitHint
+        ex.accessibilityTraits = .button
+        ex.accessibilityIdentifier = "guida.esci"
+        ex.onActivate = { [weak self] in self?.onExit?() }
+        return [caption, rep, ex]
+    }
+}
+
+/// Un elemento d'accessibilità con la cornice (sempre attuale) di una vista vera del riquadro; se ha un'azione, la esegue come
+/// il pulsante vero (VoiceOver, Controllo vocale, Controllo interruttori, Accesso completo da tastiera).
+private final class PanelProxyElement: UIAccessibilityElement {
+    private weak var view: UIView?
+    var onActivate: (() -> Void)?
+    var labelProvider: (() -> String?)?
+    var identifierProvider: (() -> String?)?
+
+    init(accessibilityContainer container: Any, view: UIView) {
+        self.view = view
+        super.init(accessibilityContainer: container)
+    }
+
+    override var accessibilityLabel: String? {
+        get { labelProvider?() }
+        set {}
+    }
+
+    override var accessibilityIdentifier: String? {
+        get { identifierProvider?() ?? super.accessibilityIdentifier }
+        set { super.accessibilityIdentifier = newValue }
+    }
+
+    override var accessibilityFrame: CGRect {
+        get { view.map { UIAccessibility.convertToScreenCoordinates($0.bounds, in: $0) } ?? .zero }
+        set {}
+    }
+
+    override func accessibilityActivate() -> Bool {
+        guard let onActivate else { return false }
+        onActivate()
+        return true
+    }
+}

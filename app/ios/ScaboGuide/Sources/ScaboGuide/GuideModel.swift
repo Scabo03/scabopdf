@@ -123,7 +123,8 @@ public struct GuideFinalChoices: Equatable, Sendable, Codable {
     public static let restoreAll = GuideFinalChoices(keepDocument: false, keepTextSize: false)
 }
 
-/// L'ospite: l'app che ospita la guida.
+/// L'ospite: l'app che ospita la guida. Tutto il dialogo fra motore e ospite avviene sul filo principale.
+@MainActor
 public protocol GuideHost: AnyObject {
     /// La piattaforma.
     var platform: GuidePlatform { get }
@@ -148,6 +149,7 @@ public protocol GuideHost: AnyObject {
 }
 
 /// La voce: riproduce il file di una frase.
+@MainActor
 public protocol GuideSpeaker: AnyObject {
     /// Riproduce la frase; `finished(true)` se è arrivata in fondo, `finished(false)` se è stata fermata o non si è potuta
     /// riprodurre. Una frase sola per volta.
@@ -158,6 +160,7 @@ public protocol GuideSpeaker: AnyObject {
 }
 
 /// Il cancello di VoiceOver: dice quando la guida può parlare senza sovrapporsi a VoiceOver.
+@MainActor
 public protocol GuideVoiceOverGate: AnyObject {
     /// Chiama `ready` quando VoiceOver ha finito di parlare (subito, se VoiceOver è spento). Una sola attesa per volta: una
     /// nuova richiesta sostituisce quella di prima.
@@ -167,6 +170,7 @@ public protocol GuideVoiceOverGate: AnyObject {
 }
 
 /// L'orologio (sostituibile nelle prove).
+@MainActor
 public protocol GuideClock: AnyObject {
     var now: TimeInterval { get }
     @discardableResult
@@ -178,6 +182,7 @@ public protocol GuideTimer: AnyObject {
 }
 
 /// L'orologio vero, sul filo principale.
+@MainActor
 public final class GuideMainClock: GuideClock {
     public init() {}
     public var now: TimeInterval { ProcessInfo.processInfo.systemUptime }

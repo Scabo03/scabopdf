@@ -755,8 +755,13 @@ final class ContinuousReadingView: UIView {
     @discardableResult
     func jumpBetweenNoteAndCall() -> Bool {
         // Il bersaglio lo dà la fonte unica del parlato (lo stesso delle azioni «Vai al testo del richiamo» / «Vai alla nota»).
-        guard let target = speech.noteCallJumpTarget(from: currentOrTopIndex) else { return false }
+        let from = currentOrTopIndex
+        guard let target = speech.noteCallJumpTarget(from: from) else { return false }
         goToElement(atIndex: target, focus: true)
+        // La guida (decisione 47) conta i salti dalla nota al richiamo (Comando J da una nota).
+        if from >= 0, from < segments.count, segments[from].role == "NOTE" || segments[from].role == "NOTE_CONTINUATION" {
+            NotificationCenter.default.post(name: GuideAppEvents.noteToCallJump, object: self)
+        }
         return true
     }
 
@@ -804,7 +809,13 @@ final class ContinuousReadingView: UIView {
                 self.goToElement(atIndex: self.speech.indexAfterVisualResource(at: index), focus: true)
                 return true
             }
-        case .goToCall(let target), .goToNote(let target, _):
+        case .goToCall(let target):
+            return UIAccessibilityCustomAction(name: action.name) { [weak self] _ in
+                self?.goToElement(atIndex: target, focus: true)
+                NotificationCenter.default.post(name: GuideAppEvents.noteToCallJump, object: self)   // la guida (decisione 47)
+                return true
+            }
+        case .goToNote(let target, _):
             return UIAccessibilityCustomAction(name: action.name) { [weak self] _ in
                 self?.goToElement(atIndex: target, focus: true); return true
             }

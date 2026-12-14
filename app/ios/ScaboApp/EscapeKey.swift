@@ -72,4 +72,11 @@ final class ScaboWindow: UIWindow {
         }
         return super.accessibilityPerformEscape()
     }
+
+    /// Il tocco magico (due tocchi con due dita) SOLO a guida in corso (decisione 47): ferma la voce della guida o le fa
+    /// ripetere l'ultima istruzione. Senza la guida in corso la risposta è quella di sempre (il sistema decide).
+    override func accessibilityPerformMagicTap() -> Bool {
+        if GuideCoordinator.shared.handleMagicTap() { return true }
+        return super.accessibilityPerformMagicTap()
+    }
 }

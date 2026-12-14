@@ -519,7 +519,14 @@ final class ReadingInterfaceBar: UIView {
         }
         if !originalPageLabel.isHidden { elements.append(originalPageLabel) }
         if !visualizationPageLabel.isHidden { elements.append(visualizationPageLabel) }
+        // In fondo, solo a guida in corso, i tre elementi della guida (decisione 47): restano nel contenitore dei comandi.
+        elements.append(contentsOf: guideAccessoryElements)
         accessibilityElements = elements
+    }
+
+    /// Gli elementi della guida in fondo al contenitore (vuoto quando la guida non è in corso: la barra è quella di sempre).
+    var guideAccessoryElements: [UIAccessibilityElement] = [] {
+        didSet { refreshAccessibilityElements() }
     }
 
     /// Mostra/nasconde i controlli specifici della Consultazione Rapida (§ 8.5). In quel Layout

@@ -347,6 +347,8 @@ final class ContinuousReadingViewController: UIViewController {
             // dentro lo split non disattiva più il tracciamento della metà (§ 11.9: la posizione di
             // ciascun documento è persistente). `nil` a schermo intero → nessun effetto.
             self.onEmbeddedReadingPositionChanged?(index)
+            // La guida (decisione 47) conta i passi nel testo; quando la guida non è in corso nessuno ascolta.
+            NotificationCenter.default.post(name: GuideAppEvents.readerFocusMoved, object: self, userInfo: ["indice": index])
         }
         // Paging guidato dall'utente (anche a VoiceOver spento): tiene aggiornata l'ancora reale.
         readingView.onUserScroll = { [weak self] index in
@@ -355,6 +357,7 @@ final class ContinuousReadingViewController: UIViewController {
             // spento non c'è alcun cambio di fuoco, e il contatore restava congelato sulla pagina
             // d'apertura per tutta la lettura.
             self.updatePageIndicator()
+            NotificationCenter.default.post(name: GuideAppEvents.readerUserScrolled, object: self)
             guard !self.isProtectingReadingPosition, self.currentLayout == .continuous,
                   index > 0 else { return }
             self.stickyReadingPosition = index
@@ -649,11 +652,12 @@ final class ContinuousReadingViewController: UIViewController {
         readingView.isHidden = true
         tree.isHidden = false
         view.layoutIfNeeded()
-        view.accessibilityElements = [tree]
+        view.accessibilityElements = [tree] + guideExtraRootElements
         readingView.accessibilityViewIsModal = false
         tree.accessibilityViewIsModal = true
         interfaceBar.setQuickControls(visible: true, canNavigate: tree.canNavigateExpandedLeaves)
         UIAccessibility.post(notification: .screenChanged, argument: tree.firstRowElement ?? tree)
+        setGuideActiveContainer("other")
     }
 
     /// Nasconde il container-albero e torna al container del testo (al passaggio a un altro Layout).
@@ -909,9 +913,10 @@ final class ContinuousReadingViewController: UIViewController {
         interfaceBar.onEscape = { [weak self] in
             guard let self else { return }
             if self.currentLayout == .quick, let tree = self.quickConsultView {
-                self.view.accessibilityElements = [tree]
+                self.view.accessibilityElements = [tree] + self.guideExtraRootElements
                 self.interfaceBar.accessibilityViewIsModal = false
                 tree.accessibilityViewIsModal = true
+                self.setGuideActiveContainer("other")
                 UIAccessibility.post(notification: .screenChanged, argument: tree.firstRowElement ?? tree)
             } else {
                 self.activateTextContainer(restoreFocus: true)
@@ -951,9 +956,10 @@ final class ContinuousReadingViewController: UIViewController {
         // container globali. La singola metà NON deve dichiararsi modale (renderebbe irraggiungibili
         // l'altra metà e la barra di split). No-op qui.
         guard !embedded else { return }
-        view.accessibilityElements = [readingView]
+        view.accessibilityElements = [readingView] + guideExtraRootElements
         interfaceBar.accessibilityViewIsModal = false
         readingView.accessibilityViewIsModal = true
+        setGuideActiveContainer("text")
         if restoreFocus {
             // Ripristino per INDICE (le celle si riciclano: un riferimento a cella sarebbe stale):
             // `goToElement` scrolla alla posizione ricordata e vi materializza+posa il fuoco. Se nessuna
@@ -971,9 +977,10 @@ final class ContinuousReadingViewController: UIViewController {
     /// flag modale sull'interfaccia come rinforzo. Porta il fuoco sul tasto Indietro.
     private func activateInterfaceContainer() {
         guard !embedded else { return }  // § 11: la modalità la governa il padre split.
-        view.accessibilityElements = [interfaceBar]
+        view.accessibilityElements = [interfaceBar] + guideExtraRootElements
         readingView.accessibilityViewIsModal = false
         interfaceBar.accessibilityViewIsModal = true
+        setGuideActiveContainer("interface")
         UIAccessibility.post(notification: .screenChanged, argument: interfaceBar.backButton)
     }
 
@@ -1015,11 +1022,69 @@ final class ContinuousReadingViewController: UIViewController {
     }
 
     private func stepTextSize(by delta: Int) {
+        let before = readingView.textSizeOffset
         let newOffset = readingView.changeTextSize(by: delta)
         setStoredReadingTextSizeOffset(prefsStore, newOffset)
         interfaceBar.setTextSizeButtonsEnabled(
             canDecrease: readingView.canDecreaseTextSize,
             canIncrease: readingView.canIncreaseTextSize)
+        // La ri-misura è sincrona: tornata `changeTextSize`, le altezze sono rifatte e la vista è riportata sull'elemento.
+        // L'avviso alla guida (decisione 47) parte al giro successivo del ciclo principale, a disegno consegnato: è la fine
+        // VERA della reimpaginazione. Nessun avviso se il testo era già al limite (nessun cambio).
+        guard newOffset != before else { return }
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: GuideAppEvents.textSizeApplied, object: self, userInfo: ["passi": newOffset])
+        }
+    }
+
+    // MARK: - La guida (decisione 47): ciò che la guida legge del lettore
+
+    /// L'identità del documento letto.
+    var guideDocumentId: String { documentId }
+    /// Il contenitore attivo: «text», «interface» o «other» (l'albero della Consultazione Rapida).
+    private(set) var guideActiveContainer = "text"
+    /// L'elemento col fuoco (o l'ultimo che l'ha avuto).
+    var guideFocusIndex: Int? { readingView.currentReadingElementIndex }
+    /// Il ruolo del segmento col fuoco («NOTE», «HEADING_2»…).
+    var guideFocusRole: String? {
+        guard let i = readingView.currentReadingElementIndex else { return nil }
+        let segments = readingView.currentSegments
+        return i >= 0 && i < segments.count ? segments[i].role : nil
+    }
+    /// Il testo si può ancora ingrandire.
+    var guideCanIncreaseTextSize: Bool { readingView.canIncreaseTextSize }
+    /// Il contenitore dei comandi, dove la guida mette i suoi tre elementi.
+    var guideInterfaceContainer: UIView { interfaceBar }
+    /// Gli elementi della guida in fondo al contenitore dei comandi (vuoto = nessuno).
+    func guideSetAccessory(_ elements: [UIAccessibilityElement]) {
+        interfaceBar.guideAccessoryElements = elements
+    }
+    /// Rimette una dimensione del testo (alla fine della guida, se la persona non tiene quella nuova).
+    func guideApplyTextSizeOffset(_ steps: Int) {
+        let delta = steps - readingView.textSizeOffset
+        guard delta != 0 else { return }
+        _ = readingView.changeTextSize(by: delta)
+        interfaceBar.setTextSizeButtonsEnabled(
+            canDecrease: readingView.canDecreaseTextSize,
+            canIncrease: readingView.canIncreaseTextSize)
+    }
+
+    /// Senza VoiceOver, gli elementi della guida accanto al contenitore attivo (vuoto = la radice di sempre).
+    var guideExtraRootElements: [UIView] = [] {
+        didSet {
+            guard !embedded, oldValue != guideExtraRootElements else { return }
+            switch guideActiveContainer {
+            case "interface": view.accessibilityElements = [interfaceBar] + guideExtraRootElements
+            case "other": if let tree = quickConsultView { view.accessibilityElements = [tree] + guideExtraRootElements }
+            default: view.accessibilityElements = [readingView] + guideExtraRootElements
+            }
+        }
+    }
+
+    private func setGuideActiveContainer(_ name: String) {
+        guard name != guideActiveContainer else { return }
+        guideActiveContainer = name
+        NotificationCenter.default.post(name: GuideAppEvents.readerContainerChanged, object: self)
     }
 
     /// (Ri)costruisce la mappa id-segmento → intervalli di parole dalle `Underline` dello store e la
@@ -1476,6 +1541,8 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
                                     fromKeyboard: Bool) {
         let sheet = UIAlertController(title: fromKeyboard ? "Strumenti elemento" : nil, message: nil,
                                       preferredStyle: fromKeyboard ? .alert : .actionSheet)
+        // Il nome per la guida (decisione 47), che riconosce questo menu fra le finestre attese; VoiceOver non lo dice.
+        sheet.view.accessibilityIdentifier = "lettore.menuElemento"
         if fromKeyboard { keyboardTools = sheet }
 
         // Risorsa visiva (§ 7.9): l'estrazione come immagine anche per chi non usa VoiceOver.

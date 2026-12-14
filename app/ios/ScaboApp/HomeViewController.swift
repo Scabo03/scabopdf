@@ -49,6 +49,7 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
             barButtonSystemItem: .add, target: self, action: #selector(importTapped))
         importItem.accessibilityLabel = LibraryWording.importDocument
         importItem.accessibilityHint = "Apre la scelta di un file PDF dal dispositivo"
+        importItem.accessibilityIdentifier = "home.importa"   // per la guida (decisione 47); VoiceOver non lo dice
         navigationItem.rightBarButtonItem = importItem
 
         // Ingresso alla schermata Tag globali (§ 5.6): gestione dei tag e vista globale dei

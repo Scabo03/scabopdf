@@ -9,6 +9,7 @@
 import XCTest
 @testable import ScaboGuide
 
+@MainActor
 final class GuideEngineTests: XCTestCase {
 
     // MARK: - Percorso intero

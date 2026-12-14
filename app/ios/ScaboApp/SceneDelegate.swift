@@ -61,17 +61,35 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
         #endif
 
+        // La guida con la voce (decisione 47): conosce la finestra; propone sé stessa dopo la scelta del tema (al primo avvio)
+        // o, una volta sola, a chi ha già l'app; se l'app si era chiusa con la guida a metà, propone di riprenderla.
+        GuideCoordinator.shared.attach(window: window)
+        #if DEBUG
+        // Solo per le prove della guida (assenti in Release): riparte da zero, ed eventualmente parte da sola.
+        if CommandLine.arguments.contains("-uiTestGuideReset") {
+            for key in [GuideCoordinator.Keys.progress, GuideCoordinator.Keys.proposed, GuideCoordinator.Keys.completed] {
+                prefs.setItem(key, "")
+            }
+        }
+        if CommandLine.arguments.contains("-uiTestGuideStart") {
+            setStoredFirstOpenCompleted(prefs, true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { GuideCoordinator.shared.start() }
+        }
+        #endif
+
         // Prima apertura (design accessibilità visiva): l'utente sceglie il tema con una schermata
         // PIENAMENTE ACCESSIBILE, PRIMA di aver configurato qualsiasi cosa. La si radica come
         // rootViewController (nessun problema di timing di presentazione modale); alla scelta si
         // applica l'aspetto e si passa alla Home. La scelta resta modificabile dalle Impostazioni.
         if getStoredFirstOpenCompleted(prefs) {
             window.rootViewController = RootTabBarController()
+            GuideCoordinator.shared.launchCheck(existingUser: true)
         } else {
             let chooser = FirstOpenThemeChooserViewController(prefs: prefs) { [weak window] in
                 guard let window else { return }
                 ReadingAppearance.applyToWindow(window, prefs: LibraryService.shared.prefs)
                 window.rootViewController = RootTabBarController()  // niente animazione vistosa (SPECS § A.4)
+                GuideCoordinator.shared.launchCheck(existingUser: false)
             }
             window.rootViewController = UINavigationController(rootViewController: chooser)
         }
@@ -79,6 +97,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         ReadingAppearance.applyToWindow(window, prefs: prefs)
         scheduleSearchTextCatchUp()
         window.makeKeyAndVisible()
+        #if DEBUG
+        GuideProbe.run(in: window)   // solo con `-uiTestGuideSonda`: la sonda del cancello di VoiceOver della guida
+        #endif
 
         // Identità del documento (giro «identità», 2026-10-11): i libri già in libreria ricevono
         // l'impronta del contenuto in sottofondo, uno alla volta, senza bloccare la lettura e senza
