@@ -1,19 +1,22 @@
-Build 71 — la guida con la voce
+Build 72 — la guida con la voce parla prima
 
 Che cosa cambia
-- Una guida con la voce, dentro l'app, sull'iPad e sull'iPhone. Al primo avvio dopo l'aggiornamento compare una volta sola «Novità: una guida con la voce», con «Inizia la guida» e «Non ora». Si apre quando vuoi dalle Impostazioni, nell'ultima sezione, con «Apri la guida di ScaboPDF». La voce è registrata e sta dentro l'app: la guida non usa la rete.
-- La guida comincia dalla Home: dice com'è fatta e dove sta ogni cosa, con VoiceOver anche nell'ordine in cui VoiceOver la legge. Poi importa un documento scritto apposta, con la stessa elaborazione di ogni PDF, e lo apre. Lì fa provare la lettura, i due contenitori separati (il testo e i comandi) e lo scrub per passare dall'uno all'altro, la dimensione del testo con la nuova impaginazione, i segnalibri (con VoiceOver dalle azioni dell'elemento, senza VoiceOver dal menu del paragrafo, con la sottolineatura), le note col loro suono e il salto al testo del richiamo, e il ritorno alla Home.
-- Con VoiceOver la guida parla solo quando VoiceOver ha finito, si ferma appena VoiceOver parla per un tuo gesto, e prima di andare avanti controlla che il passo sia fatto davvero. Ogni frase è scritta anche nel riquadro della guida, con «Ripeti» ed «Esci dalla guida»: nella Home è l'ultimo elemento, nel documento sta in fondo ai comandi. Il tocco magico mette in pausa la guida mentre parla e la fa riprendere; a guida zitta le fa ripetere l'ultima istruzione. Senza VoiceOver la guida dice dove toccare.
-- Alla fine, o se esci a metà, scegli che cosa tenere: il documento della guida e, se l'hai cambiata, la dimensione del testo. Se non scegli niente, l'app torna com'era.
-- Durante il controllo del testo chiaro su sfondo scuro l'indicatore d'avanzamento si muove: prima restava fermo.
+- Con VoiceOver, dopo il tuo gesto la guida parla prima. VoiceOver dice il nome dell'elemento che hai appena raggiunto, o l'inizio del paragrafo; poi la guida lo fa tacere e dice la sua frase, senza aspettare le azioni disponibili e i suggerimenti.
+- Le conferme della guida si sentono sempre. Nella build 71 alcune partivano un attimo prima che VoiceOver dicesse il nuovo elemento: VoiceOver le interrompeva e non tornavano più. Succedeva dopo lo scrub, dopo il segnalibro, dopo il salto dalla nota al testo e al ritorno alla Home.
+- La guida aspetta che il volume sia tornato pieno prima di cominciare. Nella build 71 spesso l'inizio delle frasi era più basso.
+- Dove la guida ti chiede di ascoltare, quando avanzi nel testo e sulla nota, VoiceOver legge tutto il testo. La guida salta solo le azioni e i suggerimenti che vengono dopo.
+- Se ti muovi mentre la guida parla, la parola torna a VoiceOver, e l'istruzione interrotta si ripete una volta sola, quando VoiceOver ha finito. Se intanto hai già fatto ciò che chiedeva, non si ripete.
+- Posare il dispositivo sul tavolo, o riprenderlo in mano, non interrompe più la guida.
 
 Che cosa non cambia
-- La lettura dei libri: sui 52 volumi del nostro banco è identica a quella della build 70, con iPadOS 26.5 e con iPadOS 27. Le annotazioni restano dove sono.
+- La lettura dei libri: sui 52 volumi del nostro banco è identica a quella della build 71, con iPadOS 26.5 e con iPadOS 27.
+- Il display braille e il testo del riquadro della guida. Anche le frasi registrate sono le stesse.
+- Senza VoiceOver la guida è quella di prima.
 
-Un limite noto, già nelle build di prima
-- Sull'iPhone, un documento che si apre già in orizzontale può avere il testo che esce dal bordo destro; aperto in verticale e poi ruotato, no. Lo sistemeremo a parte.
+Un limite noto
+- Due frasi della guida dicono ancora che parla solo quando VoiceOver ha finito: sono registrate con le regole della build 71.
 
 Tre cose da provare
-- Fai la guida dall'inizio alla fine con VoiceOver: dicci se la voce si sovrappone mai a VoiceOver, se una posizione detta dalla guida non torna con lo schermo, e come senti la pronuncia di «ScaboPDF» e di «scrub».
-- Interrompila: esci a metà e poi continua; chiudi l'app a metà e riaprila (deve chiederti se riprendere); ruota lo schermo; spegni e riaccendi VoiceOver.
-- Alla fine non tenere niente, e controlla che il documento della guida non resti nella libreria e che la dimensione del testo sia quella di prima.
+- Fai la guida con VoiceOver dall'inizio alla fine, alla velocità di voce che usi di solito: dicci in quali passi aspetti ancora troppo, e se VoiceOver viene interrotto prima di dire il nome dell'elemento.
+- Dicci se la prima parola della guida si sente sempre a volume pieno, e se le due voci si sovrappongono mai.
+- Muoviti mentre la guida parla: VoiceOver deve dire subito il nuovo elemento, e l'istruzione interrotta deve tornare una volta.
