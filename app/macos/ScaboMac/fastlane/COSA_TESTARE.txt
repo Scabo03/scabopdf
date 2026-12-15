@@ -1,25 +1,21 @@
-Settima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Ottava versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo
-- I PDF con le pagine scure e il testo chiaro si leggono: per esempio gli appunti esportati da Pages con ogni pagina nera e le lettere bianche, che prima il Mac diceva senza testo leggibile. Ora un testo si scarta come invisibile solo se ha lo stesso colore dello sfondo che ha sotto. Per ora vale solo nei documenti in cui almeno un decimo del testo è chiaro su uno sfondo scuro; negli altri libri non cambia niente. È la stessa catena dell'iPad.
-- Se un PDF ha del testo ma non ne resta niente da leggere, l'avviso non dice più che è forse una scansione: dice quante righe di testo c'erano e perché nessuna è rimasta. Se quelle righe sono solo di contorno, come il timbro che a volte si aggiunge a una scansione, ricorda che per una scansione serve un passaggio di OCR. L'avviso della scansione resta per i PDF che il testo non ce l'hanno.
-- Nelle scansioni lunghe la lettura usa molta meno memoria: ogni 16 pagine l'app riapre il PDF, ma solo se il file è ancora lo stesso; se è stato sostituito, continua col documento dell'inizio. Su un libro scansionato di 300 pagine, col lettore di Apple, il picco di memoria scende da circa 2,6 a circa 1,2 gigabyte, nello stesso tempo, circa un minuto e mezzo.
-- Il sistema minimo diventa macOS 26 (prima era macOS 14). Un Mac con un sistema più vecchio non può installare questa versione.
-
-Le frasi nuove che VoiceOver dice
-- Quando tutto il testo è invisibile: «Il PDF contiene del testo, ma nessuna delle sue 120 righe è rimasta nella lettura. Tutto il testo è bianco o quasi bianco, e ScaboPDF lo considera invisibile, come un testo bianco su una pagina bianca: per questo non lo legge. Se sulla pagina il testo si vede, è un difetto di ScaboPDF.» Il numero delle righe è quello del documento.
-- Negli altri casi, dopo «Di queste,» vengono i motivi, per esempio «90 righe sono elementi di contorno della pagina, come testatine, numeri di pagina o timbri», e poi: «Se le pagine sono immagini, per esempio una scansione con un timbro o un numero di pagina aggiunti al computer, serve un passaggio di OCR prima dell'importazione. Se sulla pagina si vede altro testo, selezionabile, è un difetto di ScaboPDF.»
+- Una guida con la voce. Al primo avvio dopo l'aggiornamento la propone una volta sola; si apre quando vuoi dal menu Aiuto, «Guida di ScaboPDF…», o dalle Impostazioni. La voce è registrata e sta dentro l'app: la guida non usa la rete.
+- La guida sta in una piccola finestra a parte, «Guida di ScaboPDF», in alto a destra dello schermo e sempre davanti alle finestre dell'app: il testo della frase e, sotto, i pulsanti «Ascolta» ed «Esci dalla guida». Comando Opzione G torna alla guida. Con VoiceOver parla a turni, quando premi «Ascolta»; quando fai una prova in un'altra finestra, l'esito te lo dice VoiceOver. Senza VoiceOver parla da sé.
+- Dice com'è fatta la finestra principale, accenna a Modelli e officina, poi importa un documento scritto apposta, con la stessa elaborazione di ogni PDF, e lo apre in una finestra sua: lì fa provare le frecce, le note col loro suono e Comando J, i titoli, le Impostazioni di lettura, e la chiusura con Comando W.
+- Alla fine, o se esci a metà, scegli se tenere il documento della guida; se non scegli niente, il Mac torna com'era.
+- Durante il controllo del testo chiaro su sfondo scuro l'indicatore d'avanzamento si muove: prima restava fermo.
 
 Che cosa non cambia
-- Il testo letto nelle scansioni è identico a quello della sesta versione, sul nostro banco delle scansioni e dei suoi estratti. I libri già nella libreria restano come sono; le annotazioni non si spostano mai in silenzio.
-- Le legature «ff», «ffi» e «ffl», come in «difficile», restano scritte come un segno solo, come prima: la cura che le scrive con le lettere è pronta ma spenta.
-- «Xiaomi lettura pagine» resta una voce provvisoria: per ora non si scarica.
+- Il testo letto nelle scansioni è identico a quello della settima versione, sul nostro banco delle scansioni e dei suoi estratti. I libri già nella libreria restano come sono; le annotazioni non si spostano mai in silenzio.
+- Le legature «ff», «ffi» e «ffl» restano scritte come un segno solo; «Xiaomi lettura pagine» resta una voce provvisoria.
 
 Che cosa manca ancora
 La ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
 
 Da provare per primo
-Importare la versione bianca dei tuoi appunti, quella che con la sesta versione non si apriva: ora deve leggersi tutta, uguale alla versione azzurra.
+La guida con VoiceOver, dall'inizio alla fine: dicci se la voce si sovrappone mai a VoiceOver, se una posizione detta dalla guida non torna, e come senti la pronuncia di «ScaboPDF».
 
 La diagnostica, per le prove
 1. Comando virgola apre le Impostazioni. In fondo, sotto «Per chi sviluppa ScaboPDF», c'è «Mostra la diagnostica nel menu Finestra»: va accesa.

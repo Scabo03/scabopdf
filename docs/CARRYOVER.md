@@ -1,6 +1,7 @@
-# ScaboPDF — CARRYOVER 3.0
+# ScaboPDF — CARRYOVER 3.1
 
-> Versione **3.0**, 12 dicembre 2026, giro «manutenzione, ordine e doppi controlli». Il documento dice **lo stato vero di oggi**:
+> Versione **3.1**, 15 dicembre 2026, giro «tutorial guidato con voce» (la 3.0 è del 12 dicembre, giro «manutenzione, ordine e
+> doppi controlli»). Il documento dice **lo stato vero di oggi**:
 > le app e le build, le decisioni del maintainer, le domande aperte, la coda dei lavori, i laboratori e le regole fisse. La storia
 > (gli stati dalla versione 2.84 del 9 dicembre 2026 fino a maggio, la cronologia delle sessioni, i tipi di documento analizzati, le
 > note operative) è passata **com'era** in [`docs/archivio/CARRYOVER_STORICO.md`](archivio/CARRYOVER_STORICO.md): vedi la sezione 7.
@@ -35,7 +36,7 @@
 ## 2. Le decisioni del maintainer
 
 Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, le decisioni numerate della lettura e dei giri dal 20
-ottobre 2026 nel **§ 12.16** (da 1 a **46**, l'ultima del 9 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
+ottobre 2026 nel **§ 12.16** (da 1 a **47**, l'ultima del 14 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
 
 - 33-41 (28 novembre): un difetto nuovo solo su testo che prima non si sentiva non è un peggioramento, ma va elencato per un giro
   futuro; nella ricerca nella libreria
@@ -49,6 +50,10 @@ ottobre 2026 nel **§ 12.16** (da 1 a **46**, l'ultima del 9 dicembre). Le più 
 - 44-46: un testo è invisibile solo se ha il colore dello sfondo sotto di lui; per ora la regola vale solo nei documenti a testo
   chiaro su sfondo scuro (soglia: un decimo dei caratteri); il testo chiaro entra come cura 70 con l'offerta di rielaborazione, la cura
   delle legature «ff» e «ffi» resta spenta.
+- 47 (14 dicembre): una guida con la voce dentro l'app, su iPhone, iPad e Mac, dalla Home a un documento scritto apposta; la voce non
+  si sovrappone mai a VoiceOver (sul Mac a turni, con «Ascolta»); ogni frase ha il suo testo; proposta, mai imposta; alla fine tutto
+  torna com'era salvo ciò che si sceglie di tenere; audio incluso nell'app, nessuna rete. Con le due correzioni del maintainer allo
+  stesso giro: lo scrub si nomina per intero solo la prima volta; ogni passo dice dove stanno le cose, con le posizioni misurate.
 
 ## 3. Domande aperte per il maintainer
 
@@ -57,6 +62,11 @@ ottobre 2026 nel **§ 12.16** (da 1 a **46**, l'ultima del 9 dicembre). Le più 
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
 - Le domande del giro del 12 dicembre (i residui della decisione 42) sono in fondo al suo blocco, sezione 8.
+- Le domande d'orecchio sulla guida con la voce (dal 15 dicembre): la pronuncia di «ScaboPDF» e di «scrub», le frasi di ripresa, il
+  calore del saluto e della chiusura; l'elenco con le frasi da ascoltare è nella scheda d'ascolto del giro (sezione 8).
+- Se la frase della guida che segue il primo scrub riuscito (`lettore.zeta.conferma`, 22-24 secondi: nomina tutti i comandi della
+  barra nell'ordine di VoiceOver) vada accorciata: la settima revisione chiedeva di nominare l'indicatore della pagina e la frase della
+  guida, l'ottava la trova lunga rispetto alla regola delle descrizioni brevi (dal 15 dicembre).
 
 ## 4. La coda dei lavori
 
@@ -71,6 +81,21 @@ Dal più importante, con lo stato al 12 dicembre:
   elemento di testo in basso nella finestra (la descrizione di un modello), con la cornice ferma dopo 0,3 secondi e colpibile, quindi
   non è un'animazione. Ipotesi da verificare sulla fotografia: il testo tagliato dal bordo della zona che scorre, che cambia con
   l'altezza della finestra restaurata (dedotto). Il risultato della prova è nel laboratorio del giro (sezione 8).
+- **Il testo del lettore sull'iPhone in orizzontale** (dal 15 dicembre): un libro che si apre già in orizzontale ha il testo che esce
+  dal bordo destro; aperto in verticale e poi ruotato, no. Misurato anche senza la guida, quindi c'era già prima del giro della guida
+  (fotografie e misure nel laboratorio del giro, sezione 8). Non toccato: la vista di lettura è fuori dal perimetro della guida.
+- **I residui minori della guida con la voce** (dal 15 dicembre; elenco nel diario del giro): il momento in cui lo scrub conta come
+  nominato è stimato dalla durata vera dell'audio, sempre dopo il nome ma fino a un secondo dopo (una tabella dei momenti misurati,
+  controllata da una prova, la renderebbe esatta); col testo molto grande e senza VoiceOver i pulsanti del riquadro stanno uno sotto
+  l'altro mentre la frase di benvenuto dice «a sinistra… a destra»; la frase delle scelte finali non dice che l'interruttore sta a
+  destra della sua frase; due frasi `.prima`, la conferma del ritorno e il riepilogo finale, non spiegano il gesto (la regola scritta
+  lo chiede alle istruzioni e ai promemoria). Ogni frase cambiata va rigenerata con la stessa voce (strumenti nel laboratorio).
+- **La tastiera dopo la ripresa della guida** (dal 15 dicembre): la prova `testGuide_relaunchMidway_resumesTheSameStep` è caduta 2
+  volte su 30 nel giro. Una volta sull'iPhone con iOS 27: aveva un'altra causa, corretta in `ccb16a8`. Una volta sull'iPad con iOS 26.5:
+  dopo «Riprendi» la guida riapre il documento e dice l'istruzione, ma ⌘+ non arriva al lettore, e la dimensione resta uguale nei
+  fotogrammi della registrazione. Ipotesi da verificare: il lettore si prende i comandi da tastiera solo in `viewWillAppear`, e lì a
+  volte la presa non riesce; riprenderla anche in `viewDidAppear` toccherebbe la vista di lettura, con le sue reti. Senza tastiera
+  non cambia niente: il tasto A grande si tocca.
 - **Misure sull'iPad A14**: tempo e memoria del disegno delle pagine col testo chiaro.
 - **Gli avvisi del compilatore rimasti**: tre `contentEdgeInsets` (superati da iOS 15) nei pulsanti di tre viste; si tolgono solo
   rifacendo i pulsanti con `UIButton.Configuration`, con una verifica visiva.
@@ -93,6 +118,11 @@ Dal più importante, con lo stato al 12 dicembre:
 - `~/Developer/scabopdf-triple-take`: i file d'origine dei volumi del banco (protetti: non entrano mai nel repo) e il runner del banco.
 - `~/Developer/scabopdf-tools-venv`: l'ambiente Python degli strumenti delle reti.
 - L'indice dei tre laboratori, con dimensioni, stato e proposte di pulizia: `~/Developer/scabopdf-mac-lab/INDICE_LABORATORI.md`.
+- **L'audio della guida** (dal 15 dicembre): gli strumenti stanno nel laboratorio del giro `giro_tutorial_20261214_e7769d5/strumenti/`
+  (`elevenlabs.py` genera le frasi del copione con Eleven v4 e la voce Giulia, a seme fisso, leggendo la chiave dal suo file nella
+  cartella delle chiavi di `~/Developer`; `controlla_audio.py` controlla durate, silenzi, tagli e trascrizione locale con Apple), con
+  tutte le registrazioni fatte; nel repo lo strumento `scaboguide-audio` del pacchetto ScaboGuide (righe da registrare, importazione
+  in AAC col manifesto, verifica delle impronte contro il copione).
 
 ## 6. Regole fisse del lavoro (valgono per ogni giro)
 
@@ -200,3 +230,41 @@ Mac 8). Il referto intero è nel laboratorio, `giro_manutenzione_20261212_652d32
     DeJure, manualisti fuori dal corpus): la decisione 42 non li tocca;
   - la corsa di controllo delle baseline P-014, P-018, P-019 e P-021 della pipeline (`capture_p0NN_baseline.py --mode check`, circa
     undici corse intere sui volumi locali) non è stata fatta: le baseline sono state solo rinominate, e la pipeline è dormiente.
+
+### Giro «tutorial guidato con voce» — 14-15 dicembre 2026
+
+Ramo `feat/tutorial-guidato-voce` da main `e7769d5`, fuso in main e cancellato. Le build interne iPad 71 e Mac 8 partono da main
+dopo la fusione: l'esito sta nella sezione 1 e in `docs/RELEASE_TESTFLIGHT.md`. Il laboratorio del giro:
+`giro_tutorial_20261214_e7769d5` (diario, scheda d'ascolto, misure con le fotografie, tutte le registrazioni, registri delle reti).
+
+- **La guida con la voce** (decisione 47, LAYER2 § 12.16; SPECS § 5.4) su iPhone, iPad e Mac: dalla Home a un documento scritto
+  apposta, che passa dalla catena vera, coi passi verificati sullo stato vero dell'app. La voce non si sovrappone mai a VoiceOver (a
+  turni sul Mac). Ogni frase ha il suo testo: il riquadro della guida, e sul Mac la finestra «Guida di ScaboPDF». La guida si propone
+  al primo avvio, si riapre dalle Impostazioni (e dal menu Aiuto sul Mac), e alla fine l'app torna com'era salvo ciò che si sceglie di
+  tenere. Voce ElevenLabs Eleven v4 «Giulia»: 127 frasi, 1.387 secondi, 9,1 MB in AAC dentro l'app, nessuna rete. Il codice: il
+  pacchetto `app/ios/ScaboGuide` (il copione, fonte unica del testo; il motore a passi; la voce; gli strumenti `scaboguide-audio` e
+  `scaboguide-documento`), `app/ios/ScaboApp/Guida/` e `app/macos/ScaboMac/Sources/ScaboMacLettura/Guida/`.
+- **Le due correzioni del maintainer al copione**: lo scrub si nomina per intero («lo strofinamento a due dita, detto anche scrub») solo
+  la prima volta, con le versioni `.prima` delle frasi che possono essere le prime a nominarlo; ogni passo dice com'è fatto lo schermo e
+  dove sta ogni cosa, con le posizioni misurate sull'interfaccia vera (prove a richiesta `testMeasureLayout_*` per iPhone e iPad e
+  `test_guida_misureDellaDisposizione` per il Mac, con `TEST_RUNNER_SCABO_GUIDA_MISURE=1`).
+- **Difetti trovati misurando, corretti**: nel lettore il riquadro della guida saliva della propria altezza; l'interruttore delle scelte
+  finali si tagliava sull'iPhone; le frasi lunghe restavano tagliate nel riquadro (ora il testo scorre, e VoiceOver ne ha la cornice
+  visibile).
+- **Revisioni indipendenti**: nove passate in tutto, cinque nel primo tempo e quattro nel secondo. La sesta e la settima non erano
+  pulite e le loro correzioni sono state fatte; l'ottava e la nona sono pulite. I residui minori sono nella sezione 4.
+- **Crediti ElevenLabs**: 33.444 nel secondo tempo, in 178 richieste (la generazione intera, le correzioni delle revisioni e le riprese
+  con un altro seme dei pezzi difettosi trovati dal controllo automatico), più 2.288 dei campioni del primo tempo.
+- **Reti e suite** (numeri nel diario del giro): sul codice finale `5403cf4` vista del Mac `vmtg1214` verde; confronto iPad-Mac
+  `cftg1214` verde (192 descrizioni su 192 al byte); swift test del pacchetto del Mac (150 e 90 prove, 0 errori); banco delle scansioni
+  identico alla build 7 e al giro di manutenzione (234 letture su 234); `validate.sh` verde (1.235 prove); prova al contrario dello
+  schema dei passi rossa come atteso. Suite dell'app senza errori sull'iPad e sull'iPhone con iOS 27 e sull'iPhone con iOS 26.5;
+  sull'iPad con iOS 26.5 una prova rossa su 305, la ripresa della guida dopo il riavvio, poi verde cinque volte su cinque
+  (intermittente, sezione 4). Prove d'interfaccia del Mac: le 14 eseguite (7 saltate) verdi, 9 delle quali rifatte la mattina dopo
+  che nella notte la finestra di sistema dell'accesso alla rete Wi-Fi le aveva coperte. Prima delle ultime correzioni, che toccano solo
+  la guida: generazioni `tg1214a` (52 volumi su 52 identici alla base `mds2`, iOS 26.5 e 27), annotazioni (52 su 52) e cure mirate
+  `cmtg1214` verdi su `ef5c8d3`; parlato con la vista `patg1214b` verde su `49cd002` (192 su 192 al byte; la prima corsa, rossa, aveva
+  trovato VoiceOver acceso nel simulatore, lasciato così da una suite fermata a metà).
+- **Fuori perimetro, annotato**: il testo del lettore sull'iPhone aperto in orizzontale (sezione 4).
+- **Domande aperte**: le domande d'orecchio e la lunghezza di una frase (sezione 3); la scheda d'ascolto è nel laboratorio e nei
+  Download.

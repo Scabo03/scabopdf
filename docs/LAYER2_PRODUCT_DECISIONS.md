@@ -1,8 +1,8 @@
 # ScaboPDF Layer 2 — Decisioni di prodotto
 
 > **Nota del 12 dicembre 2026.** La testata qui sotto è quella della versione 0.4 di maggio 2026 e resta per storia. Da allora il
-> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 46 (9
-> dicembre 2026, § 12.16); l'app è in Swift e UIKit, per iPad e per Mac; `SPECS.md` e `ARCHITECTURE.md` sono storici e lo stato del
+> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 47 (14
+> dicembre 2026, § 12.16; aggiornato il 15 dicembre); l'app è in Swift e UIKit, per iPad e per Mac; `SPECS.md` e `ARCHITECTURE.md` sono storici e lo stato del
 > progetto sta in `CARRYOVER.md` (la mappa dei documenti è `INDICE.md`).
 >
 > Versione 0.4 (sessione fulcro 10, maggio 2026 — aggiunta sezione Libreria, organizzazione e importazione)

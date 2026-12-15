@@ -17,7 +17,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 ## 1. Stato e regole del progetto
 
 - **`INDICE.md`** — attivo, nuovo il 12 dicembre 2026. Questo indice.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.0 del 12 dicembre 2026. Lo stato vero di oggi, da avere davanti
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.1 del 15 dicembre 2026. Lo stato vero di oggi, da avere davanti
   all'apertura di ogni giro: le app e le build, le decisioni del maintainer (rimando a LAYER2 § 12.16), le domande aperte, la coda
   dei lavori, i laboratori, le regole fisse del lavoro, e in fondo un blocco breve per ogni giro dopo la 3.0.
 - **`archivio/`** (cartella, 1 file: `CARRYOVER_STORICO.md`) — storico per natura, dal 12 dicembre 2026. Il CARRYOVER fino alla
@@ -29,10 +29,10 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-09. Il comportamento dell'app e il
+- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-15. Il comportamento dell'app e il
   perché: principi d'accessibilità inderogabili, architettura dell'interfaccia, i tre Layout, note, segnalibri e tag,
   sottolineature, split screen, libreria e importazione, ricerca, cornice legale, e le decisioni numerate del maintainer
-  (§ 12.16, fino alla 46 del 9 dicembre). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione a Swift
+  (§ 12.16, fino alla 47 del 14 dicembre: la guida con la voce). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione a Swift
   (fonte: `CLAUDE.md`).
 - **`CURE_MIRATE.md`** — attivo, registro delle cure mirate — 2026-11-21. Il metodo e il registro delle cure mirate:
   regole accese solo su un documento preciso, riconosciuto dall'impronta del contenuto, per lo studio del maintainer;
@@ -270,7 +270,8 @@ ordine di data.
 
 - **`SPECS.md`** — storico: specifiche iniziali, superate per il prodotto da `LAYER2_PRODUCT_DECISIONS.md` — 2026-06-13. Le
   specifiche di progetto v0.4 (identità, accessibilità, input, pipeline, Layout, interfaccia, tecnologie); la nota del 13
-  giugno segna i punti superati.
+  giugno segna i punti superati. Ritoccato il 14 dicembre 2026: un § 5.4 nuovo riassume la guida con la voce e rimanda alla
+  decisione 47 e al copione.
 - **`LAYER2_NATIVE_READING_MODULE.md`** — storico: era React Native — 2026-05-29. La proposta del modulo nativo di lettura
   dentro l'app React Native.
 - **`LAYER2_AUDIT_REPORT.md`** — storico: era React Native — 2026-05-30. L'audit strutturato dell'app React Native prima
