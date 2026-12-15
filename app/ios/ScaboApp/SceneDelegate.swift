@@ -106,6 +106,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         #if DEBUG
         GuideProbe.run(in: window)   // solo con `-uiTestGuideSonda`: la sonda del cancello di VoiceOver della guida
+        GuideSilencerProbe.run(in: window)   // solo con `-uiTestGuideSondaZittitore`: che cosa fa tacere VoiceOver
+        GuideTestBridge.start()   // solo con `-uiTestGuidePonte`: lo strofinamento e le azioni di VoiceOver per le prove
         #endif
 
         // Identità del documento (giro «identità», 2026-10-11): i libri già in libreria ricevono

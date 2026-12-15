@@ -42,9 +42,11 @@
 		5CABC05900000000000000D2 /* KeyboardUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC05900000000000000D3 /* KeyboardUITests.swift */; };
 		5CABC06000000000000000B2 /* BookSearchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06000000000000000B3 /* BookSearchUITests.swift */; };
 		5CABC06100000000000000B2 /* GuideUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06100000000000000B3 /* GuideUITests.swift */; };
+		5CABC06200000000000000B2 /* GuideVoiceOverUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06200000000000000B3 /* GuideVoiceOverUITests.swift */; };
 		5CABC05900000000000000E2 /* KeyboardAndLanguageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC05900000000000000E3 /* KeyboardAndLanguageTests.swift */; };
 		5CABC06000000000000000A2 /* BookSearchAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06000000000000000A3 /* BookSearchAppTests.swift */; };
 		C539E11B306FE6AC0C7F5809 /* MotorAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71972E1431CAD5A4434B45C1 /* MotorAccessibilityTests.swift */; };
+		5CABC06200000000000000C2 /* GuideVoiceOverGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06200000000000000C3 /* GuideVoiceOverGateTests.swift */; };
 		EAB3841D743855972BD02B55 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BA7381B73C5CC5F8BCBA5DE7 /* Foundation.framework */; };
 /* End PBXBuildFile section */
 
@@ -87,6 +89,7 @@
 		5CABC04E0000000000000089 /* FocusRestoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusRestoreTests.swift; sourceTree = "<group>"; };
 		5CABC04E000000000000008B /* AppearanceWiringTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppearanceWiringTests.swift; sourceTree = "<group>"; };
 		71972E1431CAD5A4434B45C1 /* MotorAccessibilityTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MotorAccessibilityTests.swift; sourceTree = "<group>"; };
+		5CABC06200000000000000C3 /* GuideVoiceOverGateTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GuideVoiceOverGateTests.swift; sourceTree = "<group>"; };
 		BA7381B73C5CC5F8BCBA5DE7 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		CACA7BF60CBF8618630012BB /* AccessibilityAuditUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccessibilityAuditUITests.swift; sourceTree = "<group>"; };
 		C8F2B1D3E4A5162738495A61 /* ReprocessOfferUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReprocessOfferUITests.swift; sourceTree = "<group>"; };
@@ -99,6 +102,7 @@
 		5CABC05900000000000000D3 /* KeyboardUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardUITests.swift; sourceTree = "<group>"; };
 		5CABC06000000000000000B3 /* BookSearchUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BookSearchUITests.swift; sourceTree = "<group>"; };
 		5CABC06100000000000000B3 /* GuideUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GuideUITests.swift; sourceTree = "<group>"; };
+		5CABC06200000000000000B3 /* GuideVoiceOverUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GuideVoiceOverUITests.swift; sourceTree = "<group>"; };
 		5CABC05900000000000000E3 /* KeyboardAndLanguageTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardAndLanguageTests.swift; sourceTree = "<group>"; };
 		5CABC06000000000000000A3 /* BookSearchAppTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BookSearchAppTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -175,6 +179,7 @@
 				5CABC05900000000000000D3 /* KeyboardUITests.swift */,
 				5CABC06000000000000000B3 /* BookSearchUITests.swift */,
 				5CABC06100000000000000B3 /* GuideUITests.swift */,
+				5CABC06200000000000000B3 /* GuideVoiceOverUITests.swift */,
 			);
 			name = ScaboAppUITests;
 			path = ScaboAppUITests;
@@ -201,6 +206,7 @@
 				5CABC04E0000000000000089 /* FocusRestoreTests.swift */,
 				5CABC04E000000000000008B /* AppearanceWiringTests.swift */,
 				71972E1431CAD5A4434B45C1 /* MotorAccessibilityTests.swift */,
+				5CABC06200000000000000C3 /* GuideVoiceOverGateTests.swift */,
 				5CABC05900000000000000E3 /* KeyboardAndLanguageTests.swift */,
 				5CABC06000000000000000A3 /* BookSearchAppTests.swift */,
 			);
@@ -423,6 +429,7 @@
 				5CABC04E0000000000000088 /* FocusRestoreTests.swift in Sources */,
 				5CABC04E000000000000008A /* AppearanceWiringTests.swift in Sources */,
 				C539E11B306FE6AC0C7F5809 /* MotorAccessibilityTests.swift in Sources */,
+				5CABC06200000000000000C2 /* GuideVoiceOverGateTests.swift in Sources */,
 				5CABC05900000000000000E2 /* KeyboardAndLanguageTests.swift in Sources */,
 				5CABC06000000000000000A2 /* BookSearchAppTests.swift in Sources */,
 			);
@@ -443,6 +450,7 @@
 				5CABC05900000000000000D2 /* KeyboardUITests.swift in Sources */,
 				5CABC06000000000000000B2 /* BookSearchUITests.swift in Sources */,
 				5CABC06100000000000000B2 /* GuideUITests.swift in Sources */,
+				5CABC06200000000000000B2 /* GuideVoiceOverUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

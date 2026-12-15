@@ -393,8 +393,10 @@ Tutti i layout condividono:
 
 ### 5.4 Guida con la voce (decisione 47, dicembre 2026)
 - Una visita guidata parlata, a passi, dentro l'app (iPhone, iPad, Mac): Home, poi un documento scritto apposta che passa dalla catena vera
-- La voce della guida non si sovrappone mai a VoiceOver (iOS: parte quando VoiceOver tace e si ferma quando riprende; Mac: a turni, col
-  pulsante «Ascolta», quando VoiceOver è acceso)
+- La voce della guida non si sovrappone mai a VoiceOver. iOS: le frasi della guida hanno la precedenza sulla coda di VoiceOver (a passo
+  fatto VoiceOver dice il nome dell'elemento raggiunto o l'inizio del blocco, poi la guida lo zittisce e parla a volume pieno; dove il
+  passo chiede di ascoltare il testo aspetta la fine), e un gesto nuovo ridà la precedenza a VoiceOver. Mac: a turni, col pulsante
+  «Ascolta», quando VoiceOver è acceso
 - Ogni frase ha il suo testo, leggibile con VoiceOver e col braille; l'ultima istruzione si ripete; funziona anche senza VoiceOver
 - Ogni passo dice com'è fatto lo schermo e dove sta ogni cosa, anche con VoiceOver, con le posizioni misurate sull'interfaccia vera;
   lo scrub si nomina per intero («lo strofinamento a due dita, detto anche scrub») solo la prima volta, poi «scrub»

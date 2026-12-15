@@ -1,15 +1,16 @@
 //
 //  GuideEngine.swift
 //  ScaboGuide — il MOTORE della guida. Esegue i passi di un percorso (`GuideFlows`) parlando con le frasi del copione, sempre
-//  attraverso il cancello di VoiceOver dell'ospite: la voce della guida parte solo quando VoiceOver ha finito, e si ferma appena
+//  attraverso il cancello di VoiceOver dell'ospite: la voce della guida parte solo quando il cancello si apre, e si ferma appena
 //  VoiceOver riprende a parlare per un'azione della persona. Fra una frase e l'altra legge lo stato VERO dell'app dall'ospite e
 //  avanza solo quando il passo è davvero fatto.
 //
 //  Le regole, in breve (il perché nel referto del giro e nella decisione 47):
-//  - una frase sola per volta, in coda; ogni frase aspetta il cancello (VoiceOver zitto);
+//  - una frase sola per volta, in coda; ogni frase aspetta il cancello, che su iPhone e iPad lascia dire a VoiceOver la parte
+//    essenziale e poi lo zittisce (`GuideVoiceOverGateIOS`), e sul Mac si apre a turno;
 //  - un'attività di VoiceOver (fuoco spostato, schermata cambiata…) ferma la frase in corso; un'istruzione interrotta si
-//    ridice una volta sola, dopo il silenzio; le conferme e gli avvisi interrotti no;
-//  - un passo è fatto quando la sua condizione sullo stato vero è vera; allora la guida conferma (dopo il silenzio) e avanza;
+//    ridice una volta sola, quando il cancello si riapre; le conferme e gli avvisi interrotti no;
+//  - un passo è fatto quando la sua condizione sullo stato vero è vera; allora la guida conferma (aperto il cancello) e avanza;
 //  - chi non agisce riceve un promemoria dopo un po', poi un aiuto più ampio, poi più nulla (c'è sempre «Ripeti»);
 //  - un errore riconoscibile riceve una spiegazione calma, al più due volte e non troppo spesso;
 //  - fuori posto (un'altra scheda, una finestra inattesa, il documento chiuso) la guida lo dice una volta, aspetta (o riapre
@@ -748,7 +749,7 @@ public final class GuideEngine {
                 // Pausa o interruzione: la frase resta in testa, si ridice per intero alla ripresa.
                 queue.insert(clip, at: 0)
             } else if clip.kind == .instruction && !stepDone && !replayedThisStep.contains(clip.clipId) {
-                // Un'istruzione interrotta da VoiceOver si ridice una volta, quando VoiceOver ha finito.
+                // Un'istruzione interrotta da VoiceOver si ridice una volta, quando il cancello si riapre.
                 replayedThisStep.insert(clip.clipId)
                 queue.insert(clip, at: 0)
             }

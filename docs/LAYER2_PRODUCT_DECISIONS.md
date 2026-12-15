@@ -1982,10 +1982,15 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     testo (avvertendo che dopo il tocco l'app rielabora e reimpagina), e poco altro, con misura. Tono neutro, professionale, paziente; niente
     frasi che infantilizzano. Le regole:
     - **la voce della guida e VoiceOver non si sovrappongono mai**. La guida va a passi: parla, aspetta l'azione, verifica lo stato vero
-      dell'app (per la dimensione del testo la fine vera della reimpaginazione) e conferma solo quando VoiceOver ha finito. Sull'iPhone e
-      sull'iPad la guida parte quando VoiceOver tace (un annuncio vuoto di priorità bassa, che VoiceOver mette in coda dopo ciò che sta
-      dicendo, più un breve silenzio) e si ferma appena VoiceOver riprende per un'azione della persona; un'istruzione interrotta si ridice una
-      volta. Sul Mac, dove nessuna notifica dice quando VoiceOver ha finito, con VoiceOver la guida parla **a turni**: quando la persona preme
+      dell'app (per la dimensione del testo la fine vera della reimpaginazione) e conferma. Sull'iPhone e sull'iPad **le frasi della guida
+      hanno la precedenza sulla coda di VoiceOver** (decisione del maintainer, 15 dicembre 2026, dopo la prova della build 71): a passo fatto
+      la guida lascia a VoiceOver la parte essenziale di ciò che sta dicendo, cioè il nome dell'elemento appena raggiunto o l'inizio del
+      blocco, di cui calcola la durata dal testo dell'elemento; poi lo zittisce con un annuncio muto ad alta priorità e parla, a volume
+      pieno. Se una finestra, un contenitore o un salto stanno per spostare il cursore, prima lo aspetta, per non essere tagliata dal nuovo
+      elemento. Dove il passo chiede di ascoltare (avanzare nel testo, la nota col suo suono) il testo si sente tutto: al più si taglia la
+      coda delle azioni e dei suggerimenti, quando si sa a che velocità parla VoiceOver.
+      Un gesto nuovo della persona ridà la precedenza a VoiceOver: la guida si ferma, e un'istruzione interrotta si ridice una volta. Sul
+      Mac, dove nessuna notifica dice quando VoiceOver ha finito, con VoiceOver la guida parla **a turni**: quando la persona preme
       «Ascolta» nella finestra della guida; a fatto compiuto in un'altra finestra l'avviso lo dice VoiceOver stesso, in coda; senza VoiceOver
       la guida parla da sé;
     - **ogni frase ha il suo testo**, leggibile con VoiceOver e col braille (il riquadro della guida sull'iPhone e sull'iPad, la finestra

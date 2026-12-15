@@ -175,8 +175,9 @@ public protocol GuideSpeaker: AnyObject {
 /// Il cancello di VoiceOver: dice quando la guida può parlare senza sovrapporsi a VoiceOver.
 @MainActor
 public protocol GuideVoiceOverGate: AnyObject {
-    /// Chiama `ready` quando VoiceOver ha finito di parlare (subito, se VoiceOver è spento). Una sola attesa per volta: una
-    /// nuova richiesta sostituisce quella di prima.
+    /// Chiama `ready` quando la guida può parlare senza sovrapporsi a VoiceOver (subito, se VoiceOver è spento). Quanto VoiceOver
+    /// può ancora dire prima lo decide il cancello: su iPhone e iPad la parte essenziale, poi lo zittisce (decisione 47). Una sola
+    /// attesa per volta: una nuova richiesta sostituisce quella di prima.
     func whenQuiet(_ ready: @escaping () -> Void)
     /// Annulla l'attesa in corso.
     func cancel()

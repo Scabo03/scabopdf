@@ -41,6 +41,11 @@ Le scelte di scrittura (dal maintainer, 14 dicembre 2026):
   schede, `ReadingInterfaceBar` per i comandi del lettore). Dove le posizioni cambiano col dispositivo la frase ha la sua
   variante, altrimenti le dice in un modo che vale sempre. Col testo molto grande i due pulsanti del riquadro vanno uno sotto
   l'altro, salvo sull'iPhone in orizzontale; il testo della frase, se non ci sta, scorre.
+- Quando la guida prende la parola, su iPhone e iPad con VoiceOver (decisione del maintainer, 15 dicembre 2026): dopo il gesto giusto
+  VoiceOver dice il nome dell'elemento raggiunto, o l'inizio del blocco di testo; poi la guida lo zittisce e dice la sua frase, senza
+  aspettare le azioni e i suggerimenti. Dove il passo chiede di ascoltare il testo (`lettore.scorri`, e la nota in `lettore.nota`)
+  aspetta che VoiceOver l'abbia letto tutto. Sul Mac parla quando si preme Ascolta. Le frasi si scrivono tenendone conto: chi ascolta
+  ha appena sentito il nome dell'elemento, e la guida può chiamarlo «questo».
 - Stabilità della voce (lo strumento di generazione la sceglie dal nome della frase): 0,25 per il saluto e la chiusura
   (`benvenuto.saluto`, `fine.riepilogo`, `fine.saluto`), 0,35 per le conferme (i nomi che finiscono con `.conferma`, e
   `importa.aperto`), 0,5 per tutto il resto (istruzioni, promemoria, aiuti, imprevisti). Una versione `.prima` ha la

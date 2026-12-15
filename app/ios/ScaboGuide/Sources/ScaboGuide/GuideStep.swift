@@ -86,7 +86,7 @@ public struct GuideStep: Sendable {
     /// Il promemoria dopo un po' di silenzio senza il passo fatto, e l'aiuto più ampio dopo un silenzio più lungo.
     public let reminder: String?
     public let help: String?
-    /// Le frasi da dire a passo fatto (dopo che VoiceOver ha finito).
+    /// Le frasi da dire a passo fatto (quando il cancello di VoiceOver si apre).
     public let confirm: [String]
     /// Le finestre che il passo si aspetta (non fanno scattare la guardia «si è aperta un'altra finestra»).
     public let allowedModals: Set<String>

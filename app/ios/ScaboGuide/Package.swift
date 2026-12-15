@@ -9,8 +9,8 @@
 //   * l'AUDIO (`Resources/Audio/`): un file per riga del copione, generato una volta sola fuori dall'app, con il manifesto
 //     delle impronte del testo da cui è nato (l'app non contatta mai ElevenLabs né la rete);
 //   * il MOTORE dei passi (`GuideEngine`): parla, aspetta l'azione della persona, verifica lo stato vero dell'app attraverso
-//     l'ospite (l'app), conferma solo quando VoiceOver ha finito (attraverso il cancello dell'ospite), ripete, ritrova il filo
-//     dopo errori, interruzioni e riaperture;
+//     l'ospite (l'app), conferma quando il cancello di VoiceOver dell'ospite si apre, ripete, ritrova il filo dopo errori,
+//     interruzioni e riaperture;
 //   * i PERCORSI dei passi (`GuideFlows`): quello di iPhone e iPad e quello del Mac.
 //
 // Perché un pacchetto a sé: la guida non tocca la catena né la lettura (ScaboCore e ScaboChain restano identici), le sue

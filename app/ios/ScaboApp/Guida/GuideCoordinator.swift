@@ -204,7 +204,13 @@ final class GuideCoordinator: GuideHost {
         if CommandLine.arguments.contains("-uiTestGuideVoceVeloce") { inner = GuideQuickSpeaker() }
         #endif
         let tap = GuideSpeakerTap(inner: inner)
-        tap.log = { [weak self] in self?.trace($0) }
+        tap.log = { [weak self] event in
+            self?.trace(event)
+            #if DEBUG
+            if event.hasPrefix("voce:fermata:") { self?.appendToTestHistory("fermata:" + event.dropFirst("voce:fermata:".count)) }
+            #endif
+        }
+        tap.onEnd = { [weak gate] in gate?.guideSpeechEnded() }
         speakerTap = tap
         let engine = GuideEngine(copione: copione, platform: platform, voiceOver: UIAccessibility.isVoiceOverRunning,
                                  host: self, speaker: tap, gate: gate)
@@ -215,11 +221,63 @@ final class GuideCoordinator: GuideHost {
         }
         #endif
         gate.onActivity = { [weak engine] in engine?.handle(.voiceOverActivity) }
+        // Le frasi della guida hanno la precedenza sulla coda di VoiceOver (decisione del maintainer, 15 dicembre 2026), ma dove il
+        // passo chiede di ascoltare il testo non si taglia il testo.
+        gate.listensToText = { [weak engine] in
+            guard let engine else { return false }
+            return Self.listensToText(step: engine.currentStepId, clip: engine.queuedClipIds.first)
+        }
+        gate.isFocusCurrent = { [weak self] in self?.voiceOverFocusIsCurrent() ?? true }
         self.engine = engine
         trace("=== guida:inizio:voiceover-\(UIAccessibility.isVoiceOverRunning):\(platform.rawValue)")
         startObserving()
         placePanel()
         return engine
+    }
+
+    /// I passi dove la persona deve sentire il testo: avanzare nel testo («ascolta»), e la nota, col suono all'inizio dell'elemento e
+    /// il suo testo. Lì la guida aspetta che VoiceOver l'abbia letto, poi zittisce solo la coda (azioni e suggerimenti). Dopo il
+    /// salto al richiamo il suono della nota è già passato, e vale la precedenza.
+    static func listensToText(step: String?, clip: String?) -> Bool {
+        switch step {
+        case "lettore.scorri": return true
+        case "lettore.nota": return clip != "lettore.nota.conferma"
+        default: return false
+        }
+    }
+
+    /// Il cursore di VoiceOver è dentro la schermata in primo piano (e, nel lettore, dentro il contenitore attivo)? Se no,
+    /// VoiceOver sta per spostarlo (una finestra che si apre o si chiude, il passaggio fra testo e comandi) e la guida lo aspetta:
+    /// parlare prima vorrebbe dire essere tagliata dal nuovo elemento (il primo difetto sentito dal maintainer con la build 71).
+    private func voiceOverFocusIsCurrent() -> Bool {
+        guard UIAccessibility.isVoiceOverRunning, let root = rootController else { return true }
+        guard let element = UIAccessibility.focusedElement(using: .notificationVoiceOver) as? NSObject else { return false }
+        let (screen, reader) = currentScreen()
+        let holder: UIView?
+        switch screen {
+        case .unknown: return true
+        case .home, .otherTab: holder = root.view
+        case .reader, .processing, .modal: holder = topmostController?.view
+        }
+        // Un elemento di cui non si trova la vista: non si può dire dove sta, e non si aspetta a vuoto.
+        guard let holder, let inside = Self.isElement(element, inside: holder) else { return true }
+        guard inside else { return false }
+        // Nel lettore i contenitori sono chiusi: col testo attivo il cursore sta nel testo, coi comandi attivi nella barra.
+        guard case .reader = screen, let reader else { return true }
+        let inBar = Self.isElement(element, inside: reader.guideInterfaceContainer) ?? false
+        return reader.guideActiveContainer == "interface" ? inBar : !inBar
+    }
+
+    /// L'elemento (una vista o un elemento d'accessibilità) sta dentro la vista? `nil` se non si risale alla sua vista.
+    private static func isElement(_ element: NSObject, inside view: UIView) -> Bool? {
+        var current: NSObject? = element
+        var steps = 0
+        while let c = current, steps < 50 {
+            if let v = c as? UIView { return v.isDescendant(of: view) }
+            current = (c as? UIAccessibilityElement)?.accessibilityContainer as? NSObject
+            steps += 1
+        }
+        return nil
     }
 
     /// La voce con la sua traccia (la voce vera o, nelle prove, quella finta).
@@ -294,18 +352,22 @@ final class GuideCoordinator: GuideHost {
         panel.setCaption(text, clipId: clipId)
         trace("riquadro:\(clipId)")
         #if DEBUG
-        // Solo per le prove (`-uiTestGuideTraccia`): la storia delle frasi nell'identificatore della finestra, che le prove
-        // leggono anche con VoiceOver acceso (VoiceOver non legge gli identificatori).
-        if CommandLine.arguments.contains("-uiTestGuideTraccia") {
-            debugHistory.append(clipId)
-            window?.accessibilityIdentifier = "guida.frasi|" + debugHistory.joined(separator: "|")
-        }
+        appendToTestHistory(clipId)
         #endif
         placePanel()
     }
 
     #if DEBUG
     private var debugHistory: [String] = []
+
+    /// Solo per le prove (`-uiTestGuideTraccia`): la storia delle frasi nell'identificatore della finestra, che le prove leggono
+    /// anche con VoiceOver acceso (VoiceOver non legge gli identificatori). Una frase fermata prima della fine vi compare anche come
+    /// «fermata:<nome>».
+    private func appendToTestHistory(_ entry: String) {
+        guard CommandLine.arguments.contains("-uiTestGuideTraccia") else { return }
+        debugHistory.append(entry)
+        window?.accessibilityIdentifier = "guida.frasi|" + debugHistory.joined(separator: "|")
+    }
     #endif
 
     func announceForTurn(_ text: String) {
@@ -365,10 +427,7 @@ final class GuideCoordinator: GuideHost {
         gate = nil
         trace("guida:fine")
         #if DEBUG
-        if CommandLine.arguments.contains("-uiTestGuideTraccia") {
-            debugHistory.append("FINE")
-            window?.accessibilityIdentifier = "guida.frasi|" + debugHistory.joined(separator: "|")
-        }
+        appendToTestHistory("FINE")
         #endif
     }
 
@@ -602,16 +661,20 @@ final class GuideCoordinator: GuideHost {
                 self.snapshot["dimensioneGuida"] = String(passi)
                 self.engine?.noteSnapshot("dimensioneGuida", String(passi))
             }
-            // La reimpaginazione fa ripetere a VoiceOver l'elemento: la guida tace e aspetta.
-            self.gate?.noteActivity("reimpaginazione")
+            // La reimpaginazione ferma la guida, se parla. Dopo il tocco su «Testo più grande» VoiceOver non dice niente di nuovo
+            // (finisce il suggerimento del pulsante: misurato nel simulatore, 15 dicembre 2026), quindi non c'è parte essenziale da
+            // aspettare; se il cursore si sposta, arriva con la sua notifica.
+            self.gate?.noteActivity("reimpaginazione", essential: 0)
             self.changed()
         }
         on(GuideAppEvents.noteToCallJump) { [weak self] _ in
             guard let self else { return }
             self.noteToCallJumps += 1
+            self.gate?.expectFocus("salto")   // il cursore è già nel testo, ma sta per saltare sul richiamo
             self.changed()
         }
         on(GuideAppEvents.readerContainerChanged) { [weak self] _ in
+            self?.gate?.expectFocus("contenitore")
             self?.placePanel()
             self?.changed()
         }
@@ -851,12 +914,15 @@ enum GuideAppEvents {
 final class GuideSpeakerTap: GuideSpeaker {
     let inner: GuideSpeaker
     var log: ((String) -> Void)?
+    /// La frase è finita o è stata fermata: lo sa il cancello, prima che il motore chieda la frase dopo.
+    var onEnd: (() -> Void)?
     init(inner: GuideSpeaker) { self.inner = inner }
     var isPlaying: Bool { inner.isPlaying }
     func play(_ clip: ResolvedClip, finished: @escaping (Bool) -> Void) {
         log?("voce:inizio:\(clip.clipId)")
         inner.play(clip) { [weak self] ok in
             self?.log?("voce:\(ok ? "fine" : "fermata"):\(clip.clipId)")
+            self?.onEnd?()
             finished(ok)
         }
     }
