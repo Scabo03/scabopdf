@@ -375,4 +375,79 @@ final class GuideVoiceOverUITests: XCTestCase {
         report("guida-voiceover-fretta")
     }
 
+    /// Le finestre della guida e i ritorni, con VoiceOver vero: l'avvio dalla proposta, «Esci dalla guida» e «Continua la guida», l'app in
+    /// secondo piano, la rotazione. Quando una finestra si chiude VoiceOver manda le sue notifiche in un ordine che le prove di unità
+    /// possono solo copiare: qui si vede se la precedenza che la persona ha chiesto arriva davvero (la terza revisione del giro ha trovato
+    /// che la chiusura, contata due volte, la toglieva).
+    func testGuide_voiceOver_windowsAndReturns() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        try setVoiceOver(false)
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedHomeOrder", "-uiTestGuideReset", "-uiTestGuideProposal", "-uiTestGuideTraccia",
+                                "-uiTestGuidePonte", "-uiTestGuideVoceVeloce"]
+        app.launch()
+        XCTAssertTrue(app.buttons["guida.proposta.inizia"].waitForExistence(timeout: 30), "la proposta della guida")
+        try setVoiceOver(true)
+
+        /// La persona ha chiesto la voce da una finestra che si chiude: la guida dice `clip`, e per farlo ha zittito VoiceOver.
+        func takesTheFloor(_ clip: String, after start: Int) -> Int? {
+            guard let i = waitClip(app, clip, after: start, timeout: 60) else {
+                XCTFail("chiusa la finestra la guida non ha detto «\(clip)»")
+                return nil
+            }
+            XCTAssertTrue(history(app).prefix(i).dropFirst(start).contains("zittito:"), "«\(clip)» ha aspettato la coda di VoiceOver")
+            XCTAssertTrue(heardToTheEnd(app, clip, at: i), "VoiceOver ha tagliato «\(clip)»")
+            return i + 1
+        }
+
+        // 1. L'avvio dalla proposta.
+        XCTAssertTrue(move(until: ["Inizia la guida"]), "il pulsante della proposta")
+        listen(for: 1.5)
+        gesture("attiva")
+        var n = takesTheFloor("benvenuto.saluto", after: 0)
+        // 2. Fino al documento aperto; poi, dai comandi, «Esci dalla guida» e «Continua la guida».
+        if let start = n, let i = waitClip(app, "home.importa.istruzione", after: start, timeout: 120) {
+            heardToTheEnd(app, "home.importa.istruzione", at: i)
+            XCTAssertTrue(move(until: ["Importa un documento"]))
+            n = waitClip(app, "lettore.scorri.istruzione", after: i, timeout: 120)
+        }
+        if let i = n {
+            heardToTheEnd(app, "lettore.scorri.istruzione", at: i)
+            gesture("scrub")
+            listen(for: 3)
+            XCTAssertTrue(move(until: ["Esci dalla guida"]), "il riquadro in fondo ai comandi")
+            listen(for: 1.5)
+            gesture("attiva")
+            let cont = app.buttons["guida.uscita.continua"]
+            XCTAssertTrue(cont.waitForExistence(timeout: 10), "la domanda d'uscita")
+            let held = history(app).count
+            listen(for: 5)
+            XCTAssertEqual(history(app).count, held, "con la domanda aperta la guida tace, e non zittisce VoiceOver")
+            XCTAssertTrue(move(until: ["Continua la guida"]))
+            listen(for: 1.5)
+            gesture("attiva")
+            n = takesTheFloor("lettore.scorri.istruzione", after: held)
+        }
+        // 3. L'app in secondo piano, e il ritorno.
+        if let start = n {
+            XCUIDevice.shared.press(.home)
+            listen(for: 3)
+            app.activate()
+            let i = waitClip(app, "imprevisto.ripresa", after: start, timeout: 60)
+            XCTAssertNotNil(i, "al ritorno la guida riprende")
+            if let i { XCTAssertTrue(heardToTheEnd(app, "imprevisto.ripresa", at: i), "VoiceOver ha tagliato la ripresa") }
+        }
+        // 4. La rotazione: la guida lo sa dalla scena.
+        listen(for: 3)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        listen(for: 10) { self.history(app).contains("girata:") }
+        XCTAssertTrue(history(app).contains("girata:"), "l'interfaccia ha girato, e il cancello lo sa")
+        listen(for: 3)
+        note("MISURA", "storia: \(history(app).joined(separator: " > "))")
+        try setVoiceOver(false)
+        report("guida-voiceover-finestre")
+    }
+
 }

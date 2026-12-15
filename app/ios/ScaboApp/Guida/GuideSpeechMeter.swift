@@ -29,11 +29,18 @@ final class GuideSpeechMeter {
         var silence: TimeInterval
     }
 
-    private let synthesizer = AVSpeechSynthesizer()
+    private var synthesizer = AVSpeechSynthesizer()
     /// I testi che aspettano il loro turno: due sintesi insieme si mescolano i campioni (trovato dalla revisione del giro).
     private var waiting: [(text: String, completion: @MainActor (Measure?) -> Void)] = []
-    /// La sintesi in corso.
-    private var current: Ending?
+    /// Il numero della sintesi in corso; `nil` se non ce n'è.
+    private var current: Int?
+    private var started = 0
+    /// La fine della sintesi in corso: il sintetizzatore la tiene con un riferimento debole.
+    private var ending: Ending?
+    /// Dopo quanto si abbandona una sintesi che non finisce (i testi più lunghi della guida ci mettono un secondo).
+    private let timeout: TimeInterval
+
+    init(timeout: TimeInterval = 10) { self.timeout = timeout }
 
     /// Carica la voce prima che serva (la prima sintesi ci mette mezzo secondo, le altre qualche centesimo).
     func prepare() { measure("Guida") { _ in } }
@@ -47,22 +54,31 @@ final class GuideSpeechMeter {
     private func next() {
         guard !waiting.isEmpty else { return }
         let (text, completion) = waiting.removeFirst()
+        started += 1
+        let number = started
+        current = number
+        let finish: @MainActor @Sendable (Measure?) -> Void = { [weak self] measure in
+            guard let self, self.current == number else { return }   // già finita, o abbandonata
+            self.current = nil
+            completion(measure)
+            if self.current == nil { self.next() }
+        }
+        let samples = Samples()
+        let ending = Ending { isComplete in
+            let measure = isComplete ? samples.measure : nil
+            DispatchQueue.main.async { MainActor.assumeIsolated { finish(measure) } }
+        }
+        self.ending = ending
         let utterance = AVSpeechUtterance(string: text)
         utterance.prefersAssistiveTechnologySettings = true
-        let samples = Samples()
-        let ending = Ending { [weak self] isComplete in
-            let measure = isComplete ? samples.measure : nil
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    self?.current = nil
-                    completion(measure)
-                    if self?.current == nil { self?.next() }
-                }
-            }
-        }
-        current = ending
-        synthesizer.delegate = ending   // il sintetizzatore lo tiene con un riferimento debole
+        synthesizer.delegate = ending
         synthesizer.write(utterance) { samples.add($0) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self] in
+            guard let self, self.current == number else { return }
+            // Il sistema non risponde: si continua con un sintetizzatore nuovo, se no nessuna durata arriverebbe più.
+            self.synthesizer = AVSpeechSynthesizer()
+            finish(nil)
+        }
     }
 
     /// La fine di una sintesi. Un testo lungo arriva in più parti, e ognuna si chiude con un pezzo vuoto (misurato: 408 caratteri, due

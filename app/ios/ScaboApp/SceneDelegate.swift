@@ -169,6 +169,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
+    /// La guida (decisione 47) deve sapere quando l'interfaccia gira, perché VoiceOver lo dice; quando non è in corso nessuno ascolta.
+    func windowScene(_ windowScene: UIWindowScene, didUpdateEffectiveGeometry previousEffectiveGeometry: UIWindowScene.Geometry) {
+        guard windowScene.effectiveGeometry.interfaceOrientation != previousEffectiveGeometry.interfaceOrientation else { return }
+        NotificationCenter.default.post(name: GuideAppEvents.interfaceTurned, object: nil)
+    }
+
     /// AirDrop, «Apri con», File: iOS consegna il file della lettura (copiato in `Documents/Inbox`).
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         receive(URLContexts.map { $0.url })

@@ -11,12 +11,12 @@
 //   - nessuna frase comincia mentre il cursore sta per arrivare altrove (VoiceOver la taglierebbe, e una conferma non torna);
 //   - il nome dell'elemento, il testo dove il passo chiede di ascoltare, e tutto quando la parola è della persona, non si tagliano; con
 //     la domanda d'uscita aperta non si taglia niente;
-//   - un'istruzione non si salta se la persona non l'ha mai sentita, e non si ridice se è superata;
+//   - un'istruzione non si salta se la persona non l'ha mai sentita o se al traguardo c'è solo passata, e non si ridice se è superata;
 //   - la guida non resta muta, non aspetta più del necessario, e fra due frasi di seguito non fa pause.
 //
-//  Che cosa spetta alla persona prima di ogni frase lo dice il banco (`owed`), non il codice che si prova. Nato dalle prime due revisioni
-//  del giro, che hanno trovato così quattro difetti. I tempi di VoiceOver sono quelli misurati con VoiceOver vero
-//  (`GuideVoiceOverUITests`, sonde).
+//  Che cosa spetta alla persona prima di ogni frase lo dice il banco (`owed`), non il codice che si prova. Nato dalle revisioni del giro,
+//  che hanno trovato così i loro difetti. I tempi di VoiceOver e l'ordine delle sue notifiche sono quelli misurati con VoiceOver vero
+//  (`GuideVoiceOverUITests`, sonde e tracce).
 //
 
 import ScaboGuide
@@ -430,7 +430,7 @@ private final class Play: GuideHost {
         let tap = GuideSpeakerTap(inner: speaker)
         engine = GuideEngine(copione: try XCTUnwrap(Self.copione), platform: .ipad, voiceOver: true, host: self, speaker: tap,
                              gate: watched, clock: clock)
-        conversation = GuideConversation(engine: engine, gate: gate, speaker: tap, platform: .ipad) { [weak self] in
+        conversation = GuideConversation(engine: engine, gate: gate, speaker: tap, host: self) { [weak self] in
             self?.cursor?.isPanelText == true
         }
         gate.isFocusCurrent = { [weak self] in self?.isCursorInPlace ?? true }
@@ -472,9 +472,23 @@ private final class Play: GuideHost {
         if hasAsked { return .name }
         if cursor?.isPanelText == true || stopped.contains(clip) || clip == "imprevisto.voiceover_acceso" { return .everything }
         if clip == "lettore.scorri.conferma" || clip == "lettore.nota.trovata" { return .text }
-        let answers: Set<String> = ["conferma", "aperto", "finestra", "scorrimento", "annullato"]
+        return Self.isAnswerOnly(clip) || Self.milestones.contains(clip) ? .name : .everything
+    }
+
+    /// Le frasi che rispondono a un fatto e basta: interrotte non tornano, e se il fatto si ripete la precedenza è di nuovo loro.
+    private static func isAnswerOnly(_ clip: String) -> Bool {
         let kind = String(clip.split(separator: ".").last ?? "")
-        return clip == "fine.saluto" || clip.hasPrefix("imprevisto.") || answers.contains(kind) ? .name : .everything
+        return clip == "fine.saluto" || clip == "importa.aperto" || clip.hasPrefix("imprevisto.")
+            || ["conferma", "scorrimento", "annullato"].contains(kind)
+    }
+
+    /// Il traguardo vale ancora, adesso.
+    private func holds(_ milestone: String) -> Bool {
+        switch milestone {
+        case "lettore.nota.trovata": return state.readerFocusIsNote
+        case "lettore.segnalibro.finestra": return state.screen == .modal("bookmarkEditor")
+        default: return false
+        }
     }
 
     private func guideStarts(_ clip: String) {
@@ -490,7 +504,7 @@ private final class Play: GuideHost {
             if vo.lastWasAction { unknowable += 1 } else { report("volume abbassato", String(format: "%@ dopo %.2f s", clip, now - vo.lastEnd)) }
         }
         if pendingCursors > 0 && !cursorWasLost { report("frase prima del cursore", clip) }
-        if stopped.contains(clip), clip.hasSuffix(".istruzione"), !Self.milestones.isDisjoint(with: engine.queuedClipIds) {
+        if stopped.contains(clip), clip.hasSuffix(".istruzione"), engine.queuedClipIds.contains(where: holds) {
             report("istruzione superata", clip)
         }
         if !isUnsure {
@@ -512,7 +526,7 @@ private final class Play: GuideHost {
     private func guideEnds(_ clip: String, isComplete: Bool) {
         note("guida: \(isComplete ? "finita" : "fermata")")
         guideEnd = clock.now
-        if !isComplete && isVoiceOverTakingTheFloor { stopped.insert(clip) }
+        if !isComplete && isVoiceOverTakingTheFloor && !Self.isAnswerOnly(clip) { stopped.insert(clip) }
     }
 
     private func guideSkips(_ event: String) {
@@ -521,6 +535,7 @@ private final class Play: GuideHost {
         skipped += 1
         let clip = Self.baseId(String(event.dropFirst("voce:superata:".count)))
         if !started.contains(clip) { report("istruzione mai sentita", clip) }
+        if !engine.queuedClipIds.contains(where: holds) { report("istruzione saltata a chi al traguardo c'è solo passato", clip) }
     }
 
     private func voiceOverIsCut(_ said: PlayVoiceOver.Utterance) {
@@ -586,7 +601,8 @@ private final class Play: GuideHost {
         }
     }
 
-    /// Il cursore arriva su un elemento: VoiceOver parla, le notifiche arrivano (a volte due, a volte una senza elemento).
+    /// Il cursore arriva su un elemento: VoiceOver parla, e le notifiche arrivano come si sono misurate, quasi sempre prima una senza
+    /// l'elemento, poi quella con l'elemento, e a volte un'altra ancora.
     private func land(on element: PlayElement) {
         note("cursore su «\(element.label.prefix(40))»")
         cursor = element
@@ -603,6 +619,7 @@ private final class Play: GuideHost {
         cut = nil
         vo.say(element)
         isVoiceOverTakingTheFloor = true
+        if dice.chance(0.7) { gate.focusMoved(to: nil) }
         gate.focusMoved(to: element.speech)
         isVoiceOverTakingTheFloor = false
         if dice.chance(0.3) { clock.after(0.01) { [weak self] in self?.gate.focusMoved(to: nil) } }
@@ -610,12 +627,18 @@ private final class Play: GuideHost {
         changed()
     }
 
-    /// L'app chiede il cursore su un elemento: arriva dopo un po', e qualche volta non arriva.
-    private func askCursor(on element: PlayElement) {
+    /// L'app chiede il cursore su un elemento: arriva dopo un po', e qualche volta non arriva. Se si apre o si chiude una finestra la prima
+    /// notifica, senza elemento, può arrivare subito, e il cursore fino a due secondi dopo.
+    private func askCursor(on element: PlayElement, window: Bool = true) {
         lastDisturbance = clock.now
+        if window && dice.chance(0.5) {
+            isVoiceOverTakingTheFloor = true
+            gate.focusMoved(to: nil)
+            isVoiceOverTakingTheFloor = false
+        }
         if dice.chance(0.03) { cursorWasLost = true; return }
         pendingCursors += 1
-        clock.after(dice.between(0.15, 1.3)) { [weak self] in
+        clock.after(dice.between(0.15, window ? 2 : 1.3)) { [weak self] in
             self?.pendingCursors -= 1
             self?.land(on: element)
         }
@@ -629,7 +652,7 @@ private final class Play: GuideHost {
         gate.expectFocus("contenitore")
         changed()
         if opening { barIndex = 0 }
-        askCursor(on: opening ? Self.bar[0] : Self.text[textIndex])
+        askCursor(on: opening ? Self.bar[0] : Self.text[textIndex], window: false)
     }
 
     // MARK: La persona
@@ -779,7 +802,7 @@ private final class Play: GuideHost {
         gate.expectFocus("salto", mustMove: true)
         changed()
         textIndex = 1
-        askCursor(on: Self.text[1])
+        askCursor(on: Self.text[1], window: false)
     }
 
     /// «Esci dalla guida», la domanda, e poi «Continua»: con la domanda aperta VoiceOver deve poterla leggere per intero.

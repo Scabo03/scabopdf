@@ -15,7 +15,8 @@
 //  La cura: l'app dice quali tasti ha ricevuto e quante volte UIKit le ha chiesto i comandi (`ScaboWindow`, con `-uiTestTasti`). Il
 //  riscaldamento si ripete finché UIKit li chiede. La prima combinazione dopo un lancio, se l'app non l'ha vista, si ribatte, e il
 //  registro della prova lo dice (righe «TASTI|»). Ricevuta quella, i comandi sono registrati e ogni combinazione persa è un errore della
-//  prova: un difetto vero dell'app non si nasconde dietro una ribattuta. Se il tasto arriva e il comando non parte, cade la prova.
+//  prova: un difetto vero dell'app non si nasconde dietro una ribattuta. Esc non conta come combinazione: arriva anche a comandi non
+//  registrati, quindi non dice niente di loro. Se il tasto arriva e il comando non parte, cade la prova.
 //
 
 import XCTest

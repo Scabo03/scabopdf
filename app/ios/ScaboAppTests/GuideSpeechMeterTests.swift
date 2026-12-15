@@ -15,8 +15,9 @@ final class GuideSpeechMeterTests: XCTestCase {
     private let sentence = "Il mulino sta sulla riva del fiume, e la ruota gira anche di notte. "
 
     /// Le durate dei testi, chieste ogni `gap` secondi, col numero di risposte arrivate per ciascuno.
-    private func measure(_ texts: [String], gap: TimeInterval = 0) -> [(measure: GuideSpeechMeter.Measure?, answers: Int)] {
-        let meter = GuideSpeechMeter()
+    private func measure(_ texts: [String], gap: TimeInterval = 0,
+                         with other: GuideSpeechMeter? = nil) -> [(measure: GuideSpeechMeter.Measure?, answers: Int)] {
+        let meter = other ?? GuideSpeechMeter()
         var results = texts.map { _ in (measure: GuideSpeechMeter.Measure?.none, answers: 0) }
         let done = expectation(description: "tutte le durate")
         done.expectedFulfillmentCount = texts.count
@@ -78,6 +79,15 @@ final class GuideSpeechMeterTests: XCTestCase {
                 XCTAssertEqual(result.answers, 1)
             }
         }
+    }
+
+    func testASynthesisThatDoesNotEnd_isGivenUp_andDoesNotBlockTheNext() {
+        // Col tempo a zero nessuna sintesi arriva in fondo: ogni testo riceve la sua risposta, una sola, e si passa al prossimo. La fine
+        // vera, che arriva dopo, non conta.
+        let results = measure([sentence, "Il mulino", sentence], with: GuideSpeechMeter(timeout: 0))
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 2))
+        XCTAssertEqual(results.map(\.answers), [1, 1, 1])
+        XCTAssertTrue(results.allSatisfy { $0.measure == nil })
     }
 
     func testATextWithNothingToSay_hasNoDuration_andDoesNotBlockTheNext() {

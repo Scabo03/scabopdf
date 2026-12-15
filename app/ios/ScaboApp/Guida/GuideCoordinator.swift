@@ -206,7 +206,12 @@ final class GuideCoordinator: GuideHost {
         var environment = GuideVoiceOverGateIOS.Environment()
         environment.measure = { text, done in meter.measure(text) { done($0) } }
         let gate = GuideVoiceOverGateIOS(environment: environment)
-        gate.trace = { [weak self] in self?.trace("cancello:\($0)") }
+        gate.trace = { [weak self] event in
+            self?.trace("cancello:\(event)")
+            #if DEBUG
+            if let mark = ["zittitore:inviato": "zittito:", "attivita:orientamento": "girata:"][event] { self?.appendToTestHistory(mark) }
+            #endif
+        }
         self.gate = gate
         var inner: GuideSpeaker = player
         #if DEBUG
@@ -232,7 +237,7 @@ final class GuideCoordinator: GuideHost {
         }
         #endif
         // Il testo del riquadro porta l'identificatore «guida.testo…», nella Home e fra i comandi del lettore.
-        conversation = GuideConversation(engine: engine, gate: gate, speaker: tap, platform: platform) { [weak self] in
+        conversation = GuideConversation(engine: engine, gate: gate, speaker: tap, host: self) { [weak self] in
             self?.voiceOverFocusId?.hasPrefix("guida.testo") == true
         }
         gate.isFocusCurrent = { [weak self] in self?.voiceOverFocusIsCurrent() ?? true }
@@ -357,7 +362,8 @@ final class GuideCoordinator: GuideHost {
 
     /// Solo per le prove (`-uiTestGuideTraccia`): la storia delle frasi dette nell'identificatore della finestra, che le prove leggono
     /// anche con VoiceOver acceso (VoiceOver non legge gli identificatori). Una frase vi compare quando comincia, e poi come
-    /// «finita:<nome>» o «fermata:<nome>»; una saltata perché superata non vi compare.
+    /// «finita:<nome>» o «fermata:<nome>»; una saltata perché superata non vi compare. In mezzo, «zittito:» quando la guida zittisce
+    /// VoiceOver e «girata:» quando l'interfaccia gira.
     private func appendToTestHistory(_ entry: String) {
         guard CommandLine.arguments.contains("-uiTestGuideTraccia") else { return }
         debugHistory.append(entry)
@@ -675,6 +681,7 @@ final class GuideCoordinator: GuideHost {
             self?.placePanel()
             self?.changed()
         }
+        on(GuideAppEvents.interfaceTurned) { [weak self] _ in self?.gate?.interfaceTurned() }
         on(UIAccessibility.elementFocusedNotification) { [weak self] note in
             guard let self else { return }
             if let element = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject {
@@ -911,6 +918,8 @@ enum GuideAppEvents {
     static let noteToCallJump = Notification.Name("scabo.guida.lettore.richiamo")
     /// Il contenitore attivo del lettore è cambiato (testo, comandi, albero).
     static let readerContainerChanged = Notification.Name("scabo.guida.lettore.contenitore")
+    /// L'interfaccia ha girato (lo dice la scena): col blocco della rotazione, o posando il dispositivo sul tavolo, non succede.
+    static let interfaceTurned = Notification.Name("scabo.guida.interfaccia.girata")
 }
 
 /// La voce con la traccia: inoltra a quella vera e annota inizio, fine e fermata di ogni frase.
