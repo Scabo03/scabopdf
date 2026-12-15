@@ -54,7 +54,32 @@ final class ScaboWindow: UIWindow {
         return target
     }
 
+    #if DEBUG
+    /// Solo per le prove d'interfaccia, con l'argomento `-uiTestTasti`: che cosa l'app sa della tastiera, nel valore d'accessibilità della
+    /// finestra («tasti|ricevuti|modificatori dell'ultimo|volte che UIKit ha chiesto i comandi»). La prova deve sapere se il tasto che ha
+    /// battuto è arrivato o se il sistema l'ha dato a un altro processo: `KeyTyping.swift`, fra le prove, dice perché succede.
+    private static let reportsKeys = CommandLine.arguments.contains("-uiTestTasti")
+    private var keyReport = (received: 0, modifiers: 0, commandRequests: 0) {
+        didSet { accessibilityValue = "tasti|\(keyReport.received)|\(keyReport.modifiers)|\(keyReport.commandRequests)" }
+    }
+
+    override func sendEvent(_ event: UIEvent) {
+        if Self.reportsKeys, let presses = (event as? UIPressesEvent)?.allPresses {
+            // Da `keyboardLeftControl` in poi sono i modificatori da soli.
+            for case let key? in presses.filter({ $0.phase == .began }).map(\.key)
+            where key.keyCode.rawValue < UIKeyboardHIDUsage.keyboardLeftControl.rawValue {
+                keyReport.modifiers = key.modifierFlags.intersection([.shift, .control, .alternate, .command]).rawValue
+                keyReport.received += 1
+            }
+        }
+        super.sendEvent(event)
+    }
+    #endif
+
     override var keyCommands: [UIKeyCommand]? {
+        #if DEBUG
+        if Self.reportsKeys { keyReport.commandRequests += 1 }
+        #endif
         guard Self.escapeTarget(from: rootViewController) != nil else { return super.keyCommands }
         let esc = UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(escapePressed))
         esc.wantsPriorityOverSystemBehavior = true

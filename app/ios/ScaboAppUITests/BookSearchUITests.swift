@@ -44,11 +44,10 @@ final class BookSearchUITests: XCTestCase {
 
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-uiTestSeedKeyboardBooks"]
+        app.launchArguments += ["-uiTestSeedKeyboardBooks", XCUIApplication.reportsKeysArgument]
         app.launch()
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
-        app.typeKey(XCUIKeyboardKey.shift, modifierFlags: [])   // il primo tasto dopo l'avvio a volte non arriva
-        sleep(1)
+        app.warmUpKeyboard()   // nel simulatore la prima combinazione dopo l'avvio non arriva (`KeyTyping.swift`)
         return app
     }
 
@@ -78,8 +77,7 @@ final class BookSearchUITests: XCTestCase {
         book.tap()
         XCTAssertTrue(reading(app, text).waitForExistence(timeout: 20), "il libro è aperto")
         sleep(1)
-        app.typeKey(XCUIKeyboardKey.shift, modifierFlags: [])
-        sleep(1)
+        app.warmUpKeyboard()
     }
 
     private var searchBar: (XCUIApplication) -> XCUIElement { { $0.navigationBars["Cerca nel libro"] } }
@@ -368,11 +366,10 @@ final class LibrarySearchUITests: XCTestCase {
 
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-uiTestSeedKeyboardBooks"]
+        app.launchArguments += ["-uiTestSeedKeyboardBooks", XCUIApplication.reportsKeysArgument]
         app.launch()
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
-        app.typeKey(XCUIKeyboardKey.shift, modifierFlags: [])   // il primo tasto dopo l'avvio a volte non arriva
-        sleep(1)
+        app.warmUpKeyboard()   // nel simulatore la prima combinazione dopo l'avvio non arriva (`KeyTyping.swift`)
         return app
     }
 
@@ -484,7 +481,7 @@ final class LibrarySearchUITests: XCTestCase {
         book.tap()
         XCTAssertTrue(reading(app, "Capitolo primo del libro due").waitForExistence(timeout: 20), "il libro è aperto")
         sleep(1)
-        app.typeKey(XCUIKeyboardKey.shift, modifierFlags: [])
+        app.warmUpKeyboard()
         for action in ["Aggiungi segnalibro", "Aggiungi sottolineatura"] {
             app.typeKey("e", modifierFlags: .command)
             let choice = app.buttons[action]

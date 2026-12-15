@@ -49,18 +49,11 @@ final class KeyboardUITests: XCTestCase {
 
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-uiTestSeedKeyboardBooks"]
+        app.launchArguments += ["-uiTestSeedKeyboardBooks", XCUIApplication.reportsKeysArgument]
         app.launch()
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
-        warmUp(app)
+        app.warmUpKeyboard()   // nel simulatore la prima combinazione dopo l'avvio non arriva (`KeyTyping.swift`)
         return app
-    }
-
-    /// Un tasto innocuo (Maiuscole da solo): nel simulatore il primo tasto dopo l'avvio a volte non arriva all'app (campo:
-    /// ⌘] sintetizzato da XCTest e assente dal registro dell'app; nella corsa prima, arrivato).
-    private func warmUp(_ app: XCUIApplication) {
-        app.typeKey(XCUIKeyboardKey.shift, modifierFlags: [])
-        sleep(1)
     }
 
     /// Esc. XCTest nel simulatore non fa arrivare all'app il tasto Esc (`XCUIKeyboardKey.escape` sintetizzato, nessuna
@@ -94,7 +87,7 @@ final class KeyboardUITests: XCTestCase {
         if !opened { print("GERARCHIA dopo l'apertura di «\(title)»:\n\(app.debugDescription)") }
         XCTAssertTrue(opened, "il libro è aperto")
         sleep(1)   // il lettore diventa destinatario dei tasti quando è comparso
-        warmUp(app)
+        app.warmUpKeyboard()
     }
 
     /// Sceglie `title` nel foglio «Aggiungi un file» dello split: le righe della Home, dietro il foglio, hanno lo stesso

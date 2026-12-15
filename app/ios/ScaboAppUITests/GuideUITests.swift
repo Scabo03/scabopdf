@@ -33,14 +33,15 @@ final class GuideUITests: XCTestCase {
 
     // MARK: - Aiuti
 
-    private static let fast = ["-uiTestGuideVoceVeloce", "-uiTestGuideTraccia"]
+    private static let fast = ["-uiTestGuideVoceVeloce", "-uiTestGuideTraccia", XCUIApplication.reportsKeysArgument]
     /// La riapertura dopo una chiusura a metà guida: la domanda della ripresa, che nelle prove è sospesa, qui si chiede.
     private static let relaunch = fast + ["-uiTestGuideResume"]
 
     /// Lancia l'app con la guida che parte da sola, ripartendo da zero.
     private func launchTour(_ extra: [String] = [], fastVoice: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-uiTestSeedHomeOrder", "-uiTestGuideReset", "-uiTestGuideStart", "-uiTestGuideTraccia"]
+        app.launchArguments += ["-uiTestSeedHomeOrder", "-uiTestGuideReset", "-uiTestGuideStart", "-uiTestGuideTraccia",
+                                XCUIApplication.reportsKeysArgument]
         if fastVoice { app.launchArguments.append("-uiTestGuideVoceVeloce") }
         app.launchArguments += extra
         app.launch()
@@ -71,16 +72,11 @@ final class GuideUITests: XCTestCase {
 
     private func typeTextLarger(_ app: XCUIApplication) {
         // Uno dei due arriva come ⌘+ (o ⌘=) secondo la disposizione della tastiera del simulatore; l'altro non fa nulla.
-        app.typeKey("]", modifierFlags: .command)
-        app.typeKey("=", modifierFlags: .command)
+        app.press("]", .command)
+        app.press("=", .command)
     }
 
-    private func escape(_ app: XCUIApplication) { app.typeKey(".", modifierFlags: .command) }
-
-    private func warmUpKeyboard(_ app: XCUIApplication) {
-        app.typeKey(XCUIKeyboardKey.shift, modifierFlags: [])
-        sleep(1)
-    }
+    private func escape(_ app: XCUIApplication) { app.press(".", .command) }
 
     @available(iOS 27.0, *)
     private func voiceOver(_ on: Bool) throws {
@@ -109,7 +105,6 @@ final class GuideUITests: XCTestCase {
         sleep(1)
         app.swipeUp()   // sulla finestra: il lettore la riempie (sull'iPhone il primo elenco trovato può essere quello della Home, sotto)
         waitClip(app, "lettore.dimensione.istruzione")
-        warmUpKeyboard(app)
     }
 
     // MARK: - La sonda del cancello di VoiceOver
@@ -167,7 +162,7 @@ final class GuideUITests: XCTestCase {
         typeTextLarger(app)
         waitClip(app, "lettore.dimensione.conferma")
         waitClip(app, "lettore.segnalibro.istruzione")
-        app.typeKey("b", modifierFlags: .command)
+        app.press("b", .command)
         let confirm = app.navigationBars.buttons["Conferma"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 10), "la finestra del segnalibro")
         waitClip(app, "lettore.segnalibro.finestra")
@@ -175,7 +170,7 @@ final class GuideUITests: XCTestCase {
         waitClip(app, "lettore.segnalibro.conferma")
         waitClip(app, "lettore.sottolineatura.istruzione")
         sleep(1)
-        app.typeKey("e", modifierFlags: .command)
+        app.press("e", .command)
         let add = app.buttons["Aggiungi sottolineatura"]
         XCTAssertTrue(add.waitForExistence(timeout: 10), "gli strumenti dell'elemento")
         add.tap()
@@ -251,7 +246,6 @@ final class GuideUITests: XCTestCase {
         XCTAssertEqual(history(app).count, count, "con la domanda aperta la guida tace")
         cont.tap()
         waitClip(app, "lettore.dimensione.istruzione", after: count)
-        warmUpKeyboard(app)
         typeTextLarger(app)
         waitClip(app, "lettore.dimensione.conferma")
     }
@@ -268,7 +262,6 @@ final class GuideUITests: XCTestCase {
         again.launch()
         let resume = again.buttons["guida.ripresa.riprendi"]
         XCTAssertTrue(resume.waitForExistence(timeout: 30), "la schermata della ripresa")
-        warmUpKeyboard(again)
         escape(again)
         sleep(3)
         XCTAssertFalse(resume.exists, "Esc chiude la domanda")
@@ -302,7 +295,6 @@ final class GuideUITests: XCTestCase {
         waitClip(again, "imprevisto.riaperta")
         waitClip(again, "lettore.dimensione.istruzione", timeout: 90)
         XCTAssertFalse(history(again).contains("imprevisto.documento_chiuso"), "dopo una riapertura nessun «si è chiuso»")
-        warmUpKeyboard(again)
         typeTextLarger(again)
         waitClip(again, "lettore.dimensione.conferma")
         again.buttons["guida.esci"].tap()
@@ -335,7 +327,7 @@ final class GuideUITests: XCTestCase {
         let app = launchTour()
         goToTextSizeStep(app)
         let before = history(app).count
-        app.typeKey("f", modifierFlags: .command)
+        app.press("f", .command)
         waitClip(app, "imprevisto.finestra_aperta", after: before)
         sleep(1)
         escape(app)
@@ -365,7 +357,6 @@ final class GuideUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         XCTAssertTrue(app.buttons["guida.esci"].exists, "il riquadro c'è anche in orizzontale")
-        warmUpKeyboard(app)
         typeTextLarger(app)
         waitClip(app, "lettore.dimensione.conferma")
         XCUIDevice.shared.orientation = .portrait
@@ -378,7 +369,6 @@ final class GuideUITests: XCTestCase {
         if #available(iOS 27.0, *) { try voiceOver(false) }
         let app = launchTour()
         waitClip(app, "lettore.scorri.istruzione", timeout: 90)
-        warmUpKeyboard(app)
         typeTextLarger(app)
         sleep(1)
         app.swipeUp()   // sulla finestra: il lettore la riempie (sull'iPhone il primo elenco trovato può essere quello della Home, sotto)
@@ -555,7 +545,7 @@ final class GuideUITests: XCTestCase {
         guard measuring else { throw XCTSkip("solo a richiesta: TEST_RUNNER_SCABO_GUIDA_MISURE=1") }
         if #available(iOS 27.0, *) { try voiceOver(false) }
         let app = XCUIApplication()
-        app.launchArguments += ["-uiTestSeedHomeOrder", "-uiTestGuideReset"]
+        app.launchArguments += ["-uiTestSeedHomeOrder", "-uiTestGuideReset", XCUIApplication.reportsKeysArgument]
         app.launch()
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30))
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
@@ -658,8 +648,7 @@ final class GuideUITests: XCTestCase {
             waitClip(app, "lettore.scorri.istruzione", timeout: 120)
             sleep(2)
             measure(app, "lettore")
-            warmUpKeyboard(app)
-            app.typeKey("b", modifierFlags: .command)
+            app.press("b", .command)
             let confirm = app.navigationBars.buttons["Conferma"]
             if confirm.waitForExistence(timeout: 10) {
                 sleep(1)
@@ -668,7 +657,7 @@ final class GuideUITests: XCTestCase {
                 sleep(1)
             }
             // La finestra della sottolineatura (senza VoiceOver).
-            app.typeKey("e", modifierFlags: .command)
+            app.press("e", .command)
             let add = app.buttons["Aggiungi sottolineatura"]
             if add.waitForExistence(timeout: 10) {
                 add.tap()
