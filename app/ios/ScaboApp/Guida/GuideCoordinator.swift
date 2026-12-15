@@ -201,7 +201,7 @@ final class GuideCoordinator: GuideHost {
         let meter = GuideSpeechMeter()
         if UIAccessibility.isVoiceOverRunning { meter.prepare() }
         var environment = GuideVoiceOverGateIOS.Environment()
-        environment.measure = { text, done in meter.measure(text) { done($0?.spoken) } }
+        environment.measure = { text, done in meter.measure(text) { done($0) } }
         let gate = GuideVoiceOverGateIOS(environment: environment)
         gate.trace = { [weak self] in self?.trace("cancello:\($0)") }
         self.gate = gate

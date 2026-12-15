@@ -191,8 +191,8 @@ enum GuideSilencerProbe {
                     meter.measure(text) { m in
                         let ms = Int((ProcessInfo.processInfo.systemUptime - t0) * 1000)
                         guard let m else { log("voce:sintesi:nessun-campione:\(ms)ms"); return }
-                        log(String(format: "voce:sintesi:%d caratteri:prima %.0f:suono %.0f:dopo %.0f:calcolata in %dms",
-                                   text.count, m.lead * 1000, m.voiced * 1000, m.tail * 1000, ms))
+                        log(String(format: "voce:sintesi:%d caratteri:prima 0:suono %.0f:dopo %.0f:calcolata in %dms",
+                                   text.count, m.spoken * 1000, m.silence * 1000, ms))
                     }
                 }
                 try? await Task.sleep(nanoseconds: 100_000_000)

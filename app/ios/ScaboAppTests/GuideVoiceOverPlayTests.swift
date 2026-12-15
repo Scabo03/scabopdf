@@ -174,9 +174,9 @@ private final class PlayVoiceOver {
     private func length(_ text: String) -> TimeInterval { text.reduce(0.0) { $0 + ($1.isNumber ? 3 : 1) } / rate }
 
     /// La sintesi in memoria: la stessa voce, con l'errore dato; arriva dopo qualche centesimo.
-    func measure(_ text: String, _ done: @escaping (TimeInterval?) -> Void) {
-        let seconds = meterError.map { length(text) * $0 }
-        clock.after(0.05) { done(seconds) }
+    func measure(_ text: String, _ done: @escaping (GuideSpeechMeter.Measure?) -> Void) {
+        let measure = meterError.map { GuideSpeechMeter.Measure(spoken: length(text) * $0, silence: 3.9 / rate) }
+        clock.after(0.05) { done(measure) }
     }
 
     func say(_ element: PlayElement) {

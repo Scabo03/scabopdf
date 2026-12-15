@@ -111,19 +111,25 @@ final class GuideVoiceOverUITests: XCTestCase {
         return Array(id.split(separator: "|").dropFirst().map(String.init))
     }
 
-    /// Aspetta, ascoltando, che la guida cominci la frase `clip` dopo le prime `after` della storia; l'indice, o `nil`.
+    /// Aspetta, ascoltando, che la guida cominci la frase `clip` dopo le prime `after` della storia; l'indice, o `nil`. Vale anche la sua
+    /// versione `.prima` (lo scrub nominato per intero: chi ne interrompe la prima spiegazione la sente più avanti).
     @available(iOS 27.0, *)
     @discardableResult
     private func waitClip(_ app: XCUIApplication, _ clip: String, after: Int, timeout: TimeInterval = 60) -> Int? {
         var found: Int?
         listen(for: timeout) {
             let h = self.history(app)
-            found = h.indices.first { $0 >= after && h[$0] == clip }
+            found = h.indices.first { $0 >= after && (h[$0] == clip || h[$0] == clip + ".prima") }
             return found != nil
         }
         if let found { note("MISURA", "frase \(clip)"); return found }
         note("MISURA", "MANCA \(clip); storia: \(history(app).suffix(6).joined(separator: " > "))")
         return nil
+    }
+
+    /// La frase all'indice `j` della storia si è fermata prima della fine: VoiceOver l'ha tagliata.
+    private func wasCut(_ app: XCUIApplication, _ clip: String, at j: Int) -> Bool {
+        history(app).dropFirst(j + 1).contains { $0 == "fermata:\(clip)" || $0 == "fermata:\(clip).prima" }
     }
 
     /// Le durate vere dei file audio, dal manifesto (solo con la voce vera): il percorso arriva da `TEST_RUNNER_SCABO_MANIFESTO`.
@@ -202,7 +208,7 @@ final class GuideVoiceOverUITests: XCTestCase {
 
         /// La frase è arrivata in fondo: VoiceOver non l'ha tagliata.
         func assertHeard(_ clip: String, after j: Int) {
-            XCTAssertFalse(history(app).dropFirst(j + 1).contains("fermata:\(clip)"), "VoiceOver ha tagliato «\(clip)»")
+            XCTAssertFalse(wasCut(app, clip, at: j), "VoiceOver ha tagliato «\(clip)»")
         }
 
         var n: Int? = step("home.importa.istruzione", after: 0,
@@ -293,9 +299,8 @@ final class GuideVoiceOverUITests: XCTestCase {
             let between = history(app).prefix(j).dropFirst(done).filter { !$0.hasPrefix("fermata:") }
             XCTAssertTrue(between.isEmpty, "fra il gesto e «\(answer)» la guida ha detto \(between)")
             listen(for: 60) { self.history(app).count > j + 1 }
-            let after = history(app).dropFirst(j + 1)
-            XCTAssertFalse(after.contains("fermata:\(answer)"), "VoiceOver ha tagliato «\(answer)»")
-            XCTAssertFalse(after.isEmpty, "dopo «\(answer)» la guida va avanti")
+            XCTAssertFalse(wasCut(app, answer, at: j), "VoiceOver ha tagliato «\(answer)»")
+            XCTAssertGreaterThan(history(app).count, j + 1, "dopo «\(answer)» la guida va avanti")
             return j + 1
         }
 
@@ -314,7 +319,7 @@ final class GuideVoiceOverUITests: XCTestCase {
             XCTAssertNotNil(j, "dopo il secondo tentativo la guida conferma")
             if let j {
                 listen(for: 60) { self.history(app).count > j + 1 }
-                XCTAssertFalse(history(app).dropFirst(j + 1).contains("fermata:lettore.zeta.conferma"), "VoiceOver ha tagliato la conferma")
+                XCTAssertFalse(wasCut(app, "lettore.zeta.conferma", at: j), "VoiceOver ha tagliato la conferma")
             }
             n = j.map { $0 + 1 }
         } else {
@@ -338,7 +343,7 @@ final class GuideVoiceOverUITests: XCTestCase {
             XCTAssertNotNil(j, "il segnalibro è salvato")
             if let j {
                 listen(for: 60) { self.history(app).count > j + 1 }
-                XCTAssertFalse(history(app).dropFirst(j + 1).contains("fermata:lettore.segnalibro.conferma"), "VoiceOver ha tagliato la conferma")
+                XCTAssertFalse(wasCut(app, "lettore.segnalibro.conferma", at: j), "VoiceOver ha tagliato la conferma")
             }
             n = j.map { $0 + 1 }
         }

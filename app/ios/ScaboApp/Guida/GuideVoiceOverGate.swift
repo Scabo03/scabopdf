@@ -76,14 +76,16 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
         var focusWait: TimeInterval = 1.5
         /// Quanto si lascia dire quando non si sa che cosa VoiceOver stia dicendo (rotazione, cursore senza elemento).
         var unknownSpeech: TimeInterval = 1.0
-        /// Dopo la durata misurata, un margine, che cade nella pausa di VoiceOver prima del ruolo.
-        var margin: TimeInterval = 0.25
+        /// Dopo l'ultimo suono misurato, un margine che cade nella pausa di VoiceOver prima del ruolo: il silenzio che la voce lascia
+        /// dopo il testo, e un quarto in più, ma non meno di questo.
+        var leastMargin: TimeInterval = 0.15
+        var silenceShare: Double = 1.25
         /// Dove si ascolta il testo, un margine in più in proporzione alla sua durata.
         var textMargin: Double = 0.1
         /// Quanto si aspetta la misura di un nome prima di accontentarsi della stima.
         var measureWait: TimeInterval = 1.0
         /// La stima, se la misura non arriva: una latenza e una velocità prudenti (di serie VoiceOver fa 17,7 caratteri al secondo).
-        var estimatedLatency: TimeInterval = 0.4
+        var estimatedLatency: TimeInterval = 0.6
         var estimatedRate: Double = 12
         /// La voce più lenta: passato questo tempo, un nome è stato detto di sicuro.
         var slowestRate: Double = 5
@@ -120,8 +122,8 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item)
             return { item.cancel() }
         }
-        /// Quanto VoiceOver ci mette a dire un testo, in secondi, con la voce e la velocità della persona; `nil` se non si può sapere.
-        var measure: (String, @escaping (TimeInterval?) -> Void) -> Void = { _, done in done(nil) }
+        /// Quanto VoiceOver ci mette a dire un testo, con la voce e la velocità della persona; `nil` se non si può sapere.
+        var measure: (String, @escaping (GuideSpeechMeter.Measure?) -> Void) -> Void = { _, done in done(nil) }
     }
 
     var timing: Timing
@@ -155,7 +157,7 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     private enum Length: Equatable {
         case notAsked
         case asked(since: TimeInterval)
-        case known(TimeInterval)
+        case known(GuideSpeechMeter.Measure)
         /// Il sistema non la sa dire.
         case missing
     }
@@ -358,12 +360,17 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     private func askLength(_ part: WritableKeyPath<Focused, Length>, of text: String) {
         guard let serial = focused?.serial, focused?[keyPath: part] == .notAsked else { return }
         focused?[keyPath: part] = .asked(since: environment.now())
-        environment.measure(text) { [weak self] seconds in
+        environment.measure(text) { [weak self] measure in
             guard let self, self.focused?.serial == serial else { return }
-            self.focused?[keyPath: part] = seconds.map { .known($0) } ?? .missing
-            self.trace?("durata:\(text.count):\(seconds.map { "\(Int($0 * 1000))ms" } ?? "ignota")")
+            self.focused?[keyPath: part] = measure.map { .known($0) } ?? .missing
+            self.trace?("durata:\(text.count):\(measure.map { "\(Int($0.spoken * 1000))+\(Int($0.silence * 1000))ms" } ?? "ignota")")
             if self.ready != nil { self.schedule(after: 0) }
         }
+    }
+
+    /// Dall'ultimo suono di un testo al taglio.
+    private func margin(after measure: GuideSpeechMeter.Measure) -> TimeInterval {
+        max(timing.leastMargin, measure.silence * timing.silenceShare)
     }
 
     /// Quando VoiceOver finisce la parte essenziale; `nil` se se ne aspetta ancora la misura (il controllo è già in programma).
@@ -374,13 +381,13 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
         if now - f.at >= timing.estimatedLatency + count / timing.slowestRate { return otherSpeechEnd }
         askLength(\.essential, of: f.speech.essential)
         switch focused?.essential {
-        case .known(let seconds):
-            return max(otherSpeechEnd, f.at + seconds + timing.margin)
+        case .known(let measure):
+            return max(otherSpeechEnd, f.at + measure.spoken + margin(after: measure))
         case .asked(let since) where now - since < timing.measureWait:
             schedule(after: timing.measureWait - (now - since))
             return nil
         default:
-            return max(otherSpeechEnd, f.at + timing.estimatedLatency + count / timing.estimatedRate + timing.margin)
+            return max(otherSpeechEnd, f.at + timing.estimatedLatency + count / timing.estimatedRate)
         }
     }
 
@@ -389,8 +396,8 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     private func textEnd() -> TimeInterval? {
         guard let f = focused, !f.speech.text.isEmpty else { return nil }
         askLength(\.text, of: f.speech.text)
-        guard case .known(let seconds) = focused?.text else { return nil }
-        return max(otherSpeechEnd, f.at + seconds * (1 + timing.textMargin) + timing.margin)
+        guard case .known(let measure) = focused?.text else { return nil }
+        return max(otherSpeechEnd, f.at + measure.spoken * (1 + timing.textMargin) + margin(after: measure))
     }
 
     // MARK: - Il ciclo

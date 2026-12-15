@@ -20,8 +20,10 @@ final class GuideVoiceOverGateTests: XCTestCase {
         struct Post { let at: TimeInterval; let text: String; let priority: UIAccessibilityPriority }
         var now: TimeInterval = 100
         var running = true
-        /// Quanto dura un testo con la voce della persona (`nil`: il sistema non lo sa dire), e dopo quanto arriva la misura.
+        /// Quanto dura un testo con la voce della persona (`nil`: il sistema non lo sa dire), il silenzio che la voce lascia dopo, e dopo
+        /// quanto arriva la misura.
         var length: (String) -> TimeInterval? = { Double($0.count) / 20 }
+        var silence: TimeInterval = 0.2
         var measureDelay: TimeInterval? = 0.03
         private(set) var measured: [String] = []
         private(set) var posts: [Post] = []
@@ -37,8 +39,8 @@ final class GuideVoiceOverGateTests: XCTestCase {
             e.measure = { text, done in
                 self.measured.append(text)
                 guard let delay = self.measureDelay else { return }   // la risposta non arriva mai
-                let seconds = self.length(text)
-                if delay == 0 { done(seconds) } else { _ = self.after(delay) { done(seconds) } }
+                let measure = self.length(text).map { GuideSpeechMeter.Measure(spoken: $0, silence: self.silence) }
+                if delay == 0 { done(measure) } else { _ = self.after(delay) { done(measure) } }
             }
             return e
         }
@@ -94,8 +96,11 @@ final class GuideVoiceOverGateTests: XCTestCase {
         vo.advance(timing.duckRelease + 0.01)
     }
 
+    /// Il margine dopo l'ultimo suono: il silenzio della voce e un quarto in più.
+    private var margin: TimeInterval { max(timing.leastMargin, vo.silence * timing.silenceShare) }
+
     /// Dal cursore allo zittitore: la parte essenziale alla voce della persona, più il margine.
-    private func wait(_ speech: GuideEssentialSpeech) -> TimeInterval { Double(speech.essential.count) / 20 + timing.margin }
+    private func wait(_ speech: GuideEssentialSpeech) -> TimeInterval { Double(speech.essential.count) / 20 + margin }
 
     private let shortName = GuideEssentialSpeech(label: "Importa un libro", value: nil, traits: .button)
     private let longName = GuideEssentialSpeech(label: "Apri la guida di ScaboPDF dalle Impostazioni", value: nil, traits: .button)
@@ -156,22 +161,24 @@ final class GuideVoiceOverGateTests: XCTestCase {
     }
 
     func testTheWaitFollowsTheVoiceOfThePerson() {
-        for rate in [8.0, 20, 45] {
+        for (rate, silence) in [(14.0, 0.27), (20, 0.22), (48, 0.084)] {     // misurati al 31, al 50 e all'82 per cento
             vo.length = { Double($0.count) / rate }
+            vo.silence = silence
             let before = vo.silencers.count
             gate.focusMoved(to: longName)
             let reached = vo.now
             ask()
             vo.advance(10)
             XCTAssertEqual(vo.silencers.count, before + 2, "senza conferma si ripete una volta")
-            XCTAssertEqual(vo.silencers[before].at, reached + Double(longName.essential.count) / rate + timing.margin, accuracy: 0.02,
+            XCTAssertEqual(vo.silencers[before].at, reached + Double(longName.essential.count) / rate + margin, accuracy: 0.02,
                            "a \(rate) caratteri al secondo")
             vo.advance(10)
         }
+        XCTAssertEqual(margin, timing.leastMargin, accuracy: 1e-9, "a voce veloce il margine si accorcia, ma non sparisce")
     }
 
     func testWithoutAMeasure_theGuideFallsBackToACautiousEstimate() {
-        let estimate = timing.estimatedLatency + Double(shortName.essential.count) / timing.estimatedRate + timing.margin
+        let estimate = timing.estimatedLatency + Double(shortName.essential.count) / timing.estimatedRate
         for (delay, name) in [(0.03, "il sistema non sa dirla"), (nil, "la risposta non arriva")] as [(TimeInterval?, String)] {
             vo.length = { _ in nil }
             vo.measureDelay = delay
@@ -324,7 +331,7 @@ final class GuideVoiceOverGateTests: XCTestCase {
         vo.advance(text + 0.1)
         XCTAssertTrue(vo.silencers.isEmpty, "il testo si sente tutto")
         vo.advance(1.5)
-        XCTAssertEqual(vo.silencers.first?.at ?? 0, reached + text * (1 + timing.textMargin) + timing.margin, accuracy: 0.03,
+        XCTAssertEqual(vo.silencers.first?.at ?? 0, reached + text * (1 + timing.textMargin) + margin, accuracy: 0.03,
                        "poi si taglia la coda: azioni e suggerimenti")
         XCTAssertEqual(vo.measured, [block.text])
         confirmSilence()
