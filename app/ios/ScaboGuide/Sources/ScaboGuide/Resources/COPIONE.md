@@ -45,9 +45,14 @@ Le scelte di scrittura (dal maintainer, 14 dicembre 2026):
   rispondono a un gesto (conferme, errori spiegati, finestre, traguardi) hanno la precedenza. VoiceOver dice il nome dell'elemento
   raggiunto, o l'inizio del blocco di testo; poi la guida lo zittisce e parla, senza aspettare le azioni e i suggerimenti. Dove il
   passo chiede di ascoltare (`lettore.scorri.conferma`, `lettore.nota.trovata`) VoiceOver legge prima tutto il testo. Un'istruzione
-  interrotta da un gesto torna una volta, quando VoiceOver ha finito tutto, e non torna se il suo traguardo è già raggiunto; i
-  promemoria aspettano allo stesso modo. Sul Mac, con VoiceOver acceso, la guida parla quando si preme Ascolta. Le frasi si scrivono
-  tenendone conto: chi ascolta ha appena sentito il nome dell'elemento, e la guida può chiamarlo «questo».
+  interrotta da un gesto torna una volta, quando VoiceOver ha finito tutto; i promemoria aspettano allo stesso modo. Sul Mac, con
+  VoiceOver acceso, la guida parla quando si preme Ascolta. Le frasi si scrivono tenendone conto: chi ascolta ha appena sentito il
+  nome dell'elemento, e la guida può chiamarlo «questo».
+- Quando una frase non vale più, su iPhone e iPad: viene il suo turno, e la guida guarda dove sta la persona. Nella finestra del
+  segnalibro e nella scelta dei file le frasi del passo (istruzione, promemoria, aiuto) lasciano il posto a quella della finestra; la
+  frase della nota (`lettore.nota.trovata`) si dice solo sulla nota, e altrove, a chi chiede di ripetere, si dice l'istruzione.
+  `lettore.nota.istruzione` si dice anche sulla nota, finché non la si è sentita per intero: spiega il suono che annuncia le note. Una
+  frase nuova di un passo con un traguardo a metà strada si scrive sapendo da che parte del traguardo sta (`GuideFloor`).
 - Stabilità della voce (lo strumento di generazione la sceglie dal nome della frase): 0,25 per il saluto e la chiusura
   (`benvenuto.saluto`, `fine.riepilogo`, `fine.saluto`), 0,35 per le conferme (i nomi che finiscono con `.conferma`, e
   `importa.aperto`), 0,5 per tutto il resto (istruzioni, promemoria, aiuti, imprevisti). Una versione `.prima` ha la

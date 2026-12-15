@@ -1989,11 +1989,16 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
       la velocità della persona; poi lo zittisce con un annuncio muto ad alta priorità e parla, a volume pieno. Se una finestra, un
       contenitore o un salto stanno per spostare il cursore, prima lo aspetta, per non essere tagliata dal nuovo elemento. Dove il passo
       chiede di ascoltare (avanzare nel testo, la nota col suo suono) il testo si sente tutto, e si taglia solo la coda delle azioni e dei
-      suggerimenti. Quando l'app non sa che cosa VoiceOver stia dicendo, o quanto dura, non taglia: aspetta che finisca. **Un gesto nuovo
-      della persona ridà la precedenza a VoiceOver**: la guida si ferma, e un'istruzione interrotta si ridice una volta, quando VoiceOver
-      ha finito tutto; non si ridice se intanto è superata (chi è già sulla nota non risente «muoviti fino a una nota»). Lo stesso per i
-      promemoria e per il testo del riquadro letto con VoiceOver. Un limite: VoiceOver non avvisa l'app quando la persona sfoglia le azioni
-      di un elemento, e una frase può cominciare sopra il loro nome. Sul Mac, dove nessuna notifica dice quando VoiceOver ha finito, con VoiceOver la guida parla **a turni**: quando la persona preme
+      suggerimenti. Quando l'app non sa che cosa VoiceOver stia dicendo, o quanto dura (per esempio al ritorno nell'app, o dopo una
+      rotazione), non taglia: aspetta che finisca. **Un gesto nuovo della persona ridà la precedenza a VoiceOver**: la guida si ferma, e
+      un'istruzione interrotta si ridice una volta, quando VoiceOver ha finito tutto. Lo stesso per i promemoria e per il testo del riquadro
+      letto con VoiceOver. Chi esplora mentre la guida aspetta di parlare si sente tagliare VoiceOver una volta sola: poi la guida parla
+      quando la persona si ferma; e chiusa la guida, il saluto non insegue chi è già altrove. **Quando viene il suo turno, ogni frase si
+      confronta con lo stato vero dell'app** (sull'iPhone e sull'iPad; dalle revisioni dello stesso giro): nella finestra del segnalibro non
+      si sente «torna al testo con lo scrub», che lì vuol dire Annulla, ma la frase della finestra; «questa è una nota» si dice solo sulla
+      nota, e chi l'ha superata e chiede di ripetere risente «muoviti fino a una nota»; questa istruzione, che spiega anche il suono delle
+      note, torna a chi non l'ha sentita per intero. Un limite: VoiceOver non avvisa l'app quando la persona sfoglia le azioni di un
+      elemento, e una frase può cominciare sopra il loro nome. Sul Mac, dove nessuna notifica dice quando VoiceOver ha finito, con VoiceOver la guida parla **a turni**: quando la persona preme
       «Ascolta» nella finestra della guida; a fatto compiuto in un'altra finestra l'avviso lo dice VoiceOver stesso, in coda; senza VoiceOver
       la guida parla da sé;
     - **ogni frase ha il suo testo**, leggibile con VoiceOver e col braille (il riquadro della guida sull'iPhone e sull'iPad, la finestra

@@ -397,6 +397,8 @@ Tutti i layout condividono:
   precedenza sulla coda di VoiceOver (VoiceOver dice il nome dell'elemento raggiunto o l'inizio del blocco, poi la guida lo zittisce e
   parla a volume pieno; dove il passo chiede di ascoltare, tutto il testo); un gesto nuovo ridà la precedenza a VoiceOver, e
   un'istruzione interrotta torna una volta, quando VoiceOver ha finito. Mac: a turni, col pulsante «Ascolta», quando VoiceOver è acceso
+- iOS: quando viene il suo turno, una frase che intanto non vale più (la nota superata, la finestra già aperta) non si dice, o lascia il
+  posto a quella giusta per dove sta la persona
 - Ogni frase ha il suo testo, leggibile con VoiceOver e col braille; l'ultima istruzione si ripete; funziona anche senza VoiceOver
 - Ogni passo dice com'è fatto lo schermo e dove sta ogni cosa, anche con VoiceOver, con le posizioni misurate sull'interfaccia vera;
   lo scrub si nomina per intero («lo strofinamento a due dita, detto anche scrub») solo la prima volta, poi «scrub»

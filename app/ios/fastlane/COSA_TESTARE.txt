@@ -2,19 +2,20 @@ Build 72 — la guida con la voce parla prima
 
 Che cosa cambia
 - Con VoiceOver, dopo il tuo gesto la guida parla prima. VoiceOver dice il nome dell'elemento che hai appena raggiunto, o l'inizio del paragrafo; poi la guida lo fa tacere e dice la sua frase, senza aspettare le azioni disponibili e i suggerimenti.
-- Le conferme della guida si sentono sempre. Nella build 71 alcune partivano un attimo prima che VoiceOver dicesse il nuovo elemento: VoiceOver le interrompeva e non tornavano più. Succedeva dopo lo scrub, dopo il segnalibro, dopo il salto dalla nota al testo e al ritorno alla Home.
+- Le conferme della guida arrivano in fondo, se intanto non fai un altro gesto. Nella build 71 alcune partivano un attimo prima che VoiceOver dicesse il nuovo elemento: VoiceOver le interrompeva e non tornavano più. Succedeva dopo lo scrub, dopo il segnalibro, dopo il salto dalla nota al testo e al ritorno alla Home.
 - La guida aspetta che il volume sia tornato pieno prima di cominciare. Nella build 71 spesso l'inizio delle frasi era più basso.
 - Dove la guida ti chiede di ascoltare, quando avanzi nel testo e sulla nota, VoiceOver legge tutto il testo. La guida salta solo le azioni e i suggerimenti che vengono dopo.
-- Se ti muovi mentre la guida parla, la parola torna a VoiceOver, e l'istruzione interrotta si ripete una volta sola, quando VoiceOver ha finito. Se intanto hai già fatto ciò che chiedeva, non si ripete.
+- Se ti muovi mentre la guida parla, la parola torna a VoiceOver, e l'istruzione interrotta si ripete una volta sola, quando VoiceOver ha finito.
+- Ogni frase tiene conto di dove sei adesso. «Questa è una nota» si sente solo sulla nota, e nella finestra del segnalibro la guida non ti dice più di tornare al testo.
 - Posare il dispositivo sul tavolo, o riprenderlo in mano, non interrompe più la guida.
 
 Che cosa non cambia
 - La lettura dei libri: sui 52 volumi del nostro banco è identica a quella della build 71, con iPadOS 26.5 e con iPadOS 27.
 - Il display braille e il testo del riquadro della guida. Anche le frasi registrate sono le stesse.
-- Senza VoiceOver la guida è quella di prima.
 
-Un limite noto
+Due limiti noti
 - Due frasi della guida dicono ancora che parla solo quando VoiceOver ha finito: sono registrate con le regole della build 71.
+- Mentre sfogli le azioni di un elemento, VoiceOver non avvisa la guida: una frase può cominciare sopra il nome di un'azione.
 
 Tre cose da provare
 - Fai la guida con VoiceOver dall'inizio alla fine, alla velocità di voce che usi di solito: dicci in quali passi aspetti ancora troppo, e se VoiceOver viene interrotto prima di dire il nome dell'elemento.

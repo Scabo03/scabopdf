@@ -5,9 +5,9 @@
 //  dalle build di TestFlight.
 //
 //  Il servizio VoiceOver dei test (`XCUIDevice.voiceOverService`) sposta il cursore e legge ciò che VoiceOver dice, ma non fa
-//  lo strofinamento a due dita, il doppio tocco né le azioni personalizzate. Il ponte le fa come le fa VoiceOver: sull'elemento
-//  che ha il cursore, chiamando lo stesso metodo che VoiceOver chiama (`accessibilityPerformEscape`, `accessibilityActivate` o
-//  il tocco sul controllo, il gestore dell'azione). Il resto è vero, non simulato: l'app cambia contenitore e sposta il cursore, e
+//  lo strofinamento a due dita, il doppio tocco, il tocco magico né le azioni personalizzate. Il ponte le fa come le fa VoiceOver:
+//  sull'elemento che ha il cursore, chiamando lo stesso metodo che VoiceOver chiama (`accessibilityPerformEscape`,
+//  `accessibilityPerformMagicTap`, `accessibilityActivate` o il tocco sul controllo, il gestore dell'azione). Il resto è vero, non simulato: l'app cambia contenitore e sposta il cursore, e
 //  VoiceOver parla. I comandi arrivano dalla prova con una notifica di Darwin (il processo della prova e quello
 //  dell'app sono due); ogni comando si annota, con l'ora, nella stessa traccia della guida (`Documents/guida_traccia.txt`),
 //  così il tempo fra il gesto e la frase si misura con un orologio solo.
@@ -22,7 +22,7 @@ enum GuideTestBridge {
 
     /// Il prefisso delle notifiche di Darwin, e i comandi.
     static let prefix = "com.scabo.scabopdf.guida.ponte."
-    static let commands = ["scrub", "attiva", "azione-segnalibro", "azione-richiamo"]
+    static let commands = ["scrub", "attiva", "tocco-magico", "azione-segnalibro", "azione-richiamo"]
 
     /// Comincia ad ascoltare i comandi della prova.
     static func start() {
@@ -50,6 +50,7 @@ enum GuideTestBridge {
         switch command {
         case "scrub": done = chain(from: focused).contains { $0.accessibilityPerformEscape() }
         case "attiva": done = activate(focused)
+        case "tocco-magico": done = chain(from: focused).contains { $0.accessibilityPerformMagicTap() }
         case "azione-segnalibro": done = performAction(named: "Aggiungi segnalibro", on: focused)
         case "azione-richiamo": done = performAction(named: "Vai al testo del richiamo", on: focused)
         default: done = false

@@ -10,9 +10,9 @@
 //
 //  Misurato con VoiceOver vero nel simulatore dell'iPad (iOS 27, sonda `GuideSilencerProbe.runVoice`, 15 dicembre 2026), sette testi da
 //  5 a 179 caratteri, due volte ciascuno: VoiceOver finisce dopo la durata calcolata di 43 ms (mediana) alla velocità di serie, 61 all'82
-//  per cento, 198 al 31 per cento; una quarantina sono la conferma con cui si misura. La sintesi ci mette 30-110 ms (mezzo secondo la
-//  prima volta) e non cambia il parlato di VoiceOver. Una voce che VoiceOver ha e le app no potrebbe durare diversamente: per questo il
-//  cancello aggiunge un margine in proporzione.
+//  per cento, 198 al 31 per cento; una quarantina sono la conferma con cui si misura. Un testo di 425 caratteri (24,7 secondi di voce)
+//  scarta di 0,13 secondi al massimo. La sintesi ci mette 30-220 ms (mezzo secondo se deve caricare la voce), e VoiceOver non se ne accorge.
+//  Una voce che VoiceOver ha e le app no potrebbe durare diversamente: per questo il cancello aggiunge un margine in proporzione.
 //
 
 import AVFoundation
@@ -64,8 +64,8 @@ final class GuideSpeechMeter {
             if self.current == nil { self.next() }
         }
         let samples = Samples()
-        let ending = Ending { isComplete in
-            let measure = isComplete ? samples.measure : nil
+        let ending = Ending {
+            let measure = samples.measure
             DispatchQueue.main.async { MainActor.assumeIsolated { finish(measure) } }
         }
         self.ending = ending
@@ -84,10 +84,9 @@ final class GuideSpeechMeter {
     /// La fine di una sintesi. Un testo lungo arriva in più parti, e ognuna si chiude con un pezzo vuoto (misurato: 408 caratteri, due
     /// parti uguali): il pezzo vuoto non dice che il testo è finito, il delegato sì.
     private nonisolated final class Ending: NSObject, AVSpeechSynthesizerDelegate, Sendable {
-        private let done: @Sendable (_ isComplete: Bool) -> Void
-        init(_ done: @escaping @Sendable (Bool) -> Void) { self.done = done }
-        func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) { done(true) }
-        func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) { done(false) }
+        private let done: @Sendable () -> Void
+        init(_ done: @escaping @Sendable () -> Void) { self.done = done }
+        func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) { done() }
     }
 
     /// I campioni di un testo, che arrivano a pezzi su un filo del sistema.
