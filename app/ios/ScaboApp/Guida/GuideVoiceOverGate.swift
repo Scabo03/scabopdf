@@ -54,7 +54,7 @@
 //  iOS non dice a un'app quando VoiceOver comincia o finisce di parlare. Dice però quando il cursore si sposta
 //  (`elementFocusedNotification`, anche per i cursori chiesti dall'app) e quando un ANNUNCIO dell'app è stato detto
 //  (`announcementDidFinishNotification`, con l'esito). Con VoiceOver spento il cancello è sempre aperto. Conferme perse o interrotte: lo
-//  zittitore si ripete una volta, la sentinella almeno fino a cinque, poi si zittisce; la guida non resta muta per sempre.
+//  zittitore si ripete una volta, la sentinella per cinquanta secondi almeno, poi si zittisce; la guida non resta muta per sempre.
 //
 //  ── Due limiti ────────────────────────────────────────────────────────────────────────────────────────────────────────
 //
@@ -106,10 +106,11 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
         /// Dopo quanto uno zittitore senza conferma si ripete; e quante volte al più.
         var silencerTimeout: TimeInterval = 0.8
         var maxSilencers = 2
-        /// Dopo quanto una sentinella senza risposta si manda di nuovo; e quante al più, prima di zittire (di più se il testo è così lungo
-        /// che la voce più lenta, in caratteri al secondo, non lo finirebbe in tempo).
+        /// Dopo quanto una sentinella senza risposta si manda di nuovo; e quanto si aspetta al più la fine di ciò che VoiceOver dice, prima di
+        /// zittirlo (di più se il testo è così lungo che la voce più lenta, in caratteri al secondo, non lo finirebbe in tempo). Conta il
+        /// tempo, non quante se ne sono mandate: interrotte, può essere la persona che sfoglia le azioni di un elemento.
         var sentinelTimeout: TimeInterval = 10
-        var maxSentinels = 5
+        var longestListening: TimeInterval = 50
         var slowestRate: Double = 5
         /// Mentre si aspetta la sentinella, ogni quanto si ricontrolla che cosa la guida deve dire.
         var recheck: TimeInterval = 0.25
@@ -145,9 +146,9 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     static let silencerText = "\u{2060}"
     static let sentinelTexts = ["\u{2060}\u{2060}", "\u{2060}\u{2060}\u{2060}"]
 
-    /// Chiamato a ogni attività di VoiceOver: il motore ferma la voce. `cursorMoved`: il cursore è su un altro elemento (uno spostamento
-    /// conta una volta, anche se le sue notifiche sono due o tre; non conta quello che si ripresenta dopo una rotazione o un ritorno
-    /// all'app). `wasSilenced`: la guida aveva appena zittito VoiceOver, e non ha fatto in tempo a parlare.
+    /// Chiamato a ogni attività di VoiceOver: il motore ferma la voce. `cursorMoved`: un gesto della persona, il cursore è su un altro elemento
+    /// (uno spostamento conta una volta, anche se le sue notifiche sono due o tre; non conta quello che si ripresenta dopo una rotazione o
+    /// un ritorno all'app) o scrive. `wasSilenced`: la guida aveva appena zittito VoiceOver, e non ha fatto in tempo a parlare.
     var onActivity: ((_ cursorMoved: Bool, _ wasSilenced: Bool) -> Void)?
     /// Quanto si lascia dire a VoiceOver prima della prossima frase: lo dice l'ospite, che sa quale frase è.
     var courtesy: () -> Courtesy = { .essential }
@@ -156,6 +157,8 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     /// Prima di decidere, l'ospite rilegge lo stato dell'app, se no lo farebbe entro mezzo secondo: la frase che aspetta dev'essere quella
     /// giusta adesso.
     var refresh: () -> Void = {}
+    /// La persona sta scrivendo: VoiceOver dice i tasti, e di questo iOS non avvisa l'app. Finché non smette la guida non parla.
+    var mustWait: () -> Bool = { false }
     /// Diario delle prove: «evento:dettaglio».
     var trace: ((String) -> Void)?
 
@@ -197,6 +200,9 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     private var isSpeechUnknown = false
     /// Fino a quando un cursore che si presenta fa parte di ciò che VoiceOver ridice da sé (il ritorno all'app, la rotazione).
     private var retellingEnd: TimeInterval = 0
+    /// Al ritorno nell'app, l'elemento su cui il cursore si è ripresentato: un altro, dopo, è già un gesto della persona.
+    private var isBackInTheApp = false
+    private var retold: GuideEssentialSpeech?
     /// Prima di allora VoiceOver può non avere ancora cominciato: la sentinella lo darebbe per zitto.
     private var sentinelNotBefore: TimeInterval = 0
     /// Fino a quando si aspetta un cursore che deve arrivare; `nil`: non se ne aspetta nessuno.
@@ -212,7 +218,8 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     /// Quando VoiceOver si è spento, durante la guida.
     private var turnedOffAt: TimeInterval?
     private var silencersSent = 0
-    private var sentinelsSent = 0
+    /// Da quando si chiede a VoiceOver se ha finito.
+    private var listeningSince: TimeInterval?
     /// La guida ha zittito VoiceOver per la frase che aspetta, e il cursore da allora non si è spostato.
     private var hasSilenced = false
     /// La sentinella che si aspetta adesso, o l'ultima aspettata.
@@ -285,6 +292,9 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
         let isSameMove = focused.map { now - $0.at <= timing.sameMove && (speech == nil || speech == $0.speech) } ?? false
         focusDeadline = nil
         focusMissed = false
+        if isBackInTheApp, now < retellingEnd, let speech, !speech.text.isEmpty {
+            if let retold, retold != speech { retellingEnd = 0 } else { retold = speech }
+        }
         if !isSameMove {
             focused = nil
             isSpeechUnknown = speech == nil || now < retellingEnd
@@ -312,6 +322,7 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     /// l'app non lo sa (misurato: prima il nome dell'app, poi l'elemento, in una parlata sola).
     func appReturned() {
         retells()
+        isBackInTheApp = true
         activity("ritorno")
     }
 
@@ -323,9 +334,27 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
         activity("orientamento")
     }
 
+    /// La persona entra in un campo o ci scrive: un gesto come uno spostamento del cursore. VoiceOver lo dice, e la guida, se parla, si ferma.
+    func typed() {
+        isSpeechUnknown = true
+        activity("scrittura", cursorMoved: true)
+    }
+
+    /// La persona chiede la voce della guida mentre VoiceOver dice qualcosa che l'app non conosce (dove si è, al ritorno nell'app): basta il
+    /// tempo del nome, da quando il cursore è lì. Se VoiceOver deve ancora cominciare, no.
+    func personAsked() {
+        guard isSpeechUnknown, environment.now() >= sentinelNotBefore else { return }
+        isSpeechUnknown = false
+        guard ready != nil else { return }
+        backToWaiting()
+        schedule(after: 0)
+    }
+
     /// VoiceOver ridice dove si è, anche ciò che la guida gli avesse appena tagliato.
     private func retells() {
         retellingEnd = environment.now() + timing.retelling
+        isBackInTheApp = false
+        retold = nil
         isSpeechUnknown = true
         hasSilenced = false
     }
@@ -375,7 +404,7 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     private func backToWaiting() {
         phase = .waiting
         silencersSent = 0
-        sentinelsSent = 0
+        listeningSince = nil
     }
 
     /// VoiceOver ha detto (o interrotto) un annuncio: conta solo la conferma di quello che il cancello aspetta adesso.
@@ -448,6 +477,7 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
     private func release() {
         isSilent = true
         isSpeechUnknown = false
+        guideEndedAt = nil      // il silenzio comincia adesso, non da prima dell'ultima frase: la prossima aspetta il volume
         phase = .releasing(until: environment.now() + timing.duckRelease)
         schedule(after: timing.duckRelease)
     }
@@ -462,6 +492,13 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
             if let turnedOffAt, now - turnedOffAt < timing.farewell { schedule(after: timing.farewell - (now - turnedOffAt)); return }
             trace?("aperto:voiceover-spento")
             open()
+            return
+        }
+        if mustWait() {
+            isSilent = false
+            lastActivity = environment.now()
+            backToWaiting()
+            schedule(after: timing.quiet)
             return
         }
         switch phase {
@@ -572,15 +609,16 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
         schedule(after: min(next, timing.sentinelTimeout - (now - since)))
     }
 
-    /// Manda la sentinella; se quelle di prima, perse o interrotte, sono già troppe, non la si aspetta più e si zittisce.
+    /// Manda la sentinella; se si aspetta già da troppo (perse, o sempre interrotte), si zittisce.
     private func listen(_ now: TimeInterval) {
+        let since = listeningSince ?? now
         let slowest = Double(focused?.speech.text.count ?? 0) / timing.slowestRate
-        guard sentinelsSent < max(timing.maxSentinels, Int(slowest / timing.sentinelTimeout) + 3) else {
+        guard now - since < max(timing.longestListening, slowest + 2 * timing.sentinelTimeout) else {
             trace?("sentinella:mai-arrivata")
             silence()
             return
         }
-        sentinelsSent += 1
+        listeningSince = since
         sentinelText = Self.sentinelTexts.first { $0 != sentinelText } ?? sentinelText
         phase = .listening(since: now)
         trace?("sentinella:inviata")

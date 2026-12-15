@@ -759,9 +759,8 @@ final class ContinuousReadingView: UIView {
         guard let target = speech.noteCallJumpTarget(from: from) else { return false }
         goToElement(atIndex: target, focus: true)
         // La guida (decisione 47) conta i salti dalla nota al richiamo (Comando J da una nota).
-        if from >= 0, from < segments.count, segments[from].role == "NOTE" || segments[from].role == "NOTE_CONTINUATION" {
-            NotificationCenter.default.post(name: GuideAppEvents.noteToCallJump, object: self)
-        }
+        let isFromNote = from >= 0 && from < segments.count && ["NOTE", "NOTE_CONTINUATION"].contains(segments[from].role)
+        NotificationCenter.default.post(name: isFromNote ? GuideAppEvents.noteToCallJump : GuideAppEvents.callToNoteJump, object: self)
         return true
     }
 
@@ -817,7 +816,9 @@ final class ContinuousReadingView: UIView {
             }
         case .goToNote(let target, _):
             return UIAccessibilityCustomAction(name: action.name) { [weak self] _ in
-                self?.goToElement(atIndex: target, focus: true); return true
+                self?.goToElement(atIndex: target, focus: true)
+                NotificationCenter.default.post(name: GuideAppEvents.callToNoteJump, object: self)
+                return true
             }
         case .addBookmark:
             return UIAccessibilityCustomAction(name: action.name) { [weak coordinator] _ in

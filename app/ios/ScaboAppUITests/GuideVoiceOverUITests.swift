@@ -102,6 +102,47 @@ final class GuideVoiceOverUITests: XCTestCase {
         XCTAssertEqual(outcome, "fine", "la sonda è arrivata in fondo")
     }
 
+    /// Chi usa il braille con la voce di VoiceOver spenta (VO S dalla tastiera, o tre dita e due tocchi): la guida aspetta conferme che
+    /// potrebbero non arrivare. Misura, dalla traccia dell'app, quanto ci mettono lo zittitore e la sentinella; e verifica che la guida
+    /// risponda entro pochi secondi, e che un'istruzione interrotta torni.
+    func testGuideWithVoiceOverMuted() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        guard ProcessInfo.processInfo.environment["SCABO_SONDE"] == "1" else {
+            throw XCTSkip("sonda di misura: si lancia con TEST_RUNNER_SCABO_SONDE=1")
+        }
+        try setVoiceOver(false)
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedHomeOrder", "-uiTestGuideReset", "-uiTestGuideStart", "-uiTestGuideTraccia",
+                                "-uiTestGuidePonte", "-uiTestGuideStartAfter", "10", "-uiTestGuideVoceVeloce", "-uiTestGuideVoceLenta"]
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home")
+        try setVoiceOver(true)
+        note("GESTO", "voce-spenta")
+        app.typeKey("s", modifierFlags: [.control, .option])
+        listen(for: 4)
+        guard let i = waitClip(app, "home.importa.istruzione", after: 0, timeout: 180) else { return XCTFail("la guida parla anche così") }
+        // Un gesto durante l'istruzione: torna una volta.
+        listen(for: 3)
+        forward()
+        let moved = Date()
+        let again = waitClip(app, "home.importa.istruzione", after: i + 1, timeout: 90)
+        note("MISURA", "istruzione tornata dopo \(String(format: "%.1f", Date().timeIntervalSince(moved))) s")
+        XCTAssertNotNil(again, "l'istruzione torna")
+        // Il gesto giusto: la conferma.
+        XCTAssertTrue(move(until: ["Importa un documento"]))
+        let right = Date()
+        let confirm = waitClip(app, "home.importa.conferma", after: i + 1, timeout: 60)
+        let elapsed = Date().timeIntervalSince(right)
+        note("MISURA", "conferma dopo \(String(format: "%.1f", elapsed)) s")
+        XCTAssertNotNil(confirm)
+        XCTAssertLessThan(elapsed, 8)
+        note("MISURA", "storia: \(history(app).joined(separator: " > "))")
+        app.typeKey("s", modifierFlags: [.control, .option])
+        listen(for: 2)
+        try setVoiceOver(false)
+        report("guida-voiceover-muto")
+    }
+
     // MARK: - I tempi fra il gesto giusto e la frase della guida, in ogni passo
 
     /// La storia delle frasi dette (l'identificatore della finestra, con `-uiTestGuideTraccia`): il nome quando una frase comincia, poi
@@ -572,4 +613,104 @@ final class GuideVoiceOverUITests: XCTestCase {
         report("guida-voiceover-non-vale-piu")
     }
 
+    /// Chi ci ripensa dopo uno scrub, chi fa il gesto mentre la guida lo sta ancora chiedendo, chi scrive il nome del segnalibro, chi annulla
+    /// (dalla quinta revisione del giro).
+    func testGuide_voiceOver_secondThoughtsAndTyping() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        try setVoiceOver(false)
+        let first = XCUIApplication()
+        first.launchArguments += ["-uiTestSeedHomeOrder", "-uiTestGuideReset", "-uiTestGuideStart", "-uiTestGuideTraccia",
+                                  "-uiTestGuideStartAfter", "6", "-uiTestGuideVoceVeloce"]
+        first.launch()
+        XCTAssertTrue(first.waitForScreen("ScaboPDF", timeout: 30), "la Home")
+        try setVoiceOver(true)
+        XCTAssertNotNil(waitClip(first, "home.importa.istruzione", after: 0, timeout: 120))
+        XCTAssertTrue(move(until: ["Importa un documento"]))
+        XCTAssertNotNil(waitClip(first, "lettore.scorri.istruzione", after: 0, timeout: 120))
+        listen(for: 2)
+        forward()
+        forward()
+        XCTAssertNotNil(waitClip(first, "lettore.zeta.istruzione", after: 0, timeout: 90))
+        first.terminate()
+
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestGuideResume", "-uiTestGuideTraccia", "-uiTestGuidePonte", "-uiTestGuideVoceVeloce", "-uiTestGuideVoceLenta"]
+        app.launch()
+        XCTAssertTrue(app.buttons["guida.ripresa.riprendi"].waitForExistence(timeout: 30), "la domanda della ripresa")
+        listen(for: 2)
+        XCTAssertTrue(move(until: ["Riprendi la guida"]), "il pulsante della ripresa")
+        listen(for: 1.5)
+        gesture("attiva")
+
+        /// La guida dice `clip` fino in fondo, e prima, dalla frase `start`, non dice `useless`; l'indice dopo.
+        func says(_ clip: String, after start: Int, without useless: String? = nil, _ why: String) -> Int {
+            guard let i = waitClip(app, clip, after: start, timeout: 120) else { XCTFail("\(why): manca «\(clip)»"); return start }
+            let before = history(app).prefix(i).dropFirst(start)
+            if let useless { XCTAssertFalse(before.contains { $0 == useless || $0 == useless + ".prima" }, "\(why): prima si è sentita «\(useless)»") }
+            XCTAssertTrue(heardToTheEnd(app, clip, at: i), "\(why): «\(clip)» non è arrivata in fondo")
+            return i + 1
+        }
+
+        // 1. Due scrub di seguito: la conferma dice dove la persona è.
+        XCTAssertNotNil(waitClip(app, "lettore.zeta.istruzione", after: 0, timeout: 120))
+        listen(for: 2)
+        var n = history(app).count
+        gesture("scrub")
+        listen(for: 1.6)
+        gesture("scrub")
+        n = says("lettore.ritorno.conferma", after: n, without: "lettore.zeta.conferma", "lo scrub ripensato")
+        // 2. La dimensione del testo, poi lo scrub mentre la guida dice ancora «torna al testo»: torna il promemoria, che parte dal testo.
+        XCTAssertNotNil(waitClip(app, "lettore.dimensione.istruzione", after: n, timeout: 60))
+        listen(for: 1.5)
+        gesture("scrub")
+        listen(for: 2)
+        XCTAssertTrue(move(until: ["Testo più grande"]))
+        listen(for: 1)
+        gesture("attiva")
+        n = says("lettore.dimensione.conferma", after: n, "la dimensione è cambiata")
+        XCTAssertNotNil(waitClip(app, "lettore.segnalibro.istruzione", after: n, timeout: 60))
+        listen(for: 3)
+        n = history(app).count
+        gesture("scrub")
+        n = says("lettore.segnalibro.promemoria", after: n, without: "lettore.segnalibro.istruzione", "chi è già nel testo")
+        // 3. Il nome del segnalibro: mentre VoiceOver dice i tasti la guida tace, anche se la sua frase era stata interrotta.
+        gesture("azione-segnalibro")
+        XCTAssertNotNil(waitClip(app, "lettore.segnalibro.finestra", after: n, timeout: 60))
+        listen(for: 1.5)
+        XCTAssertTrue(move(until: ["Nome del segnalibro"]))
+        gesture("attiva")
+        XCTAssertTrue(listen(for: 10) { app.keyboards.firstMatch.exists }, "il campo è in modifica")
+        n = history(app).count
+        for letter in ["m", "u", "l"] {
+            note("GESTO", "scrive")
+            app.typeText(letter)
+            listen(for: 3)
+        }
+        if app.keys["a"].exists {
+            note("GESTO", "dito su un tasto")
+            app.keys["a"].tap()
+            listen(for: 9)
+        } else {
+            note("MISURA", "la tastiera sullo schermo non c'è")
+        }
+        XCTAssertEqual(history(app).count, n, "la guida ha parlato a chi stava scrivendo: \(history(app).suffix(3))")
+        // Di nuovo sul campo, senza scrivere: la guida parla.
+        note("GESTO", "dito sul campo")
+        app.textFields.firstMatch.tap()
+        n = says("lettore.segnalibro.finestra", after: n, "chi ha smesso di scrivere")
+        // 4. Annulla: lo dice la spiegazione dell'errore, e niente prima.
+        for _ in 0..<12 where !lastSpeech.contains("Annulla") {
+            note("GESTO", "indietro")
+            lastSpeech = (try? XCUIDevice.shared.voiceOverService.moveBackward().utterance) ?? ""
+            note("VOCE", lastSpeech)
+        }
+        XCTAssertTrue(lastSpeech.contains("Annulla"), "«\(lastSpeech)»")
+        n = history(app).count
+        gesture("attiva")
+        n = says("lettore.segnalibro.annullato", after: n, without: "lettore.segnalibro.istruzione", "la finestra chiusa senza salvare")
+        note("MISURA", "storia: \(history(app).joined(separator: " > "))")
+        app.terminate()
+        try setVoiceOver(false)
+        report("guida-voiceover-ripensamenti")
+    }
 }

@@ -238,9 +238,9 @@ final class GuideCoordinator: GuideHost {
         }
         #endif
         // Il testo del riquadro porta l'identificatore «guida.testo…», nella Home e fra i comandi del lettore.
-        conversation = GuideConversation(engine: engine, copione: copione, gate: gate, speaker: tap, host: self) { [weak self] in
-            self?.voiceOverFocusId?.hasPrefix("guida.testo") == true
-        }
+        conversation = GuideConversation(engine: engine, copione: copione, gate: gate, speaker: tap, host: self,
+                                         isReadingPanel: { [weak self] in self?.voiceOverFocusId?.hasPrefix("guida.testo") == true },
+                                         isTyping: { [weak self] in self?.isPersonTyping ?? false })
         gate.isFocusCurrent = { [weak self] in self?.voiceOverFocusIsCurrent() ?? true }
         gate.refresh = { [weak self] in self?.changed() }
         self.engine = engine
@@ -270,6 +270,24 @@ final class GuideCoordinator: GuideHost {
         guard case .reader = screen, let reader else { return true }
         let inBar = Self.isElement(element, inside: reader.guideInterfaceContainer) ?? false
         return reader.guideActiveContainer == "interface" ? inBar : !inBar
+    }
+
+    /// Il campo in modifica (il nome del segnalibro, un tag), e quando la persona ci ha scritto l'ultima volta.
+    private weak var editedField: UIView?
+    private var lastKey = Date.distantPast
+
+    /// La persona sta scrivendo: il cursore di VoiceOver è sui tasti, di cui l'app non vede l'elemento, oppure nel campo, e l'ultima lettera è di
+    /// poco fa. Se è passata ad altro con la tastiera ancora aperta, no.
+    private var isPersonTyping: Bool {
+        guard let editedField, editedField.isFirstResponder else { return false }
+        guard let element = UIAccessibility.focusedElement(using: .notificationVoiceOver) as? NSObject,
+              let isInField = Self.isElement(element, inside: editedField) else { return true }
+        return isInField && Date().timeIntervalSince(lastKey) < 5
+    }
+
+    private func typed() {
+        lastKey = Date()
+        gate?.typed()
     }
 
     /// L'elemento (una vista o un elemento d'accessibilità) sta dentro la vista? `nil` se non si risale alla sua vista.
@@ -678,6 +696,7 @@ final class GuideCoordinator: GuideHost {
             self.gate?.expectFocus("salto", mustMove: true)   // il cursore è già nel testo, ma sta per saltare sul richiamo
             self.changed()
         }
+        on(GuideAppEvents.callToNoteJump) { [weak self] _ in self?.gate?.expectFocus("salto", mustMove: true) }
         on(GuideAppEvents.readerContainerChanged) { [weak self] _ in
             self?.gate?.expectFocus("contenitore")
             self?.placePanel()
@@ -692,6 +711,17 @@ final class GuideCoordinator: GuideHost {
                 self.voiceOverFocusId = (id == "home.importa" || label == LibraryWording.importDocument) ? "home.importa" : (id ?? label)
             }
             self.changed()
+        }
+        for (begin, change, end) in [
+            (UITextField.textDidBeginEditingNotification, UITextField.textDidChangeNotification, UITextField.textDidEndEditingNotification),
+            (UITextView.textDidBeginEditingNotification, UITextView.textDidChangeNotification, UITextView.textDidEndEditingNotification),
+        ] {
+            on(begin) { [weak self] in
+                self?.editedField = $0.object as? UIView
+                self?.typed()       // VoiceOver dice che il campo è in modifica
+            }
+            on(change) { [weak self] _ in self?.typed() }
+            on(end) { [weak self] _ in self?.editedField = nil }
         }
         on(UIAccessibility.voiceOverStatusDidChangeNotification) { [weak self] _ in
             if UIAccessibility.isVoiceOverRunning { self?.meter?.prepare() }
@@ -738,6 +768,8 @@ final class GuideCoordinator: GuideHost {
             lastObservation = now
             placePanel()
             conversation?.stateChanged()
+        } else {
+            conversation?.stateIsTheSame()
         }
     }
 
@@ -918,6 +950,8 @@ enum GuideAppEvents {
     static let textSizeApplied = Notification.Name("scabo.guida.lettore.dimensione")
     /// Un salto dalla nota al testo del richiamo.
     static let noteToCallJump = Notification.Name("scabo.guida.lettore.richiamo")
+    /// Il salto contrario, dal testo che richiama alla nota.
+    static let callToNoteJump = Notification.Name("scabo.guida.lettore.nota")
     /// Il contenitore attivo del lettore è cambiato (testo, comandi, albero).
     static let readerContainerChanged = Notification.Name("scabo.guida.lettore.contenitore")
     /// L'interfaccia ha girato (lo dice la scena): col blocco della rotazione, o posando il dispositivo sul tavolo, non succede.
