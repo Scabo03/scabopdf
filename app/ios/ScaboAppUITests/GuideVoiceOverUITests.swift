@@ -78,6 +78,9 @@ final class GuideVoiceOverUITests: XCTestCase {
     /// Quanto dura il nome di un elemento: per tarare la parte essenziale (`GuideEssentialSpeech`).
     func testNameDurationsWithRealVoiceOver() throws { try runProbe("-uiTestGuideSondaDurate", report: "sonda-durate") }
 
+    /// La durata della sintesi in memoria contro quella vera di VoiceOver (`GuideSpeechMeter`).
+    func testSpeechMeterWithRealVoiceOver() throws { try runProbe("-uiTestGuideSondaVoce", report: "sonda-voce") }
+
     private func runProbe(_ argument: String, report title: String) throws {
         guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
         // Le sonde misurano, non verificano: si lanciano a mano, non a ogni suite (qualche minuto ciascuna).
@@ -204,10 +207,15 @@ final class GuideVoiceOverUITests: XCTestCase {
 
         var n: Int? = step("home.importa.istruzione", after: 0,
                            gesture: { move(until: ["Importa un documento"]) }, expected: "home.importa.conferma")
+        // Due elementi avanti, fino a un titolo; con `TEST_RUNNER_SCABO_PARAGRAFO=1` tre, fino a un paragrafo ascoltato per intero: il
+        // cancello ne misura la velocità di VoiceOver, e nei passi dopo aspetta meno.
+        let moves = ProcessInfo.processInfo.environment["SCABO_PARAGRAFO"] == "1" ? 3 : 2
         n = n.flatMap { step("lettore.scorri.istruzione", after: $0, gesture: {
             let vo = XCUIDevice.shared.voiceOverService
-            note("GESTO", "avanti"); note("VOCE", (try? vo.moveForward().utterance) ?? ""); listen(for: 1.5)
-            note("GESTO", "avanti"); note("VOCE", (try? vo.moveForward().utterance) ?? "")
+            for i in 1...moves {
+                note("GESTO", "avanti"); note("VOCE", (try? vo.moveForward().utterance) ?? "")
+                if i < moves { listen(for: 1.5) }
+            }
             return true
         }, expected: "lettore.scorri.conferma") }
         n = n.flatMap { step("lettore.zeta.istruzione", after: $0, gesture: { gesture("scrub"); return true },
@@ -251,6 +259,106 @@ final class GuideVoiceOverUITests: XCTestCase {
         XCTAssertFalse(story.contains { $0.hasPrefix("imprevisto.") }, "nessun imprevisto coi gesti giusti")
         try setVoiceOver(false)
         report("tempi-guida-voiceover")
+    }
+
+    /// Chi conosce l'app non aspetta: fa il gesto mentre la guida lo sta ancora spiegando, qualche volta sbaglia, e agisce mentre la
+    /// guida aspetta di parlare. Ogni risposta della guida deve arrivare in fondo lo stesso, e un'istruzione ormai superata non si
+    /// ridice (la voce finta dura quanto quella vera: le frasi lunghe si possono tagliare). Difetti trovati dalla prima revisione del
+    /// giro e dalla persona a caso di `GuideVoiceOverPlayTests`.
+    func testGuide_voiceOver_aHurriedPersonLosesNothing() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        try setVoiceOver(false)
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedHomeOrder", "-uiTestGuideReset", "-uiTestGuideStart", "-uiTestGuideTraccia",
+                                "-uiTestGuidePonte", "-uiTestGuideStartAfter", "10", "-uiTestGuideVoceVeloce", "-uiTestGuideVoceLenta"]
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home")
+        try setVoiceOver(true)
+        let vo = XCUIDevice.shared.voiceOverService
+
+        /// Un secondo e mezzo dopo l'inizio dell'istruzione, il gesto; poi la risposta, subito dopo il gesto (senza ridire
+        /// l'istruzione) e fino in fondo: la frase che la segue comincia solo quando è finita.
+        func hurry(_ instruction: String, after start: Int, gesture make: () -> Void, answer: String) -> Int? {
+            guard let i = waitClip(app, instruction, after: start, timeout: 180) else {
+                XCTFail("la guida non ha detto «\(instruction)»")
+                return nil
+            }
+            listen(for: 1.5)
+            make()
+            let done = history(app).count
+            guard let j = waitClip(app, answer, after: i + 1, timeout: 90) else {
+                XCTFail("dopo il gesto fatto durante l'istruzione la guida non ha detto «\(answer)»")
+                return i + 1
+            }
+            let between = history(app).prefix(j).dropFirst(done).filter { !$0.hasPrefix("fermata:") }
+            XCTAssertTrue(between.isEmpty, "fra il gesto e «\(answer)» la guida ha detto \(between)")
+            listen(for: 60) { self.history(app).count > j + 1 }
+            let after = history(app).dropFirst(j + 1)
+            XCTAssertFalse(after.contains("fermata:\(answer)"), "VoiceOver ha tagliato «\(answer)»")
+            XCTAssertFalse(after.isEmpty, "dopo «\(answer)» la guida va avanti")
+            return j + 1
+        }
+
+        var n: Int? = hurry("home.importa.istruzione", after: 0, gesture: { _ = move(until: ["Importa un documento"]) },
+                            answer: "home.importa.conferma")
+        n = n.flatMap { hurry("lettore.scorri.istruzione", after: $0, gesture: {
+            for _ in 1...2 { note("GESTO", "avanti"); note("VOCE", (try? vo.moveForward().utterance) ?? ""); listen(for: 0.8) }
+        }, answer: "lettore.scorri.conferma") }
+        // Lo scrub riuscito al secondo tentativo, mentre la guida aspetta che il volume torni dopo il primo, che ha spostato il cursore.
+        if let start = n, let i = waitClip(app, "lettore.zeta.istruzione", after: start, timeout: 180) {
+            listen(for: 1.5)
+            note("GESTO", "avanti"); note("VOCE", (try? vo.moveForward().utterance) ?? "")
+            listen(for: 2.8)
+            gesture("scrub")
+            let j = waitClip(app, "lettore.zeta.conferma", after: i + 1, timeout: 90)
+            XCTAssertNotNil(j, "dopo il secondo tentativo la guida conferma")
+            if let j {
+                listen(for: 60) { self.history(app).count > j + 1 }
+                XCTAssertFalse(history(app).dropFirst(j + 1).contains("fermata:lettore.zeta.conferma"), "VoiceOver ha tagliato la conferma")
+            }
+            n = j.map { $0 + 1 }
+        } else {
+            XCTFail("la guida non ha detto «lettore.zeta.istruzione»")
+            n = nil
+        }
+        n = n.flatMap { hurry("lettore.ritorno.istruzione", after: $0, gesture: { gesture("scrub") }, answer: "lettore.ritorno.conferma") }
+        n = n.flatMap { hurry("lettore.dimensione.istruzione", after: $0, gesture: {
+            gesture("scrub"); listen(for: 1.5)
+            _ = move(until: ["Testo più grande"])
+            gesture("attiva")
+        }, answer: "lettore.dimensione.conferma") }
+        n = n.flatMap { hurry("lettore.segnalibro.istruzione", after: $0, gesture: {
+            gesture("scrub"); listen(for: 1.5); gesture("azione-segnalibro")
+        }, answer: "lettore.segnalibro.finestra") }
+        if n != nil {
+            // La finestra è appena spiegata: Conferma, attivata un secondo e mezzo dopo averla raggiunta.
+            let start = history(app).count
+            if move(until: ["Conferma"]) { listen(for: 1.5); gesture("attiva") }
+            let j = waitClip(app, "lettore.segnalibro.conferma", after: start, timeout: 60)
+            XCTAssertNotNil(j, "il segnalibro è salvato")
+            if let j {
+                listen(for: 60) { self.history(app).count > j + 1 }
+                XCTAssertFalse(history(app).dropFirst(j + 1).contains("fermata:lettore.segnalibro.conferma"), "VoiceOver ha tagliato la conferma")
+            }
+            n = j.map { $0 + 1 }
+        }
+        n = n.flatMap { hurry("lettore.nota.istruzione", after: $0, gesture: {
+            _ = move(until: ["Questa è la nota della prima sezione", "Con VoiceOver il gesto", "Per chi vede"])
+        }, answer: "lettore.nota.trovata") }
+        if n != nil {
+            let start = history(app).count
+            gesture("azione-richiamo")
+            let j = waitClip(app, "lettore.nota.conferma", after: max(0, start - 1), timeout: 60)
+            XCTAssertNotNil(j, "il salto al richiamo è confermato")
+            n = j.map { $0 + 1 }
+        }
+        n = n.flatMap { hurry("lettore.uscita.istruzione", after: $0, gesture: {
+            gesture("scrub"); listen(for: 1.5); gesture("attiva")
+        }, answer: "lettore.uscita.conferma") }
+        XCTAssertNotNil(n, "la guida arriva alla fine")
+        note("MISURA", "storia: \(history(app).joined(separator: " > "))")
+        try setVoiceOver(false)
+        report("guida-voiceover-fretta")
     }
 
 }

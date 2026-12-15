@@ -6,8 +6,8 @@
 //  avanza solo quando il passo è davvero fatto.
 //
 //  Le regole, in breve (il perché nel referto del giro e nella decisione 47):
-//  - una frase sola per volta, in coda; ogni frase aspetta il cancello, che su iPhone e iPad lascia dire a VoiceOver la parte
-//    essenziale e poi lo zittisce (`GuideVoiceOverGateIOS`), e sul Mac si apre a turno;
+//  - una frase sola per volta, in coda; ogni frase aspetta il cancello, che su iPhone e iPad lascia dire a VoiceOver quanto serve
+//    (la parte essenziale, il testo o tutto) e poi, se serve, lo zittisce (`GuideVoiceOverGateIOS`), e sul Mac si apre a turno;
 //  - un'attività di VoiceOver (fuoco spostato, schermata cambiata…) ferma la frase in corso; un'istruzione interrotta si
 //    ridice una volta sola, quando il cancello si riapre; le conferme e gli avvisi interrotti no;
 //  - un passo è fatto quando la sua condizione sullo stato vero è vera; allora la guida conferma (aperto il cancello) e avanza;

@@ -27,6 +27,15 @@ enum GuideSilencerProbe {
     static var isRequested: Bool { CommandLine.arguments.contains("-uiTestGuideSondaZittitore") }
     /// Con `-uiTestGuideSondaDurate`: la durata dei nomi al variare di lunghezza, ruolo e suggerimento.
     static var measuresDurations: Bool { CommandLine.arguments.contains("-uiTestGuideSondaDurate") }
+    /// Con `-uiTestGuideSondaVoce`: le durate vere e quelle della sintesi in memoria (`GuideSpeechMeter`) a confronto.
+    static var measuresVoice: Bool { CommandLine.arguments.contains("-uiTestGuideSondaVoce") }
+
+    /// I testi della misura della voce: nomi, un titolo, un paragrafo, una nota con numeri e abbreviazioni.
+    static let voiceTexts = [
+        "Aiuto", "Importa un documento", "Vai al testo che richiama la nota", "Apri la guida di ScaboPDF dalle Impostazioni in fondo",
+        "Intestazione di livello 2. La prova della barca", longText,
+        "Nota 12. La ruota fece 2043 giri, cfr. p. 118 ss.; 5 anni di prove, cominciate il 1° gennaio 2026, finite il 31 dicembre 2030.",
+    ]
 
     /// Le etichette della misura delle durate: testo, tratti, suggerimento.
     static let durationLabels: [(String, UIAccessibilityTraits, String?)] = [
@@ -94,7 +103,7 @@ enum GuideSilencerProbe {
         + "e la sonda misura quanto tempo impiega e che cosa dice quando il testo è finito."
 
     static func run(in window: UIWindow) {
-        guard isRequested || measuresDurations else { return }
+        guard isRequested || measuresDurations || measuresVoice else { return }
         let cover = ProbeView(frame: window.bounds)
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         window.addSubview(cover)
@@ -104,8 +113,8 @@ enum GuideSilencerProbe {
             let sampler = AudioSampler()
             sampler.start()
             await pause(3)
-            if measuresDurations {
-                await runDurations(cover)
+            if measuresDurations || measuresVoice {
+                if measuresVoice { await runVoice(cover) } else { await runDurations(cover) }
                 finish(cover, sampler)
                 return
             }
@@ -156,6 +165,42 @@ enum GuideSilencerProbe {
             }
         }
         NotificationCenter.default.removeObserver(token)
+    }
+
+    private static let meter = GuideSpeechMeter()
+
+    /// Ogni testo due volte: VoiceOver lo dice (la durata vera sta nel suo registro), e nello stesso momento la sintesi in memoria lo
+    /// misura con la voce e la velocità della persona. La seconda volta senza la sintesi: se VoiceOver ci mette lo stesso tempo, la
+    /// sintesi non lo disturba.
+    private static func runVoice(_ view: ProbeView) async {
+        for round in 1...2 {
+            for text in voiceTexts {
+                UIAccessibility.post(notification: .layoutChanged, argument: view.other)
+                await waitFocus(view.other)
+                await waitQuiet()
+                view.name.text = text
+                view.name.accessibilityLabel = text
+                view.name.accessibilityTraits = .staticText
+                view.name.accessibilityHint = nil
+                log("voce:\(round):\(text.count)")
+                UIAccessibility.post(notification: .layoutChanged, argument: view.name)
+                await waitFocus(view.name)
+                log("voce:cursore")
+                if round == 1 {
+                    let t0 = ProcessInfo.processInfo.systemUptime
+                    meter.measure(text) { m in
+                        let ms = Int((ProcessInfo.processInfo.systemUptime - t0) * 1000)
+                        guard let m else { log("voce:sintesi:nessun-campione:\(ms)ms"); return }
+                        log(String(format: "voce:sintesi:%d caratteri:prima %.0f:suono %.0f:dopo %.0f:calcolata in %dms",
+                                   text.count, m.lead * 1000, m.voiced * 1000, m.tail * 1000, ms))
+                    }
+                }
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                let end = await announce(sentinel, [.accessibilitySpeechAnnouncementPriority: UIAccessibilityPriority.low], timeout: 60)
+                log("voce:fine:\(end)")
+                await pause(0.5)
+            }
+        }
     }
 
     private static func runCase(_ c: Case, _ view: ProbeView) async {

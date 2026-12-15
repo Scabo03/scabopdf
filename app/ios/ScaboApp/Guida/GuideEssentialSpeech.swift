@@ -7,45 +7,34 @@
 //  Che cosa è essenziale lo dice il testo dell'elemento, che è dell'app:
 //  - un elemento BREVE (un pulsante, una scheda, un titolo corto): il NOME intero, col valore se ne ha uno. Restano fuori il
 //    ruolo («pulsante», «intestazione»), le azioni e i suggerimenti, che VoiceOver dice dopo. Solo «è selezionato», della scheda di
-//    adesso, viene prima del nome, e si conta. Nel lettore il ruolo dei titoli («Intestazione di livello 2.») sta già nell'etichetta;
-//  - un BLOCCO di testo (un paragrafo, una nota): l'inizio, fino alla fine della prima frase se è corta, altrimenti fino a una
-//    parola intera. Basta per riconoscere il punto; il resto si può riascoltare quando si vuole.
+//    adesso, viene prima del nome;
+//  - un BLOCCO di testo (un paragrafo, una nota, un titolo lungo): l'inizio, fino alla fine della prima frase se è corta, altrimenti
+//    fino a una parola intera. Basta per riconoscere il punto; il resto si può riascoltare quando si vuole. Nel lettore il ruolo dei
+//    titoli sta nell'etichetta («Intestazione di livello 2.») e da solo non dice dove si è: l'inizio si conta dopo.
 //
-//  Quanto dura lo dà il numero di caratteri alla velocità di VoiceOver (`GuideVoiceOverGateIOS`, che la misura quando può). Misure
-//  con VoiceOver vero a velocità di serie (simulatore iPad, iOS 27, sonda `GuideSilencerProbe`, 15 dicembre 2026), dall'arrivo
-//  del cursore: un nome dura 0,38 s più i suoi caratteri a 17,7 al secondo (20 caratteri: 1,52 s); poi una pausa di mezzo secondo, e
-//  il ruolo («Pulsante») finisce 0,93 s dopo il nome; il suggerimento viene dopo un'altra pausa, quasi un secondo.
+//  Quanto dura lo misura `GuideSpeechMeter`, con la voce e la velocità della persona.
 //
 
+import ScaboCore
 import UIKit
 
 struct GuideEssentialSpeech: Equatable {
 
-    /// I caratteri che VoiceOver dice per primi e che la guida gli lascia dire.
-    let characters: Int
-    /// L'elemento è breve: si dice il nome intero.
+    /// Tutto il testo dell'elemento come lo dice VoiceOver («è selezionato» se lo è, l'etichetta, il valore), senza il ruolo, le azioni
+    /// e i suggerimenti, che vengono dopo.
+    let text: String
+    /// La parte che la guida gli lascia dire: il nome intero, o l'inizio del blocco.
+    let essential: String
+    /// L'elemento è breve: la parte essenziale è il nome intero.
     let isName: Bool
-    /// Tutto il testo dell'elemento (etichetta e valore, con «è selezionato» davanti se c'è), senza ruolo, azioni e suggerimenti.
-    let allCharacters: Int
-    /// I caratteri dell'etichetta (per misurare la velocità di VoiceOver quando l'elemento viene letto per intero).
-    let labelCharacters: Int
 
     /// Fino a questa lunghezza (etichetta e valore) un elemento è un nome.
     static let nameLimit = 60
     /// L'inizio di un blocco: la prima frase, se finisce in questa fascia di caratteri; altrimenti l'ultima parola intera prima del
-    /// limite (cinque o sei parole; a velocità di serie VoiceOver ne dice una o due di più, perché la velocità è prudente).
+    /// limite (cinque o sei parole).
     static let openingRange = 15...30
-    /// La pausa di VoiceOver fra una parte e l'altra (mezzo secondo), in caratteri alla sua velocità: così segue la velocità.
-    static let pauseCharacters = 8
-    /// «è selezionato», detto prima del nome (la scheda di adesso), con la sua pausa.
-    static let selectedPrefixCharacters = 13 + pauseCharacters
-
-    init(characters: Int, isName: Bool, allCharacters: Int, labelCharacters: Int) {
-        self.characters = characters
-        self.isName = isName
-        self.allCharacters = allCharacters
-        self.labelCharacters = labelCharacters
-    }
+    /// «è selezionato», detto prima del nome (la scheda di adesso).
+    static let selectedPrefix = "è selezionato, "
 
     /// Dall'elemento che ha il cursore di VoiceOver.
     init(element: NSObject) {
@@ -53,26 +42,29 @@ struct GuideEssentialSpeech: Equatable {
     }
 
     init(label: String?, value: String?, traits: UIAccessibilityTraits) {
-        let label = (label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let value = (value ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let spoken = [label, value].filter { !$0.isEmpty }.joined(separator: ", ")
-        let prefix = traits.contains(.selected) ? Self.selectedPrefixCharacters : 0
-        let isName = spoken.count <= Self.nameLimit
-        self.init(characters: prefix + (isName ? spoken.count : Self.openingLength(of: spoken)), isName: isName,
-                  allCharacters: prefix + spoken.count, labelCharacters: label.count)
+        let name = [label, value].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            .joined(separator: ", ")
+        let prefix = traits.contains(.selected) ? Self.selectedPrefix : ""
+        text = prefix + name
+        isName = name.count <= Self.nameLimit
+        essential = prefix + (isName ? name : Self.opening(of: name))
     }
 
-    /// Quanti caratteri dell'inizio di un blocco si lasciano dire.
-    static func openingLength(of text: String) -> Int {
-        let head = text.prefix(openingRange.upperBound)
+    /// L'inizio di un blocco.
+    static func opening(of text: String) -> String {
+        let qualifier = headingQualifiers.first { text.hasPrefix($0) } ?? ""
+        let rest = text.dropFirst(qualifier.count)
+        let head = rest.prefix(openingRange.upperBound)
         // La fine della prima frase, se cade nella fascia.
-        for (i, c) in head.enumerated() where i + 1 >= openingRange.lowerBound && ".:;!?".contains(c) {
-            return i + 1
+        if let end = head.enumerated().first(where: { $0.offset + 1 >= openingRange.lowerBound && ".:;!?".contains($0.element) }) {
+            return qualifier + head.prefix(end.offset + 1)
         }
         // Altrimenti l'ultima parola intera.
-        if let space = head.lastIndex(where: { $0.isWhitespace }) {
-            return head.distance(from: head.startIndex, to: space)
-        }
-        return head.count
+        guard head.count < rest.count, let space = head.lastIndex(where: \.isWhitespace) else { return qualifier + head }
+        return qualifier + head[..<space]
     }
+
+    /// Il ruolo dei titoli del lettore, detto nell'etichetta davanti al testo.
+    private static let headingQualifiers = ["HEADING_1", "HEADING_2", "HEADING_3", "HEADING_4", "ARTICLE_HEADER"]
+        .map { ReadingSpeech.headingQualifier(for: $0) + " " }
 }

@@ -1983,13 +1983,16 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     frasi che infantilizzano. Le regole:
     - **la voce della guida e VoiceOver non si sovrappongono mai**. La guida va a passi: parla, aspetta l'azione, verifica lo stato vero
       dell'app (per la dimensione del testo la fine vera della reimpaginazione) e conferma. Sull'iPhone e sull'iPad **le frasi della guida
-      hanno la precedenza sulla coda di VoiceOver** (decisione del maintainer, 15 dicembre 2026, dopo la prova della build 71): a passo fatto
-      la guida lascia a VoiceOver la parte essenziale di ciò che sta dicendo, cioè il nome dell'elemento appena raggiunto o l'inizio del
-      blocco, di cui calcola la durata dal testo dell'elemento; poi lo zittisce con un annuncio muto ad alta priorità e parla, a volume
-      pieno. Se una finestra, un contenitore o un salto stanno per spostare il cursore, prima lo aspetta, per non essere tagliata dal nuovo
-      elemento. Dove il passo chiede di ascoltare (avanzare nel testo, la nota col suo suono) il testo si sente tutto: al più si taglia la
-      coda delle azioni e dei suggerimenti, quando si sa a che velocità parla VoiceOver.
-      Un gesto nuovo della persona ridà la precedenza a VoiceOver: la guida si ferma, e un'istruzione interrotta si ridice una volta. Sul
+      hanno la precedenza sulla coda di VoiceOver** (decisione del maintainer, 15 dicembre 2026, dopo la prova della build 71): quando la
+      guida risponde a qualcosa di appena successo (un passo fatto, un errore riconosciuto, una finestra aperta) lascia a VoiceOver la
+      parte essenziale di ciò che sta dicendo, cioè il nome dell'elemento appena raggiunto o l'inizio del blocco, misurata con la voce e
+      la velocità della persona; poi lo zittisce con un annuncio muto ad alta priorità e parla, a volume pieno. Se una finestra, un
+      contenitore o un salto stanno per spostare il cursore, prima lo aspetta, per non essere tagliata dal nuovo elemento. Dove il passo
+      chiede di ascoltare (avanzare nel testo, la nota col suo suono) il testo si sente tutto, e si taglia solo la coda delle azioni e dei
+      suggerimenti. **Un gesto nuovo della persona ridà la precedenza a VoiceOver**: la guida si ferma, e un'istruzione interrotta si
+      ridice una volta, quando VoiceOver ha finito tutto; non si ridice se intanto è superata (chi è già sulla nota non risente
+      «muoviti fino a una nota»). Lo stesso per i promemoria e per il testo del riquadro letto con VoiceOver. Un limite: VoiceOver non
+      avvisa l'app quando la persona sfoglia le azioni di un elemento, e una frase può cominciare sopra il loro nome. Sul
       Mac, dove nessuna notifica dice quando VoiceOver ha finito, con VoiceOver la guida parla **a turni**: quando la persona preme
       «Ascolta» nella finestra della guida; a fatto compiuto in un'altra finestra l'avviso lo dice VoiceOver stesso, in coda; senza VoiceOver
       la guida parla da sé;

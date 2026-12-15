@@ -43,6 +43,8 @@ final class GuideCoordinator: GuideHost {
 
     private(set) var engine: GuideEngine?
     private var gate: GuideVoiceOverGateIOS?
+    /// A chi tocca la parola, fra la guida e VoiceOver.
+    private var conversation: GuideConversation?
     private let player = GuideAudioPlayer()
     let panel = GuidePanelView()
     private weak var window: UIWindow?
@@ -80,7 +82,7 @@ final class GuideCoordinator: GuideHost {
     }
 
     private init() {
-        panel.onRepeat = { [weak self] in self?.engine?.handle(.repeatRequested) }
+        panel.onRepeat = { [weak self] in self?.conversation?.repeatRequested() }
         panel.onExit = { [weak self] in self?.exitRequested() }
         player.willPlay = { GuideCoordinator.prepareAudioSession() }
     }
@@ -195,7 +197,12 @@ final class GuideCoordinator: GuideHost {
     private func makeEngine() -> GuideEngine {
         let copione = (try? Copione.bundled()) ?? Copione(clips: [])
         self.copione = copione
-        let gate = GuideVoiceOverGateIOS()
+        // Quanto dura ciò che VoiceOver dice, con la voce e la velocità della persona (`GuideSpeechMeter`).
+        let meter = GuideSpeechMeter()
+        if UIAccessibility.isVoiceOverRunning { meter.prepare() }
+        var environment = GuideVoiceOverGateIOS.Environment()
+        environment.measure = { text, done in meter.measure(text) { done($0?.spoken) } }
+        let gate = GuideVoiceOverGateIOS(environment: environment)
         gate.trace = { [weak self] in self?.trace("cancello:\($0)") }
         self.gate = gate
         var inner: GuideSpeaker = player
@@ -210,7 +217,6 @@ final class GuideCoordinator: GuideHost {
             if event.hasPrefix("voce:fermata:") { self?.appendToTestHistory("fermata:" + event.dropFirst("voce:fermata:".count)) }
             #endif
         }
-        tap.onEnd = { [weak gate] in gate?.guideSpeechEnded() }
         speakerTap = tap
         let engine = GuideEngine(copione: copione, platform: platform, voiceOver: UIAccessibility.isVoiceOverRunning,
                                  host: self, speaker: tap, gate: gate)
@@ -220,12 +226,9 @@ final class GuideCoordinator: GuideHost {
             engine.timing.helpAfter = 6
         }
         #endif
-        gate.onActivity = { [weak engine] in engine?.handle(.voiceOverActivity) }
-        // Le frasi della guida hanno la precedenza sulla coda di VoiceOver (decisione del maintainer, 15 dicembre 2026), ma dove il
-        // passo chiede di ascoltare il testo non si taglia il testo.
-        gate.listensToText = { [weak engine] in
-            guard let engine else { return false }
-            return Self.listensToText(step: engine.currentStepId, clip: engine.queuedClipIds.first)
+        // Il testo del riquadro porta l'identificatore «guida.testo…», nella Home e fra i comandi del lettore.
+        conversation = GuideConversation(engine: engine, gate: gate, speaker: tap, platform: platform) { [weak self] in
+            self?.voiceOverFocusId?.hasPrefix("guida.testo") == true
         }
         gate.isFocusCurrent = { [weak self] in self?.voiceOverFocusIsCurrent() ?? true }
         self.engine = engine
@@ -233,17 +236,6 @@ final class GuideCoordinator: GuideHost {
         startObserving()
         placePanel()
         return engine
-    }
-
-    /// I passi dove la persona deve sentire il testo: avanzare nel testo («ascolta»), e la nota, col suono all'inizio dell'elemento e
-    /// il suo testo. Lì la guida aspetta che VoiceOver l'abbia letto, poi zittisce solo la coda (azioni e suggerimenti). Dopo il
-    /// salto al richiamo il suono della nota è già passato, e vale la precedenza.
-    static func listensToText(step: String?, clip: String?) -> Bool {
-        switch step {
-        case "lettore.scorri": return true
-        case "lettore.nota": return clip != "lettore.nota.conferma"
-        default: return false
-        }
     }
 
     /// Il cursore di VoiceOver è dentro la schermata in primo piano (e, nel lettore, dentro il contenitore attivo)? Se no,
@@ -423,6 +415,7 @@ final class GuideCoordinator: GuideHost {
         removePanel()
         player.stop()
         engine = nil
+        conversation = nil
         gate?.cancel()
         gate = nil
         trace("guida:fine")
@@ -506,11 +499,11 @@ final class GuideCoordinator: GuideHost {
     /// «Esci dalla guida»: la conferma; poi, se c'è qualcosa da scegliere, le scelte.
     private func exitRequested() {
         guard isActive, engine?.state == .running, let presenter = topmostController else { return }
-        engine?.hold()   // la voce si ferma mentre la persona decide, e nulla riparte finché non ha deciso
+        conversation?.hold()   // la voce si ferma mentre la persona decide, e nulla riparte finché non ha deciso
         GuideTextScreen.present(GuideExitScreen { [weak self] exit in
             guard let self, let engine = self.engine else { return }
             guard exit else {
-                engine.release()   // la frase fermata riparte per intero
+                self.conversation?.release()   // la frase fermata riparte per intero
                 return
             }
             if self.needsChoices(snapshot: self.snapshot), let presenter = self.topmostController {
@@ -526,7 +519,7 @@ final class GuideCoordinator: GuideHost {
     /// Il tocco magico (due tocchi con due dita), dalla finestra della scena: solo a guida in corso.
     func handleMagicTap() -> Bool {
         guard isActive else { return false }
-        engine?.handle(.magicTap)
+        conversation?.magicTap()
         return true
     }
 
@@ -662,15 +655,15 @@ final class GuideCoordinator: GuideHost {
                 self.engine?.noteSnapshot("dimensioneGuida", String(passi))
             }
             // La reimpaginazione ferma la guida, se parla. Dopo il tocco su «Testo più grande» VoiceOver non dice niente di nuovo
-            // (finisce il suggerimento del pulsante: misurato nel simulatore, 15 dicembre 2026), quindi non c'è parte essenziale da
-            // aspettare; se il cursore si sposta, arriva con la sua notifica.
-            self.gate?.noteActivity("reimpaginazione", essential: 0)
+            // (finisce il suggerimento del pulsante: misurato nel simulatore, 15 dicembre 2026); se il cursore si sposta, arriva con la
+            // sua notifica.
+            self.gate?.noteActivity("reimpaginazione", speaks: false)
             self.changed()
         }
         on(GuideAppEvents.noteToCallJump) { [weak self] _ in
             guard let self else { return }
             self.noteToCallJumps += 1
-            self.gate?.expectFocus("salto")   // il cursore è già nel testo, ma sta per saltare sul richiamo
+            self.gate?.expectFocus("salto", mustMove: true)   // il cursore è già nel testo, ma sta per saltare sul richiamo
             self.changed()
         }
         on(GuideAppEvents.readerContainerChanged) { [weak self] _ in
@@ -723,6 +716,7 @@ final class GuideCoordinator: GuideHost {
         guard let engine, engine.state == .running else { return }
         let now = observe()
         if now != lastObservation {
+            if now.screen != lastObservation?.screen { gate?.screenChanged() }
             lastObservation = now
             placePanel()
             engine.handle(.stateChanged)
@@ -914,12 +908,24 @@ enum GuideAppEvents {
 final class GuideSpeakerTap: GuideSpeaker {
     let inner: GuideSpeaker
     var log: ((String) -> Void)?
+    /// La guida comincia una frase.
+    var onStart: (() -> Void)?
     /// La frase è finita o è stata fermata: lo sa il cancello, prima che il motore chieda la frase dopo.
     var onEnd: (() -> Void)?
+    /// Frase superata: in coda ce n'è una più nuova (`GuideFloor`). Non si dice, e il motore passa avanti.
+    var isOutdated: ((String) -> Bool)?
     init(inner: GuideSpeaker) { self.inner = inner }
     var isPlaying: Bool { inner.isPlaying }
     func play(_ clip: ResolvedClip, finished: @escaping (Bool) -> Void) {
+        let name = clip.clipId.hasSuffix(Copione.firstMentionSuffix) ? String(clip.clipId.dropLast(Copione.firstMentionSuffix.count)) : clip.clipId
+        if isOutdated?(name) == true {
+            log?("voce:superata:\(clip.clipId)")
+            onEnd?()
+            finished(false)   // non detta: lo scrub che la frase nomina non conta come nominato
+            return
+        }
         log?("voce:inizio:\(clip.clipId)")
+        onStart?()
         inner.play(clip) { [weak self] ok in
             self?.log?("voce:\(ok ? "fine" : "fermata"):\(clip.clipId)")
             self?.onEnd?()
