@@ -76,7 +76,7 @@ final class GuideUITests: XCTestCase {
         app.press("=", .command)
     }
 
-    private func escape(_ app: XCUIApplication) { app.press(".", .command) }
+    private func escape(_ app: XCUIApplication) { app.pressEscape() }
 
     @available(iOS 27.0, *)
     private func voiceOver(_ on: Bool) throws {

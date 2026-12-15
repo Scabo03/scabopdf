@@ -12,9 +12,10 @@
 //  sistema del simulatore (iPad iOS 26.5, 72 riprese): coi comandi registrati prima di ⌘+, arrivato 58 volte su 58; non registrati,
 //  perso 14 su 14, a SpringBoard. Una tastiera vera resta collegata, e i suoi collegamenti non durano due decimi di secondo.
 //
-//  La cura: l'app dice quale tasto ha ricevuto e quante volte UIKit le ha chiesto i comandi (`ScaboWindow`, con `-uiTestTasti`). Il
-//  riscaldamento si ripete finché UIKit li chiede; una combinazione si ribatte solo se l'app non l'ha vista. Un difetto vero resta
-//  visibile: se il tasto arriva e il comando non parte, cade la prova; se i comandi dell'app non si registrano mai, si cade qui.
+//  La cura: l'app dice quali tasti ha ricevuto e quante volte UIKit le ha chiesto i comandi (`ScaboWindow`, con `-uiTestTasti`). Il
+//  riscaldamento si ripete finché UIKit li chiede. La prima combinazione dopo un lancio, se l'app non l'ha vista, si ribatte, e il
+//  registro della prova lo dice (righe «TASTI|»). Ricevuta quella, i comandi sono registrati e ogni combinazione persa è un errore della
+//  prova: un difetto vero dell'app non si nasconde dietro una ribattuta. Se il tasto arriva e il comando non parte, cade la prova.
 //
 
 import XCTest
@@ -24,18 +25,29 @@ extension XCUIApplication {
     /// L'argomento di lancio che fa dire all'app che cosa sa della tastiera.
     static let reportsKeysArgument = "-uiTestTasti"
 
-    /// Batte una combinazione e aspetta che l'app l'abbia ricevuta coi suoi modificatori; altrimenti la ribatte, al più cinque volte.
+    /// Esc. Si batte Comando-punto, e il sistema consegna all'app il tasto Esc, senza modificatori (misurato).
     @discardableResult
-    func press(_ key: String, _ modifiers: XCUIElement.KeyModifierFlags, file: StaticString = #filePath, line: UInt = #line) -> Bool {
+    func pressEscape(file: StaticString = #filePath, line: UInt = #line) -> Bool {
+        press(".", .command, arrivingAs: [], file: file, line: line)
+    }
+
+    /// Batte una combinazione e aspetta che l'app l'abbia ricevuta coi suoi modificatori. Solo finché l'app non ne ha ricevuta nessuna
+    /// dopo il lancio si ribatte, al più cinque volte.
+    @discardableResult
+    func press(_ key: String, _ modifiers: XCUIElement.KeyModifierFlags, arrivingAs arrived: XCUIElement.KeyModifierFlags? = nil,
+               file: StaticString = #filePath, line: UInt = #line) -> Bool {
+        let isFirst = (keyReport?.combinations ?? 0) == 0
+        if isFirst { warmUpKeyboard(file: file, line: line) }
         // I modificatori di XCTest e quelli di UIKit sono gli stessi, sedici posti più in là.
-        let expected = Int(modifiers.rawValue) << 16
-        for attempt in 1...5 {
+        let expected = Int((arrived ?? modifiers).rawValue) << 16
+        for attempt in 1...(isFirst ? 5 : 1) {
             let before = keyReport?.received ?? 0
             typeKey(key, modifierFlags: modifiers)
             if waitForKeys({ $0.received > before && $0.modifiers == expected }) { return true }
-            print("TASTI|«\(key)» non è arrivato all'app (tentativo \(attempt))")
+            let seen = keyReport.map { "ricevuti \($0.received), combinazioni \($0.combinations), modificatori \($0.modifiers), comandi chiesti \($0.commandRequests)" }
+            print("TASTI|«\(key)» non è arrivato all'app (tentativo \(attempt)); prima ricevuti \(before), adesso \(seen ?? "nulla")")
         }
-        XCTFail("«\(key)» non arriva all'app: \(Self.advice)", file: file, line: line)
+        XCTFail("«\(key)» non arriva all'app\(isFirst ? ": \(Self.advice)" : ", che pure ne aveva già ricevute")", file: file, line: line)
         return false
     }
 
@@ -61,13 +73,13 @@ extension XCUIApplication {
         return false
     }
 
-    private struct KeyReport { var received, modifiers, commandRequests: Int }
+    private struct KeyReport { var received, combinations, modifiers, commandRequests: Int }
 
     /// Che cosa l'app sa della tastiera; `nil` finché non è successo nulla.
     private var keyReport: KeyReport? {
         let parts = (windows.firstMatch.value as? String ?? "").split(separator: "|")
-        guard parts.count == 4, parts[0] == "tasti", let received = Int(parts[1]), let modifiers = Int(parts[2]),
-              let requests = Int(parts[3]) else { return nil }
-        return KeyReport(received: received, modifiers: modifiers, commandRequests: requests)
+        guard parts.count == 5, parts[0] == "tasti", let received = Int(parts[1]), let combinations = Int(parts[2]),
+              let modifiers = Int(parts[3]), let requests = Int(parts[4]) else { return nil }
+        return KeyReport(received: received, combinations: combinations, modifiers: modifiers, commandRequests: requests)
     }
 }

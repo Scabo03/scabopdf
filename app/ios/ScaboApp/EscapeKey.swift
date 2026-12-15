@@ -56,11 +56,14 @@ final class ScaboWindow: UIWindow {
 
     #if DEBUG
     /// Solo per le prove d'interfaccia, con l'argomento `-uiTestTasti`: che cosa l'app sa della tastiera, nel valore d'accessibilità della
-    /// finestra («tasti|ricevuti|modificatori dell'ultimo|volte che UIKit ha chiesto i comandi»). La prova deve sapere se il tasto che ha
-    /// battuto è arrivato o se il sistema l'ha dato a un altro processo: `KeyTyping.swift`, fra le prove, dice perché succede.
+    /// finestra («tasti|ricevuti|di cui combinazioni|modificatori dell'ultimo|volte che UIKit ha chiesto i comandi»). La prova deve sapere
+    /// se il tasto che ha battuto è arrivato o se il sistema l'ha dato a un altro processo: `KeyTyping.swift`, fra le prove, dice perché
+    /// succede.
     private static let reportsKeys = CommandLine.arguments.contains("-uiTestTasti")
-    private var keyReport = (received: 0, modifiers: 0, commandRequests: 0) {
-        didSet { accessibilityValue = "tasti|\(keyReport.received)|\(keyReport.modifiers)|\(keyReport.commandRequests)" }
+    private var keyReport = (received: 0, combinations: 0, modifiers: 0, commandRequests: 0) {
+        didSet {
+            accessibilityValue = "tasti|\(keyReport.received)|\(keyReport.combinations)|\(keyReport.modifiers)|\(keyReport.commandRequests)"
+        }
     }
 
     override func sendEvent(_ event: UIEvent) {
@@ -68,7 +71,9 @@ final class ScaboWindow: UIWindow {
             // Da `keyboardLeftControl` in poi sono i modificatori da soli.
             for case let key? in presses.filter({ $0.phase == .began }).map(\.key)
             where key.keyCode.rawValue < UIKeyboardHIDUsage.keyboardLeftControl.rawValue {
-                keyReport.modifiers = key.modifierFlags.intersection([.shift, .control, .alternate, .command]).rawValue
+                let modifiers = key.modifierFlags.intersection([.shift, .control, .alternate, .command])
+                keyReport.modifiers = modifiers.rawValue
+                if !modifiers.subtracting(.shift).isEmpty { keyReport.combinations += 1 }
                 keyReport.received += 1
             }
         }
