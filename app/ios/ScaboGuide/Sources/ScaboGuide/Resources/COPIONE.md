@@ -46,8 +46,8 @@ Le scelte di scrittura (dal maintainer, 14 dicembre 2026):
   raggiunto, o l'inizio del blocco di testo; poi la guida lo zittisce e parla, senza aspettare le azioni e i suggerimenti. Dove il
   passo chiede di ascoltare (`lettore.scorri.conferma`, `lettore.nota.trovata`) VoiceOver legge prima tutto il testo. Un'istruzione
   interrotta da un gesto torna una volta, quando VoiceOver ha finito tutto, e non torna se il suo traguardo è già raggiunto; i
-  promemoria aspettano allo stesso modo. Sul Mac la guida parla quando si preme Ascolta. Le frasi si scrivono tenendone conto: chi
-  ascolta ha appena sentito il nome dell'elemento, e la guida può chiamarlo «questo».
+  promemoria aspettano allo stesso modo. Sul Mac, con VoiceOver acceso, la guida parla quando si preme Ascolta. Le frasi si scrivono
+  tenendone conto: chi ascolta ha appena sentito il nome dell'elemento, e la guida può chiamarlo «questo».
 - Stabilità della voce (lo strumento di generazione la sceglie dal nome della frase): 0,25 per il saluto e la chiusura
   (`benvenuto.saluto`, `fine.riepilogo`, `fine.saluto`), 0,35 per le conferme (i nomi che finiscono con `.conferma`, e
   `importa.aperto`), 0,5 per tutto il resto (istruzioni, promemoria, aiuti, imprevisti). Una versione `.prima` ha la

@@ -11,8 +11,8 @@
 //  Misurato con VoiceOver vero nel simulatore dell'iPad (iOS 27, sonda `GuideSilencerProbe.runVoice`, 15 dicembre 2026), sette testi da
 //  5 a 179 caratteri, due volte ciascuno: VoiceOver finisce dopo la durata calcolata di 43 ms (mediana) alla velocità di serie, 61 all'82
 //  per cento, 198 al 31 per cento; una quarantina sono la conferma con cui si misura. La sintesi ci mette 30-110 ms (mezzo secondo la
-//  prima volta) e non cambia il parlato di VoiceOver. Una voce che VoiceOver ha e le app no potrebbe durare diversamente: per questo
-//  dove il testo si deve sentire tutto il cancello tiene un margine in proporzione.
+//  prima volta) e non cambia il parlato di VoiceOver. Una voce che VoiceOver ha e le app no potrebbe durare diversamente: per questo il
+//  cancello aggiunge un margine in proporzione.
 //
 
 import AVFoundation
@@ -30,46 +30,73 @@ final class GuideSpeechMeter {
     }
 
     private let synthesizer = AVSpeechSynthesizer()
+    /// I testi che aspettano il loro turno: due sintesi insieme si mescolano i campioni (trovato dalla revisione del giro).
+    private var waiting: [(text: String, completion: @MainActor (Measure?) -> Void)] = []
+    /// La sintesi in corso.
+    private var current: Ending?
 
     /// Carica la voce prima che serva (la prima sintesi ci mette mezzo secondo, le altre qualche centesimo).
     func prepare() { measure("Guida") { _ in } }
 
     /// Misura `text`; `completion` arriva sul filo principale, con `nil` se il sistema non dà campioni.
     func measure(_ text: String, completion: @escaping @MainActor (Measure?) -> Void) {
+        waiting.append((text, completion))
+        if current == nil { next() }
+    }
+
+    private func next() {
+        guard !waiting.isEmpty else { return }
+        let (text, completion) = waiting.removeFirst()
         let utterance = AVSpeechUtterance(string: text)
         utterance.prefersAssistiveTechnologySettings = true
         let samples = Samples()
-        synthesizer.write(utterance) { buffer in
-            guard let result = samples.add(buffer) else { return }
-            DispatchQueue.main.async { MainActor.assumeIsolated { completion(result.measure) } }
+        let ending = Ending { [weak self] isComplete in
+            let measure = isComplete ? samples.measure : nil
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self?.current = nil
+                    completion(measure)
+                    if self?.current == nil { self?.next() }
+                }
+            }
         }
+        current = ending
+        synthesizer.delegate = ending   // il sintetizzatore lo tiene con un riferimento debole
+        synthesizer.write(utterance) { samples.add($0) }
     }
 
-    /// I campioni arrivano a pezzi, su un filo del sistema; l'ultimo pezzo è vuoto.
-    private final class Samples: @unchecked Sendable {
+    /// La fine di una sintesi. Un testo lungo arriva in più parti, e ognuna si chiude con un pezzo vuoto (misurato: 408 caratteri, due
+    /// parti uguali): il pezzo vuoto non dice che il testo è finito, il delegato sì.
+    private nonisolated final class Ending: NSObject, AVSpeechSynthesizerDelegate, Sendable {
+        private let done: @Sendable (_ isComplete: Bool) -> Void
+        init(_ done: @escaping @Sendable (Bool) -> Void) { self.done = done }
+        func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) { done(true) }
+        func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) { done(false) }
+    }
+
+    /// I campioni di un testo, che arrivano a pezzi su un filo del sistema.
+    private nonisolated final class Samples: @unchecked Sendable {
         private let lock = NSLock()
         private var rate: Double = 0
         private var total = 0
         private var last: Int?
-        private var done = false
 
-        struct Result: Sendable { var measure: Measure? }
-
-        /// `nil` finché il testo non è finito.
-        func add(_ buffer: AVAudioBuffer) -> Result? {
-            lock.lock()
-            defer { lock.unlock() }
-            guard !done else { return nil }
-            guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength > 0 else {
-                done = true
-                guard rate > 0, let last else { return Result(measure: nil) }
-                return Result(measure: Measure(spoken: Double(last + 1) / rate, silence: Double(total - last - 1) / rate))
+        func add(_ buffer: AVAudioBuffer) {
+            guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength > 0 else { return }
+            lock.withLock {
+                rate = pcm.format.sampleRate
+                let count = Int(pcm.frameLength)
+                if let i = (0..<count).last(where: { Self.isAudible(pcm, $0) }) { last = total + i }
+                total += count
             }
-            rate = pcm.format.sampleRate
-            let count = Int(pcm.frameLength)
-            if let i = (0..<count).last(where: { Self.isAudible(pcm, $0) }) { last = total + i }
-            total += count
-            return nil
+        }
+
+        /// La durata di ciò che è arrivato finora; `nil` se non si è sentito niente.
+        var measure: Measure? {
+            lock.withLock {
+                guard rate > 0, let last else { return nil }
+                return Measure(spoken: Double(last + 1) / rate, silence: Double(total - last - 1) / rate)
+            }
         }
 
         /// Un campione oltre 0,005, dove 1 è il massimo (circa -46 dB): i silenzi della sintesi sono zero o quasi.

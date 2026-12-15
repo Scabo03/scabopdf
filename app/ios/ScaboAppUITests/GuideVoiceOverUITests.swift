@@ -150,18 +150,42 @@ final class GuideVoiceOverUITests: XCTestCase {
                                              CFNotificationName("com.scabo.scabopdf.guida.ponte.\(command)" as CFString), nil, nil, true)
     }
 
-    /// Avanza finché VoiceOver dice un elemento che contiene una delle parole; la mossa decisiva è annotata prima di farla.
+    /// L'ultimo elemento raggiunto: come comincia ciò che VoiceOver ne dice (l'interfaccia delle prove ne dà i primi 64 caratteri), e
+    /// l'istante della mossa.
+    private var lastMove: (speech: String, at: Date) = ("", .distantPast)
+
+    /// Un elemento avanti, annotato prima di farlo.
+    @available(iOS 27.0, *)
+    @discardableResult
+    private func forward() -> String {
+        note("GESTO", "avanti")
+        let at = Date()
+        let said = (try? XCUIDevice.shared.voiceOverService.moveForward().utterance) ?? ""
+        note("VOCE", said)
+        lastSpeech = said
+        lastMove = (said, at)
+        return said
+    }
+
+    /// Avanza finché VoiceOver dice un elemento che contiene una delle parole.
     @available(iOS 27.0, *)
     private func move(until words: [String], max: Int = 40) -> Bool {
-        let vo = XCUIDevice.shared.voiceOverService
         for _ in 0..<max {
-            note("GESTO", "avanti")
-            let said = (try? vo.moveForward().utterance) ?? ""
-            note("VOCE", said)
-            lastSpeech = said
-            if words.contains(where: { said.contains($0) }) { return true }
+            let said = forward()
+            if words.contains(where: said.contains) { return true }
         }
         return false
+    }
+
+    /// Dove il passo chiede di ascoltare, la guida ha aspettato tutto il testo dell'ultimo elemento raggiunto? Di serie VoiceOver fa 17,7
+    /// caratteri al secondo (misurato): a più di venti non può averlo letto.
+    private func assertHadTimeToRead(_ app: XCUIApplication, before clip: String, saidAt: Date) {
+        let start = String(lastMove.speech.prefix(40))
+        let length = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch.label.count
+        let elapsed = saidAt.timeIntervalSince(lastMove.at)
+        note("MISURA", "ascolto \(clip): \(length) caratteri, \(String(format: "%.1f", elapsed)) s")
+        XCTAssertGreaterThan(length, 0, "l'elemento «\(start)»")
+        XCTAssertGreaterThan(elapsed, Double(length) / 20, "VoiceOver non ha potuto leggere tutti i \(length) caratteri prima di «\(clip)»")
     }
 
     /// La guida intera con VoiceOver vero, un gesto giusto per passo. Dopo ogni gesto la frase della guida deve arrivare, e arrivare in
@@ -182,8 +206,8 @@ final class GuideVoiceOverUITests: XCTestCase {
         try setVoiceOver(true)
         note("MISURA", "voce \(realVoice ? "vera" : "finta")")
 
-        /// Aspetta l'istruzione, la lascia finire, poi fa il gesto e aspetta la frase attesa.
-        func step(_ instruction: String, after start: Int, gesture make: () -> Bool, expected: String) -> Int? {
+        /// Aspetta l'istruzione, la lascia finire, poi fa il gesto e aspetta la frase attesa. `listens`: il passo chiede di ascoltare.
+        func step(_ instruction: String, after start: Int, listens: Bool = false, gesture make: () -> Bool, expected: String) -> Int? {
             guard let i = waitClip(app, instruction, after: start, timeout: 180) else {
                 XCTFail("la guida non ha detto l'istruzione «\(instruction)»")
                 return nil
@@ -195,19 +219,21 @@ final class GuideVoiceOverUITests: XCTestCase {
                 XCTFail("dopo il gesto giusto la guida non ha detto «\(expected)»")
                 return i + 1
             }
+            let saidAt = Date()
             XCTAssertTrue(heardToTheEnd(app, expected, at: j), "VoiceOver ha tagliato «\(expected)»")
+            if listens { assertHadTimeToRead(app, before: expected, saidAt: saidAt) }
             return j + 1
         }
 
         var n: Int? = step("home.importa.istruzione", after: 0,
                            gesture: { move(until: ["Importa un documento"]) }, expected: "home.importa.conferma")
-        // Due elementi avanti, fino a un titolo; con `TEST_RUNNER_SCABO_PARAGRAFO=1` tre, fino a un paragrafo ascoltato per intero: il
-        // cancello ne misura la velocità di VoiceOver, e nei passi dopo aspetta meno.
-        let moves = ProcessInfo.processInfo.environment["SCABO_PARAGRAFO"] == "1" ? 3 : 2
-        n = n.flatMap { step("lettore.scorri.istruzione", after: $0, gesture: {
-            let vo = XCUIDevice.shared.voiceOverService
+        // Tre elementi avanti, fino a un paragrafo di quasi quattrocento caratteri, che si deve sentire tutto (nel giro la durata dei
+        // testi lunghi era misurata a metà, e il paragrafo veniva tagliato). Con `TEST_RUNNER_SCABO_TITOLO=1` due, fino a un titolo: per
+        // confrontare i tempi con le misure fatte sulla build 71.
+        let moves = ProcessInfo.processInfo.environment["SCABO_TITOLO"] == "1" ? 2 : 3
+        n = n.flatMap { step("lettore.scorri.istruzione", after: $0, listens: true, gesture: {
             for i in 1...moves {
-                note("GESTO", "avanti"); note("VOCE", (try? vo.moveForward().utterance) ?? "")
+                forward()
                 if i < moves { listen(for: 1.5) }
             }
             return true
@@ -239,7 +265,7 @@ final class GuideVoiceOverUITests: XCTestCase {
             }
             n = (said ?? start) + 1   // l'istruzione dopo segue subito la conferma: si cerca da qui, non dal fondo della storia
         }
-        n = n.flatMap { step("lettore.nota.istruzione", after: $0, gesture: {
+        n = n.flatMap { step("lettore.nota.istruzione", after: $0, listens: true, gesture: {
             move(until: ["Questa è la nota della prima sezione", "Con VoiceOver il gesto", "Per chi vede"])
         }, expected: "lettore.nota.trovata") }
         n = n.flatMap { step("lettore.nota.trovata", after: max(0, $0 - 1), gesture: { gesture("azione-richiamo"); return true },
@@ -269,11 +295,10 @@ final class GuideVoiceOverUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home")
         try setVoiceOver(true)
-        let vo = XCUIDevice.shared.voiceOverService
 
         /// Un secondo e mezzo dopo l'inizio dell'istruzione, il gesto; poi la risposta, subito dopo il gesto (senza ridire
-        /// l'istruzione) e fino in fondo.
-        func hurry(_ instruction: String, after start: Int, gesture make: () -> Void, answer: String) -> Int? {
+        /// l'istruzione) e fino in fondo. `listens`: il passo chiede di ascoltare.
+        func hurry(_ instruction: String, after start: Int, listens: Bool = false, gesture make: () -> Void, answer: String) -> Int? {
             guard let i = waitClip(app, instruction, after: start, timeout: 180) else {
                 XCTFail("la guida non ha detto «\(instruction)»")
                 return nil
@@ -285,21 +310,23 @@ final class GuideVoiceOverUITests: XCTestCase {
                 XCTFail("dopo il gesto fatto durante l'istruzione la guida non ha detto «\(answer)»")
                 return i + 1
             }
+            let saidAt = Date()
             let between = history(app).prefix(j).dropFirst(done).filter { !$0.contains(":") }
             XCTAssertTrue(between.isEmpty, "fra il gesto e «\(answer)» la guida ha detto \(between)")
             XCTAssertTrue(heardToTheEnd(app, answer, at: j), "VoiceOver ha tagliato «\(answer)»")
+            if listens { assertHadTimeToRead(app, before: answer, saidAt: saidAt) }
             return j + 1
         }
 
         var n: Int? = hurry("home.importa.istruzione", after: 0, gesture: { _ = move(until: ["Importa un documento"]) },
                             answer: "home.importa.conferma")
-        n = n.flatMap { hurry("lettore.scorri.istruzione", after: $0, gesture: {
-            for _ in 1...2 { note("GESTO", "avanti"); note("VOCE", (try? vo.moveForward().utterance) ?? ""); listen(for: 0.8) }
+        n = n.flatMap { hurry("lettore.scorri.istruzione", after: $0, listens: true, gesture: {
+            for _ in 1...2 { forward(); listen(for: 0.8) }
         }, answer: "lettore.scorri.conferma") }
         // Lo scrub riuscito al secondo tentativo, mentre la guida aspetta che il volume torni dopo il primo, che ha spostato il cursore.
         if let start = n, let i = waitClip(app, "lettore.zeta.istruzione", after: start, timeout: 180) {
             listen(for: 1.5)
-            note("GESTO", "avanti"); note("VOCE", (try? vo.moveForward().utterance) ?? "")
+            forward()
             listen(for: 2.8)
             gesture("scrub")
             let j = waitClip(app, "lettore.zeta.conferma", after: i + 1, timeout: 90)
@@ -328,7 +355,7 @@ final class GuideVoiceOverUITests: XCTestCase {
             if let j { XCTAssertTrue(heardToTheEnd(app, "lettore.segnalibro.conferma", at: j), "VoiceOver ha tagliato la conferma") }
             n = j.map { $0 + 1 }
         }
-        n = n.flatMap { hurry("lettore.nota.istruzione", after: $0, gesture: {
+        n = n.flatMap { hurry("lettore.nota.istruzione", after: $0, listens: true, gesture: {
             _ = move(until: ["Questa è la nota della prima sezione", "Con VoiceOver il gesto", "Per chi vede"])
         }, answer: "lettore.nota.trovata") }
         if n != nil {

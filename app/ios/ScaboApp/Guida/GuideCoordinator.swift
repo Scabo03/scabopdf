@@ -45,6 +45,8 @@ final class GuideCoordinator: GuideHost {
     private var gate: GuideVoiceOverGateIOS?
     /// A chi tocca la parola, fra la guida e VoiceOver.
     private var conversation: GuideConversation?
+    /// Quanto dura ciò che VoiceOver dice.
+    private var meter: GuideSpeechMeter?
     private let player = GuideAudioPlayer()
     let panel = GuidePanelView()
     private weak var window: UIWindow?
@@ -199,6 +201,7 @@ final class GuideCoordinator: GuideHost {
         self.copione = copione
         // Quanto dura ciò che VoiceOver dice, con la voce e la velocità della persona (`GuideSpeechMeter`).
         let meter = GuideSpeechMeter()
+        self.meter = meter
         if UIAccessibility.isVoiceOverRunning { meter.prepare() }
         var environment = GuideVoiceOverGateIOS.Environment()
         environment.measure = { text, done in meter.measure(text) { done($0) } }
@@ -343,6 +346,7 @@ final class GuideCoordinator: GuideHost {
     }
 
     func showCaption(_ text: String, clipId: String) {
+        guard conversation?.isOutdated(clipId) != true else { return }
         panel.setCaption(text, clipId: clipId)
         trace("riquadro:\(clipId)")
         placePanel()
@@ -415,6 +419,7 @@ final class GuideCoordinator: GuideHost {
         player.stop()
         engine = nil
         conversation = nil
+        meter = nil
         gate?.cancel()
         gate = nil
         trace("guida:fine")
@@ -656,7 +661,7 @@ final class GuideCoordinator: GuideHost {
             // La reimpaginazione ferma la guida, se parla. Dopo il tocco su «Testo più grande» VoiceOver non dice niente di nuovo
             // (finisce il suggerimento del pulsante: misurato nel simulatore, 15 dicembre 2026); se il cursore si sposta, arriva con la
             // sua notifica.
-            self.gate?.noteActivity("reimpaginazione", speaks: false)
+            self.gate?.noteActivity("reimpaginazione")
             self.changed()
         }
         on(GuideAppEvents.noteToCallJump) { [weak self] _ in
@@ -680,12 +685,14 @@ final class GuideCoordinator: GuideHost {
             self.changed()
         }
         on(UIAccessibility.voiceOverStatusDidChangeNotification) { [weak self] _ in
+            if UIAccessibility.isVoiceOverRunning { self?.meter?.prepare() }
             self?.engine?.handle(.voiceOverChanged(UIAccessibility.isVoiceOverRunning))
             self?.placePanel()
         }
         on(AVAudioSession.interruptionNotification) { [weak self] note in
             guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
                   let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+            if type == .ended { self?.gate?.appReturned() }
             self?.engine?.handle(.interruption(began: type == .began))
         }
         on(AVAudioSession.routeChangeNotification) { [weak self] note in
@@ -696,7 +703,10 @@ final class GuideCoordinator: GuideHost {
             engine.handle(.magicTap)
         }
         on(UIApplication.willResignActiveNotification) { [weak self] _ in self?.engine?.handle(.interruption(began: true)) }
-        on(UIApplication.didBecomeActiveNotification) { [weak self] _ in self?.engine?.handle(.interruption(began: false)) }
+        on(UIApplication.didBecomeActiveNotification) { [weak self] _ in
+            self?.gate?.appReturned()
+            self?.engine?.handle(.interruption(began: false))
+        }
         // Il controllo periodico dello stato vero (il timer gira sul ciclo principale).
         pollTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.changed() }
@@ -908,7 +918,7 @@ final class GuideSpeakerTap: GuideSpeaker {
     let inner: GuideSpeaker
     var log: ((String) -> Void)?
     /// La guida comincia una frase.
-    var onStart: (() -> Void)?
+    var onStart: ((String) -> Void)?
     /// La frase è finita o è stata fermata: lo sa il cancello, prima che il motore chieda la frase dopo.
     var onEnd: (() -> Void)?
     /// Frase superata: in coda ce n'è una più nuova (`GuideFloor`). Non si dice, e il motore passa avanti.
@@ -916,15 +926,14 @@ final class GuideSpeakerTap: GuideSpeaker {
     init(inner: GuideSpeaker) { self.inner = inner }
     var isPlaying: Bool { inner.isPlaying }
     func play(_ clip: ResolvedClip, finished: @escaping (Bool) -> Void) {
-        let name = clip.clipId.hasSuffix(Copione.firstMentionSuffix) ? String(clip.clipId.dropLast(Copione.firstMentionSuffix.count)) : clip.clipId
-        if isOutdated?(name) == true {
+        if isOutdated?(clip.clipId) == true {
             log?("voce:superata:\(clip.clipId)")
             onEnd?()
             finished(false)   // non detta: lo scrub che la frase nomina non conta come nominato
             return
         }
         log?("voce:inizio:\(clip.clipId)")
-        onStart?()
+        onStart?(clip.clipId)
         inner.play(clip) { [weak self] ok in
             self?.log?("voce:\(ok ? "fine" : "fermata"):\(clip.clipId)")
             self?.onEnd?()

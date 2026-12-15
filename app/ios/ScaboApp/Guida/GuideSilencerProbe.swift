@@ -6,7 +6,7 @@
 //
 //  La domanda: quando la guida deve parlare e VoiceOver sta ancora leggendo, quale annuncio lo fa tacere, e che cosa fa
 //  VoiceOver dopo (riprende quello che diceva, dice i suggerimenti e le azioni, o tace)? Con VoiceOver vero (lo accende la prova
-//  d'interfaccia `GuideUITests`) la sonda sposta il cursore su due elementi finti, uno breve (un pulsante con un suggerimento) e
+//  d'interfaccia `GuideVoiceOverUITests`) la sonda sposta il cursore su due elementi finti, uno breve (un pulsante con un suggerimento) e
 //  uno lungo (un paragrafo con azioni e suggerimento), e in momenti diversi pubblica lo zittitore da provare; una sentinella di
 //  priorità bassa, pubblicata subito dopo, dice quando VoiceOver ha finito tutto quello che aveva in coda. Intanto la prova
 //  registra ciò che VoiceOver dice (`voiceOverService.currentSpeech`), e il registro di VoiceOver del simulatore dice quando
@@ -30,11 +30,16 @@ enum GuideSilencerProbe {
     /// Con `-uiTestGuideSondaVoce`: le durate vere e quelle della sintesi in memoria (`GuideSpeechMeter`) a confronto.
     static var measuresVoice: Bool { CommandLine.arguments.contains("-uiTestGuideSondaVoce") }
 
-    /// I testi della misura della voce: nomi, un titolo, un paragrafo, una nota con numeri e abbreviazioni.
+    /// I testi della misura della voce: nomi, un titolo, un paragrafo, una nota con numeri e abbreviazioni, e un paragrafo di quattrocento
+    /// caratteri, che la sintesi consegna in più parti.
     static let voiceTexts = [
         "Aiuto", "Importa un documento", "Vai al testo che richiama la nota", "Apri la guida di ScaboPDF dalle Impostazioni in fondo",
         "Intestazione di livello 2. La prova della barca", longText,
         "Nota 12. La ruota fece 2043 giri, cfr. p. 118 ss.; 5 anni di prove, cominciate il 1° gennaio 2026, finite il 31 dicembre 2030.",
+        "La barca esce dal porto prima dell'alba, quando sul molo c'è solo il guardiano con la sua lanterna. Il mare è fermo, e si sente "
+            + "il motore fino alla punta del faro. Chi pesca da una vita non guarda le carte: conosce le secche, le correnti e il vento che "
+            + "gira a metà mattina. Al ritorno le cassette sono piene a metà, e va bene così; il resto lo si lascia per domani, perché il "
+            + "mare, se lo si rispetta, non manca mai di parola.",
     ]
 
     /// Le etichette della misura delle durate: testo, tratti, suggerimento.
