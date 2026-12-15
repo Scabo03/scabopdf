@@ -6,16 +6,19 @@ Che cosa cambia
 - La guida aspetta che il volume sia tornato pieno prima di cominciare. Nella build 71 spesso l'inizio delle frasi era più basso.
 - Dove la guida ti chiede di ascoltare, quando avanzi nel testo e sulla nota, VoiceOver legge tutto il testo. La guida salta solo le azioni e i suggerimenti che vengono dopo.
 - Se ti muovi mentre la guida parla, la parola torna a VoiceOver, e l'istruzione interrotta si ripete una volta sola, quando VoiceOver ha finito.
-- Ogni frase tiene conto di dove sei adesso. «Questa è una nota» si sente solo sulla nota, e nella finestra del segnalibro la guida non ti dice più di tornare al testo.
+- Se sbagli gesto mentre la guida te lo sta spiegando, ti dice subito che cosa è successo. Nella build 71 prima ripeteva tutta la spiegazione, e passavano anche quaranta secondi.
+- Le frasi sullo scrub, sul segnalibro e sulla nota tengono conto di dove sei adesso. «Questa è una nota» si sente sulla nota, e nella finestra del segnalibro la guida non ti dice più di tornare al testo.
+- Mentre scrivi il nome del segnalibro la guida tace.
 - Posare il dispositivo sul tavolo, o riprenderlo in mano, non interrompe più la guida.
 
 Che cosa non cambia
 - La lettura dei libri: sui 52 volumi del nostro banco è identica a quella della build 71, con iPadOS 26.5 e con iPadOS 27.
 - Il display braille e il testo del riquadro della guida. Anche le frasi registrate sono le stesse.
 
-Due limiti noti
+Tre limiti noti
 - Due frasi della guida dicono ancora che parla solo quando VoiceOver ha finito: sono registrate con le regole della build 71.
-- Mentre sfogli le azioni di un elemento, VoiceOver non avvisa la guida: una frase può cominciare sopra il nome di un'azione.
+- Due istruzioni cominciano con «passa ai comandi con lo scrub». Se ci passi mentre le stai ascoltando, si ripetono uguali anche se sei già fra i comandi.
+- Mentre sfogli le azioni di un elemento, o ti muovi nella scelta dei file, VoiceOver non avvisa la guida: una frase può coprirne il nome, o tagliarlo.
 
 Tre cose da provare
 - Fai la guida con VoiceOver dall'inizio alla fine, alla velocità di voce che usi di solito: dicci in quali passi aspetti ancora troppo, e se VoiceOver viene interrotto prima di dire il nome dell'elemento.

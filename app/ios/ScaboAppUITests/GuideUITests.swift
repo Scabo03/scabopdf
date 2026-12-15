@@ -430,8 +430,13 @@ final class GuideUITests: XCTestCase {
         _ = try? vo.moveForward()
         waitClip(app, "lettore.zeta.istruzione", timeout: 120)
         sleep(2)
+        // Il gesto sbagliato mentre la guida lo spiega: subito che cosa è successo, prima che l'istruzione torni (con la build 71 dopo
+        // quaranta secondi). Lo scrub non era ancora stato nominato per intero, e lo nomina questa frase.
+        let wrong = history(app).count
         _ = try? vo.moveForward()
-        waitClip(app, "lettore.zeta.scorrimento", timeout: 60)
+        if let i = waitClip(app, "lettore.zeta.scorrimento.prima", after: wrong, timeout: 20) {
+            XCTAssertFalse(history(app)[wrong..<i].contains("lettore.zeta.istruzione"), "prima la spiegazione dell'errore")
+        }
         // Il servizio VoiceOver dei test non fa lo strofinamento; «esci» (moveOut) si prova e si annota.
         let before = history(app).count
         _ = try? vo.moveOut()

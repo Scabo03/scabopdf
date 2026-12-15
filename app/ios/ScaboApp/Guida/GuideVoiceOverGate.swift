@@ -56,9 +56,10 @@
 //  (`announcementDidFinishNotification`, con l'esito). Con VoiceOver spento il cancello è sempre aperto. Conferme perse o interrotte: lo
 //  zittitore si ripete una volta, la sentinella per cinquanta secondi almeno, poi si zittisce; la guida non resta muta per sempre.
 //
-//  ── Due limiti ────────────────────────────────────────────────────────────────────────────────────────────────────────
+//  ── I limiti ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 //
-//  - VoiceOver non avvisa l'app quando la persona sfoglia le azioni di un elemento: una frase può cominciare sopra il loro nome.
+//  - VoiceOver non avvisa l'app quando la persona sfoglia le azioni di un elemento: una frase può cominciare sopra il loro nome, o zittirlo.
+//    Lo stesso nella scelta dei file, che sta in un altro processo.
 //  - La notifica del cursore arriva qualche millesimo dopo il gesto: un gesto fatto proprio nell'attimo in cui parte lo zittitore può
 //    perdere il nome del nuovo elemento (con un ritardo di 20 ms, nel banco, 18 volte su 26.000 frasi).
 //
@@ -140,6 +141,8 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
 
     var timing: Timing
     private let environment: Environment
+    /// L'orologio del cancello, in secondi.
+    var uptime: TimeInterval { environment.now() }
 
     /// Lo zittitore (alta priorità) e la sentinella (bassa priorità): muti e distinti. La sentinella ha due testi, a turno: quella di
     /// prima, ancora in coda quando parte la nuova, risulta interrotta, e non si deve scambiare per la nuova.
@@ -148,7 +151,7 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
 
     /// Chiamato a ogni attività di VoiceOver: il motore ferma la voce. `cursorMoved`: un gesto della persona, il cursore è su un altro elemento
     /// (uno spostamento conta una volta, anche se le sue notifiche sono due o tre; non conta quello che si ripresenta dopo una rotazione o
-    /// un ritorno all'app) o scrive. `wasSilenced`: la guida aveva appena zittito VoiceOver, e non ha fatto in tempo a parlare.
+    /// un ritorno all'app), o `personActed`. `wasSilenced`: la guida aveva appena zittito VoiceOver, e non ha fatto in tempo a parlare.
     var onActivity: ((_ cursorMoved: Bool, _ wasSilenced: Bool) -> Void)?
     /// Quanto si lascia dire a VoiceOver prima della prossima frase: lo dice l'ospite, che sa quale frase è.
     var courtesy: () -> Courtesy = { .essential }
@@ -334,10 +337,11 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
         activity("orientamento")
     }
 
-    /// La persona entra in un campo o ci scrive: un gesto come uno spostamento del cursore. VoiceOver lo dice, e la guida, se parla, si ferma.
-    func typed() {
+    /// La persona fa qualcosa che VoiceOver dice senza che il cursore si sposti, e senza che iOS avvisi l'app: scrive in un campo, attiva una
+    /// scheda («selezionato»). È un gesto come uno spostamento: la guida, se parla, si ferma, e lascia finire VoiceOver.
+    func personActed(_ what: String) {
         isSpeechUnknown = true
-        activity("scrittura", cursorMoved: true)
+        activity(what, cursorMoved: true)
     }
 
     /// La persona chiede la voce della guida mentre VoiceOver dice qualcosa che l'app non conosce (dove si è, al ritorno nell'app): basta il
@@ -495,6 +499,7 @@ final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
             return
         }
         if mustWait() {
+            trace?("aspetta:scrittura")
             isSilent = false
             lastActivity = environment.now()
             backToWaiting()

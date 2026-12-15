@@ -130,6 +130,19 @@ final class GuideVoiceOverGateTests: XCTestCase {
         XCTAssertEqual(GuideEssentialSpeech(label: "  ", value: nil, traits: .staticText).essential, "", "niente da dire")
     }
 
+    func testEssentialPart_ofATab_includesTheNameOfTheBar() {
+        // Sull'iPhone, entrando nella barra delle schede, VoiceOver dice prima «Barra pannelli»: senza contarlo il nome si tagliava.
+        final class Tab: UIView {
+            override var accessibilityLabel: String? { get { "Home" } set {} }
+        }
+        let bar = UITabBar(), tab = Tab()
+        XCTAssertEqual(GuideEssentialSpeech(element: tab).essential, "Home")
+        bar.addSubview(tab)
+        XCTAssertEqual(GuideEssentialSpeech(element: tab).essential, "Barra pannelli, Home")
+        XCTAssertEqual(GuideEssentialSpeech(label: "Home", value: nil, traits: [.button, .selected], isTab: true).essential,
+                       "Barra pannelli, è selezionato, Home")
+    }
+
     func testEssentialPart_ofABlockIsItsOpening() {
         XCTAssertFalse(block.isName)
         XCTAssertEqual(block.essential, "Il mulino sta sulla riva del", "l'ultima parola intera prima del limite")
@@ -871,7 +884,7 @@ final class GuideVoiceOverGateTests: XCTestCase {
         gate.focusMoved(to: shortName)
         ask()
         let before = activities
-        gate.typed()
+        gate.personActed("scrittura")
         XCTAssertEqual([activities, moves], [before + 1, 2], "la guida, se parla, si ferma: è un gesto della persona")
         vo.advance(30)
         XCTAssertTrue(vo.posts.isEmpty)
@@ -889,6 +902,25 @@ final class GuideVoiceOverGateTests: XCTestCase {
         XCTAssertEqual(vo.silencers.count, 1, "passata ad altro, si torna alla regola di sempre")
         confirmSilence()
         XCTAssertEqual(opened.count, 1)
+    }
+
+    func testATabActivated_isAGesture_andItsNameIsLeftToVoiceOver() {
+        // Il cursore resta sulla scheda, e VoiceOver dice «selezionato» senza che iOS avvisi l'app: la guida ci parlava sopra, subito dopo la
+        // frase che stava dicendo (revisione del giro).
+        ask()
+        vo.advance(0.01)
+        confirmSilence()
+        vo.advance(6)
+        gate.guideSpeechEnded()
+        gate.personActed("scheda")
+        ask()
+        vo.advance(0.5)
+        XCTAssertEqual(opened.count, 1)
+        vo.advance(timing.quiet)
+        XCTAssertEqual(vo.silencers.count, 1, "non lo si taglia")
+        XCTAssertEqual(vo.sentinels.count, 1)
+        confirmEnd()
+        XCTAssertEqual(opened.count, 2)
     }
 
     func testWhoAsksWhileVoiceOverRetellsWhereItIs_isAnsweredAtOnce() {
@@ -1039,6 +1071,8 @@ final class GuideVoiceOverGateTests: XCTestCase {
         XCTAssertEqual(courtesy("benvenuto.saluto"), .essential, "la persona ha chiesto la guida")
         speak("benvenuto.saluto", &floor)
         XCTAssertEqual(courtesy("home.importa.conferma"), .essential, "una conferma")
+        speak("lettore.zeta.istruzione", &floor)
+        for _ in 1...2 { floor.voiceOverSpoke(stopping: nil, cursorMoved: true, inTheText: true) }      // il primo è della finestra che si chiude
         XCTAssertEqual(courtesy("lettore.zeta.scorrimento"), .essential, "un errore spiegato")
         XCTAssertEqual(courtesy("lettore.segnalibro.finestra", at: bookmarkWindow), .essential, "un traguardo")
         XCTAssertEqual(courtesy("imprevisto.finestra_aperta"), .essential, "un imprevisto")
@@ -1136,11 +1170,13 @@ final class GuideVoiceOverGateTests: XCTestCase {
     func testTheFloor_anAnswerInterruptedOnce_hasItsPrecedenceTheNextTime() {
         // Conferme, errori spiegati e imprevisti interrotti non tornano: la volta dopo rispondono a un fatto nuovo (revisione del giro:
         // la seconda spiegazione dello stesso errore aspettava tutto il paragrafo, 28 secondi invece di 4).
-        var floor = GuideFloor(platform: .ipad)
+        var floor = answered(GuideFloor(platform: .ipad))
         let text = reader(.text)
+        speak("lettore.zeta.istruzione", &floor)
         for clip in ["lettore.zeta.scorrimento", "lettore.ritorno.conferma", "imprevisto.finestra_aperta", "imprevisto.altra_scheda"] {
             floor.guideSpoke(clip)
-            floor.voiceOverSpoke(stopping: clip, cursorMoved: true)
+            floor.voiceOverSpoke(stopping: clip, cursorMoved: true, inTheText: true)
+            floor.voiceOverSpoke(stopping: nil, cursorMoved: true, inTheText: true)
             XCTAssertEqual(floor.courtesy(queue: [clip], isReadingPanel: false) { text }, .essential, clip)
         }
         floor.voiceOverSpoke(stopping: "lettore.scorri.conferma", cursorMoved: true)
@@ -1177,7 +1213,8 @@ final class GuideVoiceOverGateTests: XCTestCase {
         XCTAssertNil(said("lettore.segnalibro.istruzione", before: "lettore.segnalibro.finestra"), "la frase della finestra è già in coda")
         XCTAssertEqual(said("lettore.segnalibro.istruzione"), "lettore.segnalibro.finestra")
         XCTAssertEqual(said("lettore.segnalibro.promemoria"), "lettore.segnalibro.finestra", "il promemoria di chi è già lì")
-        XCTAssertEqual(said("lettore.segnalibro.annullato"), "lettore.segnalibro.finestra", "l'ha già riaperta")
+        XCTAssertNil(answered(floor).sentence(for: "lettore.segnalibro.annullato", before: []) { window }, "l'ha già riaperta")
+        XCTAssertEqual(said("lettore.segnalibro.annullato"), "lettore.segnalibro.finestra", "ma se chiede, la guida non tace")
         XCTAssertEqual(said("lettore.segnalibro.finestra"), "lettore.segnalibro.finestra")
         XCTAssertEqual(said("imprevisto.voiceover_acceso", before: "lettore.segnalibro.finestra"), "imprevisto.voiceover_acceso")
         XCTAssertEqual(said("lettore.segnalibro.conferma"), "lettore.segnalibro.conferma")
@@ -1186,10 +1223,11 @@ final class GuideVoiceOverGateTests: XCTestCase {
         XCTAssertEqual(courtesy("lettore.segnalibro.promemoria"), .everything, "ma un promemoria resta un promemoria")
     }
 
-    /// La stessa regola, dopo la prima frase: la persona non ha più niente da chiedere.
+    /// La stessa regola, dopo la prima frase e il primo spostamento: la persona non ha più niente da chiedere.
     private func answered(_ floor: GuideFloor) -> GuideFloor {
         var floor = floor
-        floor.tookItsTurn("benvenuto.saluto")
+        floor.tookItsTurn("benvenuto.saluto", saying: "benvenuto.saluto")
+        floor.voiceOverSpoke(stopping: nil, cursorMoved: true)
         return floor
     }
 
@@ -1343,6 +1381,150 @@ final class GuideVoiceOverGateTests: XCTestCase {
         XCTAssertNil(said(finestra, before: "lettore.segnalibro.annullato", at: reader(.text)))
         XCTAssertEqual(said(finestra, at: reader(.text)), promemoria)
         XCTAssertEqual(said(finestra, at: reader(.interface)), istruzione)
+    }
+
+    func testAMistakeMadeDuringTheInstruction_isExplainedFirst_andTheInstructionComesBackIfThatIsInterruptedToo() {
+        // Chi sbagliava mentre la guida spiegava lo scrub risentiva tutta la spiegazione, e solo dopo «quello era uno scorrimento»: 40 secondi
+        // dopo, misurati con VoiceOver vero (revisione del giro).
+        for (istruzione, errore) in [("lettore.zeta.istruzione", "lettore.zeta.scorrimento"), ("lettore.segnalibro.istruzione", "lettore.segnalibro.annullato")] {
+            for isInterrupted in [true, false] {
+                var floor = answered(GuideFloor(platform: .ipad))
+                let state = reader(istruzione.contains("zeta") ? .text : .interface), window = bookmarkWindow
+                func said(_ clip: String, before queue: String...) -> String? { floor.sentence(for: clip, before: queue) { state } }
+                /// La persona si muove nel testo, o chiude la finestra senza salvare.
+                func err(stopping clip: String?) {
+                    floor.voiceOverSpoke(stopping: clip, cursorMoved: true, inTheText: true)
+                    for s in [window, state] { _ = floor.isBackAtMilestone(of: "lettore.segnalibro", isIdle: false) { s } }
+                }
+                XCTAssertEqual(said(istruzione, before: errore), istruzione, "mai cominciata")
+                floor.tookItsTurn(istruzione, saying: istruzione)
+                floor.guideSpoke(istruzione)
+                err(stopping: istruzione)
+                XCTAssertEqual(said(istruzione, before: errore), errore)
+                XCTAssertEqual(floor.courtesy(queue: [istruzione, errore], isReadingPanel: false) { state }, .essential, "è una risposta")
+                XCTAssertEqual(said(istruzione), istruzione, "interrotta senza sbagliare, torna")
+                floor.tookItsTurn(istruzione, saying: errore)
+                floor.guideSpoke(errore)
+                if isInterrupted { floor.voiceOverSpoke(stopping: errore, cursorMoved: true) } else { floor.wasHeard(errore) }
+                XCTAssertEqual(said(errore), isInterrupted ? istruzione : nil)
+                if isInterrupted { XCTAssertEqual(floor.courtesy(queue: [errore], isReadingPanel: false) { state }, .everything, "un'istruzione che torna") }
+                floor.tookItsTurn(errore, saying: said(errore))
+                err(stopping: nil)
+                XCTAssertEqual(said(errore), errore, "la volta dopo si spiega di nuovo")
+            }
+        }
+    }
+
+    func testWhatHappenedBeforeTheInstruction_wasNotAMistake() {
+        // Un elemento avanti prima che lo scrub si chieda, o il cursore che si posa da sé sul documento riaperto: «quello era uno scorrimento»
+        // rimproverava chi non aveva fatto niente (revisione del giro).
+        var floor = GuideFloor(platform: .iphone)
+        let text = reader(.text), errore = "lettore.zeta.scorrimento", istruzione = "lettore.zeta.istruzione"
+        func said() -> String? { floor.sentence(for: errore, before: []) { text } }
+        func begin(_ clip: String) {
+            floor.tookItsTurn(clip, saying: clip)
+            floor.guideSpoke(clip)
+        }
+        begin("benvenuto.saluto")
+        floor.voiceOverSpoke(stopping: nil, cursorMoved: true)
+        begin("lettore.contenitori")
+        floor.voiceOverSpoke(stopping: "lettore.contenitori", cursorMoved: true, inTheText: true)
+        XCTAssertNil(said(), "che cosa fare la guida non l'ha ancora detto")
+        begin(istruzione)
+        floor.voiceOverSpoke(stopping: istruzione, cursorMoved: false, inTheText: true)
+        XCTAssertNil(said(), "una rotazione")
+        floor.voiceOverSpoke(stopping: nil, cursorMoved: true)
+        XCTAssertNil(said(), "il cursore è nella domanda d'uscita")
+        floor.personAsked(closingWindow: true)
+        floor.voiceOverSpoke(stopping: nil, cursorMoved: true, inTheText: true)
+        XCTAssertNil(said(), "«Continua la guida»: il cursore torna nel testo da sé")
+        floor.voiceOverSpoke(stopping: nil, cursorMoved: true, inTheText: true)
+        XCTAssertEqual(said(), errore, "adesso sì")
+        begin(istruzione)
+        XCTAssertNil(said(), "l'istruzione, detta dopo, spiega già come si fa")
+        // Della finestra del segnalibro l'errore è chiuderla, non muoversi.
+        begin("lettore.segnalibro.istruzione")
+        floor.voiceOverSpoke(stopping: "lettore.segnalibro.istruzione", cursorMoved: true)
+        func annullato() -> String? { floor.sentence(for: "lettore.segnalibro.annullato", before: []) { text } }
+        XCTAssertNil(annullato())
+        for state in [bookmarkWindow, text] { _ = floor.isBackAtMilestone(of: "lettore.segnalibro", isIdle: true) { state } }
+        XCTAssertEqual(annullato(), "lettore.segnalibro.annullato")
+        floor.guideSpoke("lettore.segnalibro.annullato")
+        XCTAssertEqual(annullato(), "lettore.segnalibro.annullato", "fermata da una pausa, si ridice")
+        floor.wasHeard("lettore.segnalibro.annullato")
+        XCTAssertNil(annullato())
+    }
+
+    func testAnInterruptedInstruction_comesBackOnce() {
+        // Decisione del maintainer. Chi si muoveva mentre la guida parlava, e superava la nota, la risentiva fino a tre volte (revisione del giro).
+        var floor = answered(GuideFloor(platform: .ipad))
+        let trovata = "lettore.nota.trovata", istruzione = "lettore.nota.istruzione", paragraph = reader(.text)
+        func said(_ clip: String) -> String? { floor.sentence(for: clip, before: []) { paragraph } }
+        func begin(_ clip: String, saying: String) {
+            floor.tookItsTurn(clip, saying: saying)
+            floor.guideSpoke(saying)
+            floor.voiceOverSpoke(stopping: saying, cursorMoved: true)
+        }
+        begin(istruzione, saying: istruzione)
+        XCTAssertEqual(said(trovata), istruzione, "al posto di quella della nota, già superata")
+        begin(istruzione, saying: istruzione)       // il motore la rimette in coda una volta
+        XCTAssertNil(said(trovata))
+        begin(trovata, saying: trovata)             // di nuovo sulla nota, e via
+        XCTAssertNil(said(trovata), "è già tornata")
+        floor.personAsked()
+        XCTAssertEqual(said(trovata), istruzione, "«Ripeti»")
+        begin(trovata, saying: istruzione)
+        XCTAssertEqual(said(trovata), istruzione, "e chi l'ha chiesta e la interrompe la risente una volta")
+        begin(trovata, saying: istruzione)
+        XCTAssertNil(said(trovata))
+    }
+
+    func testAnExplanationStoppedByAPause_isSaidAgain_notTheInstruction() {
+        var floor = answered(GuideFloor(platform: .ipad))
+        let text = reader(.text), errore = "lettore.zeta.scorrimento", istruzione = "lettore.zeta.istruzione"
+        func said() -> String? { floor.sentence(for: istruzione, before: [errore]) { text } }
+        floor.tookItsTurn(istruzione, saying: istruzione)
+        floor.guideSpoke(istruzione)
+        floor.voiceOverSpoke(stopping: istruzione, cursorMoved: true, inTheText: true)
+        floor.tookItsTurn(istruzione, saying: errore)
+        floor.guideSpoke(errore)
+        floor.wasStopped(errore)
+        XCTAssertEqual(said(), errore, "il tocco magico, o l'uscita dall'app: la frase resta in coda")
+        floor.tookItsTurn(istruzione, saying: errore)
+        floor.guideSpoke(errore)
+        floor.voiceOverSpoke(stopping: errore, cursorMoved: false, inTheText: true)
+        floor.wasStopped(errore)
+        floor.voiceOverSpoke(stopping: nil, cursorMoved: true, inTheText: true)
+        XCTAssertEqual(said(), istruzione, "un gesto: torna l'istruzione")
+    }
+
+    func testWhoAsks_whenNothingInTheQueueHolds_isOwedAnAnswer() {
+        var floor = answered(GuideFloor(platform: .ipad))
+        XCTAssertFalse(floor.owesAnAnswer)
+        floor.tookItsTurn("lettore.segnalibro.finestra", saying: nil)
+        XCTAssertFalse(floor.owesAnAnswer, "nessuno ha chiesto")
+        floor.personAsked()
+        floor.tookItsTurn("lettore.segnalibro.finestra", saying: nil)
+        floor.tookItsTurn("lettore.segnalibro.annullato", saying: nil)
+        XCTAssertTrue(floor.owesAnAnswer, "in coda c'era solo ciò che non valeva più")
+        floor.personAsked()
+        XCTAssertFalse(floor.owesAnAnswer)
+        floor.tookItsTurn("lettore.segnalibro.finestra", saying: nil)
+        floor.tookItsTurn("lettore.segnalibro.istruzione", saying: "lettore.segnalibro.istruzione")
+        XCTAssertFalse(floor.owesAnAnswer, "ha risposto la frase dopo")
+    }
+
+    func testAnotherScrub_isANewFact() {
+        // Zittito VoiceOver a vuoto per confermare uno scrub, la guida non lo zittisce di nuovo: ma un altro scrub è un fatto nuovo.
+        for (clip, after) in [("lettore.zeta.conferma", GuideVoiceOverGateIOS.Courtesy.essential), ("imprevisto.documento_chiuso", .everything)] {
+            var floor = answered(GuideFloor(platform: .ipad))
+            let bar = reader(.interface)
+            func courtesy() -> GuideVoiceOverGateIOS.Courtesy { floor.courtesy(queue: [clip], isReadingPanel: false) { bar } }
+            floor.voiceOverSpoke(stopping: nil, cursorMoved: true, silencedFor: clip)
+            XCTAssertEqual(courtesy(), .everything, clip)
+            floor.containerChanged()
+            XCTAssertEqual(courtesy(), after, clip)
+        }
     }
 
     /// La voce dice la frase che le si indica, o niente, e il motore passa alla prossima.

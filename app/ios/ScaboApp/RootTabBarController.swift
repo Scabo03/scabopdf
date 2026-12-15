@@ -53,6 +53,7 @@ final class RootTabBarController: UITabBarController, UITabBarControllerDelegate
 
     func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
         refreshReadingOrder()
+        NotificationCenter.default.post(name: GuideAppEvents.tabSelected, object: self)      // la guida (decisione 47)
     }
 
     /// Ricalcola l'elenco dei blocchi; `nil` (struttura non riconosciuta) lascia l'ordine di sistema.

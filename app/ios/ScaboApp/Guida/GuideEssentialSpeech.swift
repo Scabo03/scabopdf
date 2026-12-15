@@ -6,8 +6,8 @@
 //
 //  Che cosa è essenziale lo dice il testo dell'elemento, che è dell'app:
 //  - un elemento BREVE (un pulsante, una scheda, un titolo corto): il NOME intero, col valore se ne ha uno. Restano fuori il
-//    ruolo («pulsante», «intestazione»), le azioni e i suggerimenti, che VoiceOver dice dopo. Solo «è selezionato», della scheda di
-//    adesso, viene prima del nome;
+//    ruolo («pulsante», «intestazione»), le azioni e i suggerimenti, che VoiceOver dice dopo. Solo «Barra pannelli», sull'iPhone, e «è
+//    selezionato», della scheda di adesso, vengono prima del nome;
 //  - un BLOCCO di testo (un paragrafo, una nota, un titolo lungo): l'inizio, fino alla fine della prima frase se è corta, altrimenti
 //    fino a una parola intera. Basta per riconoscere il punto; il resto si può riascoltare quando si vuole. Nel lettore il ruolo dei
 //    titoli sta nell'etichetta («Intestazione di livello 2.») e da solo non dice dove si è: l'inizio si conta dopo.
@@ -36,15 +36,20 @@ struct GuideEssentialSpeech: Equatable {
     /// «è selezionato», detto prima del nome (la scheda di adesso).
     static let selectedPrefix = "è selezionato, "
 
+    /// «Barra pannelli», detto prima ancora quando il cursore entra nella barra delle schede dell'iPhone (misurato): si conta sempre.
+    static let tabBarPrefix = "Barra pannelli, "
+
     /// Dall'elemento che ha il cursore di VoiceOver.
     init(element: NSObject) {
-        self.init(label: element.accessibilityLabel, value: element.accessibilityValue, traits: element.accessibilityTraits)
+        var bar = element as? UIView
+        while let view = bar, !(view is UITabBar) { bar = view.superview }
+        self.init(label: element.accessibilityLabel, value: element.accessibilityValue, traits: element.accessibilityTraits, isTab: bar != nil)
     }
 
-    init(label: String?, value: String?, traits: UIAccessibilityTraits) {
+    init(label: String?, value: String?, traits: UIAccessibilityTraits, isTab: Bool = false) {
         let name = [label, value].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
             .joined(separator: ", ")
-        let prefix = traits.contains(.selected) ? Self.selectedPrefix : ""
+        let prefix = (isTab ? Self.tabBarPrefix : "") + (traits.contains(.selected) ? Self.selectedPrefix : "")
         text = prefix + name
         isName = name.count <= Self.nameLimit
         essential = prefix + (isName ? name : Self.opening(of: name))

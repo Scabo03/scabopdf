@@ -103,6 +103,38 @@ final class GuideVoiceOverPlayTests: XCTestCase {
         XCTAssertTrue(play.problems.isEmpty, "\(play.problems)")
     }
 
+    /// Chi supera la nota ed esce dall'app prima che la guida parli, al ritorno sente che cosa fare, non solo che si riprende.
+    func testLeavingTheApp_rightAfterPassingTheNote() throws {
+        let play = try Play(seed: 1, .init(lostCursors: 0))
+        play.resume(at: "lettore.nota")
+        XCTAssertTrue(play.hears("lettore.nota.istruzione"))
+        play.wait(20)
+        for element in 2...3 { play.go(to: element); play.wait(0.5) }
+        play.goAway()
+        XCTAssertTrue(play.hears("lettore.nota.istruzione", times: 2))
+        XCTAssertEqual(play.said.suffix(2), ["imprevisto.ripresa", "lettore.nota.istruzione"])
+        XCTAssertTrue(play.problems.isEmpty, "\(play.problems)")
+    }
+
+    /// Dalla nota la persona passa ai comandi e apre la ricerca: sotto quella finestra la lettura è ancora sulla nota, ma lei non c'è.
+    func testAnotherWindow_openedWhileTheReadingWaitsOnTheNote() throws {
+        let trovata = "lettore.nota.trovata"
+        let play = try Play(seed: 1, .init(lostCursors: 0))
+        play.resume(at: "lettore.nota")
+        XCTAssertTrue(play.hears("lettore.nota.istruzione"))
+        play.wait(20)
+        play.go(to: 2)
+        XCTAssertTrue(play.hears(trovata))
+        play.wait(1)
+        play.scrub(isSecondThought: true)
+        play.wait(8)
+        play.openAnotherWindow()
+        play.wait(25)
+        XCTAssertEqual(play.said.last, "imprevisto.finestra_aperta")
+        XCTAssertEqual(play.said.filter { $0 == trovata }.count, 1, "fra i comandi e nella finestra non si dice")
+        XCTAssertTrue(play.problems.isEmpty, "\(play.problems)")
+    }
+
     /// Nella finestra del segnalibro aperta prima dell'istruzione, dopo una pausa, e chiusa senza salvare.
     func testTheBookmarkWindow_beforeTheInstructionAndAfterAPause() throws {
         let finestra = "lettore.segnalibro.finestra", istruzione = "lettore.segnalibro.istruzione"
@@ -133,34 +165,108 @@ final class GuideVoiceOverPlayTests: XCTestCase {
     /// Chi riapre la finestra mentre la guida dice che si è chiusa sente di nuovo che cosa farci, se non l'aveva sentito fino in fondo.
     func testReopeningTheBookmarkWindow_whileTheGuideSaysItClosed() throws {
         let finestra = "lettore.segnalibro.finestra"
+        for seed in UInt64(1)...8 {     // l'app si accorge della finestra prima o dopo che VoiceOver ha fermato la guida
+            let play = try Play(seed: seed, .init(lostCursors: 0))
+            play.resume(at: "lettore.segnalibro")
+            XCTAssertTrue(play.hears("lettore.segnalibro.istruzione.prima"))
+            play.wait(25)
+            play.openBookmark()
+            XCTAssertTrue(play.hears(finestra))
+            play.wait(2)
+            play.closeBookmark()
+            XCTAssertTrue(play.hears("lettore.segnalibro.annullato"))
+            play.wait(1)
+            play.openBookmark()
+            play.wait(8)
+            XCTAssertEqual(play.said.suffix(2), ["lettore.segnalibro.annullato", finestra], "seme \(seed)")
+            XCTAssertTrue(play.problems.isEmpty, "seme \(seed): \(play.problems)")
+        }
+    }
+
+    /// Due scrub di seguito: la conferma dice dove la persona è, una volta, e la guida va avanti di lì.
+    func testAScrubAndItsSecondThought() throws {
+        for isHeard in [true, false] {
+            let play = try Play(seed: 1, .init(lostCursors: 0))
+            play.resume(at: "lettore.zeta")
+            XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
+            play.wait(isHeard ? 20 : 2)
+            let before = play.said.count
+            play.scrub(isSecondThought: true)
+            play.wait(2)
+            play.scrub(isSecondThought: true)
+            XCTAssertTrue(play.hears("lettore.dimensione.istruzione"))
+            // Lo scrub si nomina per intero una volta: a chi non l'ha ancora sentito, la prima frase che lo nomina è questa.
+            XCTAssertEqual(play.said.dropFirst(before), [isHeard ? "lettore.ritorno.conferma" : "lettore.ritorno.conferma.prima", "lettore.dimensione.istruzione"])
+            XCTAssertTrue(play.problems.isEmpty, "\(play.problems)")
+        }
+    }
+
+    /// Lo scrub sbagliato mentre la guida lo spiega: subito che cosa è successo, e solo se lo si interrompe di nuovo la spiegazione da capo.
+    func testAWrongSwipe_whileTheGuideExplainsTheScrub() throws {
+        for isInterrupted in [false, true] {
+            let play = try Play(seed: 1, .init(lostCursors: 0))
+            play.resume(at: "lettore.zeta")
+            XCTAssertTrue(play.hears("lettore.contenitori"))
+            play.wait(5)
+            play.go(to: 1)      // qui lo scrub non si è ancora chiesto
+            XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
+            XCTAssertFalse(play.said.contains { $0.hasPrefix("lettore.zeta.scorrimento") }, "nemmeno per il cursore che si posa sul documento riaperto")
+            play.wait(8)
+            let before = play.said.count
+            play.go(to: 3)
+            play.wait(5)
+            XCTAssertEqual(play.said.dropFirst(before), ["lettore.zeta.scorrimento"], "che cosa è successo, prima di tutto")
+            if isInterrupted { play.go(to: 1) }
+            play.wait(40)
+            XCTAssertEqual(play.said.dropFirst(before + 1).first, isInterrupted ? "lettore.zeta.istruzione" : "lettore.zeta.promemoria")
+            XCTAssertTrue(play.problems.isEmpty, "\(play.problems)")
+        }
+    }
+
+    /// VoiceOver spento a metà: senza i contenitori l'istruzione del segnalibro non parla di scrub, e si dice intera.
+    func testVoiceOverTurnedOff_whereTheReminderTookThePlaceOfTheInstruction() throws {
+        let play = try Play(seed: 1, .init(lostCursors: 0))
+        play.resume(at: "lettore.segnalibro")
+        XCTAssertTrue(play.hears("lettore.segnalibro.istruzione.prima"))
+        play.wait(25)
+        play.askAgain()
+        XCTAssertTrue(play.hears("lettore.segnalibro.promemoria"), "chi è già nel testo")
+        play.wait(12)
+        play.turnVoiceOverOff()
+        XCTAssertTrue(play.hears("lettore.segnalibro.istruzione"))
+        XCTAssertEqual(play.said.suffix(2), ["imprevisto.voiceover_spento", "lettore.segnalibro.istruzione"])
+    }
+
+    /// Chi scrive il nome del segnalibro non si sente parlare sopra; ma se chiede, la guida risponde.
+    func testWhoIsTyping_andAsks_isAnswered() throws {
         let play = try Play(seed: 1, .init(lostCursors: 0))
         play.resume(at: "lettore.segnalibro")
         XCTAssertTrue(play.hears("lettore.segnalibro.istruzione.prima"))
         play.wait(25)
         play.openBookmark()
-        XCTAssertTrue(play.hears(finestra))
-        play.wait(2)
-        play.closeBookmark()
-        XCTAssertTrue(play.hears("lettore.segnalibro.annullato"))
-        play.wait(1)
-        play.openBookmark()
-        XCTAssertTrue(play.hears(finestra, times: 2))
-        XCTAssertEqual(play.said.suffix(2), ["lettore.segnalibro.annullato", finestra])
-        XCTAssertTrue(play.problems.isEmpty, "\(play.problems)")
+        XCTAssertTrue(play.hears("lettore.segnalibro.finestra"))
+        let before = play.said.count
+        play.typeSlowly()
+        play.wait(20)
+        XCTAssertEqual(play.said.count, before)
+        play.askAgain()
+        play.wait(4)
+        XCTAssertEqual(play.said.dropFirst(before), ["lettore.segnalibro.finestra"])
     }
 
-    /// Due scrub di seguito: la conferma dice dove la persona è, una volta, e la guida va avanti di lì.
-    func testAScrubAndItsSecondThought() throws {
+    /// Zittito VoiceOver per confermare uno scrub che poi si è disfatto senza che il cursore arrivasse: il terzo scrub ha di nuovo la sua risposta.
+    func testAThirdScrub_afterACursorThatNeverCame() throws {
         let play = try Play(seed: 1, .init(lostCursors: 0))
         play.resume(at: "lettore.zeta")
         XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
         play.wait(20)
-        let before = play.said.count
         play.scrub(isSecondThought: true)
-        play.wait(2)
+        play.waitForTheSilencer()
+        play.scrubLosingTheCursor()
+        play.wait(1)
         play.scrub(isSecondThought: true)
-        XCTAssertTrue(play.hears("lettore.dimensione.istruzione"))
-        XCTAssertEqual(play.said.dropFirst(before), ["lettore.ritorno.conferma", "lettore.dimensione.istruzione"])
+        play.wait(5)
+        XCTAssertEqual(play.said.last, "lettore.zeta.conferma", "basta il nome del comando")
         XCTAssertTrue(play.problems.isEmpty, "\(play.problems)")
     }
 
@@ -183,7 +289,7 @@ final class GuideVoiceOverPlayTests: XCTestCase {
     /// Le stesse regole non le rispetterebbe chiunque: con un cancello che apre subito le violazioni si vedono.
     func testTheRulesCatchAGateThatNeverWaits() throws {
         var rules: Set<String> = []
-        for seed in 1...5 {
+        for seed in 1...12 {
             let play = try Play(seed: UInt64(seed), .init(isCareless: true))
             play.run()
             rules.formUnion(play.problems.map(\.rule))
@@ -264,6 +370,8 @@ private final class PlayVoiceOver {
         var isReported = false
         /// Il nome di un'azione sfogliata col rotore.
         var isAction = false
+        /// Detta senza che il cursore si sposti, ma l'app sa perché (una scheda attivata).
+        var isUnannounced = false
     }
 
     private let clock: PlayClock
@@ -323,6 +431,13 @@ private final class PlayVoiceOver {
         interrupt()
         let end = clock.now + 0.2 + length(name)
         start(Utterance(text: name, start: clock.now, essentialEnd: end, textEnd: end, end: end, isAction: true))
+    }
+
+    /// Qualcosa che VoiceOver dice senza che il cursore si sposti: una scheda attivata.
+    func sayUnannounced(_ text: String) {
+        interrupt()
+        let end = clock.now + 0.2 + length(text)
+        start(Utterance(text: text, start: clock.now, essentialEnd: end, textEnd: end, end: end, isUnannounced: true))
     }
 
     /// L'interfaccia ha girato: VoiceOver dice l'orientamento, poi l'elemento sotto il cursore (misurato).
@@ -489,7 +604,9 @@ private final class Play: GuideHost {
 
     // L'app.
     let platform: GuidePlatform
-    let isVoiceOverRunning = true
+    private final class Switch { var isOn = true }
+    private let voiceOver = Switch()
+    var isVoiceOverRunning: Bool { voiceOver.isOn }
     private var state = GuideObservation()
     private var lastState: GuideObservation?
     private var cursor: PlayElement?
@@ -528,13 +645,25 @@ private final class Play: GuideHost {
     private var retellingBegins: TimeInterval = 0
     private var retellingWasDeclined = false
     private var isTurning = false
+    /// Il cursore si è spostato nei tre secondi dopo una rotazione: l'app non sa se è la persona, e aspetta che VoiceOver finisca.
+    private var turnedAt: TimeInterval = -10
+    private var landedWhileTurning = false
     /// Un'istruzione già sentita può tornare: la persona l'ha chiesta, una frase è stata interrotta, o la guida riprende il filo.
     private var mayRepeat = true
     /// La persona ha chiesto, e la guida non ha ancora risposto, anche se intanto il cursore si è spostato.
     private var owesAnAnswer = true
+    /// Ha fatto il gesto sbagliato dopo che la guida le aveva detto che cosa fare, e la guida non gliel'ha ancora spiegato.
+    private var hasErred = false
+    /// Quante volte un'istruzione interrotta è ricominciata da sé, dall'ultima richiesta.
+    private var returns: [String: Int] = [:]
+    /// Il cursore chiesto per ultimo: uno chiesto prima, e non ancora arrivato, non arriva più.
+    private var lastAsked = 0
     /// La persona sta scrivendo il nome del segnalibro: VoiceOver dice i tasti, e l'app sa solo che il testo cambia.
     private var isTyping = false
-    private var windowOpenedAt: TimeInterval = -10
+    /// La finestra del segnalibro è aperta, ma il cursore deve ancora arrivarci.
+    private var isWindowOpening = false
+    /// L'avviso «si è aperta un'altra finestra», per quella aperta adesso, si è già sentito.
+    private var isNoticeSaid = false
     /// I gesti che la persona ha già deciso e farà fra poco.
     private var plans = 0
     /// Quante volte la persona si è spostata da quando ha chiuso la guida.
@@ -581,7 +710,7 @@ private final class Play: GuideHost {
         speaker = PlaySpeaker(clock)
         var environment = GuideVoiceOverGateIOS.Environment()
         let clock = clock, vo = vo
-        environment.isVoiceOverRunning = { true }
+        environment.isVoiceOverRunning = { [voiceOver] in voiceOver.isOn }
         environment.now = { clock.now }
         environment.schedule = { seconds, block in clock.after(seconds, block) }
         environment.post = { text, priority in vo.post(text, priority) }
@@ -646,7 +775,7 @@ private final class Play: GuideHost {
     private func owed(before clip: String) -> Owed {
         if retoldAt != nil { return .everything }
         if hasAsked { return .name }
-        if isExploring(before: taken) || cursor?.isPanelText == true || stopped.contains(clip) || Self.closing.contains(clip) { return .everything }
+        if isExploring(before: taken) || isExploring(before: clip) || cursor?.isPanelText == true || stopped.contains(clip) || Self.closing.contains(clip) { return .everything }
         if clip == "lettore.scorri.conferma" || clip == "lettore.nota.trovata" { return .text }
         return (Self.isAnswerOnly(clip) || Self.milestones.contains(clip)) && !isReminder ? .name : .everything
     }
@@ -672,11 +801,16 @@ private final class Play: GuideHost {
         case "lettore.nota.promemoria_azione": return state.readerFocusIsNote
         case "lettore.nota.istruzione": return !isOnNote || !heard.contains(clip)
         case "lettore.nota.promemoria": return !isOnNote
-        case "imprevisto.finestra_aperta": return isInWindow || state.screen == .modal("other")
+        case "imprevisto.finestra_aperta": return isInWindow || [.modal("other"), .modal("documentPicker"), .reader].contains(state.screen)
+        case "imprevisto.altra_scheda": return state.screen == .otherTab
+        case "home.importa.aperto": return state.screen == .modal("documentPicker")
+        case "home.importa.istruzione", "home.importa.promemoria", "home.importa.aiuto": return state.screen != .modal("documentPicker")
+        case "lettore.zeta.scorrimento": return hasErred
         case "lettore.segnalibro.finestra": return isInWindow
         // «Torna al testo con lo scrub»: a chi c'è già, e l'ha sentita cominciare, no.
         case "lettore.segnalibro.istruzione": return !isInWindow && (state.readerContainer == .interface || !begun.contains(clip))
-        case "lettore.segnalibro.promemoria", "lettore.segnalibro.annullato": return !isInWindow
+        case "lettore.segnalibro.promemoria": return !isInWindow
+        case "lettore.segnalibro.annullato": return !isInWindow && hasErred
         case "lettore.zeta.conferma": return state.readerContainer == .interface
         case "lettore.ritorno.conferma": return state.readerContainer == .text
         case "fine.saluto": return hasAsked || isUnsure     // «Buona lettura» a chi è già altrove, no
@@ -686,7 +820,12 @@ private final class Play: GuideHost {
     }
 
     /// La prossima frase che ha senso dire.
-    private var upcoming: String? { engine.queuedClipIds.first(where: makesSense) ?? engine.queuedClipIds.first }
+    private var upcoming: String? {
+        // L'errore spiegato passa davanti all'istruzione che ha interrotto. La conferma dello scrub si dice sempre, per il contenitore di adesso.
+        if hasErred, let error = engine.queuedClipIds.first(where: ["lettore.zeta.scorrimento", "lettore.segnalibro.annullato"].contains),
+           makesSense(error) { return error }
+        return engine.queuedClipIds.first { makesSense($0) || ($0 == "lettore.zeta.conferma" && state.readerContainer != nil) } ?? engine.queuedClipIds.first
+    }
 
     /// La frase che il motore ha tolto dalla coda, e se è un promemoria: al suo posto se ne può dire un'altra.
     private var taken = ""
@@ -710,7 +849,19 @@ private final class Play: GuideHost {
         if pendingCursors > 0 && !cursorWasLost { report("frase prima del cursore", clip) }
         if isTyping && !hasAsked { report("la guida parla a chi sta scrivendo", clip) }
         if !makesSense(clip) { report("frase che non vale più", clip) }
+        if clip == "imprevisto.finestra_aperta" {
+            if isNoticeSaid && state.screen == .modal("other") { report("avviso ridetto", clip) }
+            isNoticeSaid = true
+        }
         begun.insert(clip)
+        // Un errore fatto mentre la guida spiega: prima la spiegazione dell'errore, poi, se serve, l'istruzione. Che torna una volta.
+        let mistake = ["lettore.zeta.istruzione": "lettore.zeta.scorrimento", "lettore.segnalibro.istruzione": "lettore.segnalibro.annullato"][clip]
+        if let mistake, hasErred, engine.queuedClipIds.contains(mistake) { report("l'istruzione prima dell'errore spiegato", clip) }
+        if clip == "lettore.zeta.scorrimento" || clip == "lettore.segnalibro.annullato" { hasErred = false }
+        if stopped.contains(clip) && !owesAnAnswer && !isReminder && !clip.contains(".promemoria") {
+            returns[clip, default: 0] += 1
+            if returns[clip] == 2 { report("istruzione tornata più di una volta", clip) }
+        }
         if clip.hasSuffix(".istruzione") {
             if heard.contains(clip) && !mayRepeat { report("istruzione ridetta senza motivo", clip) }
             mayRepeat = false
@@ -723,6 +874,7 @@ private final class Play: GuideHost {
             report("pausa fra due frasi di seguito", String(format: "%@ dopo %.2f s", clip, now - requestedAt))
         }
         theGuideHadItsTurn()
+        isWindowOpening = false
         stopped.remove(clip)
         lastChange = now
         guideStart = now
@@ -742,9 +894,11 @@ private final class Play: GuideHost {
     private func guideEnds(_ clip: String, isComplete: Bool) {
         note("guida: \(isComplete ? "finita" : "fermata")")
         guideEnd = clock.now
-        let isReopening = clip == "lettore.segnalibro.finestra" && clock.now - windowOpenedAt < 2.5     // la risposta alla finestra riaperta
+        let isReopening = clip == "lettore.segnalibro.finestra" && isWindowOpening     // a finestra riaperta, la sua frase è una risposta
         if isComplete { heard.insert(clip) } else if isVoiceOverTakingTheFloor && !Self.isAnswerOnly(clip) && !isReopening { stopped.insert(clip) }
         if !isComplete || clip.hasPrefix("imprevisto.") { mayRepeat = true }
+        // In pausa, o uscita dall'app: la frase resta in coda e si ridice per intero.
+        if !isComplete && !isVoiceOverTakingTheFloor && ["lettore.zeta.scorrimento", "lettore.segnalibro.annullato"].contains(clip) { hasErred = true }
     }
 
     /// La guida non dice una frase: può farlo solo se la frase non ha senso, e se la persona non gliel'ha chiesta.
@@ -755,10 +909,11 @@ private final class Play: GuideHost {
         // Al terzo spostamento l'uscita si può ancora dire, o già no: la guida conta anche il cursore che torna nella Home da sé.
         if makesSense(clip) && !isUnsure && !(clip == "imprevisto.uscita" && movesAfterClosing == 3) { report("frase persa", clip) }
         if hasAsked {
-            // Può parlare la frase dopo, anche del passo dopo: ma subito.
-            let count = said.count
-            clock.after(0.05) { [weak self] in
-                if let self, self.said.count == count { self.report("la persona chiede e la guida tace", clip) }
+            // Può parlare la frase dopo, anche del passo dopo; o l'istruzione, appena l'app si accorge che non c'era altro da dire.
+            let count = said.count, at = clock.now
+            clock.after(4) { [weak self] in
+                guard let self, self.said.count == count, self.lastGesture <= at, self.pendingCursors == 0, self.engine.state == .running else { return }
+                self.report("la persona chiede e la guida tace", clip)
             }
         }
         theGuideHadItsTurn()
@@ -775,7 +930,7 @@ private final class Play: GuideHost {
 
     /// Lo zittitore ha interrotto VoiceOver: aveva già detto ciò che spettava alla persona prima di questa frase?
     private func judgeCut(before clip: String, _ owed: Owed) {
-        guard let (said, at) = cut, !retellingWasDeclined else { return }
+        guard let (said, at) = cut, !retellingWasDeclined, !(said.isUnannounced && hasAsked) else { return }
         if said.isAction {
             // Prima di una risposta l'app non può sapere che la persona sfoglia le azioni; quando la parola è sua, sì.
             if owed == .everything { report("azione sfogliata tagliata", "«\(said.text)» prima di \(clip)") }
@@ -794,7 +949,7 @@ private final class Play: GuideHost {
     /// ciò che spettava a VoiceOver. Il di più che serve: l'assestamento o il silenzio prima della sentinella, i margini, la conferma, il
     /// volume che torna.
     private func judgeWait(before clip: String, _ owed: Owed) {
-        guard let said = vo.lastSpoken, !said.isAction, !cursorWasLost, !settings.isLate, clock.now - guideEnd > 1 else { return }
+        guard let said = vo.lastSpoken, !said.isAction, !cursorWasLost, !settings.isLate, !landedWhileTurning, clock.now - guideEnd > 1 else { return }
         let due: TimeInterval
         let share = 1.1 * max(1, settings.meter ?? 1)
         switch owed {
@@ -839,6 +994,7 @@ private final class Play: GuideHost {
         // Un cursore nuovo, e VoiceOver dice solo quello: ma se l'elemento è lo stesso, o il dispositivo ha appena girato, l'app non lo
         // distingue da quello che si ripresenta.
         if let at = retoldAt, (!isTurning && cursor?.label != element.label) || clock.now - at >= 3 { retoldAt = nil }
+        landedWhileTurning = clock.now - turnedAt < 3
         cursor = element
         cursorWasLost = false
         lastGesture = clock.now
@@ -853,6 +1009,7 @@ private final class Play: GuideHost {
         notifyCursor(on: element)
         if dice.chance(0.3) { clock.after(0.01) { [weak self] in self?.gate.focusMoved(to: nil) } }
         if !isStateFirst { noteFocus(on: element) }
+        isWindowOpening = false
     }
 
     private func noteFocus(on element: PlayElement) {
@@ -862,7 +1019,7 @@ private final class Play: GuideHost {
                 stopped.remove("lettore.nota.trovata")
                 if exploringBefore?.clip == "lettore.nota.trovata" { exploringBefore = nil }
             }
-            state.readerFocusMoves += 1
+            if state.readerFocusIndex != textIndex { state.readerFocusMoves += 1 }      // come nell'app
             state.readerFocusIndex = textIndex
             state.readerFocusIsNote = element.isNote
         }
@@ -887,11 +1044,14 @@ private final class Play: GuideHost {
             gate.focusMoved(to: nil)
             isVoiceOverTakingTheFloor = false
         }
+        lastAsked += 1
         if dice.chance(settings.lostCursors) { cursorWasLost = true; isUnsure = true; cursor = nil; return }
         pendingCursors += 1
+        let number = lastAsked
         clock.after(dice.between(0.15, window ? 2 : 1.3)) { [weak self] in
-            self?.pendingCursors -= 1
-            self?.land(on: element)
+            guard let self else { return }
+            self.pendingCursors -= 1
+            if self.lastAsked == number { self.land(on: element) }
         }
     }
 
@@ -982,6 +1142,7 @@ private final class Play: GuideHost {
         hasAsked = true
         owesAnAnswer = true
         mayRepeat = true
+        returns = [:]
         exploringBefore = nil
         if retoldAt != nil, clock.now >= retellingBegins {
             retoldAt = nil
@@ -994,7 +1155,7 @@ private final class Play: GuideHost {
     private func tap() {
         let isPause = speaker.isPlaying
         note("persona: tocco magico\(isPause ? " (pausa)" : "")")
-        if !isPause { request() }
+        if isPause { returns = [:] } else { request() }
         conversation.magicTap()
         // Dopo la pausa la persona riprende, o va avanti da sé.
         guard isPause, settings.haste == 0 || dice.chance(0.5) else { return }
@@ -1019,6 +1180,8 @@ private final class Play: GuideHost {
         switch state.screen {
         case .home:
             if dice.chance(0.06) { move(to: Self.panel); return }
+            if [2, 3].contains(homeIndex), dice.chance(0.2) { activateTab(.otherTab); return }
+            if dice.chance(0.03) { openThePicker(); return }        // Comando O
             homeIndex = right && step == "home.importa" ? min(homeIndex + 1, Self.home.count - 1) : Int(dice.between(0, 4.99))
             move(to: Self.home[homeIndex])
         case .reader where state.readerContainer != .interface:
@@ -1037,14 +1200,10 @@ private final class Play: GuideHost {
             }
         case .reader:
             if [2, 3].contains(barIndex), dice.chance(0.15) {
-                note("persona: apre \(Self.bar[barIndex].label)")
-                takeTheFloor()
-                mayRepeat = true        // chiusa la finestra, il motore ridice che cosa fare
-                state.screen = .modal("other")
-                lastChange = clock.now
-                askCursor(on: PlayElement(label: "Chiudi", place: .window, traits: .button))
+                openAnotherWindow()
                 return
             }
+            if barIndex == 0, step != "lettore.uscita", dice.chance(0.08) { closeTheDocument(); return }
             switch step {
             case "lettore.ritorno" where right, "lettore.segnalibro" where right, "lettore.nota" where right, "lettore.scorri" where right:
                 scrub()
@@ -1085,6 +1244,17 @@ private final class Play: GuideHost {
                 let next = cursor?.label == "Annulla" ? "Nome del segnalibro" : "Conferma"
                 move(to: PlayElement(label: next, place: .window, traits: .button))
             }
+        case .otherTab:
+            activateTab(.home)
+        case .modal("documentPicker"):
+            if dice.chance(0.6) { browse("Recenti"); return }       // in un altro processo: l'app non ne sa niente
+            note("persona: chiude la scelta dei file")
+            takeTheFloor()
+            movesAfterClosing += 1
+            state.screen = .home
+            lastChange = clock.now
+            homeIndex = 4
+            askCursor(on: Self.home[homeIndex])
         case .modal("other"):
             note("persona: chiude la finestra")
             takeTheFloor()
@@ -1098,7 +1268,16 @@ private final class Play: GuideHost {
 
     private func moveOn() {
         textIndex = (textIndex + (dice.chance(0.2) ? Self.text.count - 1 : 1)) % Self.text.count
+        moveInTheText()
+    }
+
+    private func moveInTheText() {
         move(to: Self.text[textIndex])
+        // Il cursore che torna da sé nel testo non è un errore; nemmeno un passo fatto prima che lo scrub si chieda. E gli errori di fila si
+        // spiegano una volta: decide il motore.
+        if engine.currentStepId == "lettore.zeta", begun.contains("lettore.zeta.istruzione") {
+            hasErred = engine.queuedClipIds.contains("lettore.zeta.scorrimento") && !landedWhileTurning
+        }
     }
 
     /// La persona scrive il nome: VoiceOver dice ogni tasto, uno ogni secondo circa, e l'app sa solo che il testo è cambiato.
@@ -1113,7 +1292,7 @@ private final class Play: GuideHost {
                 guard let self else { return }
                 self.vo.sayAction(said)
                 self.isVoiceOverTakingTheFloor = true
-                self.gate.typed()
+                self.gate.personActed("scrittura")
                 self.isVoiceOverTakingTheFloor = false
             }
             at += dice.between(0.6, 4)
@@ -1143,6 +1322,7 @@ private final class Play: GuideHost {
         note("persona: gira il dispositivo")
         retells(from: 1.5)
         isTurning = true
+        turnedAt = clock.now
         isVoiceOverTakingTheFloor = true
         gate.interfaceTurned()
         isVoiceOverTakingTheFloor = false
@@ -1157,7 +1337,7 @@ private final class Play: GuideHost {
     }
 
     /// La persona esce dall'app e ci torna: il cursore si ripresenta un secondo dopo, e VoiceOver dice il nome dell'app e l'elemento.
-    private func goAway() {
+    func goAway() {
         guard let element = cursor else { return }
         note("persona: esce dall'app")
         conversation.interruption(began: true)
@@ -1169,6 +1349,7 @@ private final class Play: GuideHost {
         clock.after(dice.between(1, 8)) { [weak self] in
             guard let self else { return }
             self.note("persona: torna nell'app")
+            self.goesAstray()
             self.retells(from: 1)
             self.isTurning = false
             self.isVoiceOverTakingTheFloor = true
@@ -1196,6 +1377,71 @@ private final class Play: GuideHost {
         lastChange = clock.now
     }
 
+    /// La persona va fuori dal passo: quando torna, il motore ridice che cosa fare.
+    private func goesAstray() {
+        mayRepeat = true
+        returns = [:]
+    }
+
+    /// Dalla barra, una finestra che non è del passo (la ricerca, l'elenco dei segnalibri).
+    func openAnotherWindow() {
+        note("persona: apre \(Self.bar[barIndex].label)")
+        takeTheFloor()
+        goesAstray()
+        isNoticeSaid = false
+        state.screen = .modal("other")
+        lastChange = clock.now
+        askCursor(on: PlayElement(label: "Chiudi", place: .window, traits: .button))
+    }
+
+    /// Due tocchi su una scheda: il cursore resta lì, VoiceOver dice solo «selezionato», e l'app non riceve avvisi.
+    func activateTab(_ screen: GuideObservation.Screen) {
+        note("persona: attiva una scheda")
+        takeTheFloor()
+        goesAstray()
+        movesAfterClosing += 1
+        state.screen = screen
+        lastChange = clock.now
+        lastDisturbance = clock.now
+        cut = nil
+        vo.sayUnannounced("selezionato")
+        isVoiceOverTakingTheFloor = true
+        gate.personActed("scheda")
+        isVoiceOverTakingTheFloor = false
+        changed()
+    }
+
+    /// La scelta dei file: il cursore va in un altro processo, e l'app ne riceve al più una notifica vuota.
+    private func openThePicker() {
+        note("persona: apre la scelta dei file")
+        takeTheFloor()
+        goesAstray()
+        movesAfterClosing += 1
+        state.screen = .modal("documentPicker")
+        state.documentPickerOpenedCount += 1
+        lastChange = clock.now
+        lastDisturbance = clock.now
+        cursor = nil
+        cursorWasLost = true
+        isUnsure = true
+        vo.sayAction("Recenti, intestazione")
+        if dice.chance(0.5) { gate.focusMoved(to: nil) }
+    }
+
+    /// «Indietro» prima del tempo: la guida riapre il documento.
+    private func closeTheDocument() {
+        note("persona: chiude il documento")
+        takeTheFloor()
+        goesAstray()
+        state.screen = .home
+        state.tourDocumentOpen = false
+        state.readerContainer = nil
+        state.readerFocusIsNote = false
+        lastChange = clock.now
+        homeIndex = 0
+        askCursor(on: Self.home[0])
+    }
+
     /// Chiusa la guida, la persona apre un suo libro: le ultime parole della guida non devono tagliarlo.
     private func openABook() {
         note("persona: apre un libro")
@@ -1215,7 +1461,7 @@ private final class Play: GuideHost {
     func openBookmark() {
         takeTheFloor()
         // Anche riaperta, è un fatto nuovo: la sua frase è una risposta.
-        windowOpenedAt = clock.now
+        isWindowOpening = true
         stopped.remove("lettore.segnalibro.finestra")
         if exploringBefore?.clip == "lettore.segnalibro.finestra" { exploringBefore = nil }
         state.screen = .modal("bookmarkEditor")
@@ -1288,6 +1534,37 @@ private final class Play: GuideHost {
 
     func wait(_ seconds: TimeInterval) { clock.advance(seconds) }
 
+    func waitForTheSilencer() {
+        for _ in 0..<600 where silencedFor == nil { clock.advance(0.05) }
+    }
+
+    /// Uno scrub, e il cursore non arriva da nessuna parte.
+    func scrubLosingTheCursor() {
+        takeTheFloor()
+        state.readerContainer = state.readerContainer == .interface ? .text : .interface
+        lastChange = clock.now
+        gate.expectFocus("contenitore")
+        changed()
+        cursor = nil
+        cursorWasLost = true
+        isUnsure = true
+    }
+
+    func turnVoiceOverOff() {
+        voiceOver.isOn = false
+        vo.hush()
+        gate.voiceOverChanged()
+        conversation.voiceOverChanged(false)
+    }
+
+    /// Entra nel campo del nome, e ci resta.
+    func typeSlowly() {
+        takeTheFloor()
+        isTyping = true
+        vo.sayAction("in modifica")
+        gate.personActed("scrittura")
+    }
+
     /// Passa il tempo finché la guida comincia `clip` per la `times`-esima volta.
     func hears(_ clip: String, times: Int = 1) -> Bool {
         for _ in 0..<900 where said.filter({ $0 == clip }).count < times { clock.advance(0.1) }
@@ -1296,7 +1573,7 @@ private final class Play: GuideHost {
 
     func go(to index: Int) {
         textIndex = index
-        move(to: Self.text[index])
+        moveInTheText()
     }
 
     func askAgain() {
@@ -1308,6 +1585,8 @@ private final class Play: GuideHost {
 
     func closeBookmark() {
         takeTheFloor()
+        hasErred = engine.currentStepId == "lettore.segnalibro"
+            && (begun.contains("lettore.segnalibro.istruzione") || begun.contains("lettore.segnalibro.finestra"))
         state.screen = .reader
         lastChange = clock.now
         askCursor(on: Self.text[textIndex])

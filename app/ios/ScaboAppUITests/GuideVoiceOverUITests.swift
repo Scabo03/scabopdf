@@ -677,7 +677,8 @@ final class GuideVoiceOverUITests: XCTestCase {
         gesture("azione-segnalibro")
         XCTAssertNotNil(waitClip(app, "lettore.segnalibro.finestra", after: n, timeout: 60))
         listen(for: 1.5)
-        XCTAssertTrue(move(until: ["Nome del segnalibro"]))
+        XCTAssertTrue(move(until: ["ampo di testo"]), "il campo del nome, dopo la sua etichetta")
+        listen(for: 1)
         gesture("attiva")
         XCTAssertTrue(listen(for: 10) { app.keyboards.firstMatch.exists }, "il campo è in modifica")
         n = history(app).count

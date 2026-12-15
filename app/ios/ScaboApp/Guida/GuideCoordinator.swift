@@ -276,8 +276,8 @@ final class GuideCoordinator: GuideHost {
     private weak var editedField: UIView?
     private var lastKey = Date.distantPast
 
-    /// La persona sta scrivendo: il cursore di VoiceOver è sui tasti, di cui l'app non vede l'elemento, oppure nel campo, e l'ultima lettera è di
-    /// poco fa. Se è passata ad altro con la tastiera ancora aperta, no.
+    /// La persona sta scrivendo: il cursore di VoiceOver è nel campo, e l'ultima lettera è di poco fa; oppure è sui tasti, che stanno in un altro
+    /// processo (l'app non sa quale elemento sia). Se il cursore è su un altro elemento dell'app, anche a tastiera aperta, no.
     private var isPersonTyping: Bool {
         guard let editedField, editedField.isFirstResponder else { return false }
         guard let element = UIAccessibility.focusedElement(using: .notificationVoiceOver) as? NSObject,
@@ -287,7 +287,7 @@ final class GuideCoordinator: GuideHost {
 
     private func typed() {
         lastKey = Date()
-        gate?.typed()
+        gate?.personActed("scrittura")
     }
 
     /// L'elemento (una vista o un elemento d'accessibilità) sta dentro la vista? `nil` se non si risale alla sua vista.
@@ -703,6 +703,10 @@ final class GuideCoordinator: GuideHost {
             self?.changed()
         }
         on(GuideAppEvents.interfaceTurned) { [weak self] _ in self?.gate?.interfaceTurned() }
+        on(GuideAppEvents.tabSelected) { [weak self] _ in
+            self?.gate?.personActed("scheda")
+            self?.changed()
+        }
         on(UIAccessibility.elementFocusedNotification) { [weak self] note in
             guard let self else { return }
             if let element = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject {
@@ -956,6 +960,8 @@ enum GuideAppEvents {
     static let readerContainerChanged = Notification.Name("scabo.guida.lettore.contenitore")
     /// L'interfaccia ha girato (lo dice la scena): col blocco della rotazione, o posando il dispositivo sul tavolo, non succede.
     static let interfaceTurned = Notification.Name("scabo.guida.interfaccia.girata")
+    /// La persona ha attivato una scheda (Home, Ricerca, Impostazioni), anche quella di adesso.
+    static let tabSelected = Notification.Name("scabo.guida.scheda")
 }
 
 /// La voce della guida fra il motore e l'altoparlante: quando viene il turno di una frase chiede che cosa dire davvero (`GuideFloor`), la

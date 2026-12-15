@@ -45,7 +45,7 @@ enum GuideTestBridge {
             return
         }
         // L'ora del gesto: prima di agire, come il dito che si alza; e su quale elemento.
-        log("ponte:\(command):\((focused.accessibilityLabel ?? "").prefix(40))")
+        log("ponte:\(command):\((focused.accessibilityLabel ?? "").prefix(40)):\(type(of: focused))")
         let done: Bool
         switch command {
         case "scrub": done = chain(from: focused).contains { $0.accessibilityPerformEscape() }
@@ -76,6 +76,8 @@ enum GuideTestBridge {
 
     /// Il doppio tocco: l'attivazione dell'elemento, o il tocco sul controllo che lo contiene.
     private static func activate(_ element: NSObject) -> Bool {
+        // Un campo: il doppio tocco lo apre alla scrittura.
+        if let field = chain(from: element).first(where: { $0 is UITextField }) as? UITextField { return field.becomeFirstResponder() }
         if element.accessibilityActivate() { return true }
         for case let control as UIControl in chain(from: element) where control.isEnabled {
             control.sendActions(for: .touchDown)
