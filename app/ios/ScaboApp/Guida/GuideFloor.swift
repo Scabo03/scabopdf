@@ -10,8 +10,9 @@
 //    persona sente tutto il testo; poi la precedenza vale sulla coda delle azioni e dei suggerimenti;
 //  - la persona CHIEDE la frase (avvio, «Ripeti», il tocco magico, «Continua la guida»): precedenza;
 //  - altrimenti la parola è della persona: un'istruzione interrotta da un suo gesto, che torna una volta; un promemoria, detto perché
-//    non è successo nulla; il testo del riquadro letto con VoiceOver. La guida aspetta che VoiceOver abbia finito tutto. Serve anche
-//    a chi cerca un'azione col rotore: VoiceOver ne dice il nome senza spostare il cursore, e l'app non lo può sapere.
+//    non è successo nulla; il testo del riquadro letto con VoiceOver; VoiceOver appena acceso, che dice prima di essere attivo e poi
+//    dove si è. La guida aspetta che VoiceOver abbia finito tutto. Serve anche a chi cerca un'azione col rotore: VoiceOver ne dice il
+//    nome senza spostare il cursore, e l'app non lo può sapere.
 //
 //  Un'istruzione interrotta che aspetta di tornare è SUPERATA quando in coda c'è già la frase di un traguardo dello stesso passo: chi
 //  è già sulla nota non deve risentire «muoviti fino a una nota» (trovato con la persona a caso di `GuideVoiceOverPlayTests`; era così
@@ -39,6 +40,7 @@ struct GuideFloor {
         milestones = Set(steps.flatMap(\.milestones).filter(\.becomesInstruction).flatMap(\.clips))
         answers = Set(steps.flatMap(\.confirm)).union(steps.flatMap(\.mistakes).map(\.clip))
             .union(steps.flatMap(\.milestones).flatMap(\.clips)).union(GuideFlows.Clips.all)
+            .subtracting([GuideFlows.Clips.voiceOverOn])
     }
 
     /// La persona chiede alla guida di parlare.
@@ -57,9 +59,9 @@ struct GuideFloor {
         interrupted = nil
     }
 
-    /// L'istruzione `clip` è superata dalla frase di un traguardo che la segue in coda.
+    /// L'istruzione `clip` è superata dalla frase di un traguardo che la segue in coda (le risposte e gli imprevisti non lo sono mai).
     func isOutdated(_ clip: String, before queue: [String]) -> Bool {
-        !answers.contains(clip) && queue.contains(where: milestones.contains)
+        !answers.contains(clip) && !GuideFlows.Clips.all.contains(clip) && queue.contains(where: milestones.contains)
     }
 
     /// La prossima frase che si dirà davvero.

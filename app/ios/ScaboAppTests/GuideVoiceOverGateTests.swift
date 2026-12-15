@@ -618,6 +618,8 @@ final class GuideVoiceOverGateTests: XCTestCase {
         XCTAssertEqual(courtesy("lettore.zeta.scorrimento"), .essential, "un errore spiegato")
         XCTAssertEqual(courtesy("lettore.segnalibro.finestra"), .essential, "un traguardo")
         XCTAssertEqual(courtesy("imprevisto.finestra_aperta"), .essential, "un imprevisto")
+        XCTAssertEqual(courtesy("imprevisto.voiceover_acceso", "lettore.scorri.istruzione"), .everything,
+                       "VoiceOver appena acceso dice di esserlo, poi dove si è: lo si lascia dire")
         XCTAssertEqual(courtesy("lettore.scorri.conferma", "lettore.contenitori"), .text, "il testo si ascolta")
         XCTAssertEqual(courtesy("lettore.nota.trovata"), .text, "la nota si sente col suo suono")
         XCTAssertEqual(courtesy("lettore.nota.conferma"), .essential, "il suono è già passato")
@@ -652,6 +654,8 @@ final class GuideVoiceOverGateTests: XCTestCase {
         XCTAssertFalse(floor.isOutdated("lettore.zeta.istruzione", before: ["lettore.zeta.scorrimento"]),
                        "un errore spiegato non sostituisce l'istruzione, che spiega il gesto per intero")
         XCTAssertFalse(floor.isOutdated("lettore.nota.trovata", before: ["lettore.nota.trovata"]))
+        XCTAssertFalse(floor.isOutdated("imprevisto.voiceover_acceso", before: ["lettore.segnalibro.finestra"]),
+                       "VoiceOver acceso con la finestra aperta: l'avviso si dice")
         XCTAssertEqual(floor.courtesy(queue: ["lettore.nota.istruzione", "lettore.nota.trovata"], isReadingPanel: false), .text,
                        "conta la frase che si dirà davvero")
         XCTAssertEqual(floor.courtesy(queue: ["lettore.segnalibro.istruzione", "lettore.segnalibro.finestra"], isReadingPanel: false),
