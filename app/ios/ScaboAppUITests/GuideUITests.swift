@@ -48,12 +48,12 @@ final class GuideUITests: XCTestCase {
         return app
     }
 
-    /// La storia delle frasi dette (dall'identificatore della finestra), senza le righe «fermata:…» delle frasi interrotte: quelle le
-    /// guarda `GuideVoiceOverUITests`.
+    /// La storia delle frasi dette (dall'identificatore della finestra), senza le righe «finita:…» e «fermata:…», che guarda
+    /// `GuideVoiceOverUITests`.
     private func history(_ app: XCUIApplication) -> [String] {
         let id = app.windows.firstMatch.identifier
         guard id.hasPrefix("guida.frasi|") else { return [] }
-        return id.split(separator: "|").dropFirst().map(String.init).filter { !$0.hasPrefix("fermata:") }
+        return id.split(separator: "|").dropFirst().map(String.init).filter { !$0.contains(":") }
     }
 
     /// Aspetta che la guida abbia detto (o mostrato) la frase `clip`, dopo le prime `after` frasi della storia.

@@ -214,7 +214,9 @@ final class GuideCoordinator: GuideHost {
         tap.log = { [weak self] event in
             self?.trace(event)
             #if DEBUG
-            if event.hasPrefix("voce:fermata:") { self?.appendToTestHistory("fermata:" + event.dropFirst("voce:fermata:".count)) }
+            for (kind, mark) in [("voce:inizio:", ""), ("voce:fine:", "finita:"), ("voce:fermata:", "fermata:")] where event.hasPrefix(kind) {
+                self?.appendToTestHistory(mark + event.dropFirst(kind.count))
+            }
             #endif
         }
         speakerTap = tap
@@ -343,18 +345,15 @@ final class GuideCoordinator: GuideHost {
     func showCaption(_ text: String, clipId: String) {
         panel.setCaption(text, clipId: clipId)
         trace("riquadro:\(clipId)")
-        #if DEBUG
-        appendToTestHistory(clipId)
-        #endif
         placePanel()
     }
 
     #if DEBUG
     private var debugHistory: [String] = []
 
-    /// Solo per le prove (`-uiTestGuideTraccia`): la storia delle frasi nell'identificatore della finestra, che le prove leggono
-    /// anche con VoiceOver acceso (VoiceOver non legge gli identificatori). Una frase fermata prima della fine vi compare anche come
-    /// «fermata:<nome>».
+    /// Solo per le prove (`-uiTestGuideTraccia`): la storia delle frasi dette nell'identificatore della finestra, che le prove leggono
+    /// anche con VoiceOver acceso (VoiceOver non legge gli identificatori). Una frase vi compare quando comincia, e poi come
+    /// «finita:<nome>» o «fermata:<nome>»; una saltata perché superata non vi compare.
     private func appendToTestHistory(_ entry: String) {
         guard CommandLine.arguments.contains("-uiTestGuideTraccia") else { return }
         debugHistory.append(entry)
