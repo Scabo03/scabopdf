@@ -108,9 +108,9 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`RELEASE_TESTFLIGHT.md`** — attivo, aggiornato a ogni caricamento — 2026-12-09. La procedura di pubblicazione su
+- **`RELEASE_TESTFLIGHT.md`** — attivo, aggiornato a ogni caricamento — 2026-12-15. La procedura di pubblicazione su
   TestFlight dell'iPad e del Mac (stesso record App Store): parte comune (chiavi, tester, note «Cosa testare», lezioni dei
-  caricamenti), corsie `fastlane`, numeri di build (iPad ultima 70, Mac ultima 7), controlli prima e dopo, storia delle
+  caricamenti), corsie `fastlane`, numeri di build (iPad ultima 71, Mac ultima 8), controlli prima e dopo, storia delle
   build.
 - **`VALIDATION_LOOP.md`** — attivo, riferimento dello script dei test — 2026-10-05. Come si lancia
   `app/ios/scripts/validate.sh` (i test di ScaboCore e dell'app per iPad, con un verdetto verde o rosso), che cosa
@@ -138,7 +138,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
   modelli dentro le app, metodo, misure, controllo semantico, scansioni, tempi ed energia, giro per giro (§ 0-54, fino a
   Qwen 4 come arbitro, 8-9 dicembre). Dal suo § 50.4 viene la regola dei documenti scritti solo con gli strumenti per i
   file (fonte: `CLAUDE.md`).
-- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-09. Il registro storico delle misure che contano per
+- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-15. Il registro storico delle misure che contano per
   lo speciale radiofonico: una riga per ogni versione misurata, col commit, la correzione che ha causato il cambiamento e il
   paragrafo d'origine (regola «i dati di misura non si buttano», `CLAUDE.md`).
 - **`BANCO_CORRETTORE.md`** — attivo — 2026-12-09. Il banco del correttore semantico: un modello locale usato come

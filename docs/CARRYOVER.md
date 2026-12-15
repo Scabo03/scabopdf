@@ -17,14 +17,15 @@
 
 ---
 
-## 1. Le app e le build (12 dicembre 2026)
+## 1. Le app e le build (15 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **70** (main `1d046fa`, 9 dicembre 2026), prossima **71**. Su App
-  Store Connect (lettura del 12 dicembre, sola lettura): VALID, dettagli beta presenti, tester interni IN_BETA_TESTING (il gruppo interno
-  «ScaboPDF Sperimentazione» riceve tutte le build), esterni non inviata; scade il 9 marzo 2027. Ai tester esterni («ScaboPDF Prova
-  esterna») resta la build **65** (IN_BETA_TESTING per gli esterni), che scade l'8 febbraio 2027.
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **7** (9 dicembre 2026), prossima **8**; VALID, tester interni IN_BETA_TESTING;
-  scade il 9 marzo 2027. Agli esterni la build **2** (BETA_APPROVED), che scade il 16 febbraio 2027.
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **71** (main `8f6a4f3`, 15 dicembre 2026, la guida con la voce),
+  prossima **72**. Su App Store Connect (lettura del 15 dicembre, subito dopo il caricamento, sola lettura): VALID, tester interni
+  IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build), esterni non inviata; scade il 15 marzo 2027
+  (novanta giorni, dedotto). Ai tester esterni («ScaboPDF Prova esterna») resta la build **65** (lettura del 12 dicembre), che scade
+  l'8 febbraio 2027.
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **8** (15 dicembre 2026), prossima **9**; VALID, tester interni IN_BETA_TESTING;
+  scade il 15 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del 12 dicembre), che scade il 16 febbraio 2027.
 - **Sistema minimo 26** per iPhone, iPad e Mac (decisione 43); Xcode 27.2 sul Mac di sviluppo.
 - **Il codice.** App dell'iPad `app/ios/ScaboApp`; pacchetti ScaboCore (modello, lettura, plugin, parlato), ScaboChain (la catena di
   elaborazione comune a iPad e Mac, l'estrattore PDFKit), ScaboPageStructure (il modello d'impaginazione in Core ML, pesi in Git LFS);
@@ -233,9 +234,10 @@ Mac 8). Il referto intero è nel laboratorio, `giro_manutenzione_20261212_652d32
 
 ### Giro «tutorial guidato con voce» — 14-15 dicembre 2026
 
-Ramo `feat/tutorial-guidato-voce` da main `e7769d5`, fuso in main e cancellato. Le build interne iPad 71 e Mac 8 partono da main
-dopo la fusione: l'esito sta nella sezione 1 e in `docs/RELEASE_TESTFLIGHT.md`. Il laboratorio del giro:
-`giro_tutorial_20261214_e7769d5` (diario, scheda d'ascolto, misure con le fotografie, tutte le registrazioni, registri delle reti).
+Ramo `feat/tutorial-guidato-voce` da main `e7769d5`, fuso in main (`8f6a4f3`) e cancellato. **Build interne caricate da `8f6a4f3`**:
+iPad **71** e Mac **8**, tutte e due VALID e ai tester interni, col loro «Cosa testare» (dettagli in `docs/RELEASE_TESTFLIGHT.md`). Il
+laboratorio del giro: `giro_tutorial_20261214_e7769d5` (diario, scheda d'ascolto, misure con le fotografie, tutte le registrazioni,
+registri delle reti).
 
 - **La guida con la voce** (decisione 47, LAYER2 § 12.16; SPECS § 5.4) su iPhone, iPad e Mac: dalla Home a un documento scritto
   apposta, che passa dalla catena vera, coi passi verificati sullo stato vero dell'app. La voce non si sovrappone mai a VoiceOver (a
