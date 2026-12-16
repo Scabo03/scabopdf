@@ -30,6 +30,7 @@
 | iPad build 69, Mac build 6 | `27fcecb` (main; il codice delle app da `0e97857`) | 2026-11-29 | ricerca: «prima la frase esatta» predefinito nella libreria, tutte le parole contate in una passata sola (stessi risultati; tempi nella sezione 6); Mac: tempo massimo della lettura di Apple per pagina, nuovo tentativo, pagina detta non letta; letture del banco e degli estratti identiche al byte alla build 5 (234 su 234: RELEASE_TESTFLIGHT, voce della build 6 del Mac) |
 | iPad build 70, Mac build 7 | `1d046fa` (main; il codice delle app da `1196c4c`) | 2026-12-09 | sistema minimo 26 (decisione 43); il testo chiaro su sfondo scuro letto nei soli documenti a testo chiaro su sfondo scuro (decisioni 44-46, cura 70): letture del banco dei 52 volumi identiche al byte alla base `mds2` sulle due generazioni, 55 libri misurati identici ai quattro livelli; Mac: la cura della memoria delle scansioni (libro di 300 pagine col lettore di Apple, picco residente da 2,57 a 1,23 GB: sezione 6), letture del banco delle scansioni e degli estratti identiche al byte alla build 6 (234 su 234; CARRYOVER 2.84) |
 | iPad build 71, Mac build 8 | `8f6a4f3` (main; il codice delle app da `5403cf4`) | 2026-12-15 | la guida con la voce (decisione 47; 127 frasi registrate, 9,2 MB di risorse nell'IPA), il controllo del testo chiaro con l'avanzamento suo (`6d9b5bb`): letture del banco dei 52 volumi identiche al byte alla base `mds2` (iOS 26.5 e 27, sul codice di prima delle ultime correzioni della guida, che non toccano la lettura); parlato con la vista e confronto iPad-Mac 192 su 192 al byte; Mac: letture del banco delle scansioni e degli estratti identiche al byte alla build 7 (234 su 234; CARRYOVER 3.1, sezione 8) |
+| iPad build 72 | `719ac5e` (main) | 2026-12-16 | le frasi della guida hanno la precedenza su VoiceOver (decisione 47; i tempi nella sezione 17); il codice che legge i PDF non cambia, e la rete delle generazioni non è stata rifatta; parlato con la vista vera identico al byte su 55 libri (192 descrizioni, sul codice `d896515`). Il Mac resta alla build 8 |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -529,3 +530,28 @@ stesso file in 116 e 107 dubbi su 120 (con la Q4_K_M 111 e 114). Senza le bozze 
 In tutto il giro SMART conta 16,4 TB letti, 7,9 dei quali dalle corse di Strata, e 120 GB scritti; conti finali in
 `misure/20261209_0721_riassunto_strade/`. **MLX** (mlx-vlm 0.8.4, BANCO_OCR § 54.7): la conversione a 4 bit è stata fermata dalla guardia dello swap
 dopo 9 secondi (1,62 GiB scritti nello swap in 10 secondi); lettore e arbitro non misurati.
+
+## 17. La guida con VoiceOver: dal gesto alla frase (15-16 dicembre 2026, build 71 e 72 dell'iPad)
+
+Campo, con VoiceOver vero nel simulatore: iPad Pro 11 pollici (M5), iOS 27.0, velocità di serie della voce (17,7 caratteri al secondo); Xcode 27.2,
+macOS 27.0.1. La prova è `testGuide_voiceOver_everyConfirmationIsHeard`, col documento della guida. Il tempo va dal gesto giusto all'inizio della
+frase. «Build 71»: codice di `401e6cd`, mediane di tre corse. «Build 72»: codice di `d896515`, mediane di tre corse; una quarta con la voce
+registrata intera e una sull'iPhone 16 (iOS 27.0) danno gli stessi tempi entro 0,1 s. Dati grezzi nel laboratorio del giro, `prove/` e `registri/`.
+
+| Passo | Build 71 | Build 72 |
+|---|---|---|
+| Importa un documento | 6,3 s | 3,4 s |
+| Documento aperto (da quando il cursore è nel testo) | 11,2 s | 4,8 s |
+| Avanzare nel testo (il testo si ascolta tutto) | 5,5 s, su un titolo | 26,5 s, su un paragrafo di 397 caratteri |
+| Scrub verso i comandi | 0,1 s, tagliata 3 volte su 3; intera dopo 6,3 s | 3,4 s |
+| Scrub verso il testo | 0,1 s, tagliata 3 su 3; intera dopo 12,8 s | 4,2 s |
+| Testo più grande | 4,2 s | 1,9 s |
+| Finestra del segnalibro | 1,9 s | 2,6 s |
+| Segnalibro salvato | 1,1 s, tagliata 3 su 3, voci sovrapposte fino a 166 ms; intera dopo 13,3 s | 4,8 s |
+| Nota trovata (la nota si ascolta tutta) | 7,7 s | 7,6 s |
+| Salto al richiamo | 0,1 s, tagliata 3 su 3; intera dopo 12,7 s | 4,2 s |
+| Ritorno alla Home | 1,1 s, tagliata 3 su 3; intera dopo 5,2 s | 4,4 s |
+
+Nella build 71, 15 frasi su 33 tagliate e 32 su 33 entrate a volume abbassato; nella 72 nessuna, e nessuna sovrapposizione. Il volume su un
+dispositivo vero non è misurato. La prova simulata della regola (una persona a caso, 13.500 guide, 405.187 frasi) segnala 8 casi rari, tutti lievi
+(CARRYOVER, sezione 4).

@@ -7,11 +7,11 @@ comune** (da leggere sempre), **la parte iPad**, **la parte Mac**. Il caricament
 chiede o lo conferma, ogni volta (`CLAUDE.md`, «Commit & push workflow»).
 
 **Stato delle build** (da aggiornare a ogni caricamento, insieme alla riga di stato del CARRYOVER):
-**iPad** — ultima build **71** (2026-12-15, commit `8f6a4f3`), prossima **72**. **Mac** — ultima build **8** (2026-12-15, commit
+**iPad** — ultima build **72** (2026-12-16, commit `719ac5e`), prossima **73**. **Mac** — ultima build **8** (2026-12-15, commit
 `8f6a4f3`; solo tester interni), prossima **9**; la build 2 (2026-11-18, commit `d4d4d60`) ha la revisione beta per il gruppo esterno
 «ScaboPDF Prova esterna» approvata (campo 2026-11-22, riverificata il 2026-11-28: BETA_APPROVED). Lettura in sola lettura del
-2026-12-15, subito dopo i caricamenti: la 71 dell'iPad e la 8 del Mac sono VALID ai tester interni (IN_BETA_TESTING; il gruppo
-interno riceve tutte le build), non inviate agli esterni; scadono dopo novanta giorni, il 15 marzo 2027 (dedotto). Lettura del
+2026-12-16, subito dopo il caricamento: la 72 dell'iPad e la 8 del Mac sono VALID ai tester interni (IN_BETA_TESTING; il gruppo
+interno riceve tutte le build), non inviate agli esterni; scadono dopo novanta giorni, il 16 e il 15 marzo 2027 (dedotto). Lettura del
 2026-12-12: agli esterni restano la 65 dell'iPad (scade l'8 febbraio 2027) e la 2 del Mac (scade il 16 febbraio 2027).
 *[Fino al 21 novembre questa riga diceva ancora «ultima 1, prossima 2» per il Mac: una svista del giro della build 2, corretta.]*
 
@@ -226,7 +226,7 @@ solo `CURRENT_PROJECT_VERSION` e `DEVELOPMENT_TEAM`. Prima stavano negli argomen
 il bundle di risorse del pacchetto `ScaboPageStructure` (il modello Core ML): un bundle di risorse non accetta profili e
 l'archiviazione si fermava con «does not support provisioning profiles» (commit `dc2305f`).
 
-## Numero di build dell'iPad (prossima: 72)
+## Numero di build dell'iPad (prossima: 73)
 
 - La lane usa `ENV["SCABO_BUILD_NUMBER"]` **se presente** (anche stringa vuota = valore!), altrimenti
   `latest_testflight_build_number + 1`. Per questo si fa `unset SCABO_BUILD_NUMBER` (auto-calcolo).
@@ -392,6 +392,17 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   falsi «Nota.»; 45 (2026-10-05, `8e47592`) titoli numerati, salto fra nota e testo, abbreviazioni, formato della cache 6,
   caricata al secondo tentativo dopo l'accordo accettato. I rami delle 39-41 sono stati poi fusi in main (CARRYOVER). Nessuna
   voce registrata per la 42.
+
+- **Build 72 — 2026-12-16, commit `719ac5e` di main (giro «la guida ha la precedenza su VoiceOver», decisione 47 in LAYER2 § 12.16;
+  `docs/CARRYOVER.md` 3.2, sezione 8).** Xcode 27.2 (27B52). `fastlane note_tester` exit 0; `fastlane beta` da main: «Latest upload for version
+  1.0 on ios platform is build: 71», EXPORT SUCCEEDED alle 05:39:58, carta d'identità dell'archivio prima dell'invio (iphoneos,
+  `com.scabo.scabopdf`, versione 1.0, build 72, commit d'origine `719ac5e`, albero pulito), altool «UPLOAD SUCCEEDED with no errors» alle
+  05:41:29, Delivery UUID `1e5d72cc-df61-410a-a2c7-262a537142f6`; la corsia ha aspettato l'elaborazione, ha distribuito la build ai tester
+  interni ed è uscita con exit 0 alle 05:44:37. Verifica con la chiave API filtrata per piattaforma: build 72 IOS 1.0, VALID, caricata alle
+  05:42:21, tester interni IN_BETA_TESTING; ultima build del Mac invariata (8). Nell'IPA `MinimumOSVersion` 26.0, `CFBundleVersion` 72 (campo).
+  Il «Cosa testare» è stato corretto subito dopo, senza rilanciare la corsia: il primo testo diceva la lettura confrontata sui 52 volumi con due
+  versioni di iPadOS, una rete saltata in questo giro. I due `log stream` nati durante la corsia fermati per PID. dSYM nel laboratorio del giro.
+  Reti fatte e saltate: `docs/CARRYOVER.md` 3.2, sezione 8; le correzioni dopo la sesta revisione non hanno avuto una revisione indipendente.
 
 - **Build 71 — 2026-12-15, commit `8f6a4f3` di main (il codice dell'app da `5403cf4`; giro «tutorial guidato con voce»: la guida con la voce,
   decisione 47 in LAYER2 § 12.16; `docs/CARRYOVER.md` 3.1, sezione 8).** Xcode 27.2 (27B52). Note committate prima della corsia

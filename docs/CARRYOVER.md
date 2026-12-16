@@ -1,7 +1,7 @@
-# ScaboPDF — CARRYOVER 3.1
+# ScaboPDF — CARRYOVER 3.2
 
-> Versione **3.1**, 15 dicembre 2026, giro «tutorial guidato con voce» (la 3.0 è del 12 dicembre, giro «manutenzione, ordine e
-> doppi controlli»). Il documento dice **lo stato vero di oggi**:
+> Versione **3.2**, 16 dicembre 2026, giro «la guida ha la precedenza su VoiceOver» (la 3.1 è del 15 dicembre, giro «tutorial guidato
+> con voce»). Il documento dice **lo stato vero di oggi**:
 > le app e le build, le decisioni del maintainer, le domande aperte, la coda dei lavori, i laboratori e le regole fisse. La storia
 > (gli stati dalla versione 2.84 del 9 dicembre 2026 fino a maggio, la cronologia delle sessioni, i tipi di documento analizzati, le
 > note operative) è passata **com'era** in [`docs/archivio/CARRYOVER_STORICO.md`](archivio/CARRYOVER_STORICO.md): vedi la sezione 7.
@@ -17,11 +17,11 @@
 
 ---
 
-## 1. Le app e le build (15 dicembre 2026)
+## 1. Le app e le build (16 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **71** (main `8f6a4f3`, 15 dicembre 2026, la guida con la voce),
-  prossima **72**. Su App Store Connect (lettura del 15 dicembre, subito dopo il caricamento, sola lettura): VALID, tester interni
-  IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build), esterni non inviata; scade il 15 marzo 2027
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **72** (main `719ac5e`, 16 dicembre 2026, la guida ha la precedenza su
+  VoiceOver), prossima **73**. Su App Store Connect (lettura del 16 dicembre, subito dopo il caricamento, sola lettura): VALID, tester interni
+  IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build), esterni non inviata; scade il 16 marzo 2027
   (novanta giorni, dedotto). Ai tester esterni («ScaboPDF Prova esterna») resta la build **65** (lettura del 12 dicembre), che scade
   l'8 febbraio 2027.
 - **Mac** (ScaboPDF per Mac, stesso record): ultima build **8** (15 dicembre 2026), prossima **9**; VALID, tester interni IN_BETA_TESTING;
@@ -51,10 +51,14 @@ ottobre 2026 nel **§ 12.16** (da 1 a **47**, l'ultima del 14 dicembre). Le più
 - 44-46: un testo è invisibile solo se ha il colore dello sfondo sotto di lui; per ora la regola vale solo nei documenti a testo
   chiaro su sfondo scuro (soglia: un decimo dei caratteri); il testo chiaro entra come cura 70 con l'offerta di rielaborazione, la cura
   delle legature «ff» e «ffi» resta spenta.
-- 47 (14 dicembre): una guida con la voce dentro l'app, su iPhone, iPad e Mac, dalla Home a un documento scritto apposta; la voce non
-  si sovrappone mai a VoiceOver (sul Mac a turni, con «Ascolta»); ogni frase ha il suo testo; proposta, mai imposta; alla fine tutto
-  torna com'era salvo ciò che si sceglie di tenere; audio incluso nell'app, nessuna rete. Con le due correzioni del maintainer allo
-  stesso giro: lo scrub si nomina per intero solo la prima volta; ogni passo dice dove stanno le cose, con le posizioni misurate.
+- 47 (14 dicembre, aggiornata il 15): una guida con la voce dentro l'app, su iPhone, iPad e Mac, dalla Home a un documento scritto
+  apposta; la voce non si sovrappone mai a VoiceOver; ogni frase ha il suo testo; proposta, mai imposta; alla fine tutto torna com'era
+  salvo ciò che si sceglie di tenere; audio incluso nell'app, nessuna rete. Con le due correzioni del maintainer allo stesso giro: lo
+  scrub si nomina per intero solo la prima volta; ogni passo dice dove stanno le cose, con le posizioni misurate. Dal 15 dicembre, su
+  iPhone e iPad, **le frasi della guida hanno la precedenza sulla coda di VoiceOver**: gli lasciano il nome dell'elemento o l'inizio del
+  blocco (tutto il testo, dove il passo chiede di ascoltare), poi lo zittiscono; un gesto nuovo ridà la precedenza a VoiceOver. E quando
+  viene il loro turno, le frasi che dipendono da dove si è si confrontano con lo stato vero dell'app: «questa è una nota» si dice sulla nota. Sul Mac restano i
+  turni, con «Ascolta».
 
 ## 3. Domande aperte per il maintainer
 
@@ -67,7 +71,12 @@ ottobre 2026 nel **§ 12.16** (da 1 a **47**, l'ultima del 14 dicembre). Le più
   calore del saluto e della chiusura; l'elenco con le frasi da ascoltare è nella scheda d'ascolto del giro (sezione 8).
 - Se la frase della guida che segue il primo scrub riuscito (`lettore.zeta.conferma`, 22-24 secondi: nomina tutti i comandi della
   barra nell'ordine di VoiceOver) vada accorciata: la settima revisione chiedeva di nominare l'indicatore della pagina e la frase della
-  guida, l'ottava la trova lunga rispetto alla regola delle descrizioni brevi (dal 15 dicembre).
+  guida, l'ottava la trova lunga rispetto alla regola delle descrizioni brevi (dal 15 dicembre). Il maintainer decide dopo l'ascolto.
+- Due frasi registrate dicono ancora la regola della build 71, «parlo solo quando VoiceOver ha finito»: `benvenuto.comandi` (iPhone e
+  iPad con VoiceOver) e `imprevisto.voiceover_acceso` (dal 15 dicembre; tre file audio da rigenerare). La proposta è nel blocco del giro,
+  sezione 8.
+- Le domande d'orecchio sui tempi nuovi della guida con VoiceOver (dal 15 dicembre): il volume della prima parola, il nome mai tagliato con
+  la propria voce, le attese rimaste. La scheda d'ascolto è nel laboratorio del giro e nei Download.
 
 ## 4. La coda dei lavori
 
@@ -85,18 +94,35 @@ Dal più importante, con lo stato al 12 dicembre:
 - **Il testo del lettore sull'iPhone in orizzontale** (dal 15 dicembre): un libro che si apre già in orizzontale ha il testo che esce
   dal bordo destro; aperto in verticale e poi ruotato, no. Misurato anche senza la guida, quindi c'era già prima del giro della guida
   (fotografie e misure nel laboratorio del giro, sezione 8). Non toccato: la vista di lettura è fuori dal perimetro della guida.
+- **VoiceOver fermo su un paragrafo più alto dello schermo** (dal 16 dicembre; **da guardare per primo**): sull'iPhone 16 con iOS 27, nel
+  simulatore, col testo dell'app alla dimensione massima e la guida in corso, «avanti» è rimasto quaranta volte sullo stesso paragrafo, più
+  alto dello spazio visibile. È successo due volte su due, ma solo nelle prove, col loro VoiceOver: senza la guida e su un dispositivo non è
+  verificato. In quel punto il giro non ha toccato la vista di lettura, quindi c'era anche nella build 71 (dedotto). Le tracce e il video sono
+  nel laboratorio del giro (`prove/ui_iphone_tratto.xcresult`).
+- **I residui lievi della precedenza su VoiceOver** (dal 16 dicembre): su 13.500 guide simulate, otto casi: VoiceOver zittito due volte di fila a
+  chi annulla il segnalibro e riapre la finestra (3), o prima della spiegazione di un errore (1); un'attesa di 3,3 secondi invece di meno di 3
+  (3); un errore non spiegato dopo una rotazione (1). Da fare, saltati per la quota: la revisione indipendente di `d896515` e il banco dei
+  guasti sul codice nuovo di `GuideFloor`.
 - **I residui minori della guida con la voce** (dal 15 dicembre; elenco nel diario del giro): il momento in cui lo scrub conta come
   nominato è stimato dalla durata vera dell'audio, sempre dopo il nome ma fino a un secondo dopo (una tabella dei momenti misurati,
   controllata da una prova, la renderebbe esatta); col testo molto grande e senza VoiceOver i pulsanti del riquadro stanno uno sotto
   l'altro mentre la frase di benvenuto dice «a sinistra… a destra»; la frase delle scelte finali non dice che l'interruttore sta a
   destra della sua frase; due frasi `.prima`, la conferma del ritorno e il riepilogo finale, non spiegano il gesto (la regola scritta
   lo chiede alle istruzioni e ai promemoria). Ogni frase cambiata va rigenerata con la stessa voce (strumenti nel laboratorio).
-- **La tastiera dopo la ripresa della guida** (dal 15 dicembre): la prova `testGuide_relaunchMidway_resumesTheSameStep` è caduta 2
-  volte su 30 nel giro. Una volta sull'iPhone con iOS 27: aveva un'altra causa, corretta in `ccb16a8`. Una volta sull'iPad con iOS 26.5:
-  dopo «Riprendi» la guida riapre il documento e dice l'istruzione, ma ⌘+ non arriva al lettore, e la dimensione resta uguale nei
-  fotogrammi della registrazione. Ipotesi da verificare: il lettore si prende i comandi da tastiera solo in `viewWillAppear`, e lì a
-  volte la presa non riesce; riprenderla anche in `viewDidAppear` toccherebbe la vista di lettura, con le sue reti. Senza tastiera
-  non cambia niente: il tasto A grande si tocca.
+- **Le frasi che non valgono più, nella guida del Mac** (dal 15 dicembre): il motore comune (`GuideEngine`) dà la frase di un traguardo anche
+  a traguardo passato («questa è una nota» su un paragrafo), e ridice un'istruzione anche a chi ha già fatto ciò che chiede. Su iPhone e
+  iPad ci pensa la regola nuova (`GuideFloor`); sul Mac resta, perché il giro non toccava il Mac, e lì la guida si ascolta da un'altra
+  finestra, quindi «vale ancora» va pensato a parte. Da guardare col prossimo giro del Mac. Con lo stesso motore: un errore fatto durante
+  un'istruzione si commenta solo alla fine dell'istruzione ripetuta; su iPhone e iPad `GuideFloor` lo mette prima, sul Mac no.
+- **Frasi registrate che non sanno dove si è, come nella build 71** (dal 15 dicembre, su iPhone e iPad): le istruzioni della dimensione del
+  testo e dell'uscita cominciano con «passa ai comandi con lo scrub», e tornano uguali a chi ci è già passato mentre le sentiva. Per il
+  segnalibro c'è il promemoria, che parte dal testo; per queste due non c'è una frase registrata adatta. Più leggere: «con questo pulsante
+  importi…» e «ora sei sulla frase che richiama la nota» si possono sentire quando il cursore è già sull'elemento dopo. Da valutare se si
+  rigenera l'audio.
+- **Ciò che VoiceOver dice senza avvisare l'app** (dal 15 dicembre, limite di iOS): i nomi delle azioni sfogliate col rotore, e tutto ciò che
+  dice nella scelta dei file, che è di un altro processo. Una frase della guida può cominciare sopra quelle parole, o zittirle.
+- **Il cursore di VoiceOver dopo Annulla nella finestra del segnalibro** (dal 15 dicembre, visto una volta nel simulatore, iPadOS 27): è finito
+  sulla maniglia di sistema «Ridimensiona», non sull'elemento di prima. Da provare sull'iPad; riguarda l'app, non la guida.
 - **Misure sull'iPad A14**: tempo e memoria del disegno delle pagine col testo chiaro.
 - **Gli avvisi del compilatore rimasti**: tre `contentEdgeInsets` (superati da iOS 15) nei pulsanti di tre viste; si tolgono solo
   rifacendo i pulsanti con `UIButton.Configuration`, con una verifica visiva.
@@ -124,6 +150,10 @@ Dal più importante, con lo stato al 12 dicembre:
   cartella delle chiavi di `~/Developer`; `controlla_audio.py` controlla durate, silenzi, tagli e trascrizione locale con Apple), con
   tutte le registrazioni fatte; nel repo lo strumento `scaboguide-audio` del pacchetto ScaboGuide (righe da registrare, importazione
   in AAC col manifesto, verifica delle impronte contro il copione).
+- **Misurare VoiceOver vero nel simulatore** (dal 15 dicembre): nel laboratorio `giro_guida_precedenza_20261215_401e6cd/strumenti/`, gli
+  strumenti che mettono sullo stesso orologio la traccia dell'app, la prova d'interfaccia e il registro di sistema di VoiceOver (processo
+  `vot`: quando parla, quando tace, quando chiude la sessione audio), e in `mutazioni/` il banco che prova i guasti della guida sul Mac,
+  senza simulatori.
 
 ## 6. Regole fisse del lavoro (valgono per ogni giro)
 
@@ -262,7 +292,7 @@ registri delle reti).
   identico alla build 7 e al giro di manutenzione (234 letture su 234); `validate.sh` verde (1.235 prove); prova al contrario dello
   schema dei passi rossa come atteso. Suite dell'app senza errori sull'iPad e sull'iPhone con iOS 27 e sull'iPhone con iOS 26.5;
   sull'iPad con iOS 26.5 una prova rossa su 305, la ripresa della guida dopo il riavvio, poi verde cinque volte su cinque
-  (intermittente, sezione 4). Prove d'interfaccia del Mac: le 14 eseguite (7 saltate) verdi, 9 delle quali rifatte la mattina dopo
+  (intermittente; la causa, nella prova, trovata e curata nel giro dopo). Prove d'interfaccia del Mac: le 14 eseguite (7 saltate) verdi, 9 delle quali rifatte la mattina dopo
   che nella notte la finestra di sistema dell'accesso alla rete Wi-Fi le aveva coperte. Prima delle ultime correzioni, che toccano solo
   la guida: generazioni `tg1214a` (52 volumi su 52 identici alla base `mds2`, iOS 26.5 e 27), annotazioni (52 su 52) e cure mirate
   `cmtg1214` verdi su `ef5c8d3`; parlato con la vista `patg1214b` verde su `49cd002` (192 su 192 al byte; la prima corsa, rossa, aveva
@@ -270,3 +300,42 @@ registri delle reti).
 - **Fuori perimetro, annotato**: il testo del lettore sull'iPhone aperto in orizzontale (sezione 4).
 - **Domande aperte**: le domande d'orecchio e la lunghezza di una frase (sezione 3); la scheda d'ascolto è nel laboratorio e nei
   Download.
+
+### Giro «la guida ha la precedenza su VoiceOver» — 15-16 dicembre 2026
+
+Ramo `feat/guida-precedenza-voiceover` da main `401e6cd`, fuso in main (`719ac5e`) e cancellato. **Build interna caricata da
+`719ac5e`**: iPad **72**, VALID, ai tester interni (dettagli in `docs/RELEASE_TESTFLIGHT.md`). Il Mac non cambia: resta la build 8. Il laboratorio
+del giro: `giro_guida_precedenza_20261215_401e6cd` (diario, tempi misurati, registri di VoiceOver, banco delle mutazioni, registri
+delle reti, scheda d'ascolto).
+
+- **Da dove nasce**: il maintainer ha fatto la guida sull'iPad con la build 71. La guida a volte veniva tagliata da VoiceOver e ripartiva
+  dopo, le frasi entravano col volume abbassato, e dopo un blocco di testo si aspettavano anche le azioni e i suggerimenti.
+- **Il meccanismo** (decisione 47 in LAYER2, SPECS § 5.4; la regola intera e le misure nella testata di
+  `app/ios/ScaboApp/Guida/GuideVoiceOverGate.swift`): VoiceOver dice il nome dell'elemento o l'inizio del blocco, per il tempo misurato
+  sintetizzando quel testo in memoria con la voce e la velocità della persona (`GuideSpeechMeter`); poi un annuncio muto ad alta
+  priorità lo zittisce, si aspetta che la sua sessione audio si chiuda, e la guida parla a volume pieno. Chi ha la parola e che cosa si
+  dice, frase per frase, stanno in `GuideFloor`: una frase che intanto non vale più si salta, o lascia il posto a quella giusta. Dove una
+  durata o ciò che VoiceOver dice non si sanno, si aspetta che finisca.
+- **I tempi, con VoiceOver vero nel simulatore** (dal gesto giusto all'inizio della frase, iPad iOS 27; la tabella intera in
+  `docs/STORICO_MISURE.md` § 17): di solito fra 2 e 5 secondi, contro 4-13 della build 71 per sentire la frase intera; nessuna frase
+  tagliata, a volume abbassato o sovrapposta (nella 71: 15 tagliate e 32 abbassate su 33). Dove si ascolta il testo si aspetta tutto il testo.
+- **La tastiera dopo la ripresa**: il difetto era nella prova, non nell'app. XCTest collega una tastiera virtuale per ogni tasto, e il
+  sistema consegna una combinazione a chi l'ha già registrata: UIKit registra i comandi dell'app qualche millesimo dopo, e la prima
+  combinazione andava a SpringBoard (registro di sistema: registrati prima, arrivata 58 volte su 58; non registrati, persa 14 su 14). La
+  vista di lettura non c'entra. Cura in `ScaboAppUITests/KeyTyping.swift`: 60 giri su 60 con iOS 26.5 e 60 su 60 con iOS 27 (su `f144e77`; il
+  file da allora non è cambiato). Una tastiera vera, sempre collegata, non è stata provata.
+- **Nella vista di lettura** un solo tocco: l'azione «Vai alla nota» e ⌘J avvisano la guida che il cursore sta per saltare sulla nota, come
+  già facevano per il salto contrario (`GuideAppEvents.callToNoteJump`).
+- **Revisioni indipendenti**: sei passate, nessuna pulita. L'ultima, su `a126c9c`, non ha trovato niente di bloccante e un rilievo importante, già
+  nella build 71: l'errore fatto durante una spiegazione si commentava dopo quaranta secondi. Tutti i rilievi sono stati corretti, ma le
+  correzioni di quella passata (`d896515`) **non hanno avuto una revisione indipendente**: il giro si è chiuso prima, per la quota.
+- **Reti e suite**, solo quelle che riguardano i file cambiati (richiesta del maintainer, per la quota), sul codice `d896515`: il parlato con la
+  vista vera dell'iPad (55 libri, 192 descrizioni su 192 identiche al byte, 630.124 elementi, nessuna anomalia); la suite dell'app verde su iPad
+  iOS 27 (con VoiceOver vero), iPad iOS 26.5 e iPhone iOS 26.5; il pacchetto della guida 95 prove su 95. Sull'iPhone iOS 27 la suite aveva due
+  prove rosse: le prove della guida ingrandivano il testo una dopo l'altra, fino al massimo. Corretto l'azzeramento, che c'è solo nelle build di
+  prova (`719ac5e`), le due classi della guida sono verdi nello stesso ordine (21 prove, 8 saltate); il resto della suite non è stato rifatto su
+  `719ac5e`. **Saltate**, perché i loro file non sono cambiati: generazioni, annotazioni, cure mirate, vista del Mac, confronto iPad-Mac,
+  officina e scansioni del Mac, prove d'interfaccia del Mac, `validate.sh`, prova al contrario dello schema dei passi.
+- **Domande aperte**: le due frasi registrate con la regola di prima. La proposta: in `benvenuto.comandi` «Non parlo mai sopra VoiceOver, e
+  prima di andare avanti aspetto il tuo passo…», col resto com'è; in `imprevisto.voiceover_acceso` «VoiceOver è acceso: da qui non gli
+  parlo mai sopra.». Più le domande d'orecchio sui tempi (sezione 3).

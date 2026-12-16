@@ -12,7 +12,7 @@ Che cosa cambia
 - Posare il dispositivo sul tavolo, o riprenderlo in mano, non interrompe più la guida.
 
 Che cosa non cambia
-- La lettura dei libri: sui 52 volumi del nostro banco è identica a quella della build 71, con iPadOS 26.5 e con iPadOS 27.
+- La lettura dei libri: il codice che legge i PDF è lo stesso. Su 55 libri del nostro banco, quello che VoiceOver dice è identico a prima.
 - Il display braille e il testo del riquadro della guida. Anche le frasi registrate sono le stesse.
 
 Tre limiti noti
