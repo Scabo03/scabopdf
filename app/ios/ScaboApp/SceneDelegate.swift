@@ -70,6 +70,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             for key in [GuideCoordinator.Keys.progress, GuideCoordinator.Keys.proposed, GuideCoordinator.Keys.completed] {
                 prefs.setItem(key, "")
             }
+            // Anche la dimensione del testo: le prove la ingrandiscono, e una dopo l'altra arrivavano al massimo.
+            setStoredReadingTextSizeOffset(prefs, 0)
         }
         if CommandLine.arguments.contains("-uiTestGuideStart") {
             setStoredFirstOpenCompleted(prefs, true)
