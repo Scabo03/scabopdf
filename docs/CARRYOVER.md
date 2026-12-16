@@ -72,9 +72,6 @@ ottobre 2026 nel **§ 12.16** (da 1 a **47**, l'ultima del 14 dicembre). Le più
 - Se la frase della guida che segue il primo scrub riuscito (`lettore.zeta.conferma`, 22-24 secondi: nomina tutti i comandi della
   barra nell'ordine di VoiceOver) vada accorciata: la settima revisione chiedeva di nominare l'indicatore della pagina e la frase della
   guida, l'ottava la trova lunga rispetto alla regola delle descrizioni brevi (dal 15 dicembre). Il maintainer decide dopo l'ascolto.
-- Due frasi registrate dicono ancora la regola della build 71, «parlo solo quando VoiceOver ha finito»: `benvenuto.comandi` (iPhone e
-  iPad con VoiceOver) e `imprevisto.voiceover_acceso` (dal 15 dicembre; tre file audio da rigenerare). La proposta è nel blocco del giro,
-  sezione 8.
 - Le domande d'orecchio sui tempi nuovi della guida con VoiceOver (dal 15 dicembre): il volume della prima parola, il nome mai tagliato con
   la propria voce, le attese rimaste. La scheda d'ascolto è nel laboratorio del giro e nei Download.
 
@@ -336,6 +333,7 @@ delle reti, scheda d'ascolto).
   prova (`719ac5e`), le due classi della guida sono verdi nello stesso ordine (21 prove, 8 saltate); il resto della suite non è stato rifatto su
   `719ac5e`. **Saltate**, perché i loro file non sono cambiati: generazioni, annotazioni, cure mirate, vista del Mac, confronto iPad-Mac,
   officina e scansioni del Mac, prove d'interfaccia del Mac, `validate.sh`, prova al contrario dello schema dei passi.
-- **Domande aperte**: le due frasi registrate con la regola di prima. La proposta: in `benvenuto.comandi` «Non parlo mai sopra VoiceOver, e
-  prima di andare avanti aspetto il tuo passo…», col resto com'è; in `imprevisto.voiceover_acceso` «VoiceOver è acceso: da qui non gli
-  parlo mai sopra.». Più le domande d'orecchio sui tempi (sezione 3).
+- **Le frasi registrate con la regola di prima, rifatte** (16 dicembre, dopo la build 72, col testo approvato dal maintainer):
+  `benvenuto.comandi` con VoiceOver su iPhone e iPad, e `imprevisto.voiceover_acceso` su iOS. Tre file, stessa voce e stesse impostazioni, 840
+  crediti, controllo automatico pulito. Entrano nella prossima build; la revisione indipendente è quella di sabato 19 dicembre.
+- **Domande aperte**: quelle d'orecchio sui tempi (sezione 3).

@@ -71,8 +71,8 @@ All'avvio della guida, dalla Home. Nessuna azione attesa.
 ### `benvenuto.comandi`
 Il riquadro della guida: sull'iPhone sta subito sopra le schede, sull'iPad in fondo allo schermo; nella Home VoiceOver lo
 legge per ultimo. Sul Mac la guida è una finestra a parte, in alto a destra dello schermo.
-- iPhone con VoiceOver: Parlo solo quando VoiceOver ha finito, e prima di andare avanti aspetto il tuo passo. Un doppio tocco con due dita mi fa tacere, o ripetere l'ultima istruzione. Quello che dico è scritto anche nel riquadro della guida, in basso, subito sopra le schede; sotto il testo ci sono, uno dopo l'altro, Ripeti ed Esci dalla guida. VoiceOver legge il riquadro per ultimo.
-- iPad con VoiceOver: Parlo solo quando VoiceOver ha finito, e prima di andare avanti aspetto il tuo passo. Un doppio tocco con due dita mi fa tacere, o ripetere l'ultima istruzione. Quello che dico è scritto anche nel riquadro della guida, in fondo allo schermo; sotto il testo ci sono, uno dopo l'altro, Ripeti ed Esci dalla guida. VoiceOver legge il riquadro per ultimo.
+- iPhone con VoiceOver: Non parlo mai sopra VoiceOver: quando tocca a me, lo fermo dopo l'essenziale. Prima di andare avanti aspetto il tuo passo. Un doppio tocco con due dita mi fa tacere, o ripetere l'ultima istruzione. Quello che dico è scritto anche nel riquadro della guida, in basso, subito sopra le schede; sotto il testo ci sono, uno dopo l'altro, Ripeti ed Esci dalla guida. VoiceOver legge il riquadro per ultimo.
+- iPad con VoiceOver: Non parlo mai sopra VoiceOver: quando tocca a me, lo fermo dopo l'essenziale. Prima di andare avanti aspetto il tuo passo. Un doppio tocco con due dita mi fa tacere, o ripetere l'ultima istruzione. Quello che dico è scritto anche nel riquadro della guida, in fondo allo schermo; sotto il testo ci sono, uno dopo l'altro, Ripeti ed Esci dalla guida. VoiceOver legge il riquadro per ultimo.
 - iPhone senza VoiceOver: Prima di andare avanti aspetto il tuo passo. Quello che dico è scritto anche nel riquadro della guida, in basso, subito sopra le schede; sotto il testo ci sono i pulsanti Ripeti, a sinistra, ed Esci dalla guida, a destra.
 - iPad senza VoiceOver: Prima di andare avanti aspetto il tuo passo. Quello che dico è scritto anche nel riquadro della guida, in fondo allo schermo; sotto il testo ci sono i pulsanti Ripeti, a sinistra, ed Esci dalla guida, a destra.
 - Mac con VoiceOver: Sul Mac la guida sta in una piccola finestra a parte, «Guida di ScaboPDF», in alto a destra dello schermo e davanti alle altre: il testo di quello che dico e, sotto, i pulsanti Ascolta ed Esci dalla guida. Parlo quando premi Ascolta; quando fai una prova in un'altra finestra, VoiceOver ti avvisa a fatto compiuto. Alla guida torni con Comando Opzione G.
@@ -449,7 +449,7 @@ sull'iPad in alto; per VoiceOver subito dopo il titolo.
 - Mac: VoiceOver si è spento: la guida continua senza.
 
 ### `imprevisto.voiceover_acceso`
-- iOS: VoiceOver è acceso: da qui parlo solo quando VoiceOver ha finito.
+- iOS: VoiceOver è acceso: da qui non gli parlo mai sopra.
 - Mac: VoiceOver è acceso: da qui parlo quando premi Ascolta nella finestra della guida.
 
 ### `imprevisto.uscita`
