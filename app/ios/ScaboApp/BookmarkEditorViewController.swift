@@ -6,7 +6,10 @@
 //  schermo intero, con un campo di testo libero per il nome e la griglia dei tag globali a selezione
 //  multipla. Porta i due pulsanti standard Conferma e Annulla (§ 3.2). È un container modale
 //  temporaneo (§ 2.3): mentre è aperta, il testo dietro non è raggiungibile via swipe, e alla
-//  chiusura il focus torna al punto d'origine (lo cura il chiamante).
+//  chiusura il focus torna al punto d'origine (lo cura il chiamante: `onConfirm` e `onCancel`).
+//  Giro «la guida, chiusura e test esterno» (19 dicembre 2026): con Annulla nessuno riportava il
+//  cursore, e sull'iPad, dopo aver scritto nel campo con la tastiera aperta, VoiceOver finiva sulla
+//  maniglia di sistema «Ridimensiona» (misurato nel simulatore, iPadOS 27).
 //
 //  Non tocca lo store: raccoglie nome + tag scelti e li restituisce al chiamante via `onConfirm`,
 //  che esegue la mutazione (`addBookmark`/`updateBookmark`) e l'annuncio. Così questa vista resta
@@ -23,6 +26,8 @@ final class BookmarkEditorViewController: UIViewController {
     private let initialTagIds: Set<String>
     private let previewText: String
     private let onConfirm: (_ name: String?, _ tagIds: [String]) -> Void
+    /// La finestra chiusa senza salvare (Annulla, Esc, o trascinata giù): il chiamante riporta il cursore. Una volta sola.
+    private var onCancel: (() -> Void)?
 
     private let nameField = UITextField()
     private let tagGrid = TagGridView()
@@ -37,13 +42,16 @@ final class BookmarkEditorViewController: UIViewController {
         tags: [Tag],
         initialName: String?,
         initialTagIds: Set<String>,
+        onCancel: (() -> Void)? = nil,
         onConfirm: @escaping (_ name: String?, _ tagIds: [String]) -> Void
     ) {
         let editor = BookmarkEditorViewController(
             title: screenTitle, preview: preview, tags: tags,
             initialName: initialName, initialTagIds: initialTagIds, onConfirm: onConfirm)
+        editor.onCancel = onCancel
         let nav = UINavigationController(rootViewController: editor)
         nav.modalPresentationStyle = .formSheet
+        nav.presentationController?.delegate = editor
         presenter.present(nav, animated: true)
     }
 
@@ -143,10 +151,18 @@ final class BookmarkEditorViewController: UIViewController {
     }
 
     @objc private func cancelTapped() {
-        dismiss(animated: true)
+        let onCancel = takeOnCancel()
+        dismiss(animated: true) { onCancel?() }
+    }
+
+    /// `onCancel` si chiama una volta sola, qualunque sia la strada della chiusura.
+    private func takeOnCancel() -> (() -> Void)? {
+        defer { onCancel = nil }
+        return onCancel
     }
 
     @objc private func confirmTapped() {
+        onCancel = nil
         let name = nameField.text?.trimmingCharacters(in: .whitespacesAndNewlines)
         let result: (String?, [String]) = ((name?.isEmpty ?? true) ? nil : name,
                                            Array(tagGrid.selectedTagIds))
@@ -164,4 +180,11 @@ extension BookmarkEditorViewController: UITextFieldDelegate {
 // Esc = «Annulla» (EscapeKey.swift, giro «ricerca nella libreria»).
 extension BookmarkEditorViewController: EscapeClosable {
     func performEscapeAction() { cancelTapped() }
+}
+
+// La finestra trascinata giù (chi vede): come Annulla, il chiamante riporta il cursore.
+extension BookmarkEditorViewController: UIAdaptivePresentationControllerDelegate {
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        takeOnCancel()?()
+    }
 }

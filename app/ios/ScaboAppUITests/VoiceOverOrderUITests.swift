@@ -258,4 +258,74 @@ final class VoiceOverOrderUITests: XCTestCase {
             print(turn.map { "VOCE|cambio-di-verso|\($0.prefix(40))" }.joined(separator: "\n"))
         }
     }
+
+    // MARK: - Il cursore dopo Annulla nella finestra del segnalibro (giro «la guida, chiusura e test esterno», 19 dicembre 2026)
+
+    /// Dal paragrafo, «Aggiungi segnalibro» apre la finestra; «Annulla» la chiude e il cursore di VoiceOver torna sul paragrafo (CARRYOVER
+    /// § 4: sull'iPad simulato era finito sulla maniglia di sistema «Ridimensiona»). Le azioni passano dal ponte delle prove (l'azione
+    /// del rotore e il doppio tocco, come li fa VoiceOver), senza la guida.
+    func testTheCursorReturnsToTheParagraph_afterCancellingTheBookmarkWindow() throws {
+        try cancelTheBookmarkWindow(afterWriting: false)
+    }
+
+    /// Come sopra, ma prima si scrive il nome, con la tastiera aperta: così, sull'iPad, il cursore finiva su «Ridimensiona».
+    func testTheCursorReturnsToTheParagraph_afterWritingAndCancellingTheBookmarkWindow() throws {
+        try cancelTheBookmarkWindow(afterWriting: true)
+    }
+
+    private func cancelTheBookmarkWindow(afterWriting: Bool) throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedLongParagraphs", "-uiTestGuidePonte"]
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
+        let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Libro dei paragrafi lunghi")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 15), "il libro è nella Home")
+        book.tap()
+        let heading = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Capitolo dei paragrafi lunghi")).firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 30), "il lettore si apre")
+        let vo = XCUIDevice.shared.voiceOverService
+        if !vo.isEnabled { try vo.enable() }
+        addTeardownBlock { if vo.isEnabled { try? vo.disable() } }
+        sleep(3)
+        var current = (try? vo.currentSpeech())?.utterance ?? ""
+        for _ in 0..<20 where !(current.contains("Capitolo") || current.contains("Paragrafo")) {
+            sleep(1)
+            current = (try? vo.currentSpeech())?.utterance ?? ""
+        }
+        if !current.contains("Paragrafo lungo numero 1.") { current = (try? vo.moveForward())?.utterance ?? "" }
+        XCTAssertTrue(current.contains("Paragrafo lungo numero 1."), "il cursore è sul primo paragrafo: «\(current)»")
+        bridge("azione-segnalibro")
+        sleep(3)
+        current = (try? vo.currentSpeech())?.utterance ?? ""
+        if afterWriting {
+            for _ in 0..<12 where !current.contains("ampo di testo") {
+                current = (try? vo.moveForward())?.utterance ?? ""
+            }
+            XCTAssertTrue(current.contains("ampo di testo"), "il campo del nome: «\(current)»")
+            bridge("attiva")
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), "la tastiera è aperta")
+            app.typeText("mul")
+            sleep(2)
+        }
+        for _ in 0..<12 where !current.hasPrefix("Annulla") {
+            current = (try? vo.moveBackward())?.utterance ?? ""
+        }
+        XCTAssertTrue(current.hasPrefix("Annulla"), "nella finestra, sul pulsante Annulla: «\(current)»")
+        bridge("attiva")
+        sleep(4)
+        let after = (try? vo.currentSpeech())?.utterance ?? ""
+        print("VOCE|dopo-annulla|\(after)")
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "dopo-annulla"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertTrue(after.contains("Paragrafo lungo numero 1."), "dopo Annulla il cursore torna sul paragrafo: «\(after)»")
+    }
+
+    /// Un comando del ponte delle prove (`GuideTestBridge`, solo con `-uiTestGuidePonte`): ciò che fa VoiceOver, sull'elemento a fuoco.
+    private func bridge(_ command: String) {
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFNotificationName("com.scabo.scabopdf.guida.ponte.\(command)" as CFString), nil, nil, true)
+    }
 }

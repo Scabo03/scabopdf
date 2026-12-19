@@ -181,12 +181,29 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
     private func editBookmark(_ bm: Bookmark) {
         BookmarkEditorViewController.present(
             from: self, title: "Modifica segnalibro", preview: bm.preview,
-            tags: store.tags(), initialName: bm.name, initialTagIds: Set(bm.tagIds)
+            tags: store.tags(), initialName: bm.name, initialTagIds: Set(bm.tagIds),
+            onCancel: { [weak self] in self?.focusRow(ofBookmarkId: bm.id) }
         ) { [weak self] name, tagIds in
             guard let self else { return }
             self.store.updateBookmark(documentId: self.documentId, bookmarkId: bm.id, name: name, tagIds: tagIds)
             self.reloadList()
-            UIAccessibility.post(notification: .announcement, argument: "Segnalibro aggiornato.")
+            self.focusRow(ofBookmarkId: bm.id)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                UIAccessibility.post(notification: .announcement, argument: "Segnalibro aggiornato.")
+            }
+        }
+    }
+
+    /// Il cursore torna sulla riga del segnalibro alla chiusura della finestra di modifica, con Conferma o con Annulla: nessuno lo riportava,
+    /// e sull'iPad, dopo la tastiera, VoiceOver poteva finire sulla maniglia di sistema «Ridimensiona» (giro «la guida, chiusura e test
+    /// esterno», 19 dicembre 2026). Se la riga è sparita dall'elenco (un filtro per tag la esclude), del cursore decide il sistema.
+    private func focusRow(ofBookmarkId id: String) {
+        guard let row = filtered.firstIndex(where: { $0.id == id }) else { return }
+        let indexPath = IndexPath(row: row, section: 0)
+        tableView.scrollToRow(at: indexPath, at: .none, animated: false)
+        tableView.layoutIfNeeded()
+        if let cell = tableView.cellForRow(at: indexPath) {
+            UIAccessibility.post(notification: .screenChanged, argument: cell)
         }
     }
 

@@ -1414,13 +1414,19 @@ final class ContinuousReadingViewController: UIViewController {
     /// breve annuncio di conferma. L'annuncio è leggermente ritardato per non essere sovrascritto dal
     /// cambio di schermo (calibratura all'orecchio sul dispositivo).
     private func announceAndReturnFocus(_ message: String, toSegmentId id: String, hint: Int) {
+        returnFocus(toSegmentId: id, hint: hint)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            UIAccessibility.post(notification: .announcement, argument: message)
+        }
+    }
+
+    /// Il cursore torna sull'elemento del segnalibro, nel testo: alla chiusura della finestra del segnalibro con Conferma (con l'annuncio)
+    /// e con Annulla (senza: giro «la guida, chiusura e test esterno», 19 dicembre 2026; prima, sull'iPad, finiva su «Ridimensiona»).
+    private func returnFocus(toSegmentId id: String, hint: Int) {
         let index = readingView.indexOfSegment(anchorId: id, hint: hint)
         activateTextContainer(restoreFocus: false)
         if let element = readingView.element(atIndex: index) {
             UIAccessibility.post(notification: .screenChanged, argument: element)
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            UIAccessibility.post(notification: .announcement, argument: message)
         }
     }
 
@@ -1496,7 +1502,8 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
         let page = sourcePage?(segmentId)
         BookmarkEditorViewController.present(
             from: self, title: "Nuovo segnalibro", preview: preview,
-            tags: libraryStore.tags(), initialName: nil, initialTagIds: []
+            tags: libraryStore.tags(), initialName: nil, initialTagIds: [],
+            onCancel: { [weak self] in self?.returnFocus(toSegmentId: segmentId, hint: orderIndex) }
         ) { [weak self] name, tagIds in
             guard let self else { return }
             self.libraryStore.addBookmark(
@@ -1510,7 +1517,10 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
     func editBookmark(_ bookmark: Bookmark) {
         BookmarkEditorViewController.present(
             from: self, title: "Modifica segnalibro", preview: bookmark.preview,
-            tags: libraryStore.tags(), initialName: bookmark.name, initialTagIds: Set(bookmark.tagIds)
+            tags: libraryStore.tags(), initialName: bookmark.name, initialTagIds: Set(bookmark.tagIds),
+            onCancel: { [weak self] in
+                self?.returnFocus(toSegmentId: bookmark.anchorSegmentId, hint: bookmark.orderIndexHint)
+            }
         ) { [weak self] name, tagIds in
             guard let self else { return }
             self.libraryStore.updateBookmark(
