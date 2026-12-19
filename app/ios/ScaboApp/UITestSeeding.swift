@@ -66,6 +66,7 @@ enum UITestSeeding {
         if args.contains("-uiTestSeedReprocessKinds") { seedReprocessKinds(); return }
         if args.contains("-uiTestSeedHomeOrder") { seedHomeOrder(); return }
         if args.contains("-uiTestSeedKeyboardBooks") { seedKeyboardBooks(); return }
+        if args.contains("-uiTestSeedLongParagraphs") { seedLongParagraphs(); return }
         guard args.contains("-uiTestSeedReprocess") else { return }
         let service = LibraryService.shared
         // Libreria pulita per un test deterministico.
@@ -171,6 +172,37 @@ enum UITestSeeding {
             }
             service.store.recordOpened(id: doc.id)
         }
+    }
+
+    /// Un libro di paragrafi molto lunghi, col testo del lettore alla dimensione massima (giro «la guida, chiusura e test esterno», 19
+    /// dicembre 2026): ogni paragrafo è più alto dello schermo dell'iPhone, il caso in cui VoiceOver restava fermo sullo stesso paragrafo.
+    /// Testo inventato e meccanico (frasi numerate), nessun volume.
+    private static func seedLongParagraphs() {
+        let service = LibraryService.shared
+        setStoredReadingTextSizeOffset(service.prefs, READING_TEXT_SIZE_OFFSET_MAX)
+        for d in service.store.allDocuments() {
+            service.store.deleteDocumentFromArchive(id: d.id)
+            service.deleteFiles(forDocumentId: d.id)
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("libro-di-prova.pdf")
+        try? syntheticPdfWithLongParagraph().write(to: url)
+        let doc = service.store.addDocument(title: "Libro dei paragrafi lunghi", sourceFileName: "libro-di-prova.pdf", sourcePageCount: 3)
+        try? service.storePDF(from: url, forDocumentId: doc.id)
+        func seg(_ id: String, _ role: String, _ text: String) -> ContentSegment {
+            ContentSegment(id: id, role: role, text: text, lengthCategory: "", acousticIntro: "", memoryRefresh: "", sourcePage: 1)
+        }
+        let paragraphs = (1...8).map { k in
+            seg("node_p\(k)", "BODY", "Paragrafo lungo numero \(k). " + (1...12).map { r in
+                "Riga \(r) del paragrafo \(k): il faro della scogliera resta acceso finché la nebbia non si alza dal porto."
+            }.joined(separator: " "))
+        }
+        let segments = [seg("node_0", "HEADING_1", "Capitolo dei paragrafi lunghi")] + paragraphs
+            + [seg("node_end", "BODY", "Ultimo paragrafo, breve: fine del libro di prova.")]
+        service.writeCache(PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count),
+                           pageMap: [:], doctrineContent: nil, quickConsultTree: nil,
+                           contentTarget: DEFAULT_GRANULARITY_TARGET, forDocumentId: doc.id)
+        service.store.recordProcessed(id: doc.id, systemVersion: SystemGeneration.current, appBuild: SystemGeneration.appBuild)
+        service.store.recordOpened(id: doc.id)
     }
 
     /// I tre tipi di libro davanti all'offerta (vedi l'intestazione del file).

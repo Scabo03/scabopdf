@@ -660,6 +660,11 @@ final class ContinuousReadingView: UIView {
     func cellDidBecomeFocused(index: Int, segment: ContentSegment) {
         let previous = lastFocusedIndex
         lastFocusedIndex = index
+        // VoiceOver chiama due volte per ogni spostamento: la seconda tiene il verso deciso dalla prima. Indietro è solo il passo
+        // all'elemento prima; dopo un salto (rotore, ricerca, nota) si prosegue in avanti.
+        let backward = (previous == index && tallElementMove?.index == index) ? tallElementMove?.backward == true : previous == index + 1
+        tallElementMove = (index, backward)
+        revealTheNextElementBeyondATallOne(index, movingBackward: backward)
         if let r = searchResult, r.settings.rotorIncludesPassages, r.isStop(index) { lastSearchStop = index }
         onReadingPositionChanged?(index)
         // Guida di lettura: sposta l'evidenziazione sul nuovo elemento (attenua gli altri).
@@ -676,6 +681,41 @@ final class ContinuousReadingView: UIView {
         }
         lastFocusedRole = segment.role
     }
+
+    /// Un elemento più alto della zona visibile, con VoiceOver (giro «la guida, chiusura e test esterno», 19 dicembre 2026). La collezione
+    /// crea solo le celle che toccano la zona visibile, e VoiceOver si sposta solo fra le celle che esistono, senza chiedere all'app di
+    /// scorrere (misurato con VoiceOver vero nel simulatore: nessuna richiesta di scorrimento). Un paragrafo più alto dello schermo (il testo
+    /// molto grande sull'iPhone) occupa da solo tutta la zona, la cella dopo non esiste, e «avanti» restava fermo sul paragrafo, anche senza
+    /// la guida. Quando il cursore si posa su un elemento così, la vista scorre fino a mostrare l'inizio dell'elemento dopo, nel verso della
+    /// lettura: avanti, la fine del paragrafo e l'inizio di quello dopo; indietro, l'inizio del paragrafo e la fine di quello prima.
+    /// VoiceOver legge comunque tutto il paragrafo. Limite (misurato): cambiando verso proprio su un paragrafo così (avanti e subito
+    /// indietro) manca la cella del paragrafo opposto, VoiceOver dà il suono di bordo e non avvisa l'app; si esce con un passo nel verso
+    /// di prima e due nell'altro. Mostrare i due vicini insieme non si può (il paragrafo è più alto dello schermo); elementi sostitutivi nel
+    /// contenitore del testo sarebbero una cura profonda, lasciata a un giro dedicato.
+    private func revealTheNextElementBeyondATallOne(_ index: Int, movingBackward: Bool) {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        let neighbor = movingBackward ? index - 1 : index + 1
+        guard neighbor >= 0, neighbor < segments.count else { return }
+        let top = collectionView.adjustedContentInset.top
+        let visibleHeight = collectionView.bounds.height - top - collectionView.adjustedContentInset.bottom
+        guard visibleHeight > 0, measuredHeight(at: index) > visibleHeight - Self.neighborReveal else { return }
+        // Dopo lo scorrimento con cui VoiceOver porta in vista l'elemento: poi si mostra il vicino.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self, self.lastFocusedIndex == index,
+                  let element = self.collectionView.collectionViewLayout.layoutAttributesForItem(at: IndexPath(item: index, section: 0))
+            else { return }
+            let y = movingBackward ? element.frame.minY - Self.neighborReveal
+                                   : element.frame.maxY + Self.neighborReveal - visibleHeight
+            let maxOffset = max(-top, self.collectionView.contentSize.height + self.collectionView.adjustedContentInset.bottom
+                                      - self.collectionView.bounds.height)
+            self.collectionView.setContentOffset(CGPoint(x: self.collectionView.contentOffset.x, y: min(max(y - top, -top), maxOffset)),
+                                                 animated: false)
+        }
+    }
+    /// Quanto si mostra dell'elemento vicino.
+    private static let neighborReveal: CGFloat = 60
+    /// L'ultimo elemento a fuoco e il verso con cui ci si è arrivati.
+    private var tallElementMove: (index: Int, backward: Bool)?
 
     /// Porta in vista (scroll VISIVO) l'elemento SENZA spostare il fuoco: sincronizzazione del follower
     /// nello split (§ 11.4). Ricorda anche la posizione.
@@ -1341,7 +1381,7 @@ final class ContinuousReadingView: UIView {
         let pageNumber = pageProvider?(segment.id)
         // Piena larghezza: la cella occupa tutta la riga (solo l'altezza varia). Fallback alla larghezza
         // dello schermo finché il collection non ha bounds (es. cella costruita a mano nei test prima del layout).
-        let width = collectionView.bounds.width > 0 ? collectionView.bounds.width : larghezzaSchermoDellApp(per: self)
+        let width = columnWidth > 0 ? columnWidth : larghezzaSchermoDellApp(per: self)
         cell.configure(
             segment: segment, index: index, host: self,
             underlineIntervals: intervals, pageStart: pageStart, pageNumber: pageNumber, width: width,
@@ -1373,7 +1413,7 @@ final class ContinuousReadingView: UIView {
     private func measuredHeight(at index: Int) -> CGFloat {
         guard index >= 0, index < segments.count else { return 44 }
         if index < heightCache.count, heightCache[index] >= 0 { return heightCache[index] }
-        let width = collectionView.bounds.width
+        let width = columnWidth
         guard width > 0 else { return 44 }
         let inset = horizontalInset(forWidth: width)
         let labelWidth = max(1, width - 2 * inset)  // inset orizzontali (base 20, o cap misura)
@@ -1411,7 +1451,7 @@ final class ContinuousReadingView: UIView {
 
     /// Altezza (costante) del marcatore di pagina, misurata una volta per larghezza.
     private func computeMarkerHeight() -> CGFloat {
-        let width = collectionView.bounds.width
+        let width = columnWidth
         guard width > 0 else { return 0 }
         let marker = PageMarkerView(frame: .zero)
         marker.setPageNumber(1)
@@ -1422,16 +1462,30 @@ final class ContinuousReadingView: UIView {
         return ceil(size.height)
     }
 
+    /// La larghezza della colonna di lettura: quella della collezione meno i margini che il sistema aggiunge ai lati. Con
+    /// `contentInsetAdjustmentBehavior = .always` l'iPhone in orizzontale (tacca o isola) mette la zona sicura nei margini sinistro e
+    /// destro, e il contenuto comincia dopo il margine sinistro: una cella larga quanto la collezione usciva dal bordo destro (giro «la
+    /// guida, chiusura e test esterno», 19 dicembre 2026). Sull'iPad e sull'iPhone in verticale i margini laterali sono zero.
+    private var columnWidth: CGFloat {
+        max(0, collectionView.bounds.width - collectionView.adjustedContentInset.left - collectionView.adjustedContentInset.right)
+    }
+
     /// Al cambio di larghezza (rotazione, split) le altezze cambiano: azzera la cache e ricalcola.
     override func layoutSubviews() {
         super.layoutSubviews()
-        let width = collectionView.bounds.width
-        if width > 0, width != lastMeasuredWidth {
-            lastMeasuredWidth = width
-            cachedMarkerHeight = 0
-            resetHeightCache()
-            collectionView.collectionViewLayout.invalidateLayout()
-        }
+        columnWidthMayHaveChanged()
+    }
+
+    /// Se la colonna ha cambiato larghezza (rotazione, split, margini della zona sicura che arrivano dopo l'apertura): nuove altezze, nuovo
+    /// layout, e le celle già in vista prendono la larghezza nuova (il loro vincolo di larghezza è fissato quando si configurano).
+    fileprivate func columnWidthMayHaveChanged() {
+        let width = columnWidth
+        guard width > 0, width != lastMeasuredWidth else { return }
+        lastMeasuredWidth = width
+        cachedMarkerHeight = 0
+        resetHeightCache()
+        collectionView.collectionViewLayout.invalidateLayout()
+        reconfigureVisibleCells()
     }
 
     // MARK: - Leva "dimensione del testo": applicazione live + ripristino posizione (Fase 0)
@@ -1651,13 +1705,19 @@ extension ContinuousReadingView: UICollectionViewDataSource, UICollectionViewDel
     func collectionView(
         _ cv: UICollectionView, layout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath
     ) -> CGSize {
-        // Larghezza piena; altezza MISURATA e in cache (offset di scroll esatto → salto lontano pronto,
-        // primo scroll fluido, senza auto-dimensionamento a runtime).
-        CGSize(width: cv.bounds.width, height: measuredHeight(at: indexPath.item))
+        // Larghezza della colonna (la collezione meno i margini laterali); altezza MISURATA e in cache (offset di scroll esatto →
+        // salto lontano pronto, primo scroll fluido, senza auto-dimensionamento a runtime).
+        CGSize(width: columnWidth, height: measuredHeight(at: indexPath.item))
     }
 }
 
 extension ContinuousReadingView: UIScrollViewDelegate {
+    /// I margini della zona sicura possono arrivare dopo il primo layout (un libro aperto già in orizzontale) senza che cambi la
+    /// larghezza della collezione: la colonna si ricalcola anche qui.
+    func scrollViewDidChangeAdjustedContentInset(_ scrollView: UIScrollView) {
+        columnWidthMayHaveChanged()
+    }
+
     /// Aggiorna la posizione reale SOLO su scroll guidato dall'utente (i reset programmatici non sono
     /// `isDragging` e non falsano la posizione tracciata).
     func scrollViewDidScroll(_ scrollView: UIScrollView) {

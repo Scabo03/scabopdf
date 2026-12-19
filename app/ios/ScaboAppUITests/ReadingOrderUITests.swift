@@ -190,4 +190,50 @@ final class ReadingOrderUITests: XCTestCase {
         default: return "type\(t.rawValue)"
         }
     }
+
+    // MARK: - Il testo dentro lo schermo (giro «la guida, chiusura e test esterno», 19 dicembre 2026)
+
+    /// Un libro aperto già in orizzontale: ogni elemento del testo sta dentro la finestra, e così dopo una rotazione in verticale e di nuovo
+    /// in orizzontale. Prima della cura (`ContinuousReadingView.columnWidth`), sull'iPhone 16 in orizzontale, le celle uscivano dal bordo
+    /// destro di 59 punti e il testo di 39, aperto in orizzontale e anche ruotato di nuovo in orizzontale (misurato il 19 dicembre 2026).
+    func testTheTextStaysOnScreen_whenABookOpensInLandscape() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedLongParagraphs"]
+        XCUIDevice.shared.orientation = .landscapeLeft
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
+        let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Libro dei paragrafi lunghi")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 15), "il libro è nella Home")
+        book.tap()
+        let heading = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Capitolo dei paragrafi lunghi")).firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 30), "il lettore si apre")
+        sleep(2)
+        assertTextInsideTheWindow(app, when: "aperto in orizzontale")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        assertTextInsideTheWindow(app, when: "ruotato in verticale")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        assertTextInsideTheWindow(app, when: "di nuovo in orizzontale")
+    }
+
+    /// Gli elementi del testo visibili (le celle del lettore) stanno dentro la finestra, con un punto di tolleranza.
+    private func assertTextInsideTheWindow(_ app: XCUIApplication, when: String, file: StaticString = #filePath, line: UInt = #line) {
+        let window = app.windows.firstMatch.frame
+        let texts = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ OR label CONTAINS %@",
+                                                         "Paragrafo lungo", "Capitolo dei paragrafi")).allElementsBoundByIndex
+        var seen = 0
+        for t in texts where t.exists && t.frame.intersects(window) {
+            seen += 1
+            XCTAssertLessThanOrEqual(t.frame.maxX, window.maxX + 1,
+                                     "\(when): «\(t.label.prefix(30))» esce a destra di \(t.frame.maxX - window.maxX) punti", file: file, line: line)
+            XCTAssertGreaterThanOrEqual(t.frame.minX, window.minX - 1, "\(when): «\(t.label.prefix(30))» esce a sinistra", file: file, line: line)
+        }
+        XCTAssertGreaterThan(seen, 0, "\(when): qualche elemento del testo in vista", file: file, line: line)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "testo-\(when)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
 }

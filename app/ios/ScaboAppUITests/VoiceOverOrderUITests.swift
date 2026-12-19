@@ -171,4 +171,91 @@ final class VoiceOverOrderUITests: XCTestCase {
             XCTFail("«\(screen)»: «\(u)» pronunciato \(n) volte — \(all)", file: file, line: line)
         }
     }
+
+    // MARK: - Paragrafi più alti dello schermo (giro «la guida, chiusura e test esterno», 19 dicembre 2026)
+
+    /// Col testo del lettore alla dimensione massima, senza la guida e con VoiceOver acceso normalmente, «avanti» passa da un paragrafo
+    /// più alto dello schermo al successivo, fino in fondo al libro, e «indietro» fa la strada opposta fino al titolo. Prima della cura
+    /// (`ContinuousReadingView.revealTheNextElementBeyondATallOne`) restava fermo sul primo paragrafo, sull'iPhone, anche senza la guida.
+    /// Ogni paragrafo comincia con «Paragrafo lungo numero N». `SCABO_DIAGNOSI_PARAGRAFI` stampa a ogni passo dove sta il testo.
+    func testVoiceOverMovesPastParagraphsTallerThanTheScreen() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedLongParagraphs"]
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
+        let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Libro dei paragrafi lunghi")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 15), "il libro è nella Home")
+        book.tap()
+        let heading = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Capitolo dei paragrafi lunghi")).firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 30), "il lettore si apre")
+        let vo = XCUIDevice.shared.voiceOverService
+        if !vo.isEnabled { try vo.enable() }
+        addTeardownBlock { if vo.isEnabled { try? vo.disable() } }
+        sleep(3)
+        // Nel testo: con VoiceOver acceso a lettore aperto il cursore va sul testo; si aspetta che ci arrivi.
+        var current = (try? vo.currentSpeech())?.utterance ?? ""
+        for _ in 0..<20 where !(current.contains("Capitolo") || current.contains("Paragrafo")) {
+            sleep(1)
+            current = (try? vo.currentSpeech())?.utterance ?? ""
+        }
+        XCTAssertTrue(current.contains("Capitolo") || current.contains("Paragrafo"), "il cursore è nel testo: «\(current)»")
+        var spoken = [current], same = 0
+        let diagnosis = ProcessInfo.processInfo.environment["SCABO_DIAGNOSI_PARAGRAFI"] != nil
+        for step in 0..<40 {
+            let u = (try? vo.moveForward())?.utterance ?? ""
+            if diagnosis {
+                // Dove sta il testo dopo il passo: la cornice dei primi elementi visibili, e una fotografia.
+                sleep(1)
+                let frames = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Paragrafo lungo")).allElementsBoundByIndex
+                    .prefix(3).map { "\($0.label.prefix(26)) y=\(Int($0.frame.minY)) h=\(Int($0.frame.height))" }
+                print("PASSO|\(step)|\(u.prefix(40))|\(frames.joined(separator: " ; "))")
+                let shot = XCTAttachment(screenshot: app.screenshot())
+                shot.name = "passo-\(step)"
+                shot.lifetime = .keepAlways
+                add(shot)
+            }
+            if u == spoken.last { same += 1; if same >= 4 { break }; continue }
+            same = 0
+            spoken.append(u)
+            if u.hasPrefix("Ultimo paragrafo") { break }
+        }
+        let text = spoken.enumerated().map { "VOCE|paragrafi-lunghi|\($0.offset + 1)|\($0.element)" }.joined(separator: "\n")
+        print(text)
+        let attachment = XCTAttachment(string: text)
+        attachment.name = "voiceover-paragrafi-lunghi"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        for k in 1...8 {
+            XCTAssertTrue(spoken.contains { $0.contains("Paragrafo lungo numero \(k).") }, "il paragrafo \(k) si raggiunge — \(spoken)")
+        }
+        XCTAssertTrue(spoken.last?.hasPrefix("Ultimo paragrafo") == true, "avanti fino in fondo — \(spoken)")
+        // E indietro, fino al titolo.
+        var back = [spoken.last ?? ""]
+        same = 0
+        for step in 0..<40 {
+            let u = (try? vo.moveBackward())?.utterance ?? ""
+            if diagnosis {
+                sleep(1)
+                let frames = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Paragrafo lungo")).allElementsBoundByIndex
+                    .prefix(3).map { "\($0.label.prefix(26)) y=\(Int($0.frame.minY)) h=\(Int($0.frame.height))" }
+                print("INDIETRO|\(step)|\(u.prefix(40))|\(frames.joined(separator: " ; "))")
+            }
+            if u == back.last { same += 1; if same >= 4 { break }; continue }
+            same = 0
+            back.append(u)
+            if u.contains("Capitolo dei paragrafi") { break }
+        }
+        print(back.enumerated().map { "VOCE|indietro|\($0.offset + 1)|\($0.element)" }.joined(separator: "\n"))
+        for k in 1...8 {
+            XCTAssertTrue(back.contains { $0.contains("Paragrafo lungo numero \(k).") }, "indietro, il paragrafo \(k) si raggiunge — \(back)")
+        }
+        XCTAssertTrue(back.last?.contains("Capitolo dei paragrafi") == true, "indietro fino al titolo — \(back)")
+        // Limite dichiarato (`ContinuousReadingView.revealTheNextElementBeyondATallOne`): cambiando verso proprio su un paragrafo più alto
+        // dello schermo manca la cella del paragrafo opposto. Non è un'attesa: in diagnosi si annota che cosa succede.
+        if diagnosis {
+            let turn = (0..<4).map { i in (i < 2 ? (try? vo.moveForward()) : (try? vo.moveBackward()))?.utterance ?? "" }
+            print(turn.map { "VOCE|cambio-di-verso|\($0.prefix(40))" }.joined(separator: "\n"))
+        }
+    }
 }

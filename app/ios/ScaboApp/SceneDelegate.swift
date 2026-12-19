@@ -46,6 +46,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             || CommandLine.arguments.contains("-uiTestSeedVisualResourceControl")
             || CommandLine.arguments.contains("-uiTestSeedHomeOrder")
             || CommandLine.arguments.contains("-uiTestSeedKeyboardBooks")
+            || CommandLine.arguments.contains("-uiTestSeedLongParagraphs")
             || UITestSeeding.macReadingSeeds.contains(where: CommandLine.arguments.contains) {
             setStoredFirstOpenCompleted(prefs, true)
             setStoredSearchSettings(prefs, .standard)   // le scelte della ricerca di serie, ogni volta
