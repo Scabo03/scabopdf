@@ -53,6 +53,11 @@ enum UITestSeeding {
         // granularità», 2026-11-10; prima solo il seme della tastiera la riportava).
         if args.contains(where: { $0.hasPrefix("-uiTestSeed") }) {
             setStoredGranularityLevel(LibraryService.shared.prefs, DEFAULT_GRANULARITY_LEVEL)
+            // E la dimensione del testo di partenza: il seme dei paragrafi lunghi la porta al massimo, e la preferenza restava ai test
+            // che seguono nella stessa suite (giro del 19 dicembre 2026: la prova delle risorse visive, dopo quella del testo in
+            // orizzontale, trovava col testo al massimo un rilievo dell'audit sulla didascalia; da sola passava). Il seme che vuole
+            // un'altra dimensione la imposta dopo.
+            setStoredReadingTextSizeOffset(LibraryService.shared.prefs, 0)
         }
         if args.contains("-uiTestSeedMacReadingTwoCopies") { seedMacReading(.twoCopies); return }
         if args.contains("-uiTestSeedMacReadingMissingBook") { seedMacReading(.missingBook); return }
