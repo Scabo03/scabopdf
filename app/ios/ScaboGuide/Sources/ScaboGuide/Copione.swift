@@ -138,6 +138,18 @@ public struct Copione: Equatable, Sendable {
     /// Il suffisso delle frasi «per la prima volta» (`<nome>.prima`): la stessa frase con la forma completa di un nome che dopo
     /// si accorcia (lo scrub); il motore la sceglie al posto della frase quando la forma completa non è ancora stata detta.
     public static let firstMentionSuffix = ".prima"
+    /// I suffissi delle forme PER IL POSTO (giro del 19 dicembre 2026): la stessa frase per chi, quando viene il suo turno, è già fra i
+    /// comandi del lettore (`<nome>.fra_i_comandi`: non gli chiede di passarci con lo scrub), o ha già lasciato l'elemento che la frase
+    /// chiamerebbe «questo» (`<nome>.altrove`). Le sceglie l'ospite di iPhone e iPad (`GuideFloor`), che sa dove sta la persona.
+    public static let inTheCommandsSuffix = ".fra_i_comandi"
+    public static let elsewhereSuffix = ".altrove"
+    public static let placeSuffixes = [inTheCommandsSuffix, elsewhereSuffix]
+
+    /// Il nome della frase senza la forma per il posto: è la stessa frase.
+    public static func placeless(_ id: String) -> String {
+        for suffix in placeSuffixes where id.hasSuffix(suffix) { return String(id.dropLast(suffix.count)) }
+        return id
+    }
 
     /// Le frasi nell'ordine del file.
     public let clips: [CopioneClip]

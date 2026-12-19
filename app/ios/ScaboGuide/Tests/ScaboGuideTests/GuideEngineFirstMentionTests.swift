@@ -220,26 +220,37 @@ final class GuideEngineFirstMentionTests: XCTestCase {
         XCTAssertEqual(firstMentions(b), ["lettore.ritorno.istruzione" + prima], "storia: \(b.speaker.played)")
     }
 
-    /// La stima di quando il nome è detto: con il file audio, la posizione del nome nel testo in proporzione alla durata del
-    /// file, più il margine, e sempre dentro il file; per ogni frase che dice la forma completa.
-    func testTheMomentTheNameIsSaidComesFromTheRealAudio() throws {
+    /// Quando il nome è detto: il momento MISURATO sull'audio (giro del 19 dicembre 2026, `Audio/momenti_scrub.json`), per ogni frase che
+    /// dice la forma completa, su ogni piattaforma con VoiceOver; misurato proprio sul file di adesso (l'impronta), dentro il file, e vicino a
+    /// dove il nome sta nel testo (una tabella scambiata si vedrebbe). Nessun momento per un file sparito dal manifesto.
+    func testTheMomentTheNameIsSaidIsMeasuredOnTheRealAudio() throws {
         let c = try Copione.bundled()
-        let v = GuideVariant(platform: .iphone, voiceOver: true)
         let manifest = try XCTUnwrap(GuideAudioLibrary.manifest())
-        var checked = 0
-        for clip in c.clips {
-            guard let r = c.resolve(clip.id, for: v), r.displayText.contains(GuideEngine.scrubFullForm) else { continue }
-            let at = try XCTUnwrap(GuideEngine.secondsUntilScrubIsNamed(in: r), clip.id)
-            let duration = Double(try XCTUnwrap(manifest.voci[r.audioFileName], clip.id).durataMs) / 1000
-            let text = r.displayText
-            let upTo = Double(text.distance(from: text.startIndex, to: try XCTUnwrap(text.range(of: GuideEngine.scrubFullForm)).upperBound))
-            XCTAssertEqual(at, upTo / Double(text.count) * duration + GuideEngine.nameMarginSeconds, accuracy: 0.001, clip.id)
-            // Una frase che chiude col nome ha la stima oltre la fine del file: conta come detta solo arrivando in fondo.
-            XCTAssertLessThanOrEqual(at, duration + GuideEngine.nameMarginSeconds + 0.001, clip.id)
-            checked += 1
+        let moments = try XCTUnwrap(GuideAudioLibrary.scrubMoments(), "manca \(GuideScrubMoments.fileName)")
+        let dir = try XCTUnwrap(GuideAudioLibrary.directory)
+        var files = Set<String>()
+        for platform in GuidePlatform.allCases {
+            let v = GuideVariant(platform: platform, voiceOver: true)
+            for clip in c.clips {
+                guard let r = c.resolve(clip.id, for: v), r.displayText.contains(GuideEngine.scrubFullForm) else { continue }
+                files.insert(r.audioFileName)
+                let moment = try XCTUnwrap(moments.voci[r.audioFileName], "\(r.audioFileName): il momento del nome non è misurato")
+                let data = try Data(contentsOf: dir.appendingPathComponent(r.audioFileName))
+                XCTAssertEqual(GuideAudioManifest.fingerprint(of: data), moment.sha256,
+                               "\(r.audioFileName): il file è cambiato dopo la misura, va rimisurato")
+                let duration = Double(try XCTUnwrap(manifest.voci[r.audioFileName], clip.id).durataMs) / 1000
+                let at = try XCTUnwrap(GuideEngine.secondsUntilScrubIsNamed(in: r), clip.id)
+                XCTAssertEqual(at, Double(moment.fineScrubMs) / 1000 + GuideEngine.measuredNameMarginSeconds, accuracy: 0.001, clip.id)
+                XCTAssertLessThanOrEqual(Double(moment.fineScrubMs) / 1000, duration, "\(clip.id): dentro il file")
+                let text = r.displayText
+                let upTo = Double(text.distance(from: text.startIndex, to: try XCTUnwrap(text.range(of: GuideEngine.scrubFullForm)).upperBound))
+                XCTAssertEqual(Double(moment.fineScrubMs) / 1000, upTo / Double(text.count) * duration, accuracy: 2,
+                               "\(clip.id): il momento misurato è lontano da dove il nome sta nel testo")
+            }
         }
-        XCTAssertGreaterThanOrEqual(checked, 14, "la prima spiegazione e le frasi .prima")
-        let short = try XCTUnwrap(c.resolve("lettore.ritorno.istruzione", for: v))
+        XCTAssertGreaterThanOrEqual(files.count, 14, "la prima spiegazione e le frasi .prima")
+        XCTAssertEqual(Set(moments.voci.keys), files, "un momento per ogni file con la forma completa, e nessuno di più")
+        let short = try XCTUnwrap(c.resolve("lettore.ritorno.istruzione", for: GuideVariant(platform: .iphone, voiceOver: true)))
         XCTAssertNil(GuideEngine.secondsUntilScrubIsNamed(in: short), "la forma breve non conta")
     }
 

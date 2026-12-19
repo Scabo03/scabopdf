@@ -545,6 +545,18 @@ public final class GuideEngine {
         }
     }
 
+    /// L'ospite non ha detto la spiegazione dell'errore `clipId`, e non l'ha detta nemmeno al posto di un'istruzione: per lui non era un
+    /// errore (il cursore che si posa da sé sul documento riaperto, un passo fatto prima che l'istruzione cominciasse). Non conta fra le
+    /// spiegazioni del passo, che sono al più `maxTimes` (prima revisione del giro del 19 dicembre 2026: in una guida ripresa allo scrub
+    /// se ne spiegava al più una vera).
+    public func mistakeNotExplained(_ clipId: String) {
+        guard state == .running, stepIndex < steps.count,
+              let m = steps[stepIndex].mistakes.first(where: { $0.clip == clipId }), var times = mistakeTimes[m.id], !times.isEmpty
+        else { return }
+        times.removeLast()
+        mistakeTimes[m.id] = times
+    }
+
     /// Un errore con assestamento, passato il suo tempo: vale solo se lo stesso passo è ancora in corso, non è fatto, nessuna
     /// guardia è attiva, e la condizione vale ancora sullo stato di adesso.
     private func settledMistake(_ m: GuideMistake, before: GuideObservation, generation: Int) {
@@ -709,20 +721,26 @@ public final class GuideEngine {
     }
 
     /// La forma completa dello scrub, come la dice il copione nella prima spiegazione e nelle frasi `.prima`.
-    public static let scrubFullForm = "strofinamento a due dita, detto anche scrub"
+    public nonisolated static let scrubFullForm = "strofinamento a due dita, detto anche scrub"
     /// Senza il file audio (una frase assente dal manifesto): una voce più lenta della più lenta misurata nell'audio della guida (giro
     /// del 14 dicembre 2026: da 12,8 a 16,6 caratteri al secondo, da 13,4 nelle frasi con la forma completa).
     static let slowestCharactersPerSecond = 12.0
     /// Il margine dopo il punto stimato del nome, con la durata vera del file (settima revisione: con 0,4 secondi la stima resta
     /// dopo il nome vero in tutte le frasi misurate, con una finestra fra 0,2 e 1 secondo).
     static let nameMarginSeconds = 0.4
+    /// Il margine dopo il momento misurato (la fine della parola): l'avvio della riproduzione.
+    static let measuredNameMarginSeconds = 0.15
     /// Le durate dei file audio, dal manifesto delle risorse.
     private static let audioDurationsMs: [String: Int] = (GuideAudioLibrary.manifest()?.voci ?? [:]).mapValues(\.durataMs)
-    /// Dopo quanti secondi dall'inizio della frase la forma completa è stata pronunciata; `nil` se la frase non la contiene. Con il
-    /// file audio: la posizione del nome nel testo, in proporzione alla durata del file, più un margine; senza: alla voce più lenta.
-    static func secondsUntilScrubIsNamed(in clip: ResolvedClip) -> TimeInterval? {
+    /// I momenti misurati della fine di «scrub» (`Audio/momenti_scrub.json`).
+    private static let measuredScrubMs: [String: Int] = (GuideAudioLibrary.scrubMoments()?.voci ?? [:]).mapValues(\.fineScrubMs)
+    /// Dopo quanti secondi dall'inizio della frase la forma completa è stata pronunciata; `nil` se la frase non la contiene. Il momento
+    /// misurato sull'audio, se c'è (giro del 19 dicembre 2026); altrimenti, con il file audio, la posizione del nome nel testo in
+    /// proporzione alla durata del file, più un margine; senza: alla voce più lenta. Lo usano il motore e l'ospite di iPhone e iPad.
+    public static func secondsUntilScrubIsNamed(in clip: ResolvedClip) -> TimeInterval? {
         let text = clip.displayText
         guard let r = text.range(of: scrubFullForm, options: .caseInsensitive), !text.isEmpty else { return nil }
+        if let ms = measuredScrubMs[clip.audioFileName], ms > 0 { return Double(ms) / 1000 + measuredNameMarginSeconds }
         let upToName = Double(text.distance(from: text.startIndex, to: r.upperBound))
         if let ms = audioDurationsMs[clip.audioFileName], ms > 0 {
             return upToName / Double(text.count) * Double(ms) / 1000 + nameMarginSeconds

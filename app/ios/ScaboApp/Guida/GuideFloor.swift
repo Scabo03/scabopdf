@@ -37,6 +37,11 @@
 //    già; se torna sulla nota, la frase. Nella barra dei comandi, con la lettura ferma sulla nota, la si ridice solo a chi preme «Ripeti»;
 //  - l'istruzione del segnalibro comincia con «torna al testo»: chi c'è già, e l'ha sentita cominciare, sente il promemoria, che parte da lì.
 //
+//  E le frasi che dicono dove si è (giro del 19 dicembre 2026): la dimensione del testo e l'uscita chiedono di passare ai comandi con lo scrub,
+//  e chi c'è già sente la loro forma `.fra_i_comandi`, che non lo chiede; la conferma di «Importa un documento» e quella del salto al richiamo chiamano
+//  «questo» l'elemento dov'è arrivato il cursore, e chi l'ha già lasciato sente la loro forma `.altrove`. Sono le stesse frasi: rispondono allo
+//  stesso fatto, con la stessa precedenza.
+//
 //  Un gesto sbagliato fatto mentre la guida spiega interrompe la spiegazione. Il motore rimette in coda l'istruzione, e dietro l'errore
 //  spiegato: qui l'errore passa davanti, perché risponde a ciò che è appena successo e dice già che cosa fare; l'istruzione torna se
 //  interrompono anche lui. Ma se l'istruzione non era ancora cominciata non era un errore, e non si dice: chi va avanti di un elemento prima
@@ -122,16 +127,21 @@ struct GuideFloor {
     /// La persona ha chiesto la prossima frase (o la guida intera), che non ha ancora avuto il suo turno; e se l'aveva chiesta quella di adesso.
     private var wasAsked = true
     private var isAnswering = false
-    /// L'ha chiesta, e la frase che aspettava non valeva più: finora non ha sentito niente.
+    /// L'ha chiesta, e la frase che aspettava non valeva più: finora non ha sentito niente. E se intanto si è mossa: la risposta arriva lo
+    /// stesso, ma la parola è sua (giro del 19 dicembre 2026: la guida tagliava VoiceOver a chi, senza risposta, era già andato avanti).
     private(set) var owesAnAnswer = false
+    private(set) var hasMovedSinceItOwes = false
     /// L'ha chiesta, e da allora non si è mossa.
     private(set) var isRequested = true
     /// La richiesta è venuta da una finestra che si chiude: il cursore si sposta una volta da sé, e non è un gesto della persona.
     private var isWindowClosing = true
     /// Quante volte la persona si è spostata dall'ultima richiesta.
     private var moves = 0
-    /// La frase per cui la guida ha zittito VoiceOver a vuoto: la persona si è mossa prima che cominciasse.
-    private var inVain: String?
+    /// La frase per cui la guida ha zittito VoiceOver a vuoto: la persona si è mossa prima che cominciasse. E, se quello spostamento era
+    /// anche l'errore che l'istruzione voleva evitare, la sua spiegazione, che si dirà al posto dell'istruzione: la persona sta esplorando, e
+    /// non si zittisce una seconda volta (giro del 19 dicembre 2026). Un fatto nuovo (la finestra riaperta, uno scrub) ha la sua frase, che non
+    /// sta qui.
+    private var inVain: Set<String> = []
     /// Le istruzioni che VoiceOver ha fermato a metà e che tornano, finché non ricominciano; e quelle già tornate dall'ultima richiesta.
     private var stopped: Set<String> = []
     private var returned: Set<String> = []
@@ -168,14 +178,16 @@ struct GuideFloor {
 
     // MARK: - Che cosa succede
 
-    /// La persona chiede alla guida di parlare. `closingWindow`: da una finestra che si chiude.
-    mutating func personAsked(closingWindow: Bool = false) {
+    /// La persona chiede alla guida di parlare. `closingWindow`: da una finestra che si chiude. `hasPrecedence` falso: la risposta a una
+    /// richiesta rimasta senza risposta, quando intanto il cursore ha cambiato elemento per un gesto della persona.
+    mutating func personAsked(closingWindow: Bool = false, hasPrecedence: Bool = true) {
         wasAsked = true
         owesAnAnswer = false
-        isRequested = true
+        hasMovedSinceItOwes = false
+        isRequested = hasPrecedence
         isWindowClosing = closingWindow
         moves = 0
-        inVain = nil
+        inVain = []
         returned = []
     }
 
@@ -187,16 +199,26 @@ struct GuideFloor {
     /// `inTheText`: la persona è nel testo del lettore. `silencedFor`: la frase per cui la guida aveva appena zittito VoiceOver, e che non è
     /// cominciata.
     mutating func voiceOverSpoke(stopping clip: String?, cursorMoved: Bool, inTheText: Bool = false, silencedFor waiting: String? = nil) {
-        if let clip, !answers.contains(clip) { stopped.insert(clip) }
+        // La frase di un traguardo ancora in corso quando la persona ci torna (la finestra chiusa e riaperta mentre la guida la diceva): il
+        // cursore che arriva nella finestra non è un gesto, e la frase resta la risposta alla finestra riaperta (giro del 19 dicembre 2026).
+        let isArrivingBack = isReturning && passages.contains { $0.sentence == clip && !Self.inTheText.contains($0.sentence) }
+        if let clip, !answers.contains(clip), !isArrivingBack { stopped.insert(clip) }
         // Un'istruzione detta al posto della frase del traguardo torna anche lei, una volta.
         if let clip, !returned.contains(clip), let p = passages.first(where: { $0.instruction == clip }) { instructions.insert(p.sentence) }
-        // Muoversi nel testo è un errore solo dopo che la guida ha detto che cosa fare, e non se il cursore ci torna da sé.
-        if cursorMoved && inTheText && !isWindowClosing {
-            for e in explained where e.isAboutMoving && e.instructions.last.map(begun.contains) == true { errors.formUnion(e.mistakes) }
-        }
+        // La spiegazione fermata da VoiceOver non torna; ma lo spostamento che l'ha fermata può essere un errore nuovo (prima revisione del
+        // giro del 19 dicembre 2026: un secondo scorrimento fatto durante la spiegazione detta da sé si perdeva).
         if let clip { errors.remove(clip) }
-        if clip == nil, cursorMoved, let waiting { inVain = waiting }
+        // Muoversi nel testo è un errore solo dopo che la guida ha detto che cosa fare, e non se il cursore ci torna da sé.
+        var madeNow: Set<String> = []
+        if cursorMoved && inTheText && !isWindowClosing {
+            for e in explained where e.isAboutMoving && e.instructions.last.map(begun.contains) == true {
+                errors.formUnion(e.mistakes)
+                if e.instructions.last == waiting { madeNow.formUnion(e.mistakes) }
+            }
+        }
+        if clip == nil, cursorMoved, let waiting { inVain = madeNow.union([Self.samePlaceless(waiting)]) }
         if clip != nil || (cursorMoved && !isWindowClosing) { isRequested = false }
+        if cursorMoved && !isWindowClosing && owesAnAnswer { hasMovedSinceItOwes = true }
         if cursorMoved {
             moves += 1
             isWindowClosing = false
@@ -212,19 +234,24 @@ struct GuideFloor {
         swapped[clip] = nil
         if let said {
             let isAnError = said != clip && explained.contains { $0.mistakes.contains(said) }
-            swapped = swapped.filter { $0.value != clip }
+            // Quando si dice una frase dell'istruzione, decade lo scambio fra un errore e un'altra frase della stessa istruzione.
+            let parts = explained.first(where: { $0.instructions.contains(clip) })?.instructions ?? [clip]
+            swapped = swapped.filter { !parts.contains($0.value) }
             if isAnError {
                 swapped[said] = clip
                 heard.remove(said)      // conta se arriva in fondo adesso
             }
-            // L'istruzione, detta adesso, dice già come si fa.
-            if let e = explained.first(where: { $0.instructions.contains(said) }) { errors.subtract(e.mistakes) }
+            // L'istruzione, detta adesso, dice già come si fa: la sua ultima parte, non quella prima («Ora la cosa più importante…», che non dice
+            // il gesto; giro del 19 dicembre 2026).
+            if let e = explained.first(where: { $0.instructions.last == said }) { errors.subtract(e.mistakes) }
         }
         isAnswering = wasAsked
+        let owedBefore = owesAnAnswer
         owesAnAnswer = said == nil && (wasAsked || owesAnAnswer)
+        if !owesAnAnswer || !owedBefore { hasMovedSinceItOwes = false }
         wasAsked = false
         isRequested = false
-        inVain = nil
+        inVain = []
     }
 
     /// La guida ha cominciato la frase `clip`. Se è un'istruzione, quella del suo traguardo torna a essere una risposta: se non vale, non c'è altro
@@ -237,11 +264,14 @@ struct GuideFloor {
         if passages.contains(where: { $0.sentence == clip }) { isReturning = false }     // da qui in poi è un'istruzione come le altre
     }
 
-    /// La persona ha sentito la frase per intero.
+    /// La persona ha sentito la frase per intero. Se una finestra si era chiusa, il cursore che doveva tornare da sé è tornato, o non torna
+    /// più (la notifica col suo elemento si è persa): da qui uno spostamento è un gesto della persona (giro del 19 dicembre 2026: dopo
+    /// «Continua la guida», con un cursore che non arrivava, il primo scorrimento sbagliato non si spiegava).
     mutating func wasHeard(_ clip: String) {
         heard.insert(clip)
         unfinished.remove(clip)
         errors.remove(clip)
+        isWindowClosing = false
     }
 
     /// La frase si è fermata a metà. Se non è stato VoiceOver (una pausa, l'uscita dall'app) si ridice lei, non l'istruzione di cui ha preso il posto.
@@ -251,7 +281,7 @@ struct GuideFloor {
 
     /// La persona è passata in un altro contenitore: un fatto nuovo, e la frase che lo conferma ha di nuovo la sua precedenza.
     mutating func containerChanged() {
-        if let clip = inVain, Self.confirmsAScrub.contains(clip) { inVain = nil }
+        if !inVain.isDisjoint(with: Self.confirmsAScrub) { inVain = [] }
     }
 
     /// Lo stato dell'app è cambiato, al passo `step`. Arrivare al traguardo, anche di nuovo, è un fatto nuovo: la sua frase è una risposta, con la
@@ -263,7 +293,7 @@ struct GuideFloor {
         isAtMilestone = p.isThere(now())
         if isAtMilestone && !wasThere {
             stopped.remove(p.sentence)
-            if inVain == p.sentence { inVain = nil }
+            if inVain.contains(p.sentence) { inVain = [] }
         } else if wasThere && !isAtMilestone {
             errors.formUnion(p.mistakes)        // la finestra si è chiusa: il motore dirà se senza salvare
         }
@@ -294,15 +324,17 @@ struct GuideFloor {
             if p.mistakes.contains(clip) && !wasAsked { return nil }
             return queue.contains(p.sentence) ? nil : p.sentence
         }
-        // L'errore passa davanti all'istruzione che ha interrotto; se lo interrompono, al suo posto torna l'istruzione.
-        if unfinished.contains(clip), let e = explained.first(where: { $0.instructions.last == clip }),
+        // L'errore passa davanti all'istruzione che ha interrotto, a qualunque sua frase già cominciata, anche alla prima (i contenitori, ridetti
+        // dopo «Ripeti», una pausa o un ritorno all'app: prima revisione del giro del 19 dicembre 2026, che la trovava persa); se lo
+        // interrompono, al suo posto torna l'istruzione.
+        if begun.contains(clip), let e = explained.first(where: { $0.instructions.contains(clip) }),
            let error = queue.first(where: { e.mistakes.contains($0) && errors.contains($0) && swapped[$0] == nil }) { return error }
         if let instruction = swapped[clip] {
             guard !heard.contains(clip) else { return nil }
             return p.map { self.instruction(of: $0, in: state) } ?? instruction
         }
         if explained.contains(where: { $0.mistakes.contains(clip) }) { return errors.contains(clip) ? clip : nil }
-        guard let p else { return clip }
+        guard let p else { return placed(clip, in: state) }
         // La persona è nella barra dei comandi, e la lettura l'aspetta sulla nota.
         let isWaitingThere = p.isReached(state)
         switch clip {
@@ -328,6 +360,29 @@ struct GuideFloor {
         }
     }
 
+    /// Le frasi che chiedono di passare ai comandi con lo scrub: chi, quando viene il loro turno, è già fra i comandi (la barra, o il riquadro
+    /// della guida in fondo allo stesso contenitore) sente la loro forma `.fra_i_comandi` (giro del 19 dicembre 2026: le sentiva uguali, e lo
+    /// scrub lo avrebbe riportato nel testo).
+    static let toTheCommands: Set<String> = ["lettore.dimensione.istruzione", "lettore.dimensione.istruzione_piu_piccolo",
+                                             "lettore.dimensione.promemoria", "lettore.uscita.istruzione", "lettore.uscita.promemoria"]
+    static let commandsSuffix = Copione.inTheCommandsSuffix
+    /// Le conferme che chiamano «questo» l'elemento dov'è arrivato il cursore: chi l'ha già lasciato sente la loro forma `.altrove`.
+    static let elsewhereSuffix = Copione.elsewhereSuffix
+
+    /// La frase per dove sta la persona adesso.
+    private func placed(_ clip: String, in state: GuideObservation) -> String {
+        guard isWithVoiceOver else { return clip }
+        if Self.toTheCommands.contains(clip), state.screen == .reader, state.readerContainer == .interface { return clip + Self.commandsSuffix }
+        switch clip {
+        case "home.importa.conferma" where state.voiceOverFocusId != "home.importa": return clip + Self.elsewhereSuffix
+        case "lettore.nota.conferma" where !state.readerFocusIsCall: return clip + Self.elsewhereSuffix
+        default: return clip
+        }
+    }
+
+    /// Il nome della frase senza la forma per il posto (`.fra_i_comandi`, `.altrove`): è la stessa frase.
+    static func samePlaceless(_ id: String) -> String { Copione.placeless(id) }
+
     /// L'istruzione del passo, per dove la persona è adesso.
     private func instruction(of p: Passage, in state: GuideObservation) -> String? {
         guard isWithVoiceOver, Self.fromTheCommands.contains(p.instruction), begun.contains(p.instruction), state.screen == .reader,
@@ -337,6 +392,12 @@ struct GuideFloor {
 
     /// Saltata, la frase di un traguardo non torna in coda.
     func isOfAMilestone(_ clip: String) -> Bool { milestones.contains(clip) }
+
+    /// La spiegazione di un errore che, saltata adesso, non è mai stata detta nemmeno al posto dell'istruzione: per la guida non era un
+    /// errore, e il motore non la conti fra le spiegazioni del passo.
+    func isAnUnexplainedMistake(_ clip: String) -> Bool {
+        explained.contains { $0.mistakes.contains(clip) } && swapped[clip] == nil
+    }
 
     /// La prossima frase della coda che si dirà davvero: com'è in coda, e com'è quando si dice.
     func next(in queue: [String], now: () -> GuideObservation) -> (clip: String, said: String)? {
@@ -348,14 +409,21 @@ struct GuideFloor {
 
     /// Quanto si lascia dire a VoiceOver prima della prossima frase della coda. `now`: lo stato vero dell'app.
     func courtesy(queue: [String], isReadingPanel: Bool, now: () -> GuideObservation) -> GuideVoiceOverGateIOS.Courtesy {
+        // Nella scelta dei file, che è di un altro processo, l'app non sa che cosa dice VoiceOver né quando la persona si muove: la guida non
+        // lo zittisce mai, aspetta che abbia finito (giro del 19 dicembre 2026; il resto del limite resta: un gesto fatto proprio mentre la
+        // guida comincia non le arriva).
+        if now().isModal("documentPicker") { return .everything }
         if isRequested { return .essential }
-        guard let (clip, said) = next(in: queue, now: now), !isReadingPanel, said != inVain, !stopped.contains(said), answersAFact(said),
-              !reminders.contains(clip) else { return .everything }      // un promemoria lo resta, anche se se ne dice un'altra
+        // La forma per il posto (`.altrove`, `.fra_i_comandi`) è la stessa frase: zittita a vuoto, lo resta anche se intanto la persona ha
+        // lasciato l'elemento.
+        guard let (clip, said) = next(in: queue, now: now), !isReadingPanel, !inVain.contains(Self.samePlaceless(said)), !stopped.contains(said),
+              answersAFact(said), !reminders.contains(clip) else { return .everything }      // un promemoria lo resta, anche se se ne dice un'altra
         return Self.afterListening.contains(said) ? .text : .essential
     }
 
-    private func answersAFact(_ clip: String) -> Bool {
-        !Self.withoutPrecedence.contains(clip) && (answers.contains(clip) || milestones.contains(clip))
+    private func answersAFact(_ said: String) -> Bool {
+        let clip = Self.samePlaceless(said)
+        return !Self.withoutPrecedence.contains(clip) && (answers.contains(clip) || milestones.contains(clip))
     }
 }
 
@@ -407,6 +475,7 @@ final class GuideConversation {
         speaker.turn = { [weak self] clip in
             guard let self else { return .say(clip) }
             let id = Self.queueId(of: clip.clipId), said = self.said(for: clip.clipId)
+            if said == nil, self.floor.isAnUnexplainedMistake(id) { self.engine?.mistakeNotExplained(id) }
             self.floor.tookItsTurn(id, saying: said.map { Self.queueId(of: $0.clipId) })
             // Il motore dia per detta la frase di un traguardo passato, se no la rimette in coda; le altre no: possono nominare lo scrub.
             return said.map { .say($0) } ?? .skip(countsAsSaid: self.floor.isOfAMilestone(id))
@@ -437,19 +506,17 @@ final class GuideConversation {
         guard let engine, let id = floor.sentence(for: Self.queueId(of: clipId), before: engine.queuedClipIds, now: now) else { return nil }
         let isInFull = !scrubWasNamed || heardInFull.contains(id)
         let full = isInFull ? copione.resolve(id + Copione.firstMentionSuffix, for: engine.variant) : nil
-        return full ?? copione.resolve(id, for: engine.variant)
+        if let resolved = full ?? copione.resolve(id, for: engine.variant) { return resolved }
+        // La forma per il posto (`.fra_i_comandi`, `.altrove`) c'è solo dove serve: altrove vale la frase di sempre.
+        let placeless = GuideFloor.samePlaceless(id)
+        guard placeless != id else { return nil }
+        let fullPlaceless = isInFull ? copione.resolve(placeless + Copione.firstMentionSuffix, for: engine.variant) : nil
+        return fullPlaceless ?? copione.resolve(placeless, for: engine.variant)
     }
 
-    /// Dopo quanti secondi dall'inizio la frase ha nominato lo scrub per intero; `nil` se non lo fa. Gli stessi conti del motore, che li tiene per
-    /// sé: la posizione del nome nel testo, in proporzione alla durata dell'audio, e un margine.
-    private static func secondsUntilScrubIsNamed(in clip: ResolvedClip) -> TimeInterval? {
-        let text = clip.displayText
-        guard let name = text.range(of: GuideEngine.scrubFullForm, options: .caseInsensitive) else { return nil }
-        let length = Double(text.distance(from: text.startIndex, to: name.upperBound))
-        guard let audio = audioDurations[clip.audioFileName] else { return length / 12 }     // senza il file, alla voce più lenta
-        return length / Double(text.count) * audio + 0.4
-    }
-    private static let audioDurations = (GuideAudioLibrary.manifest()?.voci ?? [:]).mapValues { Double($0.durataMs) / 1000 }
+    /// Dopo quanti secondi dall'inizio la frase ha nominato lo scrub per intero; `nil` se non lo fa. Gli stessi conti del motore: il momento
+    /// misurato sull'audio (giro del 19 dicembre 2026), o la stima dalla posizione del nome nel testo.
+    private static func secondsUntilScrubIsNamed(in clip: ResolvedClip) -> TimeInterval? { GuideEngine.secondsUntilScrubIsNamed(in: clip) }
 
     /// Lo stato vero dell'app.
     private func now() -> GuideObservation { host?.observe() ?? GuideObservation() }
@@ -484,7 +551,11 @@ final class GuideConversation {
         guard let engine, engine.state == .running else { return }
         let isIdle = engine.queuedClipIds.isEmpty && engine.playingClipId == nil
         let isBack = floor.isBackAtMilestone(of: engine.currentStepId, isIdle: isIdle, now: now)
-        if isIdle && floor.owesAnAnswer { request(.repeatRequested) } else if isBack { engine.handle(.repeatRequested) }
+        if isIdle && floor.owesAnAnswer {
+            request(.repeatRequested, hasPrecedence: !floor.hasMovedSinceItOwes)
+        } else if isBack {
+            engine.handle(.repeatRequested)
+        }
     }
 
     /// «Ripeti».
@@ -493,9 +564,10 @@ final class GuideConversation {
     /// Il tocco magico: a voce ferma riprende o ripete. Mentre la guida parla è una pausa, e la richiesta resta per quando riprende.
     func magicTap() { request(.magicTap) }
 
-    private func request(_ event: GuideEvent) {
-        floor.personAsked()
-        gate?.personAsked()
+    /// `hasPrecedence` falso: la persona aveva chiesto, non ha avuto risposta, e intanto si è mossa; la risposta aspetta VoiceOver.
+    private func request(_ event: GuideEvent, hasPrecedence: Bool = true) {
+        floor.personAsked(hasPrecedence: hasPrecedence)
+        if hasPrecedence { gate?.personAsked() }
         engine?.handle(event)
         instructionIsDue()
     }

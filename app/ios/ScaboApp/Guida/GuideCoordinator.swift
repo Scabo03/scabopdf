@@ -71,6 +71,8 @@ final class GuideCoordinator: GuideHost {
     private var textSizeChangesApplied = 0
     private var documentPickerOpenedCount = 0
     private var lastReaderFocusIndex: Int?
+    /// L'elemento su cui è arrivato l'ultimo salto dalla nota al richiamo.
+    private var lastCallIndex: Int?
     private var voiceOverFocusId: String?
     private var pickerWasShown = false
 
@@ -343,6 +345,7 @@ final class GuideCoordinator: GuideHost {
             o.tourDocumentOpen = true
             o.readerContainer = GuideObservation.Container(rawValue: reader.guideActiveContainer) ?? .other
             o.readerFocusIndex = reader.guideFocusIndex
+            o.readerFocusIsCall = lastCallIndex != nil && reader.guideFocusIndex == lastCallIndex && o.readerContainer == .text
             if let role = reader.guideFocusRole {
                 o.readerFocusIsNote = role == "NOTE" || role == "NOTE_CONTINUATION"
                 o.readerFocusIsHeading = ReadingSpeech.isHeadingRole(role)
@@ -653,6 +656,7 @@ final class GuideCoordinator: GuideHost {
         textSizeChangesApplied = 0
         documentPickerOpenedCount = 0
         lastReaderFocusIndex = nil
+        lastCallIndex = nil
         voiceOverFocusId = nil
         pickerWasShown = false
         lastObservation = nil
@@ -690,9 +694,10 @@ final class GuideCoordinator: GuideHost {
             self.gate?.noteActivity("reimpaginazione")
             self.changed()
         }
-        on(GuideAppEvents.noteToCallJump) { [weak self] _ in
+        on(GuideAppEvents.noteToCallJump) { [weak self] note in
             guard let self else { return }
             self.noteToCallJumps += 1
+            self.lastCallIndex = note.userInfo?["indice"] as? Int     // la frase che richiama la nota
             self.gate?.expectFocus("salto", mustMove: true)   // il cursore è già nel testo, ma sta per saltare sul richiamo
             self.changed()
         }

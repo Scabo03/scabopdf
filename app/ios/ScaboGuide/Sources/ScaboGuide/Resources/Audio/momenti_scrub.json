@@ -1,0 +1,20 @@
+{
+  "fonte" : "giro «la guida, chiusura e test esterno», 19 dicembre 2026: fine della parola «scrub» nella forma completa, misurata sull'audio col riconoscimento vocale locale di Apple (SpeechTranscriber, tempi per parola); l'impronta è quella del file audio, che cambia se la frase si rigenera",
+  "versione" : 1,
+  "voci" : {
+    "fine.riepilogo.prima__ios-vo.m4a" : { "fineScrubMs" : 12240, "sha256" : "584cd01c76d7d495d953c362da2c06867d4fbfd3a6c4dd8c35550f6708c97b37" },
+    "lettore.dimensione.istruzione.prima__ios-vo.m4a" : { "fineScrubMs" : 6240, "sha256" : "69f169e0f959c33096122cf6b2f85a671d7baa5ad121e139bb4f141e00f1a0c0" },
+    "lettore.dimensione.istruzione_piu_piccolo.prima__ios-vo.m4a" : { "fineScrubMs" : 11040, "sha256" : "9ee3a836ddd69b4f935be91468e7829fa0ed141f5325a40fdc7a430b0543a6fa" },
+    "lettore.dimensione.promemoria.prima__ios-vo.m4a" : { "fineScrubMs" : 3180, "sha256" : "33dca1db2eee0a55278d5165a391916a791cd6bf8afbb41e5ce0a43f151e4c6b" },
+    "lettore.ritorno.conferma.prima__ios-vo.m4a" : { "fineScrubMs" : 10680, "sha256" : "f1ae85cf166dcdd4c67e50671d7c1dab4759a65821cfac9aca2bb8712544f36d" },
+    "lettore.ritorno.istruzione.prima__ios-vo.m4a" : { "fineScrubMs" : 5160, "sha256" : "a9ce121c08ca9840d33ef75b6e05aaf51b587e0b4f992930cca32194e28d373e" },
+    "lettore.ritorno.promemoria.prima__ios-vo.m4a" : { "fineScrubMs" : 4620, "sha256" : "02df733b4223ba46f1819111c25fef3c25db9edc6231b0013c08f178787d818c" },
+    "lettore.segnalibro.istruzione.prima__ios-vo.m4a" : { "fineScrubMs" : 6420, "sha256" : "7d1406311ad69113a3d6c415d21311f06fe369a7b60802a4fbca68fb85b89807" },
+    "lettore.segnalibro.promemoria.prima__ios-vo.m4a" : { "fineScrubMs" : 15000, "sha256" : "cab0a983c9d7064ce338de153f64201d7914ece215bb4469cc24239db4f43fe6" },
+    "lettore.uscita.istruzione.prima__ios-vo.m4a" : { "fineScrubMs" : 7140, "sha256" : "902636f694e05c455a7499b9026ebd4d98a198d3c5959c92688ec14d0ac64a45" },
+    "lettore.uscita.promemoria.prima__ios-vo.m4a" : { "fineScrubMs" : 3480, "sha256" : "288f41e9701dea3bd406605a024412ebec9a5f5741cbbeae8f2234915dd003c1" },
+    "lettore.zeta.istruzione__ios-vo.m4a" : { "fineScrubMs" : 5040, "sha256" : "2872f769a6b28daad4e29b8cad08da049fb127ecda068ab7bb029cd048bc7773" },
+    "lettore.zeta.promemoria.prima__ios-vo.m4a" : { "fineScrubMs" : 3180, "sha256" : "3e9eb9e9d30c7637c1aa11e4f2a5d648b4563e2eea178d85f5c5c7a3d1bdc1c5" },
+    "lettore.zeta.scorrimento.prima__ios-vo.m4a" : { "fineScrubMs" : 10920, "sha256" : "50b4523d608aa30710043d487f2293714dfcd768cb8da06da7bfd9f008ce180d" }
+  }
+}

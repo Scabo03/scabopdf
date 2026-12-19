@@ -38,6 +38,11 @@ public struct GuideAudioManifest: Codable, Equatable, Sendable {
     public static func fingerprint(_ audioText: String) -> String {
         SHA256.hash(data: Data(audioText.utf8)).map { String(format: "%02x", $0) }.joined()
     }
+
+    /// L'impronta di un file (SHA-256 dei suoi byte, in esadecimale minuscolo): quella dei momenti misurati (`GuideScrubMoments`).
+    public static func fingerprint(of data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
 }
 
 /// Le regolazioni della voce per la generazione, frase per frase (la regola è scritta anche in testa al copione).
@@ -45,8 +50,9 @@ public enum GuideVoiceSettings {
     /// Stabilità della voce di ElevenLabs: 0,25 per il saluto e la chiusura, 0,35 per le conferme, 0,5 per il resto
     /// (decisione del maintainer dopo i campioni del 14 dicembre 2026: fra 0,2 e 0,5, alternata secondo il contenuto).
     public static func stability(forClipId raw: String) -> Double {
-        // Una frase `.prima` ha la stabilità della sua frase di sempre.
-        let id = raw.hasSuffix(Copione.firstMentionSuffix) ? String(raw.dropLast(Copione.firstMentionSuffix.count)) : raw
+        // Una frase `.prima`, e una forma per il posto (`.fra_i_comandi`, `.altrove`), hanno la stabilità della loro frase di sempre.
+        let first = raw.hasSuffix(Copione.firstMentionSuffix) ? String(raw.dropLast(Copione.firstMentionSuffix.count)) : raw
+        let id = Copione.placeless(first)
         if ["benvenuto.saluto", "fine.riepilogo", "fine.saluto"].contains(id) { return 0.25 }
         if id.hasSuffix(".conferma") || id == "importa.aperto" { return 0.35 }
         return 0.5
@@ -79,6 +85,30 @@ public enum GuideAudioLibrary {
               let data = try? Data(contentsOf: dir.appendingPathComponent("manifesto.json")) else { return nil }
         return try? JSONDecoder().decode(GuideAudioManifest.self, from: data)
     }
+
+    /// I momenti misurati in cui la voce finisce di dire «scrub» nella forma completa (`Audio/momenti_scrub.json`).
+    public static func scrubMoments() -> GuideScrubMoments? {
+        guard let dir = directory,
+              let data = try? Data(contentsOf: dir.appendingPathComponent(GuideScrubMoments.fileName)) else { return nil }
+        return try? JSONDecoder().decode(GuideScrubMoments.self, from: data)
+    }
+}
+
+/// Quando la voce finisce di dire «scrub» nella forma completa («lo strofinamento a due dita, detto anche scrub»), file per file: misurato
+/// sull'audio col riconoscimento vocale locale di Apple, con l'impronta del file da cui è nato (giro del 19 dicembre 2026; prima si stimava
+/// dalla posizione del nome nel testo, in proporzione alla durata, fino a un secondo dopo il nome vero). Le prove controllano che ogni file
+/// con la forma completa abbia il suo momento, e che l'impronta sia quella del file di adesso.
+public struct GuideScrubMoments: Codable, Equatable, Sendable {
+    public static let fileName = "momenti_scrub.json"
+    public struct Moment: Codable, Equatable, Sendable {
+        /// Millisecondi dall'inizio del file alla fine della parola «scrub».
+        public var fineScrubMs: Int
+        /// L'impronta SHA-256 del file audio misurato.
+        public var sha256: String
+    }
+    public var versione: Int
+    public var fonte: String
+    public var voci: [String: Moment]
 }
 
 /// La voce della guida: riproduce i file con AVAudioPlayer. La sessione audio (su iOS) la prepara l'ospite.

@@ -157,6 +157,14 @@ case "verifica":
         totalMs += e.durataMs
         bytes += ((try? FileManager.default.attributesOfItem(atPath: url.path)[.size]) as? Int) ?? 0
         origins[e.origine, default: 0] += 1
+        // Le frasi con la forma completa dello scrub hanno il loro momento misurato, sul file di adesso (giro del 19 dicembre 2026).
+        if r.audioText.contains(GuideEngine.scrubFullForm) {
+            let moments = (try? Data(contentsOf: audioDir.appendingPathComponent(GuideScrubMoments.fileName)))
+                .flatMap { try? JSONDecoder().decode(GuideScrubMoments.self, from: $0) }
+            let data = (try? Data(contentsOf: url)) ?? Data()
+            if let m = moments?.voci[r.audioFileName], m.sha256 == GuideAudioManifest.fingerprint(of: data) { continue }
+            print("MOMENTO DA MISURARE \(r.audioFileName) (\(GuideScrubMoments.fileName))"); problems += 1
+        }
     }
     print("righe \(copione.recordedLines.count), problemi \(problems), durata \(totalMs / 1000) s, \(bytes) byte, origini \(origins)")
     exit(problems == 0 ? 0 : 1)

@@ -120,6 +120,30 @@ final class GuideEngineTests: XCTestCase {
         XCTAssertNotEqual(b.speaker.currentId, "lettore.zeta.scorrimento", "al più due volte")
     }
 
+    /// Una spiegazione che l'ospite non ha detto (per lui non era un errore) non conta fra le due del passo, e non fa riposare il motore
+    /// (prima revisione del giro del 19 dicembre 2026).
+    func testAnExplanationTheHostDidNotSay_doesNotCount() throws {
+        let b = try goTo("lettore.zeta")
+        let clip = "lettore.zeta.scorrimento"
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertEqual(b.speaker.currentId, clip)
+        b.drain()
+        b.engine.mistakeNotExplained(clip)      // l'ospite non l'aveva detta
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertEqual(b.speaker.currentId, clip, "non conta, e il riposo non vale")
+        b.drain()
+        b.clock.advance(21)
+        b.drain()
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertEqual(b.speaker.currentId, clip, "la seconda spiegazione vera")
+        b.drain()
+        b.clock.advance(30)
+        b.drain()
+        b.engine.mistakeNotExplained("lettore.segnalibro.annullato")     // un errore di un altro passo non tocca niente
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertNotEqual(b.speaker.currentId, clip, "al più due volte")
+    }
+
     func testSilenceGetsAReminderThenHelpThenNothingMore() throws {
         let b = try goTo("lettore.zeta")
         b.clock.advance(24)

@@ -42,14 +42,37 @@ final class CopioneTests: XCTestCase {
             for step in GuideFlows.steps(for: platform) { used.formUnion(step.allClipIds(variants: variants)) }
         }
         for clip in c.clips {
-            // La versione «per la prima volta» (`<nome>.prima`) è usata se è usata la sua frase.
+            // La versione «per la prima volta» (`<nome>.prima`) e le forme per il posto (`<nome>.fra_i_comandi`, `<nome>.altrove`) sono
+            // usate se è usata la loro frase.
             let suffix = Copione.firstMentionSuffix
-            let base = clip.id.hasSuffix(suffix) ? String(clip.id.dropLast(suffix.count)) : clip.id
+            let first = clip.id.hasSuffix(suffix) ? String(clip.id.dropLast(suffix.count)) : clip.id
+            let base = Copione.placeless(first)
             XCTAssertTrue(used.contains(base), "la frase «\(clip.id)» non la chiama nessun passo")
             if base != clip.id {
-                XCTAssertNotNil(c.clip(base), "la versione per la prima volta «\(clip.id)» non ha la sua frase")
+                XCTAssertNotNil(c.clip(base), "la versione «\(clip.id)» non ha la sua frase")
             }
         }
+    }
+
+    /// Le forme per il posto (giro del 19 dicembre 2026): chi è già fra i comandi non si sente chiedere lo scrub, e la frase gli dice che ci
+    /// è già; ogni forma ha la sua frase, e c'è dove c'è la frase (iPhone e iPad con VoiceOver).
+    func testPlaceFormsSayWhereThePersonIs() throws {
+        let c = try Copione.bundled()
+        var forms = 0
+        for platform in [GuidePlatform.iphone, .ipad] {
+            let variant = GuideVariant(platform: platform, voiceOver: true)
+            for clip in c.clips where Copione.placeSuffixes.contains(where: clip.id.hasSuffix) {
+                forms += 1
+                let base = Copione.placeless(clip.id)
+                XCTAssertNotNil(c.resolve(base, for: variant), "«\(clip.id)»: la sua frase non c'è su \(platform)")
+                let text = try XCTUnwrap(c.resolve(clip.id, for: variant)?.displayText, "«\(clip.id)» manca su \(platform)")
+                if clip.id.hasSuffix(Copione.inTheCommandsSuffix) {
+                    XCTAssertFalse(text.lowercased().contains("scrub"), "«\(clip.id)» è per chi è già fra i comandi: non chiede lo scrub")
+                    XCTAssertTrue(text.contains("fra i comandi"), "«\(clip.id)» dice alla persona che è già fra i comandi")
+                }
+            }
+        }
+        XCTAssertGreaterThanOrEqual(forms, 14, "sette forme, su iPhone e su iPad")
     }
 
     /// Lo scrub: la forma completa («lo strofinamento a due dita, detto anche scrub») nella prima spiegazione e in ogni versione

@@ -286,6 +286,253 @@ final class GuideVoiceOverPlayTests: XCTestCase {
         }
     }
 
+    // MARK: Scene a copione, dal giro del 19 dicembre 2026
+
+    /// Chi passa ai comandi mentre la guida dice la dimensione del testo, o l'uscita, non si sente chiedere di passarci con lo scrub: né quando
+    /// l'istruzione torna, né nel promemoria.
+    func testWhoIsAlreadyInTheCommands_isNotAskedForTheScrub() throws {
+        for step in ["lettore.dimensione", "lettore.uscita"] {
+            let play = try Play(seed: 1, .init(lostCursors: 0))
+            if step == "lettore.uscita" {
+                // A documento chiuso l'uscita risulta già fatta: ci si arriva dalla nota.
+                play.resume(at: "lettore.nota")
+                XCTAssertTrue(play.hears("lettore.nota.istruzione"))
+                play.wait(20)
+                play.go(to: 2)
+                XCTAssertTrue(play.hears("lettore.nota.trovata"))
+                play.wait(12)
+                play.jumpToTheCall()
+            } else {
+                play.resume(at: step)
+            }
+            XCTAssertTrue(play.hears(step + ".istruzione.prima"), "\(step): \(play.said.suffix(3))")
+            play.wait(2)
+            play.scrub(isSecondThought: true)       // fra i comandi mentre la guida lo spiega
+            XCTAssertTrue(play.hears(step + ".istruzione" + GuideFloor.commandsSuffix), "\(step): \(play.said.suffix(3))")
+            XCTAssertTrue(play.hears(step + ".promemoria" + GuideFloor.commandsSuffix), "\(step): \(play.said.suffix(3))")
+            XCTAssertEqual(play.said.filter { $0.hasPrefix(step + ".istruzione") && !$0.hasSuffix(GuideFloor.commandsSuffix) }.count, 1,
+                           "\(step): la forma che chiede lo scrub, una volta sola, a chi era nel testo")
+            XCTAssertTrue(play.problems.isEmpty, "\(step): \(play.problems)")
+        }
+    }
+
+    /// «Ora sei sulla frase che richiama la nota» solo a chi c'è; chi è già andato avanti sente che il salto l'aveva portato lì.
+    func testTheCallConfirmation_saysWhereThePersonIs() throws {
+        let conferma = "lettore.nota.conferma", altrove = "lettore.nota.conferma" + GuideFloor.elsewhereSuffix
+        for movesOn in [false, true] {
+            let play = try Play(seed: 1, .init(lostCursors: 0))
+            play.resume(at: "lettore.nota")
+            XCTAssertTrue(play.hears("lettore.nota.istruzione"))
+            play.wait(20)
+            play.go(to: 2)
+            XCTAssertTrue(play.hears("lettore.nota.trovata"))
+            play.wait(12)
+            play.jumpToTheCall()
+            if movesOn { play.wait(1); play.go(to: 3) }
+            XCTAssertTrue(play.hears(movesOn ? altrove : conferma), "\(movesOn): \(play.said.suffix(3))")
+            XCTAssertFalse(play.said.contains(movesOn ? conferma : altrove))
+            XCTAssertTrue(play.problems.isEmpty, "\(movesOn): \(play.problems)")
+        }
+    }
+
+    /// «Con questo pulsante importi…» solo a chi è ancora su «Importa un documento».
+    func testTheImportConfirmation_saysWhereThePersonIs() throws {
+        let conferma = "home.importa.conferma", altrove = "home.importa.conferma" + GuideFloor.elsewhereSuffix
+        for movesOn in [false, true] {
+            let play = try Play(seed: 1, .init(lostCursors: 0))
+            play.resume(at: "home.importa")
+            XCTAssertTrue(play.hears("home.importa.istruzione"))
+            play.wait(10)
+            play.goInTheHome(to: 5)     // «Importa un documento»
+            if movesOn { play.wait(1); play.goInTheHome(to: 4) }
+            XCTAssertTrue(play.hears(movesOn ? altrove : conferma), "\(movesOn): \(play.said.suffix(3))")
+            XCTAssertFalse(play.said.contains(movesOn ? conferma : altrove))
+            XCTAssertTrue(play.problems.isEmpty, "\(movesOn): \(play.problems)")
+        }
+    }
+
+    /// Dopo una pausa la persona chiede di riprendere, la guida zittisce VoiceOver, e lei si muove nel testo prima che la guida cominci: sta
+    /// esplorando, e il suo è anche l'errore che l'istruzione voleva evitare. La spiegazione non taglia VoiceOver una seconda volta.
+    func testAMistakeMadeWhileExploring_doesNotSilenceVoiceOverTwice() throws {
+        let play = try Play(seed: 1, .init(lostCursors: 0))
+        play.resume(at: "lettore.zeta")
+        XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
+        play.wait(3)
+        play.tapMagically()         // pausa
+        play.wait(2)
+        play.tapMagically()         // riprendi: VoiceOver si zittisce per ridire l'istruzione
+        play.waitForTheSilencer()
+        play.go(to: 1)
+        play.wait(0.5)
+        play.go(to: 2)
+        play.wait(30)
+        XCTAssertTrue(base(play.said).contains("lettore.zeta.scorrimento"), "\(play.said.suffix(3))")
+        XCTAssertTrue(play.problems.isEmpty, "\(play.problems)")
+    }
+
+    /// La finestra del segnalibro chiusa e riaperta mentre la guida ne dice ancora la frase: il cursore che arriva nella finestra riaperta non è
+    /// un gesto, e la frase resta la risposta alla finestra, con la sua precedenza.
+    func testTheBookmarkWindow_closedAndReopenedWhileItsSentencePlays() throws {
+        for seed in UInt64(1)...6 {
+            let play = try Play(seed: seed, .init(lostCursors: 0))
+            play.resume(at: "lettore.segnalibro")
+            XCTAssertTrue(play.hears("lettore.segnalibro.istruzione.prima"))
+            play.wait(25)
+            play.openBookmark()
+            XCTAssertTrue(play.hears("lettore.segnalibro.finestra"))
+            play.wait(1.5)
+            play.closeBookmark()
+            play.wait(0.4)
+            play.openBookmark()
+            play.wait(20)
+            XCTAssertTrue(play.problems.isEmpty, "seme \(seed): \(play.problems)")
+        }
+    }
+
+    // MARK: Scene a copione della prima revisione indipendente del giro del 19 dicembre 2026 (scritte dal revisore nel suo banco)
+
+    /// I nomi delle frasi senza la forma `.prima`.
+    private func base<S: Sequence>(_ ids: S) -> [String] where S.Element == String {
+        ids.map { $0.replacingOccurrences(of: Copione.firstMentionSuffix, with: "") }
+    }
+
+    /// «Ripeti», il tocco magico o il ritorno all'app al passo dello scrub, già sentito per intero; uno scorrimento mentre la guida ridice i
+    /// contenitori: si spiega subito. Con e senza i contenitori già tornati una volta nel passo (il motore li rimette in coda una volta sola).
+    func testAMistake_whileTheContainersAreSaidAgain_isExplained() throws {
+        for via in ["Ripeti", "tocco magico", "ritorno all'app"] {
+            for replayedBefore in [false, true] {
+                for seed in UInt64(1)...3 {
+                    let play = try Play(seed: seed, .init(lostCursors: 0))
+                    let name = "\(via), contenitori già tornati \(replayedBefore), seme \(seed)"
+                    play.resume(at: "lettore.zeta")
+                    XCTAssertTrue(play.hears("lettore.contenitori"))
+                    if replayedBefore {
+                        play.wait(3)
+                        play.go(to: 1)                              // qui non è un errore: l'istruzione non è cominciata
+                        XCTAssertTrue(play.hears("lettore.contenitori", times: 2))
+                    }
+                    XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
+                    play.wait(25)                                   // sentita per intero
+                    switch via {
+                    case "Ripeti": play.askAgain()
+                    case "tocco magico": play.tapMagically()
+                    default: play.goAway()
+                    }
+                    XCTAssertTrue(play.hears("lettore.contenitori", times: replayedBefore ? 3 : 2), name)
+                    play.wait(4)
+                    let before = play.said.count
+                    play.go(to: 3)                                  // uno scorrimento mentre la guida ridice i contenitori
+                    play.wait(70)
+                    XCTAssertEqual(base(play.said.dropFirst(before)).first, "lettore.zeta.scorrimento", "\(name): lo scorrimento si spiega subito")
+                    XCTAssertTrue(play.problems.isEmpty, "\(name): \(play.problems.map(\.rule))")
+                }
+            }
+        }
+    }
+
+    /// Un secondo errore, dopo un primo spiegato per intero: detto al posto dell'istruzione e interrotto, al suo posto torna l'istruzione.
+    func testASecondMistake_explainedAndInterrupted_bringsBackTheInstruction() throws {
+        let play = try Play(seed: 1, .init(lostCursors: 0))
+        play.resume(at: "lettore.scorri")                           // il cursore del documento riaperto si posa qui, non allo scrub
+        XCTAssertTrue(play.hears("lettore.scorri.istruzione"))
+        play.wait(12)
+        play.go(to: 1)
+        play.wait(1)
+        play.go(to: 2)
+        XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
+        play.wait(25)                                               // sentita per intero
+        play.go(to: 3)                                              // primo errore
+        XCTAssertTrue(play.hears("lettore.zeta.scorrimento"))
+        play.wait(25)                                               // spiegato per intero; passa il riposo del motore
+        play.askAgain()
+        XCTAssertTrue(play.hears("lettore.zeta.istruzione", times: 2))
+        play.wait(2)
+        let before = play.said.count
+        play.go(to: 4)                                              // secondo errore, durante l'istruzione
+        XCTAssertTrue(play.hears("lettore.zeta.scorrimento", times: 2))
+        play.wait(2)
+        play.go(to: 1)                                              // e interrompe la spiegazione
+        play.wait(40)
+        XCTAssertEqual(Array(base(play.said.dropFirst(before)).prefix(2)), ["lettore.zeta.scorrimento", "lettore.zeta.istruzione"])
+    }
+
+    /// La finestra del segnalibro aperta durante l'istruzione e chiusa subito; la spiegazione interrotta da un passo nel testo: a chi è nel
+    /// testo torna il promemoria, non «torna al testo con lo scrub». (Con 0,3 s di finestra il banco, che legge lo stato ogni mezzo secondo,
+    /// può non vederla; nell'app non è così.)
+    func testTheBookmarkWindowCancelledDuringTheInstruction_thenTheExplanationInterrupted() throws {
+        for seed in UInt64(1)...8 {
+            let play = try Play(seed: seed, .init(lostCursors: 0))
+            play.resume(at: "lettore.segnalibro")
+            XCTAssertTrue(play.hears("lettore.segnalibro.istruzione.prima"))
+            play.wait(3)
+            play.openBookmark()
+            play.wait(0.3)
+            play.closeBookmark()
+            for _ in 0..<300 where !play.said.contains(where: { $0.hasPrefix("lettore.segnalibro.annullato") }) { play.wait(0.1) }
+            play.wait(1.5)
+            let before = play.said.count
+            play.go(to: 2)
+            play.wait(40)
+            XCTAssertFalse(base(play.said.dropFirst(before)).contains("lettore.segnalibro.istruzione"), "seme \(seed): «torna al testo con lo scrub» a chi è nel testo")
+        }
+    }
+
+    /// Una pausa (tocco magico) mentre la guida spiega l'errore al posto dell'istruzione: alla ripresa si ridice la spiegazione.
+    func testAPause_duringTheExplanationThatTookThePlaceOfTheInstruction() throws {
+        let play = try Play(seed: 1, .init(lostCursors: 0))
+        play.resume(at: "lettore.zeta")
+        XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
+        play.wait(7)                                                // lo scrub è già nominato per intero
+        let before = play.said.count
+        play.go(to: 3)                                              // errore durante l'istruzione
+        play.wait(4)
+        XCTAssertEqual(base(play.said.dropFirst(before)), ["lettore.zeta.scorrimento"])
+        play.tapMagically()                                         // pausa
+        play.wait(3)
+        play.tapMagically()                                         // riprende
+        play.wait(30)
+        XCTAssertEqual(Array(base(play.said.dropFirst(before)).prefix(2)), ["lettore.zeta.scorrimento", "lettore.zeta.scorrimento"], "si ridice la spiegazione")
+    }
+
+    /// Una frase sentita per intero nella forma `.prima`, ripetuta, si ridice uguale.
+    func testAFirstMentionHeardInFull_isRepeatedTheSame() throws {
+        let play = try Play(seed: 1, .init(lostCursors: 0))
+        play.resume(at: "lettore.segnalibro")
+        XCTAssertTrue(play.hears("lettore.segnalibro.istruzione.prima"))
+        play.wait(25)                                               // sentita per intero
+        play.scrub(isSecondThought: true)                           // nella barra dei comandi
+        play.wait(8)
+        let before = play.said.count
+        play.askAgain()
+        play.wait(25)
+        XCTAssertEqual(play.said.dropFirst(before).first, "lettore.segnalibro.istruzione.prima", "ripetuta, si ridice uguale")
+    }
+
+    /// Lo scrub fatto poco prima che l'istruzione lo nomini per intero: la prima frase dopo che lo nomina lo dice per intero.
+    func testAScrubJustBeforeTheNameIsSaid() throws {
+        let play = try Play(seed: 1, .init(lostCursors: 0))
+        play.resume(at: "lettore.zeta")
+        XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
+        play.wait(4.5)
+        play.scrub(isSecondThought: true)
+        play.wait(60)
+        XCTAssertTrue(play.said.contains("lettore.ritorno.istruzione.prima"), "\(play.said)")
+    }
+
+    /// Un passo nel testo nei tre secondi dopo una rotazione: l'app non lo distingue dal cursore che si ripresenta, e non lo spiega come un
+    /// errore (limite dichiarato); nessuna regola si rompe.
+    func testAMoveJustAfterARotation() throws {
+        let play = try Play(seed: 1, .init(lostCursors: 0))
+        play.resume(at: "lettore.zeta")
+        XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
+        play.wait(7)
+        play.rotate()
+        play.wait(1.5)
+        play.go(to: 3)
+        play.wait(40)
+        XCTAssertTrue(play.problems.isEmpty, "\(play.problems.map(\.rule))")
+    }
+
     /// Le stesse regole non le rispetterebbe chiunque: con un cancello che apre subito le violazioni si vedono.
     func testTheRulesCatchAGateThatNeverWaits() throws {
         var rules: Set<String> = []
@@ -615,6 +862,8 @@ private final class Play: GuideHost {
     private var cursorWasLost = false
     private(set) var isFinished = false
     private var textIndex = 0, barIndex = 0, homeIndex = 0
+    /// L'elemento su cui è arrivato l'ultimo salto dalla nota al richiamo.
+    private var callIndex: Int?
     /// L'ultimo gesto della persona, o l'ultimo arrivo del cursore: prima di farne un altro ci vuole un attimo.
     private var lastGesture: TimeInterval = 0
 
@@ -774,6 +1023,8 @@ private final class Play: GuideHost {
     /// Che cosa la persona deve poter sentire da VoiceOver prima della frase `clip`, secondo la decisione del maintainer.
     private func owed(before clip: String) -> Owed {
         if retoldAt != nil { return .everything }
+        // Nella scelta dei file (un altro processo) l'app non sa che cosa VoiceOver dice: aspetta che finisca (giro del 19 dicembre 2026).
+        if state.screen == .modal("documentPicker") { return .everything }
         if hasAsked { return .name }
         if isExploring(before: taken) || isExploring(before: clip) || cursor?.isPanelText == true || stopped.contains(clip) || Self.closing.contains(clip) { return .everything }
         if clip == "lettore.scorri.conferma" || clip == "lettore.nota.trovata" { return .text }
@@ -784,7 +1035,8 @@ private final class Play: GuideHost {
     private static let closing: Set<String> = ["fine.saluto", "imprevisto.uscita", "importa.errore"]
 
     /// Le frasi che rispondono a un fatto e basta: interrotte non tornano, e se il fatto si ripete la precedenza è di nuovo loro.
-    private static func isAnswerOnly(_ clip: String) -> Bool {
+    private static func isAnswerOnly(_ said: String) -> Bool {
+        let clip = GuideFloor.samePlaceless(said)       // la forma per il posto è la stessa frase
         let kind = String(clip.split(separator: ".").last ?? "")
         return clip == "fine.saluto" || clip == "importa.aperto" || clip.hasPrefix("imprevisto.")
             || ["conferma", "scorrimento", "annullato"].contains(kind)
@@ -819,13 +1071,37 @@ private final class Play: GuideHost {
         }
     }
 
-    /// La prossima frase che ha senso dire.
-    private var upcoming: String? {
-        // L'errore spiegato passa davanti all'istruzione che ha interrotto. La conferma dello scrub si dice sempre, per il contenitore di adesso.
-        if hasErred, let error = engine.queuedClipIds.first(where: ["lettore.zeta.scorrimento", "lettore.segnalibro.annullato"].contains),
-           makesSense(error) { return error }
-        return engine.queuedClipIds.first { makesSense($0) || ($0 == "lettore.zeta.conferma" && state.readerContainer != nil) } ?? engine.queuedClipIds.first
+    /// Le frasi che dicono dove si è (giro del 19 dicembre 2026): chi è già fra i comandi non si sente chiedere di passarci con lo scrub, e chi è
+    /// nel testo non si sente dire che è fra i comandi; «con questo pulsante», o «ora sei sulla frase che richiama la nota», solo a chi c'è.
+    private static let askForTheScrub: Set<String> = ["lettore.dimensione.istruzione", "lettore.dimensione.istruzione_piu_piccolo",
+                                                      "lettore.dimensione.promemoria", "lettore.uscita.istruzione", "lettore.uscita.promemoria"]
+    private func isMisplaced(_ clip: String) -> Bool {
+        let isInTheCommands = state.screen == .reader && state.readerContainer == .interface
+        if clip.hasSuffix(GuideFloor.commandsSuffix) { return !isInTheCommands }
+        if Self.askForTheScrub.contains(clip) { return isInTheCommands }
+        switch clip {
+        case "home.importa.conferma": return state.voiceOverFocusId != "home.importa"
+        case "lettore.nota.conferma": return !observe().readerFocusIsCall
+        default: return false
+        }
     }
+
+    /// La prossima frase che ha senso dire, nell'ordine della coda. L'errore spiegato prende il posto dell'istruzione che ha interrotto, ma
+    /// non di ciò che le sta davanti: dopo un ritorno all'app «Riprendiamo», in testa alla coda, si dice prima (giro del 19 dicembre 2026:
+    /// mettendo l'errore davanti a tutto il banco contava un secondo taglio «a vuoto» per una frase che la guida non stava per dire). La
+    /// conferma dello scrub si dice sempre, per il contenitore di adesso.
+    private var upcoming: String? {
+        let queue = engine.queuedClipIds
+        let error = hasErred ? queue.first(where: { Self.explainedErrors.values.contains($0) }).flatMap { makesSense($0) ? $0 : nil } : nil
+        for clip in queue {
+            if let error, clip == error || Self.explainedErrors[clip] == error { return error }
+            if makesSense(clip) || (clip == "lettore.zeta.conferma" && state.readerContainer != nil) { return clip }
+        }
+        return queue.first
+    }
+    /// Le istruzioni, e l'errore che, spiegato, prende il loro posto.
+    private static let explainedErrors = ["lettore.zeta.istruzione": "lettore.zeta.scorrimento",
+                                          "lettore.segnalibro.istruzione": "lettore.segnalibro.annullato"]
 
     /// La frase che il motore ha tolto dalla coda, e se è un promemoria: al suo posto se ne può dire un'altra.
     private var taken = ""
@@ -847,6 +1123,7 @@ private final class Play: GuideHost {
             if vo.lastWasAction { unknowable += 1 } else { report("volume abbassato", String(format: "%@ dopo %.2f s", clip, now - vo.lastEnd)) }
         }
         if pendingCursors > 0 && !cursorWasLost { report("frase prima del cursore", clip) }
+        if isMisplaced(clip) { report("frase che non sa dove si è", clip) }
         if isTyping && !hasAsked { report("la guida parla a chi sta scrivendo", clip) }
         if !makesSense(clip) { report("frase che non vale più", clip) }
         if clip == "imprevisto.finestra_aperta" {
@@ -1472,6 +1749,7 @@ private final class Play: GuideHost {
     private func jumpToCall() {
         takeTheFloor()
         state.noteToCallJumps += 1
+        callIndex = 1
         lastChange = clock.now
         gate.expectFocus("salto", mustMove: true)
         changed()
@@ -1528,7 +1806,8 @@ private final class Play: GuideHost {
         clock.advance(8)
         state.screen = .home
         engine.resume(GuideProgress(stepId: step, snapshot: GuideSnapshot(), startedAt: Date()))
-        if step == "fine" { askCursor(on: Self.home[0]) }       // gli altri passi riaprono il documento, e il cursore va lì
+        // I passi del lettore riaprono il documento, e il cursore va lì; negli altri, chiusa la domanda, torna nella Home.
+        if step == "fine" || step == "benvenuto" || step.hasPrefix("home.") { askCursor(on: Self.home[0]) }
         poll()
     }
 
@@ -1583,6 +1862,9 @@ private final class Play: GuideHost {
 
     func tapMagically() { conversation.magicTap() }
 
+    /// La rotazione del dispositivo, dalle scene a copione.
+    func rotate() { turn() }
+
     func closeBookmark() {
         takeTheFloor()
         hasErred = engine.currentStepId == "lettore.segnalibro"
@@ -1604,9 +1886,22 @@ private final class Play: GuideHost {
         move(to: Self.home[homeIndex])
     }
 
+    /// Il cursore su un elemento della Home, per indice (l'ultimo è «Importa un documento»).
+    func goInTheHome(to index: Int) {
+        homeIndex = index
+        move(to: Self.home[homeIndex])
+    }
+
+    /// Sulla nota, l'azione «Vai al testo del richiamo»: il cursore salta sulla frase che la richiama.
+    func jumpToTheCall() { jumpToCall() }
+
     // MARK: GuideHost
 
-    func observe() -> GuideObservation { state }
+    func observe() -> GuideObservation {
+        var now = state
+        now.readerFocusIsCall = callIndex != nil && now.readerFocusIndex == callIndex && now.readerContainer == .text     // come nell'app
+        return now
+    }
     func showCaption(_ text: String, clipId: String) {}
     func announceForTurn(_ text: String) {}
     func applyFinalChoices(_ choices: GuideFinalChoices, snapshot: GuideSnapshot) {}

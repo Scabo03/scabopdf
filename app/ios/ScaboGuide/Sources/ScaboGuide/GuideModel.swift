@@ -52,6 +52,8 @@ public struct GuideObservation: Equatable, Sendable {
     public var readerFocusMoves = 0
     /// Quanti salti dalla nota al testo del richiamo («Vai al testo del richiamo», ⌘J) da quando la guida è partita.
     public var noteToCallJumps = 0
+    /// L'elemento col fuoco, nel testo, è quello su cui è arrivato l'ultimo salto dalla nota al richiamo (la frase che richiama la nota).
+    public var readerFocusIsCall = false
     /// Quanti cambi di dimensione del testo sono ARRIVATI IN FONDO (reimpaginazione finita) da quando la guida è partita.
     public var textSizeChangesApplied = 0
     /// Se il testo si può ancora ingrandire (il tasto «Testo più grande» è attivo).
