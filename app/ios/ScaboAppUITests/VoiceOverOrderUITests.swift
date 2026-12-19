@@ -251,11 +251,29 @@ final class VoiceOverOrderUITests: XCTestCase {
             XCTAssertTrue(back.contains { $0.contains("Paragrafo lungo numero \(k).") }, "indietro, il paragrafo \(k) si raggiunge — \(back)")
         }
         XCTAssertTrue(back.last?.contains("Capitolo dei paragrafi") == true, "indietro fino al titolo — \(back)")
-        // Limite dichiarato (`ContinuousReadingView.revealTheNextElementBeyondATallOne`): cambiando verso proprio su un paragrafo più alto
-        // dello schermo manca la cella del paragrafo opposto. Non è un'attesa: in diagnosi si annota che cosa succede.
-        if diagnosis {
-            let turn = (0..<4).map { i in (i < 2 ? (try? vo.moveForward()) : (try? vo.moveBackward()))?.utterance ?? "" }
-            print(turn.map { "VOCE|cambio-di-verso|\($0.prefix(40))" }.joined(separator: "\n"))
+        // E cambiando verso proprio su un paragrafo più alto dello schermo (§ 2.2: nessun suono di bordo, salvo al primo e all'ultimo
+        // elemento): avanti, avanti, indietro, avanti, avanti, indietro. È il limite noto (vedi
+        // `ContinuousReadingView.revealTheNextElementBeyondATallOne`): l'attesa resta scritta come la vuole il § 2.2, segnata come errore
+        // previsto; quando una cura la farà passare, la prova lo dirà.
+        XCTExpectFailure("limite noto del § 2.2: cambiando verso su un paragrafo più alto dello schermo VoiceOver dà il suono di bordo",
+                         strict: false)
+        let moves: [(forward: Bool, expected: String)] = [(true, "numero 1."), (true, "numero 2."), (false, "numero 1."),
+                                                          (true, "numero 2."), (true, "numero 3."), (false, "numero 2.")]
+        var turned: [String] = []
+        for m in moves {
+            let u = ((m.forward ? try? vo.moveForward() : try? vo.moveBackward())?.utterance ?? "")
+            turned.append(u)
+            if diagnosis {
+                sleep(1)
+                let frames = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Paragrafo lungo")).allElementsBoundByIndex
+                    .prefix(3).map { "\($0.label.prefix(26)) y=\(Int($0.frame.minY)) h=\(Int($0.frame.height))" }
+                print("VERSO|\(m.forward ? "avanti" : "indietro")|\(u.prefix(40))|\(frames.joined(separator: " ; "))")
+            }
+        }
+        print(turned.map { "VOCE|cambio-di-verso|\($0.prefix(60))" }.joined(separator: "\n"))
+        for (i, m) in moves.enumerated() {
+            XCTAssertTrue(turned[i].contains("Paragrafo lungo \(m.expected)"),
+                          "cambio di verso, passo \(i + 1) (\(m.forward ? "avanti" : "indietro")): «\(turned[i].prefix(60))» — \(turned)")
         }
     }
 

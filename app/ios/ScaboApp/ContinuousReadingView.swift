@@ -688,10 +688,16 @@ final class ContinuousReadingView: UIView {
     /// molto grande sull'iPhone) occupa da solo tutta la zona, la cella dopo non esiste, e «avanti» restava fermo sul paragrafo, anche senza
     /// la guida. Quando il cursore si posa su un elemento così, la vista scorre fino a mostrare l'inizio dell'elemento dopo, nel verso della
     /// lettura: avanti, la fine del paragrafo e l'inizio di quello dopo; indietro, l'inizio del paragrafo e la fine di quello prima.
-    /// VoiceOver legge comunque tutto il paragrafo. Limite (misurato): cambiando verso proprio su un paragrafo così (avanti e subito
-    /// indietro) manca la cella del paragrafo opposto, VoiceOver dà il suono di bordo e non avvisa l'app; si esce con un passo nel verso
-    /// di prima e due nell'altro. Mostrare i due vicini insieme non si può (il paragrafo è più alto dello schermo); elementi sostitutivi nel
-    /// contenitore del testo sarebbero una cura profonda, lasciata a un giro dedicato.
+    /// VoiceOver legge comunque tutto il paragrafo. Limite (misurato; resta una violazione del § 2.2, da pesare col maintainer): cambiando
+    /// verso proprio su un paragrafo così (avanti e subito indietro) manca la cella del paragrafo opposto, VoiceOver dà il suono di bordo e
+    /// non avvisa l'app; si esce con un passo nel verso di prima e due nell'altro. Mostrare i due vicini insieme non si può (il paragrafo è
+    /// più alto dello schermo). Provato e misurato con VoiceOver vero nel simulatore (seconda revisione del giro, 19 dicembre 2026), per un
+    /// giro dedicato: una disposizione che restituisce anche gli attributi dei vicini (le loro celle non entrano nell'albero
+    /// d'accessibilità); un elemento muto per il vicino accanto alla collezione, nel contenitore del testo (VoiceOver non esce dalla prima
+    /// cella di una collezione che può ancora scorrere: suono di bordo); `accessibilityElements` della collezione (UIKit non lo chiede); i
+    /// metodi del contenitore (`accessibilityElementCount` e gli altri: VoiceOver li usa e arriva all'elemento muto, ma un elenco che
+    /// cambia mentre la vista scorre gli fa perdere il filo, e «avanti» salta e torna indietro); `accessibilityScroll` della collezione
+    /// (VoiceOver non lo chiama). Una cura che regga va pensata da capo, con un elenco stabile.
     private func revealTheNextElementBeyondATallOne(_ index: Int, movingBackward: Bool) {
         guard UIAccessibility.isVoiceOverRunning else { return }
         let neighbor = movingBackward ? index - 1 : index + 1

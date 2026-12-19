@@ -161,10 +161,8 @@ public struct GuideFloor {
     private var errors: Set<String> = []
     /// Le spiegazioni dette al posto dell'istruzione che l'errore aveva interrotto, e quell'istruzione.
     private var swapped: [String: String] = [:]
-    /// Le frasi cominciate almeno una volta; quelle che l'ultima volta non sono arrivate in fondo, comunque si siano fermate; quelle sentite per
-    /// intero.
+    /// Le frasi cominciate almeno una volta, e quelle sentite per intero.
     private var begun: Set<String> = []
-    private var unfinished: Set<String> = []
     private var heard: Set<String> = []
     /// Le frasi dei traguardi il cui turno è già venuto: il motore da sé non le dà più.
     private var passed: Set<String> = []
@@ -221,12 +219,14 @@ public struct GuideFloor {
         // La spiegazione fermata da VoiceOver non torna; ma lo spostamento che l'ha fermata può essere un errore nuovo (prima revisione del
         // giro del 19 dicembre 2026: un secondo scorrimento fatto durante la spiegazione detta da sé si perdeva).
         if let clip { errors.remove(clip) }
-        // Muoversi nel testo è un errore solo dopo che la guida ha detto che cosa fare, e non se il cursore ci torna da sé.
+        // Muoversi nel testo è un errore solo dopo che la guida ha detto che cosa fare, e non se il cursore ci torna da sé. Se la guida aveva
+        // zittito VoiceOver per una frase qualunque dell'istruzione (anche i contenitori, che l'errore ora scavalca: seconda revisione, m1-bis),
+        // la sua spiegazione resta zittita a vuoto come lei.
         var madeNow: Set<String> = []
         if cursorMoved && inTheText && !isWindowClosing {
             for e in explained where e.isAboutMoving && e.instructions.last.map(begun.contains) == true {
                 errors.formUnion(e.mistakes)
-                if e.instructions.last == waiting { madeNow.formUnion(e.mistakes) }
+                if let waiting, e.instructions.contains(Self.samePlaceless(waiting)) { madeNow.formUnion(e.mistakes) }
             }
         }
         if clip == nil, cursorMoved, let waiting { inVain = madeNow.union([Self.samePlaceless(waiting)]) }
@@ -271,7 +271,6 @@ public struct GuideFloor {
     /// da dire.
     public mutating func guideSpoke(_ clip: String) {
         begun.insert(clip)
-        unfinished.insert(clip)
         if stopped.remove(clip) != nil && !isAnswering { returned.insert(clip) }
         if let p = passages.first(where: { $0.instruction == clip }) { instructions.remove(p.sentence) }
         if passages.contains(where: { $0.sentence == clip }) { isReturning = false }     // da qui in poi è un'istruzione come le altre
@@ -282,7 +281,6 @@ public struct GuideFloor {
     /// «Continua la guida», con un cursore che non arrivava, il primo scorrimento sbagliato non si spiegava).
     public mutating func wasHeard(_ clip: String) {
         heard.insert(clip)
-        unfinished.remove(clip)
         errors.remove(clip)
         isWindowClosing = false
     }
