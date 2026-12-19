@@ -1,21 +1,19 @@
-Ottava versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Nona versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo
-- Una guida con la voce. Al primo avvio dopo l'aggiornamento la propone una volta sola; si apre quando vuoi dal menu Aiuto, «Guida di ScaboPDF…», o dalle Impostazioni. La voce è registrata e sta dentro l'app: la guida non usa la rete.
-- La guida sta in una piccola finestra a parte, «Guida di ScaboPDF», in alto a destra dello schermo e sempre davanti alle finestre dell'app: il testo della frase e, sotto, i pulsanti «Ascolta» ed «Esci dalla guida». Comando Opzione G torna alla guida. Con VoiceOver parla a turni, quando premi «Ascolta»; quando fai una prova in un'altra finestra, l'esito te lo dice VoiceOver. Senza VoiceOver parla da sé.
-- Dice com'è fatta la finestra principale, accenna a Modelli e officina, poi importa un documento scritto apposta, con la stessa elaborazione di ogni PDF, e lo apre in una finestra sua: lì fa provare le frecce, le note col loro suono e Comando J, i titoli, le Impostazioni di lettura, e la chiusura con Comando W.
-- Alla fine, o se esci a metà, scegli se tenere il documento della guida; se non scegli niente, il Mac torna com'era.
-- Durante il controllo del testo chiaro su sfondo scuro l'indicatore d'avanzamento si muove: prima restava fermo.
+- La guida con la voce dice ciò che vale quando la ascolti. Con VoiceOver parla a turni, quando premi «Ascolta», e intanto puoi muoverti nel documento: se sei arrivato su una nota e poi sei andato oltre, «Ascolta» non dice più «Questa è una nota», ma ti ripete che cosa cercare; se sei sulla nota, te lo dice.
+- Il testo nella finestra della guida è quello che sentirai premendo «Ascolta»: VoiceOver lo legge prima.
+- La guida si apre dal menu Aiuto, «Guida di ScaboPDF…», o dalle Impostazioni; Comando Opzione G torna alla sua finestra. Senza VoiceOver parla da sé, come prima.
 
 Che cosa non cambia
-- Il testo letto nelle scansioni è identico a quello della settima versione, sul nostro banco delle scansioni e dei suoi estratti. I libri già nella libreria restano come sono; le annotazioni non si spostano mai in silenzio.
+- La lettura dei libri e delle scansioni: il testo letto è identico a quello dell'ottava versione, sul nostro banco delle scansioni e dei suoi estratti. I libri già nella libreria restano come sono; le annotazioni non si spostano mai in silenzio.
 - Le legature «ff», «ffi» e «ffl» restano scritte come un segno solo; «Xiaomi lettura pagine» resta una voce provvisoria.
 
 Che cosa manca ancora
 La ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
 
 Da provare per primo
-La guida con VoiceOver, dall'inizio alla fine: dicci se la voce si sovrappone mai a VoiceOver, se una posizione detta dalla guida non torna, e come senti la pronuncia di «ScaboPDF».
+La guida con VoiceOver: arriva su una nota, poi vai avanti di qualche elemento e premi «Ascolta». Dicci se la frase che senti è giusta per il punto in cui sei, e se la voce si sovrappone mai a VoiceOver.
 
 La diagnostica, per le prove
 1. Comando virgola apre le Impostazioni. In fondo, sotto «Per chi sviluppa ScaboPDF», c'è «Mostra la diagnostica nel menu Finestra»: va accesa.
