@@ -14,7 +14,10 @@
 //  - lo stato vero si legge dalle finestre: la principale in primo piano (la Home o la lettura del documento della guida),
 //    gli avvisi della lettura (`GuidaEventi`: fuoco e salti dalla nota al richiamo), le finestre aperte;
 //  - il documento della guida passa dalla catena vera (`ImportazioneMac.importaPerLaGuida`), e alla fine si toglie se la
-//    persona non sceglie di tenerlo; l'ultimo libro aperto torna quello di prima.
+//    persona non sceglie di tenerlo; l'ultimo libro aperto torna quello di prima;
+//  - quando viene il turno di una frase si dice ciò che vale ancora, con la regola di iPhone e iPad (`GuideFloor`, collegata ai
+//    turni da `GuideTurnConversation`; giro «la guida, chiusura e test esterno», 19 dicembre 2026): «Questa è una nota» non si dice più
+//    su un paragrafo, e l'istruzione delle note non si ridice a chi è già sulla nota.
 //
 import AppKit
 import ScaboChain
@@ -51,6 +54,8 @@ public final class GuidaMac: GuideHost {
     private var voce: GuideSpeaker
     private let lettore = GuideAudioPlayer()
     private var cancello: CancelloMac?
+    /// La regola comune (che cosa si dice quando viene il turno di una frase), collegata ai turni del Mac.
+    private var conversazione: GuideTurnConversation?
     private lazy var finestra: FinestraGuida = {
         let f = FinestraGuida()
         f.quandoAscolta = { [weak self] in self?.ascolta() }
@@ -137,15 +142,11 @@ public final class GuidaMac: GuideHost {
         finestra.mostra(fuoco: true)
     }
 
-    /// «Ascolta» (pulsante e menu): con VoiceOver il turno della guida; senza, ridice l'istruzione.
+    /// «Ascolta» (pulsante e menu): con VoiceOver il turno della guida; senza, ridice l'istruzione. La frase che si dice la decide la regola
+    /// comune quando viene il turno (`GuideTurnConversation`).
     public func ascolta() {
-        guard let motore else { return }
-        if motore.variant.voiceOver {
-            cancello?.notaAttivita()   // la pressione del pulsante: VoiceOver la dice, la guida aspetta un attimo
-            motore.handle(.listenRequested)
-        } else {
-            motore.handle(.repeatRequested)
-        }
+        // La pressione del pulsante: VoiceOver la dice, la guida aspetta un attimo.
+        conversazione?.listen { cancello?.notaAttivita() }
     }
 
     private func chiediRipresa() {
@@ -175,10 +176,10 @@ public final class GuidaMac: GuideHost {
     func chiediUscita() {
         guard let motore, motore.state == .running else { return }
         motore.hold()   // silenzio mentre la persona decide
-        guard domandaUscita() else { motore.release(); return }
+        guard domandaUscita() else { conversazione?.release(); return }
         let scelte = documentoDellaGuidaPresente(snapshot)
             ? domandaScelte(copiaGiaPresente(snapshot)) : .restoreAll
-        motore.exit(choices: scelte)
+        conversazione?.exit(choices: scelte)
     }
 
     private func creaMotore() -> GuideEngine {
@@ -186,8 +187,12 @@ public final class GuidaMac: GuideHost {
         let c = CancelloMac()
         c.traccia = { [weak self] in self?.traccia?("cancello:\($0)") }
         cancello = c
-        let m = GuideEngine(copione: copione, platform: .mac, voiceOver: isVoiceOverRunning, host: self, speaker: voce, gate: c)
+        // La voce passa dalla regola comune: quando viene il turno di una frase, si dice ciò che vale ancora (giro del 19 dicembre 2026).
+        let voceConRegola = GuideSpeakerTap(inner: voce)
+        voceConRegola.log = { [weak self] in self?.traccia?($0) }
+        let m = GuideEngine(copione: copione, platform: .mac, voiceOver: isVoiceOverRunning, host: self, speaker: voceConRegola, gate: c)
         c.quandoAttivita = { [weak m] in m?.handle(.voiceOverActivity) }
+        conversazione = GuideTurnConversation(engine: m, copione: copione, speaker: voceConRegola, host: self)
         motore = m
         voiceOverVisto = isVoiceOverRunning
         iniziaOsservazione()
@@ -228,17 +233,26 @@ public final class GuidaMac: GuideHost {
         case .showFinalChoices:
             // Fuori dal giro del motore (la domanda è modale), da un timer e non da GCD (vedi `dopo`).
             Self.dopo(0.05) { [weak self] in
-                guard let self, let motore = self.motore else { return }
+                guard let self, self.motore != nil else { return }
                 let scelte = self.documentoDellaGuidaPresente(self.snapshot)
                     ? self.domandaScelte(self.copiaGiaPresente(self.snapshot)) : .restoreAll
-                motore.finalChoicesMade(scelte)
+                self.conversazione?.finalChoicesMade(scelte)
             }
         }
     }
 
     public func showCaption(_ text: String, clipId: String) {
-        finestra.impostaTesto(text)
-        traccia?("riquadro:\(clipId)")
+        // Nel riquadro sta ciò che la guida dirà davvero (la regola comune): può essere un'altra frase, o niente. Con VoiceOver, ciò che si
+        // sentirà premendo «Ascolta», e VoiceOver lo legge prima. Le ultime frasi, a guida che si chiude, le dice VoiceOver stesso: si mostrano
+        // come sono.
+        var testo = text, id = clipId
+        if motore?.state == .running, let conversazione {
+            guard let detta = conversazione.caption(for: clipId) else { return }
+            testo = detta.displayText
+            id = detta.clipId
+        }
+        finestra.impostaTesto(testo)
+        traccia?("riquadro:\(id)")
         if !(finestra.window?.isVisible ?? false) { finestra.mostra(fuoco: false) }
     }
 
@@ -281,6 +295,7 @@ public final class GuidaMac: GuideHost {
         finestra.nascondi()
         voce.stop()
         motore = nil
+        conversazione = nil
         cancello?.cancel()
         cancello = nil
         traccia?("guida:fine")
@@ -319,13 +334,13 @@ public final class GuidaMac: GuideHost {
             return
         }
         guard let url = Self.urlDocumento else {
-            motore?.hostActionFinished(.importTourDocument, success: false)
+            conversazione?.hostActionFinished(.importTourDocument, success: false)
             return
         }
         importazione.importaPerLaGuida(url, nome: GuideWording.documentTitle + ".pdf") { [weak self] id in
             guard let self else { return }
             guard let id else {
-                self.motore?.hostActionFinished(.importTourDocument, success: false)
+                self.conversazione?.hostActionFinished(.importTourDocument, success: false)
                 return
             }
             guard let motore = self.motore, motore.state == .running else {
@@ -337,7 +352,7 @@ public final class GuidaMac: GuideHost {
             }
             self.snapshot["documento"] = id
             motore.noteSnapshot("documento", id)
-            motore.hostActionFinished(.importTourDocument, success: true)
+            self.conversazione?.hostActionFinished(.importTourDocument, success: true)
         }
     }
 
@@ -348,7 +363,7 @@ public final class GuidaMac: GuideHost {
             return
         }
         importazione.apri(id)
-        motore?.hostActionFinished(azione, success: true)
+        conversazione?.hostActionFinished(azione, success: true)
     }
 
     private func letturaDellaGuida() -> FinestraLettura? {
@@ -413,7 +428,9 @@ public final class GuidaMac: GuideHost {
                 guard let self, let vista, self.letturaDellaGuida()?.vista === vista else { return }
                 self.mosseFuoco += 1
                 // Il cursore di VoiceOver arrivato su un elemento: VoiceOver parla, la guida tace.
-                if origine == VistaLettura.OrigineFuoco.accessibilita.rawValue { self.cancello?.notaAttivita() }
+                let daVoiceOver = origine == VistaLettura.OrigineFuoco.accessibilita.rawValue
+                self.conversazione?.gesture(cursorInText: true, stopsTheGuide: daVoiceOver)
+                if daVoiceOver { self.cancello?.notaAttivita() }
                 self.valuta()
             }
         })
@@ -429,6 +446,7 @@ public final class GuidaMac: GuideHost {
         for nome in [NSWindow.didBecomeKeyNotification, NSWindow.didBecomeMainNotification, NSWindow.willCloseNotification] {
             osservatori.append(c.addObserver(forName: nome, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
+                    self?.conversazione?.gesture(cursorInText: false, stopsTheGuide: true)
                     self?.cancello?.notaAttivita()
                     self?.valuta()
                 }
@@ -436,10 +454,10 @@ public final class GuidaMac: GuideHost {
         }
         // L'app in secondo piano: un'interruzione (la voce si ferma; al ritorno «Riprendiamo»).
         osservatori.append(c.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.motore?.handle(.interruption(began: true)) }
+            MainActor.assumeIsolated { self?.conversazione?.interruption(began: true) }
         })
         osservatori.append(c.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.motore?.handle(.interruption(began: false)) }
+            MainActor.assumeIsolated { self?.conversazione?.interruption(began: false) }
         })
         // VoiceOver acceso o spento a metà.
         osservatoreVoiceOver = NSWorkspace.shared.observe(\.isVoiceOverEnabled, options: [.new]) { [weak self] _, _ in
@@ -447,7 +465,12 @@ public final class GuidaMac: GuideHost {
         }
         // Il fuoco della tastiera nella finestra della guida (con VoiceOver segue il suo cursore): un'attività.
         osservatoreRisponditore = finestra.window?.observe(\.firstResponder, options: [.new]) { [weak self] _, _ in
-            DispatchQueue.main.async { MainActor.assumeIsolated { self?.cancello?.notaAttivita() } }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self?.conversazione?.gesture(cursorInText: false, stopsTheGuide: true)
+                    self?.cancello?.notaAttivita()
+                }
+            }
         }
         orologio = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -471,7 +494,7 @@ public final class GuidaMac: GuideHost {
         guard acceso != voiceOverVisto else { return }
         voiceOverVisto = acceso
         traccia?("voiceover:\(acceso)")
-        motore?.handle(.voiceOverChanged(acceso))
+        conversazione?.voiceOverChanged(acceso)
     }
 
     /// Una nuova osservazione va al motore solo se qualcosa è cambiato.

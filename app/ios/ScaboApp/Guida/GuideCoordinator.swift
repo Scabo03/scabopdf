@@ -969,47 +969,6 @@ enum GuideAppEvents {
     static let tabSelected = Notification.Name("scabo.guida.scheda")
 }
 
-/// La voce della guida fra il motore e l'altoparlante: quando viene il turno di una frase chiede che cosa dire davvero (`GuideFloor`), la
-/// inoltra alla voce vera, e annota inizio, fine e fermata.
-final class GuideSpeakerTap: GuideSpeaker {
-
-    enum Turn {
-        case say(ResolvedClip)
-        /// Non si dice niente, e il motore passa avanti. `countsAsSaid`: per il motore è come detta, e non torna in coda.
-        case skip(countsAsSaid: Bool)
-    }
-
-    let inner: GuideSpeaker
-    var log: ((String) -> Void)?
-    var turn: ((ResolvedClip) -> Turn)?
-    /// La guida comincia una frase; la frase è finita, o è stata fermata.
-    var onStart: ((ResolvedClip) -> Void)?
-    var onEnd: ((_ clip: ResolvedClip, _ isComplete: Bool) -> Void)?
-    var onSkip: (() -> Void)?
-    init(inner: GuideSpeaker) { self.inner = inner }
-    var isPlaying: Bool { inner.isPlaying }
-
-    func play(_ clip: ResolvedClip, finished: @escaping (Bool) -> Void) {
-        switch turn?(clip) ?? .say(clip) {
-        case .skip(let countsAsSaid):
-            log?("voce:saltata:\(clip.clipId)")
-            onSkip?()
-            finished(countsAsSaid)
-        case .say(let said):
-            if said.clipId != clip.clipId { log?("voce:al-posto-di:\(clip.clipId)") }
-            log?("voce:inizio:\(said.clipId)")
-            onStart?(said)
-            inner.play(said) { [weak self] isComplete in
-                self?.log?("voce:\(isComplete ? "fine" : "fermata"):\(said.clipId)")
-                self?.onEnd?(said, isComplete)
-                finished(isComplete)
-            }
-        }
-    }
-
-    func stop() { inner.stop() }
-}
-
 #if DEBUG
 /// Solo per le prove (`-uiTestGuideVoceVeloce`): una voce che «parla» per un tempo breve, proporzionale al testo (al più
 /// un secondo e mezzo; con `-uiTestGuideVoceLenta` quanto la voce vera), senza audio.

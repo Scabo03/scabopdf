@@ -69,15 +69,8 @@ import UIKit
 
 final class GuideVoiceOverGateIOS: GuideVoiceOverGate {
 
-    /// Quanto si lascia dire a VoiceOver prima di una frase della guida.
-    enum Courtesy: Equatable {
-        /// Il nome dell'elemento, o l'inizio del blocco.
-        case essential
-        /// Tutto il testo dell'elemento, senza le azioni e i suggerimenti.
-        case text
-        /// Tutto ciò che sta dicendo.
-        case everything
-    }
+    /// Quanto si lascia dire a VoiceOver prima di una frase della guida: lo decide la regola (`GuideFloor`, nel pacchetto ScaboGuide).
+    typealias Courtesy = GuideCourtesy
 
     /// I tempi del cancello, in secondi (misurati con VoiceOver vero: diario del giro del 15 dicembre 2026).
     struct Timing: Equatable {
