@@ -17,7 +17,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 ## 1. Stato e regole del progetto
 
 - **`INDICE.md`** — attivo, nuovo il 12 dicembre 2026. Questo indice.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.2 del 16 dicembre 2026. Lo stato vero di oggi, da avere davanti
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.3 del 19-20 dicembre 2026. Lo stato vero di oggi, da avere davanti
   all'apertura di ogni giro: le app e le build, le decisioni del maintainer (rimando a LAYER2 § 12.16), le domande aperte, la coda
   dei lavori, i laboratori, le regole fisse del lavoro, e in fondo un blocco breve per ogni giro dopo la 3.0.
 - **`archivio/`** (cartella, 1 file: `CARRYOVER_STORICO.md`) — storico per natura, dal 12 dicembre 2026. Il CARRYOVER fino alla
@@ -29,10 +29,10 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-15. Il comportamento dell'app e il
+- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-19. Il comportamento dell'app e il
   perché: principi d'accessibilità inderogabili, architettura dell'interfaccia, i tre Layout, note, segnalibri e tag,
   sottolineature, split screen, libreria e importazione, ricerca, cornice legale, e le decisioni numerate del maintainer
-  (§ 12.16, fino alla 47 del 14 dicembre, aggiornata il 15: la guida con la voce). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione a Swift
+  (§ 12.16, fino alla 47 del 14 dicembre, aggiornata il 15 e il 19: la guida con la voce). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione a Swift
   (fonte: `CLAUDE.md`).
 - **`CURE_MIRATE.md`** — attivo, registro delle cure mirate — 2026-11-21. Il metodo e il registro delle cure mirate:
   regole accese solo su un documento preciso, riconosciuto dall'impronta del contenuto, per lo studio del maintainer;
@@ -108,7 +108,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`RELEASE_TESTFLIGHT.md`** — attivo, aggiornato a ogni caricamento — 2026-12-16. La procedura di pubblicazione su
+- **`RELEASE_TESTFLIGHT.md`** — attivo, aggiornato a ogni caricamento — 2026-12-20. La procedura di pubblicazione su
   TestFlight dell'iPad e del Mac (stesso record App Store): parte comune (chiavi, tester, note «Cosa testare», lezioni dei
   caricamenti), corsie `fastlane`, numeri di build (iPad ultima 72, Mac ultima 8), controlli prima e dopo, storia delle
   build.
@@ -138,7 +138,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
   modelli dentro le app, metodo, misure, controllo semantico, scansioni, tempi ed energia, giro per giro (§ 0-54, fino a
   Qwen 4 come arbitro, 8-9 dicembre). Dal suo § 50.4 viene la regola dei documenti scritti solo con gli strumenti per i
   file (fonte: `CLAUDE.md`).
-- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-15. Il registro storico delle misure che contano per
+- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-19. Il registro storico delle misure che contano per
   lo speciale radiofonico: una riga per ogni versione misurata, col commit, la correzione che ha causato il cambiamento e il
   paragrafo d'origine (regola «i dati di misura non si buttano», `CLAUDE.md`).
 - **`BANCO_CORRETTORE.md`** — attivo — 2026-12-09. Il banco del correttore semantico: un modello locale usato come

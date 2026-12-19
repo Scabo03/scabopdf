@@ -2,7 +2,7 @@
 
 > **Nota del 12 dicembre 2026.** La testata qui sotto è quella della versione 0.4 di maggio 2026 e resta per storia. Da allora il
 > documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 47 (14
-> dicembre 2026, § 12.16; aggiornato il 15 dicembre); l'app è in Swift e UIKit, per iPad e per Mac; `SPECS.md` e `ARCHITECTURE.md` sono storici e lo stato del
+> dicembre 2026, § 12.16; aggiornata il 15 e il 19 dicembre); l'app è in Swift e UIKit, per iPad e per Mac; `SPECS.md` e `ARCHITECTURE.md` sono storici e lo stato del
 > progetto sta in `CARRYOVER.md` (la mappa dei documenti è `INDICE.md`).
 >
 > Versione 0.4 (sessione fulcro 10, maggio 2026 — aggiunta sezione Libreria, organizzazione e importazione)
@@ -1995,16 +1995,20 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
       letto con VoiceOver. Chi esplora mentre la guida aspetta di parlare si sente tagliare VoiceOver una volta sola: poi la guida parla
       quando la persona si ferma; e chiusa la guida, il saluto non insegue chi è già altrove. Mentre la persona scrive in un campo, la guida
       tace. **Quando viene il loro turno, le frasi che dipendono da dove si è si confrontano con lo stato vero dell'app** (sull'iPhone e
-      sull'iPad; dalle revisioni dello stesso giro): la conferma di uno scrub nomina il contenitore dove la persona è davvero, anche se
+      sull'iPad dalle revisioni dello stesso giro; sul Mac dal giro «la guida, chiusura e test esterno», 19 dicembre 2026, con la stessa
+      regola adattata ai turni: la frase si decide quando la persona preme «Ascolta», con la lettura ferma dietro la finestra della guida,
+      e il testo della finestra della guida dice ciò che si sentirà premendolo): la conferma di uno scrub nomina il contenitore dove la persona è davvero, anche se
       intanto ci ha ripensato; nella finestra del segnalibro non si sente «torna al testo con lo scrub», che lì vuol dire Annulla, ma la
       frase della finestra, e chi è già tornato nel testo sente al suo posto il promemoria, che parte dal testo; «questa è una nota» si dice
       sulla nota (fra i comandi solo a chi preme «Ripeti» con la lettura ferma lì), e chi l'ha superata e chiede di ripetere risente
       «muoviti fino a una nota»; questa istruzione, che spiega anche il suono delle note, torna a chi non l'ha sentita per intero. **Un errore
       fatto mentre la guida spiega si commenta subito**, al posto dell'istruzione che ha interrotto: la spiegazione dice già che cosa fare, e
-      l'istruzione torna solo se si interrompe anche quella. I limiti: VoiceOver non avvisa l'app quando la persona sfoglia le azioni di un
-      elemento, o si muove nella scelta dei file (che è di un altro processo), e una frase può cominciare sopra quelle parole, o zittirle; e
-      le istruzioni registrate della dimensione del testo e dell'uscita dicono «passa ai comandi con lo scrub» anche a chi, sentendole, c'è
-      già passato. Sul Mac, dove nessuna notifica dice quando VoiceOver ha finito, con VoiceOver la guida parla **a turni**: quando la persona
+      l'istruzione torna solo se si interrompe anche quella. **Le frasi che dicono dove si è** (dal 19 dicembre 2026, sull'iPhone e
+      sull'iPad con VoiceOver) hanno una forma registrata per il posto: le istruzioni e i promemoria della dimensione del testo e
+      dell'uscita non chiedono lo scrub a chi è già fra i comandi, e le conferme di «Importa un documento» e del salto al richiamo non
+      chiamano «questo» un elemento che la persona ha già lasciato. I limiti: VoiceOver non avvisa l'app quando la persona sfoglia le azioni
+      di un elemento col rotore, e una frase può cominciare sopra quelle parole, o zittirle; nella scelta dei file, che è di un altro
+      processo, la guida non zittisce mai VoiceOver, ma un gesto fatto proprio mentre comincia a parlare non le arriva. Sul Mac, dove nessuna notifica dice quando VoiceOver ha finito, con VoiceOver la guida parla **a turni**: quando la persona
       preme «Ascolta» nella finestra della guida; a fatto compiuto in un'altra finestra l'avviso lo dice VoiceOver stesso, in coda; senza
       VoiceOver la guida parla da sé;
     - **ogni frase ha il suo testo**, leggibile con VoiceOver e col braille (il riquadro della guida sull'iPhone e sull'iPad, la finestra

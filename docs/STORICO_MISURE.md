@@ -555,3 +555,38 @@ registrata intera e una sull'iPhone 16 (iOS 27.0) danno gli stessi tempi entro 0
 Nella build 71, 15 frasi su 33 tagliate e 32 su 33 entrate a volume abbassato; nella 72 nessuna, e nessuna sovrapposizione. Il volume su un
 dispositivo vero non è misurato. La prova simulata della regola (una persona a caso, 13.500 guide, 405.187 frasi) segnala 8 casi rari, tutti lievi
 (CARRYOVER, sezione 4).
+
+## 18. La guida, chiusura e test esterno (19 dicembre 2026, build 73 dell'iPad e 9 del Mac)
+
+Codice finale `09b3260` (dalla base `27d39e9`, build 72; la persona a caso è misurata su `123fde3`, da cui `09b3260` cambia solo prove e
+note per i tester); Xcode 27.3 (27C47), macOS 27.0.1; simulatori iPhone 16 e iPad Pro 11 pollici (M5)
+con iOS 27.0 (24A434) e 26.5 (23F77). Dati grezzi nel laboratorio del giro (`giro_guida_chiusura_20261219_27d39e9`: `registri/`, `cure/`,
+`audio/`, `revisione1`-`revisione4`).
+
+**La persona a caso** (la regola della guida di iPhone e iPad simulata nel banco, 27.000 guide, semi da 1 a 3.000 per nove casi; campo). Sulla
+base, col giudice corretto in questo giro: 11 casi, tutti lievi e già presenti prima. Sul codice finale: **nessuna regola rotta**, 807.266 frasi,
+27.234 saltate perché non valevano più, 86.239 dette in un'altra forma; gli stessi conti, rifatti dalla terza revisione sullo stesso codice. Il
+giudice è cambiato tre volte nel giro (G1, G2, G3: errori del giudice trovati dalle revisioni); ogni cambio è stato provato anche sul codice di
+prima, senza nascondere casi.
+
+**L'audio** (ElevenLabs, Eleven v4, voce Giulia, stesse impostazioni, seme 1214): 12 frasi (7 nuove, 5 cambiate), 2.522 caratteri, **2.526
+crediti** (tetto 3.000). Controllo automatico: 10 pulite, 2 da sentire («zeta» trascritta «Z», falso allarme noto; il nome dell'app in
+`fine.riepilogo.prima`). Il momento in cui lo scrub è nominato, misurato col riconoscimento locale di Apple nei 14 file con la forma completa:
+uguale entro 0,3 s alla misura del 14 dicembre; ora il motore usa la tabella misurata (margine 0,15 s) al posto della stima.
+
+**La vista di lettura** (campo, VoiceOver vero del simulatore, senza la guida, testo alla dimensione massima):
+
+| Misura | Prima (base) | Dopo (codice finale) |
+|---|---|---|
+| iPhone 16, iOS 27.0: «avanti» su otto paragrafi più alti dello schermo | fermo sul primo | tutti e otto, e «indietro» fino al titolo |
+| Cambiare verso su un paragrafo più alto dello schermo | suono di bordo | suono di bordo (limite noto, § 2.2) |
+| iPhone 16 in orizzontale, libro aperto in orizzontale: celle oltre il bordo destro | 59 pt | 0 |
+| Lo stesso: testo oltre il bordo destro | 39 pt | 0 |
+| iPad Pro 11, iPadOS 27.0: Annulla nella finestra del segnalibro dopo aver scritto | il cursore sulla maniglia «Ridimensiona» | il cursore sul paragrafo, e «Ridimensiona» mai detto nei 4 s dopo (un campione ogni 0,1 s) |
+
+**Le reti sul codice finale** (`09b3260`, campo; etichette `gc1219_09b3260` e simili, nel laboratorio delle generazioni): letture identiche
+52 su 52 sulle due generazioni, identità al byte 104 su 104 per generazione, risorse visive identiche (111 elementi al loro posto);
+annotazioni 52 su 52; parlato con la vista vera dell'iPad 192 descrizioni su 192 identiche al byte (630.124 elementi); confronto
+iPad-Mac 192 su 192 al byte (628.256 elementi); banco delle scansioni identico alle build 8 e 7 (234 letture su 234); suite dell'app
+senza errori sui quattro simulatori (409, 407, 392 e 390 prove passate); prove d'interfaccia del Mac 21 senza errori; `validate.sh` 1248
+test senza errori; la prova al contrario dello schema dei passi rossa, come deve.
