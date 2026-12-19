@@ -161,6 +161,10 @@ public struct GuideFloor {
     private var errors: Set<String> = []
     /// Le spiegazioni dette al posto dell'istruzione che l'errore aveva interrotto, e quell'istruzione.
     private var swapped: [String: String] = [:]
+    /// La frase che VoiceOver ha appena fermato: quando la voce dice che si è fermata non è stata una pausa, anche se lo stesso spostamento
+    /// ha già rimesso il suo errore fra quelli fatti (con la notifica del cursore che arriva per prima); così al suo posto torna l'istruzione,
+    /// e non di nuovo la spiegazione (seconda e terza revisione del giro del 19 dicembre 2026, m3-bis).
+    private var stoppedByVoiceOver: String?
     /// Le frasi cominciate almeno una volta, e quelle sentite per intero.
     private var begun: Set<String> = []
     private var heard: Set<String> = []
@@ -218,7 +222,10 @@ public struct GuideFloor {
         if let clip, !returned.contains(clip), let p = passages.first(where: { $0.instruction == clip }) { instructions.insert(p.sentence) }
         // La spiegazione fermata da VoiceOver non torna; ma lo spostamento che l'ha fermata può essere un errore nuovo (prima revisione del
         // giro del 19 dicembre 2026: un secondo scorrimento fatto durante la spiegazione detta da sé si perdeva).
-        if let clip { errors.remove(clip) }
+        if let clip {
+            errors.remove(clip)
+            stoppedByVoiceOver = clip
+        }
         // Muoversi nel testo è un errore solo dopo che la guida ha detto che cosa fare, e non se il cursore ci torna da sé. Se la guida aveva
         // zittito VoiceOver per una frase qualunque dell'istruzione (anche i contenitori, che l'errore ora scavalca: seconda revisione, m1-bis),
         // la sua spiegazione resta zittita a vuoto come lei.
@@ -271,6 +278,7 @@ public struct GuideFloor {
     /// da dire.
     public mutating func guideSpoke(_ clip: String) {
         begun.insert(clip)
+        stoppedByVoiceOver = nil
         if stopped.remove(clip) != nil && !isAnswering { returned.insert(clip) }
         if let p = passages.first(where: { $0.instruction == clip }) { instructions.remove(p.sentence) }
         if passages.contains(where: { $0.sentence == clip }) { isReturning = false }     // da qui in poi è un'istruzione come le altre
@@ -287,7 +295,8 @@ public struct GuideFloor {
 
     /// La frase si è fermata a metà. Se non è stato VoiceOver (una pausa, l'uscita dall'app) si ridice lei, non l'istruzione di cui ha preso il posto.
     public mutating func wasStopped(_ clip: String) {
-        if errors.contains(clip) { swapped[clip] = nil }
+        if errors.contains(clip) && stoppedByVoiceOver != clip { swapped[clip] = nil }
+        stoppedByVoiceOver = nil
     }
 
     /// La persona è passata in un altro contenitore: un fatto nuovo, e la frase che lo conferma ha di nuovo la sua precedenza.

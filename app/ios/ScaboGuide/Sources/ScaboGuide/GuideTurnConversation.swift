@@ -66,21 +66,31 @@ public final class GuideTurnConversation {
     /// vale nella forma scelta dal motore.
     public func said(for clipId: String) -> ResolvedClip? { said(for: clipId, by: floor) }
 
-    /// Che cosa scrivere nel riquadro per la frase `clipId` che il motore vi mostra. A turni la frase aspetta «Ascolta», e il riquadro dice ciò
-    /// che si sentirà premendolo: la regola come se la persona l'avesse appena premuto (su una copia: la regola vera non cambia). Senza
-    /// turni, ciò che si dice.
+    /// Che cosa scrivere nel riquadro per la frase `clipId` che il motore vi mostra. A turni, mentre la frase aspetta «Ascolta», il riquadro
+    /// dice ciò che si sentirà premendolo: la regola come se la persona l'avesse appena premuto (su una copia: la regola vera non cambia), con
+    /// la coda come sarà quando la frase parte, senza di lei; e se la regola la salta, la prima frase dopo che non salta, come nel turno (terza
+    /// revisione del giro del 19 dicembre 2026, m-D: il riquadro restava col testo di prima, e nascosto). Dentro un turno chiesto, e senza
+    /// turni, ciò che la voce sta per dire.
     public func caption(for clipId: String) -> ResolvedClip? {
-        guard let engine, engine.isTurnBased else { return said(for: clipId) }
+        guard let engine, engine.isWaitingForTurn else { return said(for: clipId) }
         var asked = floor
         asked.personAsked()
         asked.instructionIsDue(queue: engine.queuedClipIds)
-        return said(for: clipId, by: asked)
+        var rest = engine.queuedClipIds
+        if let first = rest.first, Self.queueId(of: first) == Self.queueId(of: clipId) { rest.removeFirst() }
+        var next: String? = clipId
+        while let clip = next {
+            if let said = said(for: clip, by: asked, before: rest) { return said }
+            asked.tookItsTurn(Self.queueId(of: clip))
+            next = rest.isEmpty ? nil : rest.removeFirst()
+        }
+        return nil
     }
 
-    private func said(for clipId: String, by floor: GuideFloor) -> ResolvedClip? {
+    private func said(for clipId: String, by floor: GuideFloor, before queue: [String]? = nil) -> ResolvedClip? {
         guard let engine else { return nil }
         let id = Self.queueId(of: clipId)
-        guard let said = floor.sentence(for: id, before: engine.queuedClipIds, now: now) else { return nil }
+        guard let said = floor.sentence(for: id, before: queue ?? engine.queuedClipIds, now: now) else { return nil }
         return copione.resolve(said == id ? clipId : said, for: engine.variant)
     }
 

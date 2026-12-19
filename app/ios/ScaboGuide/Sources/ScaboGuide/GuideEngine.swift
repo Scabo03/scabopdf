@@ -55,6 +55,8 @@ public final class GuideEngine {
     public private(set) var held = false
     /// Sul Mac con VoiceOver: le frasi aspettano che la persona chieda di ascoltare.
     public var isTurnBased: Bool { variant.platform == .mac && variant.voiceOver }
+    /// A turni, la frase in testa aspetta «Ascolta» (il riquadro la mostra già); dentro un turno chiesto, no.
+    public var isWaitingForTurn: Bool { isTurnBased && !turnGranted && state == .running }
     /// Le frasi in coda (per le prove).
     public var queuedClipIds: [String] { queue.map(\.clipId) }
     /// La frase che sta suonando (per le prove).

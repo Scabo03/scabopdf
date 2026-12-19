@@ -254,7 +254,8 @@ final class VoiceOverOrderUITests: XCTestCase {
         // E cambiando verso proprio su un paragrafo più alto dello schermo (§ 2.2: nessun suono di bordo, salvo al primo e all'ultimo
         // elemento): avanti, avanti, indietro, avanti, avanti, indietro. È il limite noto (vedi
         // `ContinuousReadingView.revealTheNextElementBeyondATallOne`): l'attesa resta scritta come la vuole il § 2.2, segnata come errore
-        // previsto; quando una cura la farà passare, la prova lo dirà.
+        // previsto. Non rigoroso, perché col VoiceOver vero i tempi variano fra una corsa e l'altra: una cura non farà cadere la prova, e
+        // lo mostrerà la riga «Expected failure» sparita dal registro; allora l'attesa va tolta (terza revisione, m-A).
         XCTExpectFailure("limite noto del § 2.2: cambiando verso su un paragrafo più alto dello schermo VoiceOver dà il suono di bordo",
                          strict: false)
         let moves: [(forward: Bool, expected: String)] = [(true, "numero 1."), (true, "numero 2."), (false, "numero 1."),

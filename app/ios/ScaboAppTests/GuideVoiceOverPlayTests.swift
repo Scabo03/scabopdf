@@ -563,12 +563,11 @@ final class GuideVoiceOverPlayTests: XCTestCase {
 
     /// La spiegazione detta al posto dei CONTENITORI conta per il motore come una delle due spiegazioni del passo, e fa partire il suo riposo di
     /// 20 secondi: un secondo errore durante l'istruzione che segue non si spiega subito con la voce vecchia, e su tre errori ben distanziati
-    /// se ne spiegano al più due (m2-bis). Residuo noto, segnato come errore previsto: la cura verificata dalla revisione (una memoria delle
-    /// spiegazioni dette al posto di una frase) sulle 27.000 guide faceva tornare l'istruzione dove il giudice vuole la spiegazione (semi
-    /// 1676, 2150, 2498); va ripensata insieme al giudice in un giro dedicato.
+    /// se ne spiegano al più due (m2-bis). Residuo noto: il conto finale è segnato come errore previsto, rigoroso (quando una cura lo farà
+    /// passare, la prova cadrà e lo dirà). La cura verificata dalla seconda revisione, una memoria delle spiegazioni dette al posto di una
+    /// frase, riconosce la spiegazione dal nome: sulle 27.000 guide toglieva anche una seconda spiegazione nuova, che il motore aveva messo in
+    /// coda fuori dal suo riposo (seme 2498, terza revisione). La memoria va agganciata all'accodamento di una spiegazione nel motore.
     func testAnExplanationSaidInPlaceOfTheContainers_countsForTheEngine() throws {
-        XCTExpectFailure("residuo noto m2-bis: la spiegazione detta al posto dei contenitori torna davanti a un errore nel riposo del motore",
-                         strict: false)
         var outcomes: [String] = []
         var broken = 0
         for seed in UInt64(1)...6 {
@@ -595,7 +594,9 @@ final class GuideVoiceOverPlayTests: XCTestCase {
             outcomes.append("seme \(seed): spiegazioni \(explanations): \(times.filter { $0.hasPrefix("lettore.zeta.scorrimento") })")
             if explanations > 2 { broken += 1 }
         }
-        XCTAssertEqual(broken, 0, "più di due spiegazioni dello scorrimento nel passo in \(broken) corse su 6:\n" + outcomes.joined(separator: "\n"))
+        XCTExpectFailure("residuo noto m2-bis: la spiegazione detta al posto dei contenitori torna davanti a un errore nel riposo del motore") {
+            XCTAssertEqual(broken, 0, "più di due spiegazioni dello scorrimento nel passo in \(broken) corse su 6:\n" + outcomes.joined(separator: "\n"))
+        }
     }
 
     /// Lo stesso sulla strada di prima: l'errore al posto della SECONDA parte dell'istruzione; al più due spiegazioni nel passo.
@@ -623,13 +624,9 @@ final class GuideVoiceOverPlayTests: XCTestCase {
 
     /// Il secondo errore interrompe la spiegazione detta al posto dell'istruzione, e al suo posto torna l'istruzione, su dodici semi: le
     /// notifiche del cursore arrivano in un ordine qualunque (il 70 per cento delle volte prima una vuota). La stessa scena della prima
-    /// revisione col seme 1 soltanto passava per caso (m3-bis). Residuo noto, segnato come errore previsto: la cura verificata dalla revisione
-    /// (la fermata di VoiceOver non presa per una pausa) sulle 27.000 guide faceva tornare l'istruzione dove il giudice vuole la spiegazione
-    /// (semi 1676 e 2150: il giudice conta come dovuta la voce in coda già detta al posto di una frase, anche dentro il riposo del motore). Il
-    /// disegno dice «l'istruzione torna se interrompono anche lui»: giudice e regola vanno riallineati insieme, in un giro dedicato.
+    /// revisione col seme 1 soltanto passava per caso (m3-bis, chiuso dalla terza revisione: la fermata di VoiceOver non si prende per una
+    /// pausa, e il giudice non conta come dovuta, dentro il riposo del motore, la voce in coda già detta al posto di una frase).
     func testASecondMistake_explainedAndInterrupted_bringsBackTheInstruction_onTwelveSeeds() throws {
-        XCTExpectFailure("residuo noto m3-bis: con la notifica del cursore per prima, la spiegazione fermata si ridice al posto dell'istruzione",
-                         strict: false)
         var outcomes: [String] = []
         var broken = 0
         for seed in UInt64(1)...12 {
@@ -1035,6 +1032,14 @@ private final class Play: GuideHost {
     /// nel suo riposo di 20 secondi, non ne mette in coda la spiegazione, la spiegazione che arriva dopo è vera (seconda revisione del giro
     /// del 19 dicembre 2026, seme 2606: il giudice lo dimenticava).
     private var hasScrolledSinceExplanation = false
+    /// La spiegazione detta al posto di una frase lascia in coda la voce del motore: da quando (dall'errore che spiega), quante spiegazioni il
+    /// motore ha messo in coda nel passo, e per quale passo. Uno spostamento rende dovuta la spiegazione se il motore la mette in coda adesso; se
+    /// in coda c'è la voce già detta al posto di una frase, solo fuori dal riposo di 20 secondi e al più due volte nel passo, come vuole il
+    /// contratto dell'errore (`GuideMistake`) (terza revisione del giro del 19 dicembre 2026, G3: semi 1676 e 2150).
+    private var staleExplanationSince: TimeInterval?
+    private var lastQueuedErrorAt: TimeInterval?
+    private var errorsQueuedInStep = 0
+    private var errorsStep: String?
     /// Quante volte un'istruzione interrotta è ricominciata da sé, dall'ultima richiesta.
     private var returns: [String: Int] = [:]
     /// Il cursore chiesto per ultimo: uno chiesto prima, e non ancora arrivato, non arriva più.
@@ -1243,6 +1248,8 @@ private final class Play: GuideHost {
     private func guideStarts(_ clip: String) {
         spoken += 1
         if taken.isEmpty { taken = clip } else { replaced += 1 }
+        if clip == "lettore.zeta.scorrimento" && taken != clip { staleExplanationSince = lastQueuedErrorAt ?? clock.now }
+        if taken == "lettore.zeta.scorrimento" { staleExplanationSince = nil }
         defer { taken = "" }
         if isReminder { reminders += 1 }
         isWaiting = false
@@ -1317,8 +1324,14 @@ private final class Play: GuideHost {
         note("guida: salta \(clip)")
         skipped += 1
         isWaiting = false
+        // Saltare la voce della spiegazione è una frase persa solo se l'errore è dovuto: il ricordo degli scorrimenti (G1) dice che una
+        // spiegazione che arriva dopo vale, non che è dovuta (G3).
+        let skippedAnOwedError = clip != "lettore.zeta.scorrimento" || hasErred
+        if clip == "lettore.zeta.scorrimento" { staleExplanationSince = nil }
         // Al terzo spostamento l'uscita si può ancora dire, o già no: la guida conta anche il cursore che torna nella Home da sé.
-        if makesSense(clip) && !isUnsure && !(clip == "imprevisto.uscita" && movesAfterClosing == 3) { report("frase persa", clip) }
+        if makesSense(clip) && skippedAnOwedError && !isUnsure && !(clip == "imprevisto.uscita" && movesAfterClosing == 3) {
+            report("frase persa", clip)
+        }
         if hasAsked {
             // Può parlare la frase dopo, anche del passo dopo; o l'istruzione, appena l'app si accorge che non c'era altro da dire.
             let count = said.count, at = clock.now
@@ -1683,11 +1696,32 @@ private final class Play: GuideHost {
     }
 
     private func moveInTheText() {
+        let hadIt = engine.queuedClipIds.contains("lettore.zeta.scorrimento")
         move(to: Self.text[textIndex])
         // Il cursore che torna da sé nel testo non è un errore; nemmeno un passo fatto prima che lo scrub si chieda. E gli errori di fila si
-        // spiegano una volta: decide il motore.
+        // spiegano una volta: decide il motore (G3, sopra).
         if engine.currentStepId == "lettore.zeta", begun.contains("lettore.zeta.istruzione") {
-            hasErred = engine.queuedClipIds.contains("lettore.zeta.scorrimento") && !landedWhileTurning
+            if errorsStep != engine.currentStepId {
+                errorsStep = engine.currentStepId
+                errorsQueuedInStep = 0
+                lastQueuedErrorAt = nil
+                staleExplanationSince = nil
+            }
+            let hasIt = engine.queuedClipIds.contains("lettore.zeta.scorrimento")
+            var owed = hasIt && !landedWhileTurning
+            if hasIt && !hadIt {
+                lastQueuedErrorAt = clock.now
+                errorsQueuedInStep += 1
+            } else if owed, let since = staleExplanationSince {
+                if clock.now - since < 20 || errorsQueuedInStep >= 2 {
+                    owed = false
+                } else {
+                    lastQueuedErrorAt = clock.now
+                    errorsQueuedInStep += 1
+                    staleExplanationSince = nil
+                }
+            }
+            hasErred = owed
             if !landedWhileTurning { hasScrolledSinceExplanation = true }
         }
     }
