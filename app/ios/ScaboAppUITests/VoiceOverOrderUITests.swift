@@ -313,9 +313,17 @@ final class VoiceOverOrderUITests: XCTestCase {
         }
         XCTAssertTrue(current.hasPrefix("Annulla"), "nella finestra, sul pulsante Annulla: «\(current)»")
         bridge("attiva")
-        sleep(4)
+        // Tutto ciò che VoiceOver comincia a dire nei quattro secondi dopo Annulla, un campione ogni decimo di secondo: nemmeno per un attimo
+        // un altro elemento (sull'iPad la maniglia di sistema «Ridimensiona»), prima del paragrafo.
+        var heard: [String] = []
+        for _ in 0..<40 {
+            let u = (try? vo.currentSpeech())?.utterance ?? ""
+            if !u.isEmpty, u != heard.last { heard.append(u) }
+            usleep(100_000)
+        }
         let after = (try? vo.currentSpeech())?.utterance ?? ""
-        print("VOCE|dopo-annulla|\(after)")
+        print(heard.map { "VOCE|dopo-annulla|\($0.prefix(60))" }.joined(separator: "\n"))
+        XCTAssertFalse(heard.contains { $0.contains("Ridimensiona") }, "dopo Annulla, un altro elemento prima del paragrafo: \(heard)")
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = "dopo-annulla"
         attachment.lifetime = .keepAlways

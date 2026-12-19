@@ -152,8 +152,14 @@ final class BookmarkEditorViewController: UIViewController {
 
     @objc private func cancelTapped() {
         let onCancel = takeOnCancel()
-        dismiss(animated: true) { onCancel?() }
+        dismiss(animated: Self.animatesClosing) { onCancel?() }
     }
+
+    /// Con VoiceOver la finestra si chiude senza animazione: alla fine dell'animazione il sistema posava il cursore su un elemento suo (sull'iPad
+    /// la maniglia «Ridimensiona»), e VoiceOver lo cominciava a dire prima che il chiamante riportasse il cursore (misurato nel simulatore,
+    /// iPadOS 27, dopo aver scritto nel campo; giro «la guida, chiusura e test esterno», 19 dicembre 2026). Senza animazione il cursore
+    /// arriva subito dove lo riporta il chiamante. Senza VoiceOver, l'animazione di sempre.
+    private static var animatesClosing: Bool { !UIAccessibility.isVoiceOverRunning }
 
     /// `onCancel` si chiama una volta sola, qualunque sia la strada della chiusura.
     private func takeOnCancel() -> (() -> Void)? {
@@ -166,7 +172,7 @@ final class BookmarkEditorViewController: UIViewController {
         let name = nameField.text?.trimmingCharacters(in: .whitespacesAndNewlines)
         let result: (String?, [String]) = ((name?.isEmpty ?? true) ? nil : name,
                                            Array(tagGrid.selectedTagIds))
-        dismiss(animated: true) { [onConfirm] in onConfirm(result.0, result.1) }
+        dismiss(animated: Self.animatesClosing) { [onConfirm] in onConfirm(result.0, result.1) }
     }
 }
 
