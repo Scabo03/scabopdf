@@ -17,7 +17,8 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 ## 1. Stato e regole del progetto
 
 - **`INDICE.md`** — attivo, nuovo il 12 dicembre 2026. Questo indice.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.4 del 20 dicembre 2026 (manutenzione). Lo stato vero di oggi, da avere davanti
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.5 del 20 dicembre 2026 (le decisioni sulle domande dei due giri del 19-20
+  dicembre e la regola «Chi decide che cosa»). Lo stato vero di oggi, da avere davanti
   all'apertura di ogni giro: le app e le build, le decisioni del maintainer (rimando a LAYER2 § 12.16), le domande aperte, la coda
   dei lavori, i laboratori, le regole fisse del lavoro, e in fondo un blocco breve per ogni giro dopo la 3.0.
 - **`archivio/`** (cartella, 1 file: `CARRYOVER_STORICO.md`) — storico per natura, dal 12 dicembre 2026. Il CARRYOVER fino alla

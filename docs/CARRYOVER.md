@@ -1,7 +1,8 @@
-# ScaboPDF — CARRYOVER 3.4
+# ScaboPDF — CARRYOVER 3.5
 
-> Versione **3.4**, 20 dicembre 2026, manutenzione dopo il giro «la guida, chiusura e test esterno» (la 3.3 è del 19-20 dicembre, quel
-> giro; la 3.2 del 16 dicembre, giro «la guida ha la precedenza su VoiceOver»). Il documento dice **lo stato vero di oggi**:
+> Versione **3.5**, 20 dicembre 2026: le decisioni sulle domande dei due giri del 19-20 dicembre e la regola «Chi decide che cosa» (la
+> 3.4 è della manutenzione dello stesso giorno; la 3.3 del 19-20 dicembre, giro «la guida, chiusura e test esterno»; la 3.2 del 16
+> dicembre, giro «la guida ha la precedenza su VoiceOver»). Il documento dice **lo stato vero di oggi**:
 > le app e le build, le decisioni del maintainer, le domande aperte, la coda dei lavori, i laboratori e le regole fisse. La storia
 > (gli stati dalla versione 2.84 del 9 dicembre 2026 fino a maggio, la cronologia delle sessioni, i tipi di documento analizzati, le
 > note operative) è passata **com'era** in [`docs/archivio/CARRYOVER_STORICO.md`](archivio/CARRYOVER_STORICO.md): vedi la sezione 7.
@@ -67,33 +68,25 @@ ottobre 2026 nel **§ 12.16** (da 1 a **47**, l'ultima del 14 dicembre). Le più
 
 ## 3. Domande aperte per il maintainer
 
+Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o può fare danni (sezione 6, «Chi decide che cosa»).
+
 - Quando fare il giro della regola generale della decisione 44 nei documenti normali, con le sue foglie e col contrasto al posto della
   classe di colore (dal 9 dicembre).
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
-- Le domande del giro del 12 dicembre sui residui della decisione 42 sono chiuse: il maintainer ha approvato le risposte, applicate dalla
-  manutenzione del 20 dicembre (sezione 8). Restano quattro domande più piccole, nate da quel lavoro (dal 20 dicembre): se togliere anche
-  le coordinate bibliografiche dei campioni fuori dal banco (rivista, fascicolo e pagina dei campioni DeJure; volume, anno e pagine delle
-  voci EdD), che li identificano quasi come un ISBN, e la sigla del massimatore dei campioni MM; se nell'archivio i titoli brevi delle voci
-  EdD usate diventano «la voce del ANNO» come negli altri documenti; se l'inizio d'una nota d'un volume DPC con un cognome, usato come
-  sentinella in due file di ScaboCore e in due documenti, si sostituisce con una forma inventata; se le forme brevi d'una parola che
-  nominano un volume nei commenti e nelle prove dell'app (per esempio «Estratto», «Lezioni») diventano sigle come nei documenti.
-- La guida con la voce, dopo l'ascolto della build 72 (19 dicembre): per il maintainer va abbastanza bene, e le frasi registrate restano
-  come sono, compresa `lettore.zeta.conferma` (le domande d'orecchio del 15 dicembre sono chiuse così). Le frasi nuove o rifatte del
-  giro del 19 dicembre (dodici, elencate nella sezione 8) non le ha ancora sentite nessuno.
-- **Il paragrafo più alto dello schermo, cambiando verso** (dal 19 dicembre; violazione residua del § 2.2 di LAYER2): se accettarlo come
-  limite documentato o dedicargli un giro (sezione 4). La terza revisione chiedeva di deciderlo prima del test esterno; il brief del giro
-  voleva che una cura profonda non lo bloccasse: la build 73 va agli esterni col limite scritto nel loro «Cosa testare», insieme al modo di
-  uscirne.
-- **«Ascolta» sul Mac** (dal 19 dicembre, preesistente; nota della quarta revisione): la richiesta vale per la prima frase del turno, come
-  «Ripeti» su iPhone e iPad. Se davanti c'è un'altra frase (per esempio «Riprendiamo», tornando all'app), una frase che vale solo a chi l'ha
-  chiesta, come «Questa è una nota» con la lettura ferma sulla nota da un'altra finestra, si salta, e si sente al prossimo «Ascolta». Se
-  sul Mac l'intero turno debba contare come chiesto è una scelta del maintainer.
+- **Chiuse il 20 dicembre.** Il maintainer ha affidato a chi lavora le nove domande dei due giri del 19-20 dicembre, decise come
+  raccomandato (sezione 4, e col motivo in fondo ai due referti): il paragrafo più alto dello schermo, cambiando verso (un giro suo dopo
+  il test esterno); «Ascolta» sul Mac (tutto il turno conta come chiesto); gli ultimi residui della decisione 42 (le coordinate
+  bibliografiche, la sigla del massimatore, i titoli brevi delle voci EdD nell'archivio, la sentinella DPC, le forme brevi d'una parola
+  nei commenti e nelle prove dell'app); le piccole differenze d'aspetto dei pulsanti rifatti. La domanda sulle dodici frasi registrate
+  il 19 dicembre non serve: il maintainer le sentirà provando la guida dalla build 73. Chiuse prima: le domande del giro del 12 dicembre
+  sui residui della decisione 42 (risposte applicate dalla manutenzione del 20 dicembre) e quelle d'orecchio del 15 dicembre (dopo
+  l'ascolto della build 72 le frasi registrate restano come sono, compresa `lettore.zeta.conferma`).
 
 ## 4. La coda dei lavori
 
-Dal più importante, con lo stato al 12 dicembre (le voci della guida e della lettura al 19 dicembre, quelle chiuse dalla manutenzione al
-20):
+Dal più importante, con lo stato al 12 dicembre (le voci della guida e della lettura al 19 dicembre; quelle della manutenzione e le
+decisioni sulle domande dei due giri al 20):
 
 - **La regola generale della decisione 44** nei documenti normali, con le foglie: le linguette dei codici (patch pronta nel laboratorio,
   `giro_build7_build70_20261209_5db10b2/elenchi/foglia_linguette_codici_20261209.patch`), le copertine, le cifre bianche nei cerchietti,
@@ -106,7 +99,24 @@ Dal più importante, con lo stato al 12 dicembre (le voci della guida e della le
   cambiando verso proprio su un paragrafo più alto della zona visibile VoiceOver dà il suono di bordo, e si esce con un passo nel verso di
   prima e due nell'altro. Cinque strade provate col VoiceOver vero e nessuna tenuta (sono scritte nel commento di
   `ContinuousReadingView.revealTheNextElementBeyondATallOne`); la prova d'interfaccia scrive l'attesa del § 2.2 come errore previsto.
-  Una cura che regga va pensata da capo, con un elenco stabile degli elementi della collezione: un giro suo, se il maintainer lo vuole.
+  **Deciso il 20 dicembre**: un giro suo, dopo il test esterno, che metta un elenco stabile degli elementi della collezione al posto delle
+  celle che nascono e muoiono, misurato col VoiceOver vero; fino ad allora resta il limite documentato, scritto anche nel «Cosa testare»
+  degli esterni col modo di uscirne.
+- **Gli ultimi residui della decisione 42** (decisi il 20 dicembre; un giro solo con due parti, perché l'argomento e i controlli sono gli
+  stessi). Nei documenti: le coordinate bibliografiche dei campioni fuori dal banco si riducono al tipo e all'anno (per esempio «la
+  rivista del 2024», «il volume del 1977»: niente fascicolo, numero di volume né pagine), e la nota in testa ai 28 documenti cambia con
+  loro; la sigla del massimatore dei campioni MM (nel `CLAUDE.md`, nell'analisi delle massime e nel commento in testa al plugin; il parser
+  non la usa) diventa una forma inventata della stessa forma; nell'archivio i titoli brevi delle voci EdD diventano «la voce del ANNO», e
+  la nota in testa all'archivio lo aggiunge; la sentinella DPC (l'inizio d'una nota d'un volume, un numero e un cognome con la particella
+  minuscola) in `docs/ULTRAFOCUS_INBOX.md` e nell'archivio diventa una forma inventata della stessa forma. Nell'app, solo commenti e
+  messaggi delle prove: la stessa sentinella nei commenti di `Granularity.swift` e `NoteBinding.swift`; le forme brevi d'una parola che
+  nominano un volume (circa 85 righe, per esempio «Estratto» e «Lezioni») diventano sigle, verificate con le prove dell'app e di
+  ScaboCore; restano i nomi nel codice (per esempio `isEstrattoChrome`) e le citazioni inventate nei dati di prova. Con i controlli della
+  pipeline per il commento del plugin, il controllo del testo dei volumi e una revisione.
+- **«Ascolta» sul Mac** (deciso il 20 dicembre): tutto il turno conta come chiesto, così una frase che vale solo per chi l'ha chiesta (per
+  esempio «Questa è una nota», con la lettura ferma sulla nota da un'altra finestra) non si salta più quando davanti c'è un'altra frase,
+  come «Riprendiamo» tornando all'app; su iPhone e iPad «Ripeti» resta com'è. Nel prossimo giro che tocca la guida, provato col banco del
+  riquadro; quando si fa, lo scrive anche LAYER2 (decisione 47).
 - **Una spiegazione di troppo nel passo dello scrub** (dal 19 dicembre; rilievo minore m2-bis della seconda revisione): la spiegazione detta al
   posto dei contenitori il motore la conta (nel suo riposo di 20 secondi non accoda niente), ma la sua voce resta nella coda del motore, e al
   secondo errore la regola la rimette davanti all'istruzione: fino a tre spiegazioni nel passo (nella scena delle prove: a 3,6, 21,7 e 68 s).
@@ -129,17 +139,23 @@ Dal più importante, con lo stato al 12 dicembre (le voci della guida e della le
   nella regola, X03; il giudice ritoccato, G3, toglie i falsi allarmi che la cura faceva scattare: conta come dovuta la spiegazione solo
   quando il motore la mette in coda davvero).
 - Chiusi il 20 dicembre (sezione 8, manutenzione): il rilievo di contrasto occasionale della finestra «Modelli e officina» del Mac (il
-  puntatore del mouse sopra il testo misurato; ora le prove lo spostano fuori dalla finestra prima di ogni audit, e c'è una prova sorella a
-  quattro altezze con le riaperture); i tre `contentEdgeInsets`, coi pulsanti rifatti con `UIButton.Configuration` e lo stesso aspetto; i
-  residui della decisione 42.
-- **I pulsanti rifatti con `UIButton.Configuration`** (dal 20 dicembre, rilievi minori delle revisioni della manutenzione): il ritaglio ai
-  bordi (`clipsToBounds`) serve solo ai pulsanti della barra della vista divisa, schiacciati col testo molto grande, ma vale anche per le
-  etichette e le parole della sottolineatura, dove può costare un disegno fuori schermo per box (non misurato): la cura è spostarlo in
-  `SplitBar.textButton`, in un giro con le sue reti; premendo un'etichetta il titolo ora si attenua un attimo (prima no); in Split View la
-  barra stretta tronca i pulsanti schiacciati con «S…» invece di «…».
+  puntatore del mouse sopra il testo misurato; ora le prove lo spostano fuori da tutte le finestre dell'app prima di ogni audit, e c'è una
+  prova sorella a quattro altezze con le riaperture); i tre `contentEdgeInsets`, coi pulsanti rifatti con `UIButton.Configuration` e lo
+  stesso aspetto, salvo quattro piccole differenze (la voce dei pulsanti, sotto); i residui della decisione 42 (gli ultimi, decisi il 20
+  dicembre, sono una voce sopra).
+- **I pulsanti rifatti con `UIButton.Configuration`** (dal 20 dicembre, rilievi minori delle revisioni della manutenzione; deciso il 20
+  dicembre): si cura solo l'attenuazione del titolo premendo un'etichetta (prima non c'era), perché il titolo resti com'era in ogni
+  stato; il modo va provato, per esempio fissando il colore del titolo in ogni stato. Il ritaglio ai bordi (`clipsToBounds`) serve solo
+  ai pulsanti della barra della vista divisa, schiacciati col testo molto grande, ma vale anche per le etichette e le parole della
+  sottolineatura, dove può costare un disegno fuori schermo per box (non misurato): passa in `SplitBar.textButton`. Le altre differenze si
+  accettano: il testo mezzo punto più in alto, la smussatura agli angoli della barra (un livello su 255), e in Split View la barra stretta
+  che tronca i pulsanti schiacciati con «S…» invece di «…». Nello stesso giro, che tocca il codice dell'app e vuole le sue reti, si guarda
+  a schermo **il bordo delle etichette spente** (di prima, dalla prima revisione della manutenzione): il suo colore
+  (`UIColor.separator.cgColor` in `TagGridView.swift`) si fissa quando l'etichetta nasce o cambia stato e non segue i cambi di tema, e col
+  sistema chiaro e l'app scura sparirebbe quasi (dedotto, non visto); se c'è, si cura lì.
 - **Gli avvisi del compilatore nelle prove dell'iPad** (misurati il 20 dicembre, di prima): 28 in sette file di `ScaboAppTests` (soprattutto
   `UIWindow(frame:)`, deprecato con iOS 26: le prove possono creare le finestre dalla scena), più quattro note del compilatore C sui pacchetti
-  compilati per il simulatore. Il codice dell'app non ne ha più.
+  compilati per il simulatore. Il codice dell'app non ne ha più; la manutenzione voleva l'iPad senza avvisi, e per le prove resta da fare.
 - **Misure sull'iPad A14**: tempo e memoria del disegno delle pagine col testo chiaro.
 - **Gli attrezzi del laboratorio** con un sistema minimo più basso, da portare a 26 quando servono; le catture di prima del 9 dicembre
   senza sfondi (solo per gli strumenti che le riusano).
@@ -227,6 +243,11 @@ Queste sono le regole di lavoro venute dai giri, com'erano nel CARRYOVER 2.84 (l
   dal carico medio (che su macOS conta anche i thread in coda e sale a ondate quando altri avviano simulatori); nel giro del 12
   dicembre le parti pesanti partivano dopo due misure consecutive, distanti dieci minuti, ciascuna con 40 % o più di processore
   libero e la memoria normale (strumento del laboratorio `giro_manutenzione_20261212_652d323/strumenti/misura_carico.sh`).
+- **Chi decide che cosa (2026-12-20).** Le scelte tecniche e di dettaglio dentro il perimetro d'un giro le prende chi lavora, e il
+  referto le scrive come decisioni prese, col motivo. Al maintainer si portano solo le decisioni di prodotto e ciò che costa o può fare
+  danni: crediti oltre il tetto, cancellazioni, invii agli esterni, eccezioni alle regole. Per i giri questa regola supera quella del
+  `CLAUDE.md` del repo sulle scelte di disegno («No autonomous decisions on design questions» e «Routine micro-decisions only»); resta il
+  modo di chiedere, quando serve: in prosa, in fondo al messaggio, con le strade e una raccomandazione.
 
 ## 7. La storia: dove sta
 
@@ -392,7 +413,8 @@ interni); dettagli nella sezione 1 e in `docs/RELEASE_TESTFLIGHT.md`. Il laborat
   la guida a turni (`GuideTurnConversation`), e «Ascolta» resta: con VoiceOver la frase si decide quando viene il turno, il riquadro mostra
   ciò che si sentirà premendo «Ascolta», e la frase di un traguardo passato diventa l'istruzione.
 - **L'audio**: 12 frasi (7 nuove, 5 cambiate), stessa voce e stesse impostazioni, **2.526 crediti** (tetto 3.000), controllo automatico: 10
-  pulite, 2 da sentire (un falso allarme noto e il nome dell'app in `fine.riepilogo.prima`). Non le ha ancora sentite nessuno.
+  pulite, 2 da sentire (un falso allarme noto e il nome dell'app in `fine.riepilogo.prima`). Non le ha ancora sentite nessuno: il
+  maintainer le sentirà provando la guida dalla build 73.
 - **La persona a caso** (27.000 guide simulate; `docs/STORICO_MISURE.md` § 18): sulla base 11 casi, sul codice finale nessuno.
 - **Revisioni indipendenti**: quattro passate. Prima, NON PULITA (un rilievo importante, I1: un errore fatto mentre la guida ridice i
   contenitori non si spiegava mai; tre minori). Seconda, NON PULITA: I-A, importante ma di prima del giro (il cambio di verso sul paragrafo
@@ -402,7 +424,8 @@ interni); dettagli nella sezione 1 e in `docs/RELEASE_TESTFLIGHT.md`. Il laborat
   quattro scene del riquadro del Mac (tenuto come lo tiene l'ospite, e confrontato con la voce) sono fra le prove del pacchetto
   (`GuideTurnCaptionTests`): prendono i guasti che sopravvivevano (il riquadro «come se si chiedesse» anche dentro il turno, nel collegamento
   e nel motore; la copia senza la richiesta; il turno non annotato nella regola). Tre frasi di queste note corrette; i due punti difensivi
-  di X03 restano senza una prova; la domanda su «Ascolta» è nella sezione 3. Quattro passate, nel tetto di cinque.
+  di X03 restano senza una prova; la domanda su «Ascolta», decisa il 20 dicembre, è nella sezione 4. Quattro passate, nel tetto di
+  cinque.
 - **Una prova rossa nella suite e verde da sola**: sull'iPad iOS 27 la prova delle risorse visive cadeva dopo quella del testo in orizzontale
   (un rilievo dell'audit sulla didascalia della tabella), perché il seme nuovo dei paragrafi lunghi lasciava il testo al massimo ai test
   dopo. Da sola passa, dopo quella cade, con la cura (ogni seme riparte dalla dimensione del testo di partenza, come già la granularità)
@@ -422,7 +445,7 @@ interni); dettagli nella sezione 1 e in `docs/RELEASE_TESTFLIGHT.md`. Il laborat
   caricamento ha verificato che l'ultima build dell'altra piattaforma non cambiasse. Il «Cosa testare» degli esterni dice in italiano
   semplice che cos'è la guida con la voce e come si riapre dalle Impostazioni, con due limiti noti; la riga superata sulle due frasi
   registrate con la regola della 71 non c'è più.
-- **Domande aperte**: I-A, e «Ascolta» sul Mac (sezione 3).
+- **Domande**: I-A e «Ascolta» sul Mac, decise il 20 dicembre (sezione 4).
 
 ### Manutenzione — 20 dicembre 2026
 
@@ -449,7 +472,8 @@ niente di ciò che l'app legge cambia. Nessuna build: le modifiche entrano nella
   larghezza, l'audit segnala quella descrizione con la stessa cornice del 12 dicembre, 3 volte su 3; negli altri punti provati, mai. Nella
   registrazione del 12 il puntatore stava sopra la scritta; un rilievo uguale del 20, a finestra ferma, è venuto dopo uno scorrimento
   della prova, che porta il puntatore al centro dell'area. (Un'ipotesi intermedia, la finestra che compare mentre l'audit misura, è
-  smentita.) La cura sta nelle prove: prima di ogni audit il puntatore va fuori dalla finestra, anche dopo ogni scorrimento, e la
+  smentita.) La cura sta nelle prove: prima di ogni audit il puntatore va fuori da tutte le finestre dell'app, lontano dai bordi e con
+  un ripiego, anche dopo ogni scorrimento, e la
   finestra deve stare ferma (precauzione); il controllo resta. I controlli sono ora comuni alle due classi di prove d'interfaccia del Mac
   (prima la copia della Home e della lettura era rimasta indietro). Una prova sorella
   (`test_auditAccessibilita_pannello_altezzeDiverseERiaperture`: quattro altezze della finestra, verificate, due riaperture ciascuna) ha
@@ -460,16 +484,21 @@ niente di ciò che l'app legge cambia. Nessuna build: le modifiche entrano nella
 - **I tre `contentEdgeInsets`**: i pulsanti delle etichette, delle parole della sottolineatura e della barra della vista divisa sono
   rifatti con `UIButton.Configuration` (`UIButton+ScaboConfiguration.swift`), con l'aspetto di prima: fotografie prima e dopo in chiaro e
   in scuro, a testo normale e molto grande, misure identiche 16 su 16 e la stessa tabella dell'accessibilità (etichette, tratti,
-  cornici); restano differenze di mezzo punto nella posizione del testo e di smussatura, e un pulsante già schiacciato a testo molto
-  grande mostra «S…» invece di «…». Nel codice dell'app dell'iPad e dei suoi pacchetti non resta nessun avviso del compilatore (campo,
-  compilazione della suite); ne restano 28, di prima, nelle sole prove (sezione 4).
-- **Revisioni indipendenti**: tre passate sul codice (il tetto) e due sui documenti. Nessun rilievo importante resta aperto nel codice.
+  cornici); restano differenze di mezzo punto nella posizione del testo e di smussatura (nella barra, fra 192 e 240 pixel diversi al più
+  di un livello su 255), un pulsante già schiacciato a testo molto grande mostra «S…» invece di «…», e premendo un'etichetta il titolo si
+  attenua un attimo (prima no). La prima revisione chiedeva di far decidere queste differenze al maintainer, perché il brief voleva lo
+  stesso aspetto: decise il 20 dicembre (sezione 4). Nel codice dell'app dell'iPad e dei suoi pacchetti non resta nessun avviso del
+  compilatore (campo, compilazione della suite); ne restano 28, di prima, nelle sole prove (sezione 4): il brief voleva l'iPad senza
+  avvisi, e per le prove il requisito non è soddisfatto.
+- **Revisioni indipendenti**: tre passate sul codice (il tetto) e due sui documenti, **nessuna pulita**: il tetto è arrivato con rilievi
+  minori ancora nuovi nel codice. Nessun rilievo importante resta aperto nel codice.
   Curati: la copia vecchia dei controlli nelle prove della Home e della lettura (ora comuni), il punto del parcheggio che guardava solo la
   finestra in primo piano (ora tutte le finestre dell'app, lontano dai bordi, con un ripiego), il ricontrollo del puntatore prima
   dell'audit, la prova a più altezze che mette apposta il puntatore nel punto che fa scattare il rilievo e verifica che il parcheggio lo
   tolga, le verifiche di ciò che VoiceOver leggerà nei pulsanti, la prova del testo cambiato a finestra aperta (ogni pulsante deve
-  crescere). Nei documenti, tre giri di residui della decisione 42 sfuggiti (fascicoli, titoli di v11, v14, v16, v21, v26, v37 e v03 nei
-  documenti, nei commenti dell'app e nella pipeline). Residui minori nella sezione 4 e domande nella sezione 3.
+  crescere). Nei documenti, le due passate hanno trovato residui della decisione 42 sfuggiti alla prima ricerca (fascicoli, titoli di
+  v11, v14, v16, v21, v26, v37 e v03 nei documenti, nei commenti dell'app e nella pipeline), tutti curati; i tre importanti nuovi
+  dell'ultima passata non sono più stati rivisti (il tetto). Residui minori e domande, decise il 20 dicembre, nella sezione 4.
 - **Reti sul codice dell'app finale** (`4e01e68`; dopo, solo commenti e prove, rifatte sul codice finale): generazioni (52 letture su 52
   identiche su iOS 26.5 e 27, identità al byte 104 su 104 per generazione, risorse visive 52 su 52), annotazioni (52 su 52, nessuna riga
   rossa), cure mirate, parlato con la vista vera dell'iPad (192 su 192 al byte, 630.124 elementi), vista del Mac, confronto iPad-Mac (192
@@ -487,9 +516,20 @@ niente di ciò che l'app legge cambia. Nessuna build: le modifiche entrano nella
 - **Il disco** (campo, con lo strumento di capacità del giro della mappa del disco): spazio disponibile vero 163,07 GB all'inizio
   (01:25), 146,28 GB dopo le reti (le loro uscite restano), **159,13 GB dopo la pulizia: 12,85 GB liberati**, togliendo solo
   compilazioni intermedie dei giri di ScaboPDF fuori dai laboratori (17 cartelle di compilazione nello scratchpad della sessione e la
-  DerivedData di ScaboPDF). Restano gli archivi delle build, i dati di misura, i laboratori, e ciò che è di altri progetti o condiviso
-  (gli altri scratchpad non riconoscibili come di ScaboPDF, i simulatori coi nomi generici, le cache comuni di Xcode). Nei laboratori
-  niente è stato tolto: in `INDICE_LABORATORI.md` le proposte di pulizia hanno le dimensioni di oggi (40,2 GB senza il kit dell'arbitro,
-  74,5 col kit; fra queste 12,8 GB di cartelle di compilazione nei laboratori che le reti non usano).
+  DerivedData di ScaboPDF). Alla fine 159,43 GB, 3,64 GB meno dell'inizio: circa 2 GB sono il laboratorio della manutenzione con le
+  uscite delle reti, il resto non è attribuito. Restano gli archivi delle build, i dati di misura, i laboratori, e ciò che è di altri
+  progetti o condiviso (gli altri scratchpad non riconoscibili come di ScaboPDF, i simulatori coi nomi generici, le cache comuni di Xcode).
+  Nessun simulatore tolto: quelli creati dai giri e non usati dalle reti non si riconoscono, e i quattro delle reti restano. Nei
+  laboratori niente è stato tolto: in `INDICE_LABORATORI.md` le proposte di pulizia hanno le dimensioni di oggi (40,2 GB senza il kit
+  dell'arbitro, 74,5 col kit; fra queste 12,8 GB di cartelle di compilazione nei laboratori che le reti non usano).
 - **L'ordine dei documenti**: CARRYOVER 3.4, INDICE, README (era fermo al 12 dicembre: build 70 e 7), LAYER2 (la decisione 42 con le
   risposte), l'indice dei laboratori; RELEASE_TESTFLIGHT già vero dopo il giro della guida.
+
+### Decisioni — 20 dicembre 2026
+
+Dopo la manutenzione il maintainer ha affidato a chi lavora le nove domande dei due giri, decise come raccomandato (quella sulle dodici
+frasi non serve: proverà la guida dalla build 73), e ha dato la regola «Chi decide che cosa» (sezione 6). Le decisioni stanno nella
+sezione 4 e, col motivo, in fondo ai due referti (`giro_guida_chiusura_20261219_27d39e9/REFERTO.md`,
+`giro_manutenzione_20261220_35fced7/REFERTO.md`). Il referto della manutenzione e il suo blocco qui sopra sono stati completati dove
+dicevano meno del diario e delle revisioni: nessuna passata pulita, l'attenuazione fra le differenze dei pulsanti, gli avvisi rimasti
+nelle prove, il bilancio del disco, il bordo delle etichette spente. Nessun codice cambiato e nessun lavoro nuovo avviato.
