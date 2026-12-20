@@ -93,7 +93,7 @@ Legenda: **R** riusabile così com'è (ScaboCore o file senza UIKit che compila 
 | Navigazione per intestazioni e Consultazione Rapida | `QuickConsultTree` (ScaboCore) + `QuickConsultView.swift` | modello **R**, vista **S** | 1 file | 1 |
 | Note (aggancio, regimi acustici, differimento) | ScaboCore + resa in `ContinuousReadingView` | logica **R**, resa **S** (con la lettura) | | incluso sopra |
 | Segnalibri, tag, sottolineature | `LibraryStore` (ScaboCore) + `BookmarkEditorViewController`, `BookmarksWindowViewController`, `GlobalBookmarksViewController`, `TagGridView`, `TagsScreenViewController`, `UnderlineSelectionViewController` | modello **R**, 6 viste **S** (~1.200 righe) | | 2 |
-| Impostazioni e temi | `Preferences`, `ThemeResolution`, `ReadingStyle` (ScaboCore) + `SettingsViewController`, `FirstOpenThemeChooserViewController`, `ReadingAppearance`, `MotionPreferences` | modello **R** (lo scheletro riusa già `KeyValueStore`), viste **S** | | 1 |
+| Impostazioni e temi | `Preferences`, `ReadingStyle`, dal 20 dicembre 2026 `Atmosphere` (ScaboCore) + `SettingsViewController`, `FirstOpenThemeChooserViewController`, `ReadingAppearance`, `MotionPreferences` | modello **R** (lo scheletro riusa già `KeyValueStore`), viste **S** | | 1 |
 | Segnali audio (earcon) | `AudioSignals.swift` | **A** — unico file dei 6 non-UIKit che NON compila per macOS: 6 errori, tutti su `AVAudioSession` (righe 144-146); il resto (catalogo, player) è portabile | 1 file | 0,2 |
 | Split screen iPad | `SplitScreenViewController`, `SplitBar`, `Split` (ScaboCore) | **N** per l'officina; su Mac si tradurrebbe in due finestre | | 1–2 |
 | Ricerca | `SearchViewController` | **S** (modello in ScaboCore) | 1 file | 0,5 |

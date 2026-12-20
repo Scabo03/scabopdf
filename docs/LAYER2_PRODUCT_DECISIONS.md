@@ -1,8 +1,8 @@
 # ScaboPDF Layer 2 — Decisioni di prodotto
 
 > **Nota del 12 dicembre 2026.** La testata qui sotto è quella della versione 0.4 di maggio 2026 e resta per storia. Da allora il
-> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 47 (14
-> dicembre 2026, § 12.16; aggiornata il 15 e il 19 dicembre); l'app è in Swift e UIKit, per iPad e per Mac; `SPECS.md` e `ARCHITECTURE.md` sono storici e lo stato del
+> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 48 (20
+> dicembre 2026, § 12.16); l'app è in Swift e UIKit, per iPad e per Mac; `ARCHITECTURE.md` e `SPECS.md` sono storici (salvo `SPECS.md` § A, l'identità visiva, riscritto il 20 dicembre) e lo stato del
 > progetto sta in `CARRYOVER.md` (la mappa dei documenti è `INDICE.md`).
 >
 > Versione 0.4 (sessione fulcro 10, maggio 2026 — aggiunta sezione Libreria, organizzazione e importazione)
@@ -2053,6 +2053,37 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     una voce di sistema segnaposto, il secondo con l'audio definitivo: 127 frasi, circa 23 minuti di voce, 9,1 MB in AAC mono a 48 kbit/s.
     Con VoiceOver la guida non propone la sottolineatura, perché con VoiceOver le sottolineature non si offrono (§ 6): il maintainer l'ha
     confermato il 14 dicembre (basta la frase della conferma del segnalibro); sul Mac i turni con «Ascolta» restano.]*
+48. **L'aspetto dell'app si rinnova: tre atmosfere, decorazioni, pulsanti pieni.** *20 dicembre 2026*, dal brief del giro «overhaul
+    grafico, prima tappa: l'atmosfera Elettrico». Da austero l'aspetto diventa ricco e rifinito; il carattere resta accademico e serio. Al
+    livello pieno le decorazioni sono marcate e decise, a quello intermedio più sobrie e discrete. Niente di infantile, bizzarro,
+    stroboscopico o pacchiano. Le regole:
+    - **tre atmosfere**, ognuna con la sua tavolozza e il suo linguaggio decorativo. *Elettrico*: tantissimi frammenti piccolissimi e
+      intrecciati, come scintille elettrostatiche, con piccole scariche e motivi a fulmine a catena. *Acido*: linee, curve, sagome gassose
+      e fumose, filamenti e segni alchemici. *Ambra*: aurora e nebbie, intrecci di colori contrastanti in nastri, reticoli o eliche come il
+      DNA;
+    - **vale per tutti i temi e i preset, chiari compresi**: molti ipovedenti non soffrono il bagliore, anzi vogliono contrasti netti;
+    - **nella schermata iniziale si può calcare la mano**: decorazioni ai bordi, fra le sezioni e anche al centro, sempre nascoste a
+      VoiceOver;
+    - **conta la visibilità delle forme, non solo il contrasto del testo**. Un pulsante pieno e colorato si trova meglio di una scritta su un
+      fondo uguale alla pagina: i pulsanti pieni sono la strada principale, quelli col solo contorno una scelta;
+    - **nella vista di lettura il contenitore del testo non ha nessuna decorazione**, e non ci sono animazioni, a nessun livello. La barra
+      degli strumenti ha i tasti pieni o col solo contorno, nella tavolozza e nel carattere dell'atmosfera;
+    - **le animazioni solo col livello pieno**: semplici, toccano quasi solo la luminosità delle decorazioni che ci sono già e aggiungono
+      pochissimo di visivo; lente, graduali, delicate, eleganti. Ogni atmosfera ha la sua, o una manciata. Niente oggetti che compaiono e
+      spariscono, niente di improvviso o intermittente;
+    - **i tasti pieni hanno un po' di variabilità** alla maniera del Liquid Glass, poca, legata alle impostazioni di sistema del Liquid Glass
+      e della trasparenza;
+    - **nelle Impostazioni una parte per personalizzare l'aspetto**: l'atmosfera, la quantità di decorazioni (piene, discrete, nessuna), i
+      pulsanti (pieni o col solo contorno), la luminosità del testo (per chi viene abbagliato e per chi vuole il massimo stacco). Il tema
+      c'è già nei preset. Una voce compare solo quando ha una scelta vera;
+    - i disegni preparati con Claude Design sono solo ispirazione: non si copiano e non si usano per intero.
+    Le regole visive complete sono in `SPECS.md` § A (riscritto lo stesso giorno), gli assi e la tecnica in
+    `DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 9. *[Attuazione, prima tappa (20-21 dicembre 2026), laboratorio
+    `giro_overhaul_20261220_df73100`: l'atmosfera Elettrico in ogni tema, la schermata iniziale decorata e animata su iPhone, iPad e Mac, i
+    pulsanti in tutta l'app dell'iPad e nelle finestre principali del Mac, la barra del lettore, le tre voci nuove delle Impostazioni
+    (l'atmosfera non è ancora una voce, perché è unica). Scelte dell'attuazione: ogni tema dà i suoi valori di partenza alle tre voci, e
+    scegliere un tema le riporta lì; il Mac segue il sistema e ha le tre voci, non i temi dell'iPad; mentre si legge un libro la schermata
+    iniziale libera la memoria del suo disegno. Ambra, Acido e le altre schermate nelle tappe successive (CARRYOVER).]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

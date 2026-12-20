@@ -1,25 +1,27 @@
-Build 73 — la guida con la voce
+Build 74 — l'aspetto nuovo, prima parte: l'atmosfera Elettrico
 
-Che cos'è
-ScaboPDF ha una guida con la voce: una visita dell'app su un documento scritto apposta. Dice com'è fatta la schermata principale, fa importare il documento della guida e lo apre, poi fa provare le cose più importanti della lettura: avanzare nel testo, passare ai comandi, cambiare la dimensione del testo, mettere un segnalibro, trovare una nota e tornare al testo, uscire dal documento. Con VoiceOver spiega anche i gesti. La voce è registrata e sta dentro l'app: la guida non usa la rete.
+Che cosa cambia
+ScaboPDF ha un aspetto nuovo. La schermata iniziale è decorata: scintille piccolissime e fulmini a catena lungo i bordi, fra le sezioni e in basso, con una luce che li percorre molto lentamente. I pulsanti ora hanno un fondo pieno e colorato, così si trovano dalla forma prima che dalla scritta. Anche la barra della lettura ha i pulsanti nuovi. Nel testo dei libri non c'è nessuna decorazione, e mentre leggi non si muove niente.
 
-Come si apre
-Al primo avvio dopo l'aggiornamento la guida si propone una volta sola: «Inizia la guida» la comincia, «Non ora» la rimanda. Poi la apri quando vuoi dalle Impostazioni: sezione «Guida di ScaboPDF», pulsante «Apri la guida di ScaboPDF». Puoi chiuderla in ogni momento con «Esci dalla guida». Alla fine, o se esci a metà, scegli se tenere il documento della guida; il resto dell'app torna com'era.
+Che cosa non cambia
+I comandi sono tutti al loro posto, nello stesso ordine. Con VoiceOver senti le stesse parole di prima: le decorazioni VoiceOver non le incontra. Il testo letto dei libri è identico.
 
-Mentre la usi
-- Sotto il testo della frase ci sono due pulsanti: «Ripeti» fa sentire di nuovo l'ultima indicazione, «Esci dalla guida» la chiude.
-- Con VoiceOver, se ti muovi mentre la guida parla, la parola torna a VoiceOver, e la guida riprende quando hai finito.
-- Un gesto sbagliato la guida lo segnala subito, e spiega come rifarlo.
+Le voci nuove
+Nelle Impostazioni, subito dopo «Aspetto della lettura», ci sono tre scelte:
+- «Decorazioni»: piene, discrete o nessuna. Le discrete sono poche e ferme.
+- «Pulsanti»: pieni, o col solo contorno.
+- «Luminosità del testo»: attenuata, se il testo chiaro ti abbaglia; equilibrata; massima, se vuoi il massimo stacco. Vale anche per i libri.
+Ogni tema parte con scelte sue: «Calma», per esempio, parte senza decorazioni e coi pulsanti col contorno. Se cambi tema, le tre scelte tornano come le propone quel tema; poi le cambi come vuoi.
 
-Anche nella lettura
-- Con il testo molto grande, VoiceOver passa da un paragrafo all'altro anche quando un paragrafo è più alto dello schermo.
-- Sull'iPhone girato in orizzontale il testo resta dentro lo schermo.
-- Con VoiceOver, se chiudi con Annulla la finestra di un segnalibro, il cursore torna sul paragrafo da cui l'avevi aperta.
-
-Limiti noti
-- Mentre sfogli con il rotore le azioni di un elemento, o ti muovi nella scelta dei file, VoiceOver non avvisa la guida: una sua frase può coprire quello che VoiceOver sta dicendo.
-- Su un paragrafo più alto dello schermo (con il testo molto grande, o sull'iPhone in orizzontale), se dopo «avanti» fai subito «indietro» VoiceOver può fermarsi lì: un passo avanti e poi due indietro lo sbloccano.
+Le impostazioni del sistema contano sempre
+Le decorazioni si fermano con Riduci movimento, con Attenua luci lampeggianti e col risparmio energetico. Con Riduci trasparenza e Aumenta contrasto i pulsanti sono di un colore solo. Con Aumenta contrasto e con Forme pulsanti hanno anche un bordo.
 
 Da provare
-- Fai la guida dall'inizio alla fine, con VoiceOver e, se puoi, anche senza.
-- Dicci se la voce della guida e VoiceOver si sovrappongono mai, se una frase della guida non corrisponde al punto in cui sei, e se in qualche passo l'attesa ti sembra lunga.
+- Con VoiceOver: la schermata iniziale, le tre voci nuove e la barra della lettura. Dicci se senti qualcosa in più, in meno o in un ordine diverso da prima.
+- Se vedi, anche poco: trovi i pulsanti più in fretta? Le decorazioni ti disturbano, o passano sotto una scritta? Prova i temi e le tre quantità di decorazioni, e dicci quale tieni.
+- Col testo molto grande: dicci se un pulsante o una scritta si taglia.
+- Se hai iOS o iPadOS 27: prova a spostare il cursore del vetro nelle impostazioni del sistema. I pulsanti in alto nella schermata iniziale devono restare leggibili sempre.
+
+Limiti noti
+- È la prima parte. Le altre due atmosfere e le decorazioni delle altre schermate arrivano con le prossime build.
+- Se fai «indietro» subito dopo «avanti» su un paragrafo più alto dello schermo, VoiceOver può fermarsi lì: un passo avanti e poi due indietro lo sbloccano.

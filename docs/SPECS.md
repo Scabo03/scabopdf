@@ -25,44 +25,61 @@
 
 ## A. Identità Visiva e Design System
 
+> **Riscritto il 20 dicembre 2026** (decisione 48, `docs/LAYER2_PRODUCT_DECISIONS.md` § 12.16; giro «overhaul grafico, prima tappa»).
+> Fino alla build 73 dell'iPad e alla 9 del Mac valeva un'identità austera: un tema scuro su nero, accenti fissi, decorazioni quasi
+> nulle, divieto di ombre, di raggi oltre gli 8 punti, di trame, di sfondi non uniformi, di giallo e di animazioni. Quel testo è nella
+> storia di git. La tecnica (assi, precedenze, vetro) sta in `docs/DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 9; i valori dei colori
+> stanno nel codice (`ScaboCore/Atmosphere.swift`), verificati uno per uno dalle prove.
+
 ### A.1 Filosofia visiva
 
-ScaboPDF adotta un'estetica **accademica rifinita**: sobria, densa di contenuto, priva di elementi decorativi superflui. Il riferimento culturale è quello della pubblicazione scientifica e giuridica di qualità — non il minimalismo tech consumista, non il flat design colorato delle app di produttività generiche. Ogni elemento visivo deve giustificare la propria presenza in termini funzionali o di orientamento.
+ScaboPDF è un'app **accademica e ricca**: l'aspetto è curato e decorato, il carattere resta quello della pubblicazione scientifica e
+giuridica di qualità. Al livello pieno le decorazioni sono marcate e decise, a quello intermedio sobrie e discrete, e si possono
+togliere. Non è mai infantile, bizzarra, stroboscopica né pacchiana.
 
-### A.2 Palette cromatica
+Tre principi vengono prima della bellezza:
 
-Il tema predefinito è **scuro ad alto contrasto**, obbligatorio per la modalità di lettura e raccomandato per tutte le schermate dell'app.
+1. **La forma prima della scritta.** Un comando si trova dal suo fondo pieno e colorato, o dal suo contorno, prima ancora di leggerlo.
+   Il contrasto delle forme conta quanto quello del testo.
+2. **Chi ascolta non perde e non sente niente.** Decorazioni e movimento non esistono per VoiceOver, per il Controllo interruttori, per
+   la tastiera. Le parole, l'ordine e i posti dei comandi non cambiano con l'aspetto.
+3. **Il testo dei libri è intoccabile.** Nel contenitore del testo non c'è nessuna decorazione, e nella vista di lettura non si muove
+   niente, a nessun livello.
 
-**Colori di sfondo:**
+### A.2 Le atmosfere e la palette
 
-| Ruolo | Colore | Hex |
-|-------|--------|-----|
-| Sfondo primario (pagina) | Nero profondo | `#0A0A0A` |
-| Sfondo secondario (card, pannelli) | Nero caldo | `#141414` |
-| Sfondo terziario (elementi rientrati) | Antracite | `#1E1E1E` |
-| Separatori e bordi | Grigio carbone | `#2A2A2A` |
+L'aspetto è un'**atmosfera**: una tavolozza e un linguaggio decorativo. Sono tre; nell'app c'è la prima, le altre arrivano con le tappe
+successive dell'overhaul.
 
-**Colori di testo:**
+| Atmosfera | Linguaggio decorativo | Stato |
+|---|---|---|
+| **Elettrico** | Tantissimi frammenti piccolissimi e intrecciati, come scintille elettrostatiche, con piccole scariche e fulmini a catena | nell'app dalla prima tappa |
+| **Ambra** | Aurora e nebbie, intrecci di colori contrastanti in nastri, reticoli o eliche come il DNA | tappa successiva |
+| **Acido** | Linee, curve, sagome gassose e fumose, filamenti e segni alchemici | tappa successiva |
 
-| Ruolo | Colore | Hex |
-|-------|--------|-----|
-| Testo primario (corpo) | Grigio chiaro caldo | `#E0E0D8` |
-| Testo secondario (label, didascalie) | Grigio medio | `#8A8A82` |
-| Testo disabilitato | Grigio scuro | `#4A4A44` |
+Ogni atmosfera ha una tavolozza per ciascuna delle **cinque famiglie di sfondo**. I temi restano così riconoscibili da un'atmosfera
+all'altra: la crema di Comfort resta crema, il nero di Ipovisione resta nero.
 
-> **Esclusi categoricamente:** bianco puro (`#FFFFFF`) e giallo in qualsiasi tonalità. Entrambi producono abbaglio su sfondo scuro e sono incompatibili con l'estetica definita.
+| Famiglia | Quando | Elettrico: fondo, riquadro, testo, tasto pieno |
+|---|---|---|
+| Notte | «Scuro ad alto contrasto», e «Segui il sistema» col sistema scuro | `#070B21`, `#10173B`, `#E3E8FA`, `#1FD2F0` |
+| Nero | «Contrasto massimo», e Aumenta contrasto sugli scuri | `#000000`, `#0A0F28`, `#F1F4FF`, `#37E0FB` |
+| Bruma | «Segui il sistema» col sistema chiaro | `#F1F5FF`, `#FCFDFF`, `#0D1233`, `#0C4AD6` |
+| Crema | «Chiaro e caldo» | `#F5F2EB`, `#FBF9F4`, `#191C2B`, `#1B4BBB` |
+| Calma | «Calma, poche distrazioni» | `#10131D`, `#191E2C`, `#D6DAE6`, `#8FC6D6` |
 
-**Colori di accento (vividi, non chiari):**
+Il testo ha tre luminosità (attenuata, equilibrata, massima): il bianco e il nero puri sono ammessi, ma solo come luminosità massima,
+che è una scelta della persona, di Ipovisione o di Aumenta contrasto. I colori dei ruoli della lettura (titoli, rimandi, modifiche, parti
+procedurali, note) cambiano con la famiglia e restano distinguibili anche con le tre forme comuni di daltonismo. Con «Senza colore»
+accenti, tasti e decorazioni prendono i toni del testo.
 
-| Ruolo | Colore | Nome | Hex |
-|-------|--------|------|-----|
-| Intestazioni articolo, titoli principali | Verde smeraldo | Emerald | `#1DB87A` |
-| Link, controlli interattivi, selezione | Blu elettrico | Electric Blue | `#1A7FE8` |
-| Avvisi, elementi critici, note significative | Rosso rubino | Ruby | `#C0392B` |
-| Elementi procedurali, chiavi | Oro antico | Antique Gold | `#B8922A` |
-| Testo note brevi, annotazioni | Acciaio azzurro | Steel Blue | `#4A8FA8` |
+**Le soglie**, provate su ogni combinazione di famiglia, luminosità, Aumenta contrasto e «Senza colore»:
 
-Questi colori sono **saturi e profondi**, non pastello, non fluorescenti. Devono mantenere leggibilità su sfondo `#0A0A0A` con un rapporto di contrasto minimo WCAG AA (4.5:1 per testo normale, 3:1 per testo grande).
+- testo e scritte sui tasti: almeno 4,5 a 1. Nel tema a contrasto massimo, 7 a 1 per tutto, colori dei ruoli compresi; con Aumenta
+  contrasto, 7 a 1 per testo e scritte sui tasti (sui fondi chiari i colori dei ruoli restano sopra 5 a 1);
+- forma e bordo dei comandi, indicatore del fuoco: almeno 3 a 1;
+- i tasti sopra le decorazioni si misurano nel caso peggiore: vetro del tutto trasparente, con dietro il nero, il bianco, il fondo, il
+  riquadro e ogni tono delle decorazioni. Dove la scritta non reggerebbe, il tasto prende più colore.
 
 ### A.3 Tipografia
 
@@ -77,35 +94,61 @@ Questi colori sono **saturi e profondi**, non pastello, non fluorescenti. Devono
 
 Uso esclusivo di font di sistema Apple per garantire la massima compatibilità con VoiceOver e le preferenze di accessibilità dell'utente (Dynamic Type).
 
-### A.4 Elementi decorativi
+### A.4 Decorazioni, pulsanti e movimento
 
-L'app ammette **decorazioni minime e sobrie** nei seguenti limiti:
+**Le decorazioni.**
 
-- Sottili linee di separazione (`1pt`, colore `#2A2A2A`) tra sezioni
-- Banner colorati a tutta larghezza per intestazioni di sezione (altezza massima `4pt` come accento laterale sinistro, non come blocco pieno)
-- Piccole icone SF Symbols monocromatiche nei colori di accento, mai decorative, sempre funzionali
-- Lievi gradienti di sfondo (`#0A0A0A` → `#141414`) solo nei pannelli di intestazione documento
+- Tre quantità: **piene** (marcate e decise), **discrete** (pochi segni sottili e fermi), **nessuna**.
+- Vivono nelle schermate, soprattutto in quella iniziale: ai bordi, fra le sezioni e anche al centro. Nella vista di lettura c'è solo un
+  filo fermo sotto la barra degli strumenti, fuori dal contenitore del testo.
+- Non passano mai sotto una scritta, e lasciano una **zona calma** intorno a ogni scritta e a ogni comando.
+- Non somigliano mai a un comando, e non portano mai un'informazione.
+- Sono una cosa sola, disegnata con un seme fisso: la schermata di oggi è uguale a quella di domani.
 
-**Vietati categoricamente:**
-- Ombre elaborate o blur decorativi
-- Animazioni di ingresso o transizioni vistose
-- Icone illustrate o emoji nell'interfaccia
-- Bordi arrotondati eccessivi (raggio massimo `8pt`)
-- Pattern, texture o sfondi non uniformi
-- Qualsiasi elemento che evochi l'estetica "gaming" o "app consumer"
+**I pulsanti.**
+
+- **Pieni**, la strada principale: un fondo colorato con un po' di variabilità, poca (un angolo che sfuma verso un tono più chiaro). Dove
+  dietro c'è qualcosa, dietro la lastra sta il vetro di sistema, governato dalle impostazioni del Liquid Glass.
+- **Col solo contorno**, una scelta: un bordo di almeno due punti nell'accento, la scritta nel colore del testo.
+- Con Riduci trasparenza e con Aumenta contrasto il fondo è di un colore solo; con Aumenta contrasto e con Forme pulsanti c'è anche il
+  bordo.
+- L'area che si tocca resta di almeno 44 punti; la forma può starci dentro. Angoli arrotondati fra 10 e 14 punti.
+
+**Il movimento.**
+
+- Solo col livello pieno, solo fuori dalla vista di lettura. Tocca quasi solo la **luminosità** di decorazioni che ci sono già: niente
+  compare, niente sparisce, niente si sposta.
+- È lento e graduale. Elettrico: una luce percorre i fulmini in undici secondi, le scintille respirano in diciassette, gli aloni in
+  ventitré. Nessun lampo (WCAG 2.3.1): la luminosità di un punto cambia in secondi, non in frazioni di secondo.
+- Si ferma con Riduci movimento, con Attenua luci lampeggianti, col risparmio energetico, col dispositivo caldo, quando l'app non è in
+  primo piano e quando la schermata è coperta.
+
+**Restano esclusi:** lampi e luci intermittenti; oggetti che entrano, escono o attraversano la schermata; transizioni vistose; icone
+illustrate ed emoji nell'interfaccia; trame sotto il testo; qualunque decorazione dentro un libro.
 
 ### A.5 Icona dell'app
 
 L'icona deve rispettare la stessa palette: sfondo nero profondo, lettera o simbolo in verde smeraldo o blu elettrico, tipografia bold e pulita. Nessun gradiente elaborato, nessun effetto tridimensionale. L'impressione deve essere quella di un timbro o di un colophon editoriale.
 
-### A.6 Temi alternativi
+(Dal 20 dicembre 2026 l'icona resta com'è; un'eventuale icona nella tavolozza delle atmosfere è una proposta per il maintainer.)
 
-Oltre al tema scuro predefinito, l'app offre:
+### A.6 I temi e le scelte della persona
 
-- **Tema chiaro accademico:** sfondo avorio (`#F5F2EB`), testo antracite (`#1A1A1A`), stessi colori di accento su sfondo chiaro con contrasto verificato
-- **Tema alto contrasto sistema:** rispetta automaticamente le impostazioni di accessibilità iOS (Increase Contrast, Differentiate Without Color)
+Su iPhone e iPad il tema si sceglie al primo avvio e nelle Impostazioni: «Segui il sistema», «Scuro ad alto contrasto», «Chiaro e caldo»,
+«Testo grande, contrasto massimo», «Calma, poche distrazioni». Ogni tema dà un **punto di partenza** alle tre scelte dell'aspetto, che poi
+si cambiano una per una:
 
-La selezione del tema non altera mai la struttura semantica dell'interfaccia né il comportamento di VoiceOver.
+| Tema | Decorazioni | Pulsanti | Luminosità del testo |
+|---|---|---|---|
+| Segui il sistema | Piene | Pieni | Equilibrata |
+| Scuro ad alto contrasto | Piene | Pieni | Equilibrata |
+| Chiaro e caldo | Discrete | Pieni | Equilibrata |
+| Testo grande, contrasto massimo | Discrete | Pieni | Massima |
+| Calma, poche distrazioni | Nessuna | Solo contorno | Attenuata |
+
+Sul Mac l'app segue il sistema e ha le stesse tre scelte. Le impostazioni di accessibilità del sistema valgono sempre sopra ogni scelta.
+
+Nessuna scelta dell'aspetto altera la struttura dell'interfaccia, l'ordine e il posto dei comandi o il comportamento di VoiceOver.
 
 ---
 

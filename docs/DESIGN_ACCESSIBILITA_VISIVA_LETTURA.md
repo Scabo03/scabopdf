@@ -492,3 +492,77 @@ intero: `ResolvedReadingStyle` in `ScaboCore`, cablaggio delle palette e delle l
 sui due percorsi di invalidazione già provati, l'interruttore «Fonte dell'aspetto»
 con la precedenza del § 2, il pannello accessibile del § 6, e la passata di
 conformità WCAG AA del § 7.
+
+---
+
+## 9. Le atmosfere: gli assi nuovi (decisione 48, 20 dicembre 2026)
+
+Scritto a cose fatte, con la prima tappa dell'overhaul grafico. Le regole visive stanno in `SPECS.md` § A, le decisioni del maintainer in
+`LAYER2_PRODUCT_DECISIONS.md` § 12.16 (48). Qui sta come si innestano nel disegno di sopra, che resta valido: preset esclusivi × assi
+combinabili, la Fonte dell'aspetto del § 2, la verità sui filtri del § 3, la clausola di non degrado del § 5.3.
+
+### 9.1 Gli assi
+
+| Asse | Valori | Chiave | Dove agisce |
+|---|---|---|---|
+| Atmosfera | Elettrico (poi Ambra, Acido) | nessuna, finché è una sola | tavolozza, linguaggio delle decorazioni |
+| Decorazioni | piene, discrete, nessuna | `@scabopdf/appearance/decorations` | schermata iniziale; filo sotto la barra del lettore |
+| Pulsanti | pieni, solo contorno | `@scabopdf/appearance/buttons` | tutta l'app |
+| Luminosità del testo | attenuata, equilibrata, massima | `@scabopdf/appearance/textBrightness` | tutta l'app, libri compresi |
+
+Non ci sono doppioni con gli assi del § 4.2: la spaziatura, la dimensione, il colore («Senza colore»), la guida di lettura restano quelli.
+«Senza colore» e la Scala di grigi valgono anche per tasti e decorazioni.
+
+**Una scelta non fatta resta non fatta.** La chiave vuota vuol dire «come parte il tema» (`AppearanceAxes.startingPoint`; la
+tabella è in SPECS § A.6). Chi ha già l'app riceve l'aspetto nuovo del suo tema senza che l'app scriva una preferenza al suo posto;
+scegliere un tema azzera i tre assi, come il preset già faceva con la spaziatura.
+
+**Dal tema allo sfondo.** Il preset e la Fonte scelgono una delle cinque famiglie di sfondo (`PaletteFamily.resolve`), l'atmosfera dà la
+tavolozza di quella famiglia. La regola del § 2.3 resta: Aumenta contrasto porta gli scuri al nero, e sui chiari tiene lo sfondo e
+rinforza testo e bordi; porta sempre la luminosità al massimo.
+
+### 9.2 Come l'aspetto arriva alle viste
+
+- **iPhone e iPad.** Un tratto su misura (`ScaboAppearanceTrait`) sulla finestra porta l'aspetto risolto; i colori dell'app sono colori
+  dinamici che lo leggono. Una scelta cambia un valore solo: si ridisegna tutto, non si ricarica nessuna lista, il fuoco di VoiceOver non
+  si muove.
+- **Mac.** Le viste leggono lo stesso aspetto risolto (`AspettoMac`) e si aggiornano con una notifica, con i cambi di chiaro e scuro e con
+  le impostazioni di accessibilità di macOS.
+- **La lettura** riceve i colori dallo stile risolto del § 5.1, come prima: nessuna vista, nessuna misura e nessuna stringa in più.
+
+### 9.3 Il tasto pieno e il vetro
+
+Il cursore del Liquid Glass di iOS, iPadOS e macOS 27 **non si può leggere** con un'interfaccia pubblica; Riduci trasparenza e Aumenta
+contrasto sì. Quindi il contrasto non si può correggere a posteriori: si garantisce per costruzione. Davanti al vetro di sistema
+(`UIGlassEffect`) sta una lastra colorata, coperta all'88 % o quanto basta perché la scritta stia sopra 4,5 a 1 e la forma sopra 3 a 1 con
+**qualunque** cosa dietro: il nero, il bianco, il fondo, i toni delle decorazioni. Il cursore di sistema cambia ciò che traspare in quel
+12 %, mai la leggibilità. Con Riduci trasparenza e Aumenta contrasto niente vetro e tinta unita. Il vetro sta solo dove dietro c'è qualcosa
+(i comandi della schermata iniziale e le intestazioni); nella barra del lettore, nelle righe e sul Mac il fondo è uniforme, e la lastra
+copre del tutto.
+
+### 9.4 Le decorazioni
+
+Il pacchetto `ScaboAtmosphere` è comune a iPad, iPhone e Mac: una scena calcolata da un seme fisso, resa in immagini piccole fuori dal filo
+principale, montata in livelli. Le **zone calme** si ritagliano nel disegno (barra di stato e comandi, scritta del titolo, barra delle
+schede, frasi senza riquadro); le intestazioni che scorrono si portano dietro la loro. Le righe degli elenchi sono opache.
+
+**Il movimento** è un'animazione della sola opacità dei livelli, affidata al motore grafico del sistema, a 8-30 fotogrammi al secondo: il
+filo principale non lavora. Si ferma con Riduci movimento, Attenua luci lampeggianti, risparmio energetico, stato termico alto, app non in
+primo piano, schermata coperta; il tempo dei livelli si ferma dov'è e riparte da lì, senza scatti.
+
+**La memoria.** Un disegno a schermo intero su un iPad costa una ventina di megabyte; quando un libro in lettura copre la schermata iniziale
+si libera, e si rifà al ritorno. La clausola del § 5.3 resta intera: nella lettura non c'è un livello, un byte o un filo in più.
+
+### 9.5 Le impostazioni di sistema, una per una
+
+| Impostazione | Che cosa fa l'app |
+|---|---|
+| Riduci movimento; Attenua luci lampeggianti | decorazioni ferme |
+| Riduci trasparenza | niente vetro, tasti in tinta unita, decorazioni senza aloni |
+| Aumenta contrasto | la promozione di sempre; testo al massimo, tasti in tinta unita col bordo |
+| Forme pulsanti (iOS) | bordo su ogni tasto, più spesso sul contorno |
+| Differenzia senza colore | nessuna informazione dipende dal colore: ciò che è scelto ha una spunta o un segno |
+| Testo in grassetto; dimensione del testo | i caratteri sono quelli di sistema; la barra del lettore va su più righe, i titoli vanno a capo |
+| Inverti colori smart | le decorazioni si invertono col resto: restano nei toni della pagina, e nessuna porta un'informazione |
+| Scala di grigi (iOS) | come «Senza colore» |
+| Aumenta contrasto, Riduci trasparenza, Riduci movimento, Differenzia senza colore (macOS) | come sopra |

@@ -1,19 +1,22 @@
-Nona versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Decima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo
-- La guida con la voce dice ciò che vale quando la ascolti. Con VoiceOver parla a turni, quando premi «Ascolta», e intanto puoi muoverti nel documento: se sei arrivato su una nota e poi sei andato oltre, «Ascolta» non dice più «Questa è una nota», ma ti ripete che cosa cercare; se sei sulla nota, te lo dice.
-- Il testo nella finestra della guida è quello che sentirai premendo «Ascolta»: VoiceOver lo legge prima.
-- La guida si apre dal menu Aiuto, «Guida di ScaboPDF…», o dalle Impostazioni; Comando Opzione G torna alla sua finestra. Senza VoiceOver parla da sé, come prima.
+- L'aspetto: l'atmosfera Elettrico. La schermata iniziale è decorata con scintille piccolissime e fulmini a catena, dietro all'elenco dei libri, con una luce che li percorre molto lentamente. Ogni libro sta su un riquadro pieno, e il libro scelto ha un bordo intorno. «Importa un documento» e «Modelli e officina» sono pulsanti con un fondo colorato: si trovano dalla forma prima che dalla scritta.
+- Nei libri il fondo, il testo e i titoli hanno i colori dell'atmosfera. Nel testo non c'è nessuna decorazione, e mentre leggi non si muove niente.
+- Nelle Impostazioni (Comando virgola), dopo le note, c'è «Aspetto» con tre scelte: «Decorazioni» (piene, discrete, nessuna), «Pulsanti» (pieni o col solo contorno), «Luminosità del testo» (attenuata, equilibrata, massima). Valgono subito, anche nei libri aperti.
+
+Le impostazioni del Mac contano sempre
+L'app segue il chiaro e lo scuro del sistema. Con Aumenta contrasto e Riduci trasparenza i pulsanti sono di un colore solo, e con Aumenta contrasto hanno un bordo e il testo è alla massima luminosità. Con Riduci movimento le decorazioni stanno ferme.
 
 Che cosa non cambia
-- La lettura dei libri e delle scansioni: il testo letto è identico a quello dell'ottava versione, sul nostro banco delle scansioni e dei suoi estratti. I libri già nella libreria restano come sono; le annotazioni non si spostano mai in silenzio.
-- Le legature «ff», «ffi» e «ffl» restano scritte come un segno solo; «Xiaomi lettura pagine» resta una voce provvisoria.
+- VoiceOver: stesse parole, stesso ordine. Le decorazioni VoiceOver non le incontra.
+- La lettura dei libri e delle scansioni, e la guida con la voce.
 
 Che cosa manca ancora
-La ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
+Le finestre «Modelli e officina» e «Diagnostica» hanno ancora l'aspetto di prima. La ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
 
 Da provare per primo
-La guida con VoiceOver: arriva su una nota, poi vai avanti di qualche elemento e premi «Ascolta». Dicci se la frase che senti è giusta per il punto in cui sei, e se la voce si sovrappone mai a VoiceOver.
+Con VoiceOver, la schermata iniziale e le tre scelte nuove nelle Impostazioni: dicci se senti qualcosa in più, in meno o in un ordine diverso da prima. Se vedi, anche poco: le decorazioni ti disturbano? I pulsanti si trovano meglio?
 
 La diagnostica, per le prove
 1. Comando virgola apre le Impostazioni. In fondo, sotto «Per chi sviluppa ScaboPDF», c'è «Mostra la diagnostica nel menu Finestra»: va accesa.
