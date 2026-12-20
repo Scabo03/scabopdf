@@ -7,12 +7,13 @@ comune** (da leggere sempre), **la parte iPad**, **la parte Mac**. Il caricament
 chiede o lo conferma, ogni volta (`CLAUDE.md`, «Commit & push workflow»).
 
 **Stato delle build** (da aggiornare a ogni caricamento, insieme alla riga di stato del CARRYOVER):
-**iPad** — ultima build **72** (2026-12-16, commit `719ac5e`), prossima **73**. **Mac** — ultima build **8** (2026-12-15, commit
-`8f6a4f3`; solo tester interni), prossima **9**; la build 2 (2026-11-18, commit `d4d4d60`) ha la revisione beta per il gruppo esterno
-«ScaboPDF Prova esterna» approvata (campo 2026-11-22, riverificata il 2026-11-28: BETA_APPROVED). Lettura in sola lettura del
-2026-12-16, subito dopo il caricamento: la 72 dell'iPad e la 8 del Mac sono VALID ai tester interni (IN_BETA_TESTING; il gruppo
-interno riceve tutte le build), non inviate agli esterni; scadono dopo novanta giorni, il 16 e il 15 marzo 2027 (dedotto). Lettura del
-2026-12-12: agli esterni restano la 65 dell'iPad (scade l'8 febbraio 2027) e la 2 del Mac (scade il 16 febbraio 2027).
+**iPad** — ultima build **73** (2026-12-20, commit `93e012e`), prossima **74**; la 73 è anche al gruppo esterno «ScaboPDF Prova
+esterna», con la revisione beta di Apple approvata (campo, 2026-12-20 alle 01:18: invio APPROVED, stato esterno BETA_APPROVED). **Mac** —
+ultima build **9** (2026-12-20, commit `93e012e`; solo tester interni), prossima **10**; la build 2 (2026-11-18, commit `d4d4d60`) ha
+la revisione beta per il gruppo esterno «ScaboPDF Prova esterna» approvata (campo 2026-11-22, riverificata il 2026-11-28: BETA_APPROVED).
+Lettura in sola lettura del 2026-12-20, subito dopo i caricamenti: la 73 dell'iPad e la 9 del Mac sono VALID ai tester interni
+(IN_BETA_TESTING; il gruppo interno riceve tutte le build); scadono dopo novanta giorni, verso il 20 marzo 2027 (dedotto). Agli esterni:
+la 73 dell'iPad (dal 20 dicembre; prima l'ultima era la 65, che scade l'8 febbraio 2027) e la 2 del Mac (scade il 16 febbraio 2027).
 *[Fino al 21 novembre questa riga diceva ancora «ultima 1, prossima 2» per il Mac: una svista del giro della build 2, corretta.]*
 
 > Storia del metodo: una versione molto vecchia di questa nota ipotizzava «Xcode GUI Archive→Distribute»; era sbagliata. Il
@@ -226,7 +227,7 @@ solo `CURRENT_PROJECT_VERSION` e `DEVELOPMENT_TEAM`. Prima stavano negli argomen
 il bundle di risorse del pacchetto `ScaboPageStructure` (il modello Core ML): un bundle di risorse non accetta profili e
 l'archiviazione si fermava con «does not support provisioning profiles» (commit `dc2305f`).
 
-## Numero di build dell'iPad (prossima: 73)
+## Numero di build dell'iPad (prossima: 74)
 
 - La lane usa `ENV["SCABO_BUILD_NUMBER"]` **se presente** (anche stringa vuota = valore!), altrimenti
   `latest_testflight_build_number + 1`. Per questo si fa `unset SCABO_BUILD_NUMBER` (auto-calcolo).
@@ -393,6 +394,19 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   caricata al secondo tentativo dopo l'accordo accettato. I rami delle 39-41 sono stati poi fusi in main (CARRYOVER). Nessuna
   voce registrata per la 42.
 
+- **Build 73 — 2026-12-20, commit `93e012e` di main (giro «la guida, chiusura e test esterno», decisione 47 in LAYER2 § 12.16;
+  `docs/CARRYOVER.md` 3.3, sezione 8).** Xcode 27.3 (27C47). `fastlane note_tester` exit 0; `fastlane beta` da main: «Latest upload for version
+  1.0 on ios platform is build: 72», EXPORT SUCCEEDED alle 00:59:29, carta d'identità dell'archivio prima dell'invio (iphoneos,
+  `com.scabo.scabopdf`, versione 1.0, build 73, commit d'origine `93e012e`, albero pulito), altool «UPLOAD SUCCEEDED with no errors» alle
+  01:02:01 (Delivery UUID nel registro della corsia, nel laboratorio del giro); elaborazione finita alle 01:05:09, «Cosa testare» impostato e build
+  distribuita ai tester interni dalla corsia stessa, exit 0. Verifica con la chiave API filtrata per piattaforma: build 73 IOS 1.0, VALID,
+  caricata alle 01:02:47, tester interni IN_BETA_TESTING, «Cosa testare» (it) di 2.292 caratteri, quelli del file; ultima build del Mac
+  invariata (8). Nell'IPA `MinimumOSVersion` 26.0, `CFBundleVersion` 73 (campo). **Prova esterna**: note per la revisione beta riscritte
+  (comuni a tutta l'app: prima iPad e iPhone, poi Mac, in italiano e in inglese; account di prova non obbligatorio), build aggiunta al
+  gruppo esterno «ScaboPDF Prova esterna» e mandata alla revisione beta: invio APPROVED subito, stato esterno BETA_APPROVED alle 01:18
+  (campo). Il «Cosa testare» è scritto per i tester esterni (che cos'è la guida con la voce, come si riapre dalle Impostazioni, due limiti
+  noti). dSYM nel laboratorio del giro. Le reti, tutte verdi, sul codice `09b3260` (da cui `93e012e` cambia solo documenti):
+  `docs/CARRYOVER.md` 3.3, sezione 8.
 - **Build 72 — 2026-12-16, commit `719ac5e` di main (giro «la guida ha la precedenza su VoiceOver», decisione 47 in LAYER2 § 12.16;
   `docs/CARRYOVER.md` 3.2, sezione 8).** Xcode 27.2 (27B52). `fastlane note_tester` exit 0; `fastlane beta` da main: «Latest upload for version
   1.0 on ios platform is build: 71», EXPORT SUCCEEDED alle 05:39:58, carta d'identità dell'archivio prima dell'invio (iphoneos,
@@ -876,7 +890,7 @@ caricata col riuso (sotto, «Storia delle build del Mac»).
   la build 1 14 ore di attesa). La regola provvisoria «nessun commit nel codice dell'app fra `valida` e `beta`» è tolta: il controllo
   ora la fa da sé, più stretta (qualunque commit).]*
 
-## Numero di build del Mac (prossima: 9)
+## Numero di build del Mac (prossima: 10)
 
 - **Numero di versione e di build:** versione 1.0, come la versione macOS del record. La build del Mac ha la sua serie, distinta
   da quella dell'iPad (App Store Connect Help sull'acquisto universale: le app degli altri sistemi «may each have different
@@ -943,6 +957,19 @@ usa «Esporta il diario…» e lo salva nella cartella Download, che è libera.
 
 ## Storia delle build del Mac
 
+- **Build 9 del Mac (versione 1.0) — 2026-12-20, commit `93e012e` di main** (giro «la guida, chiusura e test esterno»: la guida a turni
+  con la regola comune, e il riquadro che dice ciò che si sentirà premendo «Ascolta»; decisione 47 in LAYER2 § 12.16; `docs/CARRYOVER.md`
+  3.3, sezione 8). Note committate prima della corsia (`fastlane mac note_tester` exit 0, 2.218 caratteri col ritorno a capo finale). Firma
+  di prova del pacchetto col certificato del pacchetto prima della corsia: nessuna finestra del portachiavi (1 s). `fastlane mac valida`
+  exit 0, «VERIFY SUCCEEDED with no errors» alle 01:06:42 (build 9, Xcode 27.3 (27C47), SDK macOS 27.3). `SCABOMAC_RIUSA_PACCHETTO=1
+  fastlane mac beta` da main, dopo il caricamento della build 73 dell'iPad: «Latest upload for version 1.0 on osx platform is build: 8»,
+  carta d'identità del pacchetto prima dell'invio (`com.scabo.scabopdf`, versione 1.0, build 9, commit d'origine `93e012e`, albero
+  pulito), altool «UPLOAD SUCCEEDED with no errors» alle 01:09:20 (Delivery UUID nel registro della corsia, nel laboratorio); elaborazione
+  finita alle 01:12:30, «Cosa testare» impostato e build distribuita dalla corsia stessa (exit 0). Verifica con la chiave API filtrata per
+  piattaforma: build 9 MAC_OS 1.0, VALID, caricata alle 01:10:24, tester interni IN_BETA_TESTING, «Cosa testare» (it) identico al file;
+  ultima build dell'iPad invariata (73). Prima del caricamento, sul codice della build: prove d'interfaccia del Mac (21, 7 saltate, nessun
+  errore), swift test del pacchetto (150 prove), banco delle scansioni identico alle build 8 e 7 (234 letture su 234); i dettagli in
+  `docs/CARRYOVER.md` 3.3, sezione 8. Nessun tester aggiunto; la build non è data al gruppo esterno.
 - **Build 8 del Mac (versione 1.0) — 2026-12-15, commit `8f6a4f3` di main** (il codice dell'app da `5403cf4`; giro «tutorial guidato con
   voce»: la guida con la voce, con la finestra «Guida di ScaboPDF», il menu Aiuto e ⌥⌘G; decisione 47 in LAYER2 § 12.16; `docs/CARRYOVER.md`
   3.1, sezione 8). Note committate prima della corsia (`fastlane mac note_tester` exit 0, 2.785 caratteri col ritorno a capo finale). Firma di

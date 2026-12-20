@@ -17,15 +17,16 @@
 
 ---
 
-## 1. Le app e le build (16 dicembre 2026)
+## 1. Le app e le build (20 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **72** (main `719ac5e`, 16 dicembre 2026, la guida ha la precedenza su
-  VoiceOver), prossima **73**. Su App Store Connect (lettura del 16 dicembre, subito dopo il caricamento, sola lettura): VALID, tester interni
-  IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build), esterni non inviata; scade il 16 marzo 2027
-  (novanta giorni, dedotto). Ai tester esterni («ScaboPDF Prova esterna») resta la build **65** (lettura del 12 dicembre), che scade
-  l'8 febbraio 2027.
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **8** (15 dicembre 2026), prossima **9**; VALID, tester interni IN_BETA_TESTING;
-  scade il 15 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del 12 dicembre), che scade il 16 febbraio 2027.
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **73** (main `93e012e`, 20 dicembre 2026, la guida, chiusura e
+  test esterno), prossima **74**. Su App Store Connect (lettura del 20 dicembre, subito dopo il caricamento, sola lettura): VALID, tester
+  interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build); data anche ai tester esterni («ScaboPDF
+  Prova esterna»): la revisione beta di Apple l'ha approvata subito (invio APPROVED, stato esterno BETA_APPROVED alle 01:18). Scade verso
+  il 20 marzo 2027 (novanta giorni, dedotto). Prima, agli esterni c'era la build **65**, che scade l'8 febbraio 2027.
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **9** (main `93e012e`, 20 dicembre 2026), prossima **10**; VALID, tester
+  interni IN_BETA_TESTING; scade verso il 20 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del 12 dicembre),
+  che scade il 16 febbraio 2027.
 - **Sistema minimo 26** per iPhone, iPad e Mac (decisione 43); Xcode 27.3 (27C47, installato il 18 dicembre; il primo avvio chiede la
   password dell'amministratore, che dà il maintainer) sul Mac di sviluppo.
 - **Il codice.** App dell'iPad `app/ios/ScaboApp`; pacchetti ScaboCore (modello, lettura, plugin, parlato), ScaboChain (la catena di
@@ -349,8 +350,9 @@ delle reti, scheda d'ascolto).
 
 ### Giro «la guida, chiusura e test esterno» — 19-20 dicembre 2026
 
-Ramo `feat/guida-chiusura-test-esterno` da main `27d39e9`, fuso in main in avanti veloce e cancellato; le build 73 dell'iPad e 9 del Mac
-si caricano da main dopo la fusione (esito nella sezione 1 e in `docs/RELEASE_TESTFLIGHT.md`). Il laboratorio del giro:
+Ramo `feat/guida-chiusura-test-esterno` da main `27d39e9`, fuso in main in avanti veloce (`93e012e`) e cancellato. **Build caricate da
+`93e012e`**: iPad **73** (VALID, tester interni, e agli esterni con la revisione beta di Apple approvata) e Mac **9** (VALID, tester
+interni); dettagli nella sezione 1 e in `docs/RELEASE_TESTFLIGHT.md`. Il laboratorio del giro:
 `giro_guida_chiusura_20261219_27d39e9` (diario, registri, banco delle cure, audio, le quattro revisioni coi loro banchi).
 
 - **Da dove nasce**: il maintainer ha ascoltato la build 72: va abbastanza bene, e le frasi registrate restano come sono, compresa
@@ -401,7 +403,10 @@ si caricano da main dopo la fusione (esito nella sezione 1 e in `docs/RELEASE_TE
   392; iPhone iOS 26.5: 390; con iOS 27 c'è la guida con VoiceOver vero); prove d'interfaccia del Mac (21, 7 saltate, nessun errore);
   `validate.sh` tutto verde (1248 test, nessun errore); la prova al contrario dello schema dei passi rossa, come deve (il guasto finto è
   visto). Le reti su `123fde3` e su `57e0ff6`, superate, restano come dati nel laboratorio.
-- **Build e test esterno**: la 73 dell'iPad va anche al gruppo esterno «ScaboPDF Prova esterna», con la richiesta di revisione beta di
-  Apple; la 9 del Mac resta ai tester interni. Il «Cosa testare» degli esterni dice in italiano semplice che cos'è la guida con la voce e
-  come si riapre dalle Impostazioni, con due limiti noti; la riga superata sulle due frasi registrate con la regola della 71 non c'è più.
+- **Build e test esterno** (20 dicembre, dalle 00:58 alle 01:19; campo): iPad 73 caricata alle 01:02, VALID ai tester interni; aggiunta
+  al gruppo esterno «ScaboPDF Prova esterna» con le note per la revisione riscritte (prima iPad e iPhone, poi Mac) e mandata alla
+  revisione beta di Apple, approvata subito (BETA_APPROVED alle 01:18). Mac 9 caricata alle 01:09, VALID ai tester interni; ogni
+  caricamento ha verificato che l'ultima build dell'altra piattaforma non cambiasse. Il «Cosa testare» degli esterni dice in italiano
+  semplice che cos'è la guida con la voce e come si riapre dalle Impostazioni, con due limiti noti; la riga superata sulle due frasi
+  registrate con la regola della 71 non c'è più.
 - **Domande aperte**: I-A, e «Ascolta» sul Mac (sezione 3).
