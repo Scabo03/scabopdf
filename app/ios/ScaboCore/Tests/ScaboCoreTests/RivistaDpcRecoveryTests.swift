@@ -69,22 +69,22 @@ final class RivistaDpcRecoveryTests: XCTestCase {
     func test_footnoteBelowBody_hangingLeft_recoveredAsNote() {
         var lines = bodyLines(6)                                  // corpo a y 600..530, colonna [154,520]
         // apparato a piè: due note-corte che sporgono nel margine sinistro (x1<154), y BASSA
-        lines.append(line("37 Vogel (2002b).", size: 8, x0: 77, x1: 138, y: 90))
-        lines.append(line("42 Tripodi (2013).", size: 8, x0: 77, x1: 140, y: 78))
+        lines.append(line("37 Autore A (2002b).", size: 8, x0: 77, x1: 138, y: 90))
+        lines.append(line("42 Autore B (2013).", size: 8, x0: 77, x1: 140, y: 78))
         let d = doc([page(0, lines)])
-        XCTAssertTrue(texts(d, .NOTE).contains("Vogel (2002b)"),
+        XCTAssertTrue(texts(d, .NOTE).contains("Autore A (2002b)"),
                       "la nota a piè che sporge a sinistra è recuperata a NOTE")
-        XCTAssertTrue(texts(d, .NOTE).contains("Tripodi (2013)"))
-        XCTAssertFalse(texts(d, .MARGINAL_GLOSS).contains("Vogel"),
+        XCTAssertTrue(texts(d, .NOTE).contains("Autore B (2013)"))
+        XCTAssertFalse(texts(d, .MARGINAL_GLOSS).contains("Autore A"),
                        "non resta in glossa (non sarebbe letta)")
     }
 
     func test_recoveredFootnote_isInReadFlow_reteA() {
         var lines = bodyLines(6)
-        lines.append(line("60 Galluccio (2018), nota vera dell'apparato.", size: 8, x0: 77, x1: 150, y: 85))
+        lines.append(line("60 Autore C (2018), nota vera dell'apparato.", size: 8, x0: 77, x1: 150, y: 85))
         let d = doc([page(0, lines)])
         let read = buildBaseSegments(d).map { $0.text }.joined(separator: " ")
-        XCTAssertTrue(read.contains("Galluccio (2018)"),
+        XCTAssertTrue(read.contains("Autore C (2018)"),
                       "rete A: la nota prima persa ora è LETTA (non più scartata come glossa)")
     }
 
@@ -115,9 +115,9 @@ final class RivistaDpcRecoveryTests: XCTestCase {
         // STESSO layout, ma geometria NON-DPC (595×842): isRivistaDpc=false →
         // comportamento storico del Generic: la riga a margine resta glossa.
         var lines = bodyLines(6)
-        lines.append(line("37 Vogel (2002b).", size: 8, x0: 77, x1: 138, y: 90))
+        lines.append(line("37 Autore A (2002b).", size: 8, x0: 77, x1: 138, y: 90))
         let d = doc([page(0, lines, w: 595, h: 842)])
-        XCTAssertTrue(texts(d, .MARGINAL_GLOSS).contains("Vogel"),
+        XCTAssertTrue(texts(d, .MARGINAL_GLOSS).contains("Autore A"),
                       "fuori geometria DPC il recupero è un no-op: resta glossa (byte-identico)")
         XCTAssertNotEqual(d.profile.profile_id, "rivista_dpc")
     }
@@ -131,10 +131,10 @@ final class RivistaDpcRecoveryTests: XCTestCase {
     func test_runningHeaderFurniture_topRecurringRemoved_titleKept() {
         var pages: [PdfPageExtraction] = []
         // page 0: il TITOLO vero a metà pagina (y=400 → yFrac ≈0.51, FUORI banda alta)
-        pages.append(page(0, [line("In memoriam: Joachim Vogel", size: 14, x0: 154, x1: 400, y: 400)]))
+        pages.append(page(0, [line("In memoriam: Nome Cognome", size: 14, x0: 154, x1: 400, y: 400)]))
         // pages 1..5: la testatina in cima (y=790 → yFrac ≈0.97, banda alta)
         for pi in 1...5 {
-            pages.append(page(pi, [line("In memoriam: Joachim Vogel", size: 9, x0: 409, x1: 524, y: 790)]))
+            pages.append(page(pi, [line("In memoriam: Nome Cognome", size: 9, x0: 409, x1: 524, y: 790)]))
         }
         let furn = rivistaRunningHeaderFurniture(PdfExtraction(version: 2, pageCount: 6, pages: pages))
         XCTAssertEqual(furn, ["1:0", "2:0", "3:0", "4:0", "5:0"],
