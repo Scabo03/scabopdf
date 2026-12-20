@@ -46,6 +46,7 @@ final class ScaboMacUITests: XCTestCase {
         if let cornice = corniceDaRipristinare {
             corniceDaRipristinare = nil
             let app = lanciaConModelli(argomenti: ["-NSWindow Frame modelliEOfficina", cornice])
+            print("RISULTATO cornice_ripristinata {\"chiesta\": \"\(cornice)\", \"finestra\": \"\(app.windows["modelli.finestra"].frame)\"}")
             app.terminate()
         }
         super.tearDown()
@@ -202,8 +203,13 @@ final class ScaboMacUITests: XCTestCase {
                 descrizione.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -10)).hover()
                 return true
             }
-            print("RISULTATO audit_altezza {\"chiesta\": \(Int(altezza)), \"cornice\": \"\(finestra.frame)\", \"puntatore_sul_testo\": \(puntatoreSulTesto())}")
+            // La sentinella dev'essere armata almeno all'apertura, quando la descrizione è in vista (rilievo T1 della terza revisione):
+            // se non lo fosse, la prova non metterebbe alla prova niente.
+            let armata = puntatoreSulTesto()
+            print("RISULTATO audit_altezza {\"chiesta\": \(Int(altezza)), \"cornice\": \"\(finestra.frame)\", \"puntatore_sul_testo\": \(armata)}")
+            XCTAssertTrue(armata, "il puntatore va sopra la descrizione, nel punto che fa scattare il rilievo")
             try audit(app, "pannello_altezza_\(Int(altezza))")
+            XCTAssertTrue(AuditContrasto.puntatoreFuori(app), "dopo il parcheggio il puntatore sta fuori dalle finestre dell'app")
             for volta in 1...2 {
                 let area = finestra.scrollViews.firstMatch
                 for _ in 0..<3 { area.scroll(byDeltaX: 0, deltaY: volta == 1 ? -200 : 400) }
@@ -214,6 +220,7 @@ final class ScaboMacUITests: XCTestCase {
                 XCTAssertTrue(finestra.waitForExistence(timeout: 10), "la finestra si riapre")
                 print("RISULTATO audit_riapertura {\"volta\": \(volta), \"puntatore_sul_testo\": \(puntatoreSulTesto())}")
                 try audit(app, "pannello_altezza_\(Int(altezza))_riaperta_\(volta)")
+                XCTAssertTrue(AuditContrasto.puntatoreFuori(app), "dopo il parcheggio il puntatore sta fuori dalle finestre dell'app")
             }
         }
         corniceDaRipristinare = nil
@@ -349,9 +356,11 @@ enum AuditContrasto {
             CGPoint(x: utile.minX + 5, y: utile.midY), CGPoint(x: utile.maxX - 60, y: utile.midY),
             CGPoint(x: utile.midX, y: utile.maxY - 85), CGPoint(x: utile.midX, y: utile.minY + 5),
         ]
-        guard let punto = candidati.first(where: libero) else {
-            print("RISULTATO audit_puntatore {\"parcheggiato\": false, \"finestre\": \"\(finestre)\"}")
-            return
+        // Se nessun punto è libero, il ripiego: il bordo destro dello schermo a metà altezza, dove il disegno del puntatore esce quasi
+        // tutto dallo schermo (rilievo T2 della terza revisione: prima il puntatore restava dov'era, spesso sopra il testo).
+        let punto = candidati.first(where: libero) ?? CGPoint(x: schermo.width - 3, y: schermo.height / 2)
+        if !libero(punto) {
+            print("RISULTATO audit_puntatore {\"ripiego\": true, \"finestre\": \"\(finestre)\"}")
         }
         finestra.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: punto.x - f.minX, dy: punto.y - f.minY)).hover()
     }
