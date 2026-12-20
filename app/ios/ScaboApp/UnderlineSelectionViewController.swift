@@ -270,26 +270,25 @@ final class WordChipsView: UIView {
     func configure(words: [String], blocked: Set<Int>, startWord: Int?, endWord: Int?) {
         buttons.forEach { $0.removeFromSuperview() }
         buttons = words.enumerated().map { index, word in
-            let button = UIButton(type: .system)
-            button.setTitle(word, for: .normal)
-            button.titleLabel?.font = .preferredFont(forTextStyle: .body)
-            button.titleLabel?.adjustsFontForContentSizeCategory = true
-            button.contentEdgeInsets = UIEdgeInsets(top: 6, left: 10, bottom: 6, right: 10)
-            button.layer.cornerRadius = 8
+            // Margini, titolo, carattere e colore del titolo nella configurazione (al posto di `contentEdgeInsets`, superato da
+            // iOS 15); sfondo e angoli restano del pulsante, come prima.
+            let button = ScaboTextButton(type: .system)
+            button.setScaboTextConfiguration(title: word, style: .body,
+                                             insets: NSDirectionalEdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 10), cornerRadius: 8)
             button.tag = index
             let isBlocked = blocked.contains(index)
             let isSelected = index == startWord || index == endWord
             if isBlocked {
                 button.isEnabled = false
                 button.backgroundColor = .quaternarySystemFill
-                button.setTitleColor(.tertiaryLabel, for: .normal)
+                button.configuration?.baseForegroundColor = .tertiaryLabel
                 button.accessibilityLabel = "\(word), già sottolineata"
             } else if isSelected {
                 button.backgroundColor = button.tintColor
-                button.setTitleColor(.systemBackground, for: .normal)
+                button.configuration?.baseForegroundColor = .systemBackground
             } else {
                 button.backgroundColor = .secondarySystemFill
-                button.setTitleColor(.label, for: .normal)
+                button.configuration?.baseForegroundColor = .label
             }
             button.addTarget(self, action: #selector(tapped(_:)), for: .touchUpInside)
             addSubview(button)

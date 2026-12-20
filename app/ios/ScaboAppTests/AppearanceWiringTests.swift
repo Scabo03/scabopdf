@@ -74,3 +74,128 @@ final class AppearanceWiringTests: XCTestCase {
         XCTAssertTrue(getStoredFirstOpenCompleted(store))
     }
 }
+
+/// I tre pulsanti rifatti con `UIButton.Configuration` (manutenzione del 20 dicembre 2026, al posto dei `contentEdgeInsets` superati da
+/// iOS 15): i box dei tag, le parole della finestra di sottolineatura, i pulsanti di testo della barra dello split. La prova li mette in
+/// una finestra, in chiaro e in scuro, col testo di serie e grande, e controlla ciò che VoiceOver ne dice (etichetta, tratti). Con
+/// `SCABO_FOTO_PULSANTI=<cartella>` scrive anche le fotografie e le proprietà, per confrontare prima e dopo. Parole di prova soltanto.
+@MainActor
+final class ButtonConfigurationAppearanceTests: XCTestCase {
+
+    private struct Shot {
+        let name: String
+        let view: UIView
+        let buttons: [UIButton]
+    }
+
+    private func subjects() -> [Shot] {
+        let off = TagChipButton(tag: Tag(id: "t1", name: "Etichetta di prova"))
+        let on = TagChipButton(tag: Tag(id: "t2", name: "Altra etichetta"))
+        on.applySelected(true)
+        for chip in [off, on] { chip.translatesAutoresizingMaskIntoConstraints = true }
+        let words = WordChipsView(frame: CGRect(x: 0, y: 0, width: 360, height: 10))
+        words.configure(words: ["Una", "frase", "di", "prova", "qui"], blocked: [1], startWord: 2, endWord: 3)
+        // La larghezza più stretta d'una barra vera: l'iPad da 11 pollici in verticale.
+        let bar = SplitBar(frame: CGRect(x: 0, y: 0, width: 834, height: 64))
+        bar.configure(regime: .partial, subRegime: .followPage)
+        let barButtons = (bar.accessibilityElements ?? []).compactMap { $0 as? UIButton }.filter { Self.title(of: $0) != nil }
+        return [
+            Shot(name: "tag_spento", view: off, buttons: [off]),
+            Shot(name: "tag_acceso", view: on, buttons: [on]),
+            Shot(name: "parole", view: words, buttons: words.subviews.compactMap { $0 as? UIButton }),
+            Shot(name: "barra", view: bar, buttons: barButtons),
+        ]
+    }
+
+    func testTheThreeButtons_inLightDarkAndLargeText_keepWhatVoiceOverSays() throws {
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
+            throw XCTSkip("nessuna scena dell'app")
+        }
+        let dir = ProcessInfo.processInfo.environment["SCABO_FOTO_PULSANTI"].map { URL(fileURLWithPath: $0) }
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 900, height: 1000)
+        window.rootViewController = UIViewController()
+        window.isHidden = false
+        defer { window.isHidden = true }
+        var lines: [String] = []
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            for size in [UIContentSizeCategory.large, .accessibilityExtraExtraLarge] {
+                window.overrideUserInterfaceStyle = style
+                window.traitOverrides.preferredContentSizeCategory = size
+                settle(window)
+                let variant = "\(style == .dark ? "scuro" : "chiaro")_\(size == .large ? "serie" : "grande")"
+                for shot in subjects() {
+                    window.rootViewController?.view.addSubview(shot.view)
+                    // I tratti della finestra arrivano al soggetto al giro dopo: prima di misurarlo e fotografarlo si lascia girare.
+                    settle(window)
+                    if shot.view is TagChipButton {
+                        let fit = shot.view.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+                        shot.view.frame = CGRect(origin: CGPoint(x: 20, y: 20), size: fit)
+                    } else {
+                        shot.view.frame.origin = CGPoint(x: 20, y: 20)
+                    }
+                    shot.view.layoutIfNeeded()
+                    if shot.view is WordChipsView {
+                        shot.view.frame.size.height = shot.view.intrinsicContentSize.height
+                        shot.view.layoutIfNeeded()
+                    }
+                    settle(window)
+                    XCTAssertFalse(shot.buttons.isEmpty, "\(variant) \(shot.name): nessun pulsante")
+                    for b in shot.buttons {
+                        let label = b.accessibilityLabel ?? Self.title(of: b) ?? ""
+                        XCTAssertFalse(label.isEmpty, "\(variant) \(shot.name): un pulsante senza etichetta")
+                        // I tratti si registrano e si confrontano prima e dopo: senza il motore dell'accessibilità (nelle prove d'unità)
+                        // un pulsante di sistema legge 0, e il tratto «pulsante» lo aggiunge VoiceOver.
+                        let f = b.convert(b.bounds, to: shot.view)
+                        lines.append([variant, shot.name, label, "\(b.accessibilityTraits.rawValue)", "\(b.isEnabled)",
+                                      String(format: "%.1f,%.1f,%.1f,%.1f", f.minX, f.minY, f.width, f.height)].joined(separator: "\t"))
+                    }
+                    if let dir {
+                        let format = UIGraphicsImageRendererFormat()
+                        format.scale = 2
+                        format.opaque = false
+                        let png = UIGraphicsImageRenderer(bounds: shot.view.bounds, format: format).pngData { _ in
+                            _ = shot.view.drawHierarchy(in: shot.view.bounds, afterScreenUpdates: true)
+                        }
+                        try png.write(to: dir.appendingPathComponent("\(variant)_\(shot.name).png"))
+                    }
+                    shot.view.removeFromSuperview()
+                }
+            }
+        }
+        if let dir {
+            try lines.joined(separator: "\n").write(to: dir.appendingPathComponent("accessibilita.tsv"), atomically: true, encoding: .utf8)
+        }
+        let tags = lines.filter { $0.contains("\ttag_acceso\t") }
+        XCTAssertEqual(tags.count, 4)
+        XCTAssertTrue(tags.allSatisfy { line in
+            UInt64(line.split(separator: "\t")[3]).map { UIAccessibilityTraits(rawValue: $0).contains(.selected) } == true
+        }, "il tag acceso dice «selezionato»: \(tags)")
+
+        // Il box d'un tag dal nome lungo, in poco spazio, resta su una riga, troncato in coda, come prima (`numberOfLines = 1`).
+        window.overrideUserInterfaceStyle = .light
+        window.traitOverrides.preferredContentSizeCategory = .large
+        let short = TagChipButton(tag: Tag(id: "t4", name: "Breve"))
+        let long = TagChipButton(tag: Tag(id: "t5", name: "Un'etichetta di prova molto lunga che non entra nel box"))
+        for chip in [short, long] { window.rootViewController?.view.addSubview(chip) }
+        defer { short.removeFromSuperview(); long.removeFromSuperview() }
+        settle(window)
+        let narrow = CGSize(width: 140, height: UIView.layoutFittingCompressedSize.height)
+        let h = { (chip: TagChipButton) in
+            chip.systemLayoutSizeFitting(narrow, withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
+        }
+        XCTAssertEqual(h(long), h(short), accuracy: 0.5, "il nome lungo va a capo invece di restare su una riga")
+    }
+
+    /// Il titolo del pulsante: dalla configurazione, o com'era prima.
+    private static func title(of button: UIButton) -> String? {
+        button.configuration?.title ?? button.title(for: .normal)
+    }
+
+    /// Un giro dell'impaginazione e del ciclo dell'app: i tratti cambiati arrivano alle viste, e i caratteri si aggiornano.
+    private func settle(_ window: UIWindow) {
+        window.layoutIfNeeded()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+        window.layoutIfNeeded()
+    }
+}

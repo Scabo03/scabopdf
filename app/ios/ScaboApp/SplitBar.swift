@@ -120,7 +120,7 @@ final class SplitBar: UIView {
 
     private func applySelected(_ button: UIButton, _ isOn: Bool) {
         button.backgroundColor = isOn ? button.tintColor : .tertiarySystemFill
-        button.setTitleColor(isOn ? .systemBackground : .label, for: .normal)
+        button.configuration?.baseForegroundColor = isOn ? .systemBackground : .label
         if isOn { button.accessibilityTraits.insert(.selected) }
         else { button.accessibilityTraits.remove(.selected) }
     }
@@ -151,12 +151,11 @@ final class SplitBar: UIView {
     }
 
     private static func textButton(_ title: String) -> UIButton {
-        let b = UIButton(type: .system)
-        b.setTitle(title, for: .normal)
-        b.titleLabel?.font = .preferredFont(forTextStyle: .footnote)
-        b.titleLabel?.adjustsFontForContentSizeCategory = true
-        b.contentEdgeInsets = UIEdgeInsets(top: 5, left: 10, bottom: 5, right: 10)
-        b.layer.cornerRadius = 8
+        // Margini, titolo e carattere nella configurazione (al posto di `contentEdgeInsets`, superato da iOS 15); sfondo e angoli
+        // restano del pulsante, il colore del titolo lo dà `applySelected`.
+        let b = ScaboTextButton(type: .system)
+        b.setScaboTextConfiguration(title: title, style: .footnote,
+                                    insets: NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10), cornerRadius: 8)
         b.tintColor = .label
         b.accessibilityLabel = title
         return b

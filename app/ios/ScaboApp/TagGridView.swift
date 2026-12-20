@@ -29,21 +29,22 @@ import ScaboCore
 
 /// Il box cliccabile di un singolo tag: pulsante bi-modale (visivo + accessibile) che riflette lo
 /// stato di selezione con lo sfondo e col tratto `.selected`.
-final class TagChipButton: UIButton {
+final class TagChipButton: ScaboTextButton {
     let tagId: String
+    /// Il nome del tag, per l'annuncio § 5.5 (con la configurazione il titolo non sta più in `title(for:)`).
+    let tagName: String
 
     init(tag: Tag) {
         self.tagId = tag.id
+        self.tagName = tag.name
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        titleLabel?.font = .preferredFont(forTextStyle: .body)
-        titleLabel?.adjustsFontForContentSizeCategory = true
-        titleLabel?.numberOfLines = 1
-        titleLabel?.lineBreakMode = .byTruncatingTail
-        contentEdgeInsets = UIEdgeInsets(top: 8, left: 14, bottom: 8, right: 14)
-        layer.cornerRadius = 10
+        // Margini, titolo e carattere nella configurazione (al posto di `contentEdgeInsets`, superato da iOS 15); sfondo, angoli e bordo
+        // restano del pulsante, come prima.
+        setScaboTextConfiguration(title: tag.name, style: .body,
+                                  insets: NSDirectionalEdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14), cornerRadius: 10,
+                                  lineBreakMode: .byTruncatingTail)
         layer.borderWidth = 1
-        setTitle(tag.name, for: .normal)
         accessibilityLabel = tag.name
         applySelected(false)
     }
@@ -55,12 +56,12 @@ final class TagChipButton: UIButton {
     func applySelected(_ isOn: Bool) {
         if isOn {
             backgroundColor = tintColor
-            setTitleColor(.systemBackground, for: .normal)
+            configuration?.baseForegroundColor = .systemBackground
             layer.borderColor = UIColor.clear.cgColor
             accessibilityTraits = [.button, .selected]
         } else {
             backgroundColor = .secondarySystemFill
-            setTitleColor(.label, for: .normal)
+            configuration?.baseForegroundColor = .label
             layer.borderColor = UIColor.separator.cgColor
             accessibilityTraits = .button
         }
@@ -127,7 +128,7 @@ final class TagGridView: UIView {
 
     /// Annuncio § 5.5: stato del tag toccato + elenco completo dei tag selezionati con nome.
     private func announce(toggled chip: TagChipButton, isNowSelected: Bool) {
-        let name = chip.title(for: .normal) ?? ""
+        let name = chip.tagName
         let state = isNowSelected ? "selezionato" : "deselezionato"
         let selectedNames = tags.filter { selectedTagIds.contains($0.id) }.map { $0.name }
         let list = selectedNames.isEmpty
