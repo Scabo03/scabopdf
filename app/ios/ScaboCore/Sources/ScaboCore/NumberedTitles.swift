@@ -250,7 +250,7 @@ func recognizeNumberedTitles(
                     let n = lines[j]
                     // Confronto sullo span PIÙ GRANDE: in maiuscoletto la media di riga varia da
                     // riga a riga (12,48/9,96) e una continuazione a metà parola apre con una
-                    // minuscola maiuscoletta («NAPO-|LEONICO», Storia codificazione p.110).
+                    // minuscola maiuscoletta (una parola spezzata in maiuscoletto, v37 p.110).
                     let nSize = maxSpanSize(n)
                     // …ma una riga che porta testo alla taglia del CORPO è corpo, non titolo.
                     guard numberedTitleDepth(n.text) == nil,

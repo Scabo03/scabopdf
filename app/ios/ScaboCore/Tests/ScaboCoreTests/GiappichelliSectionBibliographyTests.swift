@@ -2,10 +2,10 @@
 //  GiappichelliSectionBibliographyTests.swift
 //  ScaboCoreTests
 //
-//  Trattenimento della bibliografia di sezione fino a fine sezione (Lezioni di giustizia
-//  amm.va). `holdGiappichelliSectionBibliography` sposta ogni blocco LETTERATURA appena prima
+//  Trattenimento della bibliografia di sezione fino a fine sezione (v16).
+//  `holdGiappichelliSectionBibliography` sposta ogni blocco LETTERATURA appena prima
 //  del titolo che apre la sezione successiva. È una PERMUTAZIONE PURA: rete A per costruzione
-//  (multiset invariato, testo mai toccato). Isolato a Lezioni dalla presenza dei titoli §.
+//  (multiset invariato, testo mai toccato). Isolato a v16 dalla presenza dei titoli §.
 //
 
 import XCTest

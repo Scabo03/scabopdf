@@ -3,8 +3,7 @@
 //  ScaboCoreTests
 //
 //  Foglia-pacchetto famiglia Giappichelli/Photoshop (GATED isGiappichelliPhotoshop),
-//  keyed sul marcatore § (nel corpus della famiglia presente solo su Lezioni di giustizia
-//  amministrativa). Due foglie:
+//  keyed sul marcatore § (nel corpus della famiglia presente solo su v16). Due foglie:
 //   • furniture: testatina corrente "§ N. Titolo … <pagina>" (NOTE) → ARTIFACT_RUNNING_HEADER;
 //   • heading: titolo di paragrafo "§ N. Titolo" (BODY, taglia-corpo) → HEADING_4.
 //  Pin di regressione: le testatine §N non più pronunciate come nota; i titoli §N riconosciuti

@@ -4,7 +4,7 @@
 //
 //  Ramo "Riviste" — porta DPC (Diritto Penale Contemporaneo), fascicolo a colonna
 //  singola dell'editore Associazione "Progetto giustizia penale" (campioni di
-//  calibrazione: fascicoli 2-2018 e 4-2020). Pipeline editoriale Adobe InDesign CC →
+//  calibrazione: i fascicoli v28 e v29). Pipeline editoriale Adobe InDesign CC →
 //  Adobe PDF Library 15, font ACaslonPro, formato 567×814 pt.
 //
 //  ── Perché un ramo dedicato e non il Generic ─────────────────────────────────────
@@ -14,8 +14,8 @@
 //  destro x1 cade a sinistra del corpo) risultano "fuori colonna" al test-glossa
 //  size-only del Generic → classificate `MARGINAL_GLOSS` → ESCLUSE dalla lettura
 //  (NON_READ_ROLES). È l'unico difetto del ramo che TOGLIE contenuto: la verifica
-//  pagina-per-pagina (metro PyMuPDF + lettura) conta ~130 nodi-nota persi sul 2-2018 e
-//  ~90 sul 4-2020, non letti da nessuna parte. Invisibile all'orecchio (il cerotto
+//  pagina-per-pagina (metro PyMuPDF + lettura) conta ~130 nodi-nota persi su v28 e
+//  ~90 su v29, non letti da nessuna parte. Invisibile all'orecchio (il cerotto
 //  anti-"Nota." zittisce la categoria), ma è perdita reale di apparato.
 //
 //  La RADICE non è "due colonne" (il corpo della DPC è a colonna SINGOLA: corpo

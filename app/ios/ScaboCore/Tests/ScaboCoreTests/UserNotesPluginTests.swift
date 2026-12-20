@@ -93,7 +93,7 @@ final class UserNotesPluginTests: XCTestCase {
         XCTAssertEqual(userNotesPlugin.matches(extraction(producer: nil)), 0.0)
     }
     func test_matches_microsoftWord_excludedThisRound() {
-        // MS Word (Società quotate) è famiglia-utente ma fuori da questo ramo (commenti Word)
+        // MS Word (v21) è famiglia-utente ma fuori da questo ramo (commenti Word)
         XCTAssertEqual(userNotesPlugin.matches(extraction(producer: "Microsoft® Word per Microsoft 365")), 0.0)
     }
 }

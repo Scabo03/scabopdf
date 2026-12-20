@@ -24,7 +24,7 @@
 //  (l'errore Cortina): il gate è la stringa del produttore; la geometria A4 è corroborazione
 //  additiva, non necessaria (un export Google Docs di altro formato resterebbe sopra soglia).
 //  I documenti Microsoft Word (l'altro membro della famiglia-utente) NON entrano in questo
-//  ramo per ora — "Diritto società quotate" porta i commenti di revisione Word, una decisione
+//  ramo per ora — v21 porta i commenti di revisione Word, una decisione
 //  di prodotto a parte — quindi la porta è volutamente ristretta a "Google Docs".
 //
 //  ── La foglia delle intestazioni (`userNotesHeadingLevel`, livello RIGA) ─────────

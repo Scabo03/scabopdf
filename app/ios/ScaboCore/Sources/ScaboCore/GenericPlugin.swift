@@ -51,8 +51,8 @@ let GLOSS_MARGIN_TOLERANCE = 5.0
 // Fascicolo a colonna singola in cui l'APPARATO DI NOTE a piè sporge nel MARGINE
 // SINISTRO (indent-nota x0 ≈ 77 < bordo-corpo x0 ≈ 154): le note CORTE (x1 < bordo
 // corpo) cadono interamente a sinistra del corpo e il test-glossa size-only le scambia
-// per glosse laterali → escluse dalla lettura (perdita di contenuto, ~130 nodi sul
-// 2-2018, ~90 sul 4-2020 — verifica pagina-per-pagina). La radice NON è "due colonne"
+// per glosse laterali → escluse dalla lettura (perdita di contenuto, ~130 nodi su
+// v28, ~90 su v29 — verifica pagina-per-pagina). La radice NON è "due colonne"
 // (il corpo È a colonna singola): è il RIENTRO-NOTA a sinistra. Il recupero riconosce
 // la zona-piè per GEOMETRIA — una riga taglia-nota SOTTO il blocco-corpo è apparato
 // note (→ NOTE), non glossa — gated su questa firma di volume (geometria unica nel
@@ -2036,9 +2036,9 @@ let HEADING_FUSE_X0_TOLERANCE = 3.0
 let HEADING_FUSE_CENTER_TOLERANCE = 8.0
 let HEADING_FUSE_MAX_LEN = 220
 /// Rientro sporgente: la riga di continuazione rientra a DESTRA di un filo costante, perché il
-/// numero del paragrafo sporge a sinistra ("2. Duplicità dei piani…" / "  teresse collettivo…").
-/// È una convenzione tipografica reale (misurata: rientro costante di 14,2pt su «Il mercato
-/// finanziario»), che l'allineamento a sinistra e quello al centro non riconoscono — il centro
+/// numero del paragrafo sporge a sinistra (un titoletto numerato, e sotto la seconda metà d'una
+/// parola spezzata). È una convenzione tipografica reale (misurata: rientro costante di 14,2pt su
+/// v14), che l'allineamento a sinistra e quello al centro non riconoscono — il centro
 /// non torna perché la seconda riga è molto più corta della prima. Tetto stretto: oltre questo
 /// non è più un rientro di continuazione ma un'altra colonna o un altro livello.
 let HEADING_FUSE_HANGING_INDENT_MAX = 20.0
@@ -2353,10 +2353,9 @@ func reclassifyEstrattoRunningHeaders(_ nodes: inout [NodeDict], _ profile: Prof
 
 // MARK: - Foglia-pacchetto famiglia Giappichelli/Photoshop (GATED isGiappichelliPhotoshop)
 //
-// Filiera "Adobe Photoshop -- Image Conversion" a geometria ~482×680 (Lezioni di giustizia
-// amministrativa, v17-v20, v14/v25, v35/v36,
-// v38, v39). Due foglie indipendenti, entrambe keyed sul marcatore § (che nel
-// corpus della famiglia compare SOLO su Lezioni → gli altri volumi restano byte-identici per
+// Filiera "Adobe Photoshop -- Image Conversion" a geometria ~482×680 (v16, v17-v20, v14/v25,
+// v35/v36, v38, v39). Due foglie indipendenti, entrambe keyed sul marcatore § (che nel
+// corpus della famiglia compare SOLO su v16 → gli altri volumi restano byte-identici per
 // assenza di occorrenze, verificato al banco):
 //   • furniture: la testatina corrente "§ N. Titolo … <pagina>" (ripetuta in cima a ogni pagina,
 //     più piccola del corpo → il size-only la mette in NOTE → falso-"Nota.") → ARTIFACT_RUNNING_HEADER.

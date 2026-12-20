@@ -82,7 +82,7 @@ final class NumberedTitlesTests: XCTestCase {
     }
 
     func test_sizeSupported_continuationLinesAreMerged_evenInSmallCaps() {
-        // Maiuscoletto con parola spezzata (forma di Storia della codificazione p.110, testo inventato):
+        // Maiuscoletto con parola spezzata (forma di v37 p.110, testo inventato):
         // la continuazione apre con una minuscola maiuscoletta a 9,96 ma porta maiuscole a 12,48.
         let items = run([
             line([("6. L", 12.48), ("A BONIFICA: CRISI DEL MODELLO CONTADI-", 9.96)], yTop: 480, width: 280),

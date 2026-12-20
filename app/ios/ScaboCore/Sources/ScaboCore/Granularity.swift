@@ -682,7 +682,7 @@ private let GIAPPICHELLI_SECTION_BOUNDARY_ROLES: Set<String> = [
     SemanticCategory.CHAPTER_SUMMARY.rawValue,
 ]
 
-/// Trattiene la bibliografia di sezione fino a FINE SEZIONE (Lezioni di giustizia amm.va).
+/// Trattiene la bibliografia di sezione fino a FINE SEZIONE (v16).
 /// Sul libro ogni § si apre con la sua nota bibliografica (o la trova a metà del discorso):
 /// qui il blocco LETTERATURA viene TRATTENUTO e ri-emesso appena prima del titolo che apre la
 /// sezione successiva (o a fondo documento se è l'ultima), così il discorso della sezione scorre
