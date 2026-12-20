@@ -39,9 +39,9 @@ final class ScaboMacUITests: XCTestCase {
     }
 
     /// Lancia l'app sulla libreria di prova (vuota) e apre la finestra «Modelli e officina» con ⌘⇧M, come prima il pannello.
-    private func lanciaConModelli() -> XCUIApplication {
+    private func lanciaConModelli(argomenti: [String] = []) -> XCUIApplication {
         let app = app()
-        app.launchArguments = ["--libreria-di-prova"]
+        app.launchArguments = ["--libreria-di-prova"] + argomenti
         app.launch()
         XCTAssertTrue(app.windows["home.finestra"].waitForExistence(timeout: 10))
         // La Home si chiude (si nasconde, l'app resta aperta): la finestra dei modelli resta sola sullo schermo, e l'audit
@@ -57,15 +57,14 @@ final class ScaboMacUITests: XCTestCase {
     /// L'audit d'accessibilità del sistema, con ogni rilievo scritto sul registro (elemento e motivo) prima di fallire.
     private func audit(_ app: XCUIApplication, _ nome: String) throws {
         var tagliati: [XCUIElement] = []
-        var descrizioniTagliate = Set<String>()
+        AuditContrasto.preparaSchermo(app)
         try app.performAccessibilityAudit { issue in
             let e = issue.element
             // Un rilievo di contrasto su un elemento che esce dalla cornice della sua finestra o dalla parte visibile della sua area
             // di scorrimento non è misurabile qui: l'audit fotografa un rettangolo quasi vuoto (misurato l'8 novembre 2026 sul
             // pannello dei modelli). Si annota e si rimisura dopo, con l'elemento portato in vista; ogni altro rilievo fa rosso.
-            if issue.auditType == .contrast, let el = e, !Self.inVista(el, app) {
+            if issue.auditType == .contrast, let el = e, !AuditContrasto.inVista(el, app) {
                 tagliati.append(el)
-                descrizioniTagliate.insert(issue.detailedDescription)
                 print("RISULTATO audit_\(nome)_tagliato {\"descrizione\": \"\(issue.compactDescription)\", \"cornice\": \"\(el.frame)\"}")
                 return true
             }
@@ -86,51 +85,32 @@ final class ScaboMacUITests: XCTestCase {
             self.add(foto)
             return false
         }
-        try rimisuraInVista(app, nome, tagliati, descrizioniTagliate)
+        try rimisuraContrastoInVista(app, nome, tagliati)
     }
 
-    /// Un elemento si misura solo se è tutto in vista: dentro una finestra, non tagliato dal bordo della sua area di
-    /// scorrimento, raggiungibile sullo schermo.
-    private static func inVista(_ el: XCUIElement, _ app: XCUIApplication) -> Bool {
-        let f = el.frame
-        let finestre = app.windows.allElementsBoundByIndex.map(\.frame)
-        let scorrimenti = app.scrollViews.allElementsBoundByIndex.map(\.frame)
-        return finestre.contains { $0.insetBy(dx: -1, dy: -1).contains(f) }
-            && !scorrimenti.contains { $0.intersects(f) && !$0.insetBy(dx: -1, dy: -1).contains(f) }
-            && el.isHittable
-    }
-
-    /// Gli elementi che l'audit ha trovato tagliati si portano in vista scorrendo la loro area e il contrasto si rimisura:
-    /// nessun elemento resta senza misura (revisione del giro della tappa A, rilievo R7). Rosso se un elemento non si porta in
-    /// vista o se, in vista, il contrasto non basta.
-    private func rimisuraInVista(_ app: XCUIApplication, _ nome: String, _ tagliati: [XCUIElement], _ descrizioni: Set<String>) throws {
-        guard !tagliati.isEmpty else { return }
-        for el in tagliati where !Self.inVista(el, app) {
-            // L'area di scorrimento dell'elemento: nella finestra in primo piano (quella dell'audit; le finestre dell'app si
-            // sovrappongono sullo schermo), la più vicina fra quelle che lo contengono in orizzontale (in verticale ne esce).
-            let f = el.frame
-            let candidate = app.windows.element(boundBy: 0).scrollViews.allElementsBoundByIndex
-                .filter { $0.frame.minX <= f.midX && f.midX <= $0.frame.maxX }
-            func distanza(_ a: XCUIElement) -> CGFloat { max(0, a.frame.minY - f.maxY, f.minY - a.frame.maxY) }
-            guard let area = candidate.min(by: { distanza($0) < distanza($1) }) else { continue }
-            for passo in [-200.0, 200.0] where !Self.inVista(el, app) {
-                for _ in 0..<6 where !Self.inVista(el, app) { area.scroll(byDeltaX: 0, deltaY: passo) }
-            }
-            print("RISULTATO audit_rimisura_scorrimento {\"in_vista\": \(Self.inVista(el, app)), \"cornice\": \"\(el.frame)\"}")
-        }
-        var ancoraTagliate = Set<String>()
-        try app.performAccessibilityAudit(for: .contrast) { issue in
-            if let el = issue.element, !Self.inVista(el, app) {
-                ancoraTagliate.insert(issue.detailedDescription)
-                print("RISULTATO audit_\(nome)_tagliato_dopo {\"descrizione\": \"\(issue.detailedDescription)\", \"cornice\": \"\(el.frame)\"}")
+    /// Diagnostica a richiesta (`TEST_RUNNER_SCABOMAC_PUNTATORE=1`, con `TEST_RUNNER_SCABOMAC_AUDIT_SUBITO=1` perché il puntatore resti
+    /// dov'è): il puntatore messo in più punti sopra e accanto alla descrizione d'una voce, e ogni volta l'audit del contrasto, coi
+    /// rilievi scritti sul registro e mai rossi (manutenzione del 20 dicembre 2026: i due rilievi occasionali avevano il puntatore
+    /// sopra la scritta segnalata).
+    func test_diagnostica_puntatoreSopraIlTesto() throws {
+        guard ProcessInfo.processInfo.environment["SCABOMAC_PUNTATORE"] == "1" else { throw XCTSkip("a richiesta") }
+        let app = lanciaConModelli()
+        defer { app.terminate() }
+        let d = app.staticTexts.matching(NSPredicate(format: "value BEGINSWITH %@", "Legge le scansioni e insieme")).firstMatch
+        XCTAssertTrue(d.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        let punti: [(CGFloat, CGFloat)] = [(0.5, -300), (0.1, -40), (0.3, -40), (0.5, -40), (0.5, -25), (0.5, -10), (0.5, 0), (0.8, -40),
+                                          (0.5, -300)]
+        for (dx, dy) in punti {
+            d.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0)).withOffset(CGVector(dx: 0, dy: dy)).hover()
+            Thread.sleep(forTimeInterval: 0.6)
+            var rilievi: [String] = []
+            try app.performAccessibilityAudit(for: .contrast) { issue in
+                rilievi.append("\(issue.element?.frame ?? .zero)")
                 return true
             }
-            print("RISULTATO audit_\(nome)_in_vista {\"descrizione\": \"\(issue.detailedDescription)\"}")
-            return false
+            print("RISULTATO puntatore {\"dx\": \(dx), \"dy\": \(dy), \"cornice_testo\": \"\(d.frame)\", \"rilievi\": \"\(rilievi.joined(separator: "; "))\"}")
         }
-        let senzaMisura = descrizioni.intersection(ancoraTagliate)
-        XCTAssertTrue(senzaMisura.isEmpty, "elementi rimasti senza misura del contrasto: \(senzaMisura)")
-        print("RISULTATO audit_\(nome)_rimisurati {\"tagliati\": \(descrizioni.count), \"senza_misura\": \(senzaMisura.count)}")
     }
 
     /// Diagnostica a richiesta (TEST_RUNNER_SCABOMAC_ALBERI=1): chi ha il fuoco della tastiera a ogni Tab nella finestra dei modelli.
@@ -166,6 +146,51 @@ final class ScaboMacUITests: XCTestCase {
         app.windows["modelli.finestra"].radioButtons["Officina"].click()
         XCTAssertTrue(app.buttons["preparaLettura"].waitForExistence(timeout: 5), "la scheda dell'officina")
         try audit(app, "officina")
+    }
+
+    /// Il contrasto del pannello con la finestra di altezze diverse (la cornice salvata, data all'avvio), e ogni volta anche subito
+    /// dopo che la finestra si riapre, due volte, il momento del rilievo occasionale (manutenzione del 20 dicembre 2026). Prima della
+    /// prima riapertura il pannello scorre di 600 punti, e la finestra riaperta tiene lo scorrimento: l'audit trova voci scorse sotto
+    /// il selettore delle schede, che non si vedono; prima della seconda torna in cima. Il puntatore messo sopra la descrizione d'una
+    /// voce, e quello che gli scorrimenti portano al centro dell'area, mettono alla prova il suo parcheggio fuori dalla finestra
+    /// (`AuditContrasto.parcheggiaPuntatore`). L'ultima altezza è la minima, con la posizione di sempre: la cornice che l'app si salva
+    /// alla fine è quella che trovava la prova di sempre. Lanciata da xcodebuild con `TEST_RUNNER_SCABOMAC_AUDIT_SUBITO=1`, l'audit
+    /// non sposta il puntatore e non aspetta che la finestra stia ferma, per riprodurre il rilievo.
+    func test_auditAccessibilita_pannello_altezzeDiverseERiaperture() throws {
+        let schermo = try XCTUnwrap(NSScreen.main, "lo schermo principale")
+        let tutto = schermo.frame, visibile = schermo.visibleFrame
+        // 540 è sotto l'altezza minima del contenuto: la finestra resta alla minima (572 punti col titolo). La più alta è quella che
+        // entra nella parte visibile dello schermo, dove l'app riporta una cornice salvata.
+        let altezze = [620.0, 700.0, (visibile.height - 10).rounded(.down), 540.0]
+        for altezza in altezze {
+            // La cornice in coordinate di Cocoa (dal basso dello schermo), col bordo alto a 73 punti dall'alto se entra, e lo schermo.
+            let y = max(visibile.minY, tutto.maxY - 73 - altezza)
+            let cornice = "336 \(Int(y)) 680 \(Int(altezza)) \(Int(tutto.minX)) \(Int(tutto.minY)) \(Int(tutto.width)) \(Int(tutto.height)) "
+            let app = lanciaConModelli(argomenti: ["-NSWindow Frame modelliEOfficina", cornice])
+            defer { app.terminate() }
+            let finestra = app.windows["modelli.finestra"]
+            XCTAssertTrue(app.descendants(matching: .any)["voce.glm-ocr"].waitForExistence(timeout: 5), "il pannello deve essere aperto")
+            if altezza == 540 {
+                XCTAssertGreaterThan(finestra.frame.height, altezza, "sotto la minima la finestra resta alla minima")
+            } else {
+                XCTAssertEqual(finestra.frame.height, altezza, accuracy: 1, "la finestra ha l'altezza chiesta")
+            }
+            let descrizione = app.staticTexts.matching(NSPredicate(format: "value BEGINSWITH %@", "Legge le scansioni e insieme")).firstMatch
+            let inVista = descrizione.exists && descrizione.isHittable
+            if inVista { descrizione.hover() }
+            print("RISULTATO audit_altezza {\"chiesta\": \(Int(altezza)), \"cornice\": \"\(finestra.frame)\", \"descrizione_in_vista\": \(inVista)}")
+            try audit(app, "pannello_altezza_\(Int(altezza))")
+            for volta in 1...2 {
+                let area = finestra.scrollViews.firstMatch
+                for _ in 0..<3 { area.scroll(byDeltaX: 0, deltaY: volta == 1 ? -200 : 400) }
+                app.typeKey("w", modifierFlags: [.command])
+                let chiusa = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: finestra)
+                wait(for: [chiusa], timeout: 10)
+                app.typeKey("m", modifierFlags: [.command, .shift])
+                XCTAssertTrue(finestra.waitForExistence(timeout: 10), "la finestra si riapre")
+                try audit(app, "pannello_altezza_\(Int(altezza))_riaperta_\(volta)")
+            }
+        }
     }
 
     func test_pannello_soloTastiera_confermaENo_nienteParte() throws {
@@ -227,5 +252,177 @@ final class ScaboMacUITests: XCTestCase {
         XCTAssertTrue(prepara.waitForExistence(timeout: 10))
         for _ in 0..<30 where !haFuoco(prepara) { app.typeKey(.tab, modifierFlags: []) }
         XCTAssertTrue(haFuoco(prepara), "«Prepara la lettura di un PDF…» si raggiunge con Tab")
+    }
+}
+
+// MARK: - L'audit del contrasto, comune alle due classi di prove d'interfaccia del Mac
+
+/// Il puntatore fuori dalla finestra, l'attesa della finestra ferma e la regola dell'elemento in vista, comuni a `ScaboMacUITests` e
+/// `ScaboPDFUITests` (manutenzione del 20 dicembre 2026: prima ciascuna classe ne aveva una copia, e quella di `ScaboPDFUITests` era
+/// rimasta indietro).
+enum AuditContrasto {
+
+    /// Prepara lo schermo per un audit: il puntatore fuori dalla finestra, poi la finestra ferma. Lanciata da xcodebuild con
+    /// `TEST_RUNNER_SCABOMAC_AUDIT_SUBITO=1` (la prova vede `SCABOMAC_AUDIT_SUBITO`) non sposta il puntatore e non aspetta: per
+    /// riprodurre il rilievo.
+    static func preparaSchermo(_ app: XCUIApplication) {
+        guard ProcessInfo.processInfo.environment["SCABOMAC_AUDIT_SUBITO"] != "1" else { return }
+        parcheggiaPuntatore(app)
+        aspettaFinestraFerma(app)
+    }
+
+    /// Il puntatore del mouse fuori dalla finestra in primo piano, dal lato dove c'è posto. È la causa del rilievo di contrasto
+    /// occasionale della finestra «Modelli e officina» (misurata il 20 dicembre 2026): l'audit misura il contrasto su ciò che lo
+    /// schermo mostra, puntatore compreso, e il puntatore di questo Mac è grande. Col punto del puntatore dieci punti sopra la
+    /// descrizione d'una voce, a metà larghezza, l'audit segnala quella descrizione (3 volte su 3, la stessa cornice del rilievo del
+    /// 12 dicembre); con il puntatore altrove, mai (`test_diagnostica_puntatoreSopraIlTesto`). Nella registrazione dello schermo del
+    /// 12 dicembre il puntatore stava sopra la scritta segnalata; il 20 ce l'aveva portato uno scorrimento della prova, che sposta il
+    /// puntatore al centro dell'area. La fotografia d'un elemento (`screenshot()`) non mostra il puntatore: per questo la fotografia
+    /// del rilievo era pulita.
+    static func parcheggiaPuntatore(_ app: XCUIApplication) {
+        let finestra = app.windows.element(boundBy: 0)
+        guard finestra.exists, let schermo = NSScreen.main?.frame else { return }
+        let f = finestra.frame
+        // Il puntatore sta sotto e a destra del suo punto, fino a una settantina di punti: a sinistra si lascia lo spazio intero.
+        let punto: CGPoint
+        if f.minX >= 80 {
+            punto = CGPoint(x: f.minX - 75, y: f.minY + 10)
+        } else if schermo.width - f.maxX >= 80 {
+            punto = CGPoint(x: f.maxX + 15, y: f.minY + 10)
+        } else {
+            punto = CGPoint(x: f.minX + 10, y: min(f.maxY + 15, schermo.height - 1))
+        }
+        finestra.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: punto.x - f.minX, dy: punto.y - f.minY)).hover()
+    }
+
+    /// Aspetta che la finestra in primo piano stia ferma sullo schermo: quattro fotografie del suo riquadro di fila, a un quarto di
+    /// secondo l'una dall'altra, uguali. Una precauzione (la causa del rilievo era il puntatore): l'audit misura ciò che lo schermo
+    /// mostra in quel momento, e una finestra appena aperta esiste già nell'albero dell'accessibilità mentre compare, o uno
+    /// scorrimento rimbalza. Quattro fotografie uguali coprono più di tre quarti di secondo. Entro dieci secondi; altrimenti l'audit
+    /// parte comunque, e il registro lo dice.
+    static func aspettaFinestraFerma(_ app: XCUIApplication, entro secondi: TimeInterval = 10) {
+        let finestra = app.windows.element(boundBy: 0)
+        let inizio = Date()
+        var precedente: [UInt8]?
+        var uguali = 0
+        var ultima = 0.0
+        while Date().timeIntervalSince(inizio) < secondi {
+            let ora = finestra.exists ? pixel(finestra.screenshot().image) : nil
+            if let p = precedente, let o = ora, p.count == o.count {
+                ultima = parteUguale(p, o)
+                uguali = ultima >= 0.999 ? uguali + 1 : 0
+                if uguali >= 3 { break }
+            } else {
+                uguali = 0
+            }
+            precedente = ora
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        print("RISULTATO audit_attesa_finestra {\"secondi\": \(String(format: "%.1f", Date().timeIntervalSince(inizio))), \"ferma\": \(uguali >= 3), \"uguaglianza\": \(String(format: "%.4f", ultima))}")
+    }
+
+    /// I pixel d'un'immagine, quattro byte ciascuno (rosso, verde, blu, alfa); `nil` se l'immagine non si legge.
+    static func pixel(_ immagine: NSImage) -> [UInt8]? {
+        guard let img = immagine.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let spazio = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        var px = [UInt8](repeating: 0, count: img.width * img.height * 4)
+        let disegnata = px.withUnsafeMutableBytes { buffer -> Bool in
+            guard let ctx = CGContext(data: buffer.baseAddress, width: img.width, height: img.height, bitsPerComponent: 8,
+                                      bytesPerRow: img.width * 4, space: spazio,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.draw(img, in: CGRect(x: 0, y: 0, width: img.width, height: img.height))
+            return true
+        }
+        return disegnata ? px : nil
+    }
+
+    /// La parte dei pixel uguali, a meno di dieci livelli per canale, fra due immagini della stessa misura: un pixel su quattro.
+    static func parteUguale(_ a: [UInt8], _ b: [UInt8]) -> Double {
+        var uguali = 0, tutti = 0
+        for i in stride(from: 0, to: min(a.count, b.count) - 3, by: 16) {
+            tutti += 1
+            if abs(Int(a[i]) - Int(b[i])) <= 10, abs(Int(a[i + 1]) - Int(b[i + 1])) <= 10, abs(Int(a[i + 2]) - Int(b[i + 2])) <= 10 {
+                uguali += 1
+            }
+        }
+        return tutti > 0 ? Double(uguali) / Double(tutti) : 0
+    }
+
+    /// Un elemento si misura solo se è tutto in vista: dentro una finestra, non tagliato dal bordo della sua area di scorrimento né
+    /// scorso tutto fuori dalla sua parte visibile, raggiungibile sullo schermo.
+    static func inVista(_ el: XCUIElement, _ app: XCUIApplication) -> Bool {
+        let f = el.frame
+        let finestre = app.windows.allElementsBoundByIndex.map(\.frame)
+        let aree = app.scrollViews.allElementsBoundByIndex
+        return finestre.contains { $0.insetBy(dx: -1, dy: -1).contains(f) }
+            && !aree.contains { $0.frame.intersects(f) && !$0.frame.insetBy(dx: -1, dy: -1).contains(f) }
+            // Un elemento d'un'area di scorrimento scorso tutto fuori dalla parte visibile non si vede, anche se la sua cornice sta
+            // dentro la finestra: per esempio sotto il selettore delle schede, sopra l'area (manutenzione del 20 dicembre 2026,
+            // finestra alta 620 punti riaperta dopo una rimisura: una voce del pannello passata sopra l'area).
+            && !aree.contains { !$0.frame.intersects(f) && contiene($0, el) }
+            && el.isHittable
+    }
+
+    /// Se l'elemento sta dentro l'area: una sola fotografia dell'albero dell'area, cercandovi un nodo dello stesso tipo, con la
+    /// stessa etichetta, lo stesso valore e la stessa cornice.
+    static func contiene(_ area: XCUIElement, _ el: XCUIElement) -> Bool {
+        guard let radice = try? area.snapshot() else { return false }
+        let f = el.frame, tipo = el.elementType, etichetta = el.label, valore = el.value.map { "\($0)" } ?? ""
+        func cerca(_ nodo: XCUIElementSnapshot) -> Bool {
+            (nodo.elementType == tipo && nodo.label == etichetta && (nodo.value.map { "\($0)" } ?? "") == valore && nodo.frame == f)
+                || nodo.children.contains { cerca($0) }
+        }
+        return cerca(radice)
+    }
+}
+
+extension XCTestCase {
+
+    /// Gli elementi che l'audit ha trovato tagliati si portano in vista scorrendo la loro area e il contrasto si rimisura: nessuno
+    /// di loro resta senza misura (revisione del giro della tappa A, rilievo R7). Dal 20 dicembre 2026 uno per volta, con un audit
+    /// del contrasto per ciascuno appena è in vista e la finestra è ferma: lo scorrimento per un elemento può portarne fuori un altro,
+    /// e gli elementi non hanno un nome unico per riconoscerli da un audit all'altro (più voci dicono «voce provvisoria»). Rosso se un
+    /// elemento non è in vista quando parte il suo audit (rilievo R2 della revisione) o se, in vista, il contrasto non basta. Gli
+    /// elementi che l'audit non vede perché stanno fuori dalla finestra non sono fra questi (limite che resta).
+    func rimisuraContrastoInVista(_ app: XCUIApplication, _ nome: String, _ tagliati: [XCUIElement]) throws {
+        for (n, el) in tagliati.enumerated() {
+            if !AuditContrasto.inVista(el, app) {
+                // L'area di scorrimento dell'elemento: nella finestra in primo piano (quella dell'audit; le finestre dell'app si
+                // sovrappongono sullo schermo), la più vicina fra quelle che lo contengono in orizzontale (in verticale ne esce).
+                let f = el.frame
+                let candidate = app.windows.element(boundBy: 0).scrollViews.allElementsBoundByIndex
+                    .filter { $0.frame.minX <= f.midX && f.midX <= $0.frame.maxX }
+                func distanza(_ a: XCUIElement) -> CGFloat { max(0, a.frame.minY - f.maxY, f.minY - a.frame.maxY) }
+                if let area = candidate.min(by: { distanza($0) < distanza($1) }) {
+                    // Il verso secondo dove sta l'elemento: sotto l'area il contenuto sale, sopra scende. Passi di 200 punti non
+                    // saltano la parte visibile, alta più di 400. (Prima si provavano sei passi in un verso e sei nell'altro: un
+                    // elemento sopra l'area tornava al punto di partenza senza mai entrare in vista.)
+                    let passo: CGFloat = f.midY < area.frame.midY ? 200 : -200
+                    for _ in 0..<12 where !AuditContrasto.inVista(el, app) { area.scroll(byDeltaX: 0, deltaY: passo) }
+                }
+            }
+            // Lo scorrimento ha portato il puntatore al centro dell'area, sopra il testo: si sposta fuori prima dell'audit.
+            AuditContrasto.preparaSchermo(app)
+            let portato = AuditContrasto.inVista(el, app)
+            print("RISULTATO audit_rimisura_scorrimento {\"in_vista\": \(portato), \"cornice\": \"\(el.frame)\"}")
+            XCTAssertTrue(portato, "elemento rimasto senza misura del contrasto: \(el.elementType.rawValue) \(el.frame)")
+            guard portato else { continue }
+            let aree = app.scrollViews.allElementsBoundByIndex.map { "\($0.frame)" }.joined(separator: "; ")
+            try app.performAccessibilityAudit(for: .contrast) { issue in
+                if let e = issue.element, !AuditContrasto.inVista(e, app) {
+                    print("RISULTATO audit_\(nome)_tagliato_dopo {\"descrizione\": \"\(issue.detailedDescription)\", \"cornice\": \"\(e.frame)\", \"aree\": \"\(aree)\"}")
+                    return true
+                }
+                print("RISULTATO audit_\(nome)_in_vista {\"descrizione\": \"\(issue.detailedDescription)\", \"cornice\": \"\(issue.element?.frame ?? .zero)\", \"aree\": \"\(aree)\"}")
+                let foto = XCTAttachment(screenshot: app.windows.element(boundBy: 0).screenshot())
+                foto.name = "audit_\(nome)_rilievo_dopo_\(n)"
+                foto.lifetime = .keepAlways
+                self.add(foto)
+                return false
+            }
+        }
+        if !tagliati.isEmpty {
+            print("RISULTATO audit_\(nome)_rimisurati {\"tagliati\": \(tagliati.count), \"senza_misura\": 0}")
+        }
     }
 }
