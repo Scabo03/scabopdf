@@ -172,6 +172,39 @@ final class ButtonConfigurationAppearanceTests: XCTestCase {
             UInt64(line.split(separator: "\t")[3]).map { UIAccessibilityTraits(rawValue: $0).contains(.selected) } == true
         }, "il tag acceso dice «selezionato»: \(tags)")
 
+        // Ciò che VoiceOver leggerà, per quanto una prova d'unità lo vede (revisione della manutenzione, rilievo A2): l'etichetta di
+        // ogni pulsante, l'abilitazione e il tratto «selezionato», uguali nelle quattro varianti e come li dava il codice di prima.
+        struct Row { let label: String; let traits: UIAccessibilityTraits; let enabled: Bool }
+        func rows(_ shot: String) -> [String: [Row]] {
+            var byVariant: [String: [Row]] = [:]
+            for line in lines {
+                let fields: [String] = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+                guard fields.count >= 5, fields[1] == shot else { continue }
+                let traits = UIAccessibilityTraits(rawValue: UInt64(fields[3]) ?? 0)
+                byVariant[fields[0], default: []].append(Row(label: fields[2], traits: traits, enabled: fields[4] == "true"))
+            }
+            return byVariant
+        }
+        for (variant, r) in rows("tag_spento") {
+            XCTAssertEqual(r.map(\.label), ["Etichetta di prova"], variant)
+            XCTAssertEqual(r.map(\.traits), [UIAccessibilityTraits.button], "\(variant): il tag spento è un pulsante, non selezionato")
+        }
+        for (variant, r) in rows("tag_acceso") {
+            XCTAssertEqual(r.map(\.label), ["Altra etichetta"], variant)
+            let acceso: UIAccessibilityTraits = [.button, .selected]
+            XCTAssertEqual(r.map(\.traits), [acceso], variant)
+        }
+        for (variant, r) in rows("parole") {
+            XCTAssertEqual(r.map(\.label), ["Una", "frase, già sottolineata", "di", "prova", "qui"], variant)
+            XCTAssertEqual(r.map(\.enabled), [true, false, true, true, true], "\(variant): solo la parola già sottolineata è spenta")
+        }
+        for (variant, r) in rows("barra") {
+            XCTAssertEqual(Set(r.map(\.label)), ["Autonome", "Collegate", "Parallele", "Segui pagina", "Segui livello"], variant)
+            XCTAssertEqual(Set(r.filter { $0.traits.contains(.selected) }.map(\.label)), ["Collegate", "Segui pagina"],
+                           "\(variant): selezionati il regime e il sotto-regime della barra")
+        }
+        XCTAssertEqual(Set(lines.map { $0.split(separator: "\t")[0] }).count, 4, "le quattro varianti")
+
         // Il box d'un tag dal nome lungo, in poco spazio, resta su una riga, troncato in coda, come prima (`numberOfLines = 1`).
         window.overrideUserInterfaceStyle = .light
         window.traitOverrides.preferredContentSizeCategory = .large
