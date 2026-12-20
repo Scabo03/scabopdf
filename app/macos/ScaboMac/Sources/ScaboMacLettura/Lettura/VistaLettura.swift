@@ -614,21 +614,43 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
 
     // MARK: Disegno (solo le righe visibili) e tastiera
 
+    /// I colori del libro (decisione 48): li calcola la finestra, secondo le scelte e il sistema; si tengono finché non cambiano.
+    var coloriPer: ((NSAppearance) -> ColoriLettura)? { didSet { aggiornaColori() } }
+    private(set) var colori = ColoriLettura.diSistema
+
+    /// Rilegge i colori; ridisegna solo se sono cambiati. Non tocca elementi, fuoco né parlato.
+    func aggiornaColori() {
+        let nuovi = coloriPer?(effectiveAppearance) ?? .diSistema
+        guard nuovi != colori else { return }
+        colori = nuovi
+        quandoCambianoIColori?(nuovi)
+        needsDisplay = true
+    }
+    /// La finestra tinge il suo fondo come il libro.
+    var quandoCambianoIColori: ((ColoriLettura) -> Void)?
+
+    public override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        aggiornaColori()
+        needsDisplay = true
+    }
+
     public override func draw(_ dirtyRect: NSRect) {
-        NSColor.textBackgroundColor.setFill(); dirtyRect.fill()
+        // Nel contenitore del testo non c'è nessuna decorazione: fondo unito, testo, la barra del fuoco (decisione 48).
+        colori.fondo.setFill(); dirtyRect.fill()
         // Il colore pieno del testo (non quello delle etichette, trasparente all'85 %), corpo 16 di peso medio, su una riga sola
         // troncata in coda: tratti pieni, contrasto pieno (l'audit di sistema bocciava a volte il tondo sottile, misurato).
         let riga1 = NSMutableParagraphStyle(); riga1.lineBreakMode = .byTruncatingTail
-        let normale: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 16, weight: .medium), .foregroundColor: NSColor.textColor,
+        let normale: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 16, weight: .medium), .foregroundColor: colori.testo,
                                                       .paragraphStyle: riga1]
-        let titolo: [NSAttributedString.Key: Any] = [.font: NSFont.boldSystemFont(ofSize: 16), .foregroundColor: NSColor.textColor,
+        let titolo: [NSAttributedString.Key: Any] = [.font: NSFont.boldSystemFont(ofSize: 16), .foregroundColor: colori.titoli,
                                                      .paragraphStyle: riga1]
         for i in righeVisibili {
             let riga = rettangolo(i)
             guard riga.intersects(dirtyRect) else { continue }
             if fuoco == i {
                 // La riga col fuoco ha una barra nel margine, non uno sfondo: il testo resta sul suo fondo, col contrasto pieno.
-                NSColor.labelColor.setFill()
+                colori.fuoco.setFill()
                 NSBezierPath(roundedRect: NSRect(x: 2, y: riga.minY + 3, width: 5, height: riga.height - 6), xRadius: 2, yRadius: 2).fill()
             }
             // Si vede ciò che si sente (il testo pronunciato, qualifica del titolo compresa): la stessa resa per chi guarda e per

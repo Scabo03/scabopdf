@@ -37,6 +37,7 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
     private let libreria: LibreriaMac
     private let ancore = ReaderAnchorBox()
     private var osservatoreVoiceOver: NSKeyValueObservation?
+    private var osservatoreAspetto: OsservatoreAspetto?
     /// Chiamata quando la finestra si chiude (la Home aggiorna l'elenco e chi tiene le finestre la dimentica).
     public var quandoSiChiude: ((FinestraLettura) -> Void)?
     /// La finestra si chiude perché lo stesso libro si riapre in una finestra nuova: la riapertura all'avvio non si tocca.
@@ -75,6 +76,15 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
         w.contentView = scorrimento
         vista.frame.size.width = scorrimento.contentSize.width
         vista.autoresizingMask = [.width]
+        // I colori del libro seguono le scelte dell'aspetto e il sistema (decisione 48), anche a libro aperto.
+        let prefs = libreria.prefs
+        w.titlebarAppearsTransparent = true
+        vista.quandoCambianoIColori = { [weak w, weak scorrimento] c in
+            w?.backgroundColor = c.fondo
+            scorrimento?.backgroundColor = c.fondo
+        }
+        vista.coloriPer = { AspettoMac.lettura(prefs, per: $0) }
+        osservatoreAspetto = OsservatoreAspetto { [weak self] in self?.vista.aggiornaColori() }
 
         // Le ancore per contenuto della posizione (come sull'iPad): l'indice è della preparazione; le annotazioni senza ancora
         // la ricevono a contenuto fermo.

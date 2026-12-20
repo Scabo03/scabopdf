@@ -57,7 +57,7 @@ public final class GuidaMac: GuideHost {
     /// La regola comune (che cosa si dice quando viene il turno di una frase), collegata ai turni del Mac.
     private var conversazione: GuideTurnConversation?
     private lazy var finestra: FinestraGuida = {
-        let f = FinestraGuida()
+        let f = FinestraGuida(prefs: prefs)
         f.quandoAscolta = { [weak self] in self?.ascolta() }
         f.quandoEsce = { [weak self] in self?.chiediUscita() }
         return f

@@ -47,6 +47,12 @@ public enum Parole {
     public static let granularitaQuandoVale = ReadingSettingsWording.granularityWhenItApplies   // la stessa frase dell'iPad
     public static let noteAVoceSpiegazione = "Se è acceso, VoiceOver dice «Nota» prima del testo di ogni nota, al posto del "
         + "segnale acustico della nota."
+    // L'aspetto (decisione 48): le domande e le scelte sono quelle dell'iPad (ScaboChain `AppearanceWording`); qui il titolo e la
+    // frase che dice dove valgono sul Mac.
+    public static let impostazioniAspetto = "Aspetto"
+    public static let impostazioniAspettoSpiegazione = "Le decorazioni stanno nella schermata iniziale, mai sotto le scritte e mai nel "
+        + "testo dei libri, e VoiceOver non le incontra. I pulsanti sono quelli della schermata iniziale, di questa finestra e della "
+        + "guida. La luminosità vale per la schermata iniziale e per i libri."
 
     // La diagnostica (giro «ScaboPDF per Mac su TestFlight», 2026-11-12): nascosta agli utenti comuni, la mostra la scelta
     // delle Impostazioni. Nessuna di queste frasi la sentono gli utenti che non l'accendono.
@@ -108,7 +114,7 @@ public enum Parole {
         [gruppoTesto, menuLettura, vaiNotaRichiamo, titoloSuccessivo, titoloPrecedente, saltaRisorsa, elencoLibri,
          libreriaVuota, menuArchivio, importaConPuntini, menuLibro, apri, eliminaConPuntini, modelliEOfficina,
          schedaModelli, schedaOfficina, menuFinestra, home, impostazioni, impostazioniConPuntini, granularitaQuandoVale,
-         noteAVoceSpiegazione, nomeApp, esci, informazioni, chiudiFinestra, riduci,
+         noteAVoceSpiegazione, impostazioniAspetto, impostazioniAspettoSpiegazione, nomeApp, esci, informazioni, chiudiFinestra, riduci,
          diagnostica, diagnosticaConPuntini, impostazioniSviluppo, impostazioniMostraDiagnostica,
          impostazioniMostraDiagnosticaSpiegazione, diagnosticaSpiegazione, diagnosticaVersione("1.0", "1"), diagnosticaDiarioTitolo,
          diagnosticaDiarioInterruttore, diagnosticaDiarioSpiegazione, diagnosticaDiarioSpento,

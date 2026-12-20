@@ -9,7 +9,11 @@
 //  dell'iPad. Un PDF o un atto XML trascinato sulla finestra si importa. Workspace, cartelle, Recenti a sé e Ricerca arrivano
 //  con le tappe (DISEGNO § 9).
 //
+//  Dal 20 dicembre 2026 (decisione 48) la Home ha l'aspetto dell'atmosfera: il fondo decorato dietro a tutto, i libri su riquadri
+//  opachi, i comandi come pulsanti pieni o col contorno. La decorazione non è un elemento d'accessibilità e lascia passare i clic.
+//
 import AppKit
+import ScaboAtmosphere
 import ScaboChain
 import ScaboCore
 
@@ -37,6 +41,9 @@ final class CellaLibro: NSTableCellView {
     }
     required init?(coder: NSCoder) { fatalError("non si usa") }
 
+    /// Il colore della scritta, dalla tavolozza.
+    var inchiostro: NSColor = .textColor { didSet { testo.textColor = inchiostro } }
+
     private func aggiorna() {
         guard documento != nil else { testo.stringValue = ""; return }
         // Si vede ciò che VoiceOver dice della riga (le parole della riga dell'iPad): una resa sola per chi guarda e chi ascolta.
@@ -62,6 +69,30 @@ final class PilaConArrivo: NSStackView {
         quandoArrivano?(urls)
         return true
     }
+
+    // Il fondo decorato (decisione 48): dietro a tutto, fuori dalla pila e dall'accessibilità.
+    let decorazione = DecorationView(frame: .zero)
+    /// Chiamata quando cambia qualcosa che il disegno deve sapere: la misura, le scritte, il chiaro o lo scuro.
+    var quandoSiDispone: (() -> Void)?
+
+    func mettiDecorazione() {
+        decorazione.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(decorazione, positioned: .below, relativeTo: nil)
+        NSLayoutConstraint.activate([
+            decorazione.topAnchor.constraint(equalTo: topAnchor), decorazione.bottomAnchor.constraint(equalTo: bottomAnchor),
+            decorazione.leadingAnchor.constraint(equalTo: leadingAnchor), decorazione.trailingAnchor.constraint(equalTo: trailingAnchor),
+        ])
+    }
+
+    override func layout() {
+        super.layout()
+        quandoSiDispone?()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        quandoSiDispone?()
+    }
 }
 
 /// La finestra della Home: i comandi della barra prima del contenuto nell'ordine di lettura, come la Home dell'iPad (titolo,
@@ -75,15 +106,34 @@ final class FinestraBarraPrima: NSWindow {
     }
 }
 
-/// La riga di un libro: la scelta si vede come un bordo nel colore del testo, mai come uno sfondo colorato con il testo
-/// chiaro (bianco su azzurro, o su grigio quando la finestra non è in primo piano, sotto il contrasto minimo).
+/// La riga di un libro: un riquadro opaco dell'atmosfera, così la scritta ha sempre il suo fondo anche sopra le decorazioni. La
+/// scelta si vede come un bordo e una barra, mai come uno sfondo colorato con il testo chiaro (bianco su azzurro, o su grigio quando
+/// la finestra non è in primo piano, sotto il contrasto minimo).
 final class RigaLibro: NSTableRowView {
+    var tavolozza: InterfacePalette? { didSet { needsDisplay = true } }
     override var interiorBackgroundStyle: NSView.BackgroundStyle { .normal }
-    override func drawSelection(in dirtyRect: NSRect) {
-        // Una barra all'inizio della riga, fuori dal testo: dentro la cornice della riga restano testo e fondo.
-        NSColor.labelColor.setFill()
-        NSBezierPath(roundedRect: NSRect(x: 1, y: 5, width: 5, height: bounds.height - 10), xRadius: 2, yRadius: 2).fill()
+
+    private func riquadro(_ dentro: CGFloat) -> NSBezierPath {
+        NSBezierPath(roundedRect: bounds.insetBy(dx: dentro, dy: 2 + dentro), xRadius: 10, yRadius: 10)
     }
+
+    override func drawBackground(in dirtyRect: NSRect) {
+        guard let t = tavolozza else { return }
+        AspettoMac.colore(t.card).setFill()
+        riquadro(0).fill()
+    }
+
+    override func drawSelection(in dirtyRect: NSRect) {
+        guard let t = tavolozza else { return }
+        // Un bordo intorno e una barra all'inizio della riga, fuori dal testo: intorno alla scritta resta il suo fondo.
+        AspettoMac.colore(t.focus).set()
+        let bordo = riquadro(1)
+        bordo.lineWidth = 2
+        bordo.stroke()
+        NSBezierPath(roundedRect: NSRect(x: 4, y: 9, width: 5, height: bounds.height - 18), xRadius: 2, yRadius: 2).fill()
+    }
+
+    override func drawSeparator(in dirtyRect: NSRect) {}   // i riquadri si staccano da soli
 }
 
 /// La tabella dei libri: Invio apre il libro scelto.
@@ -114,7 +164,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
     }
     /// L'avviso «È pronta una lettura migliore…» con «Apri ora», sopra l'elenco (non ruba il fuoco).
     private let avviso = NSTextField(wrappingLabelWithString: "")
-    private let apriOra = NSButton(title: ParoleLetturaMigliore.apriOra, target: nil, action: nil)
+    private let apriOra = PulsanteScabo(titolo: ParoleLetturaMigliore.apriOra, prefs: nil)
     private lazy var rigaAvviso: NSStackView = {
         let r = NSStackView(views: [avviso, apriOra])
         r.orientation = .horizontal
@@ -125,6 +175,9 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
     private var libroArrivato: String?
     static let importa = NSToolbarItem.Identifier("home.importa")
     static let modelli = NSToolbarItem.Identifier("home.modelli")
+    private var osservatoreAspetto: OsservatoreAspetto?
+    /// Il contenuto, col fondo decorato (per le prove).
+    private(set) var pila: PilaConArrivo!
 
     public init(libreria: LibreriaMac, importazione: ImportazioneMac, comandi: ComandiApp) {
         self.libreria = libreria
@@ -154,17 +207,22 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         tabella.registerForDraggedTypes([.fileURL])
         tabella.setDraggingSourceOperationMask(.copy, forLocal: false)
         tabella.menu = menuDelLibro()
+        // Le righe hanno il loro riquadro; intorno e sotto si vede il fondo della finestra.
+        tabella.backgroundColor = .clear
+        tabella.intercellSpacing = NSSize(width: 0, height: 4)
+        scorrimento.drawsBackground = false
         scorrimento.documentView = tabella
         scorrimento.hasVerticalScroller = true
         vuota.setAccessibilityIdentifier("home.vuota")
-        vuota.textColor = .textColor
         vuota.font = .systemFont(ofSize: 15, weight: .medium)
         avviso.setAccessibilityIdentifier("home.avviso")
         avviso.font = .systemFont(ofSize: 15, weight: .medium)
         apriOra.target = self
         apriOra.action = #selector(apriOraPremuto)
         apriOra.setAccessibilityIdentifier("home.apriOra")
+        apriOra.prefs = libreria.prefs
         let pila = PilaConArrivo(views: [rigaAvviso, vuota, scorrimento])
+        self.pila = pila
         pila.quandoArrivano = { [weak importazione] urls in importazione?.importa(urls) }
         pila.registerForDraggedTypes([.fileURL])
         pila.orientation = .vertical
@@ -174,11 +232,52 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         w.contentView = pila
         let barra = NSToolbar(identifier: "home.barra")
         barra.delegate = self
-        barra.displayMode = .iconAndLabel
+        barra.displayMode = .iconOnly   // ogni pulsante ha già il suo nome scritto dentro: sotto si ripeteva, in grigio tenue
         w.toolbar = barra
+        w.titlebarAppearsTransparent = true   // la barra prende il fondo della finestra, nella tavolozza
+        pila.mettiDecorazione()
+        pila.quandoSiDispone = { [weak self] in self?.aggiornaAspetto() }
+        osservatoreAspetto = OsservatoreAspetto { [weak self] in self?.aggiornaAspetto() }
         libreria.quandoCambia.append { [weak self] in self?.ricarica() }
         ricarica()
+        aggiornaAspetto()
     }
+
+    // MARK: L'aspetto (decisione 48)
+
+    private var tavolozza: InterfacePalette?
+
+    /// Porta colori e fondo decorato in pari con le scelte, col sistema e con la disposizione della finestra. Si può chiamare spesso:
+    /// rifà solo ciò che è cambiato. Non tocca il fuoco né i dati della tabella.
+    func aggiornaAspetto() {
+        guard let w = window else { return }
+        let a = AspettoMac.risolto(libreria.prefs, per: pila.effectiveAppearance)
+        if tavolozza != a.palette {
+            tavolozza = a.palette
+            w.backgroundColor = AspettoMac.colore(a.palette.page)
+            vuota.textColor = AspettoMac.colore(a.palette.text)
+            avviso.textColor = AspettoMac.colore(a.palette.text)
+            tabella.enumerateAvailableRowViews { [weak self] riga, _ in
+                (riga as? RigaLibro)?.tavolozza = a.palette
+                (riga.view(atColumn: 0) as? CellaLibro).map { self?.colora($0) }
+            }
+        }
+        guard pila.bounds.width > 0, pila.bounds.height > 0 else { return }
+        // Le scritte fuori dai riquadri (la frase della libreria vuota, l'avviso) ritagliano la loro zona calma.
+        let calme = [vuota, avviso, apriOra].filter { !$0.isHiddenOrHasHiddenAncestor }.map { pila.decorazione.convert($0.bounds, from: $0) }
+        pila.decorazione.show(DecorationRequest(
+            place: .backdrop(sideMargin: 14), size: pila.bounds.size, calm: calme, appearance: a, scale: w.backingScaleFactor))
+        pila.decorazione.isScreenVisible = w.isVisible
+    }
+
+    private func colora(_ cella: CellaLibro) {
+        if let t = tavolozza { cella.inchiostro = AspettoMac.colore(t.text) }
+    }
+
+    /// La finestra è comparsa, o lo schermo ha cambiato nitidezza: le decorazioni possono muoversi, o rifarsi alla scala giusta.
+    public func windowDidBecomeKey(_ notification: Notification) { aggiornaAspetto() }
+    public func windowDidChangeBackingProperties(_ notification: Notification) { aggiornaAspetto() }
+    public func windowDidChangeOcclusionState(_ notification: Notification) { aggiornaAspetto() }
 
     required init?(coder: NSCoder) { fatalError("non si usa") }
 
@@ -200,7 +299,11 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
 
     public func numberOfRows(in tableView: NSTableView) -> Int { libri.count }
 
-    public func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? { RigaLibro() }
+    public func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        let r = RigaLibro()
+        r.tavolozza = tavolozza
+        return r
+    }
 
     public func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         let id = NSUserInterfaceItemIdentifier("cella.libro")
@@ -209,6 +312,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         }()
         cella.documento = libri[row]
         cella.riga = libreria.rigaDelLibro(libri[row])
+        colora(cella)
         return cella
     }
 
@@ -329,10 +433,12 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         let (titolo, azione, ident): (String, Selector, String) = id == Self.importa
             ? (LibraryWording.importDocument, #selector(premutoImporta), "home.barra.importa")
             : (Parole.modelliEOfficina, #selector(premutoModelli), "home.barra.modelli")
-        let b = NSButton(title: titolo, target: self, action: azione)
-        b.bezelStyle = .toolbar
+        let b = PulsanteScabo(titolo: titolo, prefs: libreria.prefs)
+        b.target = self
+        b.action = azione
         b.setAccessibilityIdentifier(ident)
         item.view = b
+        item.isBordered = false   // il pulsante ha già la sua forma: il sistema non gliene mette un'altra dietro
         item.label = titolo
         item.paletteLabel = titolo
         return item
@@ -346,6 +452,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
     public func windowShouldClose(_ sender: NSWindow) -> Bool {
         // La Home si nasconde e torna con il menu «Finestra»: chiudendola non si chiude l'app.
         sender.orderOut(nil)
+        pila.decorazione.isScreenVisible = false
         return false
     }
 }

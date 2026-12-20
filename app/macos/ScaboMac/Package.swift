@@ -58,6 +58,8 @@ let package = Package(
         // La guida con la voce (decisione 47): copione, motore e voce condivisi con l'iPad; l'ospite del Mac sta in
         // ScaboMacLettura (`Guida/`).
         .package(path: "../../ios/ScaboGuide"),
+        // Le decorazioni delle atmosfere (decisione 48): lo stesso disegno e lo stesso respiro dell'iPad.
+        .package(path: "../../ios/ScaboAtmosphere"),
     ],
     targets: [
         // llama.cpp, release ufficiale b11429 (ggml-org), impronta verificata contro quella pubblicata da
@@ -90,6 +92,7 @@ let package = Package(
                 .product(name: "ScaboCore", package: "ScaboCore"),
                 .product(name: "ScaboChain", package: "ScaboChain"),
                 .product(name: "ScaboGuide", package: "ScaboGuide"),
+                .product(name: "ScaboAtmosphere", package: "ScaboAtmosphere"),
             ]
         ),
         .executableTarget(
@@ -107,6 +110,7 @@ let package = Package(
                 .product(name: "ScaboCore", package: "ScaboCore"),
                 .product(name: "ScaboChain", package: "ScaboChain"),
                 .product(name: "ScaboGuide", package: "ScaboGuide"),
+                .product(name: "ScaboAtmosphere", package: "ScaboAtmosphere"),
             ]
         ),
         .testTarget(

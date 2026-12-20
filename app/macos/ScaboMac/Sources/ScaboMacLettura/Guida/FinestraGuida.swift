@@ -12,6 +12,7 @@
 //  Invio sul pulsante principale ed Esc sulla scelta che non cambia nulla.
 //
 import AppKit
+import ScaboCore
 import ScaboGuide
 
 @MainActor
@@ -19,14 +20,17 @@ public final class FinestraGuida: NSWindowController {
     public static let identificatore = "guida.finestra"
 
     let testo = NSTextField(wrappingLabelWithString: GuideWording.captionEmpty)
-    let ascolta = NSButton(title: GuideWording.listenButton, target: nil, action: nil)
-    let esci = NSButton(title: GuideWording.exitButton, target: nil, action: nil)
+    let ascolta: PulsanteScabo
+    let esci: PulsanteScabo
     /// «Ascolta»: la frase in attesa o, a voce ferma, l'istruzione del passo.
     var quandoAscolta: (() -> Void)?
     /// «Esci dalla guida»: la domanda d'uscita.
     var quandoEsce: (() -> Void)?
 
-    public init() {
+    /// `prefs`: le scelte dell'aspetto, per i pulsanti (decisione 48).
+    init(prefs: KeyValueStore) {
+        ascolta = PulsanteScabo(titolo: GuideWording.listenButton, prefs: prefs)
+        esci = PulsanteScabo(titolo: GuideWording.exitButton, prefs: prefs, secondario: true)
         let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 420, height: 170),
                         styleMask: [.titled, .utilityWindow], backing: .buffered, defer: false)
         p.title = GuideWording.macWindowTitle
