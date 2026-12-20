@@ -243,11 +243,14 @@ Queste sono le regole di lavoro venute dai giri, com'erano nel CARRYOVER 2.84 (l
   dal carico medio (che su macOS conta anche i thread in coda e sale a ondate quando altri avviano simulatori); nel giro del 12
   dicembre le parti pesanti partivano dopo due misure consecutive, distanti dieci minuti, ciascuna con 40 % o più di processore
   libero e la memoria normale (strumento del laboratorio `giro_manutenzione_20261212_652d323/strumenti/misura_carico.sh`).
-- **Chi decide che cosa (2026-12-20).** Le scelte tecniche e di dettaglio dentro il perimetro d'un giro le prende chi lavora, e il
-  referto le scrive come decisioni prese, col motivo. Al maintainer si portano solo le decisioni di prodotto e ciò che costa o può fare
-  danni: crediti oltre il tetto, cancellazioni, invii agli esterni, eccezioni alle regole. Per i giri questa regola supera quella del
-  `CLAUDE.md` del repo sulle scelte di disegno («No autonomous decisions on design questions» e «Routine micro-decisions only»); resta il
-  modo di chiedere, quando serve: in prosa, in fondo al messaggio, con le strade e una raccomandazione.
+- **Chi decide che cosa (2026-12-20; dallo stesso giorno anche nel `CLAUDE.md` del repo, «Mandatory interaction rules»).** Al maintainer
+  spettano due tipi di decisioni: le **decisioni macro di prodotto**, cioè le sue scelte discrezionali su come l'app è e funziona vista da
+  fuori (quali funzioni ha, come si comporta, come si presenta), e **ciò che costa o può fare danni** (crediti oltre il tetto,
+  cancellazioni di dati, invii agli esterni, eccezioni alle regole, tutto ciò che peggiorerebbe quello che l'app legge già bene). Tutto il
+  resto lo decide chi lavora: le scelte tecniche, di progetto e d'architettura, quelle organizzative e logistiche, quelle di dettaglio e le
+  decisioni minori in genere, non solo quelle minime. Ogni decisione presa si scrive col motivo nel referto e, secondo la prassi, nei
+  documenti del repo. Il modo di chiedere, quando serve, resta: in prosa, senza menu, in fondo al messaggio, con le strade e una
+  raccomandazione.
 
 ## 7. La storia: dove sta
 
