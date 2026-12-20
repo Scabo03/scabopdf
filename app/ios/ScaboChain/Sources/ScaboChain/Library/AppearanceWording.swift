@@ -2,9 +2,10 @@
 //  AppearanceWording.swift
 //  ScaboChain
 //
-//  Le PAROLE e le scelte della parte nuova dell'aspetto (decisione 48): decorazioni, pulsanti, luminosità del testo. Le stesse su
-//  iPhone, iPad e Mac, da un posto solo; ogni app le mostra coi suoi controlli. L'atmosfera non è fra le domande finché ce n'è una
-//  sola: una voce compare quando ha una scelta vera.
+//  Le PAROLE e le scelte della parte nuova dell'aspetto (decisione 48): decorazioni, pulsanti, luminosità del testo. I nomi e le
+//  spiegazioni sono gli stessi su iPhone, iPad e Mac, da un posto solo; ogni app li mostra coi suoi controlli. Le frasi in fondo a
+//  ciascuna parte sono dell'iPad; il Mac, che ha meno schermate nuove, ha la sua (`Parole`). L'atmosfera non è fra le domande finché è
+//  unica: una voce compare quando ha una scelta vera.
 //
 
 import Foundation
@@ -51,8 +52,9 @@ public enum AppearanceWording {
     public static let questions: [Question] = [
         Question(
             axis: .decorations, title: "Decorazioni",
-            footer: "Le decorazioni stanno nella schermata iniziale, mai sotto le scritte e mai nel testo dei libri. VoiceOver non le "
-                + "incontra. Restano ferme con Riduci movimento, con Attenua luci lampeggianti e col risparmio energetico.",
+            footer: "Le decorazioni stanno nella schermata iniziale, mai sotto le scritte e mai nel testo dei libri; mentre leggi c'è solo "
+                + "un filo sotto la barra dei comandi. VoiceOver non le incontra. Restano ferme con Riduci movimento, con Attenua luci "
+                + "lampeggianti e col risparmio energetico.",
             options: [
                 Option(name: "Piene", explanation: "Scintille e fulmini ben visibili, con una luce che cambia molto lentamente."),
                 Option(name: "Discrete", explanation: "Pochi segni sottili e fermi."),

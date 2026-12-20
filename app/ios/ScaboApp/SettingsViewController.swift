@@ -120,8 +120,8 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         switch Section(rawValue: section)! {
         case .appearance:
-            return "Scegli come vuoi leggere. Un preset sposta in blocco sfondo, contrasto e spaziatura; "
-                + "puoi poi affinare qui sotto. La scelta è sempre modificabile."
+            return "Scegli come vuoi leggere. Ogni tema cambia insieme lo sfondo, il contrasto e la spaziatura, e riporta ai suoi valori "
+                + "iniziali le decorazioni, i pulsanti e la luminosità del testo. Poi puoi cambiarli uno per uno qui sotto."
         case .decorations, .buttons, .brightness:
             return Section(rawValue: section)!.question!.footer
         case .spacing:

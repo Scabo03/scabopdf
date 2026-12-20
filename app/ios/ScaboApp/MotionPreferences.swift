@@ -4,7 +4,7 @@
 //
 //  Rispetto di «Riduci movimento» (WCAG 2.3.3 Animation from Interactions; HIG Apple
 //  Reduce Motion). Le transizioni dell'app sono poche e brevi (SPECS § A.4: niente
-//  parallax/zoom/spring/flash); qui si disattivano del tutto quando l'utente ha attivato
+//  lampi, niente transizioni vistose); qui si disattivano del tutto quando l'utente ha attivato
 //  Riduci movimento. Il respiro delle decorazioni ha le sue condizioni, più severe
 //  (ScaboAtmosphere `DecorationView`, decisione 48).
 //  Il parametro `reduceMotion` è iniettabile per la verifica a unit test.

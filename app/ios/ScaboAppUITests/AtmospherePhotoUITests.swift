@@ -151,16 +151,34 @@ final class AtmospherePhotoUITests: XCTestCase {
 
             let book = launch(Look(name: theme, arguments: arguments), seed: "-uiTestSeedKeyboardBooks")
             book.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Libro tastiera due'")).firstMatch.tap()
-            let search = book.buttons["Cerca nel libro"].firstMatch
-            guard search.waitForExistence(timeout: 20) else { continue }
-            let menu = book.buttons.matching(NSPredicate(format: "label CONTAINS 'Lettura Continua'")).firstMatch
-            if menu.exists { menu.tap(); sleep(1); shot("giro_layout_\(theme)"); book.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)).tap(); sleep(1) }
-            search.tap()
-            sleep(1)
-            let field = book.searchFields.firstMatch
-            if field.waitForExistence(timeout: 3) { field.tap(); field.typeText("mulino\n"); sleep(2) }
-            shot("giro_cerca_\(theme)")
+            sleep(2)
+            // La barra del lettore è un contenitore chiuso e le prove non la vedono: le finestre si aprono da tastiera. Comando F la
+            // ricerca, Comando B il segnalibro, Comando E la sottolineatura.
+            for (key, name) in [("f", "cerca"), ("b", "segnalibro"), ("e", "sottolinea")] {
+                book.typeKey(key, modifierFlags: .command)
+                sleep(2)
+                let field = book.textFields["ricerca.campo"]
+                if key == "f", field.exists { field.tap(); field.typeText("mulino\n"); sleep(2) }
+                shot("giro_\(name)_\(theme)")
+                if key != "e" { book.typeKey(".", modifierFlags: .command); sleep(1) }
+            }
             book.terminate()
+
+            let split = launch(Look(name: theme, arguments: arguments), seed: "-uiTestSeedKeyboardBooks")
+            let side = split.buttons["Affianca due documenti"].firstMatch
+            guard side.exists else { continue }
+            side.tap()
+            for title in ["Libro tastiera uno", "Libro tastiera due"] {
+                let bar = split.navigationBars["Aggiungi un file"]
+                guard bar.waitForExistence(timeout: 10) else { break }
+                sleep(1)
+                if title.hasSuffix("uno") { shot("giro_scelta_\(theme)") }
+                let sheet = bar.frame
+                split.cells.allElementsBoundByIndex.first { $0.frame.minX >= sheet.minX - 1 && $0.frame.maxX <= sheet.maxX + 1 && $0.staticTexts[title].exists }?.tap()
+                sleep(2)
+            }
+            shot("giro_affiancati_\(theme)")
+            split.terminate()
         }
     }
 

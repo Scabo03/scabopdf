@@ -61,13 +61,12 @@ final class DestinationChooserViewController: UIViewController, UITableViewDataS
         view.backgroundColor = .scaboPage
         title = levelTitle
         if case .root = level {
-            navigationItem.leftBarButtonItem = UIBarButtonItem(
-                barButtonSystemItem: .cancel, target: self, action: #selector(cancelTapped))
+            navigationItem.leftBarButtonItem = .scabo(title: "Annulla", main: false) { [weak self] in self?.cancelTapped() }
         }
         if currentRef != nil {
-            let collocate = UIBarButtonItem(title: "Colloca qui", style: .prominent, target: self, action: #selector(collocateHere))
-            collocate.accessibilityHint = "Colloca il file in questo contenitore"
-            navigationItem.rightBarButtonItem = collocate
+            navigationItem.rightBarButtonItem = .scabo(title: "Colloca qui", hint: "Colloca il file in questo contenitore", main: true) { [weak self] in
+                self?.collocateHere()
+            }
         }
         tableView.dataSource = self
         tableView.delegate = self
@@ -194,8 +193,7 @@ final class DocumentChooserViewController: UIViewController, UITableViewDataSour
         super.viewDidLoad()
         view.backgroundColor = .scaboPage
         title = "Aggiungi un file"
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            barButtonSystemItem: .cancel, target: self, action: #selector(cancelTapped))
+        navigationItem.leftBarButtonItem = .scabo(title: "Annulla", main: false) { [weak self] in self?.cancelTapped() }
         documents = store.sorted(store.allDocuments(), by: .alphabetical)
         tableView.dataSource = self
         tableView.delegate = self

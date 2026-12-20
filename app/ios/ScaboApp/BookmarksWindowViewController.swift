@@ -64,8 +64,7 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .scaboPage
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: "Chiudi", style: .prominent, target: self, action: #selector(closeTapped))
+        navigationItem.rightBarButtonItem = .scabo(title: "Chiudi", main: true) { [weak self] in self?.closeTapped() }
 
         tagGrid.translatesAutoresizingMaskIntoConstraints = false
         tagGrid.configure(tags: store.tags(), selected: [])

@@ -79,8 +79,10 @@ public struct DecorationRequest: Hashable, Sendable {
     public var level: DecorationLevel
     public var glow: Bool
     public var sparks: [String]
+    /// Il fondo della schermata: con lui si coprono gli aloni nelle zone calme.
+    public var page: String
     public var isDark: Bool
-    /// Punti per pixel. Si ferma a 2: oltre, le scintille non guadagnano niente e la memoria più che raddoppia.
+    /// Pixel per punto. Si ferma a 2: oltre, le scintille non guadagnano niente e la memoria più che raddoppia.
     public var scale: CGFloat
 
     public init(place: DecorationPlace, size: CGSize, calm: [CGRect], appearance: ResolvedAppearance, scale: CGFloat) {
@@ -91,12 +93,30 @@ public struct DecorationRequest: Hashable, Sendable {
         level = appearance.decorations
         glow = appearance.decorationGlow
         sparks = appearance.palette.sparks
+        page = appearance.palette.page
         isDark = appearance.isDark
         self.scale = min(2, max(1, scale))
     }
 
     /// Il margine calmo intorno a ogni scritta e a ogni comando, in punti.
     public static let calmMargin: CGFloat = 12
+
+    /// Le zone calme come si stendono sopra gli aloni: ciascuna col suo margine, e quelle larghe che si toccano (i comandi in alto e la
+    /// riga del titolo) in una sola, larga quanto la schermata: altrimenti l'alone affiorerebbe in mezzo.
+    var veils: [CGRect] {
+        var wide: CGRect?
+        var rest: [CGRect] = []
+        for zone in calm.map({ $0.insetBy(dx: -Self.calmMargin, dy: -Self.calmMargin) }).sorted(by: { $0.minY < $1.minY }) {
+            guard zone.width > size.width * 0.8 else { rest.append(zone); continue }
+            let full = CGRect(x: -Self.calmMargin, y: zone.minY, width: size.width + 2 * Self.calmMargin, height: zone.height)
+            if let open = wide, full.minY <= open.maxY { wide = open.union(full) } else {
+                if let open = wide { rest.append(open) }
+                wide = full
+            }
+        }
+        if let wide { rest.append(wide) }
+        return rest
+    }
 
     func drawing() -> DecorationDrawing {
         guard level != .none, size.width > 40, size.height > 8 else {

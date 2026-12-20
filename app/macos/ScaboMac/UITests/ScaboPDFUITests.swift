@@ -129,6 +129,38 @@ final class ScaboPDFUITests: XCTestCase {
         scrivi("home_vuota", ["voci_barra_menu": app.menuBars.menuBarItems.allElementsBoundByIndex.map(\.title)])
     }
 
+    /// Le tre scelte dell'aspetto (decisione 48): si trovano, si scelgono da menu, valgono subito e non aggiungono né tolgono niente a
+    /// ciò che VoiceOver trova nella Home.
+    func test_impostazioni_aspetto_scelteEAudit() throws {
+        let app = app(["--libreria-di-prova"])
+        app.launch()
+        defer { app.terminate() }
+        let home = app.windows["home.finestra"]
+        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        func elementi() -> [String] {
+            home.descendants(matching: .any).allElementsBoundByIndex.map { "\($0.elementType.rawValue)|\($0.identifier)|\($0.label)|\($0.title)" }
+        }
+        let prima = elementi()
+        XCTAssertFalse(prima.isEmpty)
+        app.typeKey(",", modifierFlags: [.command])
+        let impostazioni = app.windows["impostazioni.finestra"]
+        XCTAssertTrue(impostazioni.waitForExistence(timeout: 10))
+        for (asse, nome, scelta) in [("decorations", "Decorazioni", "Nessuna"), ("buttons", "Pulsanti", "Solo contorno"),
+                                     ("brightness", "Luminosità del testo", "Massima")] {
+            let menu = impostazioni.popUpButtons["impostazioni.aspetto.\(asse)"]
+            XCTAssertTrue(menu.exists, nome)
+            XCTAssertEqual(menu.label, nome)
+            menu.click()
+            let voce = menu.menuItems[scelta]
+            XCTAssertTrue(voce.waitForExistence(timeout: 5), scelta)
+            voce.click()
+            XCTAssertEqual(menu.value as? String, scelta)
+        }
+        try audit(app, "impostazioni_aspetto")
+        impostazioni.typeKey("w", modifierFlags: [.command])
+        XCTAssertEqual(elementi(), prima, "la Home per VoiceOver è la stessa, con e senza decorazioni")
+    }
+
     func test_importazione_libroDiProva_lettura_menu_audit() throws {
         let app = app(["--libreria-di-prova", "--libro-di-prova"])
         app.launch()

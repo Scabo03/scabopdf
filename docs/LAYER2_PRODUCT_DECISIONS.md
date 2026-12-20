@@ -2082,8 +2082,8 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     `giro_overhaul_20261220_df73100`: l'atmosfera Elettrico in ogni tema, la schermata iniziale decorata e animata su iPhone, iPad e Mac, i
     pulsanti in tutta l'app dell'iPad e nelle finestre principali del Mac, la barra del lettore, le tre voci nuove delle Impostazioni
     (l'atmosfera non è ancora una voce, perché è unica). Scelte dell'attuazione: ogni tema dà i suoi valori di partenza alle tre voci, e
-    scegliere un tema le riporta lì; il Mac segue il sistema e ha le tre voci, non i temi dell'iPad; mentre si legge un libro la schermata
-    iniziale libera la memoria del suo disegno. Ambra, Acido e le altre schermate nelle tappe successive (CARRYOVER).]*
+    scegliere un tema le riporta lì; il Mac segue il sistema e ha le tre voci, non i temi dell'iPad; su iPhone e iPad, mentre si legge un
+    libro, la schermata iniziale libera la memoria del suo disegno; con le decorazioni accese la parte dei workspaces scende di otto punti. Ambra, Acido e le altre schermate nelle tappe successive (CARRYOVER).]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

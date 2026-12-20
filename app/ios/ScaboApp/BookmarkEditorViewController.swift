@@ -79,10 +79,8 @@ final class BookmarkEditorViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .scaboPage
 
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            title: "Annulla", style: .plain, target: self, action: #selector(cancelTapped))
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: "Conferma", style: .prominent, target: self, action: #selector(confirmTapped))
+        navigationItem.leftBarButtonItem = .scabo(title: "Annulla", main: false) { [weak self] in self?.cancelTapped() }
+        navigationItem.rightBarButtonItem = .scabo(title: "Conferma", main: true) { [weak self] in self?.confirmTapped() }
 
         let scroll = UIScrollView()
         scroll.translatesAutoresizingMaskIntoConstraints = false
@@ -109,9 +107,7 @@ final class BookmarkEditorViewController: UIViewController {
         nameField.borderStyle = .roundedRect
         nameField.font = .preferredFont(forTextStyle: .body)
         nameField.adjustsFontForContentSizeCategory = true
-        nameField.textColor = .scaboText
-        nameField.backgroundColor = .scaboCard
-        nameField.placeholder = "Nome"
+        nameField.applyScaboField(placeholder: "Nome")
         nameField.text = initialName
         nameField.clearButtonMode = .whileEditing
         nameField.returnKeyType = .done

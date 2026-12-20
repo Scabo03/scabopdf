@@ -65,6 +65,24 @@ public enum DecorationConditions {
         #endif
         return list
     }
+
+    #if canImport(UIKit)
+    static let gainsFocus = UIApplication.didBecomeActiveNotification
+    static let losesFocus: Set<Notification.Name> = [UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification]
+    #else
+    static let gainsFocus = NSApplication.didBecomeActiveNotification
+    static let losesFocus: Set<Notification.Name> = [NSApplication.didResignActiveNotification]
+    #endif
+}
+
+/// La richiesta più recente, fra il filo principale che la scrive e quello che disegna.
+private final class LatestRequest: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: DecorationRequest?
+    var value: DecorationRequest? {
+        get { lock.withLock { stored } }
+        set { lock.withLock { stored = newValue } }
+    }
 }
 
 @MainActor
@@ -72,8 +90,13 @@ public final class DecorationView: PlatformView {
 
     /// I livelli della decorazione (pubblico in lettura per le prove).
     public let decoration = DecorationLayer()
-    private var wanted: DecorationRequest?
+    private var wanted: DecorationRequest? { didSet { latest.value = wanted } }
+    /// La richiesta che vale adesso, leggibile anche dal filo che disegna: un disegno già superato non si comincia nemmeno.
+    private let latest = LatestRequest()
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
+    /// Falso da quando il sistema avvisa che l'app sta per perdere il primo piano: in quel momento lo stato della scena è ancora quello di
+    /// prima, e leggerlo non basterebbe (per esempio col Centro di Controllo aperto sopra).
+    private var appIsActive = true
     /// Vero quando la schermata che ospita la vista è quella che si vede: lo dice chi la ospita.
     public var isScreenVisible = false { didSet { if isScreenVisible != oldValue { updateMotion() } } }
     /// Chiamata quando un disegno nuovo è in mostra (per le prove e le misure).
@@ -97,9 +120,15 @@ public final class DecorationView: PlatformView {
         setAccessibilityElement(false)
         setAccessibilityHidden(true)
         #endif
+        // Apple: lo stato termico va letto prima di registrarsi, altrimenti l'avviso di cambio può non arrivare (NSProcessInfo.h).
+        _ = DecorationConditions.overheated
         for (center, name) in DecorationConditions.changes {
             let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.updateMotion() }
+                MainActor.assumeIsolated {
+                    if DecorationConditions.losesFocus.contains(name) { self?.appIsActive = false }
+                    if name == DecorationConditions.gainsFocus { self?.appIsActive = true }
+                    self?.updateMotion()
+                }
             }
             observers.append((center, token))
         }
@@ -119,7 +148,9 @@ public final class DecorationView: PlatformView {
         wanted = request
         guard let request, request.level != .none else { set(nil); return }
         if let ready = Self.dividers[request] { set(ready); return }
-        Self.queue.async { [weak self] in
+        Self.queue.async { [weak self, latest] in
+            // Ridimensionando una finestra arriva una misura a ogni fotogramma: si disegna solo quella che vale ancora.
+            guard latest.value == request else { return }
             let artwork = DecorationArtwork.make(request)
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
@@ -146,9 +177,11 @@ public final class DecorationView: PlatformView {
     /// Le righe fra le sezioni già disegnate: piccole, e la tabella ricrea la loro vista a ogni aggiornamento. Così ricompaiono subito.
     private static var dividers: [DecorationRequest: DecorationArtwork] = [:]
 
-    /// La prima volta la decorazione affiora piano invece di comparire di colpo. Con Riduci movimento è già lì.
+    /// Dove la decorazione si muove, quando arriva affiora piano invece di comparire di colpo: alla prima comparsa e al ritorno da un
+    /// libro, che se n'era presa la memoria. Dove sta ferma (discrete, Riduci movimento, Attenua luci lampeggianti, risparmio
+    /// energetico) è subito al suo posto.
     private func fadeIn() {
-        guard !DecorationConditions.reduceMotion, window != nil else { return }
+        guard motionState.moves else { return }
         let a = CABasicAnimation(keyPath: "opacity")
         a.fromValue = 0
         a.toValue = 1
@@ -183,7 +216,7 @@ public final class DecorationView: PlatformView {
     public func updateMotion() { decoration.setBreathing(motionState.moves) }
 
     #if canImport(UIKit)
-    private var isAppActive: Bool { (window?.windowScene?.activationState ?? .foregroundActive) == .foregroundActive }
+    private var isAppActive: Bool { appIsActive && (window?.windowScene?.activationState ?? .foregroundActive) == .foregroundActive }
     private var isOnScreen: Bool { window != nil }
 
     public override func didMoveToWindow() {
@@ -196,7 +229,7 @@ public final class DecorationView: PlatformView {
         decoration.frame = layer.bounds
     }
     #else
-    private var isAppActive: Bool { NSApp?.isActive ?? false }
+    private var isAppActive: Bool { appIsActive && (NSApp?.isActive ?? false) }
     private var isOnScreen: Bool { window.map { $0.occlusionState.contains(.visible) } ?? false }
 
     /// Come UIKit: l'origine in alto a sinistra, così le zone calme hanno le stesse coordinate sulle due piattaforme.

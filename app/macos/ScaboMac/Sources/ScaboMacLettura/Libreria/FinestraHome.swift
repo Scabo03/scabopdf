@@ -262,12 +262,34 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
                 (riga.view(atColumn: 0) as? CellaLibro).map { self?.colora($0) }
             }
         }
-        guard pila.bounds.width > 0, pila.bounds.height > 0 else { return }
-        // Le scritte fuori dai riquadri (la frase della libreria vuota, l'avviso) ritagliano la loro zona calma.
+        // Si muove solo quando la Home è la finestra principale: accanto a un libro aperto sta ferma, e mentre si legge non si muove niente.
+        // Ferma anche sotto un foglio, per esempio quello di un'elaborazione.
+        pila.decorazione.isScreenVisible = w.isVisible && w.isMainWindow && w.attachedSheet == nil
+        // Il disegno aspetta la fine di questo giro: le viste dentro la riga dell'avviso prendono posto dopo la pila che le contiene.
+        guard !disegnoInAttesa else { return }
+        disegnoInAttesa = true
+        DispatchQueue.main.async { [weak self] in self?.disegnaDecorazione() }
+    }
+
+    private var disegnoInAttesa = false
+    /// Vero da quando la Home è stata chiusa (cioè nascosta): il disegno ha lasciato la sua memoria.
+    private var nascosta = false
+
+    private func disegnaDecorazione() {
+        disegnoInAttesa = false
+        guard let w = window, pila.bounds.width > 0, pila.bounds.height > 0 else { return }
+        if nascosta {
+            guard w.isVisible else { return }
+            nascosta = false
+        }
+        guard !w.inLiveResize else { return }   // trascinando il bordo il disegno cambierebbe a ogni passo: si rifà alla fine
+        pila.layoutSubtreeIfNeeded()
+        // Le scritte fuori dai riquadri (la frase della libreria vuota, l'avviso) ritagliano la loro zona calma; e una striscia in cima,
+        // sotto i comandi della barra, abbastanza alta perché anche gli aloni si spengano prima del bordo e non finiscano di netto.
         let calme = [vuota, avviso, apriOra].filter { !$0.isHiddenOrHasHiddenAncestor }.map { pila.decorazione.convert($0.bounds, from: $0) }
         pila.decorazione.show(DecorationRequest(
-            place: .backdrop(sideMargin: 14), size: pila.bounds.size, calm: calme, appearance: a, scale: w.backingScaleFactor))
-        pila.decorazione.isScreenVisible = w.isVisible
+            place: .backdrop(sideMargin: 14), size: pila.bounds.size, calm: calme + [CGRect(x: 0, y: 0, width: pila.bounds.width, height: 10)],
+            appearance: AspettoMac.risolto(libreria.prefs, per: pila.effectiveAppearance), scale: w.backingScaleFactor))
     }
 
     private func colora(_ cella: CellaLibro) {
@@ -276,6 +298,11 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
 
     /// La finestra è comparsa, o lo schermo ha cambiato nitidezza: le decorazioni possono muoversi, o rifarsi alla scala giusta.
     public func windowDidBecomeKey(_ notification: Notification) { aggiornaAspetto() }
+    public func windowDidBecomeMain(_ notification: Notification) { aggiornaAspetto() }
+    public func windowDidResignMain(_ notification: Notification) { aggiornaAspetto() }
+    public func windowWillBeginSheet(_ notification: Notification) { pila.decorazione.isScreenVisible = false }
+    public func windowDidEndSheet(_ notification: Notification) { aggiornaAspetto() }
+    public func windowDidEndLiveResize(_ notification: Notification) { aggiornaAspetto() }
     public func windowDidChangeBackingProperties(_ notification: Notification) { aggiornaAspetto() }
     public func windowDidChangeOcclusionState(_ notification: Notification) { aggiornaAspetto() }
 
@@ -361,6 +388,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
     /// Una lettura migliore è arrivata (id) o l'avviso si toglie (nil).
     func mostraArrivo(_ id: String?) {
         libroArrivato = id
+        defer { aggiornaAspetto() }   // la zona calma intorno all'avviso
         guard let id, let d = libreria.service.store.document(id: id) else { rigaAvviso.isHidden = true; return }
         avviso.stringValue = ParoleLetturaMigliore.arrivata(d.title)
         apriOra.setAccessibilityLabel("\(ParoleLetturaMigliore.apriOra): \(ParoleLetturaMigliore.titoloOfferta(d.title))")
@@ -453,6 +481,8 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         // La Home si nasconde e torna con il menu «Finestra»: chiudendola non si chiude l'app.
         sender.orderOut(nil)
         pila.decorazione.isScreenVisible = false
+        nascosta = true
+        pila.decorazione.show(nil)
         return false
     }
 }

@@ -2,9 +2,10 @@ Build 74 — l'aspetto nuovo, prima parte: l'atmosfera Elettrico
 
 Che cosa cambia
 ScaboPDF ha un aspetto nuovo. La schermata iniziale è decorata: scintille piccolissime e fulmini a catena lungo i bordi, fra le sezioni e in basso, con una luce che li percorre molto lentamente. I pulsanti ora hanno un fondo pieno e colorato, così si trovano dalla forma prima che dalla scritta. Anche la barra della lettura ha i pulsanti nuovi. Nel testo dei libri non c'è nessuna decorazione, e mentre leggi non si muove niente.
+Cambiano colore anche i libri: sfondo, testo, titoli, note. Con «Segui il sistema» e il sistema chiaro la pagina prima era color crema, adesso è di un bianco azzurrino: la crema resta nel tema «Chiaro e caldo, lettura riposante».
 
 Che cosa non cambia
-I comandi sono tutti al loro posto, nello stesso ordine. Con VoiceOver senti le stesse parole di prima: le decorazioni VoiceOver non le incontra. Il testo letto dei libri è identico.
+I comandi sono nello stesso ordine e, salvo due dettagli, nello stesso posto: con le decorazioni accese la parte dei workspaces sta appena più in basso; col testo grande, su uno schermo stretto, il pulsante «Nuovo workspace» sta sotto la parola «Workspaces» e non più di fianco. Con VoiceOver senti le stesse parole di prima: le decorazioni VoiceOver non le incontra. Il testo letto dei libri è identico.
 
 Le voci nuove
 Nelle Impostazioni, subito dopo «Aspetto della lettura», ci sono tre scelte:

@@ -29,9 +29,7 @@ final class ReportViewController: UIViewController, UITableViewDataSource {
         super.viewDidLoad()
         title = "Referto di elaborazione"
         view.backgroundColor = .scaboPage
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            barButtonSystemItem: .done, target: self, action: #selector(closeTapped))
-        navigationItem.rightBarButtonItem?.accessibilityLabel = "Chiudi"
+        navigationItem.rightBarButtonItem = .scabo(title: "Chiudi", main: true) { [weak self] in self?.closeTapped() }
 
         tableView.dataSource = self
         tableView.translatesAutoresizingMaskIntoConstraints = false

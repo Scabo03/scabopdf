@@ -41,11 +41,10 @@ final class ContainerViewController: UIViewController, UITableViewDataSource, UI
         super.viewDidLoad()
         view.backgroundColor = .scaboPage
 
-        let options = UIBarButtonItem(
-            image: UIImage(systemName: "ellipsis.circle"), style: .plain, target: self, action: #selector(containerOptions))
-        options.accessibilityLabel = "Opzioni del contenitore"
-        navigationItem.rightBarButtonItem = options
+        navigationItem.rightBarButtonItem = .scabo(
+            symbol: "ellipsis", label: "Opzioni del contenitore", hint: nil, target: self, action: #selector(containerOptions))
 
+        sortControl.applyScaboLook()
         sortControl.selectedSegmentIndex = 0
         sortControl.addTarget(self, action: #selector(sortChanged), for: .valueChanged)
         sortControl.accessibilityLabel = "Ordina i contenuti"

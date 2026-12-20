@@ -119,6 +119,7 @@ enum ReadingAppearance {
         let appearance = resolvedAppearance(prefs, traits: systemAppearanceTraits(for: system))
         let style: UIUserInterfaceStyle = getStoredAppearanceSource(prefs) == .followSystem
             ? .unspecified : (appearance.isDark ? .dark : .light)
+        LatestAppearance.value = appearance
         if window.overrideUserInterfaceStyle != style { window.overrideUserInterfaceStyle = style }
         if window.traitOverrides.contains(ScaboAppearanceTrait.self), window.traitOverrides[ScaboAppearanceTrait.self] == appearance { return }
         window.traitOverrides[ScaboAppearanceTrait.self] = appearance

@@ -171,8 +171,14 @@ final class ProcessingViewController: UIViewController {
         view.accessibilityElements = [statusLabel, cancelButton]
     }
 
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        DecorationsCover.setVeiled(false)
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        DecorationsCover.setVeiled(true)   // sotto il velo niente si muove mentre l'app lavora
         // Avvia l'elaborazione DOPO la comparsa (gli annunci VoiceOver atterrano nel container
         // modale corretto). Una sola volta.
         startProcessingIfNeeded()

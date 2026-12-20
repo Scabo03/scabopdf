@@ -88,6 +88,44 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertTrue(richiesta.calm.contains { $0.contains(cornice) })
     }
 
+    /// Anche l'avviso «È pronta una lettura migliore», che compare a finestra aperta, ha subito la sua zona calma; e i comandi della
+    /// barra hanno la striscia in cima.
+    func test_home_avvisoELaBarra_nelleZoneCalme() throws {
+        let h = home(libri: ["Libro di prova"])
+        aspetta { h.pila.decorazione.decoration.artwork != nil }
+        let prima = try XCTUnwrap(h.pila.decorazione.decoration.artwork?.request)
+        XCTAssertTrue(prima.calm.contains { $0.minY == 0 && $0.width == prima.size.width }, "la striscia sotto la barra")
+        h.mostraArrivo(try XCTUnwrap(libreria.libri().first).id)
+        aspetta { h.pila.decorazione.decoration.artwork?.request != prima }
+        let richiesta = try XCTUnwrap(h.pila.decorazione.decoration.artwork?.request)
+        let avviso = try XCTUnwrap(discendenti(h.pila).first { $0.accessibilityIdentifier() == "home.avviso" })
+        let apri = try XCTUnwrap(discendenti(h.pila).first { $0.accessibilityIdentifier() == "home.apriOra" })
+        for v in [avviso, apri] {
+            let cornice = h.pila.decorazione.convert(v.bounds, from: v)
+            XCTAssertGreaterThan(cornice.width, 40)
+            XCTAssertTrue(richiesta.calm.contains { $0.contains(cornice) }, "\(v.accessibilityIdentifier())")
+        }
+    }
+
+    /// Chiusa (cioè nascosta), la Home lascia la memoria del disegno, e un cambio d'aspetto nel frattempo non lo rifà.
+    func test_home_chiusa_liberaIlDisegno() throws {
+        let h = home()
+        aspetta { h.pila.decorazione.decoration.artwork != nil }
+        XCTAssertFalse(h.windowShouldClose(try XCTUnwrap(h.window)))
+        XCTAssertNil(h.pila.decorazione.decoration.artwork)
+        h.aggiornaAspetto()
+        aspetta(1) { false }
+        XCTAssertNil(h.pila.decorazione.decoration.artwork)
+    }
+
+    /// Accanto a un libro aperto la Home sta ferma: si muove solo da finestra principale.
+    func test_home_fermaSeNonEPrincipale() throws {
+        let h = home()
+        XCTAssertFalse(try XCTUnwrap(h.window).isMainWindow)
+        h.aggiornaAspetto()
+        XCTAssertFalse(h.pila.decorazione.isScreenVisible)
+    }
+
     /// Ciò che VoiceOver trova nella Home è identico con le decorazioni piene e senza.
     func test_home_accessibilita_ugualeConESenzaDecorazioni() {
         func voci(_ livello: DecorationLevel) -> [String] {
@@ -152,6 +190,63 @@ final class AspettoMacTests: XCTestCase {
         }
     }
 
+    /// Il colore che prevale nel mezzo del lato destro, lontano dalla scritta e dall'angolo chiaro.
+    private func fondo(_ b: NSView) throws -> String {
+        let r = try immagine(b), k = CGFloat(r.pixelsWide) / b.bounds.width
+        let c = try XCTUnwrap(r.colorAt(x: Int(140 * k), y: Int(b.bounds.midY * k))?.usingColorSpace(.sRGB))
+        return String(format: "#%02X%02X%02X", Int(round(c.redComponent * 255)), Int(round(c.greenComponent * 255)), Int(round(c.blueComponent * 255)))
+    }
+
+    /// Premuto si vede, e chiede di essere ridisegnato: durante il clic AppKit cambia la cella, non il pulsante.
+    func test_pulsante_premuto_siVede() throws {
+        for scuro in [true, false] {
+            let b = PulsanteScabo(titolo: "Prova", prefs: libreria.prefs)
+            b.appearance = NSAppearance(named: scuro ? .darkAqua : .aqua)
+            b.frame = NSRect(x: 0, y: 0, width: 160, height: 34)
+            let w = NSWindow(contentRect: b.frame, styleMask: [.borderless], backing: .buffered, defer: true)   // mai sullo schermo
+            w.isReleasedWhenClosed = false
+            w.contentView?.addSubview(b)
+            let riposo = try fondo(b)   // dentro la finestra: l'immagine prende il suo spazio colore
+            b.needsDisplay = false
+            b.cell?.highlight(true, withFrame: b.bounds, in: b)
+            XCTAssertTrue(b.isHighlighted)
+            XCTAssertTrue(b.needsDisplay)
+            let premuto = try fondo(b)
+            XCTAssertGreaterThan(WCAGContrast.ratio(riposo, premuto), 1.1, "scuro \(scuro)")
+            b.cell?.highlight(false, withFrame: b.bounds, in: b)
+            XCTAssertEqual(try fondo(b), riposo)
+        }
+    }
+
+    /// Col solo contorno il pulsante principale, quello di Invio, si distingue ancora dal secondario; e ogni forma stacca anche dal
+    /// fondo di sistema delle Impostazioni e della guida.
+    func test_pulsante_formeSulFondoDiSistema() throws {
+        for scuro in [true, false] {
+            for contrasto in [false, true] {
+                tratti(contrasto: contrasto)
+                let aspetto = try XCTUnwrap(NSAppearance(named: scuro ? .darkAqua : .aqua))
+                var sistema = ""
+                aspetto.performAsCurrentDrawingAppearance {
+                    let c = NSColor.windowBackgroundColor.usingColorSpace(.sRGB)!
+                    sistema = String(format: "#%02X%02X%02X", Int(round(c.redComponent * 255)), Int(round(c.greenComponent * 255)), Int(round(c.blueComponent * 255)))
+                }
+                let p = AspettoMac.risolto(libreria.prefs, per: aspetto).palette
+                let nome = "scuro \(scuro), contrasto \(contrasto), fondo \(sistema)"
+                for (cosa, colore) in [("pieno", p.fill), ("bordo della tinta", p.accent), ("bordo dei comandi", p.controlBorder)] {
+                    XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(colore, sistema), 3, "\(cosa): \(nome)")
+                }
+            }
+        }
+        tratti()
+        setStoredButtonFill(libreria.prefs, .outlined)
+        func disegno(_ secondario: Bool) throws -> Data {
+            let b = PulsanteScabo(titolo: "Prova", prefs: libreria.prefs, secondario: secondario)
+            b.frame = NSRect(x: 0, y: 0, width: 160, height: 34)
+            return try XCTUnwrap(try immagine(b).representation(using: .png, properties: [:]))
+        }
+        XCTAssertNotEqual(try disegno(false), try disegno(true))
+    }
+
     // MARK: La lettura
 
     private func finestraDiLettura() -> FinestraLettura {
@@ -204,9 +299,30 @@ final class AspettoMacTests: XCTestCase {
         w.cambiaAspetto(w.aspetto[0])
         XCTAssertEqual(getStoredAppearanceAxes(p).decorations, .none)
         XCTAssertEqual(avvisi, 1)
-        // La finestra resta entro lo schermo di un portatile piccolo.
-        XCTAssertLessThanOrEqual(w.window?.contentView?.fittingSize.height ?? 0, 800)
         w.close()
+    }
+
+    /// Su uno schermo alto la finestra è fatta come sempre; su uno basso il contenuto scorre e non resta fuori niente. Per VoiceOver gli
+    /// elementi e il loro ordine sono gli stessi.
+    func test_impostazioni_suUnoSchermoBasso_scorrono() throws {
+        func comandi(_ w: FinestraImpostazioni) -> [String] {
+            discendenti(w.window!.contentView!).compactMap { $0.accessibilityIdentifier() }.filter { $0.hasPrefix("impostazioni.") }
+        }
+        let p = InMemoryKeyValueStore()
+        let alta = FinestraImpostazioni(prefs: p, altezzaMassima: 2000), bassa = FinestraImpostazioni(prefs: p, altezzaMassima: 500)
+        XCTAssertFalse(alta.window?.contentView is NSScrollView)
+        let area = try XCTUnwrap(bassa.window?.contentView as? NSScrollView)
+        XCTAssertEqual(area.frame.height, 500, accuracy: 1)
+        area.layoutSubtreeIfNeeded()
+        let altezza = try XCTUnwrap(alta.window?.contentView).fittingSize.height
+        XCTAssertEqual(try XCTUnwrap(area.documentView).frame.height, altezza, accuracy: 2)
+        XCTAssertEqual(area.contentView.bounds.minY, 0, "si comincia dall'alto")
+        XCTAssertEqual(comandi(alta), comandi(bassa))
+        // L'ultimo comando, raggiunto con la tastiera, viene in vista.
+        XCTAssertTrue(bassa.window!.makeFirstResponder(bassa.diagnostica))
+        let dove = bassa.diagnostica.convert(bassa.diagnostica.bounds, to: area.contentView)
+        XCTAssertTrue(area.contentView.bounds.contains(dove), "\(dove) in \(area.contentView.bounds)")
+        alta.close(); bassa.close()
     }
 
     // MARK: Le fotografie

@@ -4,7 +4,7 @@
 //
 //  Il respiro tocca solo la luminosità di ciò che è già disegnato (decisione 48): una luce lenta che percorre la catena, un pezzo
 //  dopo l'altro; il campo di scintille e gli aloni respirano appena, più lenti ancora. Niente compare, niente sparisce, niente
-//  lampeggia: il giro più corto dura undici secondi, quindi ogni punto cambia verso meno di una volta ogni cinque secondi, contro
+//  lampeggia: il giro più corto dura undici secondi, quindi ogni livello cambia verso una volta ogni cinque secondi e mezzo, contro
 //  i tre lampi al secondo di WCAG 2.3.1. Lo fa il motore grafico del sistema: il filo principale non lavora, e la frequenza
 //  chiesta è bassa, perché un cambio così lento non ne ha bisogno.
 //
@@ -33,16 +33,19 @@ public enum ElectricBreath {
 
 public final class DecorationLayer: CALayer {
     private let auras = CALayer()
+    /// Il colore della pagina sopra gli aloni, dove c'è una scritta o un comando: dietro alle scritte il fondo è uno solo e non respira.
+    private let veils = CALayer()
     private let field = CALayer()
     private let arcs = CALayer()
     private let lights = CALayer()
     public private(set) var artwork: DecorationArtwork?
     /// Vero se il respiro è in corso in questo momento.
     public private(set) var isBreathing = false
+    private var groups: [CALayer] { [auras, veils, field, arcs, lights] }
 
     public override init() {
         super.init()
-        for group in [auras, field, arcs, lights] {
+        for group in groups {
             // Ogni pezzo prende da sé l'opacità del gruppo: niente composizione fuori schermo.
             group.allowsGroupOpacity = false
             addSublayer(group)
@@ -57,23 +60,29 @@ public final class DecorationLayer: CALayer {
 
     public override func layoutSublayers() {
         super.layoutSublayers()
-        for group in [auras, field, arcs, lights] { group.frame = bounds }
+        for group in groups { group.frame = bounds }
     }
 
     /// Nessuna animazione implicita: un livello che cambia misura o contenuto lo fa subito.
     public override func action(forKey event: String) -> CAAction? { NSNull() }
 
-    /// Mette le immagini nei livelli, al posto di quelle di prima. `nil` libera la memoria.
+    /// Mette le immagini nei livelli, al posto di quelle di prima. `nil` libera la memoria. Se un disegno ne sostituisce un altro (una
+    /// finestra ridimensionata, un tema cambiato) il respiro continua da dov'è: la luminosità non salta.
     public func show(_ new: DecorationArtwork?) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        stopClock()
-        for group in [auras, field, arcs, lights] {
+        // Un disegno che sta fermo per sua natura (discreto) comincia invece dal punto di mezzo, non da dove si era fermato l'altro.
+        let goesOn = artwork != nil && new?.request.level == .full && breathStart != nil
+        if !goesOn {
+            stopClock()
+            isBreathing = false
+            breathStart = nil
+        }
+        for group in groups {
             group.sublayers?.forEach { $0.removeFromSuperlayer() }
-            group.removeAllAnimations()
+            if !goesOn { group.removeAllAnimations() }
             group.frame = bounds
         }
-        isBreathing = false
         artwork = new
         if let new {
             let scale = new.request.scale
@@ -87,11 +96,13 @@ public final class DecorationLayer: CALayer {
                 }
             }
             for aura in new.auras { auras.addSublayer(gradient(aura, sparks: new.request.sparks)) }
+            if !new.auras.isEmpty { for zone in new.request.veils { veils.addSublayer(veil(zone, page: new.request.page)) } }
             field.opacity = middle(ElectricBreath.fieldRange)
             auras.opacity = middle(ElectricBreath.auraRange)
+            if goesOn, let breathStart { breatheLights(from: breathStart) }
         }
         CATransaction.commit()
-        restartClock()
+        if !goesOn { restartClock() }
     }
 
     /// Fa respirare la decorazione, o la ferma dov'è. Si può chiamare quante volte si vuole con lo stesso valore.
@@ -99,23 +110,28 @@ public final class DecorationLayer: CALayer {
         guard artwork != nil, moves != isBreathing else { return }
         isBreathing = moves
         guard moves else { stopClock(); return }
-        if field.animation(forKey: Self.breathKey) == nil {
-            restartClock()
-            let now = convertTime(CACurrentMediaTime(), from: nil)
-            field.add(breath(ElectricBreath.fieldRange, period: ElectricBreath.fieldPeriod, begin: now), forKey: Self.breathKey)
-            auras.add(breath(ElectricBreath.auraRange, period: ElectricBreath.auraPeriod, begin: now), forKey: Self.breathKey)
-            for layer in lights.sublayers ?? [] {
-                // La luce parte dal primo pezzo e arriva agli altri uno dopo l'altro; chi aspetta resta com'è.
-                let order = layer.value(forKey: Self.orderKey) as? Int ?? 0
-                layer.add(breath(ElectricBreath.lightRange, period: ElectricBreath.lightPeriod,
-                                 begin: now + Double(order) * ElectricBreath.lightStep), forKey: Self.breathKey)
-            }
-        } else {
-            restartClock()
+        restartClock()
+        guard breathStart == nil else { return }   // era solo fermo: riprende da dov'era
+        let now = convertTime(CACurrentMediaTime(), from: nil)
+        breathStart = now
+        field.add(breath(ElectricBreath.fieldRange, period: ElectricBreath.fieldPeriod, begin: now), forKey: Self.breathKey)
+        auras.add(breath(ElectricBreath.auraRange, period: ElectricBreath.auraPeriod, begin: now), forKey: Self.breathKey)
+        breatheLights(from: now)
+    }
+
+    /// La luce parte dal primo pezzo e arriva agli altri uno dopo l'altro; chi aspetta resta com'è.
+    private func breatheLights(from start: CFTimeInterval) {
+        for layer in lights.sublayers ?? [] {
+            let order = layer.value(forKey: Self.orderKey) as? Int ?? 0
+            layer.add(breath(ElectricBreath.lightRange, period: ElectricBreath.lightPeriod,
+                             begin: start + Double(order) * ElectricBreath.lightStep), forKey: Self.breathKey)
         }
     }
 
     // MARK: - Il tempo
+
+    /// Quando è cominciato il respiro di adesso, nel tempo di questo livello (che si ferma con lui). `nil` se non è mai cominciato.
+    private var breathStart: CFTimeInterval?
 
     private static let breathKey = "scabo.respiro"
     private static let orderKey = "scabo.ordine"
@@ -162,6 +178,21 @@ public final class DecorationLayer: CALayer {
         layer.contents = image
         layer.contentsScale = scale
         layer.contentsGravity = .resize
+        return layer
+    }
+
+    private func veil(_ zone: CGRect, page: String) -> CALayer {
+        let layer = StillLayer()
+        layer.frame = zone
+        let color = DecorationArtwork.color(page)
+        layer.backgroundColor = color
+        layer.shadowColor = color
+        layer.shadowOpacity = 1
+        // L'alone si spegne piano verso la scritta. La sfumatura comincia più in fuori del bordo: un'ombra grande quanto la zona sul bordo
+        // varrebbe la metà, e lì si vedrebbe un gradino.
+        layer.shadowRadius = 18
+        layer.shadowOffset = .zero
+        layer.shadowPath = CGPath(rect: layer.bounds.insetBy(dx: -28, dy: -28), transform: nil)
         return layer
     }
 

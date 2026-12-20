@@ -30,8 +30,10 @@ public final class FinestraImpostazioni: NSWindowController {
     /// Le tre scelte dell'aspetto (decisione 48), nell'ordine di `AppearanceWording.questions`.
     private(set) var aspetto: [NSPopUpButton] = []
 
-    public init(prefs: KeyValueStore) {
+    /// `altezzaMassima`: quanto può essere alto il contenuto (le prove); di serie lo dice lo schermo.
+    public init(prefs: KeyValueStore, altezzaMassima: CGFloat? = nil) {
         self.prefs = prefs
+        self.altezzaMassima = altezzaMassima
         guida = PulsanteScabo(titolo: Parole.impostazioniGuidaApri, prefs: prefs)
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 360), styleMask: [.titled, .closable],
                          backing: .buffered, defer: false)
@@ -121,9 +123,63 @@ public final class FinestraImpostazioni: NSWindowController {
         pila.setCustomSpacing(16, after: spiegazioneAspetto)
         pila.setCustomSpacing(16, after: spiegazioneGuida)
         pila.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
-        w.contentView = pila
-        // Con la sezione della guida il contenuto è più alto: la finestra prende l'altezza che serve.
-        w.setContentSize(NSSize(width: 520, height: max(360, pila.fittingSize.height)))
+        contenuto = pila
+        disponi()
+    }
+
+    private let altezzaMassima: CGFloat?
+    private var contenuto: NSStackView!
+
+    /// Ogni volta che si mostra: lo schermo può essere un altro, o la finestra aver cambiato posto.
+    public override func showWindow(_ sender: Any?) {
+        disponi()
+        super.showWindow(sender)
+    }
+
+    /// La finestra prende l'altezza che serve. Se lo schermo è più basso (un portatile piccolo con «Testo più grande») il contenuto
+    /// scorre; altrimenti l'area di scorrimento non c'è, e per VoiceOver la finestra è fatta come sempre.
+    private func disponi() {
+        guard let w = window, let pila = contenuto else { return }
+        let serve = max(360, pila.fittingSize.height)
+        let cornice = w.frameRect(forContentRect: NSRect(x: 0, y: 0, width: 520, height: 100)).height - 100
+        let spazio = altezzaMassima ?? (((w.screen ?? NSScreen.main)?.visibleFrame.height ?? 900) - cornice)
+        if serve > spazio {
+            if !(w.contentView is NSScrollView) { faiScorrere(pila, in: w) }
+        } else if w.contentView !== pila {
+            seguiIlFuoco = nil
+            pila.removeFromSuperview()
+            pila.translatesAutoresizingMaskIntoConstraints = true
+            w.contentView = pila
+        }
+        let misura = NSSize(width: 520, height: min(serve, spazio))
+        if w.contentView?.frame.size != misura { w.setContentSize(misura) }
+    }
+
+    private var seguiIlFuoco: NSKeyValueObservation?
+
+    private func faiScorrere(_ pila: NSStackView, in w: NSWindow) {
+        final class Foglio: NSView { override var isFlipped: Bool { true } }   // si comincia dall'alto
+        let foglio = Foglio(), area = NSScrollView()
+        foglio.translatesAutoresizingMaskIntoConstraints = false
+        pila.translatesAutoresizingMaskIntoConstraints = false
+        foglio.addSubview(pila)
+        area.drawsBackground = false
+        area.hasVerticalScroller = true
+        area.documentView = foglio
+        w.contentView = area
+        NSLayoutConstraint.activate([
+            pila.topAnchor.constraint(equalTo: foglio.topAnchor), pila.bottomAnchor.constraint(equalTo: foglio.bottomAnchor),
+            pila.leadingAnchor.constraint(equalTo: foglio.leadingAnchor), pila.trailingAnchor.constraint(equalTo: foglio.trailingAnchor),
+            foglio.topAnchor.constraint(equalTo: area.contentView.topAnchor), foglio.leadingAnchor.constraint(equalTo: area.contentView.leadingAnchor),
+            foglio.widthAnchor.constraint(equalTo: area.contentView.widthAnchor),
+        ])
+        // Con la tastiera si arriva anche ai comandi fuori vista: li si porta in vista.
+        seguiIlFuoco = w.observe(\.firstResponder) { w, _ in
+            MainActor.assumeIsolated {
+                guard let v = w.firstResponder as? NSView, v.isDescendant(of: foglio) else { return }
+                v.scrollToVisible(v.bounds.insetBy(dx: 0, dy: -12))
+            }
+        }
     }
 
     @objc func apriGuida(_ sender: Any?) {

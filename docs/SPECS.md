@@ -42,7 +42,7 @@ Tre principi vengono prima della bellezza:
 1. **La forma prima della scritta.** Un comando si trova dal suo fondo pieno e colorato, o dal suo contorno, prima ancora di leggerlo.
    Il contrasto delle forme conta quanto quello del testo.
 2. **Chi ascolta non perde e non sente niente.** Decorazioni e movimento non esistono per VoiceOver, per il Controllo interruttori, per
-   la tastiera. Le parole, l'ordine e i posti dei comandi non cambiano con l'aspetto.
+   la tastiera. Le parole, l'ordine e i posti dei comandi non cambiano con l'aspetto (due eccezioni piccole, dichiarate nel § A.6).
 3. **Il testo dei libri è intoccabile.** Nel contenitore del testo non c'è nessuna decorazione, e nella vista di lettura non si muove
    niente, a nessun livello.
 
@@ -63,13 +63,14 @@ all'altra: la crema di Comfort resta crema, il nero di Ipovisione resta nero.
 | Famiglia | Quando | Elettrico: fondo, riquadro, testo, tasto pieno |
 |---|---|---|
 | Notte | «Scuro ad alto contrasto», e «Segui il sistema» col sistema scuro | `#070B21`, `#10173B`, `#E3E8FA`, `#1FD2F0` |
-| Nero | «Contrasto massimo», e Aumenta contrasto sugli scuri | `#000000`, `#0A0F28`, `#F1F4FF`, `#37E0FB` |
+| Nero | «Testo grande, contrasto massimo», e Aumenta contrasto sugli scuri | `#000000`, `#0A0F28`, `#F1F4FF`, `#37E0FB` |
 | Bruma | «Segui il sistema» col sistema chiaro | `#F1F5FF`, `#FCFDFF`, `#0D1233`, `#0C4AD6` |
-| Crema | «Chiaro e caldo» | `#F5F2EB`, `#FBF9F4`, `#191C2B`, `#1B4BBB` |
+| Crema | «Chiaro e caldo, lettura riposante» | `#F5F2EB`, `#FBF9F4`, `#191C2B`, `#1B4BBB` |
 | Calma | «Calma, poche distrazioni» | `#10131D`, `#191E2C`, `#D6DAE6`, `#8FC6D6` |
 
-Il testo ha tre luminosità (attenuata, equilibrata, massima): il bianco e il nero puri sono ammessi, ma solo come luminosità massima,
-che è una scelta della persona, di Ipovisione o di Aumenta contrasto. I colori dei ruoli della lettura (titoli, rimandi, modifiche, parti
+Il testo ha tre luminosità (attenuata, equilibrata, massima): per il testo il bianco e il nero puri sono ammessi solo come luminosità
+massima, che è una scelta della persona, di Ipovisione o di Aumenta contrasto. (Il nero puro è anche la pagina della famiglia Nero, il
+bianco puro la scritta dei tasti sui fondi chiari e il segno del fuoco su Notte e Nero.) I colori dei ruoli della lettura (titoli, rimandi, modifiche, parti
 procedurali, note) cambiano con la famiglia e restano distinguibili anche con le tre forme comuni di daltonismo. Con «Senza colore»
 accenti, tasti e decorazioni prendono i toni del testo.
 
@@ -79,7 +80,9 @@ accenti, tasti e decorazioni prendono i toni del testo.
   contrasto, 7 a 1 per testo e scritte sui tasti (sui fondi chiari i colori dei ruoli restano sopra 5 a 1);
 - forma e bordo dei comandi, indicatore del fuoco: almeno 3 a 1;
 - i tasti sopra le decorazioni si misurano nel caso peggiore: vetro del tutto trasparente, con dietro il nero, il bianco, il fondo, il
-  riquadro e ogni tono delle decorazioni. Dove la scritta non reggerebbe, il tasto prende più colore.
+  riquadro e ogni tono delle decorazioni; e in ogni loro tono, cioè il colore pieno, l'angolo chiaro e il tasto premuto. Dove la scritta
+  non reggerebbe, il tasto prende più colore;
+- il testo che la guida di lettura attenua resta sopra le stesse soglie del testo, anche dentro i riquadri.
 
 ### A.3 Tipografia
 
@@ -89,8 +92,11 @@ accenti, tasti e decorazioni prendono i toni del testo.
 | Intestazioni documento | SF Pro Display (sistema) | 20–26pt | Semibold |
 | Numero articolo | SF Pro Display | 18pt | Bold |
 | Note | SF Pro Text | 14–15pt | Regular |
-| Label UI (pulsanti, tab) | SF Pro Text | 13–15pt | Medium |
-| Titolo app / schermata | SF Pro Display | 22pt | Bold |
+| Pulsanti delle schermate e della barra di lettura | SF Pro Text (stile «headline») | 17pt | Semibold |
+| Pulsanti del Mac | SF Pro Text | 13pt | Semibold |
+| Titolo della schermata | SF Pro Display (stile «large title») | 34pt | Bold |
+
+Le misure sono quelle alla dimensione del testo di serie: crescono con quella scelta dalla persona.
 
 Uso esclusivo di font di sistema Apple per garantire la massima compatibilità con VoiceOver e le preferenze di accessibilità dell'utente (Dynamic Type).
 
@@ -99,8 +105,8 @@ Uso esclusivo di font di sistema Apple per garantire la massima compatibilità c
 **Le decorazioni.**
 
 - Tre quantità: **piene** (marcate e decise), **discrete** (pochi segni sottili e fermi), **nessuna**.
-- Vivono nelle schermate, soprattutto in quella iniziale: ai bordi, fra le sezioni e anche al centro. Nella vista di lettura c'è solo un
-  filo fermo sotto la barra degli strumenti, fuori dal contenitore del testo.
+- Vivono nella schermata iniziale (per ora solo lì): ai bordi, fra le sezioni e anche al centro. Nella vista di lettura c'è solo un filo
+  fermo sotto la barra degli strumenti, fuori dal contenitore del testo.
 - Non passano mai sotto una scritta, e lasciano una **zona calma** intorno a ogni scritta e a ogni comando.
 - Non somigliano mai a un comando, e non portano mai un'informazione.
 - Sono una cosa sola, disegnata con un seme fisso: la schermata di oggi è uguale a quella di domani.
@@ -110,32 +116,42 @@ Uso esclusivo di font di sistema Apple per garantire la massima compatibilità c
 - **Pieni**, la strada principale: un fondo colorato con un po' di variabilità, poca (un angolo che sfuma verso un tono più chiaro). Dove
   dietro c'è qualcosa, dietro la lastra sta il vetro di sistema, governato dalle impostazioni del Liquid Glass.
 - **Col solo contorno**, una scelta: un bordo di almeno due punti nell'accento, la scritta nel colore del testo.
+- **Ciò che è scelto è sempre pieno**, anche col solo contorno: un filtro attivo, il modo dello schermo diviso, la parola scelta si
+  distinguono dalla forma. Un'azione secondaria accanto a una principale ha il bordo dei comandi, non la tinta.
+- **Premuto**, un tasto pieno cambia tono dalla parte che aumenta lo stacco della scritta; col solo contorno, e con «Senza colore», prende un
+  fondo appena diverso, sempre sopra le soglie.
 - Con Riduci trasparenza e con Aumenta contrasto il fondo è di un colore solo; con Aumenta contrasto e con Forme pulsanti c'è anche il
   bordo.
-- L'area che si tocca resta di almeno 44 punti; la forma può starci dentro. Angoli arrotondati fra 10 e 14 punti.
+- L'area che si tocca dei comandi delle schermate e della barra di lettura resta di almeno 44 punti; la forma può starci dentro. I
+  comandi fitti (la barra dello schermo diviso, le etichette dei tag, le parole della sottolineatura) tengono le misure di prima. Sul Mac
+  un pulsante è alto almeno 30 punti. Angoli arrotondati fra 8 e 14 punti.
+- I campi di testo, gli interruttori e i selettori a segmenti hanno un bordo o un fondo che si stacca, come i pulsanti.
 
 **Il movimento.**
 
 - Solo col livello pieno, solo fuori dalla vista di lettura. Tocca quasi solo la **luminosità** di decorazioni che ci sono già: niente
-  compare, niente sparisce, niente si sposta.
-- È lento e graduale. Elettrico: una luce percorre i fulmini in undici secondi, le scintille respirano in diciassette, gli aloni in
-  ventitré. Nessun lampo (WCAG 2.3.1): la luminosità di un punto cambia in secondi, non in frazioni di secondo.
+  compare, niente sparisce, niente si sposta. Quando il disegno arriva (all'avvio e al ritorno da un libro, che se n'era preso la
+  memoria) affiora piano, in poco più di un secondo; dove le decorazioni stanno ferme è subito al suo posto.
+- È lento e graduale. Elettrico: ogni fulmine si accende e si attenua in undici secondi, uno dopo l'altro, così la luce percorre la catena
+  in una dozzina di secondi; le scintille respirano in diciassette, gli aloni in ventitré. Nessun lampo (WCAG 2.3.1): la luminosità di un
+  punto cambia in secondi, non in frazioni di secondo.
+- Si può sempre fermare o togliere (WCAG 2.2.2): con «Decorazioni» nelle Impostazioni, e con le impostazioni di sistema qui sotto.
 - Si ferma con Riduci movimento, con Attenua luci lampeggianti, col risparmio energetico, col dispositivo caldo, quando l'app non è in
-  primo piano e quando la schermata è coperta.
+  primo piano, quando la schermata è coperta, durante un'elaborazione, e sul Mac quando la finestra principale è un'altra.
 
 **Restano esclusi:** lampi e luci intermittenti; oggetti che entrano, escono o attraversano la schermata; transizioni vistose; icone
 illustrate ed emoji nell'interfaccia; trame sotto il testo; qualunque decorazione dentro un libro.
 
 ### A.5 Icona dell'app
 
-L'icona deve rispettare la stessa palette: sfondo nero profondo, lettera o simbolo in verde smeraldo o blu elettrico, tipografia bold e pulita. Nessun gradiente elaborato, nessun effetto tridimensionale. L'impressione deve essere quella di un timbro o di un colophon editoriale.
+L'icona ha una tavolozza sua, scelta prima delle atmosfere: sfondo nero profondo, simbolo in verde smeraldo o blu elettrico, tipografia bold e pulita. Nessun gradiente elaborato, nessun effetto tridimensionale. L'impressione deve essere quella di un timbro o di un colophon editoriale.
 
-(Dal 20 dicembre 2026 l'icona resta com'è; un'eventuale icona nella tavolozza delle atmosfere è una proposta per il maintainer.)
+L'overhaul del 20 dicembre 2026 non la tocca; un'eventuale icona nella tavolozza delle atmosfere è una proposta per il maintainer.
 
 ### A.6 I temi e le scelte della persona
 
 Su iPhone e iPad il tema si sceglie al primo avvio e nelle Impostazioni: «Segui il sistema», «Scuro ad alto contrasto», «Chiaro e caldo»,
-«Testo grande, contrasto massimo», «Calma, poche distrazioni». Ogni tema dà un **punto di partenza** alle tre scelte dell'aspetto, che poi
+«Testo grande, contrasto massimo», «Calma, poche distrazioni» (nella tabella qui sotto i primi nomi sono abbreviati). Ogni tema dà un **punto di partenza** alle tre scelte dell'aspetto, che poi
 si cambiano una per una:
 
 | Tema | Decorazioni | Pulsanti | Luminosità del testo |
@@ -148,7 +164,11 @@ si cambiano una per una:
 
 Sul Mac l'app segue il sistema e ha le stesse tre scelte. Le impostazioni di accessibilità del sistema valgono sempre sopra ogni scelta.
 
-Nessuna scelta dell'aspetto altera la struttura dell'interfaccia, l'ordine e il posto dei comandi o il comportamento di VoiceOver.
+Nessuna scelta dell'aspetto altera la struttura dell'interfaccia, l'ordine e il posto dei comandi o il comportamento di VoiceOver. Due
+eccezioni nei posti, dichiarate, tutte e due nella schermata iniziale di iPhone e iPad: con le decorazioni accese l'intestazione
+«Workspaces» e ciò che le sta sotto scendono di otto punti, per dare una zona calma alla decorazione che sta fra le due sezioni; col testo
+grande, su uno schermo stretto dove i due non stanno su una riga, «Nuovo workspace» sta sotto il titolo e non di fianco, perché di fianco la parola
+«Workspaces» si spezzava a metà.
 
 ---
 

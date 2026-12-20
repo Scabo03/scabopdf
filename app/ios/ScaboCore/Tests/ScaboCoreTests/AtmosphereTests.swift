@@ -57,8 +57,8 @@ final class AtmosphereTests: XCTestCase {
             for (where_, surface) in [("pagina", p.page), ("riquadro", p.card), ("rilievo", p.raised)] {
                 XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.text, surface), textFloor(c), "\(c.name): testo su \(where_)")
                 XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.textSecondary, surface), textFloor(c), "\(c.name): testo secondario su \(where_)")
-                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.accent, surface), 4.5, "\(c.name): accento su \(where_)")
-                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.destructive, surface), 4.5, "\(c.name): elimina su \(where_)")
+                // Nella famiglia nera 7 a 1 vale per tutto (SPECS § A.2).
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.accent, surface), c.family == .black ? 7 : 4.5, "\(c.name): accento su \(where_)")
             }
         }
     }
@@ -71,7 +71,8 @@ final class AtmosphereTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(r.textPrimary, surface), textFloor(c), "\(c.name): corpo")
                 for (role, hex) in [("titoli", r.accentHeading), ("collegamenti", r.accentLink), ("avvisi", r.accentWarning),
                                     ("procedura", r.accentProcedural), ("note", r.accentNote)] {
-                    XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(hex, surface), c.family == .black ? 7 : 4.5, "\(c.name): \(role)")
+                    let least = c.family == .black ? 7 : (c.reinforced ? 5 : 4.5)
+                    XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(hex, surface), least, "\(c.name): \(role)")
                 }
             }
         }
@@ -79,13 +80,15 @@ final class AtmosphereTests: XCTestCase {
 
     /// Il testo attenuato dalla guida di lettura resta leggibile, anche con la luminosità «Attenuata».
     func test_guidaDiLettura_ilTestoAttenuatoTieneIlMinimo() {
-        for c in combinations {
+        // Gli scuri con «Aumenta contrasto» passano alla famiglia nera: notte e calma rinforzate nell'app non esistono.
+        for c in combinations where !(c.reinforced && c.family.isDark && c.family != .black) {
             let r = c.reading
-            let a = dimmedTextOpacity(r)
+            let a = dimmedTextOpacity(r, floor: textFloor(c))
             XCTAssertGreaterThanOrEqual(a, 0.5)
-            XCTAssertLessThan(a, 0.9, "\(c.name): attenuato, ma si vede che lo è")
-            for hex in [r.textPrimary, r.accentHeading] {
-                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(WCAGContrast.mix(r.background, hex, a), r.background), 4.5, c.name)
+            XCTAssertLessThan(a, 0.92, "\(c.name): attenuato, ma si vede che lo è")
+            for surface in [r.background, r.backgroundSecondary] {
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(WCAGContrast.mix(surface, r.textPrimary, a), surface), textFloor(c), "\(c.name): corpo")
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(WCAGContrast.mix(surface, r.accentHeading, a), surface), c.family == .black ? 7 : 4.5, "\(c.name): titoli")
             }
         }
     }
@@ -117,21 +120,40 @@ final class AtmosphereTests: XCTestCase {
     }
 
     /// Il tasto pieno nel CASO PEGGIORE: il vetro al massimo della trasparenza è come se non ci fosse, e dietro la lastra può esserci
-    /// qualunque colore. La scritta tiene 4,5 a 1 e la forma 3 a 1 con ogni tono di decorazione, col nero e col bianco, anche
-    /// nell'angolo più chiaro.
+    /// qualunque colore. La scritta tiene 4,5 a 1 (7 a 1 nella famiglia nera e con «Aumenta contrasto») e la forma 3 a 1 con ogni tono di
+    /// decorazione, col nero e col bianco: nel colore pieno, nell'angolo più chiaro e mentre il tasto è premuto. I toni si compongono
+    /// come li compone lo schermo: prima la sfumatura, poi la lastra sopra ciò che c'è dietro.
     func test_tastoPieno_nelCasoPeggiore() {
         for c in combinations {
             let p = c.palette
             let plate = ButtonPlate.resolve(buttons: .filled, palette: p, traits: c.traits)
-            XCTAssertGreaterThanOrEqual(plate.opacity, 0.8, c.name)
-            for behind in ["#000000", "#FFFFFF", p.page, p.card] + p.sparks {
-                let seen = WCAGContrast.mix(behind, p.fill, plate.opacity)
-                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.onFill, seen), 4.5, "\(c.name): scritta, con dietro \(behind)")
-                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(seen, p.page), 3, "\(c.name): forma sulla pagina, con dietro \(behind)")
-                let corner = WCAGContrast.mix(seen, p.fillHighlight, plate.highlight)
-                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.onFill, corner), 4.5, "\(c.name): scritta nell'angolo chiaro, con dietro \(behind)")
-                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(corner, p.page), 3, "\(c.name): angolo chiaro sulla pagina, con dietro \(behind)")
+            XCTAssertGreaterThanOrEqual(plate.opacity, 0.88, c.name)
+            for (where_, tone) in plateTones(p, plate) {
+                for behind in ["#000000", "#FFFFFF", p.page, p.card] + p.sparks {
+                    let seen = WCAGContrast.mix(behind, tone, plate.opacity)
+                    XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.onFill, seen), textFloor(c), "\(c.name): scritta, \(where_), con dietro \(behind)")
+                    XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(seen, p.page), 3, "\(c.name): forma, \(where_), con dietro \(behind)")
+                }
             }
+        }
+    }
+
+    private func plateTones(_ p: InterfacePalette, _ plate: ButtonPlate) -> [(String, String)] {
+        [("colore pieno", p.fill), ("angolo chiaro", WCAGContrast.mix(p.fill, p.fillHighlight, plate.highlight)), ("premuto", p.fillPressed)]
+    }
+
+    /// L'interruttore acceso: il pomello bianco sul suo fondo, e il fondo sul riquadro della riga.
+    func test_interruttore_pomelloEFondo() {
+        for c in combinations {
+            XCTAssertGreaterThanOrEqual(WCAGContrast.ratio("#FFFFFF", c.palette.switchOn), 3, "\(c.name): pomello")
+            XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(c.palette.switchOn, c.palette.card), 3, "\(c.name): fondo")
+        }
+    }
+
+    /// Premuto si vede che è premuto, in ogni combinazione, anche senza colore.
+    func test_tastoPremuto_siDistingue() {
+        for c in combinations {
+            XCTAssertGreaterThan(WCAGContrast.ratio(c.palette.fillPressed, c.palette.fill), 1.12, c.name)
         }
     }
 
@@ -308,10 +330,11 @@ final class AtmosphereTests: XCTestCase {
             let plate = ButtonPlate.resolve(buttons: .filled, palette: p, traits: c.traits)
             var label = 99.0, shape = 99.0
             for behind in ["#000000", "#FFFFFF", p.page, p.card] + p.sparks {
-                let seen = WCAGContrast.mix(behind, p.fill, plate.opacity)
-                let corner = WCAGContrast.mix(seen, p.fillHighlight, plate.highlight)
-                label = min(label, WCAGContrast.ratio(p.onFill, seen), WCAGContrast.ratio(p.onFill, corner))
-                shape = min(shape, WCAGContrast.ratio(seen, p.page), WCAGContrast.ratio(corner, p.page))
+                for (_, tone) in plateTones(p, plate) {
+                    let seen = WCAGContrast.mix(behind, tone, plate.opacity)
+                    label = min(label, WCAGContrast.ratio(p.onFill, seen))
+                    shape = min(shape, WCAGContrast.ratio(seen, p.page))
+                }
             }
             lines.append([c.name, n(lowest([p.text], surfaces)), n(lowest([p.textSecondary], surfaces)), n(lowest([p.accent], surfaces)),
                           n(lowest([r.accentHeading, r.accentLink, r.accentWarning, r.accentProcedural, r.accentNote], [r.background, r.backgroundSecondary])),

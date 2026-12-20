@@ -29,14 +29,17 @@ import ScaboCore
 
 final class ReadingInterfaceBar: UIView {
 
-    /// I tasti della barra (decisione 48): pieni o col contorno. La forma sta tre punti dentro l'area che si tocca, così la barra
-    /// resta alta come prima e la lettura non perde una riga. Niente vetro: dietro c'è un colore uniforme, e qui niente si muove.
-    static let look = ScaboButtonLook(radius: 10, backgroundInsets: NSDirectionalEdgeInsets(top: 3, leading: 0, bottom: 3, trailing: 0))
+    /// I tasti della barra (decisione 48): pieni o col contorno. Le MISURE dei tasti sono quelle di prima (margini, carattere, distanze), a
+    /// ogni larghezza e a ogni taglia del testo: la barra non prende mai una riga o un punto in più, e il testo non perde niente. La forma
+    /// sta tre punti dentro l'area che si tocca, e dove serve esce dai lati, nello spazio vuoto fra i comandi. Niente vetro: dietro c'è un
+    /// colore uniforme, e qui niente si muove.
+    static let look = ScaboButtonLook(radius: 10, backgroundInsets: barInsets, outsetAtLargeText: 4)
+    private static let barInsets = NSDirectionalEdgeInsets(top: 3, leading: 0, bottom: 3, trailing: 0)
 
     /// Un tasto a icona della barra.
     private static func iconButton(_ symbol: String, label: String, hint: String? = nil) -> UIButton {
         let b = UIButton(configuration: .plain())
-        b.setScaboIcon(symbol, look: look)
+        b.setScaboIcon(symbol, look: look, margin: 0)
         b.accessibilityLabel = label
         b.accessibilityHint = hint
         b.offerLargeContent(title: label, image: UIImage(systemName: symbol))
@@ -51,14 +54,14 @@ final class ReadingInterfaceBar: UIView {
         var config = UIButton.Configuration.plain()
         config.title = "Indietro"
         config.titleLineBreakMode = .byTruncatingTail
-        config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12)
+        config.contentInsets = .zero   // la forma prende il margine della barra e lo spazio prima del selettore
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var a = incoming
-            a.font = UIFont.preferredFont(forTextStyle: .headline)
+            a.font = UIFont.preferredFont(forTextStyle: .body)
             return a
         }
         let button = UIButton(configuration: config)
-        button.applyScaboLook(ReadingInterfaceBar.look)
+        button.applyScaboLook(ScaboButtonLook(radius: 10, backgroundInsets: barInsets, outset: (leading: 6, trailing: 5)))
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.translatesAutoresizingMaskIntoConstraints = false
         button.accessibilityLabel = "Indietro"
@@ -78,14 +81,14 @@ final class ReadingInterfaceBar: UIView {
         var config = UIButton.Configuration.plain()
         config.titleLineBreakMode = .byWordWrapping
         config.titleAlignment = .center
-        config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 8)
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var a = incoming
             a.font = UIFont.preferredFont(forTextStyle: .headline)
             return a
         }
         let button = UIButton(configuration: config)
-        button.applyScaboLook(ReadingInterfaceBar.look)
+        button.applyScaboLook(ScaboButtonLook(radius: 10, backgroundInsets: barInsets))
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.translatesAutoresizingMaskIntoConstraints = false
         button.showsMenuAsPrimaryAction = true   // il doppio tap apre il menù, non un'azione separata

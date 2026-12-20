@@ -579,7 +579,7 @@ final class ReceiveOfferViewController: ReprocessTextViewController {
         super.viewDidLoad()
         title = "Lettura migliore"
         escapeAction = { [weak self] in self?.later() }
-        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Chiudi", primaryAction: UIAction { [weak self] _ in self?.escapeAction?() })
+        navigationItem.leftBarButtonItem = .scabo(title: "Chiudi", main: false) { [weak self] in self?.escapeAction?() }
         heading = addHeading("Lettura migliore disponibile per «\(document.title)»")
         addParagraph("Cosa arriva. " + ReadingFromMac.whatArrives(header, document: document), identifier: "receive.what")
         addParagraph("Da dove. Preparata con \(ReadingPackage.producerName(header.producer.app, header.producer.version)) "
@@ -758,7 +758,7 @@ final class ReceivedListViewController: UITableViewController {
     /// Il piè dell'elenco con un'etichetta che segue la dimensione del testo scelta dall'utente (l'etichetta di sistema dei
     /// piè di sezione, sull'iPad, non la segue: l'audit d'accessibilità lo segnala).
     override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
-        let footer = UITableViewHeaderFooterView(reuseIdentifier: nil)
+        let footer = ScaboFooterView(reuseIdentifier: nil)
         let label = UILabel()
         label.text = "Le letture preparate sul Mac arrivano con AirDrop o col cavo. Tocca una lettura per sapere a quale libro va e cosa cambia: niente si applica senza la tua conferma."
         label.font = .preferredFont(forTextStyle: .footnote)

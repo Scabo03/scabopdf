@@ -78,9 +78,15 @@ struct ScaboButtonLook {
     var radius: CGFloat = 12
     /// Quanto la forma sta dentro l'area che si tocca: l'area resta di almeno 44 punti, la forma respira.
     var backgroundInsets: NSDirectionalEdgeInsets = .zero
+    /// Quanto la forma ESCE dai due lati, dove lo spazio della disposizione è contato (la barra del lettore): le misure del pulsante
+    /// restano quelle di prima, la forma prende lo spazio vuoto fra un comando e l'altro.
+    var outset: (leading: CGFloat, trailing: CGFloat) = (0, 0)
+    /// Lo stesso, solo alle taglie del testo per l'accessibilità, dove un'icona riempie tutto il suo pulsante.
+    var outsetAtLargeText: CGFloat = 0
     /// Il vetro di sistema dietro la lastra (solo dove dietro c'è qualcosa).
     var overDecorations = false
-    /// Un pulsante di una coppia o di una serie: pieno solo quando è scelto, altrimenti col contorno.
+    /// Un pulsante di una coppia o di una serie: pieno quando è scelto, altrimenti col bordo. Vale anche per chi ha scelto i pulsanti
+    /// col solo contorno: lì il pieno non è uno stile, è ciò che dice quale è scelto.
     var selectable = false
     /// Scelto adesso, per chi non porta il tratto «selezionato» (le parole della sottolineatura).
     var chosen = false
@@ -99,9 +105,12 @@ extension UIButton {
             let a = button.traitCollection.scaboAppearance, p = a.palette
             let on = !look.selectable || look.chosen || button.accessibilityTraits.contains(.selected)
             let filled = a.buttons == .filled
+            let large = button.traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? look.outsetAtLargeText : 0
             c.cornerStyle = .fixed
             c.background.cornerRadius = look.radius
             c.background.backgroundInsets = look.backgroundInsets
+            c.background.backgroundInsets.leading -= look.outset.leading + large
+            c.background.backgroundInsets.trailing -= look.outset.trailing + large
             c.background.customView = nil
             c.background.visualEffect = nil
             c.background.backgroundColorTransformer = nil
@@ -119,14 +128,17 @@ extension UIButton {
                 c.background.strokeColor = UIColor.fromHex(p.separator)
                 c.background.strokeWidth = 1
                 ink(p.textSecondary)
-            } else if filled, on, !look.quiet {
+            } else if filled || look.selectable, on, !look.quiet {
+                // Lo scelto è pieno anche quando gli altri pulsanti hanno solo il contorno: allora in tinta unita, senza vetro.
+                let recipe = filled ? a.plate : ButtonPlate(opacity: 1, highlight: 0, usesGlass: false, borderWidth: a.isReinforced ? 2 : 0)
                 plate.radius = look.radius
-                plate.configure(fill: button.isHighlighted ? p.fillHighlight : p.fill, highlight: p.fillHighlight, plate: a.plate,
-                                overGlass: look.overDecorations && a.plate.usesGlass)
+                let pressed = button.isHighlighted
+                plate.configure(fill: pressed ? p.fillPressed : p.fill, highlight: pressed ? p.fillPressed : p.fillHighlight, plate: recipe,
+                                overGlass: look.overDecorations && recipe.usesGlass)
                 c.background.backgroundColor = .clear
                 c.background.customView = plate
                 c.background.strokeColor = UIColor.fromHex(p.text)
-                c.background.strokeWidth = a.plate.borderWidth
+                c.background.strokeWidth = recipe.borderWidth
                 ink(p.onFill)
             } else {
                 // Col contorno: il colore dell'atmosfera sul bordo, la scritta nel colore del testo. Sopra le decorazioni il fondo è
@@ -134,21 +146,28 @@ extension UIButton {
                 let base = filled ? p.raised : (look.overDecorations ? p.page : p.card)
                 c.background.backgroundColor = UIColor.fromHex(button.isHighlighted ? p.raised : base)
                     .withAlphaComponent(filled || look.overDecorations || button.isHighlighted ? 1 : 0)
-                c.background.strokeColor = UIColor.fromHex(filled ? p.controlBorder : p.accent)
-                c.background.strokeWidth = filled ? (a.isReinforced ? 2 : 1.5) : max(2, a.plate.borderWidth)
+                // Il bordo nel colore dei comandi, e più sottile, per un'azione secondaria o una cosa non scelta: accanto a lei l'azione
+                // principale resta riconoscibile anche col solo contorno.
+                let plain = filled || look.quiet || look.selectable
+                c.background.strokeColor = UIColor.fromHex(plain ? p.controlBorder : p.accent)
+                c.background.strokeWidth = plain ? (a.isReinforced ? 2 : 1.5) : max(2, a.plate.borderWidth)
                 ink(p.text)
             }
             button.configuration = c
         }
+        // Con un foglio o un menù aperto il sistema spegne le tinte di ciò che sta sotto: spegneva la scritta e non la lastra, e il
+        // pulsante si svuotava. Così resta com'è, e il velo del foglio lo attenua tutto insieme.
+        tintAdjustmentMode = .normal
+        isPointerInteractionEnabled = true   // col puntatore dell'iPad il pulsante si fa riconoscere, come quelli di sistema
         registerForTraitChanges([ScaboAppearanceTrait.self]) { (button: UIButton, _: UITraitCollection) in button.setNeedsUpdateConfiguration() }
         setNeedsUpdateConfiguration()
     }
 
     /// Un pulsante a icona dell'app: l'immagine di sistema `symbol`, coi margini che lasciano la forma intorno, e l'aspetto dell'app.
-    func setScaboIcon(_ symbol: String, look: ScaboButtonLook = ScaboButtonLook()) {
+    func setScaboIcon(_ symbol: String, look: ScaboButtonLook = ScaboButtonLook(), margin: CGFloat = 8) {
         var config = UIButton.Configuration.plain()
         config.image = UIImage(systemName: symbol)
-        config.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
+        config.contentInsets = NSDirectionalEdgeInsets(top: margin, leading: margin, bottom: margin, trailing: margin)
         configuration = config
         applyScaboLook(look)
     }

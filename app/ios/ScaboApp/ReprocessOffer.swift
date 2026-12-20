@@ -502,9 +502,7 @@ final class ReprocessOfferViewController: ReprocessTextViewController {
         super.viewDidLoad()
         title = "Lettura migliore"
         escapeAction = { [weak self] in self?.dismiss(animated: true) }
-        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Chiudi", primaryAction: UIAction { [weak self] _ in
-            self?.escapeAction?()
-        })
+        navigationItem.leftBarButtonItem = .scabo(title: "Chiudi", main: false) { [weak self] in self?.escapeAction?() }
         heading = addHeading("Rielaborare «\(document.title)»?")
         addParagraph("Cosa cambia. " + ReprocessOffer.whatChanges(document, reason: reason), identifier: "offer.what")
         addParagraph("Quanto tempo serve. " + ReprocessOffer.howLong(document), identifier: "offer.time")

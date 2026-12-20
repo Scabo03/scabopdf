@@ -42,9 +42,7 @@ final class ScreenTitleBand: UIView {
         addSubview(label)
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
-            // La cornice è quella della scritta (decisione 48): di fianco, sopra un fondo decorato, c'è la decorazione, e l'audit del
-            // contrasto di sistema misura tutto ciò che sta nella cornice.
-            label.trailingAnchor.constraint(lessThanOrEqualTo: layoutMarginsGuide.trailingAnchor),
+            label.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
             label.topAnchor.constraint(equalTo: topAnchor, constant: 4),
             label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
         ])
@@ -58,7 +56,8 @@ final class ScreenTitleBand: UIView {
         set { label.text = newValue }
     }
 
-    /// La cornice della sola scritta, non di tutta la fascia: intorno a lei non si decora, di fianco sì.
+    /// La riga del titolo, da un margine all'altro: lì non si decora. Tutta la riga e non solo la scritta, perché è la cornice che
+    /// VoiceOver mostra da sempre e che l'audit del contrasto di sistema misura.
     var textFrame: CGRect {
         layoutIfNeeded()
         return label.frame

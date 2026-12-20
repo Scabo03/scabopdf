@@ -4,11 +4,11 @@
 //
 //  Un tratto su misura (`ScaboAppearanceTrait`) sta sulla finestra e porta l'aspetto risolto di ScaboCore (tavolozza, decorazioni,
 //  pulsanti). I colori dell'app (`UIColor.scaboPage`, `.scaboText`…) sono colori dinamici che leggono quel tratto: quando cambia una
-//  scelta nelle Impostazioni o un'impostazione del sistema, si cambia il tratto e tutto si ridisegna da sé, senza ricaricare niente e
-//  quindi senza muovere il fuoco di VoiceOver.
+//  scelta nelle Impostazioni o un'impostazione del sistema, si cambia il tratto e tutto si ridisegna da sé, senza ricaricare le altre
+//  schermate. (Le Impostazioni, dove si sceglie, ricaricano la sezione della scelta per spostare la spunta, come prima.)
 //
-//  Fuori da una finestra dell'app (le prove d'unità, una vista non ancora montata) vale l'aspetto di partenza, chiaro o scuro
-//  secondo il sistema.
+//  Dove il tratto non arriva (una vista non ancora montata, un colore risolto da fuori) vale l'ultimo aspetto messo sulla finestra; prima
+//  di ogni finestra, quello di partenza, chiaro o scuro secondo il sistema.
 //
 
 import ScaboAtmosphere
@@ -24,10 +24,21 @@ struct ScaboAppearanceTrait: UITraitDefinition {
     static let identifier = "com.scabo.scabopdf.aspetto"
 }
 
+/// L'ultimo aspetto messo sulla finestra dell'app. Serve dove il tratto non arriva: chi risolve un colore con tratti suoi (l'audit di
+/// accessibilità, una finestra di sistema sopra la nostra) vedrebbe altrimenti l'aspetto di partenza del sistema, non quello scelto.
+enum LatestAppearance {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var stored: ResolvedAppearance?
+    static var value: ResolvedAppearance? {
+        get { lock.withLock { stored } }
+        set { lock.withLock { stored = newValue } }
+    }
+}
+
 extension UITraitCollection {
     /// L'aspetto dell'app in questo punto dell'albero delle viste.
     var scaboAppearance: ResolvedAppearance {
-        self[ScaboAppearanceTrait.self] ?? (userInterfaceStyle == .dark ? Self.startingDark : Self.startingLight)
+        self[ScaboAppearanceTrait.self] ?? LatestAppearance.value ?? (userInterfaceStyle == .dark ? Self.startingDark : Self.startingLight)
     }
 
     private static let startingDark = resolvedAppearance(InMemoryKeyValueStore(), traits: SystemAppearanceTraits(isDark: true))
@@ -50,7 +61,7 @@ extension UIColor {
     static let scaboFill = scabo { $0.fill }
     static let scaboOnFill = scabo { $0.onFill }
     static let scaboFocus = scabo { $0.focus }
-    static let scaboDestructive = scabo { $0.destructive }
+    static let scaboSwitchOn = scabo { $0.switchOn }
 }
 
 /// Tiene l'aspetto della finestra in pari con le scelte e col sistema. Vive nel delegato della scena, una per finestra.

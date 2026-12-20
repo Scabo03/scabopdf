@@ -27,8 +27,9 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
     private var service: LibraryService { .shared }
     /// Il fondo decorato (decisione 48): dietro a tutto, invisibile a VoiceOver e ai tocchi.
     private(set) var backdrop: ScreenBackdrop!
-    /// La decorazione fra i Recenti e i Workspaces: vive nell'intestazione, che la tabella ricrea.
-    private weak var workspacesHeader: WorkspacesHeaderView?
+    /// La decorazione fra i Recenti e i Workspaces. La tabella ricrea l'intestazione a ogni aggiornamento; la decorazione passa dall'una
+    /// all'altra, così la sua luce continua.
+    let sectionDivider = DecorationView(frame: .zero)
 
     private var recents: [ArchivedDocument] = []
     private var workspaces: [Workspace] = []
@@ -98,6 +99,7 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         backdrop = ScreenBackdrop(owner: self, behind: tableView)
+        backdrop.companions = [sectionDivider]
     }
 
     override func viewDidLayoutSubviews() {
@@ -107,18 +109,12 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
 
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
-        setDecorationsVisible(true)
+        backdrop.screenIsVisible(true)
     }
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        // Se sopra c'è una schermata che copre tutto (un libro in lettura), il disegno lascia la sua memoria.
-        setDecorationsVisible(false, coveredByReading: tabBarController?.presentedViewController != nil)
-    }
-
-    private func setDecorationsVisible(_ visible: Bool, coveredByReading: Bool = false) {
-        backdrop.screenIsVisible(visible, coveredByReading: coveredByReading)
-        workspacesHeader?.divider.isScreenVisible = visible
+        backdrop.screenIsVisible(false)   // se a coprirla è un libro, il disegno si libera (`DecorationsCover`)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -267,10 +263,9 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         guard Section(rawValue: section) == .workspaces else { return nil }
-        let header = WorkspacesHeaderView(divided: !recents.isEmpty || offerCount > 0 || fromMacCount > 0)
+        let header = WorkspacesHeaderView(divided: !recents.isEmpty || offerCount > 0 || fromMacCount > 0, divider: sectionDivider)
         header.onNewWorkspace = { [weak self] in self?.newWorkspaceTapped() }
-        header.divider.isScreenVisible = backdrop.view.isScreenVisible
-        workspacesHeader = header
+        header.sectionWidth = { [weak tableView] in tableView?.layoutMarginsGuide.layoutFrame.width ?? .greatestFiniteMagnitude }
         return header
     }
 
@@ -414,7 +409,7 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
     private let titleLabel = UILabel()
     private let button = UIButton(configuration: .plain())
     /// La decorazione fra la sezione di sopra e questa (decisione 48), sopra la scritta.
-    let divider = DecorationView(frame: .zero)
+    private let divider: DecorationView
     private let calm = CalmBandView()
     private let divided: Bool
     /// I due elementi che VoiceOver legge, nell'ordine (§ 12.1): il testo «Workspaces», poi il tasto. Sono elementi
@@ -425,8 +420,9 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
     private var buttonElement: ViewBackedElement!
 
     /// `divided`: sopra c'è un'altra sezione, e fra le due ci sta la decorazione.
-    init(divided: Bool) {
+    init(divided: Bool, divider: DecorationView) {
         self.divided = divided
+        self.divider = divider
         super.init(reuseIdentifier: nil)
         titleLabel.text = "Workspaces"
         titleLabel.textColor = .scaboText
@@ -444,10 +440,10 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         config.title = "Nuovo workspace"
         config.titleLineBreakMode = .byWordWrapping
         config.imagePadding = 6
-        config.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 14, bottom: 9, trailing: 14)
         button.configuration = config
         button.applyScaboLook(ScaboButtonLook(
-            radius: 12, backgroundInsets: NSDirectionalEdgeInsets(top: 3, leading: 0, bottom: 3, trailing: 0), overDecorations: true))
+            radius: 12, backgroundInsets: NSDirectionalEdgeInsets(top: Self.inset, leading: 0, bottom: Self.inset, trailing: 0), overDecorations: true))
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.translatesAutoresizingMaskIntoConstraints = false
         button.isAccessibilityElement = false
@@ -455,36 +451,41 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         button.addAction(UIAction { [weak self] _ in self?.onNewWorkspace?() }, for: .touchUpInside)
 
         calm.translatesAutoresizingMaskIntoConstraints = false
-        divider.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(calm)
-        contentView.addSubview(divider)
+        contentView.addSubview(divider)   // la sua cornice si calcola in `layoutSubviews`: occupa lo spazio che c'è già
         contentView.addSubview(titleLabel)
         contentView.addSubview(button)
         calm.around = [titleLabel, button]
-        let dividerHeight = divider.heightAnchor.constraint(equalToConstant: 0)
-        self.dividerHeight = dividerHeight
+        titleTop = titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8)
         NSLayoutConstraint.activate([
-            divider.topAnchor.constraint(equalTo: contentView.topAnchor),
-            divider.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            divider.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            dividerHeight,
-            calm.topAnchor.constraint(equalTo: divider.bottomAnchor),
+            calm.topAnchor.constraint(equalTo: contentView.topAnchor),
             calm.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             calm.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             calm.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             titleLabel.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
-            titleLabel.topAnchor.constraint(greaterThanOrEqualTo: divider.bottomAnchor, constant: 8),
-            titleLabel.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -8),
-            titleLabel.centerYAnchor.constraint(equalTo: calm.centerYAnchor),
+            titleTop,
+            button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+        ])
+        // Di fianco al titolo, com'era: l'altezza dell'intestazione è quella del titolo, e l'area del tasto ne esce di poco.
+        besideTitle = [
+            titleLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
             button.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
             button.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
             button.leadingAnchor.constraint(greaterThanOrEqualTo: titleLabel.trailingAnchor, constant: 8),
-            button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
-            button.topAnchor.constraint(greaterThanOrEqualTo: divider.bottomAnchor, constant: 5),
-            button.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -5),
-        ])
-        registerForTraitChanges([ScaboAppearanceTrait.self]) { (header: WorkspacesHeaderView, _: UITraitCollection) in header.updateDivider() }
-        updateDivider()
+        ]
+        // Sotto il titolo, sempre a destra, quando di fianco non ci sta: col testo più grande, su un iPhone, la parola «Workspaces» si
+        // spezzava a metà.
+        belowTitle = [
+            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: contentView.layoutMarginsGuide.trailingAnchor),
+            button.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4),
+            button.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
+            button.leadingAnchor.constraint(greaterThanOrEqualTo: contentView.layoutMarginsGuide.leadingAnchor),
+            button.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6),
+        ]
+        registerForTraitChanges([ScaboAppearanceTrait.self, UITraitPreferredContentSizeCategory.self]) { (header: WorkspacesHeaderView, _: UITraitCollection) in
+            header.arrange()
+        }
+        arrange()
 
         titleElement = ViewBackedElement(accessibilityContainer: self, view: titleLabel)
         buttonElement = ViewBackedElement(accessibilityContainer: self, view: button)
@@ -499,29 +500,90 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         accessibilityElements = [titleElement as Any, buttonElement as Any]
     }
 
-    private var dividerHeight: NSLayoutConstraint?
+    private static let inset: CGFloat = 4
+    private var titleTop: NSLayoutConstraint!
+    private var besideTitle: [NSLayoutConstraint] = []
+    private var belowTitle: [NSLayoutConstraint] = []
 
-    /// Senza decorazioni, o senza una sezione sopra, la riga non occupa spazio.
-    private func updateDivider() {
-        dividerHeight?.constant = divided && traitCollection.scaboAppearance.decorations != .none ? 26 : 0
+    private var isDecorated: Bool { divided && traitCollection.scaboAppearance.decorations != .none }
+
+    /// La decorazione sta nello spazio che c'era già fra l'ultima riga e questa intestazione; le servono solo otto punti in più, perché
+    /// dal tasto resti la distanza di una zona calma. Senza decorazioni ogni cosa è dov'era; fa eccezione, con e senza, il testo
+    /// grande su uno schermo stretto, dove il tasto scende sotto il titolo (prima spezzava la parola).
+    private func arrange() {
+        titleTop.constant = 8 + (isDecorated ? 8 : 0)
+        let beside = fitsBeside(in: rowWidth)
+        let (wanted, other) = beside ? (besideTitle, belowTitle) : (belowTitle, besideTitle)
+        if !wanted[0].isActive {
+            NSLayoutConstraint.deactivate(other)
+            NSLayoutConstraint.activate(wanted)
+        }
         setNeedsLayout()
+    }
+
+    /// La larghezza per cui disporsi. Quando chiede l'altezza, la tabella dà la larghezza sua, non quella della sezione, che sta dentro i
+    /// margini: quella la dice `sectionWidth`.
+    private var rowWidth: CGFloat = 0
+    var sectionWidth: (() -> CGFloat)?
+
+    override func systemLayoutSizeFitting(_ targetSize: CGSize, withHorizontalFittingPriority h: UILayoutPriority, verticalFittingPriority v: UILayoutPriority) -> CGSize {
+        rowWidth = min(targetSize.width, sectionWidth?() ?? targetSize.width)
+        arrange()
+        return super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: h, verticalFittingPriority: v)
+    }
+
+    /// Il titolo e il tasto, ciascuno su una riga sola, stanno affiancati in questa larghezza? Su un iPhone, alla dimensione di serie sì;
+    /// già due o tre taglie più in su, no.
+    private func fitsBeside(in row: CGFloat) -> Bool {
+        guard row > 0 else { return true }   // non ancora misurata
+        // I margini della riga arrivano solo quando la vista si dispone: mentre la tabella ne chiede l'altezza valgono ancora zero.
+        let width = row - max(16, contentView.layoutMargins.left) - max(16, contentView.layoutMargins.right)
+        let font = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traitCollection)
+        func wide(_ text: String) -> CGFloat { ceil((text as NSString).size(withAttributes: [.font: font]).width) }
+        // Intorno alla scritta del tasto: i margini, l'icona (larga poco più del carattere) e il suo spazio.
+        return wide("Workspaces") + 8 + wide("Nuovo workspace") + 28 + font.pointSize * 1.2 + 6 <= width
     }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        updateDivider()   // il tratto dell'aspetto arriva con la finestra
+        arrange()   // il tratto dell'aspetto arriva con la finestra
+    }
+
+    /// Lo spazio vuoto fra la riga di sopra e questa intestazione.
+    private var spaceAbove: CGFloat {
+        let bottoms = (superview as? UITableView)?.visibleCells.map(\.frame.maxY).filter { $0 <= frame.minY + 1 } ?? []
+        guard let bottom = bottoms.max(), frame.minY - bottom < 40 else { return 18 }
+        return max(0, frame.minY - bottom)
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        divider.show(dividerHeight?.constant ?? 0 > 0 ? DecorationRequest(
-            place: .divider, size: CGSize(width: contentView.bounds.width, height: 26), calm: [],
-            appearance: traitCollection.scaboAppearance, scale: traitCollection.displayScale) : nil)
+        if divider.superview !== contentView {
+            // è già passata all'intestazione nuova: questa sta per sparire
+        } else if isDecorated {
+            let end = min(button.frame.minY + Self.inset, titleLabel.frame.minY - 4)
+            let above = spaceAbove
+            divider.frame = CGRect(x: 0, y: -above, width: contentView.bounds.width, height: max(12, above + end)).integral
+            divider.show(DecorationRequest(place: .divider, size: divider.bounds.size, calm: [], appearance: traitCollection.scaboAppearance,
+                                           scale: traitCollection.displayScale))
+        } else {
+            divider.show(nil)
+        }
         calm.setNeedsLayout()   // la scritta e il tasto possono essersi spostati
         // L'etichetta interna del tasto (creata dal tasto stesso) resta fuori dall'accessibilità: la tabella elenca a parte
         // le etichette accessibili delle intestazioni, anche dentro un tasto nascosto.
         func mute(_ v: UIView) { for sub in v.subviews { sub.isAccessibilityElement = false; mute(sub) } }
         mute(button)
+    }
+
+    // L'area del tasto è di 44 punti ed esce di poco dall'intestazione: si tocca anche lì.
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        super.point(inside: point, with: event) || button.point(inside: button.convert(point, from: self), with: event)
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let local = button.convert(point, from: self)
+        return button.point(inside: local, with: event) ? button.hitTest(local, with: event) : super.hitTest(point, with: event)
     }
 
     @available(*, unavailable)

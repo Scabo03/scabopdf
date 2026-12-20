@@ -563,6 +563,7 @@ final class ContinuousReadingViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        if !embedded { DecorationsCover.readingDidAppear() }   // la memoria dei disegni delle altre schermate torna alla lettura
         // Attivazione del Layout Lettura Continua: suona il segnale `mode1` una volta sola,
         // alla comparsa effettiva (dopo l'apertura automatica dal flusso di import). Si
         // mischia col parlato VoiceOver d'ingresso senza sopprimerlo (sessione `.mixWithOthers`).

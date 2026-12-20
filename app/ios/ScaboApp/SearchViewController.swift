@@ -55,10 +55,9 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
 
         searchBar.delegate = self
         searchBar.searchBarStyle = .minimal
-        searchBar.placeholder = "Cerca nei documenti"
+        searchBar.searchTextField.applyScaboField(placeholder: "Cerca nei documenti")
         searchBar.accessibilityLabel = "Cerca nei documenti dell'archivio"
         searchBar.accessibilityHint = "Mentre scrivi trova i titoli; con Cerca anche il testo di tutti i libri"
-        searchBar.searchTextField.textColor = .scaboText
         searchBar.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(searchBar)
 

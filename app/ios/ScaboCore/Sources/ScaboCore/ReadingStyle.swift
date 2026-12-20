@@ -365,16 +365,22 @@ public func resolveReadingStyle(
         maxContentWidth: maxWidth, differentiation: differentiation,
         mutedAccents: muted, readingGuide: readingGuide, showRoleBoxes: true,
         noteSpokenLabels: noteSpokenLabels, showNoteBox: noteVisualBox,
-        guideDimming: dimmedTextOpacity(colors))
+        guideDimming: dimmedTextOpacity(colors, floor: family == .black || reinforce ? 7 : 4.5))
 }
 
 /// L'opacità del testo fuori dal fuoco con la guida di lettura: la metà, come sempre, oppure quanto basta perché il testo
-/// attenuato (corpo e titoli) tenga 4,5 a 1 sul suo fondo. Con la luminosità «Attenuata» la metà non bastava.
-func dimmedTextOpacity(_ colors: ReadingColors) -> Double {
+/// attenuato (corpo e titoli) tenga il minimo sul fondo della pagina e su quello dei riquadri: 4,5 a 1, e 7 a 1 dove il contrasto è
+/// quello massimo (Ipovisione, Aumenta contrasto). Con la luminosità «Attenuata» la metà non bastava. Un titolo colorato che intero non
+/// arriva a 7 (sui fondi chiari) tiene 4,5.
+func dimmedTextOpacity(_ colors: ReadingColors, floor: Double = 4.5) -> Double {
+    let surfaces = [colors.background, colors.backgroundSecondary]
     for step in 50...100 {
         let a = Double(step) / 100
-        let holds = [colors.textPrimary, colors.accentHeading].allSatisfy {
-            WCAGContrast.ratio(WCAGContrast.mix(colors.background, $0, a), colors.background) >= 4.5
+        let holds = [colors.textPrimary, colors.accentHeading].allSatisfy { ink in
+            surfaces.allSatisfy { surface in
+                let least = WCAGContrast.ratio(ink, surface) >= floor ? floor : 4.5
+                return WCAGContrast.ratio(WCAGContrast.mix(surface, ink, a), surface) >= least
+            }
         }
         if holds { return a }
     }

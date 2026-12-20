@@ -57,8 +57,22 @@ final class DecorationTests: XCTestCase {
         }
     }
 
-    /// Anche gli aloni stanno lontani dal testo: non li si taglia, quindi la loro luce sul fondo non deve spostare il contrasto. Sopra gli
-    /// aloni, nella schermata, le scritte hanno sempre una superficie propria; qui si misura comunque il caso peggiore.
+    /// Sopra gli aloni, in ogni zona calma, sta il colore della pagina: dietro a una scritta il fondo è uno solo, e non respira.
+    func test_zoneCalme_coperteSopraGliAloni() {
+        for calm in [iPadCalm, [CGRect(x: 0, y: 0, width: 393, height: 103), CGRect(x: 16, y: 107, width: 361, height: 41), CGRect(x: 0, y: 769, width: 393, height: 83)]] {
+            let size = calm == iPadCalm ? iPad : CGSize(width: 393, height: 852)
+            let r = request(appearance(level: .full), size: size, calm: calm)
+            for zone in calm.map({ $0.insetBy(dx: -DecorationRequest.calmMargin, dy: -DecorationRequest.calmMargin) }) {
+                XCTAssertTrue(r.veils.contains { $0.contains(zone.intersection(CGRect(origin: .zero, size: size))) }, "\(zone)")
+            }
+        }
+        // I comandi in alto e la riga del titolo, larghi e vicini, diventano una zona sola.
+        let phone = request(appearance(level: .full), size: CGSize(width: 393, height: 852),
+                            calm: [CGRect(x: 0, y: 0, width: 393, height: 103), CGRect(x: 16, y: 107, width: 361, height: 41)])
+        XCTAssertEqual(phone.veils.count, 1)
+    }
+
+    /// Dove non c'è una zona calma l'alone resta tenue: anche senza il colore della pagina sopra, il testo avrebbe il suo contrasto.
     func test_aloni_nonSpostanoIlContrastoDelTesto() {
         for family in PaletteFamily.allCases {
             let a = appearance(family)
@@ -126,7 +140,7 @@ final class DecorationTests: XCTestCase {
 
     // MARK: - Il costo
 
-    /// La schermata intera dell'iPad di prova costa pochi megabyte e si disegna in fretta.
+    /// La schermata intera dell'iPad di prova costa una ventina di megabyte e si disegna in fretta.
     func test_costo_memoriaETempo() {
         let r = request(appearance())
         let start = CACurrentMediaTime()
@@ -142,7 +156,7 @@ final class DecorationTests: XCTestCase {
     func test_respiro_lentoEMaiSpento() {
         for (period, range) in [(ElectricBreath.lightPeriod, ElectricBreath.lightRange), (ElectricBreath.fieldPeriod, ElectricBreath.fieldRange),
                                 (ElectricBreath.auraPeriod, ElectricBreath.auraRange)] {
-            XCTAssertGreaterThanOrEqual(period, 10, "al più un cambio di verso ogni cinque secondi")
+            XCTAssertGreaterThanOrEqual(period, 10, "al più un giro ogni dieci secondi, cioè un cambio di verso ogni cinque")
             XCTAssertGreaterThan(range.lowerBound, 0.2, "niente sparisce")
         }
     }
@@ -163,6 +177,48 @@ final class DecorationTests: XCTestCase {
         layer.show(nil)
         XCTAssertFalse(layer.isBreathing)
         XCTAssertNil(layer.artwork, "la memoria si libera")
+    }
+
+    /// Un disegno che ne sostituisce un altro non fa ripartire il respiro da capo, né quando si muove né quando è fermo.
+    func test_respiro_continuaColDisegnoNuovo() throws {
+        let key = "scabo.respiro"
+        func starts(_ layer: DecorationLayer) -> [CFTimeInterval] {
+            (layer.sublayers ?? []).flatMap { [$0] + ($0.sublayers ?? []) }.compactMap { $0.animation(forKey: key)?.beginTime }.sorted()
+        }
+        let layer = DecorationLayer()
+        layer.frame = CGRect(origin: .zero, size: iPad)
+        layer.show(DecorationArtwork.make(request(appearance())))
+        layer.setBreathing(true)
+        let before = starts(layer)
+        XCTAssertGreaterThan(before.count, 3)
+        layer.show(DecorationArtwork.make(request(appearance(.mist))))
+        XCTAssertTrue(layer.isBreathing)
+        XCTAssertEqual(starts(layer).first, before.first)
+        layer.setBreathing(false)
+        layer.show(DecorationArtwork.make(request(appearance())))
+        XCTAssertFalse(layer.isBreathing)
+        XCTAssertEqual(layer.speed, 0, "era fermo e resta fermo")
+        XCTAssertEqual(starts(layer), before)
+        // Passando alle decorazioni discrete, che stanno ferme, non resta niente a metà di un respiro.
+        layer.show(DecorationArtwork.make(request(appearance(level: .discrete))))
+        XCTAssertEqual(starts(layer), [])
+        XCTAssertEqual(layer.speed, 1)
+    }
+
+    /// Una finestra che si ridimensiona chiede una misura dopo l'altra: si disegna solo l'ultima (o quella già cominciata).
+    func test_richiesteSuperate_nonSiDisegnano() {
+        let view = DecorationView(frame: CGRect(origin: .zero, size: iPad))
+        var drawn: [CGSize] = []
+        let done = expectation(description: "l'ultima")
+        view.onShown = { artwork in
+            guard let size = artwork?.request.size else { return }
+            drawn.append(size)
+            if size.width == 700 { done.fulfill() }
+        }
+        for width in stride(from: CGFloat(600), through: 700, by: 10) { view.show(request(appearance(), size: CGSize(width: width, height: 900))) }
+        wait(for: [done], timeout: 20)
+        XCTAssertLessThanOrEqual(drawn.count, 2)
+        XCTAssertEqual(drawn.last?.width, 700)
     }
 
     // MARK: - L'accessibilità

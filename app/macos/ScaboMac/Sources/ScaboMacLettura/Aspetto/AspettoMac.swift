@@ -4,8 +4,8 @@
 //
 //  La tavolozza, la ricetta dei pulsanti e le decorazioni sono quelle dell'iPad (ScaboCore `Atmosphere`, ScaboAtmosphere); qui stanno
 //  i modi del Mac di leggerle: le impostazioni di accessibilità di macOS, i colori di AppKit, il pulsante dell'app. Il Mac segue il
-//  sistema (chiaro, scuro, Aumenta contrasto, Riduci trasparenza, Differenzia senza colore) e ha le tre scelte nuove delle
-//  Impostazioni; i temi dell'iPad (Comfort, Ipovisione, Calma) sul Mac non ci sono ancora.
+//  sistema (chiaro, scuro, Aumenta contrasto, Riduci trasparenza; con Differenzia senza colore non cambia niente, perché sul Mac nessuna
+//  informazione sta nel solo colore) e ha le tre scelte nuove delle Impostazioni; i temi dell'iPad (Comfort, Ipovisione, Calma) sul Mac non ci sono ancora.
 //
 import AppKit
 import ScaboAtmosphere
@@ -105,7 +105,6 @@ public final class PulsanteScabo: NSButton {
         isBordered = false
         setButtonType(.momentaryPushIn)
         font = .systemFont(ofSize: 13, weight: .semibold)
-        (cell as? NSButtonCell)?.highlightsBy = []   // il tasto premuto lo disegna la lastra
         focusRingType = .exterior
         osservatore = OsservatoreAspetto { [weak self] in self?.ridisegna() }
     }
@@ -113,9 +112,20 @@ public final class PulsanteScabo: NSButton {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("non si usa") }
 
+    /// Il tasto premuto lo disegna la lastra. Durante il clic cambia la cella, non il pulsante: è lei a chiedere il disegno nuovo.
+    private final class Cella: NSButtonCell {
+        override var highlightsBy: NSCell.StyleMask { get { [] } set {} }
+        override var isHighlighted: Bool { didSet { controlView?.needsDisplay = true } }
+        override func highlight(_ acceso: Bool, withFrame cornice: NSRect, in vista: NSView) {
+            super.highlight(acceso, withFrame: cornice, in: vista)
+            isHighlighted = acceso
+        }
+    }
+
+    public override class var cellClass: AnyClass? { get { Cella.self } set {} }
+
     public override var title: String { didSet { ridisegna() } }
     public override var isEnabled: Bool { didSet { ridisegna() } }
-    public override var isHighlighted: Bool { didSet { needsDisplay = true } }
 
     public override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
@@ -171,9 +181,9 @@ public final class PulsanteScabo: NSButton {
         let fondo = contorno(0)
         switch forma(a) {
         case .pieno:
-            let pieno = premuto ? p.fillHighlight : p.fill
-            let angolo = WCAGContrast.mix(pieno, p.fillHighlight, a.plate.highlight)
-            let mezzo = WCAGContrast.mix(pieno, p.fillHighlight, a.plate.highlight * 0.45)
+            let pieno = premuto ? p.fillPressed : p.fill, chiaro = premuto ? p.fillPressed : p.fillHighlight
+            let angolo = WCAGContrast.mix(pieno, chiaro, a.plate.highlight)
+            let mezzo = WCAGContrast.mix(pieno, chiaro, a.plate.highlight * 0.45)
             let colori = [angolo, mezzo, pieno, pieno].map(AspettoMac.colore)
             NSGraphicsContext.saveGraphicsState()
             fondo.addClip()
@@ -187,7 +197,8 @@ public final class PulsanteScabo: NSButton {
         case .contorno:
             AspettoMac.colore(premuto ? p.raised : p.page).setFill()
             fondo.fill()
-            tratteggia(p.accent, max(2, CGFloat(a.plate.borderWidth)))
+            // Il principale, quello che risponde a Invio, ha il bordo della tinta e più spesso; il secondario quello dei comandi.
+            if secondario { tratteggia(p.controlBorder, a.isReinforced ? 2 : 1.5) } else { tratteggia(p.accent, a.isReinforced ? 3.5 : 3) }
         case .secondario:
             AspettoMac.colore(premuto ? p.card : p.raised).setFill()
             fondo.fill()

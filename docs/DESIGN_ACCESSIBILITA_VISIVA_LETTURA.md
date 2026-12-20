@@ -1,5 +1,11 @@
 # Design — Sistema di accessibilità visiva della lettura
 
+> **AGGIORNAMENTO DEL 20 DICEMBRE 2026 (decisione 48).** Il disegno di questo documento resta: i preset, gli assi, la Fonte dell'aspetto,
+> la verità sui filtri, la clausola di non degrado. Sono invece superati i **nomi e i valori** che citava allora: `Tokens.swift`,
+> `ThemeResolution.swift`, la chiave `themeSelection` e `resolveThemeId` non ci sono più, e i colori (il fondo `#0A0A0A`, la palette
+> Okabe-Ito degli accenti) hanno lasciato il posto alle tavolozze delle atmosfere (`ScaboCore/Atmosphere.swift`; SPECS § A.2). Vale per la
+> nota di stato qui sotto e per i §§ 1, 3.1, 5.1 e 5.2. Come si innestano le atmosfere: § 9.
+
 > **STATO — IMPLEMENTATO come blocco coeso (2026-07-11, branch
 > `feature/visual-accessibility`).** Il maintainer ha approvato il design e sciolto
 > i quattro bivi del § 8: quattro preset (Calma inclusa), Comfort + «Aumenta
@@ -524,20 +530,23 @@ rinforza testo e bordi; porta sempre la luminosità al massimo.
 ### 9.2 Come l'aspetto arriva alle viste
 
 - **iPhone e iPad.** Un tratto su misura (`ScaboAppearanceTrait`) sulla finestra porta l'aspetto risolto; i colori dell'app sono colori
-  dinamici che lo leggono. Una scelta cambia un valore solo: si ridisegna tutto, non si ricarica nessuna lista, il fuoco di VoiceOver non
-  si muove.
+  dinamici che lo leggono. Una scelta cambia un valore solo e si ridisegna tutto, senza ricaricare le altre schermate. Le Impostazioni
+  ricaricano la sezione in cui si sceglie (tutta la tabella, per un tema) per spostare la spunta: lo facevano già.
 - **Mac.** Le viste leggono lo stesso aspetto risolto (`AspettoMac`) e si aggiornano con una notifica, con i cambi di chiaro e scuro e con
   le impostazioni di accessibilità di macOS.
-- **La lettura** riceve i colori dallo stile risolto del § 5.1, come prima: nessuna vista, nessuna misura e nessuna stringa in più.
+- **Il contenitore del testo** riceve i colori dallo stile risolto del § 5.1, come prima: nessuna vista, nessuna misura e nessuna stringa in
+  più. La barra dei comandi ha in più una lastra per ogni tasto pieno e il filo colorato sotto; le misure dei suoi tasti sono quelle di
+  prima, quindi sta sullo stesso numero di righe e il testo non perde spazio.
 
 ### 9.3 Il tasto pieno e il vetro
 
 Il cursore del Liquid Glass di iOS, iPadOS e macOS 27 **non si può leggere** con un'interfaccia pubblica; Riduci trasparenza e Aumenta
 contrasto sì. Quindi il contrasto non si può correggere a posteriori: si garantisce per costruzione. Davanti al vetro di sistema
 (`UIGlassEffect`) sta una lastra colorata, coperta all'88 % o quanto basta perché la scritta stia sopra 4,5 a 1 e la forma sopra 3 a 1 con
-**qualunque** cosa dietro: il nero, il bianco, il fondo, i toni delle decorazioni. Il cursore di sistema cambia ciò che traspare in quel
-12 %, mai la leggibilità. Con Riduci trasparenza e Aumenta contrasto niente vetro e tinta unita. Il vetro sta solo dove dietro c'è qualcosa
-(i comandi della schermata iniziale e le intestazioni); nella barra del lettore, nelle righe e sul Mac il fondo è uniforme, e la lastra
+**qualunque** cosa dietro: il nero, il bianco, il fondo, i toni delle decorazioni. Si provano tutti i toni della lastra: il colore pieno,
+l'angolo chiaro, il tasto premuto; nella famiglia Bruma servono due punti di copertura in più. Il cursore di sistema cambia ciò che
+traspare in quel poco che resta, mai la leggibilità. Con Riduci trasparenza e Aumenta contrasto niente vetro e tinta unita. Il vetro sta
+solo dove dietro c'è qualcosa (i comandi della schermata iniziale e le intestazioni); nella barra del lettore, nelle righe e sul Mac il fondo è uniforme, e la lastra
 copre del tutto.
 
 ### 9.4 Le decorazioni
@@ -548,10 +557,16 @@ schede, frasi senza riquadro); le intestazioni che scorrono si portano dietro la
 
 **Il movimento** è un'animazione della sola opacità dei livelli, affidata al motore grafico del sistema, a 8-30 fotogrammi al secondo: il
 filo principale non lavora. Si ferma con Riduci movimento, Attenua luci lampeggianti, risparmio energetico, stato termico alto, app non in
-primo piano, schermata coperta; il tempo dei livelli si ferma dov'è e riparte da lì, senza scatti.
+primo piano, schermata coperta o sotto il velo di un'elaborazione; sul Mac anche quando la finestra principale è un'altra, per esempio un
+libro aperto accanto. Il tempo dei livelli si ferma dov'è e riparte da lì, e continua anche se il disegno cambia: la luminosità non salta.
 
-**La memoria.** Un disegno a schermo intero su un iPad costa una ventina di megabyte; quando un libro in lettura copre la schermata iniziale
-si libera, e si rifà al ritorno. La clausola del § 5.3 resta intera: nella lettura non c'è un livello, un byte o un filo in più.
+**Il ridimensionamento.** Una finestra che cambia misura chiede un disegno a ogni passo: le richieste superate non si disegnano. Sul Mac si
+ridisegna alla fine del trascinamento.
+
+**La memoria.** Un disegno a schermo intero su un iPad costa una ventina di megabyte. Su iPhone e iPad si libera ogni volta che un libro, o
+lo schermo diviso, copre le altre schermate, da qualunque parte lo si sia aperto, e quando il sistema avvisa che la memoria scarseggia; si
+rifà al ritorno. Sul Mac si libera quando si chiude la finestra coi libri. La clausola del § 5.3 resta intera: nel contenitore del testo non
+c'è un livello, un byte o un filo in più.
 
 ### 9.5 Le impostazioni di sistema, una per una
 
@@ -561,8 +576,9 @@ si libera, e si rifà al ritorno. La clausola del § 5.3 resta intera: nella let
 | Riduci trasparenza | niente vetro, tasti in tinta unita, decorazioni senza aloni |
 | Aumenta contrasto | la promozione di sempre; testo al massimo, tasti in tinta unita col bordo |
 | Forme pulsanti (iOS) | bordo su ogni tasto, più spesso sul contorno |
-| Differenzia senza colore | nessuna informazione dipende dal colore: ciò che è scelto ha una spunta o un segno |
+| Differenzia senza colore | nessuna informazione dipende dal colore: ciò che è scelto ha una spunta, o un fondo pieno dove gli altri hanno solo il bordo |
 | Testo in grassetto; dimensione del testo | i caratteri sono quelli di sistema; la barra del lettore va su più righe, i titoli vanno a capo |
 | Inverti colori smart | le decorazioni si invertono col resto: restano nei toni della pagina, e nessuna porta un'informazione |
 | Scala di grigi (iOS) | come «Senza colore» |
-| Aumenta contrasto, Riduci trasparenza, Riduci movimento, Differenzia senza colore (macOS) | come sopra |
+| Aumenta contrasto, Riduci trasparenza, Riduci movimento, Attenua luci lampeggianti (macOS) | come sopra |
+| Differenzia senza colore (macOS) | niente da cambiare: sul Mac nessuna informazione sta nel solo colore |

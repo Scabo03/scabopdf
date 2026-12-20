@@ -82,11 +82,9 @@ final class UnderlineSelectionViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .scaboPage
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
-            title: "Annulla", style: .plain, target: self, action: #selector(cancelTapped))
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: "Conferma", style: .prominent, target: self, action: #selector(confirmTapped))
-        navigationItem.rightBarButtonItem?.isEnabled = false
+        navigationItem.leftBarButtonItem = .scabo(title: "Annulla", main: false) { [weak self] in self?.cancelTapped() }
+        navigationItem.rightBarButtonItem = .scabo(title: "Conferma", main: true) { [weak self] in self?.confirmTapped() }
+        navigationItem.rightBarButtonItem?.setScaboEnabled(false)
 
         instructionLabel.font = .preferredFont(forTextStyle: .subheadline)
         instructionLabel.adjustsFontForContentSizeCategory = true
@@ -180,7 +178,7 @@ final class UnderlineSelectionViewController: UIViewController {
         case .selectingStart:
             selectedStart = (currentBlock, index)
             phase = .selectingEnd
-            navigationItem.rightBarButtonItem?.isEnabled = true  // Conferma = una parola (§ 6.2)
+            navigationItem.rightBarButtonItem?.setScaboEnabled(true)  // Conferma = una parola (§ 6.2)
         case .selectingEnd:
             selectedEnd = (currentBlock, index)
         }

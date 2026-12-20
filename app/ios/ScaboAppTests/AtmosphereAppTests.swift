@@ -27,6 +27,7 @@ final class AtmosphereAppTests: XCTestCase {
 
     private func window(_ size: CGSize = CGSize(width: 834, height: 1194), prefs: KeyValueStore, root: UIViewController? = nil) -> UIWindow {
         let w = UIWindow(frame: CGRect(origin: .zero, size: size))
+        w.traitOverrides.preferredContentSizeCategory = .large   // qualunque cosa abbia il simulatore
         ReadingAppearance.applyToWindow(w, prefs: prefs)
         w.rootViewController = root ?? UIViewController()
         w.isHidden = false
@@ -101,6 +102,37 @@ final class AtmosphereAppTests: XCTestCase {
                 settle()
                 XCTAssertEqual(button.configuration?.background.strokeWidth, 1, label)
                 XCTAssertEqual(button.configuration?.background.strokeColor, UIColor.fromHex(a.palette.separator), label)
+            }
+        }
+    }
+
+    /// Coi pulsanti pieni e col solo contorno, la voce scelta ha una forma diversa dalle altre, e l'azione secondaria dalla principale.
+    func test_chosenAndSecondary_standOut_inBothStyles() throws {
+        for preset in [ReadingPreset.standard, .comfort, .ipovisione, .calma] {
+            for fill in ButtonFill.allCases {
+                let w = window(prefs: store(preset, nil, fill))
+                let p = w.rootViewController!.view.traitCollection.scaboAppearance.palette
+                func background(_ look: ScaboButtonLook, selected: Bool = false) throws -> (filled: Bool, stroke: UIColor?, width: CGFloat, ink: UIColor?) {
+                    let button = UIButton(configuration: .plain())
+                    button.configuration?.title = "Prova"
+                    if selected { button.accessibilityTraits.insert(.selected) }
+                    button.applyScaboLook(look)
+                    button.frame = CGRect(x: 20, y: 60, width: 120, height: 44)
+                    w.rootViewController!.view.addSubview(button)
+                    button.setNeedsUpdateConfiguration(); button.layoutIfNeeded(); wait(0.03) { false }
+                    let c = try XCTUnwrap(button.configuration)
+                    return (c.background.customView is ScaboPlateView, c.background.strokeColor, c.background.strokeWidth, c.baseForegroundColor)
+                }
+                let label = "\(preset) \(fill)"
+                for chosen in [try background(ScaboButtonLook(selectable: true), selected: true), try background(ScaboButtonLook(selectable: true, chosen: true))] {
+                    XCTAssertTrue(chosen.filled, "\(label): lo scelto è pieno")
+                    XCTAssertEqual(chosen.ink, UIColor.fromHex(p.onFill), label)
+                }
+                let other = try background(ScaboButtonLook(selectable: true))
+                XCTAssertFalse(other.filled, "\(label): gli altri no")
+                XCTAssertGreaterThanOrEqual(other.width, 1.5, label)
+                let main = try background(ScaboButtonLook()), secondary = try background(ScaboButtonLook(quiet: true))
+                XCTAssertTrue(main.filled != secondary.filled || (main.stroke != secondary.stroke && main.width > secondary.width), "\(label): principale e secondaria")
             }
         }
     }
@@ -197,7 +229,17 @@ final class AtmosphereAppTests: XCTestCase {
     func test_home_givesItsMemoryBack_whileReading() throws {
         let (_, vc) = try home(store(.standard), size: CGSize(width: 834, height: 1194))
         wait { vc.backdrop.view.decoration.artwork != nil }
-        vc.backdrop.screenIsVisible(false, coveredByReading: true)
+        // Il libro compare prima che la Home sappia di essere coperta: finché si vede non le si toglie niente, appena sparisce sì.
+        DecorationsCover.readingDidAppear()
+        XCTAssertNotNil(vc.backdrop.view.decoration.artwork)
+        vc.backdrop.screenIsVisible(false)
+        XCTAssertNil(vc.backdrop.view.decoration.artwork)
+        vc.backdrop.screenIsVisible(true)
+        wait { vc.backdrop.view.decoration.artwork != nil }
+        // La Home è già nascosta (da un'altra scheda, o da un workspace), e poi si apre il libro.
+        vc.backdrop.screenIsVisible(false)
+        XCTAssertNotNil(vc.backdrop.view.decoration.artwork, "un cambio di scheda non rifà il disegno ogni volta")
+        DecorationsCover.readingDidAppear()
         XCTAssertNil(vc.backdrop.view.decoration.artwork)
         vc.backdrop.update()   // una disposizione della vista coperta non lo rifà
         wait(0.5) { vc.backdrop.view.decoration.artwork != nil }
@@ -205,6 +247,116 @@ final class AtmosphereAppTests: XCTestCase {
         vc.backdrop.screenIsVisible(true)
         wait { vc.backdrop.view.decoration.artwork != nil }
         XCTAssertNotNil(vc.backdrop.view.decoration.artwork)
+    }
+
+    /// Lo stesso con una presentazione vera, dalla Home: in quale ordine il sistema avvisi il libro che arriva e la Home che sparisce non
+    /// conta. Alla chiusura il disegno torna.
+    func test_home_givesItsMemoryBack_whenABookCoversItForReal() throws {
+        final class Book: UIViewController {
+            override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); DecorationsCover.readingDidAppear() }
+        }
+        let (w, vc) = try home(store(.standard), size: CGSize(width: 834, height: 1194))
+        wait { vc.backdrop.view.decoration.artwork != nil }
+        let book = Book()
+        book.modalPresentationStyle = .fullScreen
+        w.rootViewController?.present(book, animated: false)
+        wait { vc.backdrop.view.decoration.artwork == nil }
+        XCTAssertNil(vc.backdrop.view.decoration.artwork, "la memoria torna alla lettura")
+        book.dismiss(animated: false)
+        wait { vc.backdrop.view.decoration.artwork != nil }
+        XCTAssertNotNil(vc.backdrop.view.decoration.artwork)
+        XCTAssertTrue(vc.sectionDivider.isScreenVisible)
+    }
+
+    /// I comandi in alto si toccano in un'area di almeno 44 punti, dentro una barra vera.
+    func test_topCommands_areLargeEnoughToTouch() throws {
+        let (w, vc) = try home(store(.standard), size: UIDevice.current.userInterfaceIdiom == .pad ? CGSize(width: 834, height: 1194) : CGSize(width: 393, height: 852))
+        let buttons = ((vc.navigationItem.leftBarButtonItems ?? []) + (vc.navigationItem.rightBarButtonItems ?? [])).compactMap { $0.customView as? UIButton }
+        XCTAssertGreaterThanOrEqual(buttons.count, 2)
+        wait { buttons.allSatisfy { $0.window != nil && $0.bounds.width > 0 } }
+        for b in buttons {
+            let center = b.convert(CGPoint(x: b.bounds.midX, y: b.bounds.midY), to: w)
+            for (dx, dy) in [(CGFloat(0), CGFloat(-21)), (0, 21), (-21, 0), (21, 0)] {
+                let hit = w.hitTest(CGPoint(x: center.x + dx, y: center.y + dy), with: nil)
+                XCTAssertTrue(hit === b || hit?.isDescendant(of: b) == true,
+                              "\(b.accessibilityLabel ?? "") \(b.bounds.size) a \(dx), \(dy): tocca \(hit.map { "\(type(of: $0)) \($0.frame)" } ?? "niente")")
+            }
+        }
+    }
+
+    /// «Nuovo workspace» sta di fianco al titolo, a destra; scende sotto solo col testo grande dove di fianco non ci sta, e nessuna delle
+    /// due scritte si spezza a metà parola. Vale anche quando la finestra cambia larghezza.
+    func test_home_newWorkspaceButton_staysBesideWhenItFits() throws {
+        for (size, category, beside) in [(CGSize(width: 393, height: 852), UIContentSizeCategory.large, true), (CGSize(width: 393, height: 852), .extraExtraLarge, false),
+                                         (CGSize(width: 393, height: 852), .accessibilityLarge, false), (CGSize(width: 834, height: 1194), .accessibilityLarge, true)] {
+            let (w, _) = try home(store(.standard), size: size)
+            w.traitOverrides.preferredContentSizeCategory = category
+            var title: UILabel?, button: UIButton?
+            wait(3) {
+                w.layoutIfNeeded()
+                title = descendants(of: w).compactMap { $0 as? UILabel }.first { $0.text == "Workspaces" && $0.window != nil }
+                button = descendants(of: w).compactMap { $0 as? UIButton }.first { $0.configuration?.title == "Nuovo workspace" && $0.window != nil }
+                guard let title, let button else { return false }
+                return (abs(title.frame.midY - button.frame.midY) < 2) == beside && button.frame.width > 0
+            }
+            let name = "\(Int(size.width)) \(category.rawValue)"
+            let t = try XCTUnwrap(title, name), b = try XCTUnwrap(button, name)
+            XCTAssertEqual(abs(t.frame.midY - b.frame.midY) < 2, beside, "\(name): titolo \(t.frame), tasto \(b.frame), riga \(b.superview?.bounds ?? .zero)")
+            XCTAssertGreaterThanOrEqual(t.bounds.width + 1, t.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)).width, "\(name): il titolo intero")
+            let row = try XCTUnwrap(b.superview)
+            XCTAssertEqual(b.frame.maxX, row.layoutMarginsGuide.layoutFrame.maxX, accuracy: 1, "\(name): a destra")
+            // Ruotando un iPad col testo grande (o stringendo la finestra) la disposizione si rifà.
+            guard size.width == 834 else { continue }
+            w.frame.size.width = 393
+            func stacked() -> Bool {
+                w.layoutIfNeeded()
+                let title = descendants(of: w).compactMap { $0 as? UILabel }.first { $0.text == "Workspaces" && $0.window != nil }
+                let button = descendants(of: w).compactMap { $0 as? UIButton }.first { $0.configuration?.title == "Nuovo workspace" && $0.window != nil }
+                return (button?.frame.minY ?? 0) >= (title?.frame.maxY ?? 1)
+            }
+            wait(3) { stacked() }
+            XCTAssertTrue(stacked(), "stretta a 393")
+        }
+    }
+
+    /// Col testo più grande del sistema i comandi in alto restano dentro la barra, e quelli delle righe restano toccabili e interi.
+    func test_home_atTheLargestText_buttonsStayWhole() throws {
+        // Su iPad, più stretto di così il sistema raccoglie i comandi nel suo menu (la prova qui sotto).
+        let (w, vc) = try home(store(.standard), size: UIDevice.current.userInterfaceIdiom == .pad ? CGSize(width: 834, height: 1194) : CGSize(width: 393, height: 852))
+        w.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        wait(0.6) { false }
+        func topCommands() -> [UIButton] {
+            descendants(of: w).compactMap { $0 as? UIButton }.filter { ["Tag", LibraryWording.importDocument].contains($0.accessibilityLabel) }
+        }
+        wait { topCommands().count == 2 }   // la barra di sistema mette dentro i comandi quando si dispone
+        let commands = topCommands()
+        XCTAssertEqual(commands.count, 2, "Tag e Importa")
+        // Nel menu delle finestre strette ogni comando ha il suo nome, e la voce fa la stessa cosa del pulsante.
+        let items = (vc.navigationItem.leftBarButtonItems ?? []) + (vc.navigationItem.rightBarButtonItems ?? [])
+        XCTAssertGreaterThanOrEqual(items.count, 2)
+        XCTAssertEqual(items.map { ($0.menuRepresentation as? UIAction)?.title }, items.map { $0.customView?.accessibilityLabel })
+        for button in commands {
+            XCTAssertLessThanOrEqual(button.bounds.height, 60, button.accessibilityLabel ?? "")
+            let image = try XCTUnwrap(button.imageView)
+            XCTAssertTrue(button.bounds.insetBy(dx: 3, dy: 3).contains(image.convert(image.bounds, to: button)), "l'icona sta nella forma: \(button.accessibilityLabel ?? "")")
+            XCTAssertTrue(button.showsLargeContentViewer)
+            XCTAssertEqual(button.largeContentTitle, button.accessibilityLabel)
+        }
+    }
+
+    /// Durante un'elaborazione la Home sta sotto un velo: il disegno resta, ma niente si muove.
+    func test_home_staysStill_underTheProcessingVeil() throws {
+        let (_, vc) = try home(store(.standard), size: CGSize(width: 834, height: 1194))
+        wait { vc.backdrop.view.decoration.artwork != nil }
+        XCTAssertTrue(vc.backdrop.view.isScreenVisible)
+        DecorationsCover.setVeiled(true)
+        XCTAssertFalse(vc.backdrop.view.isScreenVisible)
+        XCTAssertFalse(vc.sectionDivider.isScreenVisible, "anche la decorazione fra le sezioni")
+        XCTAssertFalse(vc.backdrop.view.decoration.isBreathing)
+        XCTAssertNotNil(vc.backdrop.view.decoration.artwork)
+        DecorationsCover.setVeiled(false)
+        XCTAssertTrue(vc.backdrop.view.isScreenVisible)
+        XCTAssertTrue(vc.sectionDivider.isScreenVisible)
     }
 
     // MARK: - La lettura
@@ -241,6 +393,34 @@ final class AtmosphereAppTests: XCTestCase {
             bar.setBookmarksAvailable(true)
             for _ in 0..<3 { host.setNeedsLayout(); host.layoutIfNeeded() }
             XCTAssertEqual(bar.bounds.height, 44, accuracy: 0.5, "\(fill)")
+        }
+    }
+
+    /// Le misure dei tasti della barra sono quelle di prima dell'overhaul, a ogni taglia del testo: da queste dipende su quante righe sta
+    /// la barra, e quindi quanto spazio resta al testo. «Indietro» è largo quanto la sua scritta, le icone quanto l'immagine, il selettore
+    /// ha otto punti per lato. (Il confronto con la build di prima, a 30 larghezze e 12 taglie, è nel laboratorio del giro.)
+    func test_readingBar_buttonsMeasureAsBefore() throws {
+        for category in [UIContentSizeCategory.small, .large, .extraExtraExtraLarge, .accessibilityLarge, .accessibilityExtraExtraExtraLarge] {
+            let w = window(CGSize(width: 1366, height: 1024), prefs: store(.standard))
+            w.traitOverrides.preferredContentSizeCategory = category
+            let host = w.rootViewController!.view!
+            let bar = ReadingInterfaceBar()
+            bar.translatesAutoresizingMaskIntoConstraints = false
+            host.addSubview(bar)
+            NSLayoutConstraint.activate([bar.topAnchor.constraint(equalTo: host.topAnchor), bar.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+                                         bar.trailingAnchor.constraint(equalTo: host.trailingAnchor)])
+            for _ in 0..<3 { host.setNeedsLayout(); host.layoutIfNeeded() }
+            func wide(_ b: UIButton) -> CGFloat { b.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)).width }
+            let back = try XCTUnwrap(bar.backButton.titleLabel), selector = try XCTUnwrap(bar.layoutSelectorButton.titleLabel)
+            let label = category.rawValue
+            XCTAssertEqual(wide(bar.backButton), back.intrinsicContentSize.width, accuracy: 1, label)
+            XCTAssertEqual(wide(bar.layoutSelectorButton), selector.intrinsicContentSize.width + 16, accuracy: 1, label)
+            // Com'era fatto prima: un pulsante di sistema con la sola immagine, senza margini.
+            let plain = UIButton(type: .system)
+            plain.setImage(UIImage(systemName: "bookmark"), for: .normal)
+            host.addSubview(plain)
+            plain.layoutIfNeeded()
+            XCTAssertEqual(wide(bar.bookmarksButton), wide(plain), accuracy: 1, label)
         }
     }
 

@@ -263,6 +263,7 @@ final class SplitScreenViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        DecorationsCover.readingDidAppear()
         becomeFirstResponder()
     }
 

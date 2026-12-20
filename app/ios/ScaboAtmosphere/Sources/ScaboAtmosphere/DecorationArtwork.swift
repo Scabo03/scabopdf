@@ -2,9 +2,9 @@
 //  DecorationArtwork.swift
 //  ScaboAtmosphere — la resa: la scena diventa poche immagini piccole, una volta sola, fuori dal filo principale.
 //
-//  Solo i pezzi con qualcosa dentro diventano immagini, ciascuna grande quanto il suo contenuto, al più a 2 punti per pixel: così la
-//  schermata intera costa pochi megabyte. Le zone calme si tagliano DOPO il disegno, con un bordo sfumato: dentro la zona non resta
-//  nemmeno un punto, e la decorazione non finisce di netto.
+//  Solo i pezzi con qualcosa dentro diventano immagini, ciascuna grande quanto il suo contenuto, al più a 2 pixel per punto: così la
+//  schermata intera di un iPad costa una ventina di megabyte, quella di un iPhone molto meno. Le zone calme si tagliano DOPO il
+//  disegno, con un bordo sfumato: dentro la zona non resta nemmeno un punto, e la decorazione non finisce di netto.
 //
 
 import CoreGraphics

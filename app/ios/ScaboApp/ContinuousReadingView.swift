@@ -201,7 +201,7 @@ final class SegmentCell: UICollectionViewCell {
         ])
 
         // Barra d'accento del ruolo: hugga la colonna di testo (6pt a sinistra), alta come lo stack.
-        // Larghezza 4pt (SPECS § A.4: accento laterale sinistro max 4pt). Nascosta di default; mostrata
+        // Larghezza 4pt: un segno accanto alla colonna, che non le toglie spazio. Nascosta di default; mostrata
         // per i ruoli apparato solo quando è applicato uno stile di lettura.
         roleBar.translatesAutoresizingMaskIntoConstraints = false
         roleBar.isHidden = true

@@ -326,6 +326,12 @@ dall'interazione, salvo essenzialità. Apple: rispettare **Reduce Motion**
 (`UIAccessibility.isReduceMotionEnabled` + notifica di cambio;
 `prefersCrossFadeTransitions`).
 
+**Aggiornamento del 20 dicembre 2026 (decisione 48).** Dalla build 74 la schermata iniziale ha decorazioni che si muovono, solo al livello
+«piene»: cambia la luminosità, con giri di 11, 17 e 23 secondi. **2.3.1** resta rispettato (nessun lampo; misure nel laboratorio del giro
+`giro_overhaul_20261220_df73100`). Il movimento parte da sé e dura più di cinque secondi, quindi vale **2.2.2**: si ferma o si toglie con
+«Decorazioni» nelle Impostazioni, e si ferma da solo con Riduci movimento e Attenua luci lampeggianti. Nella vista di lettura non si muove
+niente. «Riduci movimento» è onorato anche nelle transizioni dell'app (`MotionPreferences.swift`). Le righe qui sotto descrivono l'app di prima.
+
 **Cosa fa l'app oggi / cosa manca.**
 
 - **Nessun lampeggio** (nessuna animazione con `repeatCount`/`autoreverse`/blink) →

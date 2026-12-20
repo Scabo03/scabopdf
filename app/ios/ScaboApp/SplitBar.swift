@@ -146,10 +146,11 @@ final class SplitBar: UIView {
     private static func iconButton(_ symbol: String, _ label: String) -> UIButton {
         var config = UIButton.Configuration.plain()
         config.image = UIImage(systemName: symbol)
-        config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 9, bottom: 7, trailing: 9)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 6, bottom: 7, trailing: 6)
         let b = UIButton(configuration: config)
         b.accessibilityLabel = label
         b.applyScaboLook(ScaboButtonLook(radius: 10))
+        b.maximumContentSizeCategory = .extraExtraLarge   // la barra è alta 44 punti fissi: oltre, l'icona ne uscirebbe
         b.offerLargeContent(title: label, image: config.image)
         return b
     }
@@ -158,7 +159,7 @@ final class SplitBar: UIView {
         // Margini, titolo e carattere nella configurazione; fondo, bordo e colore del titolo li dà l'aspetto dell'app.
         let b = ScaboTextButton(type: .system)
         b.setScaboTextConfiguration(title: title, style: .footnote,
-                                    insets: NSDirectionalEdgeInsets(top: 7, leading: 10, bottom: 7, trailing: 10), cornerRadius: 10)
+                                    insets: NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10), cornerRadius: 10)
         // Un pulsante schiacciato dallo spazio (il testo grandissimo) non lascia uscire il titolo sopra i comandi vicini. Serve solo
         // qui: le etichette e le parole della sottolineatura non si schiacciano mai.
         b.clipsToBounds = true

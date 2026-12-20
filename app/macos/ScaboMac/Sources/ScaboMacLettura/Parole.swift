@@ -50,9 +50,9 @@ public enum Parole {
     // L'aspetto (decisione 48): le domande e le scelte sono quelle dell'iPad (ScaboChain `AppearanceWording`); qui il titolo e la
     // frase che dice dove valgono sul Mac.
     public static let impostazioniAspetto = "Aspetto"
-    public static let impostazioniAspettoSpiegazione = "Le decorazioni stanno nella schermata iniziale, mai sotto le scritte e mai nel "
-        + "testo dei libri, e VoiceOver non le incontra. I pulsanti sono quelli della schermata iniziale, di questa finestra e della "
-        + "guida. La luminosità vale per la schermata iniziale e per i libri."
+    public static let impostazioniAspettoSpiegazione = "Le decorazioni stanno solo nella finestra principale, e VoiceOver non le "
+        + "incontra. I pulsanti sono quelli di quella finestra, di questa e della guida. La luminosità vale anche nei libri; con Aumenta "
+        + "contrasto è sempre la massima."
 
     // La diagnostica (giro «ScaboPDF per Mac su TestFlight», 2026-11-12): nascosta agli utenti comuni, la mostra la scelta
     // delle Impostazioni. Nessuna di queste frasi la sentono gli utenti che non l'accendono.

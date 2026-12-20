@@ -149,14 +149,12 @@ public struct InterfacePalette: Hashable, Sendable {
     public var onFill: String
     /// L'indicatore del fuoco della tastiera.
     public var focus: String
-    /// Un'azione che elimina o un errore (sempre con la sua parola accanto).
-    public var destructive: String
     /// I toni delle decorazioni, dal più profondo al più acceso. Non portano mai un'informazione.
     public var sparks: [String]
 
     public init(page: String, card: String, raised: String, separator: String, controlBorder: String, text: String,
                 textSecondary: String, accent: String, fill: String, fillHighlight: String, onFill: String, focus: String,
-                destructive: String, sparks: [String]) {
+                sparks: [String]) {
         self.page = page
         self.card = card
         self.raised = raised
@@ -169,8 +167,22 @@ public struct InterfacePalette: Hashable, Sendable {
         self.fillHighlight = fillHighlight
         self.onFill = onFill
         self.focus = focus
-        self.destructive = destructive
         self.sparks = sparks
+    }
+
+    /// Il fondo di un tasto pieno mentre lo si preme. Va dalla parte che AUMENTA lo stacco della scritta: più scuro sotto una scritta
+    /// chiara, il tono più chiaro sotto una scritta scura. Senza colore, dove i due toni coincidono, si avvicina alla pagina.
+    public var fillPressed: String {
+        let darkInk = WCAGContrast.ratio(onFill, "#FFFFFF") > WCAGContrast.ratio(onFill, "#000000")
+        let pressed = darkInk ? fillHighlight : WCAGContrast.mix(fill, "#000000", 0.24)
+        return WCAGContrast.ratio(pressed, fill) > 1.12 ? pressed : WCAGContrast.mix(fill, page, 0.16)
+    }
+
+    /// Il fondo di un interruttore acceso: il pomello di sistema è bianco, e sui pieni chiari dei temi scuri sparirebbe. Allora il pieno
+    /// scurisce verso la pagina quanto basta al pomello, e non di più: resta così anche ben staccato dalla riga.
+    public var switchOn: String {
+        stride(from: 1.0, through: 0.3, by: -0.02).map { WCAGContrast.mix(page, fill, $0) }
+            .first { WCAGContrast.ratio($0, "#FFFFFF") >= 3.1 } ?? fill
     }
 
     /// Senza colore (scelta «Senza colore», o Scala di grigi di sistema): accenti, tasti e decorazioni nei toni del testo. La forma
@@ -183,7 +195,6 @@ public struct InterfacePalette: Hashable, Sendable {
         p.onFill = page
         p.controlBorder = textSecondary
         p.focus = text
-        p.destructive = text
         p.sparks = [0.22, 0.42, 0.66, 1.0].map { WCAGContrast.mix(page, text, $0) }
         return p
     }
@@ -236,31 +247,31 @@ public enum AtmospherePalettes {
             return InterfacePalette(
                 page: "#070B21", card: "#10173B", raised: "#1A2352", separator: "#2C3874", controlBorder: "#7387E0",
                 text: "#E3E8FA", textSecondary: "#A9B5E2", accent: "#6FE7F7",
-                fill: "#1FD2F0", fillHighlight: "#8AEFFF", onFill: "#03101F", focus: "#FFFFFF", destructive: "#FF8F7A",
+                fill: "#1FD2F0", fillHighlight: "#8AEFFF", onFill: "#03101F", focus: "#FFFFFF",
                 sparks: ["#1B2FA0", "#2E63FF", "#19C8F0", "#D9FBFF"])
         case .black:
             return InterfacePalette(
                 page: "#000000", card: "#0A0F28", raised: "#141B40", separator: "#4C5AA0", controlBorder: "#9DAEFF",
                 text: "#F1F4FF", textSecondary: "#C6D0F5", accent: "#8BEFFC",
-                fill: "#37E0FB", fillHighlight: "#A9F5FF", onFill: "#000A14", focus: "#FFFFFF", destructive: "#FFA491",
+                fill: "#37E0FB", fillHighlight: "#A9F5FF", onFill: "#000A14", focus: "#FFFFFF",
                 sparks: ["#16277F", "#2B5CF0", "#1CC4EC", "#E2FCFF"])
         case .mist:
             return InterfacePalette(
                 page: "#F1F5FF", card: "#FCFDFF", raised: "#E2E9FC", separator: "#C2CDF0", controlBorder: "#5C6DB8",
                 text: "#0D1233", textSecondary: "#434D7E", accent: "#0B46C4",
-                fill: "#0C4AD6", fillHighlight: "#2C66E8", onFill: "#FFFFFF", focus: "#0D1233", destructive: "#B3261E",
+                fill: "#0C4AD6", fillHighlight: "#2C66E8", onFill: "#FFFFFF", focus: "#0D1233",
                 sparks: ["#A9BEF7", "#5B86F5", "#0E9FC4", "#0A3FD0"])
         case .cream:
             return InterfacePalette(
                 page: "#F5F2EB", card: "#FBF9F4", raised: "#E9E4D8", separator: "#D3CCBC", controlBorder: "#66688A",
                 text: "#191C2B", textSecondary: "#4A4C5E", accent: "#1845AE",
-                fill: "#1B4BBB", fillHighlight: "#3A66CE", onFill: "#FFFFFF", focus: "#191C2B", destructive: "#A8261C",
+                fill: "#1B4BBB", fillHighlight: "#3A66CE", onFill: "#FFFFFF", focus: "#191C2B",
                 sparks: ["#C3C8E2", "#7D95DC", "#2E93AE", "#1B4BBB"])
         case .calm:
             return InterfacePalette(
                 page: "#10131D", card: "#191E2C", raised: "#232A3C", separator: "#333C55", controlBorder: "#7C8AB0",
                 text: "#D6DAE6", textSecondary: "#A0A9C2", accent: "#9CCEDC",
-                fill: "#8FC6D6", fillHighlight: "#B5DCE7", onFill: "#0B121C", focus: "#F4F6FC", destructive: "#E8998A",
+                fill: "#8FC6D6", fillHighlight: "#B5DCE7", onFill: "#0B121C", focus: "#F4F6FC",
                 sparks: ["#25304F", "#3D5688", "#5C97AC", "#B9DDE7"])
         }
     }
@@ -315,15 +326,20 @@ public struct ButtonPlate: Hashable, Sendable {
 
     /// Quanta variabilità si vuole, quando la leggibilità la permette: «poca» (decisione 48).
     static let desiredOpacity = 0.88
+    static let desiredHighlight = 0.75
 
     /// La lastra più trasparente che regge con QUALUNQUE sfondo dietro: si provano i due estremi, il nero e il bianco, e il fondo
-    /// della schermata. Dove la scritta o la forma non reggono, il tasto prende più colore, fino a coprire del tutto.
-    static func minimumOpacity(fill: String, onFill: String, page: String, text: Double = 4.5, shape: Double = 3) -> Double {
+    /// della schermata, con ogni tono che la lastra può avere (il colore pieno, l'angolo chiaro, il tasto premuto). Dove la scritta o la
+    /// forma non reggono, il tasto prende più colore, fino a coprire del tutto.
+    static func minimumOpacity(_ p: InterfacePalette, text: Double = 4.5, shape: Double = 3) -> Double {
+        let tones = [p.fill, WCAGContrast.mix(p.fill, p.fillHighlight, desiredHighlight), p.fillPressed]
         for step in stride(from: Int(desiredOpacity * 100), through: 100, by: 1) {
             let a = Double(step) / 100
-            let holds = ["#000000", "#FFFFFF", page].allSatisfy { behind in
-                let seen = WCAGContrast.mix(behind, fill, a)
-                return WCAGContrast.ratio(seen, onFill) >= text && WCAGContrast.ratio(seen, page) >= shape
+            let holds = ["#000000", "#FFFFFF", p.page].allSatisfy { behind in
+                tones.allSatisfy { tone in
+                    let seen = WCAGContrast.mix(behind, tone, a)
+                    return WCAGContrast.ratio(seen, p.onFill) >= text && WCAGContrast.ratio(seen, p.page) >= shape
+                }
             }
             if holds { return a }
         }
@@ -337,8 +353,8 @@ public struct ButtonPlate: Hashable, Sendable {
         switch buttons {
         case .filled:
             return ButtonPlate(
-                opacity: solid ? 1 : minimumOpacity(fill: palette.fill, onFill: palette.onFill, page: palette.page),
-                highlight: solid ? 0 : 0.75, usesGlass: !solid, borderWidth: strong ? 2 : 0)
+                opacity: solid ? 1 : minimumOpacity(palette),
+                highlight: solid ? 0 : desiredHighlight, usesGlass: !solid, borderWidth: strong ? 2 : 0)
         case .outlined:
             return ButtonPlate(opacity: 0, highlight: 0, usesGlass: false, borderWidth: strong ? 3 : 2)
         }

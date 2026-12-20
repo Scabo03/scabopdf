@@ -39,9 +39,14 @@ final class AtmosphereUITests: XCTestCase {
         XCTAssertTrue(element.isHittable, "si raggiunge scorrendo")
     }
 
-    private func audit(_ app: XCUIApplication, _ screen: String) throws {
-        let rule = SystemAuditRule(app: app, screen: screen)
-        try app.performAccessibilityAudit { issue in rule.accept(issue) }
+    private func audit(_ app: XCUIApplication, _ screen: String, decorations: Bool = true) throws {
+        let rule = SystemAuditRule(app: app, screen: screen, decorations: decorations)
+        try app.performAccessibilityAudit { issue in
+            if rule.accept(issue) { return true }
+            print("AUDIT «\(screen)» RILIEVO: \(issue.compactDescription) — \(issue.detailedDescription) — «\(issue.element?.label ?? "?")» "
+                + "\(issue.element.map { "\($0.frame)" } ?? "?")")
+            return false
+        }
     }
 
     /// Le tre domande si trovano, una scelta per volta, e la scelta resta alla riapertura dell'app.
@@ -49,13 +54,14 @@ final class AtmosphereUITests: XCTestCase {
         let app = launch()
         XCTAssertTrue(app.tapTab("Impostazioni"))
         XCTAssertTrue(app.waitForScreen("Impostazioni"))
-        for (axis, row) in [("decorations", 1), ("buttons", 1), ("brightness", 2)] {
+        for (axis, before, row) in [("decorations", 0, 1), ("buttons", 0, 1), ("brightness", 1, 2)] {
             let target = option(app, axis, row)
             reveal(app, target)
+            XCTAssertTrue(option(app, axis, before).isSelected, "\(axis): si parte da qui")
             target.tap()
             XCTAssertTrue(target.waitForExistence(timeout: 3))
             XCTAssertTrue(target.isSelected, "\(axis): la scelta nuova è selezionata")
-            XCTAssertFalse(option(app, axis, 0).isSelected, "\(axis): quella di prima non lo è più")
+            XCTAssertFalse(option(app, axis, before).isSelected, "\(axis): quella di prima non lo è più")
         }
         try audit(app, "Impostazioni, aspetto")
         app.terminate()
@@ -94,6 +100,16 @@ final class AtmosphereUITests: XCTestCase {
             let app = launch(arguments)
             sleep(2)
             try audit(app, "Home, \(name)")
+        }
+    }
+
+    /// La controprova dell'eccezione sulle scintille (`SystemAuditRule`, 3): senza decorazioni, nessun rilievo di quel tipo.
+    func testHome_withoutDecorations_passesTheStrictAudit() throws {
+        for preset in ["standard", "ipovisione"] {
+            let app = launch(["-@scabopdf/reading/appearanceSource", "appTheme", "-@scabopdf/reading/preset", preset,
+                              "-@scabopdf/appearance/decorations", "none"])
+            sleep(1)
+            try audit(app, "Home senza decorazioni, \(preset)", decorations: false)
         }
     }
 

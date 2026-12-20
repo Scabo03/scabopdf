@@ -35,9 +35,8 @@ final class TagsScreenViewController: UIViewController, UITableViewDataSource, U
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .scaboPage
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            barButtonSystemItem: .add, target: self, action: #selector(createTapped))
-        navigationItem.rightBarButtonItem?.accessibilityLabel = "Nuovo tag"
+        navigationItem.rightBarButtonItem = .scabo(
+            symbol: "plus", label: "Nuovo tag", hint: nil, target: self, action: #selector(createTapped))
 
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.dataSource = self

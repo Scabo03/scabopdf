@@ -7,7 +7,7 @@
 //
 //   1. I NODI: poche cariche lungo i bordi e attraverso la parte bassa della schermata, in catene.
 //   2. Il CAMPO: una griglia fitta di frammenti di pochi punti. Ogni frammento è orientato come una linea di forza fra le cariche
-//      vicine (i nodi hanno segno alterno), e uno su quattro taglia di traverso: ne viene un intreccio. Sono fitti vicino ai bordi
+//      vicine (i nodi hanno segno alterno), e più di uno su tre taglia di traverso: ne viene un intreccio. Sono fitti vicino ai bordi
 //      e alle cariche, radi altrove.
 //   3. I FULMINI: da un nodo al seguente una linea spezzata (spostamento del punto medio) con qualche ramo, e su ogni nodo una
 //      piccola scarica a raggi.
@@ -45,12 +45,15 @@ struct ElectricScene {
         // Le catene, in ordine: il respiro le percorre dall'alto a destra, giù per il lato, attraverso il basso, su per la sinistra.
         var chains: [[CGPoint]] = []
         let short = min(w, h)
-        // In alto a destra, di fianco al titolo.
-        chains.append([CGPoint(x: w * 0.66, y: h * 0.085), CGPoint(x: w * 0.79, y: h * 0.05), CGPoint(x: w * 0.9, y: h * 0.1),
-                       CGPoint(x: w - side, y: h * 0.16)])
+        // Dove finisce la parte calma in cima (comandi e titolo, a tutta larghezza): la catena in alto comincia sotto.
+        let top = calm.filter { $0.minY < h * 0.2 && $0.width > w * 0.5 }.map(\.maxY).max() ?? 0
+        let corner = max(h * 0.16, top + h * 0.1)
+        // In alto a destra, sotto il titolo.
+        chains.append([CGPoint(x: w * 0.6, y: top + h * 0.058), CGPoint(x: w * 0.76, y: top + h * 0.036), CGPoint(x: w * 0.89, y: top + h * 0.068),
+                       CGPoint(x: w - side, y: corner)])
         if full {
             // Giù per il lato destro, dentro il margine.
-            chains.append(stride(from: 0.16, through: 0.62, by: 0.115).map { CGPoint(x: w - side, y: h * $0) })
+            chains.append((0...4).map { CGPoint(x: w - side, y: corner + (h * 0.62 - corner) * CGFloat($0) / 4) })
         }
         // Attraverso la parte bassa: l'arco grande, quello che si vede quando la libreria è corta.
         let crossing: [(CGFloat, CGFloat)] = full
@@ -73,7 +76,8 @@ struct ElectricScene {
             let points = chain.map { CGPoint(x: $0.x + random.range(-jitter, jitter), y: $0.y + random.range(-jitter, jitter)) }
             for (k, p) in points.enumerated() { nodes.append(Node(p: p, charge: (c + k).isMultiple(of: 2) ? 1 : -1)) }
             for k in 1..<points.count {
-                if let piece = arc(from: points[k - 1], to: points[k], sway: inMargin ? side * 0.9 : nil, calm: calm, order: order,
+                // La catena in alto sta stretta fra il titolo e la prima sezione: si muove poco.
+                if let piece = arc(from: points[k - 1], to: points[k], sway: inMargin ? side * 0.9 : (c == 0 ? max(8, h * 0.018) : nil), calm: calm, order: order,
                                    random: &random) {
                     pieces.append(piece)
                 }

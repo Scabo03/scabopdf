@@ -355,11 +355,9 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
         super.viewDidLoad()
         view.backgroundColor = .scaboPage
         // «Annulla» a destra: il titolo si legge per primo (§ 12.1), come «Chiudi» nella finestra dei Segnalibri.
-        let cancel = UIBarButtonItem(title: "Annulla", style: .plain, target: self, action: #selector(cancelTapped))
-        cancel.accessibilityIdentifier = "ricerca.annulla"
-        navigationItem.rightBarButtonItem = cancel
+        navigationItem.rightBarButtonItem = .scabo(title: "Annulla", identifier: "ricerca.annulla", main: false) { [weak self] in self?.cancelTapped() }
 
-        searchField.placeholder = "Parola o frase"
+        searchField.applyScaboField(placeholder: "Parola o frase")
         searchField.accessibilityLabel = "Cerca nel libro"
         searchField.accessibilityHint = "Scrivi una parola o una frase, poi Cerca"
         searchField.accessibilityIdentifier = "ricerca.campo"
@@ -370,7 +368,6 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
         searchField.clearButtonMode = .whileEditing
         searchField.font = .preferredFont(forTextStyle: .body)
         searchField.adjustsFontForContentSizeCategory = true
-        searchField.textColor = .scaboText
         searchField.delegate = self
         searchField.text = session.query
         searchField.translatesAutoresizingMaskIntoConstraints = false
@@ -657,7 +654,7 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
                 }
                 var config = cell.defaultContentConfiguration()
                 let attributed = NSMutableAttributedString(string: row.snippet, attributes: [
-                    .font: UIFont.preferredFont(forTextStyle: .body), .foregroundColor: UIColor.label])
+                    .font: UIFont.preferredFont(forTextStyle: .body), .foregroundColor: UIColor.scaboText])
                 if row.match.length > 0, NSMaxRange(row.match) <= attributed.length {
                     let bold = UIFont.preferredFont(forTextStyle: .body).fontDescriptor.withSymbolicTraits(.traitBold)
                         .map { UIFont(descriptor: $0, size: 0) } ?? UIFont.boldSystemFont(ofSize: 17)

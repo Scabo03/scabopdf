@@ -82,24 +82,41 @@ extension XCUIApplication {
 ///    passano l'audit senza nessuna eccezione. Accettati solo sull'iPad, senza elemento, con un foglio aperto
 ///    (`XCUIApplication.isShowingSheet`) e al più `maxSheetText` per audit (il massimo osservato): un testo inaccessibile
 ///    nuovo dentro un foglio dell'iPad passerebbe se resta sotto il tetto, ma l'audit dell'iPhone lo troverebbe.
+/// 3. **«Testo potenzialmente inaccessibile» senza elemento sulla schermata iniziale decorata** (decisione 48, 20 dicembre 2026). L'audit
+///    cerca le scritte nella fotografia con un riconoscimento ottico, e ogni tanto scambia qualche scintilla per lettere: un rilievo in una
+///    ventina di audit, mai due, su iPhone iOS 27. Le decorazioni sono volutamente fuori dall'accessibilità. Accettati solo nella schermata
+///    iniziale, senza elemento, al più `maxDecorationText` per audit (quanto si è visto). La controprova è in `AtmosphereUITests`: la
+///    stessa schermata senza decorazioni non ne ha nessuno, e lì questa eccezione non vale.
 final class SystemAuditRule {
     /// Il massimo di rilievi «testo potenzialmente inaccessibile» accettati sotto un foglio (osservato: 5, «Libro già presente»).
     static let maxSheetText = 5
+    static let maxDecorationText = 1
     private let app: XCUIApplication
     private let screen: String
     private let sheet: Bool
     private var tabLabels = 0
     private var sheetText = 0
+    private var decorationText = 0
+    /// La schermata iniziale, con le sue decorazioni.
+    private let decoratedHome: Bool
 
-    init(app: XCUIApplication, screen: String) {
+    /// `decorations` falso: chi chiama sa che la schermata è senza decorazioni, e la terza eccezione non vale.
+    init(app: XCUIApplication, screen: String, decorations: Bool = true) {
         self.app = app
         self.screen = screen
         self.sheet = app.isShowingSheet
+        self.decoratedHome = decorations && app.screenTitle.exists && app.screenTitle.label == "ScaboPDF"
     }
 
     /// Vero se il rilievo è uno dei rilievi di sistema descritti sopra (e allora lo stampa come dichiarato).
     func accept(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
-        guard UIDevice.current.userInterfaceIdiom == .pad, issue.element == nil else { return false }
+        guard issue.element == nil else { return false }
+        if decoratedHome, issue.auditType == .elementDetection, decorationText < Self.maxDecorationText {
+            decorationText += 1
+            print("AUDIT «\(screen)» scintille lette come scritte, accettato e dichiarato: \(issue.compactDescription) — \(issue.detailedDescription)")
+            return true
+        }
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return false }
         var accepted = false
         switch issue.auditType {
         case .dynamicType:

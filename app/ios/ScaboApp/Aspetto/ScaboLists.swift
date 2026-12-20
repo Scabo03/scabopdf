@@ -35,6 +35,22 @@ class ScaboCell: UITableViewCell {
         tintColor = .scaboAccent
     }
 
+    /// La freccia delle righe che aprono qualcosa: quella di sistema è più tenue del contrasto minimo delle forme. La nostra è la stessa
+    /// freccia nel colore del testo secondario; per VoiceOver non c'è, come non c'è quella di sistema.
+    private lazy var chevron: UIImageView = {
+        let image = UIImage(systemName: "chevron.forward", withConfiguration: UIImage.SymbolConfiguration(textStyle: .footnote).applying(UIImage.SymbolConfiguration(weight: .semibold)))
+        let view = UIImageView(image: image)
+        view.tintColor = .scaboTextSecondary
+        view.isAccessibilityElement = false
+        return view
+    }()
+
+    override var accessoryType: UITableViewCell.AccessoryType {
+        didSet {
+            if accessoryType == .disclosureIndicator { accessoryView = chevron } else if accessoryView === chevron { accessoryView = nil }
+        }
+    }
+
     /// I colori di sistema di una configurazione diventano quelli dell'app. Una riga che ha già un colore suo lo tiene.
     static func paint(_ content: inout UIListContentConfiguration) {
         content.textProperties.color = translate(content.textProperties.color)
@@ -73,6 +89,8 @@ class ScaboTableView: UITableView {
 
     /// Le due strade del sistema: una configurazione, o (quando il testo viene dal titolo di sezione) l'etichetta interna.
     static func paint(_ header: UITableViewHeaderFooterView) {
+        // Solo quelle create dal sistema: a una nostra, leggere `textLabel` aggiungerebbe un'etichetta vuota.
+        guard type(of: header) == UITableViewHeaderFooterView.self else { return }
         if var content = header.contentConfiguration as? UIListContentConfiguration {
             guard content.textProperties.color != .scaboTextSecondary else { return }
             content.textProperties.color = .scaboTextSecondary
@@ -83,11 +101,14 @@ class ScaboTableView: UITableView {
     }
 }
 
+/// Un piè (o un'intestazione) con un'etichetta nostra dentro: la tabella non lo dipinge.
+final class ScaboFooterView: UITableViewHeaderFooterView {}
+
 /// L'interruttore nei colori dell'atmosfera, con un contorno che lo fa vedere anche da spento.
 final class ScaboSwitch: UISwitch {
     override init(frame: CGRect) {
         super.init(frame: frame)
-        onTintColor = .scaboFill
+        onTintColor = .scaboSwitchOn
         registerForTraitChanges([ScaboAppearanceTrait.self]) { (view: ScaboSwitch, _: UITraitCollection) in view.paint() }
         paint()
     }
