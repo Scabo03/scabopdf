@@ -95,7 +95,8 @@ final class ButtonConfigurationAppearanceTests: XCTestCase {
         for chip in [off, on] { chip.translatesAutoresizingMaskIntoConstraints = true }
         let words = WordChipsView(frame: CGRect(x: 0, y: 0, width: 360, height: 10))
         words.configure(words: ["Una", "frase", "di", "prova", "qui"], blocked: [1], startWord: 2, endWord: 3)
-        // La larghezza più stretta d'una barra vera: l'iPad da 11 pollici in verticale.
+        // La larghezza dell'iPad da 11 pollici in verticale, a schermo intero. In Split View la barra può essere più stretta, e i
+        // pulsanti schiacciati troncano con «S…» invece di «…» (rilievo della seconda revisione della manutenzione, limite noto).
         let bar = SplitBar(frame: CGRect(x: 0, y: 0, width: 834, height: 64))
         bar.configure(regime: .partial, subRegime: .followPage)
         let barButtons = (bar.accessibilityElements ?? []).compactMap { $0 as? UIButton }.filter { Self.title(of: $0) != nil }
@@ -218,6 +219,36 @@ final class ButtonConfigurationAppearanceTests: XCTestCase {
             chip.systemLayoutSizeFitting(narrow, withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
         }
         XCTAssertEqual(h(long), h(short), accuracy: 0.5, "il nome lungo va a capo invece di restare su una riga")
+    }
+
+    /// Il carattere segue la dimensione del testo cambiata a finestra aperta (rilievo A3 della seconda revisione della manutenzione: il
+    /// gestore scritto a mano in `setScaboTextConfiguration` non era provato, perché la prova di sopra ricrea i pulsanti a ogni
+    /// variante). Pulsanti già in finestra; la dimensione cambia; le loro misure diventano quelle di pulsanti nuovi.
+    func testTheThreeButtons_followTheTextSizeChangedWhileShown() throws {
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
+            throw XCTSkip("nessuna scena dell'app")
+        }
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 900, height: 1000)
+        window.rootViewController = UIViewController()
+        window.isHidden = false
+        defer { window.isHidden = true }
+        window.traitOverrides.preferredContentSizeCategory = .large
+        settle(window)
+        func misure(_ shots: [Shot]) -> [CGSize] { shots.flatMap(\.buttons).map(\.intrinsicContentSize) }
+        let giaInFinestra = subjects()
+        for shot in giaInFinestra { window.rootViewController?.view.addSubview(shot.view) }
+        settle(window)
+        let prima = misure(giaInFinestra)
+        window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraLarge
+        settle(window)
+        let dopo = misure(giaInFinestra)
+        let nuovi = subjects()
+        for shot in nuovi { window.rootViewController?.view.addSubview(shot.view) }
+        settle(window)
+        XCTAssertEqual(dopo, misure(nuovi), "i pulsanti già in finestra prendono le misure di quelli creati col testo nuovo")
+        XCTAssertNotEqual(prima, dopo, "e le misure cambiano davvero")
+        for shot in giaInFinestra + nuovi { shot.view.removeFromSuperview() }
     }
 
     /// Il titolo del pulsante: dalla configurazione, o com'era prima.
