@@ -38,6 +38,19 @@ final class ScaboMacUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// La cornice salvata della finestra dei modelli da rimettere se una prova che la cambia si ferma a metà (rilievo S5 della
+    /// seconda revisione della manutenzione: le preferenze sono quelle dell'app vera, con lo stesso identificativo).
+    private var corniceDaRipristinare: String?
+
+    override func tearDown() {
+        if let cornice = corniceDaRipristinare {
+            corniceDaRipristinare = nil
+            let app = lanciaConModelli(argomenti: ["-NSWindow Frame modelliEOfficina", cornice])
+            app.terminate()
+        }
+        super.tearDown()
+    }
+
     /// Lancia l'app sulla libreria di prova (vuota) e apre la finestra «Modelli e officina» con ⌘⇧M, come prima il pannello.
     private func lanciaConModelli(argomenti: [String] = []) -> XCUIApplication {
         let app = app()
@@ -162,11 +175,16 @@ final class ScaboMacUITests: XCTestCase {
         // 540 è sotto l'altezza minima del contenuto: la finestra resta alla minima (572 punti col titolo). La più alta è quella che
         // entra nella parte visibile dello schermo, dove l'app riporta una cornice salvata.
         let altezze = [620.0, 700.0, (visibile.height - 10).rounded(.down), 540.0]
-        for altezza in altezze {
-            // La cornice in coordinate di Cocoa (dal basso dello schermo), col bordo alto a 73 punti dall'alto se entra, e lo schermo.
+        // La cornice in coordinate di Cocoa (dal basso dello schermo), col bordo alto a 73 punti dall'alto se entra, e lo schermo.
+        func cornice(_ altezza: Double) -> String {
             let y = max(visibile.minY, tutto.maxY - 73 - altezza)
-            let cornice = "336 \(Int(y)) 680 \(Int(altezza)) \(Int(tutto.minX)) \(Int(tutto.minY)) \(Int(tutto.width)) \(Int(tutto.height)) "
-            let app = lanciaConModelli(argomenti: ["-NSWindow Frame modelliEOfficina", cornice])
+            return "336 \(Int(y)) 680 \(Int(altezza)) \(Int(tutto.minX)) \(Int(tutto.minY)) \(Int(tutto.width)) \(Int(tutto.height)) "
+        }
+        // Se la prova si ferma a metà, la cornice che l'app si salva torna quella di sempre (`tearDown`, rilievo S5 della seconda
+        // revisione).
+        corniceDaRipristinare = cornice(540)
+        for altezza in altezze {
+            let app = lanciaConModelli(argomenti: ["-NSWindow Frame modelliEOfficina", cornice(altezza)])
             defer { app.terminate() }
             let finestra = app.windows["modelli.finestra"]
             XCTAssertTrue(app.descendants(matching: .any)["voce.glm-ocr"].waitForExistence(timeout: 5), "il pannello deve essere aperto")
@@ -176,9 +194,15 @@ final class ScaboMacUITests: XCTestCase {
                 XCTAssertEqual(finestra.frame.height, altezza, accuracy: 1, "la finestra ha l'altezza chiesta")
             }
             let descrizione = app.staticTexts.matching(NSPredicate(format: "value BEGINSWITH %@", "Legge le scansioni e insieme")).firstMatch
-            let inVista = descrizione.exists && descrizione.isHittable
-            if inVista { descrizione.hover() }
-            print("RISULTATO audit_altezza {\"chiesta\": \(Int(altezza)), \"cornice\": \"\(finestra.frame)\", \"descrizione_in_vista\": \(inVista)}")
+            // Il puntatore nel punto che fa scattare il rilievo (a metà della descrizione di Surya, dieci punti sopra il suo bordo,
+            // `test_diagnostica_puntatoreSopraIlTesto`), se la descrizione è in vista: il parcheggio dell'audit lo deve togliere di lì,
+            // altrimenti l'audit è rosso (rilievo S2 della seconda revisione: prima il puntatore andava al centro, dove non scatta).
+            func puntatoreSulTesto() -> Bool {
+                guard descrizione.exists, descrizione.isHittable else { return false }
+                descrizione.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -10)).hover()
+                return true
+            }
+            print("RISULTATO audit_altezza {\"chiesta\": \(Int(altezza)), \"cornice\": \"\(finestra.frame)\", \"puntatore_sul_testo\": \(puntatoreSulTesto())}")
             try audit(app, "pannello_altezza_\(Int(altezza))")
             for volta in 1...2 {
                 let area = finestra.scrollViews.firstMatch
@@ -188,9 +212,11 @@ final class ScaboMacUITests: XCTestCase {
                 wait(for: [chiusa], timeout: 10)
                 app.typeKey("m", modifierFlags: [.command, .shift])
                 XCTAssertTrue(finestra.waitForExistence(timeout: 10), "la finestra si riapre")
+                print("RISULTATO audit_riapertura {\"volta\": \(volta), \"puntatore_sul_testo\": \(puntatoreSulTesto())}")
                 try audit(app, "pannello_altezza_\(Int(altezza))_riaperta_\(volta)")
             }
         }
+        corniceDaRipristinare = nil
     }
 
     func test_pannello_soloTastiera_confermaENo_nienteParte() throws {
@@ -269,28 +295,63 @@ enum AuditContrasto {
         guard ProcessInfo.processInfo.environment["SCABOMAC_AUDIT_SUBITO"] != "1" else { return }
         parcheggiaPuntatore(app)
         aspettaFinestraFerma(app)
+        // Dopo l'attesa il puntatore si ricontrolla e si scrive sul registro (rilievo S3 della seconda revisione): se è tornato sopra
+        // una finestra dell'app, si sposta di nuovo.
+        if !puntatoreFuori(app) {
+            parcheggiaPuntatore(app)
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        let p = posizionePuntatore()
+        print("RISULTATO audit_puntatore {\"x\": \(Int(p.x)), \"y\": \(Int(p.y)), \"fuori_dalle_finestre\": \(puntatoreFuori(app))}")
     }
 
-    /// Il puntatore del mouse fuori dalla finestra in primo piano, dal lato dove c'è posto. È la causa del rilievo di contrasto
-    /// occasionale della finestra «Modelli e officina» (misurata il 20 dicembre 2026): l'audit misura il contrasto su ciò che lo
-    /// schermo mostra, puntatore compreso, e il puntatore di questo Mac è grande. Col punto del puntatore dieci punti sopra la
+    /// Il disegno del puntatore col suo punto in `p`: dal punto in giù e a destra, una settantina di punti su questo Mac (il puntatore
+    /// è ingrandito), con un margine.
+    static func disegnoPuntatore(_ p: CGPoint) -> CGRect { CGRect(x: p.x - 5, y: p.y - 5, width: 60, height: 85) }
+
+    /// Il punto del puntatore adesso, nelle coordinate delle prove (dall'alto a sinistra dello schermo principale).
+    static func posizionePuntatore() -> CGPoint {
+        let m = NSEvent.mouseLocation
+        let schermo = NSScreen.screens.first?.frame ?? .zero
+        return CGPoint(x: m.x - schermo.minX, y: schermo.maxY - m.y)
+    }
+
+    /// Se il disegno del puntatore sta fuori da tutte le finestre dell'app.
+    static func puntatoreFuori(_ app: XCUIApplication) -> Bool {
+        let disegno = disegnoPuntatore(posizionePuntatore())
+        return !app.windows.allElementsBoundByIndex.map(\.frame).contains { $0.intersects(disegno) }
+    }
+
+    /// Il puntatore del mouse fuori da tutte le finestre dell'app, in un punto dello schermo libero. È la causa del rilievo di
+    /// contrasto occasionale della finestra «Modelli e officina» (misurata il 20 dicembre 2026): l'audit misura il contrasto su ciò che
+    /// lo schermo mostra, puntatore compreso, e il puntatore di questo Mac è grande. Col punto del puntatore dieci punti sopra la
     /// descrizione d'una voce, a metà larghezza, l'audit segnala quella descrizione (3 volte su 3, la stessa cornice del rilievo del
     /// 12 dicembre); con il puntatore altrove, mai (`test_diagnostica_puntatoreSopraIlTesto`). Nella registrazione dello schermo del
     /// 12 dicembre il puntatore stava sopra la scritta segnalata; il 20 ce l'aveva portato uno scorrimento della prova, che sposta il
     /// puntatore al centro dell'area. La fotografia d'un elemento (`screenshot()`) non mostra il puntatore: per questo la fotografia
-    /// del rilievo era pulita.
+    /// del rilievo era pulita. Il punto si sceglie guardando tutte le finestre dell'app, non solo quella in primo piano (l'audit le
+    /// misura tutte: rilievo S1 della seconda revisione), e lontano dai bordi dello schermo, dove stanno la barra dei menu, il Dock e
+    /// gli angoli attivi (rilievo S4).
     static func parcheggiaPuntatore(_ app: XCUIApplication) {
         let finestra = app.windows.element(boundBy: 0)
-        guard finestra.exists, let schermo = NSScreen.main?.frame else { return }
+        guard finestra.exists, let schermo = NSScreen.screens.first?.frame else { return }
         let f = finestra.frame
-        // Il puntatore sta sotto e a destra del suo punto, fino a una settantina di punti: a sinistra si lascia lo spazio intero.
-        let punto: CGPoint
-        if f.minX >= 80 {
-            punto = CGPoint(x: f.minX - 75, y: f.minY + 10)
-        } else if schermo.width - f.maxX >= 80 {
-            punto = CGPoint(x: f.maxX + 15, y: f.minY + 10)
-        } else {
-            punto = CGPoint(x: f.minX + 10, y: min(f.maxY + 15, schermo.height - 1))
+        let finestre = app.windows.allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty }
+        let unione = finestre.reduce(f) { $0.union($1) }
+        let utile = CGRect(origin: .zero, size: schermo.size).insetBy(dx: 15, dy: 40)
+        func libero(_ p: CGPoint) -> Bool {
+            let disegno = disegnoPuntatore(p)
+            return utile.contains(disegno) && !finestre.contains { $0.intersects(disegno) }
+        }
+        let candidati = [
+            CGPoint(x: unione.minX - 70, y: unione.minY + 10), CGPoint(x: unione.maxX + 15, y: unione.minY + 10),
+            CGPoint(x: unione.minX + 10, y: unione.maxY + 15), CGPoint(x: unione.minX + 10, y: unione.minY - 95),
+            CGPoint(x: utile.minX + 5, y: utile.midY), CGPoint(x: utile.maxX - 60, y: utile.midY),
+            CGPoint(x: utile.midX, y: utile.maxY - 85), CGPoint(x: utile.midX, y: utile.minY + 5),
+        ]
+        guard let punto = candidati.first(where: libero) else {
+            print("RISULTATO audit_puntatore {\"parcheggiato\": false, \"finestre\": \"\(finestre)\"}")
+            return
         }
         finestra.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: punto.x - f.minX, dy: punto.y - f.minY)).hover()
     }
