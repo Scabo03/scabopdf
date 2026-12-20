@@ -192,6 +192,8 @@ final class AtmosphereAppTests: XCTestCase {
             XCTAssertEqual(bands.count, 2, "Recenti e Workspaces: \(size)")
             for band in bands {
                 XCTAssertFalse(band.around.isEmpty)
+                // Si ferma al bordo basso dell'intestazione: sotto c'è la prima riga, e la tabella disegna le intestazioni sopra le righe.
+                XCTAssertEqual(try XCTUnwrap(band.layer.mask).frame.maxY, band.bounds.height, accuracy: 0.5)
                 for (view, calm) in zip(band.around, band.layer.sublayers ?? []) {
                     let used = (view as? UILabel).map { $0.textRect(forBounds: $0.bounds, limitedToNumberOfLines: 0) } ?? view.bounds
                     XCTAssertTrue(calm.frame.contains(band.convert(used, from: view)), "\(size)")
@@ -271,10 +273,11 @@ final class AtmosphereAppTests: XCTestCase {
     /// I comandi in alto si toccano in un'area di almeno 44 punti, dentro una barra vera.
     func test_topCommands_areLargeEnoughToTouch() throws {
         let (w, vc) = try home(store(.standard), size: UIDevice.current.userInterfaceIdiom == .pad ? CGSize(width: 834, height: 1194) : CGSize(width: 393, height: 852))
-        let buttons = ((vc.navigationItem.leftBarButtonItems ?? []) + (vc.navigationItem.rightBarButtonItems ?? [])).compactMap { $0.customView as? UIButton }
+        let buttons = ((vc.navigationItem.leftBarButtonItems ?? []) + (vc.navigationItem.rightBarButtonItems ?? [])).compactMap(\.scaboButton)
         XCTAssertGreaterThanOrEqual(buttons.count, 2)
         wait { buttons.allSatisfy { $0.window != nil && $0.bounds.width > 0 } }
         for b in buttons {
+            XCTAssertGreaterThanOrEqual(min(b.bounds.width, b.bounds.height), 44, b.accessibilityLabel ?? "")
             let center = b.convert(CGPoint(x: b.bounds.midX, y: b.bounds.midY), to: w)
             for (dx, dy) in [(CGFloat(0), CGFloat(-21)), (0, 21), (-21, 0), (21, 0)] {
                 let hit = w.hitTest(CGPoint(x: center.x + dx, y: center.y + dy), with: nil)
@@ -287,9 +290,12 @@ final class AtmosphereAppTests: XCTestCase {
     /// «Nuovo workspace» sta di fianco al titolo, a destra; scende sotto solo col testo grande dove di fianco non ci sta, e nessuna delle
     /// due scritte si spezza a metà parola. Vale anche quando la finestra cambia larghezza.
     func test_home_newWorkspaceButton_staysBesideWhenItFits() throws {
-        for (size, category, beside) in [(CGSize(width: 393, height: 852), UIContentSizeCategory.large, true), (CGSize(width: 375, height: 812), .large, true),
+        for (size, category, beside) in [(CGSize(width: 393, height: 852), UIContentSizeCategory.large, true), (CGSize(width: 375, height: 812), .large, true), (CGSize(width: 393, height: 852), .extraLarge, false),
                                          (CGSize(width: 440, height: 956), .large, true), (CGSize(width: 393, height: 852), .extraExtraLarge, false),
-                                         (CGSize(width: 393, height: 852), .accessibilityLarge, false), (CGSize(width: 834, height: 1194), .accessibilityLarge, true)] {
+                                         (CGSize(width: 393, height: 852), .accessibilityLarge, false), (CGSize(width: 834, height: 1194), .accessibilityLarge, true)]
+            // Sull'iPad una finestra di prova stretta ha la classe larga e i margini di 20 punti, che un iPhone non ha mai: lì ci sono
+            // dodici punti in meno, e i casi stretti col tasto di fianco non sono quelli dell'iPhone.
+            where UIDevice.current.userInterfaceIdiom != .pad || size.width > 500 || !beside {
             let (w, vc) = try home(store(.standard), size: size)
             w.traitOverrides.preferredContentSizeCategory = category
             var title: UILabel?, button: UIButton?
@@ -349,7 +355,7 @@ final class AtmosphereAppTests: XCTestCase {
         // Nel menu delle finestre strette ogni comando ha il suo nome, e la voce fa la stessa cosa del pulsante.
         let items = (vc.navigationItem.leftBarButtonItems ?? []) + (vc.navigationItem.rightBarButtonItems ?? [])
         XCTAssertGreaterThanOrEqual(items.count, 2)
-        XCTAssertEqual(items.map { ($0.menuRepresentation as? UIAction)?.title }, items.map { $0.customView?.accessibilityLabel })
+        XCTAssertEqual(items.map { ($0.menuRepresentation as? UIAction)?.title }, items.map { $0.scaboButton?.accessibilityLabel })
         for button in commands {
             XCTAssertLessThanOrEqual(button.bounds.height, 60, button.accessibilityLabel ?? "")
             let image = try XCTUnwrap(button.imageView)

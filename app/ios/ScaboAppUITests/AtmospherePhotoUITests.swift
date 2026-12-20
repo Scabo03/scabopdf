@@ -145,6 +145,8 @@ final class AtmospherePhotoUITests: XCTestCase {
             again.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Workspace di prova A'")).firstMatch.tap()
             sleep(1)
             shot("giro_workspace_\(theme)")
+            let folder = again.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Cartella di prova'")).firstMatch
+            if folder.exists { folder.tap(); sleep(1); shot("giro_cartella_\(theme)") }   // c'è un libro dentro: il selettore dell'ordine
             again.tapTab("Ricerca")
             sleep(1)
             shot("giro_ricerca_\(theme)")

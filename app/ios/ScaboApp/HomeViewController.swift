@@ -267,7 +267,9 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
         header.onNewWorkspace = { [weak self] in self?.newWorkspaceTapped() }
         header.room = { [weak tableView] in
             guard let tableView else { return (0, .current) }
-            return (tableView.layoutMarginsGuide.layoutFrame.width - 32, tableView.traitCollection)   // 16 punti di margine per lato
+            // La sezione sta 16 punti dentro la tabella, e la scritta 16 punti dentro la sezione (20 con la classe larga): misurati.
+            let inside: CGFloat = tableView.traitCollection.horizontalSizeClass == .regular ? 20 : 16
+            return (tableView.bounds.width - 32 - 2 * inside, tableView.traitCollection)
         }
         return header
     }
@@ -539,8 +541,9 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         guard let (width, traits) = room?(), width > 0 else { return true }
         func font(_ style: UIFont.TextStyle) -> UIFont { .preferredFont(forTextStyle: style, compatibleWith: traits) }
         func wide(_ text: String, _ style: UIFont.TextStyle) -> CGFloat { ceil((text as NSString).size(withAttributes: [.font: font(style)]).width) }
-        // Intorno alla scritta del tasto: i margini, l'icona (larga poco più del carattere) e il suo spazio.
-        return wide("Workspaces", .headline) + 8 + wide("Nuovo workspace", .body) + 28 + font(.body).pointSize * 1.2 + 6 <= width
+        // Il tasto: la scritta, i margini (14 per lato), l'icona (1,3 volte il carattere, misurata) e lo spazio fra le due. Più dodici punti
+        // d'avanzo: al limite basta un arrotondamento, e il titolo andrebbe a capo a metà parola.
+        return wide("Workspaces", .headline) + 8 + wide("Nuovo workspace", .body) + 28 + font(.body).pointSize * 1.3 + 6 + 12 <= width
     }
 
     override func didMoveToWindow() {

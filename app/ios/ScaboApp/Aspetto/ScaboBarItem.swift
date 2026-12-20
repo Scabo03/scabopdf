@@ -9,7 +9,36 @@
 
 import UIKit
 
+/// Il posto di un comando nella barra: almeno 44 punti per lato. A un pulsante messo da solo la barra dà la misura del suo contenuto (39 per
+/// 37 punti con iOS 26), qualunque vincolo abbia; a una vista che dichiara la sua misura dà quella.
+final class BarCommandView: UIView {
+    let button: UIButton
+
+    init(_ button: UIButton) {
+        self.button = button
+        super.init(frame: .zero)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(button)
+        NSLayoutConstraint.activate([
+            button.topAnchor.constraint(equalTo: topAnchor), button.bottomAnchor.constraint(equalTo: bottomAnchor),
+            button.leadingAnchor.constraint(equalTo: leadingAnchor), button.trailingAnchor.constraint(equalTo: trailingAnchor),
+            button.widthAnchor.constraint(greaterThanOrEqualToConstant: 44), button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) non supportato.") }
+
+    override var intrinsicContentSize: CGSize {
+        let content = button.intrinsicContentSize
+        return CGSize(width: max(44, content.width), height: max(44, content.height))
+    }
+}
+
 extension UIBarButtonItem {
+
+    /// Il pulsante dell'app dentro il comando, se ce n'è uno.
+    var scaboButton: UIButton? { (customView as? BarCommandView)?.button }
 
     /// Un comando a icona. `label`, `hint` e `identifier` vanno sul pulsante, che è l'elemento che VoiceOver incontra.
     static func scabo(symbol: String, label: String, hint: String?, identifier: String? = nil, target: AnyObject, action: Selector) -> UIBarButtonItem {
@@ -49,12 +78,7 @@ extension UIBarButtonItem {
         button.accessibilityHint = hint
         button.accessibilityIdentifier = identifier
         button.offerLargeContent(title: label, image: image)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            button.widthAnchor.constraint(greaterThanOrEqualToConstant: 44),
-            button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
-        ])
-        let item = UIBarButtonItem(customView: button)
+        let item = UIBarButtonItem(customView: BarCommandView(button))
         item.hidesSharedBackground = true
         // In una finestra stretta dell'iPad il sistema raccoglie i comandi nel menu coi tre puntini, com'è sempre stato: di un comando
         // fatto con una vista nostra non sa né il nome né l'azione, e glieli diciamo qui.
@@ -65,7 +89,7 @@ extension UIBarButtonItem {
     /// Acceso o spento: il comando, il pulsante che ha dentro e la sua voce nel menu delle finestre strette.
     func setScaboEnabled(_ enabled: Bool) {
         isEnabled = enabled
-        (customView as? UIButton)?.isEnabled = enabled
+        scaboButton?.isEnabled = enabled
         (menuRepresentation as? UIAction)?.attributes = enabled ? [] : .disabled
     }
 }

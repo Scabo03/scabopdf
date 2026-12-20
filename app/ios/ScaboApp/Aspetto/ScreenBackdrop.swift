@@ -185,6 +185,12 @@ final class CalmBandView: UIView {
             let round = min(band.cornerRadius, band.bounds.width / 2, band.bounds.height / 2)
             band.shadowPath = CGPath(roundedRect: band.bounds, cornerWidth: round, cornerHeight: round, transform: nil)
         }
+        // Sotto l'intestazione comincia il riquadro opaco delle righe, e la tabella disegna le intestazioni SOPRA le righe: la zona, ombra
+        // compresa, si ferma lì. Sopra e ai lati resta larga.
+        let limit = layer.mask ?? CALayer()
+        limit.backgroundColor = UIColor.black.cgColor
+        limit.frame = CGRect(x: -60, y: -60, width: bounds.width + 120, height: bounds.height + 60)
+        layer.mask = limit
         // Senza decorazioni non serve: il fondo è già quello.
         isHidden = traitCollection.scaboAppearance.decorations == .none
         CATransaction.commit()
