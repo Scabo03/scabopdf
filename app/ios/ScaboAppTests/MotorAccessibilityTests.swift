@@ -81,6 +81,12 @@ final class MotorAccessibilityTests: XCTestCase {
         return bar
     }
 
+    /// Di quanto due cornici si sovrappongono. Due che si toccano (sugli iPhone, a terzi di punto) danno un avanzo d'arrotondamento.
+    private func overlap(_ a: CGRect, _ b: CGRect) -> CGFloat {
+        let common = a.intersection(b)
+        return common.isNull ? 0 : min(common.width, common.height)
+    }
+
     /// «Lettura Continua» si leggeva «L…» sull'iPhone (al selettore restavano 0 punti) e, con il testo più grande, anche
     /// sull'iPad: ora la barra va su due righe quando serve e il titolo va a capo. Mai troncato, a ogni larghezza e
     /// dimensione del testo; sull'iPad 11 col testo normale la barra resta su una riga alta 44.
@@ -95,8 +101,8 @@ final class MotorAccessibilityTests: XCTestCase {
                 XCTAssertLessThanOrEqual(needed.height, title.bounds.height + 1, "il titolo sta tutto: \(label)")
                 XCTAssertEqual(title.text, "Lettura Continua", label)
                 // Nessuna sovrapposizione fra il selettore, Indietro e i tasti.
-                XCTAssertFalse(bar.layoutSelectorButton.frame.intersects(bar.backButton.frame), label)
-                XCTAssertFalse(bar.layoutSelectorButton.frame.intersects(bar.decreaseTextSizeButton.convert(bar.decreaseTextSizeButton.bounds, to: bar)), label)
+                XCTAssertLessThan(overlap(bar.layoutSelectorButton.frame, bar.backButton.frame), 0.1, "\(label): \(bar.layoutSelectorButton.frame) su \(bar.backButton.frame)")
+                XCTAssertLessThan(overlap(bar.layoutSelectorButton.frame, bar.decreaseTextSizeButton.convert(bar.decreaseTextSizeButton.bounds, to: bar)), 0.1, label)
                 XCTAssertGreaterThanOrEqual(bar.backButton.frame.height, 44, label)
                 XCTAssertGreaterThanOrEqual(bar.backButton.frame.width + 0.5, bar.backButton.intrinsicContentSize.width, "Indietro mai compresso: \(label)")
             }

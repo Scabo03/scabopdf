@@ -1428,18 +1428,22 @@ final class ContinuousReadingView: UIView {
         let segment = segments[index]
         // La misura usa lo STESSO builder della resa: con stile → attributed (palette+spaziatura);
         // senza stile → testo puro (resa storica). In entrambi i casi misurato == reso.
-        if let style = readingStyle {
-            sizingLabel.attributedText = Self.styledAttributedString(
-                for: segment, style: style, sizingTraits: textSizeTraitCollection,
-                underlineIntervals: underlineRangesBySegmentId[segment.id])
-        } else {
-            sizingLabel.font = UIFont.preferredFont(
-                forTextStyle: Self.textStyle(for: segment.role), compatibleWith: textSizeTraitCollection)
-            sizingLabel.attributedText = nil
-            sizingLabel.text = segment.text
+        // Un documento si misura tutto in un giro: gli oggetti temporanei di ogni elemento (caratteri, righe composte) si lasciano
+        // andare subito, altrimenti si accumulano fino alla fine (con 30.000 elementi, centinaia di megabyte).
+        let labelH = autoreleasepool { () -> CGFloat in
+            if let style = readingStyle {
+                sizingLabel.attributedText = Self.styledAttributedString(
+                    for: segment, style: style, sizingTraits: textSizeTraitCollection,
+                    underlineIntervals: underlineRangesBySegmentId[segment.id])
+            } else {
+                sizingLabel.font = UIFont.preferredFont(
+                    forTextStyle: Self.textStyle(for: segment.role), compatibleWith: textSizeTraitCollection)
+                sizingLabel.attributedText = nil
+                sizingLabel.text = segment.text
+            }
+            return ceil(sizingLabel.sizeThatFits(
+                CGSize(width: labelWidth, height: .greatestFiniteMagnitude)).height)
         }
-        let labelH = ceil(sizingLabel.sizeThatFits(
-            CGSize(width: labelWidth, height: .greatestFiniteMagnitude)).height)
         var markerH: CGFloat = 0
         if isPageStart(index) {
             if cachedMarkerHeight <= 0 { cachedMarkerHeight = computeMarkerHeight() }

@@ -35,9 +35,12 @@ public struct DecorationArtwork: @unchecked Sendable {
     public static func make(_ request: DecorationRequest) -> DecorationArtwork {
         let drawing = request.drawing()
         let tones = request.sparks.map(Self.color(_:))
+        // Le scintille di una striscia bassa uscirebbero dai suoi bordi: lì sfumano, così non si vede un taglio dritto.
+        var strip: CGFloat?
+        if case .divider = request.place { strip = drawing.size.height }
         let pieces = drawing.pieces.compactMap { piece -> Piece? in
-            let rest = image(of: piece.rest, in: piece.frame, calm: drawing.calm, tones: tones, scale: request.scale)
-            let light = image(of: piece.light, in: piece.frame, calm: drawing.calm, tones: tones, scale: request.scale)
+            let rest = image(of: piece.rest, in: piece.frame, calm: drawing.calm, strip: strip, tones: tones, scale: request.scale)
+            let light = image(of: piece.light, in: piece.frame, calm: drawing.calm, strip: strip, tones: tones, scale: request.scale)
             guard rest != nil || light != nil else { return nil }
             return Piece(role: piece.role, frame: piece.frame, rest: rest, light: light, order: piece.order)
         }
@@ -53,7 +56,8 @@ public struct DecorationArtwork: @unchecked Sendable {
     static let feather: CGFloat = 14
 
     /// Un'immagine con l'origine in alto a sinistra, o `nil` se la scena è vuota.
-    private static func image(of strokes: [SparkStroke], in frame: CGRect, calm: [CGRect], tones: [CGColor], scale: CGFloat) -> CGImage? {
+    /// `strip`: l'altezza della scena, se è una striscia coi bordi che sfumano.
+    private static func image(of strokes: [SparkStroke], in frame: CGRect, calm: [CGRect], strip: CGFloat?, tones: [CGColor], scale: CGFloat) -> CGImage? {
         guard !strokes.isEmpty, frame.width >= 1, frame.height >= 1 else { return nil }
         let w = Int((frame.width * scale).rounded(.up)), h = Int((frame.height * scale).rounded(.up))
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
@@ -73,6 +77,16 @@ public struct DecorationArtwork: @unchecked Sendable {
             context.strokePath()
         }
         carve(calm, frame: frame, from: context)
+        if let strip {
+            context.saveGState()
+            context.setBlendMode(.destinationOut)
+            context.setFillColor(gray: 0, alpha: 0.5)
+            for deep in [CGFloat(0.8), 1.6, 2.4, 3.2] {
+                context.fill(CGRect(x: frame.minX, y: 0, width: frame.width, height: deep))
+                context.fill(CGRect(x: frame.minX, y: strip - deep, width: frame.width, height: deep))
+            }
+            context.restoreGState()
+        }
         return context.makeImage()
     }
 

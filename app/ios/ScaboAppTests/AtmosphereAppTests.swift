@@ -287,9 +287,10 @@ final class AtmosphereAppTests: XCTestCase {
     /// «Nuovo workspace» sta di fianco al titolo, a destra; scende sotto solo col testo grande dove di fianco non ci sta, e nessuna delle
     /// due scritte si spezza a metà parola. Vale anche quando la finestra cambia larghezza.
     func test_home_newWorkspaceButton_staysBesideWhenItFits() throws {
-        for (size, category, beside) in [(CGSize(width: 393, height: 852), UIContentSizeCategory.large, true), (CGSize(width: 393, height: 852), .extraExtraLarge, false),
+        for (size, category, beside) in [(CGSize(width: 393, height: 852), UIContentSizeCategory.large, true), (CGSize(width: 375, height: 812), .large, true),
+                                         (CGSize(width: 440, height: 956), .large, true), (CGSize(width: 393, height: 852), .extraExtraLarge, false),
                                          (CGSize(width: 393, height: 852), .accessibilityLarge, false), (CGSize(width: 834, height: 1194), .accessibilityLarge, true)] {
-            let (w, _) = try home(store(.standard), size: size)
+            let (w, vc) = try home(store(.standard), size: size)
             w.traitOverrides.preferredContentSizeCategory = category
             var title: UILabel?, button: UIButton?
             wait(3) {
@@ -305,6 +306,20 @@ final class AtmosphereAppTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(t.bounds.width + 1, t.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)).width, "\(name): il titolo intero")
             let row = try XCTUnwrap(b.superview)
             XCTAssertEqual(b.frame.maxX, row.layoutMarginsGuide.layoutFrame.maxX, accuracy: 1, "\(name): a destra")
+            // L'altezza è quella della disposizione che si vede, senza vuoti: subito, dopo un aggiornamento della lista e dopo un altro
+            // passaggio in primo piano.
+            func height(_ when: String) throws {
+                w.layoutIfNeeded()
+                let title = try XCTUnwrap(descendants(of: w).compactMap { $0 as? UILabel }.first { $0.text == "Workspaces" && $0.window != nil })
+                let button = try XCTUnwrap(descendants(of: w).compactMap { $0 as? UIButton }.first { $0.configuration?.title == "Nuovo workspace" && $0.window != nil })
+                let wanted = beside ? title.frame.maxY + 8 : button.frame.maxY + 6
+                XCTAssertEqual(try XCTUnwrap(title.superview).bounds.height, wanted, accuracy: 1, "\(name), \(when): titolo \(title.frame), tasto \(button.frame)")
+                XCTAssertLessThan(title.frame.height, title.font.lineHeight * 1.5, "\(name), \(when): il titolo su una riga")
+            }
+            try height("subito")
+            vc.viewWillAppear(false)   // rilegge la libreria e ricrea l'intestazione
+            wait(0.2) { false }
+            try height("dopo un aggiornamento")
             // Ruotando un iPad col testo grande (o stringendo la finestra) la disposizione si rifà.
             guard size.width == 834 else { continue }
             w.frame.size.width = 393

@@ -265,7 +265,10 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
         guard Section(rawValue: section) == .workspaces else { return nil }
         let header = WorkspacesHeaderView(divided: !recents.isEmpty || offerCount > 0 || fromMacCount > 0, divider: sectionDivider)
         header.onNewWorkspace = { [weak self] in self?.newWorkspaceTapped() }
-        header.sectionWidth = { [weak tableView] in tableView?.layoutMarginsGuide.layoutFrame.width ?? .greatestFiniteMagnitude }
+        header.room = { [weak tableView] in
+            guard let tableView else { return (0, .current) }
+            return (tableView.layoutMarginsGuide.layoutFrame.width - 32, tableView.traitCollection)   // 16 punti di margine per lato
+        }
         return header
     }
 
@@ -512,7 +515,7 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
     /// grande su uno schermo stretto, dove il tasto scende sotto il titolo (prima spezzava la parola).
     private func arrange() {
         titleTop.constant = 8 + (isDecorated ? 8 : 0)
-        let beside = fitsBeside(in: rowWidth)
+        let beside = fitsBeside
         let (wanted, other) = beside ? (besideTitle, belowTitle) : (belowTitle, besideTitle)
         if !wanted[0].isActive {
             NSLayoutConstraint.deactivate(other)
@@ -521,27 +524,23 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         setNeedsLayout()
     }
 
-    /// La larghezza per cui disporsi. Quando chiede l'altezza, la tabella dà la larghezza sua, non quella della sezione, che sta dentro i
-    /// margini: quella la dice `sectionWidth`.
-    private var rowWidth: CGFloat = 0
-    var sectionWidth: (() -> CGFloat)?
+    /// Lo spazio per il titolo e il tasto, e i tratti con cui misurarli: li dice la tabella. La vista stessa non lo sa quando le si chiede
+    /// l'altezza (la larghezza chiesta è quella della tabella, i margini sono provvisori): misurare in un modo e disporsi in un altro
+    /// lascerebbe un vuoto.
+    var room: (() -> (width: CGFloat, traits: UITraitCollection))?
 
     override func systemLayoutSizeFitting(_ targetSize: CGSize, withHorizontalFittingPriority h: UILayoutPriority, verticalFittingPriority v: UILayoutPriority) -> CGSize {
-        rowWidth = min(targetSize.width, sectionWidth?() ?? targetSize.width)
         arrange()
         return super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: h, verticalFittingPriority: v)
     }
 
-    /// Il titolo e il tasto, ciascuno su una riga sola, stanno affiancati in questa larghezza? Su un iPhone, alla dimensione di serie sì;
-    /// già due o tre taglie più in su, no.
-    private func fitsBeside(in row: CGFloat) -> Bool {
-        guard row > 0 else { return true }   // non ancora misurata
-        // I margini della riga arrivano solo quando la vista si dispone: mentre la tabella ne chiede l'altezza valgono ancora zero.
-        let width = row - max(16, contentView.layoutMargins.left) - max(16, contentView.layoutMargins.right)
-        let font = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traitCollection)
-        func wide(_ text: String) -> CGFloat { ceil((text as NSString).size(withAttributes: [.font: font]).width) }
+    /// Il titolo e il tasto, ciascuno su una riga sola, stanno affiancati? Su un iPhone, alla dimensione di serie sì; due taglie più in su no.
+    private var fitsBeside: Bool {
+        guard let (width, traits) = room?(), width > 0 else { return true }
+        func font(_ style: UIFont.TextStyle) -> UIFont { .preferredFont(forTextStyle: style, compatibleWith: traits) }
+        func wide(_ text: String, _ style: UIFont.TextStyle) -> CGFloat { ceil((text as NSString).size(withAttributes: [.font: font(style)]).width) }
         // Intorno alla scritta del tasto: i margini, l'icona (larga poco più del carattere) e il suo spazio.
-        return wide("Workspaces") + 8 + wide("Nuovo workspace") + 28 + font.pointSize * 1.2 + 6 <= width
+        return wide("Workspaces", .headline) + 8 + wide("Nuovo workspace", .body) + 28 + font(.body).pointSize * 1.2 + 6 <= width
     }
 
     override func didMoveToWindow() {
@@ -561,7 +560,9 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         if divider.superview !== contentView {
             // è già passata all'intestazione nuova: questa sta per sparire
         } else if isDecorated {
-            let end = min(button.frame.minY + Self.inset, titleLabel.frame.minY - 4)
+            contentView.layoutIfNeeded()   // il titolo e il tasto prendono posto qui: prima, le loro cornici sono ancora quelle vecchie
+            // Fino a dodici punti dalla forma del tasto e dal titolo: la stessa distanza di ogni zona calma.
+            let end = min(button.frame.minY + Self.inset, titleLabel.frame.minY) - DecorationRequest.calmMargin
             let above = spaceAbove
             divider.frame = CGRect(x: 0, y: -above, width: contentView.bounds.width, height: max(12, above + end)).integral
             divider.show(DecorationRequest(place: .divider, size: divider.bounds.size, calm: [], appearance: traitCollection.scaboAppearance,

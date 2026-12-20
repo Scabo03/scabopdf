@@ -126,6 +126,37 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertFalse(h.pila.decorazione.isScreenVisible)
     }
 
+    /// A richiesta (`SCABO_FINESTRE_VERE=1`), perché apre finestre e prende il fuoco: la Home si muove da finestra principale, si ferma
+    /// quando si apre un libro accanto e sotto un foglio, e riprende dopo.
+    func test_home_finestreVere_siMuoveSoloDaPrincipale() throws {
+        guard ProcessInfo.processInfo.environment["SCABO_FINESTRE_VERE"] == "1" else { throw XCTSkip("a richiesta: apre finestre sullo schermo") }
+        NSApplication.shared.setActivationPolicy(.regular)
+        NSApp.activate()
+        let h = home(libri: ["Libro di prova"])
+        let w = try XCTUnwrap(h.window)
+        w.makeKeyAndOrderFront(nil)
+        aspetta { w.isMainWindow && h.pila.decorazione.isScreenVisible }
+        XCTAssertTrue(h.pila.decorazione.isScreenVisible, "da principale si muove")
+        let f = finestraDiLettura()
+        f.window?.makeKeyAndOrderFront(nil)
+        aspetta { !h.pila.decorazione.isScreenVisible }
+        XCTAssertFalse(h.pila.decorazione.isScreenVisible, "accanto a un libro sta ferma")
+        f.close()
+        w.makeKeyAndOrderFront(nil)
+        aspetta { h.pila.decorazione.isScreenVisible }
+        XCTAssertTrue(h.pila.decorazione.isScreenVisible, "chiuso il libro riprende")
+        let foglio = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 120), styleMask: [.titled], backing: .buffered, defer: false)
+        foglio.isReleasedWhenClosed = false
+        w.beginSheet(foglio)
+        aspetta { !h.pila.decorazione.isScreenVisible }
+        XCTAssertFalse(h.pila.decorazione.isScreenVisible, "sotto un foglio sta ferma")
+        w.endSheet(foglio)
+        aspetta { h.pila.decorazione.isScreenVisible }
+        XCTAssertTrue(h.pila.decorazione.isScreenVisible)
+        XCTAssertEqual(w.contentView?.frame.size, h.pila.frame.size)
+        w.orderOut(nil)
+    }
+
     /// Ciò che VoiceOver trova nella Home è identico con le decorazioni piene e senza.
     func test_home_accessibilita_ugualeConESenzaDecorazioni() {
         func voci(_ livello: DecorationLevel) -> [String] {

@@ -566,7 +566,12 @@ ridisegna alla fine del trascinamento.
 **La memoria.** Un disegno a schermo intero su un iPad costa una ventina di megabyte. Su iPhone e iPad si libera ogni volta che un libro, o
 lo schermo diviso, copre le altre schermate, da qualunque parte lo si sia aperto, e quando il sistema avvisa che la memoria scarseggia; si
 rifà al ritorno. Sul Mac si libera quando si chiude la finestra coi libri. La clausola del § 5.3 resta intera: nel contenitore del testo non
-c'è un livello, un byte o un filo in più.
+c'è un livello o un filo in più.
+
+Un costo nascosto c'era: con un tratto su misura sulla finestra, ogni richiesta di un carattere crea due oggetti temporanei di sistema in
+più, e all'apertura di un libro il carattere si chiede una volta per elemento (19 MB con 30.000 elementi, misurati). La misura delle altezze
+ora lascia andare i temporanei elemento per elemento: il picco della prima apertura è molto più basso anche di prima dell'overhaul (numeri in
+`STORICO_MISURE.md` § 19).
 
 ### 9.5 Le impostazioni di sistema, una per una
 

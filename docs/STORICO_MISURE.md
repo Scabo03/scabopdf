@@ -590,3 +590,39 @@ annotazioni 52 su 52; parlato con la vista vera dell'iPad 192 descrizioni su 192
 iPad-Mac 192 su 192 al byte (628.256 elementi); banco delle scansioni identico alle build 8 e 7 (234 letture su 234); suite dell'app
 senza errori sui quattro simulatori (409, 407, 392 e 390 prove passate); prove d'interfaccia del Mac 21 senza errori; `validate.sh` 1248
 test senza errori; la prova al contrario dello schema dei passi rossa, come deve.
+
+## 19. L'overhaul grafico, prima tappa: quanto costa l'aspetto (20 dicembre 2026, verso la build 74 dell'iPad e la 10 del Mac)
+
+Prima: `df73100` (build 73+). Dopo: il ramo dell'overhaul, ai commit indicati. Xcode 27.3 (27C47), macOS 27.0.1, simulatori iPad Pro 11
+pollici (M5) e iPhone 16 con iOS 27.0 (24A434), configurazione Debug, stesso simulatore nelle due versioni, misure alternate (campo). Sono
+tempi del Mac di sviluppo: dicono se una cosa costa di più di prima, non quanto ci mette un iPad A14. Dati grezzi nel laboratorio
+`giro_overhaul_20261220_df73100` (`registri/ui_misure_*`, `ui_mem_*`, `uscite/misure_home.txt`, `impronta_*`, `heap_*`, `lampi_*`).
+
+**La lettura** (un documento inventato di 30.000 elementi, sei aperture per corsa):
+
+| Misura | Prima | Dopo |
+|---|---|---|
+| Apertura, mediana della corsa | 2,41 e 2,48 s | 2,43 e 2,48 s; 2,39 s con la cura della memoria |
+| Scorrimento di 40 schermate | 65-90 ms | 67-94 ms |
+| Memoria alla prima apertura, oltre quella di partenza | 360-362 MB (sette corse) | **49 MB** |
+| Memoria alle aperture seguenti | 17,6-18,0 MB | 15,9-17,8 MB |
+
+La memoria della prima apertura: con il tratto su misura dell'aspetto sulla finestra, ogni richiesta di un carattere crea due oggetti temporanei
+di sistema in più (contati: 150.063 contro 90.062, 320 byte l'uno), cioè 18-19 MB con 30.000 elementi. La cura lascia andare i temporanei
+elemento per elemento, mentre si misurano le altezze: tolgono anche quelli di prima (soprattutto le righe composte, 239 MB). Le altezze
+misurate non cambiano.
+
+**La schermata iniziale, ferma** (30 secondi; due corse per le righe dell'iPad coi valori doppi):
+
+| Misura | Prima | Decorazioni piene | Discrete |
+|---|---|---|---|
+| iPad: processore dell'app | 0,00 s | 0,00 s | 0,00 s |
+| iPad: processore del motore grafico del simulatore | 0,02 s | 1,55-1,57 s (il 5 % di un core) | 0,01 s |
+| iPad: memoria dell'app | 20 MB | 25-26 MB | 22 MB |
+| iPhone: processore del motore grafico, scuro e chiaro | non misurato | 1,12 e 2,00 s | non misurato |
+
+**I lampi** (WCAG 2.3.1; video della schermata iniziale, caselle di 16 punti, luminanza relativa): zero in tutti i video. Il cambio più grande
+in un secondo è 0,016 sull'iPad scuro, 0,040 e 0,061 sull'iPhone scuro e chiaro; per un lampo ne servono due opposti di 0,10.
+
+**La barra della lettura**: stesse righe di prima in 1.080 combinazioni (30 larghezze, 12 dimensioni del testo, 3 scene); in 123, coi testi
+grandi, è più bassa di 2-13 punti, perché «Indietro» non ha più il margine verticale che il sistema dava al pulsante di prima. Mai più alta.
