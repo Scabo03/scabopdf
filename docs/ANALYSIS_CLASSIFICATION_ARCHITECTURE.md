@@ -134,12 +134,12 @@ solo per completezza (e perché è il modello di "input strutturato = niente eur
 |---|---|---|
 | **Codici** (plugin) | 2 | Codice civile, Codice penale |
 | **Cortina** (plugin) | 2 | v34, v40 |
-| **DeJure** (plugin) | 4 | DT Concause, DT Cartabia, MM Resp. civile, ST+MM Danni punitivi |
+| **DeJure** (plugin) | 4 | DT v07, DT v08, MM v09, ST+MM v10 |
 | **RivistaDPC** (plugin) | 2 | Rivista DPC v28, v29 |
 | **UserNotes** (plugin) | 4 | v03, v15, v22, v31 |
 | **Generic + foglie Giappichelli** | 7 | v14, **v16**, v17, v18, v25, v35, v38 |
 | **Generic + foglie v13** | 1 | v13 (blindato) |
-| **Generic puro** | ~16 | **v19, v20, v36, v39** (famiglia ma fuori‑gate!), v06, v26, v32 (UTET), v30 (Giuffrè), v27 (Zanichelli), v24 (BIC), EdD azienda (OCR), v12, v21 (Word), v33, v37, 1720‑951X×2, v23 |
+| **Generic puro** | ~16 | **v19, v20, v36, v39** (famiglia ma fuori‑gate!), v06, v26, v32 (UTET), v30 (Giuffrè), v27 (Zanichelli), v24 (BIC), EdD v11 (OCR), v12, v21 (Word), v33, v37, v01, v02, v23 |
 
 **Il buco di copertura del gate (verificato numericamente):** il gate Giappichelli chiede 482×680 **±8**
 = larghezza [474,490] × altezza [672,688]. Ma **v19 (485×703)**, **v20 (487×706)**,
@@ -325,7 +325,7 @@ di‑blocco nuova può toccarlo senza comparire nella sua rete di delta (che dev
 
 Gravità: **A** = contenuto/parola a rischio; **B** = ruolo/lettura sbagliati (earcon, ordine); **C** = cosmetico/residuo.
 
-1. **[B] Bibliografia degrada note‑contenuto** — v19 (8 blocchi), EdD azienda (1). Sono note
+1. **[B] Bibliografia degrada note‑contenuto** — v19 (8 blocchi), EdD v11 (1). Sono note
    incollate/spezzate che iniziano con citazione ma portano contenuto: prendono l'earcon "bibliografia"
    sbagliato. *Diffusione*: 2 volumi, 9 blocchi (misurati). *Fix con nuova arch*: la capacità
    "bibliografia" ha un predicato per‑blocco = (autore+stilema) **AND** guardia‑contenuto (niente

@@ -2,11 +2,12 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 > Editore originale: G.B. Palumbo & C. Editore S.P.A. (2006) · Adattamento: Biblioteca Italiana per i Ciechi "Regina Margherita" - Monza (2009)
 > Pipeline di esportazione: iLovePDF (passaggio web finale, 4 ott 2022)
@@ -282,8 +283,8 @@ La sezione "Note" contiene un sottoinsieme della numerazione del capitolo. Esemp
 | Profilo | Posizione delle note |
 |---|---|
 | Codici Giuffrè (penale, civile) | A piè di pagina, doppia colonna, multi-nota in un blocco |
-| EdD moderna (Melchionda, Mare, Abusi, ecc.) | A piè di pagina, doppia colonna, frequenti cross-page |
-| EdD storica OCR (Talamanca, Ardizzone, ecc.) | A piè di pagina, OCR con numeri spesso fossilizzati |
+| EdD moderna (voci del 1997, del 1998, del 2022, ecc.) | A piè di pagina, doppia colonna, frequenti cross-page |
+| EdD storica OCR (voci del 1962, del 1966, ecc.) | A piè di pagina, OCR con numeri spesso fossilizzati |
 | DeJure Note a Sentenza accademiche | A piè del documento (non della pagina) — sezione "Note" finale |
 | DeJure Dottrina | A piè di pagina del PDF |
 | **v24 BIC** | **Sezione "Note" alla fine di ogni paragrafo, intercalate al body** |
@@ -331,9 +332,9 @@ Il manuale v24 è dominato dal **regime B (60% delle note)**. È la più alta pe
 |---|---|---|---|---|---|---|
 | Cod. Penale | ~352 | 3% | 30% | 53% | (in C) | 3.252 |
 | Cod. Civile | ~140 | 13% | 47% | ~38% | (in C) | 2.387 |
-| Mare 1998 | 266 | 24,6% | 43,9% | 29,8% | 1,8% | 2.474 |
-| Abusi 2022 | 392 | 18,3% | 42,1% | 34,1% | 5,6% | 2.465 |
-| Ardizzone 1966 | 105 | 49% | 26% | 19% | 6,5% | 4.010 |
+| Voce EdD del 1998 | 266 | 24,6% | 43,9% | 29,8% | 1,8% | 2.474 |
+| Voce EdD del 2022 | 392 | 18,3% | 42,1% | 34,1% | 5,6% | 2.465 |
+| Voce EdD del 1966 | 105 | 49% | 26% | 19% | 6,5% | 4.010 |
 | v07 (Dottrina DeJure) | n.d. | ~35% | ~40% | ~15% | ~10% | 4.000-5.000 |
 | **v24 2009 (BIC)** | **233** | **21,4%** | **60,3%** | **17,6%** | **0,6%** | **2.044** |
 
@@ -372,13 +373,13 @@ Il testo è **integro** in modo eccellente. Misurazioni di robustezza:
 | Metrica | Valore | Confronto |
 |---|---|---|
 | Linee totali | 35.269 | — |
-| Sillabazioni hyphen end-of-line non ricomposte | **12 (0,03%)** | Piras OCR: 970 (29%); Possesso OCR: 28/pagina; v24 BIC: trascurabili |
+| Sillabazioni hyphen end-of-line non ricomposte | **12 (0,03%)** | voce EdD del 1964 (OCR): 970 (29%); voce EdD del 1985 (OCR): 28/pagina; v24 BIC: trascurabili |
 | Caratteri sospetti / glifi corrotti | 0 | OCR profili: ~50 |
 | Errori "1"/"r" o glifi shift | 0 | v31 Google Docs: numerosi |
 
 Tutti i 12 hyphen rilevati sono **trattini lessicali in parole composte** (es. `tecnico-giuridico`, `politico-sociale`) che sono andati a fine riga per caso, non sillabazione editoriale. La pipeline NON deve fare un passo di de-hyphenation: il testo è già corretto.
 
-**Implicazione**: il manuale v24 va trattato come **PDF nativo strutturato di alta qualità**, identico in robustezza al profilo `enciclopedia_moderna` (Melchionda, Mare, ecc.). La pipeline di estrazione standard funziona senza preprocessamento speciale.
+**Implicazione**: il manuale v24 va trattato come **PDF nativo strutturato di alta qualità**, identico in robustezza al profilo `enciclopedia_moderna` (voci del 1997, del 1998, ecc.). La pipeline di estrazione standard funziona senza preprocessamento speciale.
 
 ---
 

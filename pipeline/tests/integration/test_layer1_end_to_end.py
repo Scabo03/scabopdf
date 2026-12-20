@@ -3095,7 +3095,7 @@ def test_dejure_dottrina_matches_bundle_procedura_fixture() -> None:
 
 @pytest.mark.slow
 def test_dejure_dottrina_matches_concause_causalita_fixture() -> None:
-    """DejureDottrinaProfile.matches() clears 0.6 on the single-article concause fixture."""
+    """DejureDottrinaProfile.matches() clears 0.6 on the single-article v07 fixture."""
     if not DEJURE_DT_CONCAUSE_FIXTURE.exists():
         pytest.skip(
             f"fixture missing: {DEJURE_DT_CONCAUSE_FIXTURE} - see pipeline/tests/fixtures/README.md"
@@ -3110,7 +3110,7 @@ def test_dejure_dottrina_matches_concause_causalita_fixture() -> None:
 
 @pytest.mark.slow
 def test_dejure_dottrina_matches_riforma_cartabia_fixture() -> None:
-    """DejureDottrinaProfile.matches() clears 0.6 on the cartabia massive bundle."""
+    """DejureDottrinaProfile.matches() clears 0.6 on the v08 massive bundle."""
     if not DEJURE_DT_CARTABIA_FIXTURE.exists():
         pytest.skip(
             f"fixture missing: {DEJURE_DT_CARTABIA_FIXTURE} - see pipeline/tests/fixtures/README.md"
@@ -3200,7 +3200,7 @@ def test_pipeline_runs_on_dejure_dt_bundle_procedura() -> None:
 
 @pytest.mark.slow
 def test_pipeline_runs_on_dejure_dt_concause_causalita() -> None:
-    """End-to-end Layer 1 pipeline test on the concause single-article fixture (59 pp, 96 notes)."""
+    """End-to-end Layer 1 pipeline test on the v07 single-article fixture (59 pp, 96 notes)."""
     if not DEJURE_DT_CONCAUSE_FIXTURE.exists():
         pytest.skip(
             f"fixture missing: {DEJURE_DT_CONCAUSE_FIXTURE} - see pipeline/tests/fixtures/README.md"
@@ -3276,7 +3276,7 @@ def test_pipeline_runs_on_dejure_dt_concause_causalita() -> None:
 
 @pytest.mark.slow
 def test_pipeline_runs_on_dejure_dt_riforma_cartabia() -> None:
-    """End-to-end Layer 1 pipeline test on the cartabia 7-article bundle (184 pp)."""
+    """End-to-end Layer 1 pipeline test on the v08 7-article bundle (184 pp)."""
     if not DEJURE_DT_CARTABIA_FIXTURE.exists():
         pytest.skip(
             f"fixture missing: {DEJURE_DT_CARTABIA_FIXTURE} - see pipeline/tests/fixtures/README.md"

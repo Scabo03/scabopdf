@@ -2,11 +2,12 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 Questo documento somma al sapere dev-time del sentiero note
 (`scabopdf-triple-take/discovery/_REGOLE_NOTE/` e relativi referti) la conoscenza
@@ -314,7 +315,7 @@ toolbar commuta quale flusso è reso (default sempre Lettura Continua). Unit:
 
 ## 10. Aggancio per scope d'articolo — endnote DeJure dottrina (build 19)
 
-Le note della dottrina DeJure (Concause, Cartabia) sono **endnote a numerazione per-articolo**,
+Le note della dottrina DeJure (v07, v08) sono **endnote a numerazione per-articolo**,
 lontane dal richiamo: lo scope per-pagina (§ 2 sopra) non le raggiunge. Il plugin DeJure
 **recupera** prima la zona-note dal testo dei nodi — l'etichetta `"Note:"` (presente nelle righe
 PdfKit anche se il generico la incolla in un nodo-straddle; una per articolo, delimitata dal banner
@@ -323,8 +324,8 @@ gated, **precisione piena**: si promuove solo dentro la zona; un `(N)` nel corpo
 Poi `bindAndPlaceNotes` aggancia con un fallback per **SCOPE D'ARTICOLO** (delimitato dai banner,
 GATED su DeJure via il warning `plugin:dejure:`), dopo che same-page e cross-page falliscono, su
 **match unico** nello stesso articolo (numeri unici dentro l'articolo → niente cross-bind; il
-percorso generico resta byte-identico per ogni altro volume). Empirico: Concause 96/98 note
-piazzate, Cartabia ~455/468, zero falsi positivi sul corpo. Unit:
+percorso generico resta byte-identico per ogni altro volume). Empirico: v07 96/98 note
+piazzate, v08 ~455/468, zero falsi positivi sul corpo. Unit:
 `DeJurePluginTests.test_recoverNotes_*` (zona/split/precisione) + `NotePlacementStats.boundArticleScope`.
 
 ## 11. Recupero dell'apparato a piè che SPORGE nel margine (Rivista DPC) — ramo riviste
@@ -336,7 +337,7 @@ sinistra del corpo, e il test-glossa size-only del Generic (riga taglia-nota **f
 `MARGINAL_GLOSS`) le scambiava per glosse laterali → **escluse dalla lettura** (`NON_READ_ROLES`):
 unica perdita di contenuto reale del ramo, invisibile all'orecchio (il cerotto anti-"Nota."
 zittisce la categoria). La verifica pagina-per-pagina (metro PyMuPDF + lettura semantica) conta
-**~130 nodi-nota persi sul 2-2018** e **~90 sul 4-2020**, non letti da nessuna parte.
+**~130 nodi-nota persi su v28** e **~90 su v29**, non letti da nessuna parte.
 
 **La radice non è "due colonne"** (la diagnosi vecchia, falsificata dalla misura fresca: il corpo
 DPC è a colonna SINGOLA, x0≈154→x1≈527): è il **rientro-nota a sinistra**. Il recupero è
@@ -353,12 +354,12 @@ sfiorano per costruzione**. On-device il nome-font non è affidabile (PDFKit→H
 geometrica, come la porta Cortina.
 
 **Reti (banco iPad reale).** Rete A (prova regina, è perdita di contenuto): `MARGINAL_GLOSS`
-**157→21** (2-2018) e **114→16** (4-2020), tutte le rimaste genuine (`Sommario` + etichette
-bilingui); **0 token-tipo persi** sul 2-2018, 1 sul 4-2020 (`ipo` **fuso** in `ipoapplicazione`,
+**157→21** (v28) e **114→16** (v29), tutte le rimaste genuine (`Sommario` + etichette
+bilingui); **0 token-tipo persi** su v28, 1 su v29 (`ipo` **fuso** in `ipoapplicazione`,
 contenuto preservato); le note recuperate sono ora LETTE e **agganciate** (same-page 1151→**1256**
-sul 2-2018, 830→**871** sul 4-2020 — +146 piazzate al richiamo). Rete B: ogni volume non-DPC ha
+su v28, 830→**871** su v29 — +146 piazzate al richiamo). Rete B: ogni volume non-DPC ha
 `isRivistaDpc==false` → `pageItems` byte-identico (v13, v23, v17-v20, v30, v26,
-v27, Appunti, DeJure verificati byte-identici pre/post). Unit: `RivistaDpcRecoveryTests`
+v27, uno degli appunti, DeJure verificati byte-identici pre/post). Unit: `RivistaDpcRecoveryTests`
 (porta, recupero sotto-corpo, glossa-in-alto conservata, nota-in-colonna invariata, gating).
 
 ## 12. Persistenza della posizione e reset del fuoco VoiceOver — build 27-29 (+ bug accantonato)

@@ -4,7 +4,11 @@
 > lo stato di oggi è in `docs/CARRYOVER.md` (versione 3.0). Nel giro del 12 dicembre i nomi d'autore, i titoli e i nomi dei file
 > d'origine dei volumi del banco sono stati sostituiti dalle sigle v01-v52 (decisione 42), anche dentro i nomi di file e di
 > identificatori citati, che ora si leggono come sono nel codice di oggi; qualche citazione di legge e qualche frase comune sono
-> state riformulate di poco perché il controllo del testo dei volumi non le scambiasse per testo di un volume. Nient'altro è cambiato.
+> state riformulate di poco perché il controllo del testo dei volumi non le scambiasse per testo di un volume. Il 20 dicembre, con le
+> risposte del maintainer ai residui della decisione 42, sono diventati sigle o descrizioni anche le forme brevi dei nomi dei volumi, i
+> soprannomi dei campioni DeJure v07-v10, i nomi degli autori delle voci EdD e dei campioni DeJure usati, e quattro brani di testo dei
+> volumi rimasti; in un punto (le misure delle testatine del 7 ottobre) la sigla corregge una svista dell'originale, che nominava il
+> volume di storia, non misurato, invece di v16. Nient'altro è cambiato.
 
 > Da consegnare a Claude in apertura della nuova sessione insieme a tutti i file .md
 >
@@ -190,7 +194,7 @@
 
 Sto sviluppando **ScaboPDF**, un'app iOS/iPadOS per la lettura accessibile di documenti giuridici e accademici tramite VoiceOver. L'app non è un visualizzatore PDF: converte i PDF in una rappresentazione semantica strutturata e la presenta tramite componenti nativi Apple, eliminando strutturalmente i problemi di focus hijacking e page skipping che affliggono app come Adobe Acrobat e PDF Expert.
 
-Il progetto è entrato in fase di sviluppo del Layer 1 (pipeline Python) il 9 maggio 2026 con lo scaffold del repository monorepo. Al 17 maggio 2026 sono completi e su `main` locale (in attesa di push su `origin/main`) i §§ 1-7 di Layer 1 più il § 8 JSON schema contract e il § 9 JSON emission, e **quattro plugin di corpus** operativi, di cui il quarto (`manuale_giappichelli`) **consolidato sul corpus integrale v17-v20 in quattro volumi più il campione di controllo v23**: `manuale_zanichelli_giuridica` per il manuale v27 (commit `24c8db5` produzione + `9c94f63` test, schema 0.3.0 con `CHAPTER_SUMMARY.items` in `229ab25`); `compendio_utet` per il Compendio v32 di Diritto Tributario (commit `ebb8ca8` produzione + `c7840ef` test e fix, schema bumpato a 0.4.0 con `TOC_GENERAL.toc_items` strutturato in `f33c776`); `manuale_utet_wolterskluwer` per il trattato v26 Volume I (commit principale `265e6d9`): plugin produzione con sette metodi dell'API ProfilePlugin, `matches()` simmetrico al compendio v32 (TimesTenLTStd 10.0pt body + apparatus footnote/marginal/italic_9pt_blocks tutti sopra soglia → score ~1.00 sul manuale v26, penalty −0.30 di apparato assente → score ~0.0 sul compendio v32 e sul manuale v27), fusione `HEADING_2` capitolo numero + titolo (in due passi: `refine_classification` segna i numeri di capitolo da pattern italiano, `_register_chapter_pairs` promuove il successivo HEADING_1 non-stamp a HEADING_2 chapter title, `refine_reconstruction` fonde i due Node), classificazione di `NOTE`/`MARGINAL_HEADING` (entrambi i bordi x < 80 oppure x > 370) /`EXAMPLE_BOX` (italic 9.0pt con cap di lunghezza e filtro INDICE di front matter)/`HEADING_3` paragrafo composito (10.5pt numero non-bold + 10.5pt titolo Bold), minting di Node `CROSS_REFERENCE` sintetici per i superscript inline 5.2/5.8pt dentro i BODY (siblings emessi in `refine_reconstruction` con id seguente il pattern `node_NNNN` mintato a partire dal massimo contatore già usato da tier 1), consolidamento di NOTE multi-blocco intra-pagina, rescue codepath da ARTIFACT_FOOTER a ARTIFACT_STAMP per filename/datetime watermark (regex generalizzato ereditato dal compendio v32), `refine_apparatus` pass-through (i cinque resolver tier 1 generici già fanno il binding marginale↔body e cross-reference↔NOTE entro lo scope HEADING_2); e infine `manuale_giappichelli` per il corpus integrale v17-v20 di diritto processuale civile (commit di prima generazione `6ee8efa` produzione + `0d5ed51` test + `51837da` integration del 14 maggio 2026 sera; **commit di consolidamento `18e7749` recalibrate + `c01661e` body+note splitter + `9627d53` integration Vol. I/II/IV + `88626b6` regression protection v23 del 17 maggio 2026**): plugin produzione con tutti e sette i metodi dell'API ProfilePlugin, `matches()` con penalty −0.30 simmetrica a v32/v26 sulla famiglia tipografica monocomponente SimonciniGaramondStd di Giappichelli con creator fragments duali "Adobe Photoshop Image Conversion Plug-in" e "Adobe InDesign 20" che riflettono le due pipeline editoriali distinte all'interno del corpus v17-v20 (Vol. I/II Photoshop, Vol. III/IV InDesign), `MARGINAL_GLOSS` popolata in produzione come primo caso nel progetto (AGaramondPro-BoldItalic 8.52pt — drift +0.02pt rispetto al nominale 8.5pt — nel margine sinistro, 12 occorrenze sul Vol. III e 14 sul Vol. IV), `HEADING_4` emesso in produzione per la prima volta (Sezione di sotto-paragrafo, ricalibrata in consolidamento da 11.0pt italic a 12.0pt italic sulla base dell'evidenza empirica multi-volume), riconoscimento delle PARTE strutturali tramite **predicato five-span small-caps a 13.98pt+10.98pt alternati** (introdotto in consolidamento, due PARTE riconosciute sul Vol. IV e quattro sul Vol. III dopo essere state assenti nel plugin di prima generazione), riconoscimento dell'etichetta SOMMARIO + intestazione CAPITOLO tramite **pattern small-caps a tre span** come discriminatore di categoria (sfrutta la consistenza tipografica del frontespizio di capitolo Giappichelli), minting di `CROSS_REFERENCE` sintetici dentro i BODY tramite **regex testuale `\((\d+)\)` sul testo del nodo** anziché tramite il flag SUPERSCRIPT del PyMuPDF (differenza architetturale chiave rispetto al manuale v26: i marker v17-v20 sono parentesizzati nel testo, non superscripted nella tipografia, quindi vanno estratti per pattern testuale e non per inspection delle span), **splitter body+note glued in `refine_reconstruction` che minta NOTE sintetici come Node sibling immediatamente dopo ogni BODY glued via la stessa macchina `_NodeIdMinter` introdotta dal manuale v26 per i CROSS_REFERENCE sintetici** (introdotto in consolidamento, porta il conteggio NOTE del Vol. III da 4 della prima generazione a 466 — miglioramento 115x — e abilita l'apparato a essere effettivamente legato dal resolver tier 1), regime duale 7.98pt/9.0pt sulle NOTE per assorbire il drift di estrazione fra i volumi Photoshop e InDesign, e vocabolario warning chiuso `plugin:giappichelli:` con sette voci (le sei della prima generazione più la nuova `body_note_split_minted_node_<id>_page_<p>` per il minting del NOTE sintetico). I numeri reali emessi dal plugin post-consolidamento sulle cinque fixture sono Vol. I `n_h2=12 n_h4=78 n_summary=18`, Vol. II `n_h2=10 n_h3=15 n_h4=95 n_summary=21`, Vol. III `n_h1=4 n_h2=11 n_h3=7 n_h4=82 n_note=466 n_gloss=12 n_summary=15 n_crossref=1531 n_apparatus_refs=537`, Vol. IV `n_h1=2 n_h2=9 n_h3=11 n_h4=60 n_note=470 n_gloss=14 n_summary=19 n_crossref=1271`, e sul campione di controllo v23 `matches() = 0.0` sotto la soglia con fallback su `unknown_generic` e albero piatto `max_depth=1` — comportamento confermato da due integration test di regressione protection (commit `88626b6`). Resta una limitazione consapevole sul Vol. III: 278 note cross-page glued non riconosciute (delta fra 466 NOTE catturate e 744 marker attesi), residuo che attende la promozione di `merge_cross_page_notes` da placeholder a step reale in sessione dedicata. La promozione di `merge_cross_page_notes` non è stata eseguita né nella sessione di prima generazione né in quella di consolidamento: rimane placeholder (i dieci placeholder di `_PROFILE_SPECIFIC_PLACEHOLDERS` restano dieci, **non promosso nessun nuovo step di post-processing**); schema invariato a 0.4.0. Per la cronologia completa prima della serie v17-v20 vedi i §§ "Stato di avanzamento" e gli alberi di commit antecedenti; in sintesi: project setup, profiling foundations, block extraction, classification tier 1 + dispatch, reconstruction tier 1 + dispatch, apparatus tier 1 + dispatch, § 8 JSON schema contract e § 9 JSON emission (chiusi con due validatori indipendenti in sequenza — Pydantic + `jsonschema` contro `shared/schema.json` letto da disco), § 7 post-processing con `dehyphenate_with_log` come step generico e `recompose_marginal_ellipsis` come secondo step generico promosso nella sessione del terzo plugin; consolidamento post-audit del 13 maggio 2026 (audit `88bce64` 22 rilievi + 8 decisioni di design, applicato in `11c12b6` + `615173e`, con la Decisione E sulla conversione `ProfilingSignals` → Pydantic v2 rinviata esplicitamente). **Da oggi il Layer 1 generico più quattro plugin di corpus operativi sono attivi**: il comando `scabopdf-extract` accetta un PDF e lo elabora attraverso extraction → classification (tier 1 + tier 2 plugin) → reconstruction (tier 1 + tier 2 plugin) → apparatus (tier 1 + tier 2 plugin) → post-processing (dehyphenate + recompose_marginal_ellipsis se il plugin li dichiara) → emission, producendo un file JSON validato contro `shared/schema.json` v0.4.0 da due validatori indipendenti in sequenza governati dallo stesso flag `validate=True`. Manca per "Layer 1 funzionalmente completo definitivo" (schema 1.0.0) gli altri 10 plugin attesi (`manuale_bic`, `manuale_giuffre_diretto`, `enciclopedia_moderna`, `enciclopedia_storica`, `codice_giuffre_penale`, `codice_giuffre_civile`, `dejure_massime`, `dejure_nota_sentenza`, `dejure_dottrina`, fallback `unknown_generic` già presente) e l'implementazione degli altri 10 step di post-processing profile-specific (registrati oggi come placeholder; **nessun nuovo step promosso in questa sessione**, il conteggio resta a 10 invariato rispetto alla sessione precedente). Il Layer 2 (React Native in `app/`) è ancora rimandato a sessione MacInCloud per il primo build effettivo iOS; il pre-commit hook locale è attivo (quattro hook `ruff check` + `ruff format --check` + `mypy --strict` + `pytest tests/unit`).
+Il progetto è entrato in fase di sviluppo del Layer 1 (pipeline Python) il 9 maggio 2026 con lo scaffold del repository monorepo. Al 17 maggio 2026 sono completi e su `main` locale (in attesa di push su `origin/main`) i §§ 1-7 di Layer 1 più il § 8 JSON schema contract e il § 9 JSON emission, e **quattro plugin di corpus** operativi, di cui il quarto (`manuale_giappichelli`) **consolidato sul corpus integrale v17-v20 in quattro volumi più il campione di controllo v23**: `manuale_zanichelli_giuridica` per il manuale v27 (commit `24c8db5` produzione + `9c94f63` test, schema 0.3.0 con `CHAPTER_SUMMARY.items` in `229ab25`); `compendio_utet` per il compendio v32 (commit `ebb8ca8` produzione + `c7840ef` test e fix, schema bumpato a 0.4.0 con `TOC_GENERAL.toc_items` strutturato in `f33c776`); `manuale_utet_wolterskluwer` per il trattato v26 Volume I (commit principale `265e6d9`): plugin produzione con sette metodi dell'API ProfilePlugin, `matches()` simmetrico al compendio v32 (TimesTenLTStd 10.0pt body + apparatus footnote/marginal/italic_9pt_blocks tutti sopra soglia → score ~1.00 sul manuale v26, penalty −0.30 di apparato assente → score ~0.0 sul compendio v32 e sul manuale v27), fusione `HEADING_2` capitolo numero + titolo (in due passi: `refine_classification` segna i numeri di capitolo da pattern italiano, `_register_chapter_pairs` promuove il successivo HEADING_1 non-stamp a HEADING_2 chapter title, `refine_reconstruction` fonde i due Node), classificazione di `NOTE`/`MARGINAL_HEADING` (entrambi i bordi x < 80 oppure x > 370) /`EXAMPLE_BOX` (italic 9.0pt con cap di lunghezza e filtro INDICE di front matter)/`HEADING_3` paragrafo composito (10.5pt numero non-bold + 10.5pt titolo Bold), minting di Node `CROSS_REFERENCE` sintetici per i superscript inline 5.2/5.8pt dentro i BODY (siblings emessi in `refine_reconstruction` con id seguente il pattern `node_NNNN` mintato a partire dal massimo contatore già usato da tier 1), consolidamento di NOTE multi-blocco intra-pagina, rescue codepath da ARTIFACT_FOOTER a ARTIFACT_STAMP per filename/datetime watermark (regex generalizzato ereditato dal compendio v32), `refine_apparatus` pass-through (i cinque resolver tier 1 generici già fanno il binding marginale↔body e cross-reference↔NOTE entro lo scope HEADING_2); e infine `manuale_giappichelli` per il corpus integrale v17-v20 di diritto processuale civile (commit di prima generazione `6ee8efa` produzione + `0d5ed51` test + `51837da` integration del 14 maggio 2026 sera; **commit di consolidamento `18e7749` recalibrate + `c01661e` body+note splitter + `9627d53` integration Vol. I/II/IV + `88626b6` regression protection v23 del 17 maggio 2026**): plugin produzione con tutti e sette i metodi dell'API ProfilePlugin, `matches()` con penalty −0.30 simmetrica a v32/v26 sulla famiglia tipografica monocomponente SimonciniGaramondStd di Giappichelli con creator fragments duali "Adobe Photoshop Image Conversion Plug-in" e "Adobe InDesign 20" che riflettono le due pipeline editoriali distinte all'interno del corpus v17-v20 (Vol. I/II Photoshop, Vol. III/IV InDesign), `MARGINAL_GLOSS` popolata in produzione come primo caso nel progetto (AGaramondPro-BoldItalic 8.52pt — drift +0.02pt rispetto al nominale 8.5pt — nel margine sinistro, 12 occorrenze sul Vol. III e 14 sul Vol. IV), `HEADING_4` emesso in produzione per la prima volta (Sezione di sotto-paragrafo, ricalibrata in consolidamento da 11.0pt italic a 12.0pt italic sulla base dell'evidenza empirica multi-volume), riconoscimento delle PARTE strutturali tramite **predicato five-span small-caps a 13.98pt+10.98pt alternati** (introdotto in consolidamento, due PARTE riconosciute sul Vol. IV e quattro sul Vol. III dopo essere state assenti nel plugin di prima generazione), riconoscimento dell'etichetta SOMMARIO + intestazione CAPITOLO tramite **pattern small-caps a tre span** come discriminatore di categoria (sfrutta la consistenza tipografica del frontespizio di capitolo Giappichelli), minting di `CROSS_REFERENCE` sintetici dentro i BODY tramite **regex testuale `\((\d+)\)` sul testo del nodo** anziché tramite il flag SUPERSCRIPT del PyMuPDF (differenza architetturale chiave rispetto al manuale v26: i marker v17-v20 sono parentesizzati nel testo, non superscripted nella tipografia, quindi vanno estratti per pattern testuale e non per inspection delle span), **splitter body+note glued in `refine_reconstruction` che minta NOTE sintetici come Node sibling immediatamente dopo ogni BODY glued via la stessa macchina `_NodeIdMinter` introdotta dal manuale v26 per i CROSS_REFERENCE sintetici** (introdotto in consolidamento, porta il conteggio NOTE del Vol. III da 4 della prima generazione a 466 — miglioramento 115x — e abilita l'apparato a essere effettivamente legato dal resolver tier 1), regime duale 7.98pt/9.0pt sulle NOTE per assorbire il drift di estrazione fra i volumi Photoshop e InDesign, e vocabolario warning chiuso `plugin:giappichelli:` con sette voci (le sei della prima generazione più la nuova `body_note_split_minted_node_<id>_page_<p>` per il minting del NOTE sintetico). I numeri reali emessi dal plugin post-consolidamento sulle cinque fixture sono Vol. I `n_h2=12 n_h4=78 n_summary=18`, Vol. II `n_h2=10 n_h3=15 n_h4=95 n_summary=21`, Vol. III `n_h1=4 n_h2=11 n_h3=7 n_h4=82 n_note=466 n_gloss=12 n_summary=15 n_crossref=1531 n_apparatus_refs=537`, Vol. IV `n_h1=2 n_h2=9 n_h3=11 n_h4=60 n_note=470 n_gloss=14 n_summary=19 n_crossref=1271`, e sul campione di controllo v23 `matches() = 0.0` sotto la soglia con fallback su `unknown_generic` e albero piatto `max_depth=1` — comportamento confermato da due integration test di regressione protection (commit `88626b6`). Resta una limitazione consapevole sul Vol. III: 278 note cross-page glued non riconosciute (delta fra 466 NOTE catturate e 744 marker attesi), residuo che attende la promozione di `merge_cross_page_notes` da placeholder a step reale in sessione dedicata. La promozione di `merge_cross_page_notes` non è stata eseguita né nella sessione di prima generazione né in quella di consolidamento: rimane placeholder (i dieci placeholder di `_PROFILE_SPECIFIC_PLACEHOLDERS` restano dieci, **non promosso nessun nuovo step di post-processing**); schema invariato a 0.4.0. Per la cronologia completa prima della serie v17-v20 vedi i §§ "Stato di avanzamento" e gli alberi di commit antecedenti; in sintesi: project setup, profiling foundations, block extraction, classification tier 1 + dispatch, reconstruction tier 1 + dispatch, apparatus tier 1 + dispatch, § 8 JSON schema contract e § 9 JSON emission (chiusi con due validatori indipendenti in sequenza — Pydantic + `jsonschema` contro `shared/schema.json` letto da disco), § 7 post-processing con `dehyphenate_with_log` come step generico e `recompose_marginal_ellipsis` come secondo step generico promosso nella sessione del terzo plugin; consolidamento post-audit del 13 maggio 2026 (audit `88bce64` 22 rilievi + 8 decisioni di design, applicato in `11c12b6` + `615173e`, con la Decisione E sulla conversione `ProfilingSignals` → Pydantic v2 rinviata esplicitamente). **Da oggi il Layer 1 generico più quattro plugin di corpus operativi sono attivi**: il comando `scabopdf-extract` accetta un PDF e lo elabora attraverso extraction → classification (tier 1 + tier 2 plugin) → reconstruction (tier 1 + tier 2 plugin) → apparatus (tier 1 + tier 2 plugin) → post-processing (dehyphenate + recompose_marginal_ellipsis se il plugin li dichiara) → emission, producendo un file JSON validato contro `shared/schema.json` v0.4.0 da due validatori indipendenti in sequenza governati dallo stesso flag `validate=True`. Manca per "Layer 1 funzionalmente completo definitivo" (schema 1.0.0) gli altri 10 plugin attesi (`manuale_bic`, `manuale_giuffre_diretto`, `enciclopedia_moderna`, `enciclopedia_storica`, `codice_giuffre_penale`, `codice_giuffre_civile`, `dejure_massime`, `dejure_nota_sentenza`, `dejure_dottrina`, fallback `unknown_generic` già presente) e l'implementazione degli altri 10 step di post-processing profile-specific (registrati oggi come placeholder; **nessun nuovo step promosso in questa sessione**, il conteggio resta a 10 invariato rispetto alla sessione precedente). Il Layer 2 (React Native in `app/`) è ancora rimandato a sessione MacInCloud per il primo build effettivo iOS; il pre-commit hook locale è attivo (quattro hook `ruff check` + `ruff format --check` + `mypy --strict` + `pytest tests/unit`).
 
 ---
 
@@ -2164,7 +2168,7 @@ in ULTRAFOCUS_INBOX § H.5.
   tornate; sul banco una riga d'autore tornata, nessuna testatina vera tornata); 2.2 titoli in grassetto delle dispense Word
   con firma (`WordBoldTitles.swift`), regola mirata dello studio A tolta (lettura identica al byte); 2.3 titoli di sezione
   isolati da stacchi (`IsolatedSectionTitles.swift`, 11 nell'ignoto C, tutti veri); 2.4 note di chiusura col salto (ignoto C
-  0 → 58 su 68), colonna dei numeri delle note rimessa in ordine (v26 140 note giuste, Compendio 36), salto per la nota
+  0 → 58 su 68), colonna dei numeri delle note rimessa in ordine (v26 140 note giuste, v06 36), salto per la nota
   in linea col richiamo lontano dalla fine del pezzo (banco 406 legami nuovi tutti veri contro il PDF, salti 14.004 →
   14.409, nessuno perso); 2.5 figure ricorrenti diverse solo se diverse in tutto (2 carte annunciate); 2.6 trattino morbido
   seguito da uno spazio con iOS 26.5 (ignoto C 302 parole spezzate → 0, banco 6 → 0).
@@ -2176,7 +2180,7 @@ in ULTRAFOCUS_INBOX § H.5.
   di studio (`rete_cure_mirate.sh`, `STABILI=(ignoto_c)`), non della lista dei 52: il banco resta di 52, quella rete passa da
   2 a 3 documenti.
 - **Reti**: catena e runner, sul banco 49 identici con iOS 27 e 48 con iOS 26.5, ogni differenza giudicata (v26,
-  Compendio, una riga d'autore; con iOS 26.5 anche i trattini morbidi di una rivista); v23 identico; risorse visive
+  v06, una riga d'autore; con iOS 26.5 anche i trattini morbidi di una rivista); v23 identico; risorse visive
   110/110 al posto + 2 nuove giudicate; titoli del banco invariati; annotazioni 0 rosse sul banco e 0 sbagliate sui tre
   documenti con 3 prove al contrario; parità iPad-Mac 52/52 + 3/3; tempo della catena +8 % dopo aver tolto un controllo
   lento (una ricerca di sottostringa a ogni riga).
@@ -2486,7 +2490,7 @@ dell'esito), `a43243c` (note per i tester); questo documento a seguire.
   pubblicata non si riscrive. Tolta la cartella vuota non tracciata `app/ios/SCR=` (nata il 2026-07-13 da un'assegnazione
   malformata di `SCABO_BENCH_OUT` a `fidelity.sh`, che ora la rifiuta).
 - **Reti** (due generazioni, dettaglio nel referto § 5): doppia rete ufficiale exit 0 dopo ogni parte (`chi0`, `chi1`,
-  `chi2`, `chi3` sul codice finale); letture finali identiche al byte a quelle giudicate; Estratto, v23 e codici
+  `chi2`, `chi3` sul codice finale); letture finali identiche al byte a quelle giudicate; v13, v23 e codici
   identici alla 57; ricomposizione esatta delle note frazionate (LC 4.264/4.264, DI 4.229/4.229 su iOS 27; 4.265 e 4.230
   su 26.5); titoli e struttura identici; risorse visive 110/110 col posto; parità iPad-Mac 52/52 al byte su entrambe le
   generazioni (officina a innesto spento); annotazioni: rete fissa 416 righe verdi per generazione, 0 sbagliati, con le
@@ -2627,7 +2631,7 @@ scritte dalla lane).
   e testa sotto il corpo e i titoli della loro pagina, stesso corpo tipografico (lo span più grande), mai una testa senza
   numero. **534 punti di giunzione in 533 note di 16 volumi, tutti giudicati veri contro la pagina** (30 rigiudicati veri
   dalla revisione indipendente), lo stesso insieme su iOS 26.5 e 27; zero fusioni fra note diverse o col corpo; codici,
-  Estratto e v23 identici. Aperte 2.961 → 2.442; vere ancora aperte fuori dai codici circa 182 (erano circa 710),
+  v13 e v23 identici. Aperte 2.961 → 2.442; vere ancora aperte fuori dai codici circa 182 (erano circa 710),
   quasi tutte respinte dal predicato (`CONTEGGIO_NOTE_SPEZZATE.md` § 8). Scoperta: le fusioni sbagliate della ricucitura
   nel flusso (33 → 18, di cui 6 fuori dai codici, preesistenti).
 - **Confini dei pezzi (Parte 2).** `notePieces` (`AknSegments.swift`, iPad, Mac e atti AKN): confini a fine frase 57,6 %
@@ -2705,7 +2709,7 @@ ScaboAppTests 176 (14 saltati), test UI 17, 0 falliti (al primo giro un test fis
 l'immagine): 71 veri, 131 falsi; circa 930 note spezzate aperte vere, circa 710 fuori dai codici; gli 11 casi storici
 confermati (9 veri, 2 falsi) e tutti aperti. Strato «pagine contigue, il predicato dell'app le accetta, lontane nel
 flusso»: 533 casi, 35 veri su 36 (418 con la successione confermata, 18 su 18). Delle 602 coppie della ricucitura spenta
-del Mac, 429 sono aperte sull'iPad: la premessa «l'app le ricuce già» valeva solo per l'Estratto.
+del Mac, 429 sono aperte sull'iPad: la premessa «l'app le ricuce già» valeva solo per v13.
 
 **Build 55 (campo).** Su TestFlight: `fastlane beta` ha archiviato ed esportato (numero 55) e altool ha caricato
 («UPLOAD SUCCEEDED», Delivery UUID `80cf20c4-fc3f-4ed3-bd95-3f674dbdd339`), ma tre errori 500 di App Store Connect hanno
@@ -2723,7 +2727,7 @@ rilevatore, R7 volumi enormi fra 400 e 1.200 (annotazioni della prima sessione s
 l'id di base, R10 offerta anche ai libri che non cambiano → dichiarati; R8 il test rosso di `d1a8394` → già corretto.
 
 **Decisioni per il maintainer** (con inclinazione; referto § 8): (1) ricucire sull'iPad le note spezzate fra pagine
-contigue estendendo la ricucitura per identità prima del piazzamento (oggi solo Estratto), con la guardia di successione e
+contigue estendendo la ricucitura per identità prima del piazzamento (oggi solo v13), con la guardia di successione e
 senza codici — sì, giro dedicato; ricucitura del Mac spenta; (2) la qualità dei confini dei pezzi nel meccanismo condiviso
 (un confine su tre a parola dentro una frase, iniziali doppie degli autori, pezzi sotto i 40 caratteri) — curarla in un
 giro piccolo e misurato, prima le iniziali; (3) il segnale di chiusura della nota (§ 10.6), mai costruito — costruirlo nel
@@ -2756,7 +2760,7 @@ artefatti del Python operazione per operazione e letture identiche byte per byte
 
 **Il Mac e l'iPad (campo).** A parità di ingressi (catture del simulatore) la catena del Mac dà le letture della rete: su iOS
 27 49/52 alla granularità dell'app e i 3 volumi enormi identici a 400, su iOS 26.5 52/52, con e senza risorse visive. Dal vivo (PDFKit di macOS 27): estrazione identica a iOS 27 su 50/52,
-letture identiche 51/52 a granularità 400 (EdD «L'azienda» p. 45: il Mac è migliore, lettere e cifre identiche); con le risorse visive 77
+letture identiche 51/52 a granularità 400 (EdD v11 p. 45: il Mac è migliore, lettere e cifre identiche); con le risorse visive 77
 riquadri spostati sotto il punto e 3 annunci diversi (1 Mac migliore, 2 Mac meno ricco), giudicati contro la pagina;
 determinismo 98/98. Il Mac fraziona le note lunghe come il runner (29 volumi, 5.430 note, lettere e cifre identiche);
 l'app per iPad no (scelta precedente, invariata).
@@ -2942,7 +2946,7 @@ motori con testo: NON diffondere): `~/Developer/scabopdf-mac-lab/struttura_nativ
 intatto**; partenza `19c14bb`, `feat/mac-base` (`fa5f01e`) mai toccato; nessuna build.
 
 **Il banco (campo).** 34 pagine da 15 volumi (le 22 del giro OCR Lab + 12 nuove: v30 121/300, v19 p.23, CP p.10 tabella con
-note ad asterischi, v24 31/56, v38 41, v26 84, DeJure DT Concause 42, appunti proc. civ. 67, dispensa v44 13, v34 5),
+note ad asterischi, v24 31/56, v38 41, v26 84, DeJure DT v07 42, v22 67, dispensa v44 13, v34 5),
 verità di struttura costruita da Code contro la pagina stampata (381 blocchi: tipi, rettangoli, ordini; mai testo), metro di copertura
 d'area (trovato/confuso/perso/inventato) e tau d'ordine. Tutti i motori in `sandbox-exec` solo-localhost con sonda: **zero byte esterni**.
 
@@ -3071,7 +3075,7 @@ precedenti come `letture/base_fin2_<gen>` (build 49) ed `estrazioni/base_2026100
 `prom`, HEAD `32e3140`): doppia rete exit 0, letture identiche 52/52 su entrambe le generazioni (0 segmenti cambiati), v23
 identico senza «diverso atteso», scarto 26.5 → 27 1,40 %, parole fuori lessico nuove 0/0. **Rete sulle annotazioni ROSSA** (exit
 1), solo nella prova al contrario «orfana», identica sulle due generazioni: col campione sintetico nuovo, che comprende i titoli
-del giro, togliendo apposta il contenuto annotato 2 segnalibri (DPC 2020, ricollocati per contenimento) e 3 citazioni (DeJure
+del giro, togliendo apposta il contenuto annotato 2 segnalibri (DPC v29, ricollocati per contenimento) e 3 citazioni (DeJure
 MM 1, ST+MM 2) vengono ricollocati invece di restare orfani, perché il testo del titolo si ripete nel corpo (il titolo di massima
 è anche la prima frase della massima). È il rischio dichiarato in `ANCORE_ANNOTAZIONI.md` § 7, ora esercitato. I confronti reali
 restano verdi: catena 3.081/3.081 (iOS 27) e 3.068/3.068 (26.5) senza orfani, altra generazione e catena b44 a 0 sbagliate.
@@ -3178,8 +3182,8 @@ ancore per contenuto non esistono** (progetto § 2). **Note TestFlight**: `fastl
 senza; `changelog:` + attesa del processing; lane `note_tester` di prova.
 
 **Residui e prossimi passi.** (a) Ancore per contenuto (impronta del segmento) + rete sulle annotazioni sui 52 volumi, prima
-dell'offerta; (b) testatine fuse da PDFKit con la prima riga di corpo (> 90, 27) e il piè «Pag.» di v24 fuso con l'ultima riga di corpo (26.5, 43 segmenti) restano letti: dipendono da A.5; (c) Lezioni
-storia 68 e v17-v20 con HEADING_4 contate «lette» = limite del metro (testatina = titolo del paragrafo nella stessa pagina);
+dell'offerta; (b) testatine fuse da PDFKit con la prima riga di corpo (> 90, 27) e il piè «Pag.» di v24 fuso con l'ultima riga di corpo (26.5, 43 segmenti) restano letti: dipendono da A.5; (c) v16
+68 e v17-v20 con HEADING_4 contate «lette» = limite del metro (testatina = titolo del paragrafo nella stessa pagina);
 (d) promuovere le basi del laboratorio alla fotografia `testatine5` dopo l'accettazione del maintainer; (e) folii romani non
 misurati.
 
@@ -3189,7 +3193,7 @@ Riferimento completo: `docs/GENERAZIONI_LETTORE.md`; referto del giro in `~/Deve
 **Decisione del maintainer applicata:** le reti hanno doppio riferimento, **iOS 27 principale, iOS 26.5 secondario**;
 comando unico `app/ios/scripts/rete_generazioni.sh <etichetta>` (cattura sui due simulatori ~5 min/generazione, runner a
 HEAD, parità per generazione e fra generazioni, v23 per generazione, oracolo sulle parole con lettere).
-**Giudizio contro la pagina** delle 5.396 differenze 26.5→27 (2,34 %): la 27 dice il vero su titoli di Istituzioni (+34
+**Giudizio contro la pagina** delle 5.396 differenze 26.5→27 (2,34 %): la 27 dice il vero su titoli di v15 (+34
 veri), articoli CC (+4), note (−5 false), indice v26 (ora escluso come da progetto), ordine dei sommari numerati; la 27 è
 peggiore su 19 falsi «Pag. N» di v24 (difetto preesistente), 4 intestazioni vuote U+FFFC (segnaposto d'immagine) e le
 parole incollate di v27 (441). **Diagnosi**: PDFKit 27 ignora il `Tc` quando lo spazio nasce dal solo tracking InDesign
@@ -3258,13 +3262,13 @@ taglia ≥ 1,12 × corpo, colore, o grassetto ≥ 1,04 — grassetto che PDFKit 
 dispense (monotipografiche) il titolo non è mai candidato e la pagina diventa un solo blocco: **0/186** titoli
 Pages/Word. Sui manuali il titolo di paragrafo sta a +4…+9% del corpo: **0%** sotto la soglia (v52 0/52,
 v51 0/72, DPC «N.M.» 0/44, v17-v20/v26/v36/v38 ~0%); «buoni» solo i volumi con
-foglia su misura (Estratto, Lezioni §) o grassetto conservato (v27). L'informazione utile (stacco, riga
+foglia su misura (v13, v16 §) o grassetto conservato (v27). L'informazione utile (stacco, riga
 corta senza punto, numerazione «N.»/«N.M.» + delta di taglia) arriva intatta dall'estrazione. Cancello
 Giappichelli: DPC e v52 ne sono fuori (geometria; producer riscritto da iPad) ma non è la leva — v51 è
 dentro e fa 0/72 (foglia §-only). **Cascata:** le note lunghe si differiscono al prossimo nodo intestazione →
 v52 oggi mediana **37,5 pagine** fra richiamo e nota (≈9.300 parole), 3-4 con i titoli; v19 43→3-4,
 v26 47→2-3. **Salto nota↔testo (§ 7.12): mai costruito** (provato a runtime: sulla nota solo «Aggiungi
-segnalibro»). Abbreviazioni: 919 spezzature false (codici 537, Lezioni 87 «Cons. ‖ Stato»). Proposta n.1:
+segnalibro»). Abbreviazioni: 919 spezzature false (codici 537, v16 87 «Cons. ‖ Stato»). Proposta n.1:
 canale «titolo numerato + taglia ≥ 1,03 × corpo» nel tronco (richiamo stimato ~100%, precisione ~100% sulle
 pagine di corpo).
 
@@ -3288,9 +3292,9 @@ solo rumore (AppIntents, `ld` XCTest 17.0 nei bundle di test) e 3 deprecazioni `
 nessun futuro errore. Confronto di rendering in tre reti che separano compilatore, estrattore e catena:
 **R1** runner Swift 6.4 sulle estrazioni della generazione precedente → `reading.json` e `.doc.json`
 **40/40 identici al byte** a `delta/before_C`; **R2** estrazione PDFKit ricatturata su iOS 26.5
-(v23, Estratto, due codici, v19) **5/5 identica** in forma canonica; **R3** dump di lettura
+(v23, v13, due codici, v19) **5/5 identica** in forma canonica; **R3** dump di lettura
 dell'app sul simulatore **5/5 identico** alla replica host sulle estrazioni vecchie. Il freeze storico
-dell'Estratto `c0e9877…` non è riproducibile perché **superato per decisione** (cambio di regime del
+di v13 `c0e9877…` non è riproducibile perché **superato per decisione** (cambio di regime del
 14 luglio); il riferimento operativo è la fotografia di HEAD, identica. Catena di rilascio in piedi:
 credenziali in `~/Developer/private_keys/` (non `~/private_keys`), certificato e profilo match validi
 fino al 2027-05-30, repo certs raggiungibile, fastlane avviabile.
@@ -3305,7 +3309,7 @@ pertinente solo in minima parte (2 `UIScreen.main` in `ContinuousReadingView`), 
 
 ---
 
-## ▶ STATO — Consolidamento in main (build 39/40 + lezioni) + cambio di regime Estratto — 2026-07-14
+## ▶ STATO — Consolidamento in main (build 39/40 + lezioni) + cambio di regime di v13 — 2026-07-14
 
 **Consolidamento (Tempo 1).** Tre branch mergiati in `main` nell'ordine: `feature/visual-accessibility`
 (build 39, accessibilità visiva) → `feature/accessibility-conformance` (build 40, aree scoperte:
@@ -3337,20 +3341,20 @@ pulite». Un giro futuro che veda **più di 9 rilievi, o rilievi di tipo diverso
 = un problema **nuovo e vero** da guardare. (Nessuna modifica all'audit fatta ora, per non toccare la
 UI di accessibilità appena consolidata.)
 
-**Cambio di regime Estratto (Tempo 2).** Il freeze byte-identico dell'Estratto (sha256 `c0e9877…`)
-**cessa di essere un divieto e diventa una misura**: proteggeva un rendering NOTO, non BUONO (l'Estratto
+**Cambio di regime di v13 (Tempo 2).** Il freeze byte-identico di v13 (sha256 `c0e9877…`)
+**cessa di essere un divieto e diventa una misura**: proteggeva un rendering NOTO, non BUONO (v13
 ha difetti reali — molti titoli spezzati in due → doppie voci-fantasma nella navigazione per
 intestazioni). Nuovo metro: **gamba meccanica** irrinunciabile (reti α/β/C: lettere(LETTO) ⊆
 lettere(ESTRATTO), parità estrazione-vs-PDF vero — la fedeltà non si tratta) + **gamba semantica**
 (giudizio di senso sul rendering reso, via Simulator/ispezione). Fotografia di base del rendering
-catturata su tutto il corpus come baseline di delta (Tempo 2 di questo giro). L'Estratto è ora un caso di studio come gli altri;
+catturata su tutto il corpus come baseline di delta (Tempo 2 di questo giro). Il volume v13 è ora un caso di studio come gli altri;
 i suoi titoli spezzati sono un **bersaglio** da riparare, non una condizione da preservare.
 
 **Fronte nuova architettura (Tempo 3) — ACQUISITE in main** (2026-07-14 sera, FF-merge del branch
-`feat/classification-phenomena`, HEAD `bc143f4`; branch cancellato). **Nuovo baseline Estratto:** i
+`feat/classification-phenomena`, HEAD `bc143f4`; branch cancellato). **Nuovo baseline di v13:** i
 titoli di capitolo fusi (HEADING_2 −4, "CAPITOLO I LA NOZIONE…") sono l'**impronta di rendering
-aggiornata** dell'Estratto — un miglioramento voluto, NON una regressione; il freeze byte-identico
-build-19 (`c0e9877…`) è superato per l'Estratto (vedi cambio di regime, Tempo 2). Due capacità
+aggiornata** di v13 — un miglioramento voluto, NON una regressione; il freeze byte-identico
+build-19 (`c0e9877…`) è superato per v13 (vedi cambio di regime, Tempo 2). Due capacità
 per-fenomeno introdotte, ciascuna con la sua rete
 di delta (dump di lettura before/after su 18 volumi ri-resi: tutti i portatori di LETTERATURA +
 controlli; codici e volumi senza LETTERATURA provabilmente non toccati). Fedeltà: rete A (0
@@ -3361,7 +3365,7 @@ lettere perse) + rete C (0 fabbricate) ovunque.
 bibliografia; applicata a entrambi i rami (la guardia di prosa-discorsiva resta confinata al ramo
 particella perché ambigua coi sottotitoli dei libri, es. "Il fondo rustico. Storia e teoria", titolo inventato della stessa forma).
 DELTA: cambia SOLO v19, −4 LETTERATURA→NOTE (le 4 note discorsive con rinvio
-interno); Lezioni 97 voci INTATTE; ogni altro volume byte-identico. Chiude il difetto del
+interno); v16 97 voci INTATTE; ogni altro volume byte-identico. Chiude il difetto del
 rilevatore universale di bibliografia. Giudizio semantico: le 4 prendevano l'earcon "bibliografia"
 sbagliato → ora lette come note. (Residuo onesto: le note-contenuto SENZA rinvio interno restano
 LETTERATURA — es. v19 nota #1, lista citazionale con glue "Con riferimento a…, v." —
@@ -3369,19 +3373,19 @@ sono in larga parte bibliografia e l'earcon è difendibile; il caso pienamente a
 contenuto è la grande capacità rinviata.)
 (2) **Capacità di-VOLUME (firma-di-formato `isEstrattoChrome`) — fusione "CAPITOLO N" + titolo**
 (commit `2c6c689`, `GenericPlugin.swift` `recognizeEstrattoTitles`): i titoli di capitolo
-dell'Estratto erano spezzati in due HEADING_2 (marcatore + titolo) → doppie voci-fantasma nella
+di v13 erano spezzati in due HEADING_2 (marcatore + titolo) → doppie voci-fantasma nella
 navigazione. Ora fusi in un solo HEADING_2 ("CAPITOLO I LA NOZIONE…"). Fusione DENTRO pageItems →
-zip item↔nodo 1:1, stat di aggancio note IDENTICHE. DELTA: cambia SOLO l'Estratto (HEADING_2 −4,
+zip item↔nodo 1:1, stat di aggancio note IDENTICHE. DELTA: cambia SOLO v13 (HEADING_2 −4,
 segs 2740→2736, rete A/C = 0); ogni altro volume byte-identico. Chiude il bersaglio dei titoli
-spezzati dell'Estratto.
+spezzati di v13.
 **Nocciolo duro nota-vs-bibliografia — MISURATO (Tempo A, 2026-07-14 sera), esito "no motivato".**
 Vedi `docs/ANALYSIS_NOTA_VS_BIBLIOGRAFIA.md`. Nessun discriminatore regge oltre a `BIBLIO_INTERNAL_XREF`
 (già in produzione). Fatto strutturale: **0 note non-numerate di forma bibliografica restano NOTE**
 sugli 8 manuali → nessuna bibliografia genuina è "persa"; le note dei manuali che portano
 riferimenti sono note NUMERATE (apparato, correttamente NOTE) e sono per lo più MISTE (tema+riferimenti,
 citazione+annotazione). Candidati bocciati con numeri: verbi naive degradano **40/140 voci gold**
-(omografo "Stato"); verbi d'azione raffinati degradano ≥1 voce genuina (Estratto CAPACCIOLI-list) per
-curarne ~1; promozione per "forma bibliografica" (203 v19 + 114 Estratto) scambia contenuto per
+(omografo "Stato"); verbi d'azione raffinati degradano ≥1 voce genuina (v13, [lista bibliografica con un cognome per etichetta]) per
+curarne ~1; promozione per "forma bibliografica" (203 v19 + 114 v13) scambia contenuto per
 bibliografia in massa (ispezione semantica del campione). La distinzione è un **continuo**, non un
 confine netto. Cosa servirebbe: un segnale non-testuale (tipografia, via l'estrattore CGPDF a basso
 livello — [[debt-lowlevel-font-extraction]]) che però aiuterebbe solo il caso già gestito; oppure
@@ -3398,13 +3402,13 @@ niente leader puntinato, lunghezza di un titolo; re-àncora all'ultima riga per 
 **Metodo:** dump geometria diagnostico dei 40 volumi (test `headingGeomDump`, additivo) → calibrazione
 dei predicati → ispezione semantica di OGNI coppia fusa sui volumi del maintainer + v27 (74) →
 **zero titoli distinti fusi** (regola d'oro: mai inghiottire un punto di navigazione). **Rete di delta**
-(before=main / after): navigazione = esattamente −#fusioni per volume (Lezioni −12, v19 −10,
-v27 −74, v24 −27, v36 −20, v14 −10, Compendio −8, v23 −5, v26 −4,
-v30 −4, Estratto −1 [titolo-libro; i titoli-capitolo già fusi non regrediti]); **rete A/C = 0**
+(before=main / after): navigazione = esattamente −#fusioni per volume (v16 −12, v19 −10,
+v27 −74, v24 −27, v36 −20, v14 −10, v06 −8, v23 −5, v26 −4,
+v30 −4, v13 −1 [titolo-libro; i titoli-capitolo già fusi non regrediti]); **rete A/C = 0**
 e **nessun testo di titolo perso** ovunque; **Rivista DPC 575→575 ESCLUSA** (abstract classificati
-heading dal size-only → falsi-positivi non provabili zero, gated `isRivistaDpc`); controllo Appunti
-byte-identico. Assorbe come caso generale la fusione capitolo dell'Estratto (resta, gated). +16 test
-HeadingFusionTests; ScaboCore 573/573. Ascolta di diverso: navigare per intestazioni su Lezioni/
+heading dal size-only → falsi-positivi non provabili zero, gated `isRivistaDpc`); controllo su uno degli appunti
+byte-identico. Assorbe come caso generale la fusione capitolo di v13 (resta, gated). +16 test
+HeadingFusionTests; ScaboCore 573/573. Ascolta di diverso: navigare per intestazioni su v16/
 v17-v20 e sentire i titoli **interi** invece che spezzati in due. → **TestFlight build 41** (2026-07-14, UPLOAD SUCCEEDED, Delivery UUID acb7a1df-1ce2-486e-a9e1-d2ac6b3bacfc; branch feat/heading-fusion → poi confluito in `main` e chiuso il 2026-08-07 dopo collaudo su dispositivo del maintainer).
 
 **Contatore di pagina RIPARATO ALLA RADICE + fusione titoli estesa (2026-07-18, branch
@@ -3417,11 +3421,11 @@ confronta l'indicatore con la pagina su cui il testo è DAVVERO stampato — ver
 dall'estrazione PDFKit, nessun oracolo esterno.
 (a) **RADICE**: la pagina era un dato del NODO. Nel flusso un paragrafo viene ricucito attraverso il
 salto pagina e poi affettato in blocchi `node_X#k`: ogni fetta ereditava la pagina della TESTA, così
-l'indicatore restava indietro di tutte le pagine attraversate. PRIMA: Lezioni **18% esatti**, errore
-medio 2,4 pagine, **max 12**; v14 74%, v19 73%, Estratto 77%. Ora
+l'indicatore restava indietro di tutte le pagine attraversate. PRIMA: v16 **18% esatti**, errore
+medio 2,4 pagine, **max 12**; v14 74%, v19 73%, v13 77%. Ora
 `ContentSegment.sourcePage` porta la pagina sul SEGMENTO e la provenienza attraversa ricucitura e
 affettatura (ogni blocco dichiara la pagina su cui COMINCIA). DOPO: v14 **100%**,
-Lezioni/v19/Estratto **99%**, errore **max 1 pagina**.
+v16/v19/v13 **99%**, errore **max 1 pagina**.
 (b) L'indicatore era **spento per difetto**: il toggle "pagine del file originale" nacque come
 aggiunta accanto alla pagina di visualizzazione, che l'Opzione A ha eliminato — restava a governare
 l'UNICO indicatore, spento. Ora acceso per difetto, spegnibile.
@@ -3437,7 +3441,7 @@ che conta: formato superato o corrotto → rielaborazione, MAI un crash.
 **Casi limite**: AKN inerte (nessuna pagina fisica, `sourcePageCount=0`); split invariato (ogni metà
 aggiorna sul proprio fuoco/scroll); dopo salto a segnalibro/intestazione il fuoco è in vista e vince;
 cambio dimensione testo e rotazione già coperti da `onPaginationChanged`. Le **retrocessioni** di
-pagina aumentano (Estratto 51→102) e sono CORRETTE: una nota differita porta la pagina su cui è
+pagina aumentano (v13 51→102) e sono CORRETTE: una nota differita porta la pagina su cui è
 stampata, che precede il punto in cui viene riletta.
 
 *Questione 2 — v14 poco affinato.* Prima cosa esclusa: **la fusione
@@ -3448,7 +3452,7 @@ sinistra, continuazione rientrata di 14,2pt costanti), forma che né l'allineame
 né quello al centro (±8pt) riconoscono. Sei titoli restavano in due tronconi, tre **tagliati a metà
 parola**. Aggiunti due modi di allineamento: rientro sporgente (tetto stretto 20pt) e parola spezzata
 dal trattino con ripresa in minuscolo (segnale più forte di qualunque geometria). **Rete di delta sui
-40 volumi**: 7 fusioni nuove in tutto, tutte guardate — v14 −5, v01-v02 −1
+40 volumi**: 7 fusioni nuove in tutto, tutte guardate — v14 −5, v01/v02 −1
 ("…delle de-"+"libere assembleari"), v27 −1 ("…del colle-"+"gio sindacale"); ogni altro volume
 byte-identico, Rivista DPC ancora esclusa. Rete A titoli 0/40 volumi alterati; rete C su 8 volumi 0
 lettere fabbricate.
@@ -3480,7 +3484,7 @@ NON-DIFETTO documentato** — su pagina la tabella è a 9,0 pt come le didascali
 ogni promozione per taglia trascinerebbe le didascalie a BODY e rifarebbe la rottura della
 ricucitura del paragrafo; il muto è la resa deterministica giusta, il ruolo pieno resta alla
 corsia officina (INBOX § D.6-septies). **Voce 2 (false note numeriche, INBOX D.6-quater): CHIUSA**
-(commit `2c4b356`) — censimento 1146 candidati; archeologia: il gate all'Estratto era confinamento
+(commit `2c4b356`) — censimento 1146 candidati; archeologia: il gate a v13 era confinamento
 prudenziale senza misura (2bd48b1); estensione nella forma più stretta dopo che la delta ha
 intercettato DUE regressioni e le ha curate: (a) sui CODICI l'apparato note a due colonne è
 interfogliato riga-per-riga già nell'estrazione e la ricucitura fabbricava parole («magdificato»)
@@ -3534,7 +3538,7 @@ silenziosa); caso 5 CP via officina (alfabeto monotono, sotto-voci nel segmento 
 0 false «Nota.», 24 cifre recuperate, navigazione identica 5622 ARTICLE_HEADER); caso 6 DPC
 identico byte-per-byte. **Reperto preesistente scoperto dal giudizio:** over-split numerico su
 v34 («137 sgg.» della nota 13 → falso footnote «137» con «Nota.», preesistente — il salvataggio
-same-page esiste ma è Estratto-gated: INBOX § D.6-quater). INBOX aggiornata: D.6-ter CHIUSA
+same-page esiste ma è v13-gated: INBOX § D.6-quater). INBOX aggiornata: D.6-ter CHIUSA
 (capacità simbolo), C.3 chiusa per Cortina, nuove D.6-quater (over-split) e D.6-quinquies
 (estensione soppressione alle altre famiglie, da misurare — sull'indice CP risolverebbe on-device
 le 267 false «Nota.»). Buste rigenerate (6: v34 e DPC a versione unica, v36 e CP
@@ -3614,7 +3618,7 @@ maintainer), o il solo confronto dei dump in officina. **Casella di posta consol
 **`docs/ULTRAFOCUS_INBOX.md`**: tutte le voci rimandate all'officina con misura e strato; la somma
 dice che il carico è **quasi interamente strutturale nel frutto** (anche bibliografia-vs-nota:
 giudizio semantico Mac-side, frutto = etichetta content-free); il testuale genuino è confinato a un
-volume OCR (EdD L'azienda) e alla riscrittura mai richiesta → l'inclinazione registrata è partire
+volume OCR (EdD v11) e alla riscrittura mai richiesta → l'inclinazione registrata è partire
 solo-strutturale (corsia 1), corsia 2 in riserva; la decisione resta al maintainer. Fatti esterni
 riverificati su fonti primarie (Parte V.5): Surya 0.22.1 con soglia $5M invariata (nuova clausola
 non-compete nei pesi, irrilevante per noi); docling 2.118.1 MIT (layout Heron/RT-DETRv2);
@@ -3632,7 +3636,7 @@ inseguendo il marginale; nel dubbio archivia. Nessun codice toccato (suite 557/5
 = pipeline-note condivisa (largo) + testo tutto letto (beneficio scarso) + "(N)" ambiguo → archivia;
 (3) **furniture/testatine** = **0 residuo reale** (filtro header-like), il rilevatore funziona → non-difetto;
 (4) **titoli spezzati in due** (heading adiacenti stesso livello) = corpus-wide (Rivista 342, v27 163,
-Lezioni 12, v17-v20 da 9 a 12) e difetto REALE di navigazione, ma la fusione sicura richiede posizione+stile
+v16 12, v17-v20 da 9 a 12) e difetto REALE di navigazione, ma la fusione sicura richiede posizione+stile
 + validazione su 40 volumi (zona larga/esito da provare) → **archiviato come candidato meccanico n.1 per
 un giro dedicato** (macchina `consolidateAdjacentHeadings` posizionale dentro `pageItems`); (5) Giappichelli
 fuori-gate = beneficio nullo (foglie §-specifiche, quei volumi senza §); (6) **MARGINAL_GLOSS** esclusi
@@ -3646,7 +3650,7 @@ il beneficio pratico dell'inclusione è ~nullo (v36/v39 byte-identici nella rete
 delta); ciò che serve loro è la capacità nota-vs-contenuto, non le foglie §. (b) La grande capacità
 **nota-vs-contenuto** (hard core, migliaia di blocchi cross-famiglia): un discriminatore regex
 pulito non separa "biblio con sottotitolo" da "nota-contenuto con citazioni" (la prosa-discorsiva
-demoterebbe 20 voci genuine di Lezioni); serve un segnale più forte (lessico di verbi finiti, o una
+demoterebbe 20 voci genuine di v16); serve un segnale più forte (lessico di verbi finiti, o una
 misura di densità-citazioni-vs-prosa) — capacità dedicata di un giro futuro. ScaboCore 557/557.
 
 ---
@@ -3676,7 +3680,7 @@ plugin**, **parità 13/13 byte-per-byte** contro i baseline Python N-* (BEN_FORM
 modifiche, container promulgativi, headless-first-paragraph). (B, `fbf6ab2`) rifinitura AKN-scoped su
 `[ContentSegment]` — i tre attriti del gate: note-mostro frazionate ≤ viewport §10.6 con earcon una
 volta per nota logica, numero-comma isolato accorpato, doppio "Modifica." eliminato; **non tocca
-`buildBaseSegments`** → Estratto byte-identico per costruzione. (C, `a99c3ba`) import e persistenza di
+`buildBaseSegments`** → v13 byte-identico per costruzione. (C, `a99c3ba`) import e persistenza di
 prima classe: picker accetta `.xml` accanto a `.pdf`, dispatch sul formato verso orchestratore
 **parallelo** `AknDocumentProcessor` (riusa la schermata di avanzamento, **non ramifica** il flusso
 PDF), archivio generico della sorgente (`Archive/<id>.xml`), campo additivo `ArchivedDocument.
@@ -3696,7 +3700,7 @@ riferimento", non blocca la lettura), un **campo di formato esplicito** per i fi
 
 **Confine PDF vs normativo (il firewall, rispettato).** Intoccati: `PdfKitExtractor`, i plugin,
 `buildDocumentFromPdf`, la classificazione visiva; a valle l'arco del peso, la reading view a finestra,
-lo split, i segnalibri/sottolineature e l'**Estratto blindato** (baseline byte-identica). Il percorso
+lo split, i segnalibri/sottolineature e **v13 blindato** (baseline byte-identica). Il percorso
 normativo vive in **file nuovi** e confluisce solo su `ScabopdfDocument`. Suite verde (ScaboCore 519).
 
 **Stato branch (verificato sui commit 2026-07-09).** `main` = `origin/main`, working tree pulito,
@@ -3712,7 +3716,7 @@ TestFlight* (installazione senza Modalità sviluppo): stesso codice app della 35
 
 ## ▶ STATO — Strumenti di studio del reader (segnalibri, tag, sottolineature) + split screen + persistenza/focus → build 24-29 su TestFlight — 2026-07-01/02
 
-Sette build di Layer 2 sopra la Consultazione Rapida (build 20). Prima il **cerotto memoria** della saga crash (build 21-23), poi gli **strumenti di studio** (§5 segnalibri/tag build 24-25, §6 sottolineature build 25), lo **split screen** (§11 build 26, **parcheggiato**), e tre giri di **fix persistenza/focus** (build 27-29). Tutto **additivo**: il flusso di Lettura Continua e l'Estratto restano byte-identici a livello segmenti (**nessun file-pipeline toccato** in nessuna build — `git diff --name-only` filtrato vuoto ogni giro; `accessibilityLabel`/`spokenText` mai alterati).
+Sette build di Layer 2 sopra la Consultazione Rapida (build 20). Prima il **cerotto memoria** della saga crash (build 21-23), poi gli **strumenti di studio** (§5 segnalibri/tag build 24-25, §6 sottolineature build 25), lo **split screen** (§11 build 26, **parcheggiato**), e tre giri di **fix persistenza/focus** (build 27-29). Tutto **additivo**: il flusso di Lettura Continua e v13 restano byte-identici a livello segmenti (**nessun file-pipeline toccato** in nessuna build — `git diff --name-only` filtrato vuoto ogni giro; `accessibilityLabel`/`spokenText` mai alterati).
 
 **Saga crash apertura → memoria (build 21-23).** La build 20 (Consultazione Rapida) crashava all'apertura: (21, `b81b508`) cache retrocompatibile, niente rielaborazione forzata; (22, `e4069e3`) avvio sempre su Home + apertura robusta (due crash secchi); (23, `9ee43de`) il **Codice civile** (2697 pp → ~47k segmenti = **~47k UILabel vivi** — uno per segmento perché lo swipe integrale VoiceOver li richiede tutti nell'array piatto §2.2, picco ~865 MB) espelleva l'app → apertura **alleggerita a granularità grossa** gated >1500 pp (−~40% sul picco). **Tampone, non struttura**: la radice — il render di ~47.000 elementi VoiceOver vivi — resta aperta ed è il **prossimo arco di lavoro** (sotto).
 
@@ -3737,7 +3741,7 @@ Sette build di Layer 2 sopra la Consultazione Rapida (build 20). Prima il **cero
 Chiusura del modulo codici: la **vista nativa** della Consultazione Rapida (§8) + i debiti di
 struttura. Approccio (direzione del maintainer): la vista si COSTRUISCE al meglio per VoiceOver e
 si manda a build; il collaudo all'orecchio sul device lo fa il maintainer — costruire non è
-"alla cieca", è il passo perché esista qualcosa da collaudare. **Estratto byte-identico** al
+"alla cieca", è il passo perché esista qualcosa da collaudare. **v13 byte-identico** al
 freeze build-19 (sha `c0e9877…`); **Lettura Continua invariata su ogni documento** (rete B verde).
 
 **La vista (`QuickConsultView.swift`).** Albero collassabile su `UITableView`: ogni riga visibile è
@@ -3755,7 +3759,7 @@ l'interfaccia.
 **Selettore (§3.4) + default invariato.** `LayoutId.quick` aggiunto al menù del selettore accanto
 a Lettura Continua e Dottrina Inline, **abilitato dove c'è gerarchia** (`quickConsultAvailable`:
 ≥2 radici o annidatura), **disabilitato con motivo** ("non disponibile (nessuna gerarchia)") dove
-no — come Dottrina Inline. **Default sempre Lettura Continua**: l'Estratto e ogni documento si
+no — come Dottrina Inline. **Default sempre Lettura Continua**: v13 e ogni documento si
 aprono identici a prima; Rapida è scelta esplicita.
 
 **Toolbar §8.5.** In Rapida compaiono in barra (al posto dell'indicatore-pagina, §8.4): **Reset
@@ -3778,8 +3782,8 @@ intricato — i divisori penale non sono incollati a fine-body come nel civile; 
 10 completo). Entrambi annotati come residui a basso impatto.
 
 **Reti (banco iPad reale).** Rete A: **0 tipi del tutto assenti** su entrambi i codici (front-matter
-demotion preserva il testo; net token invariato). Rete B: **Estratto byte-identico** al freeze + 4
-controlli byte-identici (v23, v30, v26, Appunti) → vista + filtro + plumbing CONFINATI
+demotion preserva il testo; net token invariato). Rete B: **v13 byte-identico** al freeze + 4
+controlli byte-identici (v23, v30, v26 e uno degli appunti) → vista + filtro + plumbing CONFINATI
 (gated isCodici / additivi), Lettura Continua invariata ovunque. Struttura: civile LIBRO 10 / TITOLO
 303 / CAPO 716 / SEZIONE 443 / ARTICOLO 7887; penale 4/244/532/70/5622. Test: ScaboCore **442** (+10
 modello albero), app **74** suite completa + **30** layout (di cui 3 nuovi quick: disponibilità,
@@ -3796,7 +3800,7 @@ riviste. Collaudo della vista albero + accessibilità VoiceOver sul device = pas
 Apertura del giro dedicato a Consultazione Rapida (§8 LAYER2_PRODUCT_DECISIONS). Decisione
 utente: albero a **5 livelli pieni e annidati** LIBRO→TITOLO→CAPO→SEZIONE→ARTICOLO. Questo giro
 posa **la base di struttura (le 3 rifiniture) + il modello-dati dell'albero**; la vista nativa è
-il pezzo successivo. **Estratto byte-identico** al freeze build-19 (sha `c0e9877…`). **Lettura
+il pezzo successivo. **v13 byte-identico** al freeze build-19 (sha `c0e9877…`). **Lettura
 Continua invariata su ogni non-codice** (byte-identico).
 
 **Rifinitura 1 — radice LIBRO.** Il LIBRO non ha forma-intestazione pulita: la forma romana
@@ -3826,8 +3830,8 @@ intervallo-pagine, `contentIds` per l'espansione foglia) + `quickConsultSummaryL
 §8.3 «CAPO III - …, articoli da 1218 a 1229, pagine da 287 a 295»). 7 test puri.
 
 **Reti.** Rete A: **0 tipi del tutto assenti** su entrambi i codici (split LIBRO + fusione TITOLO
-preservano il testo). Rete B: **Estratto byte-identico** + 4 controlli byte-identici (v23,
-v30, v26, Appunti) → tutto CONFINATO (gated isCodici). Test ScaboCore **442** (+7 modello).
+preservano il testo). Rete B: **v13 byte-identico** + 4 controlli byte-identici (v23,
+v30, v26 e uno degli appunti) → tutto CONFINATO (gated isCodici). Test ScaboCore **442** (+7 modello).
 Schema invariato 0.7.0 (ARTICLE_HEADER già nell'enum).
 
 **Dove mi fermo (punto coerente).** La **vista nativa** (albero collassabile a tendine, toolbar
@@ -3844,7 +3848,7 @@ la vista è il **prossimo giro**. Debiti annotati: LIBRO penale parziale; ~6-8 H
 ## ▶ STATO — Ramo Codici on-device, foglie 2-3: gerarchia + furniture testatine (disegnate insieme) — 2026-06-30 (PUSH, niente build)
 
 Le due foglie strutturali dei codici, disegnate insieme perché condividono il confine
-testatina-vs-intestazione. Niente build. **Estratto byte-identico** al freeze build-19 (sha
+testatina-vs-intestazione. Niente build. **v13 byte-identico** al freeze build-19 (sha
 `c0e9877279dc5977a1cbb844d366b937b864dd315565099ac81a74b7be0eaedd`).
 
 **Mappatura fresca (lines.json PDFKit reale) — il confine è netto per FORMA + posizione.** Le
@@ -3875,7 +3879,7 @@ top-band-guard protegge anche il raro TITOLO-dash mid-page).
 H4(articoli)=7887; PENALE 244/510/92/5622; **falsi-heading «ARTT.» 267 → 0** (rotore pulito); **0
 perdita di contenuto reale** (token totali −3968 = solo testatine; tipi del tutto assenti = 3-6, e
 sono garbage di de-sillabazione «dicapo»=«di»+«capo» RISOLTI dallo split strutturale, un
-miglioramento). Rete B: **Estratto byte-identico** al freeze + 3 controlli byte-identici (v23,
+miglioramento). Rete B: **v13 byte-identico** al freeze + 3 controlli byte-identici (v23,
 v30, v26); ogni non-codice invariato (gated). Test: ScaboCore **433** (+ test gerarchia/
 furniture). Schema invariato 0.7.0.
 
@@ -3905,9 +3909,9 @@ suo, che apre con quelle due-tre rifiniture di struttura e poi costruisce l'albe
 ## ▶ STATO — Ramo Codici on-device, foglia 1: navigabilità per articolo (HEADING_4) — 2026-06-30 (PUSH, niente build)
 
 Primo ramo **Codici** (codici legali tascabili Giuffrè PDFsharp 357×547). Mappatura fresca + foglia
-1 nello stesso giro. Niente build. **Estratto byte-identico** al freeze build-19 (sha
+1 nello stesso giro. Niente build. **v13 byte-identico** al freeze build-19 (sha
 `c0e9877279dc5977a1cbb844d366b937b864dd315565099ac81a74b7be0eaedd`). Gate `isCodici` = geometria
-357×547 + producer PDFsharp + corpo≈7.5 — firma univoca, **lontanissima dall'Estratto**
+357×547 + producer PDFsharp + corpo≈7.5 — firma univoca, **lontanissima da v13**
 (Acrobat/Times/483×684): un ramo Codici gated non può sfiorarlo per costruzione.
 
 **Mappatura — due ipotesi ribaltate dai dati.** (1) **L'ordine di lettura NON è rotto.** I codici
@@ -3939,8 +3943,8 @@ estrazione**.
 **Le due reti (banco iPad reale).** Rete A: **HEADING_4 0 → 7887 (civile) / 5622 (penale)** —
 ~13.500 articoli ora navigabili, precisione ~100% (campioni tutti articoli veri, rubrica intera);
 **0 contenuto perso** (token letti +13/+40); rubrica troncata a capo **22% → 0%** dopo il merge
-multi-riga. Rete B: **Estratto byte-identico** al freeze + **7 controlli byte-identici** (v23,
-v26, v30, v17-v20, v27, Appunti, DeJure); DPC e ogni non-codice invariati per
+multi-riga. Rete B: **v13 byte-identico** al freeze + **7 controlli byte-identici** (v23,
+v26, v30, v17-v20, v27, uno degli appunti, DeJure); DPC e ogni non-codice invariati per
 costruzione (gated `isCodici`). Test: ScaboCore **429** (+10 `CodiciArticleTests`). Probe diagnostica
 `test_codiciArticleProbe_fromRequest` aggiunta a `RealPdfBenchTests` (misura del segnale, skip senza
 richiesta). Schema invariato 0.7.0 (HEADING_4 esistente; nessun campo/categoria nuovo).
@@ -3959,7 +3963,7 @@ unico su `main`.
 Rifinitura "gratis" del ramo DPC trovata cambiando metodologia: invece dei secchi di
 classificazione, **analisi per frequenza del flusso letto**. Segnale netto e net-A-sicuro per
 costruzione: un testo **letto identico molte volte** è furniture (una frase vera non si ripete
-identica). Su v28 la testatina corrente "In memoriam: Joachim Vogel" era **letta 59
+identica). Su v28 la testatina corrente "In memoriam: [nome di una persona]" era **letta 59
 volte** (sezione memoriale). Sfuggiva ai canali furniture esistenti per design conservativo: il
 position-lock σ è all-or-nothing per norma, e il **titolo omonimo** (la prima comparsa, a metà
 pagina = contenuto, stessa norma) alza σ oltre la soglia → il canale rinuncia per non rischiare
@@ -3970,12 +3974,12 @@ rara fuori-banda (il titolo) resta letta. Net-A sicuro: contenuto unico preserva
 
 **Reti (banco iPad reale).** Rete A: "In memoriam" letto **59→2** (resta il titolo vero); **0
 contenuto unico perso** — i 6 token-tipo che scompaiono sono **frammenti de-sillabati**
-("armoniz"+"zazione"→"armonizzazione", "baciga"+"lupo"→"Bacigalupo", "inte"+"ractions"→
+("armoniz"+"zazione"→"armonizzazione", [un cognome spezzato in due metà], "inte"+"ractions"→
 "interactions"): la testatina stava fra le due metà di pagina e bloccava la fusione cross-page,
 rimuoverla ha **risanato 6 parole spezzate** (parole intere tutte presenti dopo); binding note
 invariato (same-page 1256/871). Effetto collaterale: anche l'etichetta `Sommario` verticale
 ricorrente (×17, già non-letta come glossa) è assorbita dalla furniture (reading-neutral). v29: 0
-token persi. Rete B: Estratto **byte-identico** al freeze build-19 (sha
+token persi. Rete B: v13 **byte-identico** al freeze build-19 (sha
 `c0e9877279dc5977a1cbb844d366b937b864dd315565099ac81a74b7be0eaedd`) + 7 controlli byte-identici al
 baseline build-19 (Generic/user_notes/DeJure). Test: ScaboCore **419** (+4 `RivistaDpcRecoveryTests`).
 
@@ -3987,17 +3991,17 @@ Gated su `isRivistaDpc` (complemento dei canali furniture esistenti, additivo). 
 ## ▶ STATO — Ramo Riviste on-device, foglia 1: recupero apparato-nota DPC (D-RIV-1) — 2026-06-29 (PUSH, niente build)
 
 Prima foglia del **ramo Riviste**, sul difetto serio: l'unica **perdita di contenuto** dei
-materiali staccati dall'Estratto. Niente build TestFlight questo giro (si accumula per il
-collaudo). **Estratto byte-identico** al punto di congelamento build-19 (sha256
+materiali staccati da v13. Niente build TestFlight questo giro (si accumula per il
+collaudo). **v13 byte-identico** al punto di congelamento build-19 (sha256
 `c0e9877279dc5977a1cbb844d366b937b864dd315565099ac81a74b7be0eaedd`) — prova, non assunzione.
 
 **Mappatura fresca (Triple Take + bench reale, prima di costruire).** Riviste = **due rametti
-staccati** su tutti e tre gli assi dall'Estratto (Acrobat Pro 9 / TimesNewRoman / 483×684):
+staccati** su tutti e tre gli assi da v13 (Acrobat Pro 9 / TimesNewRoman / 483×684):
 **(A) Rivista DPC** (Adobe InDesign CC / Adobe PDF Lib 15, **ACaslonPro**, **567×814**, colonna
-singola, apparato note fittissimo regime SMALLER) — 2-2018 (333pp), 4-2020 (232pp); **(B)
+singola, apparato note fittissimo regime SMALLER) — v28 (333pp), v29 (232pp); **(B)
 la rivista di v01-v02** (**itext** + ricucitura pdftk, **BauerBodoni**,
-A4 595×842, offprint d'articolo a una colonna, apparato leggero regime FLAT) — 24236 (19pp),
-28105 (3pp). Verdetti freschi che **smentiscono misure/ipotesi vecchie**: (1) **nessun falso
+A4 595×842, offprint d'articolo a una colonna, apparato leggero regime FLAT) — v01 (19pp),
+v02 (3pp). Verdetti freschi che **smentiscono misure/ipotesi vecchie**: (1) **nessun falso
 "Nota." udibile** sui journal — il cerotto `suppressCollapsedHeadingNoteIntros` lo neutralizza; il
 problema nascosto è l'**opposto** (note vere che spariscono); (2) la geometria DPC **non è "due
 colonne"** (corpo a colonna SINGOLA) — la diagnosi vecchia falsificata dalla misura PyMuPDF reale;
@@ -4008,8 +4012,8 @@ errori di promozione.
 sinistro** (indent-nota x0≈77 < bordo-corpo x0≈154): le note **corte** (x1 < bordo-corpo) cadono a
 sinistra del corpo e il test-glossa size-only le scambia per `MARGINAL_GLOSS` → **escluse dalla
 lettura** (`NON_READ_ROLES`). **Verifica pagina-per-pagina blindata** (metro PyMuPDF, geometria
-certificata): **130 nodi-nota persi sul 2-2018** (di 157 glosse: 130 apparato sotto-corpo + 20
-glosse genuine `Sommario`/bilingui + 7 merge), **90 sul 4-2020** (di 114). Fix-radice **geometrico
+certificata): **130 nodi-nota persi su v28** (di 157 glosse: 130 apparato sotto-corpo + 20
+glosse genuine `Sommario`/bilingui + 7 merge), **90 su v29** (di 114). Fix-radice **geometrico
 e a monte** in `GenericPlugin.pageItems` gated `profile.isRivistaDpc`: una riga taglia-nota **sotto
 il blocco-corpo** è apparato (→ `.note`), non glossa; le glosse genuine stanno **in alto** →
 intoccate. Flag impostato da `estimateProfile` (firma 567×814 univoca + corpo≈10pt) → build e
@@ -4020,18 +4024,18 @@ come DeJure/Cortina/user_notes. Fix gated nel `pageItems` via flag di profilo (m
 `isEstrattoChrome`): **byte-identico ovunque la porta sia falsa**. On-device il font non è
 affidabile (PDFKit→Helvetica) → firma **geometrica**, come Cortina.
 
-**Le due reti (banco iPad reale).** **Rete A** (prova regina): `MARGINAL_GLOSS` **157→21** (2-2018,
-le 21 rimaste tutte genuine: 17 `Sommario` + 4 etichette bilingui) e **114→16** (4-2020); **0
-token-tipo persi** sul 2-2018, 1 sul 4-2020 (`ipo` **fuso** in `ipoapplicazione`, contenuto
-preservato); le note prima perse ora **lette E agganciate** (binding same-page 1151→**1256** sul
-2-2018, 830→**871** sul 4-2020, +146 piazzate al richiamo). **Rete B**: Estratto byte-identico (sha
+**Le due reti (banco iPad reale).** **Rete A** (prova regina): `MARGINAL_GLOSS` **157→21** (v28,
+le 21 rimaste tutte genuine: 17 `Sommario` + 4 etichette bilingui) e **114→16** (v29); **0
+token-tipo persi** su v28, 1 su v29 (`ipo` **fuso** in `ipoapplicazione`, contenuto
+preservato); le note prima perse ora **lette E agganciate** (binding same-page 1151→**1256** su
+v28, 830→**871** su v29, +146 piazzate al richiamo). **Rete B**: v13 byte-identico (sha
 sopra) + 7 controlli byte-identici pre/post (v23, v17, v30, v26, v27 =
-Generic; Appunti = user_notes; DeJure Concause), Cortina invariato (codice non toccato + test).
+Generic; uno degli appunti = user_notes; DeJure v07), Cortina invariato (codice non toccato + test).
 **Test**: ScaboCore **415 verdi** (+7 `RivistaDpcRecoveryTests`), app **71 verdi**.
 
 **Classifica riviste aggiornata (prossimi giri).** ③ recupero note **FATTA**. Restano, rimisurate:
 ① **consolidamento titoli multi-riga** (frammentazione HEADING per riga, tutti e 4 i journal;
-branch-gated alle riviste, **mai al tronco** perché toccherebbe l'Estratto); ② **furniture-testatina
+branch-gated alle riviste, **mai al tronco** perché toccherebbe v13); ② **furniture-testatina
 riviste** (testatine recto/verso "In memoriam: …" che restano in NOTE — silenzioso, non perdita di
 contenuto; falsi-"Nota." strutturali residui 22/38); ④ masthead/bibliografia offprint (v01-v02);
 ⑤ binding FLAT offprint (tripletta). Fermato a UNA foglia per disciplina: è l'unica perdita di
@@ -4045,23 +4049,23 @@ profilo è interno, non nel contratto). Commit unico su `main`.
 
 ## ▶ STATO — UI Layer 2 + ramo DeJure on-device + Dottrina Inline → build 15-19 su TestFlight — 2026-06-28/29 (SPEDITE)
 
-Cinque build di Layer 2 sopra la baseline congelata dell'Estratto, in due blocchi: **UI dell'app** (build 15-17) e **ramo DeJure + layout Dottrina Inline** (build 18-19). Tutto **additivo**: il flusso di Lettura Continua resta byte-identico a livello segmenti su ogni documento (verificato col bench reale, JSON canonico), e l'**Estratto** — Acrobat, non DeJure — resta intatto per costruzione.
+Cinque build di Layer 2 sopra la baseline congelata di v13, in due blocchi: **UI dell'app** (build 15-17) e **ramo DeJure + layout Dottrina Inline** (build 18-19). Tutto **additivo**: il flusso di Lettura Continua resta byte-identico a livello segmenti su ogni documento (verificato col bench reale, JSON canonico), e **v13** — Acrobat, non DeJure — resta intatto per costruzione.
 
 **Build 15** (`7cce6a2`, Delivery UUID `1bd3acdf-…`): prima sessione UI. Navigazione a tab (Home / Ricerca / Impostazioni); Home con **Recenti** + **Workspaces**; **libreria** archivio↔collocazioni a tre livelli (workspace→cartella→sottocartella, § 12.2/§ 12.6), eliminazione su due livelli (§ 12.7), importazione col tasto + (§ 12.8), referto di elaborazione (§ 12.10); **memoria dello stato** fra sessioni e **riapertura del documento al punto di lettura** (§ 2.5). Persistenza logica in ScaboCore (`LibraryStore` dietro confine `LibraryPersisting`, JSON in Application Support) + cache del contenuto elaborato; il motore di lettura usato in sola lettura (hook di posizione additivi). VoiceOver-first: ogni riga espone riquadro + tasto Opzioni come elementi consecutivi (§ 12.4).
 
 **Build 16-17** (`928121d`, `fc70147`; UUID `864a8f16-…`, `c921b624-…`): rifinitura del lettore. **Indicatore di pagina in toolbar** a DUE BOX separati (visualizzazione + file originale, § 4.3, ciascuno elemento accessibile a sé). **Riaggancio di VoiceOver** alla riattivazione in lettura: il ritorno diretto al segmento è stato collaudato ed ESCLUSO (il fuoco veniva sbalzato a inizio file) → scelta **definitiva: ancora forzata al tasto Indietro** (da lì lo scrub rientra nel testo dove l'utente era). **"Rimuovi dai recenti"** come operazione di SOLA LISTA (flag `isHiddenFromRecents`, non distruttiva: archivio, collocazioni e posizione di lettura intatti).
 
-**Build 18** (`69e114f`, UUID `4e5699f4-…`): primo **ramo DeJure on-device** nel dispatcher (modello user_notes), gated sulla porta robusta a tre segnali — producer `Aspose.PDF` + Letter 612×792 + piè "Pagina N di M" — che scatta solo sui 4 volumi DeJure. Mappa fresca (PyMuPDF + bench): il piè è GIÀ soppresso dal tronco; le riviste (DPC InDesign, 1720-951X itext) sono un **ramo a sé** (non DeJure); "DOTTRINA" è rumore confermato. Foglie furniture: timbro colophon `SERVIZIO GESTIONE RISORSE DOCUMENTARIE` + banner `DOTTRINA` → `ARTIFACT_STAMP` non letto (`c84620e`), con split del **suffisso-timbro** incollato in coda al corpo in Concause/Cartabia (`708847c`). + **layout Dottrina Inline** (§ 10): nuovo modo di piazzamento `bindAndPlaceNotes(placement: .doctrineInline)` — ogni nota inline a fine frase del richiamo, niente differimento, niente memory refresh (§ 10.2/§ 10.5), riusa l'audio esistente (i sei regimi acustici sui NOTE); il documento è elaborato in due flussi (Continua sempre + Dottrina se ci sono note) entrambi in cache. + **selettore di Layout** in toolbar (`layoutSelectorButton` UIButton+UIMenu): default sempre Lettura Continua, Dottrina Inline scelta esplicita, disabilitata con motivo se il documento non ha note (§ 10.3); la posizione si persiste solo in Continua.
+**Build 18** (`69e114f`, UUID `4e5699f4-…`): primo **ramo DeJure on-device** nel dispatcher (modello user_notes), gated sulla porta robusta a tre segnali — producer `Aspose.PDF` + Letter 612×792 + piè "Pagina N di M" — che scatta solo sui 4 volumi DeJure. Mappa fresca (PyMuPDF + bench): il piè è GIÀ soppresso dal tronco; le riviste (DPC InDesign, la rivista di v01-v02 in itext) sono un **ramo a sé** (non DeJure); "DOTTRINA" è rumore confermato. Foglie furniture: timbro colophon `SERVIZIO GESTIONE RISORSE DOCUMENTARIE` + banner `DOTTRINA` → `ARTIFACT_STAMP` non letto (`c84620e`), con split del **suffisso-timbro** incollato in coda al corpo in v07/v08 (`708847c`). + **layout Dottrina Inline** (§ 10): nuovo modo di piazzamento `bindAndPlaceNotes(placement: .doctrineInline)` — ogni nota inline a fine frase del richiamo, niente differimento, niente memory refresh (§ 10.2/§ 10.5), riusa l'audio esistente (i sei regimi acustici sui NOTE); il documento è elaborato in due flussi (Continua sempre + Dottrina se ci sono note) entrambi in cache. + **selettore di Layout** in toolbar (`layoutSelectorButton` UIButton+UIMenu): default sempre Lettura Continua, Dottrina Inline scelta esplicita, disabilitata con motivo se il documento non ha note (§ 10.3); la posizione si persiste solo in Continua.
 
-**Build 19** (`d32bccf`, UUID `ff07b1be-034b-4e5c-be2c-f8f50934de2b`): **recupero delle note della dottrina DeJure** (foglia 5, chiusa). Onorando la diagnosi precedente ("(N)" ambiguo, niente segnale netto), si separa prima la ZONA-note col segnale solido che Layer-1 Python usa — l'etichetta **"Note:"** (SECTION_LABEL), che PdfKit on-device **surfaccia** (Concause 1 occorrenza, Cartabia 7 = i 7 banner DOTTRINA) anche se il generico la incolla in un nodo-straddle — poi dentro la zona "(N)" smette di essere ambiguo. `recoverDejureNotes` (gated DeJure): trova "Note:", spacca lo straddle (corpo prima resta corpo), accumula fino al banner DOTTRINA successivo, splitta su `(?=\(\d+\)\s|\(\*\)\s)` in singole NOTE (continuazioni incluse). Le note DeJure sono **endnote a numerazione per-articolo** → aggiunto un aggancio per **SCOPE D'ARTICOLO** in `bindAndPlaceNotes` (gated DeJure, su match unico nell'articolo; percorso generico byte-identico per gli altri). Risultati bench reale: Concause 98 note riconosciute, **96 piazzate** al richiamo (22 brevi inline, 74 lunghe a fine sezione § 7.3); Cartabia 468 riconosciute, ~455 piazzate; **zero falsi positivi sul corpo** (promozione zone-bounded). Conseguenza organica: Concause/Cartabia ora HANNO nodi NOTE → **Dottrina Inline si abilita** su quei volumi e Lettura Continua le piazza.
+**Build 19** (`d32bccf`, UUID `ff07b1be-034b-4e5c-be2c-f8f50934de2b`): **recupero delle note della dottrina DeJure** (foglia 5, chiusa). Onorando la diagnosi precedente ("(N)" ambiguo, niente segnale netto), si separa prima la ZONA-note col segnale solido che Layer-1 Python usa — l'etichetta **"Note:"** (SECTION_LABEL), che PdfKit on-device **surfaccia** (v07 1 occorrenza, v08 7 = i 7 banner DOTTRINA) anche se il generico la incolla in un nodo-straddle — poi dentro la zona "(N)" smette di essere ambiguo. `recoverDejureNotes` (gated DeJure): trova "Note:", spacca lo straddle (corpo prima resta corpo), accumula fino al banner DOTTRINA successivo, splitta su `(?=\(\d+\)\s|\(\*\)\s)` in singole NOTE (continuazioni incluse). Le note DeJure sono **endnote a numerazione per-articolo** → aggiunto un aggancio per **SCOPE D'ARTICOLO** in `bindAndPlaceNotes` (gated DeJure, su match unico nell'articolo; percorso generico byte-identico per gli altri). Risultati bench reale: v07 98 note riconosciute, **96 piazzate** al richiamo (22 brevi inline, 74 lunghe a fine sezione § 7.3); v08 468 riconosciute, ~455 piazzate; **zero falsi positivi sul corpo** (promozione zone-bounded). Conseguenza organica: v07/v08 ora HANNO nodi NOTE → **Dottrina Inline si abilita** su quei volumi e Lettura Continua le piazza.
 
-**Reti** (bench reale, livello produzione = segmenti): Lettura Continua byte-identica su Estratto, riviste DPC + v01-v02, DeJure MM, ST; Concause/Cartabia cambiano solo per le note recuperate (atteso). **Estratto** in Lettura Continua byte-identico (frozen). **Test**: ScaboCore 408 verdi, app 78 verdi.
+**Reti** (bench reale, livello produzione = segmenti): Lettura Continua byte-identica su v13, riviste DPC + v01-v02, DeJure MM, ST; v07/v08 cambiano solo per le note recuperate (atteso). **v13** in Lettura Continua byte-identico (frozen). **Test**: ScaboCore 408 verdi, app 78 verdi.
 
 **Classifica DeJure — stato.** (1) furniture banner/timbro ✅ (build 18). (2) suffisso-timbro ✅ (build 18). (5) recupero note dottrina ✅ (build 19, con aggancio per-articolo). **Rinvii dichiarati**: (3) ruoli-massima MM (segnale non auto-dichiarante → rischio precisione); (4) metadati-dottrina Fonte/Autori (marcatori puliti ma impatto-lettura nullo finché un Layout non consuma i ruoli); § 10.6 frazionamento note lunghe; § 10.7 refresh per note plurime nella stessa frase; mappatura posizione cross-layout (§ 8.7); persistenza per-documento del layout. Le **riviste** sono un ramo separato (foglie proprie, lavoro futuro).
 
 ---
 
-## ▶ STATO — focus Estratto: titoli + apparato denso → build 14 su TestFlight — 2026-06-28 (SPEDITA)
+## ▶ STATO — focus v13: titoli + apparato denso → build 14 su TestFlight — 2026-06-28 (SPEDITA)
 
 Dopo i tre mattoni del flusso di lettura (build 11 continuità corpo cross-pagina `9487c8b`,
 build 12 coda di parola spezzata `b7b5300`, build 13 consolidamento tronco + famiglie pulite
@@ -4073,7 +4077,7 @@ in corpo-piccolo→LETTERATURA `3ddd7a4`, earcon bibliografia + SOMMARIO-senza-d
 alla perfezione di lettura** — il volume che il maintainer studia per primo. Cronologia
 brick-by-brick e numeri completi in [[reading-flow-bricks]] (memoria); qui il riassunto.
 
-**Foglia titoli Estratto** (commit `50f23a6`). Capitoli e paragrafi dell'Estratto erano letti
+**Foglia titoli di v13** (commit `50f23a6`). Capitoli e paragrafi di v13 erano letti
 come corpo, non navigabili. Scoperta strutturale: **on-device il font NON esiste** — PDFKit
 (`attributedString`) ripiega su "Helvetica" per ogni span e azzera bold/italic, quindi il
 discriminatore Futura immaginato è invisibile (debito architetturale registrato:
@@ -4085,16 +4089,16 @@ MAIUSCOLO a corpo×[1.03,1.06] dopo "CAPITOLO N" → HEADING_2; paragrafo = riga
 truth (PyMuPDF) su **tutte le 465 pagine**: recall 100% + precision 100% (font-agnostico: prende
 sia FuturaHvBT sia FuturaBT-Heavy). reti verdi (39/40 byte-identici, gate confina).
 
-**Foglia apparato Estratto** (commit `2bd48b1`). Chiusura dell'apparato denso (~240 falsi
+**Foglia apparato di v13** (commit `2bd48b1`). Chiusura dell'apparato denso (~240 falsi
 "Nota."). Scoperta: NON erano in larga parte continuazioni cross-pagina — ~105 continuazioni
 (cross-pagina **e** same-page da over-split di `splitFootnotes` su numeri spuri) + **83 testatine**
 (titolo cap.II ripetuto, troppo lungo per il cap-furniture → finiva NOTE) + ~52 dubbi.
 (1) **Ricucitura-per-identità** a livello footnote in `bindAndPlaceNotes` PRIMA del piazzamento:
 fonde coda→testa quando la testa APRE e la coda CONTINUA (una nota nuova apre col suo numero →
 esclusa → **mai due note distinte fuse**), de-sillaba; (2) **testatina** ricorrente reclassificata
-ad ARTIFACT_RUNNING_HEADER (non-letto). Esito Estratto: **falsi-"Nota." 240→52**, 414/465 pagine
+ad ARTIFACT_RUNNING_HEADER (non-letto). Esito su v13: **falsi-"Nota." 240→52**, 414/465 pagine
 senza alcun residuo, titoli intatti, **anti-fusione 0** (455 numeri-nota d'apertura before==after),
-rete A contenuto preservato, rete B non-Estratto invariati. I 52 residui sono **residuo onesto**
+rete A contenuto preservato, rete B non-v13 invariati. I 52 residui sono **residuo onesto**
 documentato (identità dubbia, non forzata: marcatore spurio, biblio-Maiuscola, avvii ambigui).
 
 **Build 14 su TestFlight** (2026-06-28): `UPLOAD SUCCEEDED`, CURRENT_PROJECT_VERSION=14, Delivery
@@ -4115,9 +4119,9 @@ metà, nell'ordine per posizione, finisce l'apparato (la nota a piè), letto in 
 frase — e le metà restano spezzate, spesso a metà parola col trattino ("giu-"/"stizia"
 sull'Iliade di v34). Due tipi di rottura, valutati insieme: **col trattino** (sicuro:
 v34 67, v17-v20 117, v30 101, v38 92, v40 44, v14 39; v26/
-v32/Compendio ne hanno ZERO — non sillabano) e **senza trattino, a metà periodo**
-(Compendio 929, v30 592, v26 312, v17-v20 162, v32 145, v38 109).
-L'apparato interposto è la NORMA (v17-v20 100%, v26 285, Compendio 327).
+v32/v06 ne hanno ZERO — non sillabano) e **senza trattino, a metà periodo**
+(v06 929, v30 592, v26 312, v17-v20 162, v32 145, v38 109).
+L'apparato interposto è la NORMA (v17-v20 100%, v26 285, v06 327).
 
 **Implementazione (in `granularizeBody`/`granularizeRun`, a livello dei segmenti di lettura —
 struttura e aggancio note INVARIATI, minima superficie di rete B).** (a) la giunzione del run
@@ -4132,7 +4136,7 @@ iniziano in maiuscolo → esclusi) e NON con un marcatore d'elenco ("a)", "i)", 
 dubbio NON si ricuce (stella polare): si perde al più una ricucitura, mai si fondono due
 paragrafi distinti. I controesempi cercati e respinti dalle guardie: v38 "…E I
 TRATTATI INTERNAZIONALI ⟂ c) la politica" (elenco), "SCHEMA RIASSUNTIVO… COSTITUZIONALI ⟂
-zionali…" e v17-v20 "TRENTESIMA EDIZIONE ⟂ pag. Premessa" (titolo collassato), Compendio
+zionali…" e v17-v20 "TRENTESIMA EDIZIONE ⟂ pag. Premessa" (titolo collassato), v06
 "– a", "," (frammenti corti), versi e nomi propri (next maiuscolo).
 
 **Reti (banco reale, 10 volumi).** Rete A: **0 lettere perse, 0 create su TUTTI i 10 volumi**
@@ -4174,7 +4178,7 @@ build-7 `suppressCollapsedHeadingNoteIntros` in `BuildSegments.swift:242` è cab
 `profile_id == "generic"`; il plugin Cortina cambia `profile_id` a `raffaello_cortina`, così
 quel fix si SPEGNE sui volumi Cortina e tornano i "Nota." falsi: **v34 +184 (425→609
 earcon, 185 falsi), v40 +78 (188→266, 92 falsi)**. Categorie dei falsi su
-v34: **121 testatine correnti** ("Nota. DELITTI E PROCESSI"), 31 code di frase di corpo
+v34: **121 testatine correnti** ("Nota." + [testatina di v34]), 31 code di frase di corpo
 ("loro funzione.28"), 27 voci di catalogo del front-matter. La build 8 NON era pulita: le
 leggeva in SILENZIO (la soppressione zittiva il "Nota." ma il testo restava nel flusso ~136
 volte); la build 9 le ha solo vocalizzate. **Difetto profondo, comune a tutti i volumi
@@ -4203,7 +4207,7 @@ testatina che APRE una regione esclusa (indice nomi/sentenze, sommario) NON è r
 rilevatore la usa per aprire la regione, le cui pagine sono comunque escluse: senza la
 guardia l'indice v26 (26 pagine) veniva LETTO (regressione net-B intercettata in
 indagine, non spedita). **Numeri (banco reale):** testatine tolte v34 136, v26 526,
-v38 521, Compendio ~1258, v19 309, v32 439, v30 562, v40 91,
+v38 521, v06 ~1258, v19 309, v32 439, v30 562, v40 91,
 v14 ~73; **v23 0 (byte-identico, volume non interessato)**. **Zero falsi positivi su
 corpo/note**, verificato leggendo ogni riga rimossa e con net A a livello-parola
 (`gained=0` ovunque; ogni forma-corpo "cambiata" è il suffisso della forma con la sola
@@ -4277,7 +4281,7 @@ dal richiamo).
     Diff prima/dopo riga-per-riga su ~24 volumi: un riconoscitore nel `GenericPlugin.classify`
     regredisce ovunque — il confermatore *numerazione* ("N.") promuove citazioni/voci/articoli
     a centinaia (v32 283, v39 499, v14 81, v38 308), e
-    **anche il solo maiuscolo** cambia ≥8 volumi (v38 131, Lezioni 34, v30 18
+    **anche il solo maiuscolo** cambia ≥8 volumi (v38 131, v16 34, v30 18
     "CAPITOLO", v17-v20 11, DeJure 11, v23 8, v24 4). Condizione del maintainer: zero
     cambiamenti altrove → **decisione data-determinata: plugin dedicato, Generic intatto
     byte-per-byte**.
@@ -4400,7 +4404,7 @@ non al buio:
   **Indice analitico RECINTATO** (deny-list del titolo: resta LETTO, cantiere INDICE non
   toccato). Decisione di merito coi dati: **bibliografia = LETTA** (è per-capitolo,
   contenuto curato; un titolo di bibliografia chiude anzi la regione indice). Reti su 18
-  volumi: v23 INDEX_ENTRY 0→12, v26 0→26, Compendio TOC 0→15, colophon finali su
+  volumi: v23 INDEX_ENTRY 0→12, v26 0→26, v06 TOC 0→15, colophon finali su
   v30/v12/v17-v20; **zero parole di contenuto perse** (v23 APPENDICE
   protetta), note-binding byte-identico. Falso positivo trovato e chiuso al banco
   ("Le fonti" come titolo di capitolo v30). Mappa completa in `docs/BACK_MATTER.md`.
@@ -4411,7 +4415,7 @@ non al buio:
   folio-tollerante + struttura ≥10 righe-voce): recupera gli indici "Titolo … pag. NN"
   senza leader (v17 +6, v18 +6, v23 +3 pagine → `TOC_GENERAL`).
   **Prefazioni/introduzioni ancora protette** (prosa → struttura debole fallisce: v23
-  INTRODUZIONE e Compendio PREMESSA ~60k verificate lette). Astensione su v27
+  INTRODUZIONE e v06 PREMESSA ~60k verificate lette). Astensione su v27
   (numero di pagina IN TESTA alla voce → struttura a fine riga non scatta). I Codici: il
   recognizer flagga solo il front INDICE SOMMARIO già preso dal leader (0 pagine nuove,
   0 articoli toccati). `docs/FRONT_MATTER.md §2` aggiornato. Build number → 6 `ec37e93`.
@@ -4579,8 +4583,8 @@ Punti aperti documentati nel file di analisi: verifica PyMuPDF dei font size, co
 Vedi `ANALYSIS_GIUFFRE_ENCICLOPEDIA.md`
 
 Dieci campioni analizzati in quattro ondate. Tre profili tecnologici stabiliti:
-- **`enciclopedia_moderna`** (SimonciniGaramond, doppia colonna, FONTI+LETTERATURA): Melchionda 1997 (Aggiornamento I), Mare/Del Vecchio 1998 (Aggiornamento II), Ferrando 2014 (Annali VII), Palazzo 2025 (Tematici X), Abusi/Renda 2022 (Tematici IV) — sistema tipografico stabile su 28 anni di continuità (1997-2025).
-- **`enciclopedia_storica`** (OCR Adobe Paper Capture, Times-Roman): Talamanca 1962 (Vol. XI, Custodia), Piras 1964 (Vol. XIII), Ardizzone 1966 (Vol. XV, Espropriazione c), Galgano 1977 (Vol. XXVII), Possesso/Burdese 1985 (Vol. XXXIV) — limite cronologico esteso al 1985 dopo quarta ondata. Tre varianti strutturali: A voce-saggio singola (Piras), B sotto-voce di voce-contenitore anni '60-'80 (Talamanca, Ardizzone, Possesso), C sotto-voce anni '70 con due livelli gerarchici (Galgano).
+- **`enciclopedia_moderna`** (SimonciniGaramond, doppia colonna, FONTI+LETTERATURA): voce del 1997 (Aggiornamento I), Mare 1998 (Aggiornamento II), voce del 2014 (Annali VII), voce del 2025 (Tematici X), Abusi 2022 (Tematici IV) — sistema tipografico stabile su 28 anni di continuità (1997-2025).
+- **`enciclopedia_storica`** (OCR Adobe Paper Capture, Times-Roman): voce del 1962 (Vol. XI, Custodia), voce del 1964 (Vol. XIII), voce del 1966 (Vol. XV, Espropriazione c), voce del 1977 (Vol. XXVII), Possesso 1985 (Vol. XXXIV) — limite cronologico esteso al 1985 dopo quarta ondata. Tre varianti strutturali: A voce-saggio singola (la voce del 1964), B sotto-voce di voce-contenitore anni '60-'80 (le voci del 1962 e del 1966, Possesso 1985), C sotto-voce anni '70 con due livelli gerarchici (la voce del 1977).
 - **`personal_transcription`** (v31): fuori scope, rilevato dalla firma "1 sola font signature" + producer Google Docs.
 
 **Sessione maggio 2026 — quarta ondata (Mare 1998, Abusi 2022, Possesso 1985)**: tre PDF analizzati direttamente con PyMuPDF in chat. Risultato: la **lacuna 3 originaria è chiusa per riformulazione**. Scoperta cruciale: il `producer` dichiarato dal PDF non riflette la pipeline editoriale storica del volume cartaceo, ma la pipeline di esportazione del sito EdD Giuffrè al momento del download (creationDate sempre 2019-2022). Le tre pipeline di export oggi note sono:
@@ -4592,13 +4596,13 @@ La firma diagnostica robusta del sotto-profilo `enciclopedia_moderna` resta la c
 
 **Quarta ondata — altre evidenze chiave**:
 - Mare 1998 conferma `enciclopedia_moderna` con producer mai osservato prima (`PDFlib+PDI`), 17 firme, 57 note individuali, max 2474 char, regime D al 1.8%.
-- Abusi 2022 è la voce moderna più densa osservata: mediana note 392 char, regime D al **5.6%** (paragonabile ad Ardizzone storico), zero cross-references intra-EdD. Smentisce parzialmente l'ipotesi che `v. VOCE, anno` sia caratteristica costitutiva dei Tematici: il pattern è opzionale.
+- Abusi 2022 è la voce moderna più densa osservata: mediana note 392 char, regime D al **5.6%** (paragonabile alla voce storica del 1966), zero cross-references intra-EdD. Smentisce parzialmente l'ipotesi che `v. VOCE, anno` sia caratteristica costitutiva dei Tematici: il pattern è opzionale.
 - Possesso 1985 (Vol. XXXIV) sotto-voce a) Diritto romano di voce-contenitore, **sposta in avanti di 8 anni** il limite cronologico noto della struttura voce-contenitore in `enciclopedia_storica`.
 
 **Nuova feature documentata**: iniziale tipografica gigante (SimonciniGaramond 35.9pt) per le voci di apertura sezione alfabetica del volume di provenienza ("M" in Mare, "A" in Abusi). Da trattare come decorazione tipografica — `accessibilityElementsHidden` in ScaboPDF per evitare lettura separata da VoiceOver.
 
 **Lacune residue EdD — dichiarate non bloccanti per ScaboPDF**:
-- Lacuna 1 (secondo voce-saggio singola storica oltre Piras): parzialmente chiusa, Possesso 1985 si è rivelato sotto-voce; Famiglia 16 pp resta candidata. Pipeline può rilevare variante A con test di apertura (assenza marker `I.`/`II.`/`a)`/`b)` nei primi caratteri di pagina 1).
+- Lacuna 1 (secondo voce-saggio singola storica oltre la voce del 1964): parzialmente chiusa, Possesso 1985 si è rivelato sotto-voce; Famiglia 16 pp resta candidata. Pipeline può rilevare variante A con test di apertura (assenza marker `I.`/`II.`/`a)`/`b)` nei primi caratteri di pagina 1).
 - Lacuna 2 (voce-contenitore intera): chiusa per impossibilità tecnica (sito EdD non permette export PDF di voce intera).
 - Lacuna 3 (vecchia, salto producer storico-editoriale 2001-2009): chiusa per riformulazione.
 - Lacune 4-5-6 (nuove, bassa priorità): producer altri Aggiornamenti, Volume base post-1985, verifica retrospettiva iniziale gigante. Non bloccanti.
@@ -4672,7 +4676,7 @@ Da discutere con l'utente quali altri tipi di documento sono rilevanti per il su
 
 `.pre-commit-config.yaml` — **PRODOTTO** (commit `615173e`, 13 maggio 2026). Hook locali (no fetch di repo esterni, riusa il venv del pipeline) per `ruff check`, `ruff format --check`, `mypy --strict`, `pytest tests/unit`. Lo step `pytest` è limitato alla suite unit per restare sotto i ~5s; gli integration test (~145s sui due fixture privati) sono fuori scope dal gate per-commit e si lanciano manualmente. Il pre-commit deve essere installato manualmente con `pipeline/.venv/bin/pre-commit install` come parte del bootstrap descritto in `DEVELOPMENT.md`.
 
-**Codice di Layer 1**: `pipeline/` è ora una pipeline funzionalmente completa al livello tier 1 + tier 2 dispatch **su tutte e sei le fasi**, **consolidata post-audit**, **con cinque plugin di corpus reali operativi** (con l'aggiunta di `manuale_giuffre_diretto` per v30 nel commit `022357a` del 18 maggio 2026 sera, vedi sopra), con otto moduli implementati (`extraction/`, `profiling/`, `classification/`, `reconstruction/`, `apparatus/`, **`postprocessing/` con `types.py`, `registry.py`, `lexicon.py`, `orchestrator.py`, `steps/dehyphenate.py`, `steps/recompose_marginal_ellipsis.py`, `steps/placeholder.py`**, `schema/` con `contract.py` e `validator.py`, `emission/` con `converter.py`, `emitter.py`, `cli.py`, `constants.py`, `exceptions.py` e **`profile_builder.py`** dove vive la public `build_default_profile`), più `profiles/` con `unknown_generic` (pass-through), **`manuale_zanichelli_giuridica`** (primo plugin di corpus, commit `24c8db5` del 14 maggio 2026 mattina: riconosce HEADING_1/2/3, BODY, CHAPTER_SUMMARY con parsing degli `items` strutturati su v27), **`compendio_utet`** (secondo plugin di corpus, commit `ebb8ca8` del 14 maggio 2026 pomeriggio: riconosce HEADING_2 composto, HEADING_3 L1, HEADING_4 L2 con pattern-over-signature, BODY, LIST_ITEM, CHAPTER_SUMMARY, TOC_GENERAL con parsing degli `toc_items` strutturati `(number, title, page_number)`, ARTIFACT_STAMP con regex generale su v32 Compendio), **`manuale_utet_wolterskluwer`** (terzo plugin di corpus, commit `265e6d9` del 14 maggio 2026 sera: riconosce HEADING_2 composto, HEADING_3 paragrafo composito, BODY, NOTE con marker pattern combinato tipografia+testo, MARGINAL_HEADING bilaterale, EXAMPLE_BOX con filtro INDICE, ARTIFACT_STAMP con rescue da FOOTER, minting di CROSS_REFERENCE sintetici da flag SUPERSCRIPT delle span dentro i BODY su v26) e **`manuale_giappichelli`** (quarto plugin di corpus, commit di prima generazione `6ee8efa` del 14 maggio 2026 sera **e commit di consolidamento sul corpus integrale v17-v20 `18e7749` + `c01661e` + `9627d53` + `88626b6` del 17 maggio 2026**: primo plugin a esercitare `MARGINAL_GLOSS` in produzione, primo a emettere `HEADING_4`, minting di CROSS_REFERENCE da regex testuale `\((\d+)\)` sul BODY anziché dal flag SUPERSCRIPT, pattern small-caps a tre span come discriminatore di categoria per SOMMARIO + CAPITOLO, predicato five-span small-caps per le PARTE strutturali, splitter body+note glued che minta NOTE sintetici come sibling immediatamente dopo i BODY glued, dual-regime tipografico 7.98pt/9.0pt e creator fragments duali "Adobe Photoshop" + "InDesign 20" per assorbire le due pipeline editoriali distinte all'interno del corpus v17-v20, regression protection contro promotion erronea sul campione di controllo v23). **Il `ProfilePlugin` ABC è ridotto ai 7 metodi reali** (`matches`, `get_categories`, `get_post_processing`, `get_layouts_disabled`, `refine_classification`, `refine_reconstruction`, `refine_apparatus`); il metodo orfano `parse(blocks)` mai chiamato dalla pipeline è stato rimosso (Decisione B). Il `type alias PageIndex = int` in `extraction/types.py` documenta in un singolo punto la convenzione 0-based di PyMuPDF condivisa da tutti i campi `page` / `page_index` di Layer 1 (Decisione F). L'entry point CLI `scabopdf-extract` è registrato in `pyproject.toml` `[project.scripts]` come `scabopdf_pipeline.emission.cli:main`, attraversa la fase `post-processing` (messaggio progress in `cli.py` timer flow fra `resolving apparatus` e `converting`), e ora prima di scrivere il JSON applica **due validatori indipendenti in sequenza** sotto lo stesso flag `validate=True`: `validate_document` (Pydantic sulla `ScabopdfDocument`) e `validate_against_schema` (jsonschema contro la copia committata di `shared/schema.json`, letta una sola volta per processo via `@lru_cache`); su `jsonschema.ValidationError` l'emitter wrappa in `EmissionError` preservando `__cause__` (Decisione H). Aggiunto anche `pipeline/scripts/generate_schema.py` come utility fuori da `src/` per rigenerare `shared/schema.json` dai modelli Pydantic. **Quality gate post consolidamento Giappichelli sul corpus integrale v17-v20: 518 test verdi totali (505 unit + 13 integration di cui 4 nuovi sui v17/v18/v20 + 2 nuovi di regression protection su v23 + 7 pre-esistenti)**, coverage 95 % complessiva (94 % esatto sul plugin manuale_giappichelli post-consolidamento). `ruff check`, `ruff format --check`, `mypy --strict` puliti su tutti i file `src/` e `tests/`; il `pyproject.toml` ha l'override mypy ridotto al solo `fitz` (Rilievo 11) e `pre-commit>=3.7` aggiunto come dev dependency (Decisione G). Le superfici sensibili dello schema restano otto: le sette pre-esistenti (`extraction/types.py`, `classification/types.py`, `reconstruction/types.py`, `apparatus/types.py`, `postprocessing/types.py`, `profiling/profile.py`, `schema/categories.py`) più i corpus plugin sotto `profiles/` quando introducono nuovi campi nei nodi o nuovo vocabolario warning — dichiarate in `CLAUDE.md` "Schema discipline" e in `docs/SCHEMA_v0.4.0.md` § 6 (sette passi canonici, con il converter.py step esplicito, e la propagazione di nuovi campi `Node` codificata nella nota CLAUDE.md "Propagating new Node fields through the pipeline" — lesson learned applicata a entrambi i bump 0.3.0 e 0.4.0). Il marker PEP 561 `py.typed` è in `src/scabopdf_pipeline/`. La cartella `pipeline/tests/fixtures/private/` (gitignored) ospita ora **otto fixture reali**: `v27.pdf` (23 MB, 504 pp., apparato zero, processato dal plugin Zanichelli con 1175 nodi che includono 21 HEADING_1 + 4 HEADING_2 + 238 HEADING_3 + 24 CHAPTER_SUMMARY tutti parsificati con 283 items, JSON 0.4.0 conforme), `v26.pdf` (6.6 MB, 613 pp., apparato denso 965 note + 593 marginali + 420 box, processato dal plugin v26 con apparato a tre vie tutte legate, JSON 0.4.0 conforme), `v32.pdf` (5.8 MB, 542 pp., compendio puro zero apparato, processato dal plugin compendio_utet con 4164 nodi totali che includono 28 HEADING_2 + 276 HEADING_3 + 216 HEADING_4 + 27 CHAPTER_SUMMARY tutti parsificati con 492 items + 34 TOC_GENERAL parsificati con 481 toc_items + 4 LIST_ITEM + 45 EMPTY_PAGE, JSON 0.4.0 conforme), `v17.pdf` (288 pp., corpus introduttivo Photoshop, processato dal plugin Giappichelli con 12 HEADING_2, 10 HEADING_3, 78 HEADING_4, 18 CHAPTER_SUMMARY, zero apparato note), `v18.pdf` (352 pp., processo di cognizione Photoshop, 10 HEADING_2, 15 HEADING_3, 95 HEADING_4, 21 CHAPTER_SUMMARY, zero apparato), `v19.pdf` (498 pp., processi speciali InDesign, apparato pieno con 466 NOTE + 12 MARGINAL_GLOSS + 1531 CROSS_REFERENCE + 537 apparatus_refs + 4 PARTE + 11 CAPITOLO), `v20.pdf` (497 pp., esecuzione forzata InDesign, 2 PARTE + 9 CAPITOLO + 11 Sezione + 60 paragrafi numerati + 470 NOTE + 14 MARGINAL_GLOSS + 1271 CROSS_REFERENCE), `v23.pdf` (v23, Giappichelli 2010, 206 pp., campione di controllo Giappichelli estraneo alla serie v17-v20: `matches()` del plugin Giappichelli restituisce 0.0 sotto soglia, fallback su `unknown_generic` con albero piatto `max_depth=1` — regression protection installata dai due integration test in `88626b6`). Il file `pipeline/tests/fixtures/README.md` (versionato) documenta la convenzione private/public e lo skip pulito dei test integration quando la fixture non è disponibile localmente. La nuova `pipeline/tests/conftest.py` (commit `615173e`) espone `NoOpProfilePlugin` come base condivisa per i plugin di test, più gli helper `build_block`/`build_classified_block` e le fixture pytest `empty_extraction` (factory) e `synthetic_pdf_factory`.
+**Codice di Layer 1**: `pipeline/` è ora una pipeline funzionalmente completa al livello tier 1 + tier 2 dispatch **su tutte e sei le fasi**, **consolidata post-audit**, **con cinque plugin di corpus reali operativi** (con l'aggiunta di `manuale_giuffre_diretto` per v30 nel commit `022357a` del 18 maggio 2026 sera, vedi sopra), con otto moduli implementati (`extraction/`, `profiling/`, `classification/`, `reconstruction/`, `apparatus/`, **`postprocessing/` con `types.py`, `registry.py`, `lexicon.py`, `orchestrator.py`, `steps/dehyphenate.py`, `steps/recompose_marginal_ellipsis.py`, `steps/placeholder.py`**, `schema/` con `contract.py` e `validator.py`, `emission/` con `converter.py`, `emitter.py`, `cli.py`, `constants.py`, `exceptions.py` e **`profile_builder.py`** dove vive la public `build_default_profile`), più `profiles/` con `unknown_generic` (pass-through), **`manuale_zanichelli_giuridica`** (primo plugin di corpus, commit `24c8db5` del 14 maggio 2026 mattina: riconosce HEADING_1/2/3, BODY, CHAPTER_SUMMARY con parsing degli `items` strutturati su v27), **`compendio_utet`** (secondo plugin di corpus, commit `ebb8ca8` del 14 maggio 2026 pomeriggio: riconosce HEADING_2 composto, HEADING_3 L1, HEADING_4 L2 con pattern-over-signature, BODY, LIST_ITEM, CHAPTER_SUMMARY, TOC_GENERAL con parsing degli `toc_items` strutturati `(number, title, page_number)`, ARTIFACT_STAMP con regex generale sul compendio v32), **`manuale_utet_wolterskluwer`** (terzo plugin di corpus, commit `265e6d9` del 14 maggio 2026 sera: riconosce HEADING_2 composto, HEADING_3 paragrafo composito, BODY, NOTE con marker pattern combinato tipografia+testo, MARGINAL_HEADING bilaterale, EXAMPLE_BOX con filtro INDICE, ARTIFACT_STAMP con rescue da FOOTER, minting di CROSS_REFERENCE sintetici da flag SUPERSCRIPT delle span dentro i BODY su v26) e **`manuale_giappichelli`** (quarto plugin di corpus, commit di prima generazione `6ee8efa` del 14 maggio 2026 sera **e commit di consolidamento sul corpus integrale v17-v20 `18e7749` + `c01661e` + `9627d53` + `88626b6` del 17 maggio 2026**: primo plugin a esercitare `MARGINAL_GLOSS` in produzione, primo a emettere `HEADING_4`, minting di CROSS_REFERENCE da regex testuale `\((\d+)\)` sul BODY anziché dal flag SUPERSCRIPT, pattern small-caps a tre span come discriminatore di categoria per SOMMARIO + CAPITOLO, predicato five-span small-caps per le PARTE strutturali, splitter body+note glued che minta NOTE sintetici come sibling immediatamente dopo i BODY glued, dual-regime tipografico 7.98pt/9.0pt e creator fragments duali "Adobe Photoshop" + "InDesign 20" per assorbire le due pipeline editoriali distinte all'interno del corpus v17-v20, regression protection contro promotion erronea sul campione di controllo v23). **Il `ProfilePlugin` ABC è ridotto ai 7 metodi reali** (`matches`, `get_categories`, `get_post_processing`, `get_layouts_disabled`, `refine_classification`, `refine_reconstruction`, `refine_apparatus`); il metodo orfano `parse(blocks)` mai chiamato dalla pipeline è stato rimosso (Decisione B). Il `type alias PageIndex = int` in `extraction/types.py` documenta in un singolo punto la convenzione 0-based di PyMuPDF condivisa da tutti i campi `page` / `page_index` di Layer 1 (Decisione F). L'entry point CLI `scabopdf-extract` è registrato in `pyproject.toml` `[project.scripts]` come `scabopdf_pipeline.emission.cli:main`, attraversa la fase `post-processing` (messaggio progress in `cli.py` timer flow fra `resolving apparatus` e `converting`), e ora prima di scrivere il JSON applica **due validatori indipendenti in sequenza** sotto lo stesso flag `validate=True`: `validate_document` (Pydantic sulla `ScabopdfDocument`) e `validate_against_schema` (jsonschema contro la copia committata di `shared/schema.json`, letta una sola volta per processo via `@lru_cache`); su `jsonschema.ValidationError` l'emitter wrappa in `EmissionError` preservando `__cause__` (Decisione H). Aggiunto anche `pipeline/scripts/generate_schema.py` come utility fuori da `src/` per rigenerare `shared/schema.json` dai modelli Pydantic. **Quality gate post consolidamento Giappichelli sul corpus integrale v17-v20: 518 test verdi totali (505 unit + 13 integration di cui 4 nuovi sui v17/v18/v20 + 2 nuovi di regression protection su v23 + 7 pre-esistenti)**, coverage 95 % complessiva (94 % esatto sul plugin manuale_giappichelli post-consolidamento). `ruff check`, `ruff format --check`, `mypy --strict` puliti su tutti i file `src/` e `tests/`; il `pyproject.toml` ha l'override mypy ridotto al solo `fitz` (Rilievo 11) e `pre-commit>=3.7` aggiunto come dev dependency (Decisione G). Le superfici sensibili dello schema restano otto: le sette pre-esistenti (`extraction/types.py`, `classification/types.py`, `reconstruction/types.py`, `apparatus/types.py`, `postprocessing/types.py`, `profiling/profile.py`, `schema/categories.py`) più i corpus plugin sotto `profiles/` quando introducono nuovi campi nei nodi o nuovo vocabolario warning — dichiarate in `CLAUDE.md` "Schema discipline" e in `docs/SCHEMA_v0.4.0.md` § 6 (sette passi canonici, con il converter.py step esplicito, e la propagazione di nuovi campi `Node` codificata nella nota CLAUDE.md "Propagating new Node fields through the pipeline" — lesson learned applicata a entrambi i bump 0.3.0 e 0.4.0). Il marker PEP 561 `py.typed` è in `src/scabopdf_pipeline/`. La cartella `pipeline/tests/fixtures/private/` (gitignored) ospita ora **otto fixture reali**: `v27.pdf` (23 MB, 504 pp., apparato zero, processato dal plugin Zanichelli con 1175 nodi che includono 21 HEADING_1 + 4 HEADING_2 + 238 HEADING_3 + 24 CHAPTER_SUMMARY tutti parsificati con 283 items, JSON 0.4.0 conforme), `v26.pdf` (6.6 MB, 613 pp., apparato denso 965 note + 593 marginali + 420 box, processato dal plugin v26 con apparato a tre vie tutte legate, JSON 0.4.0 conforme), `v32.pdf` (5.8 MB, 542 pp., compendio puro zero apparato, processato dal plugin compendio_utet con 4164 nodi totali che includono 28 HEADING_2 + 276 HEADING_3 + 216 HEADING_4 + 27 CHAPTER_SUMMARY tutti parsificati con 492 items + 34 TOC_GENERAL parsificati con 481 toc_items + 4 LIST_ITEM + 45 EMPTY_PAGE, JSON 0.4.0 conforme), `v17.pdf` (288 pp., corpus introduttivo Photoshop, processato dal plugin Giappichelli con 12 HEADING_2, 10 HEADING_3, 78 HEADING_4, 18 CHAPTER_SUMMARY, zero apparato note), `v18.pdf` (352 pp., processo di cognizione Photoshop, 10 HEADING_2, 15 HEADING_3, 95 HEADING_4, 21 CHAPTER_SUMMARY, zero apparato), `v19.pdf` (498 pp., processi speciali InDesign, apparato pieno con 466 NOTE + 12 MARGINAL_GLOSS + 1531 CROSS_REFERENCE + 537 apparatus_refs + 4 PARTE + 11 CAPITOLO), `v20.pdf` (497 pp., esecuzione forzata InDesign, 2 PARTE + 9 CAPITOLO + 11 Sezione + 60 paragrafi numerati + 470 NOTE + 14 MARGINAL_GLOSS + 1271 CROSS_REFERENCE), `v23.pdf` (v23, Giappichelli 2010, 206 pp., campione di controllo Giappichelli estraneo alla serie v17-v20: `matches()` del plugin Giappichelli restituisce 0.0 sotto soglia, fallback su `unknown_generic` con albero piatto `max_depth=1` — regression protection installata dai due integration test in `88626b6`). Il file `pipeline/tests/fixtures/README.md` (versionato) documenta la convenzione private/public e lo skip pulito dei test integration quando la fixture non è disponibile localmente. La nuova `pipeline/tests/conftest.py` (commit `615173e`) espone `NoOpProfilePlugin` come base condivisa per i plugin di test, più gli helper `build_block`/`build_classified_block` e le fixture pytest `empty_extraction` (factory) e `synthetic_pdf_factory`.
 
 `SCHEMA_v0.4.0.md` — **PRODOTTO** (commit `f33c776`, 14 maggio 2026 pomeriggio). Riferimento narrativo della versione **corrente** dello schema JSON. Eredita dalla baseline 0.3.0 e aggiunge la descrizione del nuovo campo opzionale `toc_items: list[TocGeneralItem] | null` su `NodeDict`, valorizzato dal secondo plugin di corpus (`compendio_utet`) quando incontra un `TOC_GENERAL` parsificabile; documenta la decisione di rendere `page_number` un intero **base-uno** (numero pagina libro stampato) deliberatamente distinto dal `page_index` base-zero PyMuPDF; specifica la convenzione "page_number null per romani non convertibili"; cita il vocabolario warning chiuso `plugin:utet:` come secondo esempio dopo `plugin:zanichelli:` (sezione 6 di disciplina di lavoro).
 
@@ -4753,7 +4757,7 @@ Verifica indipendente (no circolarità): geometria fisica (immagine presente sul
 
 **PARTE A — mappa dell'opportunità (cosa si sposta da "serve il Mac" a on-device):**
 - **Settore-note (il guadagno vero):** CG delimita **box** (precision/recall **1.00**, 65/65 su v38) e **figure** (0 miss) → si possono **escludere box e didascalie dal settore-note ON-DEVICE**, azzerando i 128 spurî di v38 (verificato: **100 %** dei blocchi font-ridotto in fascia bassa cadono *dentro* un box-CG) e proteggendo L1 dalle didascalie. È esattamente il rimedio al controesempio del punto A.
-- **Watermark:** CG vede il marcatore standard `/Artifact /Subtype /Watermark` (Compendio, v30, Codice penale, EdD). **Ma** è un Form XObject, PDFKit-testo lo **include comunque** (la riga diagonale ha `bbox=[0,0,0,0]`), e il diagonale si sovrappone al corpo → l'esclusione **geometrica è insicura**. CG = *rilevamento/identità* robusti, **non** sostituto dell'esclusione testuale.
+- **Watermark:** CG vede il marcatore standard `/Artifact /Subtype /Watermark` (v06, v30, Codice penale, EdD). **Ma** è un Form XObject, PDFKit-testo lo **include comunque** (la riga diagonale ha `bbox=[0,0,0,0]`), e il diagonale si sovrappone al corpo → l'esclusione **geometrica è insicura**. CG = *rilevamento/identità* robusti, **non** sostituto dell'esclusione testuale.
 - **Furniture:** i tag `/Artifact` e i form-template ricorrenti (cornici v34/v40) rinforzano, ma testatine/numeri-pagina restano testo nudo → la ricorrenza testuale resta necessaria.
 - **Layout complessi / 2-col / marginali:** CG vede regioni-immagine, box e cluster vettoriali (separatori), ma la **struttura a colonne richiede le posizioni-testo** che il probe non ricostruisce → resta terreno docling-precalc.
 
@@ -5283,10 +5287,10 @@ Questa sezione contiene le **opportunità identificate nella pre-analisi del Pia
 - **Fase 1 — Quattro sub-decisioni autonome motivate**:
   - **(1) Pattern (qq) estraibile?** **SÌ** in `_dejure_shared.py` come factory parametrizzata. NS+DT divergono solo su tre parametri ortogonali (split regex, mint category fn, transformation step_id, warning template). Una factory `consolidate_notes_section_children(children, *, split_notes_text_fn, transformation_step_id, unparseable_warning, warnings, transformations)` copre entrambi i plugin con un parametro callable per l'unica logica plugin-specifica (split + mint + per-mint warning). MM resta pass-through, non consuma.
   - **(2) Pattern (ll) generalizzabile?** **NO**. La diagnostica conferma tre assi ortogonali di divergenza che richiederebbero una factory a ~5 callable per ottenere un astratto che copre i tre casi. Over-engineering: ~390 LOC totali ben isolati in tre file plugin separati. **Mitigazione alternativa**: digest baseline assertion sui target node id specifici per fixture, per blindare regressioni Layer 2 dove i contatori non bastano.
-  - **(3) Snapshot baseline?** **SÌ** per P-016+P-017 (Risk-A=H): tre nuove baseline Phase 3 (NS giudizio, DT bundle_procedura, DT cartabia) supplementano le P-014 esistenti (NS recisione, DT concause) per JSON byte-equivalence su categoria + warning + transformation counts. **SÌ** per P-021 con design diverso: nuovo `cross_ref_binding_digest()` in `snapshot_utils.py` che computa SHA-256 hex digest delle triple `(source_id, marker, target_id)` ordinate, catching la rebind regression che lascia n_cross_reference invariato; tre nuove baseline P-021 (v24, dejure_dt_cartabia, v30).
+  - **(3) Snapshot baseline?** **SÌ** per P-016+P-017 (Risk-A=H): tre nuove baseline Phase 3 (NS giudizio, DT bundle_procedura, DT v08) supplementano le P-014 esistenti (NS recisione, DT v07) per JSON byte-equivalence su categoria + warning + transformation counts. **SÌ** per P-021 con design diverso: nuovo `cross_ref_binding_digest()` in `snapshot_utils.py` che computa SHA-256 hex digest delle triple `(source_id, marker, target_id)` ordinate, catching la rebind regression che lascia n_cross_reference invariato; tre nuove baseline P-021 (v24, dejure_dt_cartabia, v30).
   - **(4) WarningEmitter opzionale?** **NO**, mantengo f-string inline con `WARNING_TEMPLATES` classmethod (convenzione consolidata in Fase 2). Il framework `templates_to_regexes` valida la stringa finale; aggiungere `WarningEmitter` ai nuovi helper estratti aggiungerebbe boilerplate senza valore aggiunto perché il warning si emette al plugin level (closure su `warnings` list), non nel walker shared.
 
-- **Fase 2 — Snapshot baseline pre-refactor**: nuovo script `pipeline/scripts/capture_phase3_baseline.py` cattura 3 baseline supplementari (`phase3_baseline_dejure_ns_giudizio`, `phase3_baseline_dejure_dt_bundle_procedura`, `phase3_baseline_dejure_dt_cartabia`) usando il `document_structural_summary` esistente. Empirical numbers post-capture: NS giudizio 54 NOTE + 53 CROSS_REFERENCE + 111 warnings + 2 transformations; DT bundle 181 NOTE + 1 EDITORIAL_NOTE + 372 warnings + 6 transformations; DT cartabia 459 NOTE + 2 EDITORIAL_NOTE + 945 warnings + 14 transformations. Commit `b6e9ea7`.
+- **Fase 2 — Snapshot baseline pre-refactor**: nuovo script `pipeline/scripts/capture_phase3_baseline.py` cattura 3 baseline supplementari (`phase3_baseline_dejure_ns_giudizio`, `phase3_baseline_dejure_dt_bundle_procedura`, `phase3_baseline_dejure_dt_cartabia`) usando il `document_structural_summary` esistente. Empirical numbers post-capture: NS giudizio 54 NOTE + 53 CROSS_REFERENCE + 111 warnings + 2 transformations; DT bundle 181 NOTE + 1 EDITORIAL_NOTE + 372 warnings + 6 transformations; DT v08 459 NOTE + 2 EDITORIAL_NOTE + 945 warnings + 14 transformations. Commit `b6e9ea7`.
 
 - **Fase 3 — P-016 stateful notes-region walk promosso a `_dejure_shared.py`** (commit `98abc37`): aggiunge quattro primitive condivise — `NOTES_MARKER_TEXT_VARIANTS`, `starts_with_notes_marker(text)`, `match_notes_marker(text)`, `retag_notes_region_continuation(classified_blocks, *, is_notes_section_label, reason, article_boundary_categories)`. NS consuma con `article_boundary_categories=frozenset()`, DT consuma con `frozenset({GENRE_BANNER})`. Le static methods `_starts_with_notes_marker` e `_match_notes_marker` restano come thin re-aliases (`staticmethod(...)`) per preservare la superficie di test esistente senza toccare i 320 unit test DeJure. Baselines P-014 + Phase 3 verdi byte-for-byte post-refactor.
 
@@ -5527,7 +5531,7 @@ Questa sezione contiene le **opportunità identificate nella pre-analisi del Pia
 
   - *Dehyphenation aggressiva*: `ordina-mento` → `ordinamento` (lavoro), `pa-gamento` → `pagamento` (pagamento), `im-presa` → `impresa` (azienda), `appros-simativa` → `approssimativa` (eccesso), `collabo-ratori` → `collaboratori` (azienda), `Di-sciplina` → `Disciplina` (pagamento), `special-mente` → `specialmente` (lavoro).
   - *OCR normalisation*: `Bccesso` → `Eccesso` (eccesso), `adempime11to` → `adempimento` (pagamento), `ese111pio` → `esempio` (lavoro), `ced11ta` → `ceduta` (azienda), `Arlisti` → `Artisti` (lavoro), `lona1e` → `tonale` (eccesso), `vendila` → `vendita` (pagamento), `incorporale` → `incorporate` (azienda).
-  - *Cross-page note merge*: tre lunghi assorbimenti su lavoro (block sommario back-matter cross-page), uno su pagamento (note continuativa "Per tale teoria..." Larenz/Esser-Schmidt), quattordici su azienda (le note del trattato Auletta-Salandra che attraversano più pagine ognuno).
+  - *Cross-page note merge*: tre lunghi assorbimenti su lavoro (block sommario back-matter cross-page), uno su pagamento (note continuativa "Per tale teoria..." Larenz/Esser-Schmidt), quattordici su azienda (le note del trattato [di due autori] che attraversano più pagine ognuno).
 
 - **Osservazione importante — `dehyphenate_with_log` produce 0 Transformation su tutti e quattro i fixture EdD storica**: la causa è che il tier 1 reconstructor schiaccia i `\n` end-of-line nei `Node.text` (emette `ordina-mento` con il dash preservato ma il newline assorbito), così il regex strict `([a-zA-Z]+)[-­]\n([a-zA-Z]+)` di `dehyphenate_with_log` non matcha **mai** in produzione sul corpus EdD storica. Lo scoperto è un by-product della diagnostica empirica della sessione e suggerisce un debt diagnostico ulteriore: il step `dehyphenate_with_log` è di fatto **dead code** su tutto il corpus reale che attraversa il reconstructor (potenzialmente tutti i 13 plugin del progetto). Il nuovo `dehyphenate_ocr_aggressive` con regex `\n?` opzionale è l'erede operativo. Annotato come **(xi)** della collezione di residui debt: una sessione futura può investigare se rimuovere `dehyphenate_with_log` dal default registry o promuoverlo a un alias di `dehyphenate_ocr_aggressive` con politiche default più conservative.
 
@@ -5584,7 +5588,7 @@ Questa sezione contiene le **opportunità identificate nella pre-analisi del Pia
 
 - **Apertura**: stato post-v2.16.1 (corpus a 13 plugin operativi, suite 1819 unit + 56 integration al 96 % coverage complessivo, schema 0.5.0 stabile, working tree pulito). L'utente apre una sessione "vicoli laterali" pre-promotion-analysis con due task verticali indipendenti: **Task 1** decisione formale + implementazione regimi acustici Layout 4 (originariamente proposti come quattro A < 100 / B 100-500 / C 500-1500 / D > 1500 char dalla analysis EdD § 12.8 e dalla analysis Dottrina), **Task 2** chiusura del debt residuo (vii) del materiali_studio "sotto-titoli multi-riga non fusi in HEADING_1 — limitazione strutturale tier 1". Il vincolo CLAUDE.md "no decisioni autonome su design" resta sospeso per la sessione; eccezione di protocollo: **un punto di fermata esplicito al Sub-task 1.2** per conferma utente sulle soglie esatte prima del bump schema (decisione di prodotto, non scelta tecnica delegata). Tutto il resto end-to-end senza pause.
 
-- **Task 1 — panoramica empirica cross-corpus (Sub-task 1.1)**: scritto lo script standalone `pipeline/scripts/analyze_note_length_distribution.py` che riusa esattamente il pattern dei test integration esistenti, eseguito sulla pipeline completa per ciascun fixture privato dei nove plugin che emettono NOTE (v26, v17-v20, v30, v24, NS x3, DT x3, EM x3, ES x4, codici civile + penale). Runtime totale 463 s. **Raccolti 22 294 NOTE Node** in totale. Distribuzione globale per fasce (`MICRO` 0-49: 10,0 %, `SHORT` 50-99: 18,7 %, `MEDIUM` 100-499: 49,6 %, `LONG` 500-999: 13,6 %, `VERY_LONG` 1000-2999: 7,3 %, `MEGA` ≥ 3000: 0,7 %). Pattern empirici: mediana globale 193 char; EM giudizio_legittimita è il più code-heavy (47 % di note ≥ 1500 char, mega-note fino a 6 418 char); v26 e codici asimmetrici sul corto (~40 % < 100 char); v19/v20 mid-heavy con dominante MEDIUM/LONG; DT concause con outlier 11 198 char (mega-nota v07); v30 con 1 sola NOTE (asterisco Indice Sommario). Pattern non documentato precedentemente: **v26 outlier 121 399 char** è quasi certamente un blocco mis-classificato dove PyMuPDF ha fuso una porzione di body in un singolo blocco etichettato NOTE — singola occorrenza, **annotato come debt diagnostico residuo per una futura sessione di igiene v26** (vedi sotto).
+- **Task 1 — panoramica empirica cross-corpus (Sub-task 1.1)**: scritto lo script standalone `pipeline/scripts/analyze_note_length_distribution.py` che riusa esattamente il pattern dei test integration esistenti, eseguito sulla pipeline completa per ciascun fixture privato dei nove plugin che emettono NOTE (v26, v17-v20, v30, v24, NS x3, DT x3, EM x3, ES x4, codici civile + penale). Runtime totale 463 s. **Raccolti 22 294 NOTE Node** in totale. Distribuzione globale per fasce (`MICRO` 0-49: 10,0 %, `SHORT` 50-99: 18,7 %, `MEDIUM` 100-499: 49,6 %, `LONG` 500-999: 13,6 %, `VERY_LONG` 1000-2999: 7,3 %, `MEGA` ≥ 3000: 0,7 %). Pattern empirici: mediana globale 193 char; EM giudizio_legittimita è il più code-heavy (47 % di note ≥ 1500 char, mega-note fino a 6 418 char); v26 e codici asimmetrici sul corto (~40 % < 100 char); v19/v20 mid-heavy con dominante MEDIUM/LONG; DT v07 con outlier 11 198 char (mega-nota); v30 con 1 sola NOTE (asterisco Indice Sommario). Pattern non documentato precedentemente: **v26 outlier 121 399 char** è quasi certamente un blocco mis-classificato dove PyMuPDF ha fuso una porzione di body in un singolo blocco etichettato NOTE — singola occorrenza, **annotato come debt diagnostico residuo per una futura sessione di igiene v26** (vedi sotto).
 
 - **Task 1 — raccomandazione + STOP per conferma utente (Sub-task 1.2)**: presentate tabella cross-corpus + raccomandazione 4 regimi (`SHORT` / `MEDIUM` / `LONG` / `VERY_LONG`) ai tagli 100 / 500 / 1500 char, più tre sub-decisioni delegate (nomenclatura, nome campo, scope EDITORIAL_NOTE). **Utente conferma con override**: scelta finale **SEI regimi** anziché quattro, ai tagli **50 / 100 / 500 / 1000 / 3000** (`MICRO` / `SHORT` / `MEDIUM` / `LONG` / `VERY_LONG` / `MEGA`); sub-decisioni B1 (`length_category` come field name) + C1 (solo NOTE, EDITORIAL_NOTE resta `None`) confermate; empty text → `None`. Motivazione utente del split a sei fasce: distinguere il caso "micro" rinvio secco dal "short" rinvio standard, e isolare il caso "mega" mini-saggio dal "very_long" paragrafo esteso, per dare a Layer 2 quattro varianti di intestazione vocale al posto delle due (`Nota breve N` / `Nota lunga N`) che le tre fasce avrebbero spedito.
 
@@ -5859,7 +5863,7 @@ Questa sezione contiene le **opportunità identificate nella pre-analisi del Pia
 - **Stato del plugin sulla fixture canonica**: il pipeline orchestrato manualmente con `ManualeZanichelliGiuridicaProfile()` produce, sul v27 504 pp., un albero gerarchico con 116 root, 1175 nodi totali, 21 capitoli con sezioni e paragrafi annidati, 24 sommari di capitolo arricchiti con 283 voci `(number, title)` strutturate, 284 blocchi BODY classificati, zero apparato refs, 41 warning tutti del vocabolario chiuso `plugin:zanichelli:heading_19pt_pattern_unmatched_block_*` (probabilmente blocchi di front matter con firma 19pt ma pattern non Capitolo/Sezione — da analizzare in una sessione futura se diventa importante). `schema_version: "0.3.0"`, `profile.profile_id: "manuale_zanichelli_giuridica"`, `profile.confidence: 0.85`.
 - **Limiti di scope rispettati**: nessun secondo plugin di corpus avviato (anche se v32/v30/etc. sarebbero accessibili dall'ANALYSIS); nessun signal builder reale che alimenti `find_best_match` nel pipeline `emit`/CLI (resta su unknown_generic come default — un futuro task estenderà questa parte); nessun nuovo step di post-processing implementato; nessuna modifica a `pymupdf_adapter.py`, `apparatus/resolver.py` oltre alla propagazione di `summary_items`, `emission/cli.py` o `emission/emitter.py`; nessuna conversione `ProfilingSignals` a Pydantic (Decisione E rimane rinviata).
 - **Sessione chiusa con tre commit** (`229ab25` schema bump + `24c8db5` plugin + `9c94f63` test+fix) pronti per push su `origin/main` dall'utente, più il commit di aggiornamento di questo CARRYOVER (versione 2.1).
-- **Prossimo asse di lavoro candidato** (decisione finale all'utente alla riapertura): secondo plugin di corpus. Tre opzioni naturali, in ordine di crescente difficoltà strutturale: `manuale_giappichelli` (v17-v20, struttura simile a Zanichelli ma con apparato editoriale presente — primo plugin che esercita davvero `refine_apparatus`); `compendio_utet` (v32 Compendio, profilo "moderno-snello" simile a v27, potrebbe convergere a una macro-categoria condivisa); `manuale_giuffre_diretto` (v30, struttura editoriale ricca con apparato di note marginali — coordina con `refine_classification` che re-parsa i BODY per estrarre superscript inline come `CROSS_REFERENCE`). In parallelo possibili: signal builder reale per attivare l'auto-dispatch del plugin dal pipeline `emit`/CLI; init React Native (Blocco B) quando MacInCloud è disponibile; eventuale conversione `ProfilingSignals` a Pydantic (Decisione E) se un futuro plugin emette `detection_signals` nello schema.
+- **Prossimo asse di lavoro candidato** (decisione finale all'utente alla riapertura): secondo plugin di corpus. Tre opzioni naturali, in ordine di crescente difficoltà strutturale: `manuale_giappichelli` (v17-v20, struttura simile a Zanichelli ma con apparato editoriale presente — primo plugin che esercita davvero `refine_apparatus`); `compendio_utet` (compendio v32, profilo "moderno-snello" simile a v27, potrebbe convergere a una macro-categoria condivisa); `manuale_giuffre_diretto` (v30, struttura editoriale ricca con apparato di note marginali — coordina con `refine_classification` che re-parsa i BODY per estrarre superscript inline come `CROSS_REFERENCE`). In parallelo possibili: signal builder reale per attivare l'auto-dispatch del plugin dal pipeline `emit`/CLI; init React Native (Blocco B) quando MacInCloud è disponibile; eventuale conversione `ProfilingSignals` a Pydantic (Decisione E) se un futuro plugin emette `detection_signals` nello schema.
 
 ### Sessione precedente (13 maggio 2026, sedicesimo aggiornamento — versione 2.0, sessione di consolidamento post-audit)
 - Apertura: stato post-§ 7 post-processing + audit completo già prodotto (`docs/AUDIT_2026-05-13.md`, commit `88bce64`). Sessione dedicata a chiudere in **due commit consecutivi e disciplinati** tutti i rilievi minori e tutte le decisioni di design aperte dell'audit, in modo che il Layer 1 entri nella fase plugin di corpus senza drift documentale né asimmetrie strutturali latenti. Non si è scritto nuovo codice di feature: si è consolidato. Quality gate finale **238 test verdi totali (232 unit + 6 integration)**, coverage 96%, ruff/format/mypy puliti su 86 file, drift test verde, pre-commit hook locale installato e verificato `run --all-files` su tutti e quattro gli step.
@@ -6192,7 +6196,7 @@ Questa sezione contiene le **opportunità identificate nella pre-analisi del Pia
 - Sistema tipografico: **monocomponente SimonciniGaramondStd** (stessa famiglia dell'EdD moderna), **assenza totale di bold strutturale**, gerarchia espressa via size + maiuscoletto + italic, 19 firme uniche su 70 pp. campione. Pipeline editoriale Adobe InDesign 20.2 + PDF/X-1:2001.
 - Outline tagged a 4 livelli embedded (113 voci) — utile ma non esaustivo (mancano 32 paragrafi su 74). Il parser deve combinare outline + rilevamento tipografico.
 - **Categorie semantiche**: riusata `CHAPTER_SUMMARY` (introdotta dal manuale v27, qui in tipografia diversa: SimonciniGaramondStd 9.0pt anziché Helvetica-Light); aggiunta categoria nuova `MARGINAL_GLOSS` (font AGaramondPro-BoldItalic 8.5pt nel margine sinistro, 12 occorrenze in tutto il manuale, distinta da `MARGINAL_HEADING` per posizione e ruolo).
-- **Conferma definitiva del regime D**: il 6.2% di note ≥1500 char allinea questo manuale ad Ardizzone storica (6.5%) e Abusi 2022 EdD (5.6%). La decisione utente sui quattro regimi A/B/C/D Layout 4 è confermata da quinto campione manuale.
+- **Conferma definitiva del regime D**: il 6.2% di note ≥1500 char allinea questo manuale alla voce storica del 1966 (6.5%) e ad Abusi 2022 EdD (5.6%). La decisione utente sui quattro regimi A/B/C/D Layout 4 è confermata da quinto campione manuale.
 - Prodotto l'analisi di v19 in `docs/analysis/` (~440 righe).
 - Aggiornati `CARRYOVER.md` (versione 0.6 → 0.7) e questo file.
 - Sessione chiusa con aggiornamento del carryover a v0.7.
@@ -6211,11 +6215,11 @@ Questa sezione contiene le **opportunità identificate nella pre-analisi del Pia
 
 ### Sessione precedente (maggio 2026, terzo aggiornamento)
 - Apertura: stato post-quarta-iterazione carryover v0.4 con voci EdD a tre ondate completate e lacuna 3 ancora aperta (Aggiornamento V/VI o Annali I-III pre-2014).
-- Utente ha caricato tre nuovi PDF: Mare/Del Vecchio 1998 (Aggiornamento II), Abusi familiari/Renda 2022 (Tematici IV), Possesso/Burdese 1985 (Vol. XXXIV). Aggiornamento II era stato proposto come copertura del periodo 1997-2014 dal lato sinistro per la lacuna 3.
+- Utente ha caricato tre nuovi PDF: Mare 1998 (Aggiornamento II), Abusi familiari 2022 (Tematici IV), Possesso 1985 (Vol. XXXIV). Aggiornamento II era stato proposto come copertura del periodo 1997-2014 dal lato sinistro per la lacuna 3.
 - Eseguita quarta ondata di analisi PyMuPDF in chat con tre file letti direttamente dal filesystem.
 - **Scoperta cruciale**: il `producer` dichiarato dal PDF non riflette la pipeline editoriale storica del volume cartaceo, ma la pipeline di esportazione del sito EdD al momento del download (creationDate sempre 2019-2022). Il sito usa tre pipeline distinte: `PDFlib+PDI` per Aggiornamenti, `PDFsharp` per Annali/Tematici, `Acrobat Paper Capture` per Volumi base storici. Questo **chiude la lacuna 3 per riformulazione del problema**: non c'è un salto editoriale storico da localizzare nel 2001-2009 perché il producer riflette altro.
 - Mare 1998 conferma `enciclopedia_moderna` (17 firme, SimonciniGaramond identico, 57 note individuali, max 2474 char, regime D 1.8%). Producer `PDFlib+PDI 9.2.0 (Win64)` mai osservato prima.
-- Abusi 2022 è la voce moderna più densa osservata: mediana note 392 char, regime D al **5.6%** paragonabile ad Ardizzone storico, **zero cross-references intra-EdD** — smentisce parzialmente l'ipotesi che `v. VOCE, anno` sia caratteristica costitutiva dei Tematici.
+- Abusi 2022 è la voce moderna più densa osservata: mediana note 392 char, regime D al **5.6%** paragonabile alla voce storica del 1966, **zero cross-references intra-EdD** — smentisce parzialmente l'ipotesi che `v. VOCE, anno` sia caratteristica costitutiva dei Tematici.
 - Possesso 1985 è sotto-voce a) Diritto romano di voce-contenitore: **sposta in avanti di 8 anni** il limite cronologico noto della struttura voce-contenitore in `enciclopedia_storica`.
 - Documentata nuova feature: **iniziale tipografica gigante 35.9pt** ("M" in Mare, "A" in Abusi) per voci di apertura sezione alfabetica — da trattare come decorazione tipografica, `accessibilityElementsHidden` per VoiceOver.
 - Decisione utente: voci enciclopediche **chiuse**. Le lacune residue (1 Famiglia, 4 producer altri Aggiornamenti, 5 Volume base post-1985, 6 verifica retrospettiva iniziale gigante) hanno valore marginale per la progettazione della pipeline e non bloccano lo sviluppo.
@@ -6224,19 +6228,19 @@ Questa sezione contiene le **opportunità identificate nella pre-analisi del Pia
 - Sessione chiusa con aggiornamento del carryover a v0.5.
 
 ### Sessione precedente (maggio 2026, secondo aggiornamento)
-- Apertura: stato post-analisi prima ondata Enciclopedia con dati Ardizzone provvisori (PDF rimosso dopo autocompact precedente).
-- Utente ha ricaricato `EdD_-_Espropriazione.pdf` (lo stesso della sessione precedente: sotto-voce Ardizzone "c) Procedimento", 66 pp).
-- Eseguita prima analisi PyMuPDF in chat di Ardizzone con dati misurati direttamente (non più stimati). Aggiornati i numeri della sezione 11.3 di `ANALYSIS_GIUFFRE_ENCICLOPEDIA.md`. Scoperta importante: max nota 4.010 char (era stimato 2.257), Sez. II esiste ed è "La determinazione preventiva dell'indennità" (era stata persa per regex difettosa nella sessione precedente), cross-references 4 voci distinte (era stato sovrastimato a 8 per OCR-spezzatura).
-- Quattro regimi acustici A/B/C/D Layout 4 confermati definitivamente con evidenza schiacciante (Ardizzone 6.5% > 1500 char).
+- Apertura: stato post-analisi prima ondata Enciclopedia con dati provvisori della voce del 1966 (PDF rimosso dopo autocompact precedente).
+- Utente ha ricaricato il PDF della voce del 1966 (lo stesso della sessione precedente: una sotto-voce «c)» di 66 pp).
+- Eseguita prima analisi PyMuPDF in chat della voce del 1966 con dati misurati direttamente (non più stimati). Aggiornati i numeri della sezione 11.3 di `ANALYSIS_GIUFFRE_ENCICLOPEDIA.md`. Scoperta importante: max nota 4.010 char (era stimato 2.257), Sez. II esiste ed è [un titolo di quattro parole] (era stata persa per regex difettosa nella sessione precedente), cross-references 4 voci distinte (era stato sovrastimato a 8 per OCR-spezzatura).
+- Quattro regimi acustici A/B/C/D Layout 4 confermati definitivamente con evidenza schiacciante (voce del 1966: 6.5% > 1500 char).
 - Discussione su come chiudere lacuna 2 (voce-contenitore intera anni '60). Utente ha verificato sul sito EdD Giuffrè: l'opzione "Voce intera" esiste ma quando ci si entra **scompare la possibilità di esportare in PDF**. L'export è solo a livello di sotto-voce singola. **Lacuna 2 chiusa per impossibilità tecnica.** Conseguenza architetturale documentata in § 11.7 del file analisi: il modello JSON ScaboPDF non deve prevedere wrapper voce-contenitore.
-- Distinzione operativa scoperta: ingresso da **alfabetico** sul sito EdD restituisce voci singole; ingresso da **risultato di ricerca specifica** può restituire sotto-voci o voci diverse della stessa parola-chiave. Famiglia 16 pp e Possesso 11 pp scaricate da alfabetico sono candidate per validare lacuna 1 (secondo voce-saggio singola storica oltre Piras).
+- Distinzione operativa scoperta: ingresso da **alfabetico** sul sito EdD restituisce voci singole; ingresso da **risultato di ricerca specifica** può restituire sotto-voci o voci diverse della stessa parola-chiave. Famiglia 16 pp e Possesso 11 pp scaricate da alfabetico sono candidate per validare lacuna 1 (secondo voce-saggio singola storica oltre la voce del 1964).
 - Limite chat raggiunto, sessione chiusa con trasmissione completa al carryover.
 
 ### Sessione precedente (maggio 2026, primo aggiornamento)
 - Apertura: stato post-analisi Note a Sentenza, Dottrina ancora da iniziare.
 - Decisione utente: stralciare verifica codice civile più recente (l'utente non possiede né intende acquistare versioni più recenti del codice civile Giuffrè).
 - Decisione utente: chiudere Note a Sentenza e considerarle trattabili in modo analogo agli articoli di Dottrina.
-- Caricato campione 1 di Dottrina: Aprati, [titolo dell'articolo], 22 pp., 15 note.
+- Caricato campione 1 di Dottrina: [autore e titolo dell'articolo], 22 pp., 15 note.
 - Caricato campione 2 di Dottrina: v07, [titolo dell'articolo, sulle concause del danno], 59 pp., 96 note.
 - Prodotto `ANALYSIS_DEJURE_DOTTRINA.md` con due campioni analizzati e proposta di terzo regime acustico per Layout 4.
 - Prima analisi PyMuPDF dell'EdD, in tre ondate (due voci d'autore + v31; poi Custodia + Rent to buy + Testamento biologico; poi altre due voci, una sull'espropriazione). L'ultima voce analizzata pre-autocompact, dati provvisori conservati in transcript.
@@ -6260,13 +6264,13 @@ Questa sezione contiene le **opportunità identificate nella pre-analisi del Pia
 Le sei soglie 50 / 100 / 500 / 1000 / 3000 char sono **universali cross-corpus**: non sono stratificate per plugin perché l'esperienza acustica dell'utente VoiceOver è universale (1500 char restano 1500 char qualunque sia la provenienza del testo, e il tempo di lettura è lo stesso). Sono fissate definitivamente in base alle distribuzioni reali osservate empiricamente sui 22 294 NOTE Node del corpus e non vanno modificate arbitrariamente. Eventuali raffinamenti percettivi (transizioni fluide, microcalibrazione dei segnali acustici) possono essere sperimentati a livello Layer 2 senza toccare i tagli.
 
 **Distribuzione regimi sui campioni** (per riferimento storico):
-- Melchionda 1997 (Agg. I): 24% C, 2% D
+- voce del 1997 (Agg. I): 24% C, 2% D
 - Mare 1998 (Agg. II): 30% C, 1.8% D, max 2474
-- Ferrando 2014 (Annali VII): 16% C, 1% D (max 1.571)
-- Palazzo 2025 (Tematici X): 12% C, 0% D
+- voce del 2014 (Annali VII): 16% C, 1% D (max 1.571)
+- voce del 2025 (Tematici X): 12% C, 0% D
 - Abusi 2022 (Tematici IV): 34% C, 5.6% D, max 2465, mediana 392
-- Ardizzone 1966 (storica): 19% C, **6.5% D** (max 4.010 — livello mini-saggio Dottrina)
-- Galgano 1977 (storica): max 889, zero D
+- voce del 1966 (storica): 19% C, **6.5% D** (max 4.010 — livello mini-saggio Dottrina)
+- voce del 1977 (storica): max 889, zero D
 - v07 2022 (Dottrina DeJure lunga): ~10% D, picchi 4.000-5.000
 - v24 2009 (manuale BIC): 17.6% C, 0.6% D, max 2.044 (note di paragrafo); **confermato in produzione il 18 maggio 2026 con plugin `manuale_bic` e consolidato la stessa notte (v2.9)**: 684 pp., 78449 spans, 4698 blocchi, **1454 NOTE** sintetiche mintate dal multi-block body+note splitter più dal note-continuation rescuer (≥ 97% delle 1450 attese), **1489 CROSS_REFERENCE** sintetici dopo drop di 59 CR unbindable sotto back-matter Bibliografia/Indice analitico, **1430 binding CROSS_REF_TARGET (96.0%)** via forward-scan per-chapter override in `refine_apparatus`, **1473 BOOK_PAGE_ANCHOR** (~109% del target 1300, ≥ 96% effective recovery via il walker inline minting per blocchi mixed), 13 HEADING_1 + 1 HEADING_2 + 208 HEADING_3, 2261 BODY, 693 ARTIFACT_FOOTER, 5 ARTIFACT_STAMP, 179 transformations, ~3920 warnings di cui ~3340 `plugin:bic:`.
 - v26 2024 (manuale UTET-WK): note a piè 14.1% C, 1.6% D, max 3.169; **box di approfondimento 55% C, 23.3% D, max 4.114** — il regime D più denso di tutti i campioni del progetto

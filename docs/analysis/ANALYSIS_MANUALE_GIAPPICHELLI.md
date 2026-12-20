@@ -2,15 +2,16 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 > Editore: **Giappichelli** · 30ª edizione · 498 pp. (l'ISBN è tolto: identifica il volume come il titolo, decisione 42)
 > Autori: [autori della serie v17-v20]
-> Sottotitolo: "III – Processi speciali e procedure alternative"
+> Sottotitolo: [sottotitolo di v19]
 > Profilo: **`manuale_giappichelli`** (nuovo, distinto dai quattro profili manuali della prima ondata)
 > Generato: Adobe InDesign 20.2 (Windows) · creationDate marzo 2025 · modDate marzo 2026
 > Stato: PRIMO CAMPIONE del profilo
@@ -32,7 +33,7 @@ Outline tagged a 4 livelli incluso (113 voci) — utile ma non esaustivo né per
 | C | 500–1500 char | 254 | **34.1%** |
 | D | ≥ 1500 char | 46 | **6.2%** |
 
-Mediana 388 char, media 557, max 3.402. È la **mediana più alta di tutti i campioni del progetto** (v26 note a piè aveva mediana 67 char), **regime D al 6.2%** ai livelli di Ardizzone storica e Abusi 2022. Conferma definitiva del regime D del Layout 4.
+Mediana 388 char, media 557, max 3.402. È la **mediana più alta di tutti i campioni del progetto** (v26 note a piè aveva mediana 67 char), **regime D al 6.2%** ai livelli della voce EdD storica del 1966 e della voce EdD del 2022. Conferma definitiva del regime D del Layout 4.
 
 ---
 
@@ -312,14 +313,14 @@ Coda lunga oltre il regime D:
 | v26 note a piè (UTET-WK 2024) | 67 | 43% A | — | 14% | 1.6% | 3.169 |
 | v26 box approfondimento | 864 | — | — | 55% | 23% | 4.114 |
 | v24 (BIC 2009) | n.d. | — | — | 17.6% | 0.6% | 2.044 |
-| Melchionda 1997 (EdD) | 295 | 25% A | 52% B | 22% C | 2% | 2.221 |
-| Mare 1998 (EdD) | 266 | 24.6% | 43.9% | 29.8% | 1.8% | 2.474 |
-| Abusi 2022 (EdD) | 392 | 18.3% | 42.1% | 34.1% | 5.6% | 2.465 |
-| Ardizzone 1966 (EdD storica) | 105 | 49% A | 26% B | 19% C | 6.5% | 4.010 |
+| Voce EdD del 1997 | 295 | 25% A | 52% B | 22% C | 2% | 2.221 |
+| Voce EdD del 1998 | 266 | 24.6% | 43.9% | 29.8% | 1.8% | 2.474 |
+| Voce EdD del 2022 | 392 | 18.3% | 42.1% | 34.1% | 5.6% | 2.465 |
+| Voce EdD storica del 1966 | 105 | 49% A | 26% B | 19% C | 6.5% | 4.010 |
 | Dottrina v07 | n.d. | ~35% | ~40% | ~15% | ~10% | 4.000-5.000 |
 | **v19** | **388** | **13.6%** | **46.1%** | **34.1%** | **6.2%** | **3.402** |
 
-**Mediana 388 char**: la **più alta del progetto** insieme ad Abusi 2022. Distribuzione sovrapponibile ad Abusi. Il regime D al 6.2% è ai livelli di Ardizzone storica (6.5%) e Abusi 2022 (5.6%). Conferma definitiva del regime D del Layout 4 (decisione utente formalizzata maggio 2026, vedi `CARRYOVER.md` § "Stato decisionale Layout 4").
+**Mediana 388 char**: la **più alta del progetto** insieme alla voce EdD del 2022. Distribuzione sovrapponibile a quella voce. Il regime D al 6.2% è ai livelli della voce storica del 1966 (6.5%) e della voce del 2022 (5.6%). Conferma definitiva del regime D del Layout 4 (decisione utente formalizzata maggio 2026, vedi `CARRYOVER.md` § "Stato decisionale Layout 4").
 
 ### 6.4 Top 10 note più lunghe
 

@@ -46,7 +46,7 @@ contenuto, iOS 27 / 26.5 — build 46: 1.853 / 1.977 (metro vecchio); build 49: 
 - **Rivista DPC** (build 50): titoli bianchi letti; contro il sommario stampato articoli 19/19 e 11/11, sezioni 5/5 e 5/5,
   voci dei sommari d'articolo 201/206.
 - **Sommario di v27** (build 50): sommario non letto, 85 titoli falsi in meno.
-- **DeJure** (build 50): Concause 8 + 2 sezioni = sommario stampato, Cartabia 38 sezioni e 7 titoli d'articolo, 104 titoli di
+- **DeJure** (build 50): v07 8 + 2 sezioni = sommario stampato, v08 38 sezioni e 7 titoli d'articolo, 104 titoli di
   massima, 3 in ST+MM; l'ultima pagina degli export brevi si legge (+583 lettere).
 - **Rete fissa**: misura dei titoli con prova al contrario nei due versi (canali spenti → 0; 4.005 titoli falsi iniettati →
   3.999 + 431 inventati; innocuo → identica); misura di struttura con mobilia spenta (26.434 lette) e innocuo (identica);
@@ -60,7 +60,7 @@ contenuto, iOS 27 / 26.5 — build 46: 1.853 / 1.977 (metro vecchio); build 49: 
   pagine d'apertura di capitolo e di parte. Chiusa con diagnosi.
 - **v27 p. 16**: 13 voci restano titoli falsi perché la pagina porta anche un riquadro di prosa vero; serve un
   rilevatore d'apparato per riga, non per pagina.
-- **DeJure Cartabia**: le sezioni «in linea» di due articoli non sono in grassetto (9 sezioni): nessun segnale sicuro.
+- **DeJure v08**: le sezioni «in linea» di due articoli non sono in grassetto (9 sezioni): nessun segnale sicuro.
 - **v31** (OCR di una voce EdD in Google Docs): 0/40 titoli a capoverso trovati, ora visibile grazie al
   sommario stampato; titoli dentro il corpo di un solo documento OCR — non curato.
 - **Fusioni di PDFKit a metà pagina e desync delle colonne** (A.5): restano all'estrattore (§ 3.3).

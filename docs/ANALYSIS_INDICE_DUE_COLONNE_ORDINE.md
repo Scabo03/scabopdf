@@ -135,7 +135,7 @@ grave). Separazione misurata netta: indici `num_frac` **0.37–0.91** contro pro
   con la sola geometria, senza le guardie di contenuto).
 - Controesempi cercati attivamente e tenuti fuori: indice **mono-colonna**
   (v24, entrambe le colonne oltre il centro → niente gutter); pagine
-  mono-colonna (v31, DeJure Cartabia).
+  mono-colonna (v31, DeJure v08).
 
 ---
 

@@ -2,11 +2,12 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 > Preparato il 2026-08-07, giro di apertura dell'arco ultrafocus. Questo è
 > l'elenco **content-free** dei casi su cui il gate (Fase 0 di

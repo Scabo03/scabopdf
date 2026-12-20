@@ -2,17 +2,18 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 > Fonte: Giuffrè DeJure, sezione Massime, export PDF
 > Generatore: Aspose.PDF for .NET 18.4
 > Campioni analizzati:
-> 1. DeJure_MM_-_Procedura_civile.pdf (15 pagine, 29 massime) — campione iniziale
-> 2. DeJure_MM_-_Responsabilità_civile_estratto.pdf — secondo campione (sezione 14)
+> 1. il campione MM di procedura civile, nella pipeline la fixture `dejure_mm_procedura_civile.pdf` (15 pagine, 29 massime) — campione iniziale
+> 2. un estratto di massime sulla responsabilità civile — secondo campione (sezione 14)
 > 3. v09.pdf (57 pagine, ~80 massime) — massivo, sezione 16
 > Stato: profilo strutturale CHIUSO e STABILE dopo il massivo
 
@@ -116,7 +117,7 @@ Il campo Fonte contiene la pubblicazione su cui è apparsa la massima. Varianti 
 |---------|---------|
 | Rivista + anno + numero | `Guida al diritto 2025, 42` |
 | Rivista + anno + data | `Diritto & Giustizia 2025, 17 ottobre` |
-| Rivista + anno + data + nota | `Diritto & Giustizia 2025, 6 ottobre (nota di: Elena Cannone)` |
+| Rivista + anno + data + nota | `Diritto & Giustizia 2025, 6 ottobre (nota di: [nome e cognome dell'autrice della nota])` |
 | Massimario ufficiale | `Giustizia Civile Massimario 2025` |
 | Fonte AI | `Sapient-IA testo creato da A.I. generativa e validato da GFL 2025` |
 
@@ -432,10 +433,10 @@ Pattern frequente nel massivo: una stessa sentenza genera più massime separate,
 Nel massivo compare una pubblicazione non documentata nei due campioni precedenti:
 
 ```
-"IUS Responsabilità Civile 8 SETTEMBRE 2025 (nota di: Agnino Francesco)"
-"IUS Responsabilità Civile 16 LUGLIO 2025 (nota di: Agnino Francesco)"
-"IUS Responsabilità Civile 23 GIUGNO 2025 (nota di: Agnino Francesco)"
+"IUS Responsabilità Civile [giorno] [MESE IN MAIUSCOLO] 2025 (nota di: [cognome e nome dell'autore della nota])"
 ```
+
+(tre massime, con tre date diverse dell'estate del 2025: la forma è la stessa)
 
 Pattern: `Nome rivista D MESE_MAIUSCOLO ANNO (nota di: Autore)`. La data è in formato `D MESE_MAIUSCOLO ANNO` invece del consueto `D mese_minuscolo`. È una variante tipografica della stessa pubblicazione. Il parser conserva la stringa così com'è nel campo `raw`; non normalizza la differenza tra `8 agosto` e `8 SETTEMBRE`.
 
@@ -445,7 +446,7 @@ Caso nuovo nel massivo (p. 53, Cass. III n. 1902):
 
 ```
 "Fonte:"
-"IUS Responsabilità Civile 23 GIUGNO 2025 (nota di: Agnino Francesco)"
+"IUS Responsabilità Civile [giorno] [MESE IN MAIUSCOLO] 2025 (nota di: [cognome e nome dell'autore della nota])"
 "Sapient-IA testo creato da A.I. generativa e validato da GFL 2025"
 ```
 
@@ -456,7 +457,7 @@ La stessa massima ha contemporaneamente una fonte tradizionale (rivista con auto
 ```json
 "fonte": {
   "values": [
-    {"raw": "IUS Responsabilità Civile 23 GIUGNO 2025 (nota di: Agnino Francesco)", "tipo": "RIVISTA"},
+    {"raw": "IUS Responsabilità Civile [giorno] [MESE IN MAIUSCOLO] 2025 (nota di: [cognome e nome dell'autore della nota])", "tipo": "RIVISTA"},
     {"raw": "Sapient-IA testo creato da A.I. generativa e validato da GFL 2025", "tipo": "AI_VALIDATED"}
   ]
 }
@@ -510,7 +511,7 @@ Per i Layout 1, 2, 3 questa informazione può essere ignorata (rendering testo c
 
 ### 16.6 Sigla del massimatore "(M. Fin.)"
 
-Diverse massime nel massivo terminano con `(M. Fin.)` dopo il punto fermo finale del body. Esempi: pp. 50 (n. 2635), 51 (n. 2641), 53 (n. 2562), 57 (n. 38). Il pattern compare solo per le fonti `Guida al diritto`. Si tratta della sigla del massimatore (Marco Finzi, presumibilmente) che ha redatto la massima per Guida al diritto.
+Diverse massime nel massivo terminano con `(M. Fin.)` dopo il punto fermo finale del body. Esempi: pp. 50 (n. 2635), 51 (n. 2641), 53 (n. 2562), 57 (n. 38). Il pattern compare solo per le fonti `Guida al diritto`. Si tratta della sigla del massimatore che ha redatto la massima per Guida al diritto.
 
 Strutturalmente è parte del body, separato dal punto fermo finale: `... [chiusa del corpo della massima, 10 parole] all'art. 2729 c.c.. (M. Fin.)`.
 

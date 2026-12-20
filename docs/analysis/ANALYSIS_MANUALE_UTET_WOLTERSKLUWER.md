@@ -2,11 +2,12 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 > Editore: Wolters Kluwer Italia (marchio UTET GIURIDICA®)
 > Pipeline editoriale: Adobe InDesign CS6 (Macintosh) + Adobe PDF Library 10.0.1
@@ -200,7 +201,7 @@ Ogni box appare come **blocco autonomo** nel layout, con:
 Confronto con tutti gli altri profili documentati:
 - I box del manuale v26 sono nel **regime C-D quasi al 80%** (78,5% dei box ≥ 500 caratteri)
 - **23,3% in regime D** (≥ 1.500 caratteri) — la più alta percentuale di qualsiasi tipologia osservata in 1+ profili del progetto
-- Massimo 4.114 caratteri — paragonabile alle note più lunghe di Ardizzone EdD (4.010) e v07 Dottrina DeJure (4.000-5.000)
+- Massimo 4.114 caratteri — paragonabile alle note più lunghe della voce EdD del 1966 (4.010) e di v07 Dottrina DeJure (4.000-5.000)
 
 I box sono il **vero peso dottrinale-erudito del manuale**: dove le note a piè pagina del manuale v26 sono prevalentemente brevi (43% in regime A, mediana 129), i box sono l'apparato esteso di esposizione critica. Architettura editoriale: il **body principale è discorsivo**, le **note a piè sono sintetiche e referenziali** (citazioni di sentenze, rimandi ad altri paragrafi), e **i box sono dove avvengono le digressioni elaborate**.
 

@@ -2,11 +2,12 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 > Editore: Giuffrè Francis Lefebvre · Pipeline editoriale: PDFsharp 1.31.1789-g (la stessa dei Codici e degli Annali/Tematici EdD)
 > Versione: PRIMA — basata su un solo campione, NON consolidata
@@ -29,11 +30,11 @@ Tutti i numeri sono **misurati direttamente** con PyMuPDF su `/mnt/user-data/upl
 | Proprietà | Valore |
 |---|---|
 | Titolo | [titolo e autori di v30] |
-| Cura corrente | Franco Anelli e Carlo Granelli (con divisione di compiti tra i due, indicata in nota a p.7) |
+| Cura corrente | [i due curatori di v30] (con divisione di compiti tra i due, indicata in nota a p.7) |
 | Edizione | Venticinquesima edizione, 2021 |
 | Editore | Giuffrè Francis Lefebvre S.p.A., Milano |
 | Stamperia | Galli Edizioni S.r.l. - Varese |
-| Collana | "MANUALI GIURIDICI INTERATTIVI" a cura di F. Anelli, M. Confortini, C. Granelli |
+| Collana | "MANUALI GIURIDICI INTERATTIVI" a cura di [tre curatori della collana] |
 | ISBN | (tolto: identifica il volume come il titolo, decisione 42) |
 | Versione PDF | "Versione riservata Biblioteca It. Ciechi - Monza" (filigrana di copyright BIC su ogni pagina) |
 
@@ -383,7 +384,7 @@ CAPITOLO I              [capitolo]
 ```
 
 **Notabilia dall'Indice Sommario**:
-- È presente **una nota a piè di pagina con asterisco `(*)` non numerica**, che spiega la divisione di compiti tra Anelli (capitoli I-VI, IX, XXV-L, LXV-LXXXI) e Granelli (capitoli VII-VIII, X-XXIV, LI-LXIV). Quindi sì, **una nota a piè esiste in tutto il manuale**, ma è limitata a questo unico caso del front matter ed è non-numerica.
+- È presente **una nota a piè di pagina con asterisco `(*)` non numerica**, che spiega la divisione di compiti tra i due curatori (al primo i capitoli I-VI, IX, XXV-L, LXV-LXXXI, al secondo i capitoli VII-VIII, X-XXIV, LI-LXIV). Quindi sì, **una nota a piè esiste in tutto il manuale**, ma è limitata a questo unico caso del front matter ed è non-numerica.
 - I numeri nella colonna destra sono **pagine del libro stampato** (non del PDF).
 - L'Indice Sommario è la fonte canonica per la struttura: 13 parti × 82 capitoli × ~10 paragrafi/capitolo ≈ 800 paragrafi totali (osservati 710 numerici). Coerente.
 

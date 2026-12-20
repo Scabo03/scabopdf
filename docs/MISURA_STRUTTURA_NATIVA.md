@@ -32,7 +32,7 @@ scelte per coprire i fenomeni mancanti: v30 121 (apertura di capitolo: CAPITOLO 
 glosse + filigrana di testa), v19 p. 23 (CAPITOLO + Sezione + SOMMARIO + § + nota a 9 pt), Codice penale p. 10
 (tabella dei ministeri con note ad asterischi multipli), v24 31 e 56 (titoli § colorati e sezione «Note» in linea),
 v38 41 (box grigio a corpo ridotto con titolo), v26 84 (glosse marginali, citazione in corpo piccolo, piè
-editoriale), DeJure DT Concause p. 42 (sezione «Note:» a fine articolo, piè «Pagina N di M»), v22 p.
+editoriale), DeJure DT v07 p. 42 (sezione «Note:» a fine articolo, piè «Pagina N di M»), v22 p.
 67 e v44 p. 13 (titoli di dispense monotipografiche a quattro livelli), v34 p. 5 (frontespizio).
 
 Fenomeni coperti: note a piè con richiamo (51 blocchi), note a simbolo (6), nota che continua sulla pagina dopo (8), note in

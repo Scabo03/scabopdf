@@ -493,7 +493,7 @@ def test_matches_distiller_2001_pipeline_clears_threshold() -> None:
 
 
 def test_matches_pdflib_aggiornamenti_pipeline_clears_threshold() -> None:
-    """The PDFlib+PDI 9.x pipeline (Mare/Aggiornamenti) must still clear."""
+    """The PDFlib+PDI 9.x pipeline (Aggiornamenti, the 1998 sample) must still clear."""
     signals = _moderna_signals(
         producer="PDFlib+PDI 9.2.0 (Win64)",
         creator="Adobe Acrobat Pro 11.0.7",
@@ -502,8 +502,8 @@ def test_matches_pdflib_aggiornamenti_pipeline_clears_threshold() -> None:
     assert score >= 0.6
 
 
-def test_matches_empty_producer_melchionda_clears() -> None:
-    """Melchionda Agg. I 1997 has empty producer — must still clear."""
+def test_matches_empty_producer_1997_sample_clears() -> None:
+    """The 1997 sample (Agg. I) has empty producer — must still clear."""
     signals = _moderna_signals(producer="", creator="")
     score = EnciclopediaModernaProfile.matches(signals)
     assert score >= 0.6

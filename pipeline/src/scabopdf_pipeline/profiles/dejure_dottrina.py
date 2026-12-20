@@ -21,7 +21,7 @@ not anticipated by the analysis:
 
 - ``pipeline/tests/fixtures/private/dejure_dt_bundle_procedura_civile.pdf`` —
   56-page export packaging **three** independent articles back-to-back
-  in a single PDF (Gabellini, Carosi, Capasso, all from the Rivista
+  in a single PDF (three different authors, all from the Rivista
   Trimestrale di Diritto e Procedura Civile fasc. 2/2025, on civil
   procedure reform topics), each delimited by its own ``DOTTRINA``
   banner and ``Note:`` section. The articles are short-to-medium narrative pieces
@@ -31,7 +31,7 @@ not anticipated by the analysis:
   pattern (pattern (uu)) and the "no separate heading block" style
   (Style B in the plugin's vocabulary).
 
-- ``pipeline/tests/fixtures/private/dejure_dt_concause_causalita.pdf`` —
+- ``pipeline/tests/fixtures/private/dejure_dt_concause_causalita.pdf`` (v07) —
   59-page single-article export by a single author on causality in civil
   liability law, with a dense apparatus of 96 footnotes that includes
   two **mega-notes** (note 15 at ~11,366 chars, note 46 at ~7,955
@@ -41,7 +41,7 @@ not anticipated by the analysis:
   separate Arial-BoldMT 12pt UPPERCASE blocks (Style A). Cross-page
   rate on the footnotes is 13.5 % (13 of 96 span more than one page).
 
-- ``pipeline/tests/fixtures/private/dejure_dt_riforma_cartabia.pdf`` —
+- ``pipeline/tests/fixtures/private/dejure_dt_riforma_cartabia.pdf`` (v08) —
   184-page massive bundle packaging **seven** independent articles
   on the Cartabia judicial reform. Several articles carry a bilingual
   title (Italian + " - " + English subtitle), several authors per
@@ -166,7 +166,7 @@ and revising the visually-estimated values of the analysis:
   attached). Discriminated from body via the textual prefix.
 - **Section heading Style A** at ``Arial-BoldMT`` 12pt with the
   pattern ``^\d+\.\s+[A-ZÀÈÉÌÒÓÙÚ]`` (numbered uppercase) — used by
-  the concause and cartabia fixtures.
+  the v07 and v08 fixtures.
 - **Section heading Style B** is **not classified** by this plugin:
   inline ``"N. — text"`` headings at ``ArialMT`` 12pt regular
   open a body paragraph in the bundle_procedura_civile fixture and have no
@@ -176,7 +176,7 @@ and revising the visually-estimated values of the analysis:
   mint a synthetic HEADING_1 for the prefix.
 - **Subsection heading** at ``Arial-BoldMT`` 12pt with the pattern
   ``^\d+\.\d+\.\s+`` (numbered N.M. prefix, mixed case) — used by
-  concause's ``4.1.`` and ``4.2.`` and one cartabia heading.
+  v07's ``4.1.`` and ``4.2.`` and one v08 heading.
 - **Notes section label** ``"Note:"`` at ``Arial-BoldMT`` 12pt. May be
   emitted standalone or fused by Aspose with the immediate-next
   ``(*) editorial note`` and/or ``(1) `` first numbered note inside
@@ -476,7 +476,7 @@ _SECTION_HEADING_STYLE_A_PATTERN = re.compile(r"^(\d+)\.\s+[A-ZÀÈÉÌÒÓÙÚ�
 """Pattern matching a Style-A numbered section heading at body weight.
 
 Style A: ``"N. UPPERCASE TEXT"`` on its own Arial-BoldMT 12pt block.
-Used by the concause and cartabia fixtures.
+Used by the v07 and v08 fixtures.
 """
 
 _SUBSECTION_HEADING_PATTERN = re.compile(r"^(\d+)\.(\d+)\.\s+")
@@ -526,7 +526,7 @@ minted Node.
 _CROSSREF_MAX_MARKER_VALUE = 500
 """Magnitude cap on inline cross-reference markers.
 
-Larger than the NS cap (99) because cartabia's longest article carries
+Larger than the NS cap (99) because v08's longest article carries
 ~250 notes and the cap must accommodate every legitimate marker while
 filtering out year references like ``(2024)``.
 """

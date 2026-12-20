@@ -2,7 +2,7 @@
 
 Fifth real corpus plugin of the project. Handles the v30
 manual, 25th edition (Giuffrè Francis Lefebvre,
-2021) — see the v30 analysis in ``docs/analysis/``
+2021) — see ``docs/analysis/ANALYSIS_MANUALE_GIUFFRE_DIRETTO.md``
 for the editorial analysis the plugin is built against. The plugin is
 calibrated on the integrale 1559-page fixture
 ``pipeline/tests/fixtures/private/v30.pdf``.
@@ -193,7 +193,7 @@ Apparatus.
   PDF page index 6 (book p.7) inside the Indice Sommario: a
   ``MScotchRoman`` 7.98pt block whose text starts with the literal
   ``(*)`` marker, carrying the editorial division of curatorship
-  between the two curators (Anelli and Granelli), each with its own
+  between the two curators, each with its own
   list of Roman-numeral chapter ranges (shape ``capitoli I-IV, X,
   XX-XL``). The block is intercepted by
   :meth:`refine_classification` via the ``(*)`` text predicate and

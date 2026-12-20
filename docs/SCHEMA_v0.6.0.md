@@ -2,11 +2,12 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 > Riferimento narrativo dello schema JSON che fa da contratto fra Layer 1 (pipeline Python) e Layer 2 (app React Native).
 > Versione: 0.6.0, instabile (pre-1.0).
@@ -49,9 +50,9 @@ Le **sei soglie** che partizionano l'intervallo `[0, +∞)` di `len(stripped_tex
 - `VERY_LONG`  — `1000 ≤ n < 3000` char (~7,3 %)
 - `MEGA`       — `n ≥ 3000` char (~0,7 %)
 
-Le percentuali sono empiriche: misurate sui **22 294 Node `NOTE`** emessi dalla pipeline su tutti i 22 fixture privati dei nove plugin che producono note (v26 941, v19 1161, v20 964, v30 1, v24 1454, NS giudizio 54, DT bundle 181, DT concause 96, DT cartabia 459, EM abuso 79, EM factoring 22, EM giudizio 102, ES eccesso 4, ES lavoro 18, ES pagamento 100, ES azienda 148, codice civile 8627, codice penale 7883). I tagli 50 / 100 / 500 / 1000 / 3000 sono **universali cross-corpus**: non sono stratificati per plugin, perché l'esperienza acustica dell'utente VoiceOver è universale (1500 char restano 1500 char qualunque sia la provenienza del testo, e il tempo di lettura è lo stesso).
+Le percentuali sono empiriche: misurate sui **22 294 Node `NOTE`** emessi dalla pipeline su tutti i 22 fixture privati dei nove plugin che producono note (v26 941, v19 1161, v20 964, v30 1, v24 1454, NS giudizio 54, DT bundle 181, DT v07 96, DT v08 459, EM abuso 79, EM factoring 22, EM giudizio 102, ES eccesso 4, ES lavoro 18, ES pagamento 100, ES azienda 148, codice civile 8627, codice penale 7883). I tagli 50 / 100 / 500 / 1000 / 3000 sono **universali cross-corpus**: non sono stratificati per plugin, perché l'esperienza acustica dell'utente VoiceOver è universale (1500 char restano 1500 char qualunque sia la provenienza del testo, e il tempo di lettura è lo stesso).
 
-La scelta delle **sei** soglie (anziché le tre/quattro che la analysis pre-sessione proponeva) è ratificata dall'utente in sessione 2026-05-20 dopo l'analisi: le sei fasce mappano in modo proporzionato sulla coda effettiva della distribuzione (la fascia `MICRO` cattura i rinvii secchi tipo `1, 2,` di v26; la fascia `MEGA` cattura le mega-note di EM giudizio_legittimita che arrivano a 6 418 char e la nota di v07 da 11 198 char della concause causalita di DT; le fasce intermedie `SHORT` / `MEDIUM` / `LONG` / `VERY_LONG` raffinano la zona dominante `100-2999` su quattro varianti acustiche distinguibili).
+La scelta delle **sei** soglie (anziché le tre/quattro che la analysis pre-sessione proponeva) è ratificata dall'utente in sessione 2026-05-20 dopo l'analisi: le sei fasce mappano in modo proporzionato sulla coda effettiva della distribuzione (la fascia `MICRO` cattura i rinvii secchi tipo `1, 2,` di v26; la fascia `MEGA` cattura le mega-note di EM giudizio_legittimita che arrivano a 6 418 char e la nota da 11 198 char di DT v07; le fasce intermedie `SHORT` / `MEDIUM` / `LONG` / `VERY_LONG` raffinano la zona dominante `100-2999` su quattro varianti acustiche distinguibili).
 
 **Calcolo.** Il valore è calcolato dalla funzione `compute_note_length_category(text: str | None) -> NoteLengthCategory | None` in `pipeline/src/scabopdf_pipeline/reconstruction/types.py`. La funzione applica `_NOTE_MARKER_STRIP_REGEX = r"^\s*\(?\d+\)\s*"` per rimuovere il marker iniziale prima di misurare `len()`. Casi limite: `text is None` → `None`; `text` vuoto dopo lo strip (es. `"(1) "` da solo) → `None`. Le sei soglie sono inclusive del lower bound ed esclusive dell'upper bound (`MICRO` = `[0, 50)`, `SHORT` = `[50, 100)`, etc.).
 

@@ -211,7 +211,7 @@ cambia poco (28.169 → 28.156 righe, le 13 righe di nota o d'indice non più pr
 3. **Ogni differenza giudicata parola per parola contro la pagina** (`forkFuse/giudizio_split.py`, blocchi tolti cercati
    fra le righe-mobilia della verità; i casi fuori verità guardati sulla pagina renderizzata): iOS 27 — 19 blocchi tolti
    tutti testatine o folii (v38 14, v39 2 — nessuna lettera d'elenco persa —, v12, v16,
-   DPC 2020); 1 blocco «fuori verità» che sulla pagina è la testatina col folio (v38 p. 384: il titolo vero
+   DPC v29); 1 blocco «fuori verità» che sulla pagina è la testatina col folio (v38 p. 384: il titolo vero
    «11.» in maiuscoletto, prima incollato alla testatina dentro il corpo, ora è un'intestazione); la coda di una glossa a
    margine che PDFKit incollava a una riga di corpo torna nella glossa (v17 p. 240: la frase del corpo si legge
    intera); **restituito** il «CAPO III» del Codice civile p. 559, che PDFKit incollava alla bandiera verticale «CODICE

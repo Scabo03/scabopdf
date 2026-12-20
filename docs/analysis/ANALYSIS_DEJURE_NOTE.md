@@ -2,17 +2,18 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 > Fonte: Giuffrè DeJure, sezione Note e Dottrina, export PDF
 > Generatore: Aspose.PDF for .NET (stesso stack delle Massime)
 > Campioni analizzati:
-> 1. DeJure_NS_-_Recisione_nesso_causale.pdf (3 pagine, nota breve narrativa)
-> 2. DeJure_NS_-_Giudizio_universale.pdf (22 pagine, nota lunga accademica con sezioni e note bibliografiche)
+> 1. la fixture `dejure_ns_recisione_nesso_causale.pdf` (3 pagine, nota breve narrativa)
+> 2. la fixture `dejure_ns_giudizio_universale.pdf` (22 pagine, nota lunga accademica con sezioni e note bibliografiche)
 
 ---
 
@@ -84,7 +85,7 @@ Nota: le dimensioni esatte vanno verificate con PyMuPDF sui file reali. I valori
 
 Il banner "NOTE E DOTTRINA" appare con sfondo grigio scuro e testo chiaro, posizionato sotto il logo DeJure e sopra il titolo. È un elemento visivo distintivo del genere "nota" rispetto alle Massime (che hanno il label "MASSIMA" come testo grigio chiaro senza sfondo).
 
-**Logo DeJure:** entrambi i campioni mostrano la variante con scritta "Banche dati editoriali GFL" (stessa del secondo campione Massime "Responsabilità civile"). Il rilevamento via `block.type != 0` su pagina 1 cattura il logo come immagine indipendentemente dalla variante grafica.
+**Logo DeJure:** entrambi i campioni mostrano la variante con scritta "Banche dati editoriali GFL" (stessa del secondo campione delle Massime, l'estratto sulla responsabilità civile). Il rilevamento via `block.type != 0` su pagina 1 cattura il logo come immagine indipendentemente dalla variante grafica.
 
 ---
 
@@ -132,14 +133,14 @@ Confronto col pattern referral delle Massime: i due NON sono assimilabili a rege
 ### 5.3 Pattern Autori
 
 Esempi:
-- `Fabio Piccioni`
-- `Luca La Verde`
+- `[nome e cognome dell'autore del campione 1, 2 parole]`
+- `[nome e cognome dell'autore del campione 2, 3 parole: il cognome ha una particella]`
 
 Pattern: una o più persone separate da virgole. Nei due campioni un solo autore per nota; il modello deve comunque supportare la lista.
 
 ```json
-"authors": ["Fabio Piccioni"]
-"authors": ["Luca La Verde"]
+"authors": ["[autore del campione 1]"]
+"authors": ["[autore del campione 2]"]
 ```
 
 Probabile ma non osservato: pattern `Cognome1, Nome1 - Cognome2, Nome2` con separatore trattino, da verificare su altri campioni se emergono.
@@ -295,7 +296,7 @@ I rimandi `(N)` nel body del campione 2 sono numerosi e densi. Esempi:
       "numero": "22587",
       "sezione": "IV"
     },
-    "authors": ["Fabio Piccioni"],
+    "authors": ["[autore del campione 1]"],
     "subtitle": "Quotidiano del 6 giugno 2024",
     "export_date": "2025-03-12"
   },

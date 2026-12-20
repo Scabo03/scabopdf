@@ -93,7 +93,7 @@ letto** (`NON_READ_ROLES` in `BuildSegments`) ma **conservate nell'albero**.
 | v26 | 1 | 1 |
 | v06 | 0 (indice astenuto) | 1 |
 | v23 | 0 (indice astenuto) | 1 |
-| Soc. quotate (controllo) | 0 | 0 |
+| v21 (controllo) | 0 | 0 |
 
 **Rete A — nessuna perdita di contenuto (protezione assoluta):**
 - Le prefazioni/introduzioni sono **TUTTE presenti nel flusso letto** (verificato:

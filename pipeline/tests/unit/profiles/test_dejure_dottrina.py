@@ -2200,7 +2200,7 @@ def test_crossref_inline_pattern_skips_nested_digit_run_ons() -> None:
 
 
 def test_crossref_max_marker_value_constant() -> None:
-    """The cap is at 500, accommodating cartabia's longest article ~250 notes."""
+    """The cap is at 500, accommodating v08's longest article ~250 notes."""
     assert _CROSSREF_MAX_MARKER_VALUE == 500
 
 

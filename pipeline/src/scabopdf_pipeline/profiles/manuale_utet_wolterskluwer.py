@@ -34,8 +34,8 @@ Heading levels.
   :meth:`refine_reconstruction`: the ``"Capitolo <ordinale>"`` block in
   ``TimesTenLTStd-Roman`` 12.0pt and the title block in ``TimesTenLTStd``
   12.0pt that follows. The Italian ordinal is preserved verbatim (e.g.
-  ``"Capitolo Primo. NOZIONE E OGGETTO DEL DIRITTO INTERNAZIONALE
-  PRIVATO E PROCESSUALE"``). The ordinal whitelist is closed on the
+  ``"Capitolo Primo. NOZIONI INTRODUTTIVE"``, an invented example of
+  the same shape). The ordinal whitelist is closed on the
   v26 11th edition (``primo..settimo``); future editions will add
   entries if needed.
 - **HEADING_3 — paragraph numerato.** Composite block: a short

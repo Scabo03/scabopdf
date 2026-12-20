@@ -570,11 +570,11 @@ confine di riga); 200 caratteri (perde tre titoli di massima lunghi). Test: `Dej
 prova al contrario).
 
 **Reti (campo, runner sulle estrazioni `v5`, entrambe le generazioni identiche).** Cambiano solo i 4 DeJure; lettere e
-cifre identiche nei tre volumi con titoli; note invariate (98 / 468 / 54). Concause: titolo d'articolo a H1 (in due nodi:
-la fusione del tronco non prende la terza riga, preesistente), 8 sezioni H2, 2 sottosezioni H3; Cartabia: 7 titoli
+cifre identiche nei tre volumi con titoli; note invariate (98 / 468 / 54). v07: titolo d'articolo a H1 (in due nodi:
+la fusione del tronco non prende la terza riga, preesistente), 8 sezioni H2, 2 sottosezioni H3; v08: 7 titoli
 d'articolo H1, 37 sezioni H2, 1 H3; MM: 104 titoli di massima H1; ST+MM: 3 titoli di massima H1 e l'ultima pagina letta
-(+583 lettere; resta non letto solo il timbro). Contro il sommario stampato di ogni articolo (rapporto del fork): Concause
-8 + 2 = 8 + 2; Cartabia articoli 1, 2, 4, 6, 7 uguali; articoli 3 e 5 con sezioni «in linea» non in grassetto → non prese
+(+583 lettere; resta non letto solo il timbro). Contro il sommario stampato di ogni articolo (rapporto del fork): v07
+8 + 2 = 8 + 2; v08 articoli 1, 2, 4, 6, 7 uguali; articoli 3 e 5 con sezioni «in linea» non in grassetto → non prese
 (9 sezioni, residuo dichiarato). Effetto da dichiarare: nelle dottrine le note lunghe ora si leggono alla fine di ogni
 sezione e non più dell'articolo.
 

@@ -548,7 +548,7 @@ Three test layers:
   on representative fixtures before the refactor, then assert
   byte-equivalence post-refactor. See `scripts/capture_p014_baseline.py`
   as a worked example, and `scripts/capture_phase3_baseline.py` for the
-  supplemental Phase 3 baselines (NS giudizio, DT bundle, DT cartabia).
+  supplemental Phase 3 baselines (NS giudizio, DT bundle, DT v08).
   For refactors that target the apparatus binding resolver (where a
   silent rebind regression leaves the global counters identical),
   pair `document_structural_summary` with

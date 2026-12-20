@@ -349,7 +349,7 @@ def test_refine_classification_promotes_chapter_title_after_chapter_number() -> 
         _SpanBuilder()
         .add("Capitolo Primo", size=CHAPTER_HEADING_SIZE, flags=4)
         .add(
-            "NOZIONE E OGGETTO DEL DIRITTO INTERNAZIONALE",
+            "NOZIONI INTRODUTTIVE E FONTI DELLA DISCIPLINA",
             size=CHAPTER_HEADING_SIZE,
             flags=4,
         )
@@ -372,7 +372,7 @@ def test_refine_classification_chapter_title_after_stamp_still_promoted() -> Non
         _SpanBuilder()
         .add("Capitolo Primo", size=CHAPTER_HEADING_SIZE)
         .add("265955_Primepagina.indb", size=9.0)
-        .add("NOZIONE E OGGETTO", size=CHAPTER_HEADING_SIZE)
+        .add("NOZIONI INTRODUTTIVE", size=CHAPTER_HEADING_SIZE)
         .build()
     )
     blocks = [
@@ -810,7 +810,7 @@ def test_refine_reconstruction_fuses_chapter_pair() -> None:
     title_node = _node(
         "node_0002",
         SemanticCategory.HEADING_2,
-        "NOZIONE E OGGETTO",
+        "NOZIONI INTRODUTTIVE",
         block_indices=(1,),
     )
     document = Document(root=(number_node, title_node))
@@ -819,7 +819,7 @@ def test_refine_reconstruction_fuses_chapter_pair() -> None:
     assert len(result.root) == 1
     fused = result.root[0]
     assert fused.id == "node_0001"
-    assert fused.text == "Capitolo Primo. NOZIONE E OGGETTO"
+    assert fused.text == "Capitolo Primo. NOZIONI INTRODUTTIVE"
     assert fused.block_indices == (0, 1)
     assert fused.level == 2
 

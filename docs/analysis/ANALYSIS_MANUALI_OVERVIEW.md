@@ -2,11 +2,12 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 > Documento di sintesi che raccoglie la conoscenza accumulata dall'analisi dei sei manuali del progetto.
 > Affianca (non sostituisce) i sei file di analisi singoli: `ANALYSIS_MANUALE_BIC.md`, `ANALYSIS_MANUALE_GIUFFRE_DIRETTO.md`, `ANALYSIS_MANUALE_UTET_WOLTERSKLUWER.md`, `ANALYSIS_MANUALE_ZANICHELLI_GIURIDICA.md`, `ANALYSIS_MANUALE_GIAPPICHELLI.md`, `ANALYSIS_COMPENDIO_UTET.md` (dal 20 dicembre 2026 coi nomi dei plugin, prima con un nome d'autore).
@@ -236,9 +237,9 @@ Cinque famiglie editoriali su quattro architetture: la pipeline ScaboPDF deve ge
 
 **Tre osservazioni chiave**:
 
-1. **v26 BOX = caso più estremo del progetto**: 23,3% in regime D, max 4.114. Più estremo di Ardizzone EdD storica (6,5%) e v07 Dottrina DeJure (~10%). Il regime D è qui un caso d'uso primario, non marginale.
+1. **v26 BOX = caso più estremo del progetto**: 23,3% in regime D, max 4.114. Più estremo della voce EdD storica del 1966 (6,5%) e di v07 Dottrina DeJure (~10%). Il regime D è qui un caso d'uso primario, non marginale.
 
-2. **v19 = conferma definitiva del regime D**: 6,2% di 744 note ≥ 1500 caratteri, allinea il manuale Giappichelli al livello di Ardizzone storica e Abusi 2022 EdD. Mediana 388 alla pari di Abusi 2022 (record moderno).
+2. **v19 = conferma definitiva del regime D**: 6,2% di 744 note ≥ 1500 caratteri, allinea il manuale Giappichelli al livello della voce EdD storica del 1966 e della voce EdD del 2022. Mediana 388 alla pari della voce del 2022 (record moderno).
 
 3. **Tre profili su sei (50%) hanno apparato note assente o non-applicabile**: v30 (zero a piè), v27 (zero qualsiasi), v32 (zero qualsiasi). Il meccanismo `layouts_disabled` non è un caso edge ma un caso ricorrente.
 
@@ -514,9 +515,9 @@ Il corpus dei sei manuali ha **massicciamente confermato** la decisione utente s
 
 ### 10.2 Le tre evidenze cruciali
 
-**1. v26 BOX al 23,3% in regime D**: il caso più estremo del progetto. Più estremo di Ardizzone EdD storica (6,5%), Abusi 2022 EdD (5,6%), v07 Dottrina DeJure (~10%). Per il manuale v26, il regime D è un **caso d'uso primario**, non marginale. Quasi un quarto dei box è un mini-saggio.
+**1. v26 BOX al 23,3% in regime D**: il caso più estremo del progetto. Più estremo della voce EdD storica del 1966 (6,5%), della voce EdD del 2022 (5,6%) e di v07 Dottrina DeJure (~10%). Per il manuale v26, il regime D è un **caso d'uso primario**, non marginale. Quasi un quarto dei box è un mini-saggio.
 
-**2. v19 al 6,2% di regime D, mediana 388**: allinea il manuale Giappichelli al livello di Ardizzone storica e Abusi 2022 EdD. Mediana 388 è la **più alta del progetto** sui campioni di note a piè (alla pari di Abusi 2022). Dimostra che il regime D è strutturalmente presente nei manuali giuridici italiani classici, non un'eccezione.
+**2. v19 al 6,2% di regime D, mediana 388**: allinea il manuale Giappichelli al livello della voce EdD storica del 1966 e della voce EdD del 2022. Mediana 388 è la **più alta del progetto** sui campioni di note a piè (alla pari della voce del 2022). Dimostra che il regime D è strutturalmente presente nei manuali giuridici italiani classici, non un'eccezione.
 
 **3. Tre profili su sei (50%) hanno apparato note assente o non-applicabile**: v30 (zero note bibliografiche), v27 (zero apparato), v32 (zero apparato). Per loro il Layout 4 con regimi A/B/C/D **non è applicabile**. Il meccanismo `layouts_disabled` di `ARCHITECTURE.md` § 11.6 è una **necessità ricorrente**, non un caso edge.
 

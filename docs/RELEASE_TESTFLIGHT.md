@@ -299,8 +299,8 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   **selettore di Layout** in toolbar; commit `69e114f`, Delivery UUID
   `4e5699f4-65be-4681-9e29-34f86bb7da63`).
 - **Build 19 il 2026-06-29** (recupero delle note della dottrina DeJure: separazione della
-  zona-note via etichetta "Note:" + aggancio per-articolo delle endnote; Concause 96/98 note
-  piazzate al richiamo, Cartabia ~455/468; Dottrina Inline si abilita su quei volumi; commit
+  zona-note via etichetta "Note:" + aggancio per-articolo delle endnote; v07 96/98 note
+  piazzate al richiamo, v08 ~455/468; Dottrina Inline si abilita su quei volumi; commit
   `d32bccf`, Delivery UUID `ff07b1be-034b-4e5c-be2c-f8f50934de2b`).
 - **Build 20 il 2026-06-30** (Layout **Consultazione Rapida** §8: vista nativa ad albero collassabile
   a 5 livelli + chiusura del modulo codici; commit `50c05b2`).

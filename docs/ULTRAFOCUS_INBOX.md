@@ -613,11 +613,11 @@ preesistenti (il salto porta comunque al segmento che contiene il numero), nessu
 
 Per volume (campo, iOS 27; differite, senza salto prima → dopo): v34 239, 224 → 1; v19
 1.339, 159 → 30; v20 1.148, 141 → 15; Rivista DPC v28 673, 130 → 8; v40 95, 88 → 2;
-v26 543, 66 → 10; Rivista DPC v29 534, 55 → 5; DPC v42 354, 40 → 5; DeJure DT Cartabia 353, 35 → 2;
+v26 543, 66 → 10; Rivista DPC v29 534, 55 → 5; DPC v42 354, 40 → 5; DeJure DT v08 353, 35 → 2;
 v13 915, 41 → 9; v36 345, 46 → 16; v06
 232, 29 → 2; v52 399, 25 → 3; DPC v43 185, 18 → 0; v51 149, 19 → 2; v39 543, 27 → 12; DPC v41 247,
 15 → 2; v14 359, 15 → 2; EdD v11 101, 12 → 1; v37 98, 10 → 0;
-v33 44, 4 → 1; DeJure DT Concause 74, 4 → 2; codice civile 32, 9 → 9; codice penale
+v33 44, 4 → 1; DeJure DT v07 74, 4 → 2; codice civile 32, 9 → 9; codice penale
 29, 12 → 12.
 
 **Residuo dichiarato, 151 (nessun legame inventato):** 85 il numero sulla pagina non segue la frase del richiamo nella

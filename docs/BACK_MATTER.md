@@ -2,11 +2,12 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 L'apparato finale dei volumi (colophon "finito di stampare", indice/sommario
 ripetuto in coda, indice dei nomi / delle fonti / cronologico delle sentenze
@@ -44,7 +45,7 @@ letto**. Meglio un indice di troppo nel flusso che una postfazione/appendice per
 | v14 | sì (finito di stampare) | — | — | — |
 | Codice penale / civile | sì | INDICE ANALITICO-ALFABETICO (no leader, lungo) | **INDICE CRONOLOGICO** delle leggi (a leader) | (leggi complementari = corpo) |
 | v27 | (finisce in corpo) | — | — | — (controllo) |
-| EdD (azienda, voce) | — | — | FONTI. / LETTERATURA. (bibliografia) | — |
+| EdD v11 (voce) | — | — | FONTI. / LETTERATURA. (bibliografia) | — |
 
 **Scoperta che corregge l'assunzione iniziale.** Gli indici **analitici** sono
 **senza leader** (voci con riferimenti inline, esempi inventati della forma: `Termine (scadenza del): 8`,

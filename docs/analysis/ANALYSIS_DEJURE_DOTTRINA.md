@@ -2,11 +2,12 @@
 
 > **Nota (2026-10-18, giro «chiusura del capitolo note»).** Le righe citate dai volumi analizzati sono state sostituite
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
-> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali,
-> le formule editoriali riconosciute dal codice e l'identificazione bibliografica dei volumi.
-> **Dal 12 dicembre 2026 (decisione 42)** autori, titoli, ISBN e nomi dei file d'origine dei volumi del banco sono le sigle v01-v52;
-> dell'identificazione restano editore, edizione, anno e pagine (e, per ora, i nomi di sei file di `docs/analysis/` e i soprannomi
-> di qualche campione DeJure).
+> dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
+> le formule editoriali riconosciute dal codice.
+> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
+> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
+> anno e pagine.
 
 > Editore: Giuffrè Francis Lefebvre · Pipeline: Aspose.PDF (presunto, ereditato da Massime e Note a Sentenza, da verificare con PyMuPDF)
 > Versione: PRIMA — basata su due campioni
@@ -33,7 +34,7 @@ Questa caratterizzazione utente è coerente con quanto emerso dall'analisi: il p
 
 | # | Titolo | Autore | Rivista | Pagine | Note | Densità note |
 |---|--------|--------|---------|--------|------|-------------|
-| 1 | [titolo di 14 parole, con due punti] | Roberta Aprati | Cassazione Penale, fasc. 3, 1 marzo 2024, pag. 813 | 22 | 15 | ~0,7/pp. |
+| 1 | [titolo di 14 parole, con due punti] | [autrice del campione 1] | Cassazione Penale, fasc. 3, 1 marzo 2024, pag. 813 | 22 | 15 | ~0,7/pp. |
 | 2 | [titolo di 18 parole, con due punti] | [autore di v07] | [rivista, fascicolo, data e pagina] | 59 | 96 | ~1,6/pp. |
 
 I due campioni coprono ampiamente il range dichiarato dall'utente ("una quarantina di pagine in media, con escursioni significative") e il secondo rappresenta espressamente il caso più impegnativo. Il pattern strutturale è identico in entrambi: ciò consente di considerare il profilo tipologico **stabile per il genere**.
@@ -172,7 +173,7 @@ Le note sono numerate progressivamente da `(1)` a `(N)` in tondo dentro parentes
 
 Questo è il punto critico per Layout 4.
 
-### 5.1 Distribuzione lunghezze — Campione 1 (Aprati, 22 pp., 15 note)
+### 5.1 Distribuzione lunghezze — Campione 1 (22 pp., 15 note)
 
 Conteggio caratteri (spazi inclusi, escluso il prefisso "(N)"):
 

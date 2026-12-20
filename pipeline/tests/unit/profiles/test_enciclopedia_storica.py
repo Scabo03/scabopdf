@@ -457,7 +457,7 @@ def test_is_letteratura_label_canonical() -> None:
 
 
 def test_is_letteratura_label_ocr_fossilised_lntehatura() -> None:
-    """Galgano 1977 has ``LnTEHATURA`` OCR fossilisation."""
+    """The 1977 sample has ``LnTEHATURA`` OCR fossilisation."""
     spans = [_make_span("LnTEHATURA. — Sull'argomento")]
     view = _make_view(spans)
     # Canonical predicate should NOT fire.
@@ -609,8 +609,8 @@ def test_detect_variant_c_lettera_canonical() -> None:
     assert variant == "c_sotto_voce_lettera"
 
 
-def test_detect_variant_c_lettera_galgano_style() -> None:
-    spans = [_make_span("a) PREMESSE PROBLEMATICHE")]
+def test_detect_variant_c_lettera_1977_sample_style() -> None:
+    spans = [_make_span("a) NOZIONI INTRODUTTIVE")]
     view = _make_view(spans, page=0)
     variant = EnciclopediaStoricaProfile._detect_variant_opening(view)
     assert variant == "c_sotto_voce_lettera"
@@ -620,7 +620,7 @@ def test_detect_variant_a_voce_saggio_default() -> None:
     """A block starting with a capitalised word and no variant marker
     is classified as variante A.
     """
-    spans = [_make_span("DISCREZIONALITÀ amministrativa")]
+    spans = [_make_span("ATTIVITÀ amministrativa")]
     view = _make_view(spans, page=0)
     variant = EnciclopediaStoricaProfile._detect_variant_opening(view)
     assert variant == "a_voce_saggio_singola"

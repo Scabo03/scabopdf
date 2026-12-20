@@ -124,7 +124,7 @@ dai codici**. I codici sono la parte più incerta: Codice penale circa 158 (inte
 | v37 | 49 | 6 | 1 | 3 | 1–28 |
 | v11 | 23 | 6 | 1 | 2 | 1–13 |
 
-**Zero veri giudicati** (stima 0) in: DeJure MM, DeJure DT (Cartabia, Concause), DeJure ST+MM, v12,
+**Zero veri giudicati** (stima 0) in: DeJure MM, DeJure DT (v08, v07), DeJure ST+MM, v12,
 v16, v17 e v18, v38,
 v25, v21, v23, v40, Rivista
 DPC v28, v30, e i due fascicoli di rivista. In questi volumi le «code» aperte sono materiale che nota non è (glosse,

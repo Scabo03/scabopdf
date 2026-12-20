@@ -476,7 +476,7 @@ def maybe_mint_inline_cross_references(
         skipped — used to filter year references (``(2024)``) and
         other large numbers that are not note markers. NS calibrates
         at 99 (small case-note apparatus); DT calibrates at 500
-        (Cartabia mega-bundle with 250+ notes per article).
+        (v08 mega-bundle with 250+ notes per article).
     warning_prefix
         Plugin warning prefix. Typically
         ``"plugin:dejure_nota_sentenza"`` for NS,

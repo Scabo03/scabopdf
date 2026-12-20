@@ -227,7 +227,7 @@ generazioni; blocchi persi rispetto alla base 2 → **0**; misura invariata (719
 
 **Osservato (campo).** Con le basi del laboratorio promosse alla foto `v7`, la prova al contrario «orfana» è diventata rossa su
 entrambe le generazioni, perché il campione sintetico comprende ora i titoli del giro finale:
-- **DPC 2020, 2 segnalibri su titoli d'articolo (H2).** Tolto il titolo, l'ancora finiva per contenimento nel blocco di corpo
+- **DPC v29, 2 segnalibri su titoli d'articolo (H2).** Tolto il titolo, l'ancora finiva per contenimento nel blocco di corpo
   della pagina prima (titolo + traduzioni), che lo ripete in testa. Quel blocco lo conteneva già quando l'ancora è nata: non è
   una fusione.
 - **DeJure, 3 citazioni.** Erano su segmenti con gemelli identici nel volume (una riga di rinvio alla sentenza ripetuta tre

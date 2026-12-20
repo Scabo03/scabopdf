@@ -93,7 +93,7 @@ listed above:
   regex; the long academic archetype carries 53 inline ``(N)``
   markers, pinning the ``many-mints`` code path that the empty-fixture
   cannot exercise).
-- ``dejure_dt_cartabia`` — DT Cartabia (Family B1 shared regex,
+- ``dejure_dt_cartabia`` — DT v08 (Family B1 shared regex,
   per-article scope, the largest DT bundle 7 articles 184 pp).
 - ``edd_moderna_factoring`` — EM Factoring (Family B2 two-subtype
   ``(N)`` + ``v. NOMEVOCE``).

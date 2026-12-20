@@ -28,9 +28,10 @@ structural variants (analysis § 11.4):
   DIRITTO PRIVATO``); 502 ``(N)`` inline markers, 125 note chunks
   with mega-notes up to 11 429 chars; FONTI + LETTERATURA both
   present and cleanly recoverable; 16 paragrafi numerati 1-16; 2
-  Sez. romane internal divisions; firma autore "Adolfo Di Majo".
+  Sez. romane internal divisions; firma autore (the author's name) at
+  the close of the voce.
 - ``pipeline/tests/fixtures/private/edd_azienda.pdf`` (62 pp, Vol. IV
-  1959) — variante B (voce-contenitore "AZIENDA" with TOC of three
+  1959) — variante B (voce-contenitore with TOC of three
   sotto-voci I/II/III with sub-lettere a)/b)); 502 ``(N)`` markers,
   344 note chunks, max 22 342 chars (mega-saggio in nota); FONTI +
   LETTERATURA both present and cleanly recoverable; 51 paragrafi
@@ -63,8 +64,9 @@ Pipeline integration.
   inline rendering; the plugin therefore disables L4 across the
   board.
 - :meth:`refine_apparatus` performs apparatus binding **only** when
-  the document has recoverable ``(N)`` markers. Voce-saggio Piras-style
-  fixtures with no inline markers leave the apparatus untouched.
+  the document has recoverable ``(N)`` markers. Voce-saggio fixtures
+  with no inline markers (like the 1964 sample of the analysis) leave
+  the apparatus untouched.
 
 Closed warning vocabulary, prefix ``plugin:enciclopedia_storica:``.
 See :data:`WARNING_TEMPLATES`.
@@ -508,8 +510,9 @@ _VARIANT_C_OPENING_PATTERN = re.compile(r"^\s*([a-e])\)\s+[A-Z]")
 """Variante C opening marker: ``a)`` / ``b)`` / ``c)`` / ``d)`` / ``e)``
 followed by uppercase text.
 
-Both Galgano-canonical (``a) PREMESSE PROBLEMATICHE``) and Pagamento-
-style (``c) DIRITTO PRIVATO``) match this pattern.
+Both the opening of the 1977 sample of the analysis (``a)`` followed by
+a title in capitals) and the pagamento-style one (``c) DIRITTO PRIVATO``)
+match this pattern.
 """
 
 # ``_NOTE_LEADING_MARKER_PATTERN`` and ``_CROSSREF_INLINE_NOTE_PATTERN``
@@ -913,7 +916,8 @@ class EnciclopediaStoricaProfile(ProfilePlugin):
         Same scope strategy as the moderna sister: a single voce per
         PDF (analysis § 11.7), global ``marker → NOTE node_id`` index.
         On fixtures with no recoverable inline markers (eccesso variant
-        A/B Piras-style), the index is empty and the binding is a no-op.
+        A/B, like the 1964 sample), the index is empty and the binding is
+        a no-op.
         """
         del extraction, classified_blocks
 
