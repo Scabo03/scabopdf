@@ -1,0 +1,114 @@
+//
+//  AtmosphereUITests.swift
+//  ScaboAppUITests
+//
+//  L'aspetto nuovo dall'esterno (decisione 48): le tre voci delle Impostazioni si trovano, si scelgono e restano; la Home decorata
+//  passa l'audit d'accessibilità di sistema in ogni tema; le decorazioni non aggiungono né tolgono niente a ciò che VoiceOver trova.
+//
+
+import XCTest
+
+final class AtmosphereUITests: XCTestCase {
+
+    override func setUpWithError() throws {
+        try super.setUpWithError()
+        continueAfterFailure = true
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
+    }
+
+    override func tearDownWithError() throws {
+        XCUIDevice.shared.orientation = .portrait
+        try super.tearDownWithError()
+    }
+
+    private func launch(_ arguments: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestSeedHomeOrder", "-scabo.guida.proposta", "1"] + arguments
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
+        return app
+    }
+
+    private func option(_ app: XCUIApplication, _ axis: String, _ row: Int) -> XCUIElement {
+        app.descendants(matching: .any)["aspetto.\(axis).\(row)"].firstMatch
+    }
+
+    private func reveal(_ app: XCUIApplication, _ element: XCUIElement) {
+        var swipes = 0
+        while !(element.exists && element.isHittable), swipes < 8 { app.swipeUp(velocity: .slow); swipes += 1 }
+        XCTAssertTrue(element.isHittable, "si raggiunge scorrendo")
+    }
+
+    private func audit(_ app: XCUIApplication, _ screen: String) throws {
+        let rule = SystemAuditRule(app: app, screen: screen)
+        try app.performAccessibilityAudit { issue in rule.accept(issue) }
+    }
+
+    /// Le tre domande si trovano, una scelta per volta, e la scelta resta alla riapertura dell'app.
+    func testNewSettings_areReachable_choosable_andRemembered() throws {
+        let app = launch()
+        XCTAssertTrue(app.tapTab("Impostazioni"))
+        XCTAssertTrue(app.waitForScreen("Impostazioni"))
+        for (axis, row) in [("decorations", 1), ("buttons", 1), ("brightness", 2)] {
+            let target = option(app, axis, row)
+            reveal(app, target)
+            target.tap()
+            XCTAssertTrue(target.waitForExistence(timeout: 3))
+            XCTAssertTrue(target.isSelected, "\(axis): la scelta nuova è selezionata")
+            XCTAssertFalse(option(app, axis, 0).isSelected, "\(axis): quella di prima non lo è più")
+        }
+        try audit(app, "Impostazioni, aspetto")
+        app.terminate()
+
+        // Senza il seme: il seme riporta le scelte ai valori iniziali, per le altre prove.
+        let again = XCUIApplication()
+        again.launchArguments = ["-scabo.guida.proposta", "1"]
+        again.launch()
+        XCTAssertTrue(again.waitForScreen("ScaboPDF", timeout: 30), "la Home ricompare")
+        XCTAssertTrue(again.tapTab("Impostazioni"))
+        XCTAssertTrue(again.waitForScreen("Impostazioni"))
+        for (axis, row) in [("decorations", 1), ("buttons", 1), ("brightness", 2)] {
+            let target = option(again, axis, row)
+            reveal(again, target)
+            XCTAssertTrue(target.isSelected, "\(axis): ricordata")
+        }
+        // Si rimettono le scelte iniziali del tema: le prove che seguono trovano l'app come l'ha chi la apre.
+        for (axis, row) in [("brightness", 1), ("buttons", 0), ("decorations", 0)] {
+            let target = option(again, axis, row)
+            var swipes = 0
+            while !(target.exists && target.isHittable), swipes < 8 { again.swipeDown(velocity: .slow); swipes += 1 }
+            target.tap()
+            XCTAssertTrue(target.isSelected, axis)
+        }
+    }
+
+    /// L'audit di sistema (contrasto, aree da toccare, testo tagliato, elementi senza nome) sulla Home decorata, tema per tema.
+    func testHome_passesTheSystemAudit_inEveryTheme() throws {
+        let themes: [(String, [String])] = [
+            ("standard", ["-@scabopdf/reading/appearanceSource", "appTheme", "-@scabopdf/reading/preset", "standard"]),
+            ("comfort", ["-@scabopdf/reading/appearanceSource", "appTheme", "-@scabopdf/reading/preset", "comfort", "-@scabopdf/appearance/decorations", "full"]),
+            ("ipovisione", ["-@scabopdf/reading/appearanceSource", "appTheme", "-@scabopdf/reading/preset", "ipovisione", "-@scabopdf/appearance/decorations", "full"]),
+            ("calma", ["-@scabopdf/reading/appearanceSource", "appTheme", "-@scabopdf/reading/preset", "calma", "-@scabopdf/appearance/decorations", "full"]),
+        ]
+        for (name, arguments) in themes {
+            let app = launch(arguments)
+            sleep(2)
+            try audit(app, "Home, \(name)")
+        }
+    }
+
+    /// Gli elementi che VoiceOver può trovare nella Home sono gli stessi con le decorazioni piene e senza.
+    func testDecorations_addNothingToTheAccessibilityTree() {
+        func elements(_ level: String) -> [String] {
+            let app = launch(["-@scabopdf/appearance/decorations", level])
+            sleep(2)
+            return app.descendants(matching: .any).allElementsBoundByIndex
+                .filter { !$0.label.isEmpty || !$0.identifier.isEmpty }
+                .map { "\($0.elementType.rawValue)|\($0.identifier)|\($0.label)" }
+                .filter { !$0.contains(":") && !$0.contains("%") }   // l'ora e la carica della barra di stato
+        }
+        let full = elements("full")
+        XCTAssertFalse(full.isEmpty)
+        XCTAssertEqual(full, elements("none"))
+    }
+}

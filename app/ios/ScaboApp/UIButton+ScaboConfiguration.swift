@@ -4,7 +4,7 @@
 //
 //  I pulsanti di testo con `UIButton.Configuration` che rendono come quelli di prima con `contentEdgeInsets` (superato da iOS 15;
 //  manutenzione del 20 dicembre 2026): i box dei tag, le parole della finestra di sottolineatura, i pulsanti di testo della barra dello
-//  split. Sfondo, angoli e bordo restano del pulsante, come prima; qui vanno margini, titolo e carattere.
+//  split. Qui vanno margini, titolo e carattere; fondo, bordo e colori li dà l'aspetto dell'app (`ScaboButtonStyle.swift`, decisione 48).
 //
 
 import UIKit
@@ -57,9 +57,6 @@ extension UIButton {
         }
         configuration = config
         layer.cornerRadius = cornerRadius
-        // Un pulsante schiacciato dallo spazio (la barra dello split col testo grandissimo) non lascia uscire il titolo sopra i comandi
-        // vicini: con la configurazione il titolo disegnava fuori dai bordi; l'etichetta di prima spariva.
-        clipsToBounds = true
         // Quando cambia la dimensione del testo, un trasformatore nuovo col carattere di adesso: la configurazione cambia e si ridisegna,
         // anche dove gli aggiornamenti automatici sono spenti (rimettere la stessa configurazione non basta: è uguale).
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (button: UIButton, _: UITraitCollection) in

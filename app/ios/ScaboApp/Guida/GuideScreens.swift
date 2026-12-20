@@ -42,8 +42,9 @@ class GuideTextScreen: ReprocessTextViewController {
         label.numberOfLines = 0
         label.font = .preferredFont(forTextStyle: .body)
         label.adjustsFontForContentSizeCategory = true
+        label.textColor = .scaboText
         label.isAccessibilityElement = false
-        let toggle = UISwitch()
+        let toggle = ScaboSwitch()
         toggle.isOn = isOn
         toggle.accessibilityLabel = text
         toggle.accessibilityIdentifier = identifier

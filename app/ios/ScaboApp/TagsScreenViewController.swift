@@ -19,7 +19,7 @@ import ScaboCore
 final class TagsScreenViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
     private let store: LibraryStore
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
     private let emptyLabel = UILabel()
     private var tags: [Tag] = []
 
@@ -34,7 +34,7 @@ final class TagsScreenViewController: UIViewController, UITableViewDataSource, U
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             barButtonSystemItem: .add, target: self, action: #selector(createTapped))
         navigationItem.rightBarButtonItem?.accessibilityLabel = "Nuovo tag"
@@ -42,13 +42,13 @@ final class TagsScreenViewController: UIViewController, UITableViewDataSource, U
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "tag")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "tag")
         view.addSubview(tableView)
 
         emptyLabel.translatesAutoresizingMaskIntoConstraints = false
         emptyLabel.font = .preferredFont(forTextStyle: .body)
         emptyLabel.adjustsFontForContentSizeCategory = true
-        emptyLabel.textColor = .secondaryLabel
+        emptyLabel.textColor = .scaboTextSecondary
         emptyLabel.textAlignment = .center
         emptyLabel.numberOfLines = 0
         emptyLabel.text = "Nessun tag. Creane uno con il pulsante «Nuovo tag» in alto a destra."

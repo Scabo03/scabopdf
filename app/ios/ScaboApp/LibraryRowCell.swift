@@ -15,7 +15,7 @@
 
 import UIKit
 
-final class LibraryRowCell: UITableViewCell {
+final class LibraryRowCell: ScaboCell {
 
     static let reuseId = "LibraryRowCell"
 
@@ -40,26 +40,30 @@ final class LibraryRowCell: UITableViewCell {
     }
 
     private func setUp() {
+        // Il riquadro opaco della riga lo dà `ScaboCell`: le scritte hanno sempre il loro fondo, anche sopra le decorazioni.
         selectionStyle = .none
-        backgroundColor = .clear
 
         var openConfig = UIButton.Configuration.plain()
         openConfig.titleLineBreakMode = .byWordWrapping   // va a capo: mai testo tagliato (audit WCAG, testo grande)
         openConfig.titleAlignment = .leading
         openConfig.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 8)
         openConfig.imagePadding = 12
+        openConfig.baseForegroundColor = .scaboAccent   // il simbolo; titolo e sommario hanno il loro colore in `configure`
         openButton.configuration = openConfig
         openButton.contentHorizontalAlignment = .leading
-        openButton.tintColor = .label
         openButton.titleLabel?.adjustsFontForContentSizeCategory = true
         openButton.translatesAutoresizingMaskIntoConstraints = false
         openButton.addTarget(self, action: #selector(openTapped), for: .touchUpInside)
 
         var optionsConfig = UIButton.Configuration.plain()
-        optionsConfig.image = UIImage(systemName: "ellipsis.circle")
-        optionsConfig.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 16)
+        optionsConfig.image = UIImage(systemName: "ellipsis")
+        optionsConfig.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 13, bottom: 12, trailing: 21)
         optionsButton.configuration = optionsConfig
-        optionsButton.tintColor = .label
+        // La forma sta dentro l'area che si tocca, che resta di almeno 44 punti.
+        optionsButton.applyScaboLook(ScaboButtonLook(
+            radius: 10, backgroundInsets: NSDirectionalEdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 12)))
+        optionsButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 52).isActive = true
+        optionsButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         optionsButton.translatesAutoresizingMaskIntoConstraints = false
         optionsButton.setContentHuggingPriority(.required, for: .horizontal)
         optionsButton.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -95,12 +99,13 @@ final class LibraryRowCell: UITableViewCell {
         optionsHint: String
     ) {
         var config = openButton.configuration
-        let titleFont = UIFont.preferredFont(forTextStyle: .body)
-        config?.attributedTitle = AttributedString(title, attributes: AttributeContainer([.font: titleFont]))
+        let titleFont = UIFont.preferredFont(forTextStyle: .headline)
+        config?.attributedTitle = AttributedString(
+            title, attributes: AttributeContainer([.font: titleFont, .foregroundColor: UIColor.scaboText]))
         if let detail, !detail.isEmpty {
             let detailFont = UIFont.preferredFont(forTextStyle: .footnote)
             config?.attributedSubtitle = AttributedString(
-                detail, attributes: AttributeContainer([.font: detailFont]))
+                detail, attributes: AttributeContainer([.font: detailFont, .foregroundColor: UIColor.scaboTextSecondary]))
         } else {
             config?.attributedSubtitle = nil
         }

@@ -641,10 +641,11 @@ final class ReceiveOfferViewController: ReprocessTextViewController {
 final class ReceivingViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         let label = UILabel()
         label.text = "Applicazione della lettura arrivata dal Mac in corso…"
         label.font = .preferredFont(forTextStyle: .title3)
+        label.textColor = .scaboText
         label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0
         label.textAlignment = .center
@@ -731,10 +732,17 @@ final class ReceiveResultViewController: ReprocessTextViewController {
 final class ReceivedListViewController: UITableViewController {
     private var files: [(url: URL, header: ReadingPackageHeader?)] = []
 
+    override func loadView() {
+        let table = ScaboTableView(frame: .zero, style: .insetGrouped)
+        table.dataSource = self
+        table.delegate = self
+        tableView = table
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Letture dal Mac"
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "cell")
         tableView.estimatedSectionFooterHeight = 60
         reload()
     }
@@ -755,7 +763,7 @@ final class ReceivedListViewController: UITableViewController {
         label.text = "Le letture preparate sul Mac arrivano con AirDrop o col cavo. Tocca una lettura per sapere a quale libro va e cosa cambia: niente si applica senza la tua conferma."
         label.font = .preferredFont(forTextStyle: .footnote)
         label.adjustsFontForContentSizeCategory = true
-        label.textColor = .secondaryLabel
+        label.textColor = .scaboTextSecondary
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         label.accessibilityIdentifier = "fromMac.footer"

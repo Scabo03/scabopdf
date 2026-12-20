@@ -37,7 +37,7 @@ final class DestinationChooserViewController: UIViewController, UITableViewDataS
     /// Contenitore da ESCLUDERE come destinazione (es. l'origine di uno spostamento).
     private let excluded: ContainerRef?
 
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
 
     init(level: Level, excluded: ContainerRef?, onChoose: @escaping (ContainerRef) -> Void) {
         self.level = level
@@ -58,7 +58,7 @@ final class DestinationChooserViewController: UIViewController, UITableViewDataS
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         title = levelTitle
         if case .root = level {
             navigationItem.leftBarButtonItem = UIBarButtonItem(
@@ -71,7 +71,7 @@ final class DestinationChooserViewController: UIViewController, UITableViewDataS
         }
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "cell")
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
         NSLayoutConstraint.activate([
@@ -173,7 +173,7 @@ final class DocumentChooserViewController: UIViewController, UITableViewDataSour
 
     private let store = LibraryService.shared.store
     private let onChoose: (String) -> Void
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
     private var documents: [ArchivedDocument] = []
 
     init(onChoose: @escaping (String) -> Void) {
@@ -192,14 +192,14 @@ final class DocumentChooserViewController: UIViewController, UITableViewDataSour
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         title = "Aggiungi un file"
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             barButtonSystemItem: .cancel, target: self, action: #selector(cancelTapped))
         documents = store.sorted(store.allDocuments(), by: .alphabetical)
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "cell")
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
         NSLayoutConstraint.activate([

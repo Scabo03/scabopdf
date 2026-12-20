@@ -15,7 +15,7 @@ import ScaboCore
 final class ReportViewController: UIViewController, UITableViewDataSource {
 
     private let document: ArchivedDocument
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
 
     init(document: ArchivedDocument) {
         self.document = document
@@ -28,14 +28,14 @@ final class ReportViewController: UIViewController, UITableViewDataSource {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Referto di elaborazione"
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             barButtonSystemItem: .done, target: self, action: #selector(closeTapped))
         navigationItem.rightBarButtonItem?.accessibilityLabel = "Chiudi"
 
         tableView.dataSource = self
         tableView.translatesAutoresizingMaskIntoConstraints = false
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "cell")
         view.addSubview(tableView)
         NSLayoutConstraint.activate([
             tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),

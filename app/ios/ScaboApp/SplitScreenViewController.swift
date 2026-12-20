@@ -141,7 +141,7 @@ final class SplitScreenViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
 
         addChild(leftVC); view.addSubview(leftVC.view); leftVC.didMove(toParent: self)
         addChild(rightVC); view.addSubview(rightVC.view); rightVC.didMove(toParent: self)
@@ -420,7 +420,7 @@ final class SplitScreenViewController: UIViewController {
     // MARK: - Linea di divisione (§ 11.7)
 
     private func configureDivider() {
-        dividerView.backgroundColor = .separator
+        dividerView.backgroundColor = .scaboControlBorder
         dividerView.isAccessibilityElement = true
         dividerView.accessibilityLabel = "Linea di divisione"
         updateDividerValue()

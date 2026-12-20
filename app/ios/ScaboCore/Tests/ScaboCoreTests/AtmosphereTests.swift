@@ -1,0 +1,372 @@
+//
+//  AtmosphereTests.swift
+//  ScaboCoreTests
+//
+//  Le tavolozze delle atmosfere misurate in OGNI combinazione di atmosfera, famiglia di sfondo, luminosità del testo, «Aumenta
+//  contrasto» e «Senza colore» (decisione 48; WCAG 1.4.3, 1.4.6, 1.4.11, 1.4.1), la lastra dei tasti nel caso peggiore, i punti di
+//  partenza dei temi, le preferenze, e quando le decorazioni si muovono.
+//  Con `SCABO_TABELLA_CONTRASTI=<percorso>` la prova scrive anche la tabella dei numeri, per i documenti e il referto.
+//
+
+import Foundation
+import XCTest
+@testable import ScaboCore
+
+final class AtmosphereTests: XCTestCase {
+
+    private struct Combination {
+        let atmosphere: Atmosphere
+        let family: PaletteFamily
+        let brightness: TextBrightness
+        let reinforced: Bool
+        let monochrome: Bool
+        var name: String {
+            "\(atmosphere.rawValue)/\(family.rawValue)/\(brightness.rawValue)\(reinforced ? "/contrasto" : "")\(monochrome ? "/senza colore" : "")"
+        }
+        var palette: InterfacePalette {
+            let p = AtmospherePalettes.interface(atmosphere, family, brightness: brightness, reinforced: reinforced)
+            return monochrome ? p.monochromed() : p
+        }
+        var reading: ReadingColors {
+            let c = AtmospherePalettes.reading(atmosphere, family, brightness: brightness, reinforced: reinforced)
+            return monochrome ? c.monochromed() : c
+        }
+        var traits: SystemAppearanceTraits { SystemAppearanceTraits(isDark: family.isDark, increaseContrast: reinforced) }
+    }
+
+    private var combinations: [Combination] {
+        Atmosphere.allCases.flatMap { a in
+            PaletteFamily.allCases.flatMap { f in
+                TextBrightness.allCases.flatMap { b in
+                    [false, true].flatMap { r in
+                        [false, true].map { m in Combination(atmosphere: a, family: f, brightness: b, reinforced: r, monochrome: m) }
+                    }
+                }
+            }
+        }
+    }
+
+    /// La soglia del testo: 4,5 a 1; nella famiglia nera (Ipovisione) e con «Aumenta contrasto» 7 a 1.
+    private func textFloor(_ c: Combination) -> Double { c.family == .black || c.reinforced ? 7 : 4.5 }
+
+    // MARK: - Testo
+
+    func test_testo_suOgniSuperficie_inOgniCombinazione() {
+        for c in combinations {
+            let p = c.palette
+            for (where_, surface) in [("pagina", p.page), ("riquadro", p.card), ("rilievo", p.raised)] {
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.text, surface), textFloor(c), "\(c.name): testo su \(where_)")
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.textSecondary, surface), textFloor(c), "\(c.name): testo secondario su \(where_)")
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.accent, surface), 4.5, "\(c.name): accento su \(where_)")
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.destructive, surface), 4.5, "\(c.name): elimina su \(where_)")
+            }
+        }
+    }
+
+    /// I ruoli del contenuto nella lettura: sul fondo e nel riquadro dei box.
+    func test_accentiDellaLettura_inOgniCombinazione() {
+        for c in combinations {
+            let r = c.reading
+            for surface in [r.background, r.backgroundSecondary] {
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(r.textPrimary, surface), textFloor(c), "\(c.name): corpo")
+                for (role, hex) in [("titoli", r.accentHeading), ("collegamenti", r.accentLink), ("avvisi", r.accentWarning),
+                                    ("procedura", r.accentProcedural), ("note", r.accentNote)] {
+                    XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(hex, surface), c.family == .black ? 7 : 4.5, "\(c.name): \(role)")
+                }
+            }
+        }
+    }
+
+    /// Il testo attenuato dalla guida di lettura resta leggibile, anche con la luminosità «Attenuata».
+    func test_guidaDiLettura_ilTestoAttenuatoTieneIlMinimo() {
+        for c in combinations {
+            let r = c.reading
+            let a = dimmedTextOpacity(r)
+            XCTAssertGreaterThanOrEqual(a, 0.5)
+            XCTAssertLessThan(a, 0.9, "\(c.name): attenuato, ma si vede che lo è")
+            for hex in [r.textPrimary, r.accentHeading] {
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(WCAGContrast.mix(r.background, hex, a), r.background), 4.5, c.name)
+            }
+        }
+    }
+
+    /// Le tre luminosità si distinguono davvero, nell'ordine giusto.
+    func test_luminosita_treGradiniInOrdine() {
+        for f in PaletteFamily.allCases {
+            let r = TextBrightness.allCases.map { b -> Double in
+                let p = AtmospherePalettes.interface(.elettrico, f, brightness: b)
+                return WCAGContrast.ratio(p.text, p.page)
+            }
+            XCTAssertLessThan(r[0] * 1.2, r[1], "\(f): attenuata e equilibrata")
+            XCTAssertLessThan(r[1] * 1.05, r[2], "\(f): equilibrata e massima")
+        }
+    }
+
+    // MARK: - Forme
+
+    /// Il bordo e il fondo dei comandi, e l'indicatore del fuoco, sullo sfondo intorno (WCAG 1.4.11).
+    func test_formeDeiComandi_almenoTreAUno() {
+        for c in combinations {
+            let p = c.palette
+            for (where_, surface) in [("pagina", p.page), ("riquadro", p.card), ("rilievo", p.raised)] {
+                for (shape, hex) in [("bordo", p.controlBorder), ("contorno", p.accent), ("pieno", p.fill), ("fuoco", p.focus)] {
+                    XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(hex, surface), 3, "\(c.name): \(shape) su \(where_)")
+                }
+            }
+        }
+    }
+
+    /// Il tasto pieno nel CASO PEGGIORE: il vetro al massimo della trasparenza è come se non ci fosse, e dietro la lastra può esserci
+    /// qualunque colore. La scritta tiene 4,5 a 1 e la forma 3 a 1 con ogni tono di decorazione, col nero e col bianco, anche
+    /// nell'angolo più chiaro.
+    func test_tastoPieno_nelCasoPeggiore() {
+        for c in combinations {
+            let p = c.palette
+            let plate = ButtonPlate.resolve(buttons: .filled, palette: p, traits: c.traits)
+            XCTAssertGreaterThanOrEqual(plate.opacity, 0.8, c.name)
+            for behind in ["#000000", "#FFFFFF", p.page, p.card] + p.sparks {
+                let seen = WCAGContrast.mix(behind, p.fill, plate.opacity)
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.onFill, seen), 4.5, "\(c.name): scritta, con dietro \(behind)")
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(seen, p.page), 3, "\(c.name): forma sulla pagina, con dietro \(behind)")
+                let corner = WCAGContrast.mix(seen, p.fillHighlight, plate.highlight)
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(p.onFill, corner), 4.5, "\(c.name): scritta nell'angolo chiaro, con dietro \(behind)")
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(corner, p.page), 3, "\(c.name): angolo chiaro sulla pagina, con dietro \(behind)")
+            }
+        }
+    }
+
+    /// Riduci trasparenza e Aumenta contrasto: niente vetro, lastra piena. Forme pulsanti e Aumenta contrasto: bordo più spesso.
+    func test_lastra_ascoltaIlSistema() {
+        let p = AtmospherePalettes.interface(.elettrico, .night, brightness: .balanced)
+        let plain = ButtonPlate.resolve(buttons: .filled, palette: p, traits: SystemAppearanceTraits(isDark: true))
+        XCTAssertTrue(plain.usesGlass)
+        XCTAssertGreaterThan(plain.highlight, 0)
+        let opaque = ButtonPlate.resolve(buttons: .filled, palette: p, traits: SystemAppearanceTraits(isDark: true, reduceTransparency: true))
+        XCTAssertEqual(opaque, ButtonPlate(opacity: 1, highlight: 0, usesGlass: false, borderWidth: 0))
+        let strong = ButtonPlate.resolve(buttons: .outlined, palette: p, traits: SystemAppearanceTraits(isDark: true, buttonShapes: true))
+        let outline = ButtonPlate.resolve(buttons: .outlined, palette: p, traits: SystemAppearanceTraits(isDark: true))
+        XCTAssertGreaterThan(strong.borderWidth, outline.borderWidth)
+        XCTAssertEqual(outline.opacity, 0)
+    }
+
+    // MARK: - Gli accenti dei ruoli con la vista normale e con le dicromie
+
+    /// La più piccola distanza (CIEDE2000) fra due accenti di ruolo, con la vista normale e con le tre dicromie simulate. Prima di
+    /// questa tavolozza i minimi erano 8,0 sullo scuro, 6,1 sul nero e 2,9 sulla crema (banco del giro, 20 dicembre 2026).
+    func test_accentiDeiRuoli_siDistinguonoAncheConLeDicromie() {
+        for a in Atmosphere.allCases {
+            for f in PaletteFamily.allCases {
+                let r = AtmospherePalettes.reading(a, f, brightness: .balanced)
+                let roles = [r.accentHeading, r.accentLink, r.accentWarning, r.accentProcedural, r.accentNote]
+                for vision in ColorVision.allCases {
+                    let seen = roles.map { vision.lab($0) }
+                    for i in seen.indices {
+                        for j in seen.indices where j > i {
+                            let d = ColorVision.difference(seen[i], seen[j])
+                            XCTAssertGreaterThanOrEqual(d, vision == .normal ? 18 : 10, "\(a)/\(f) \(vision): \(roles[i]) e \(roles[j])")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// «Senza colore»: nessuna tinta, né negli accenti né nei tasti né nelle decorazioni, oltre quella del testo.
+    func test_senzaColore_tuttoNeiToniDelTesto() {
+        let p = AtmospherePalettes.interface(.elettrico, .night, brightness: .balanced).monochromed()
+        XCTAssertEqual(p.fill, p.text)
+        XCTAssertEqual(p.accent, p.text)
+        XCTAssertEqual(p.onFill, p.page)
+        XCTAssertEqual(p.sparks.last, p.text)
+        XCTAssertEqual(p.sparks.count, 4)
+    }
+
+    // MARK: - Temi, assi e preferenze
+
+    func test_famiglie_seguonoTemaESistema() {
+        let dark = SystemAppearanceTraits(isDark: true), light = SystemAppearanceTraits(isDark: false)
+        let darkPlus = SystemAppearanceTraits(isDark: true, increaseContrast: true)
+        let lightPlus = SystemAppearanceTraits(isDark: false, increaseContrast: true)
+        func family(_ s: AppearanceSource, _ p: ReadingPreset, _ t: SystemAppearanceTraits) -> PaletteFamily { .resolve(source: s, preset: p, traits: t) }
+        XCTAssertEqual(family(.followSystem, .calma, dark), .night, "«Segui il sistema» non guarda il preset")
+        XCTAssertEqual(family(.followSystem, .calma, light), .mist)
+        XCTAssertEqual(family(.followSystem, .standard, darkPlus), .black, "la promozione di sempre")
+        XCTAssertEqual(family(.followSystem, .standard, lightPlus), .mist)
+        XCTAssertEqual(family(.appTheme, .standard, light), .night)
+        XCTAssertEqual(family(.appTheme, .comfort, dark), .cream)
+        XCTAssertEqual(family(.appTheme, .comfort, darkPlus), .cream, "la crema si mantiene")
+        XCTAssertEqual(family(.appTheme, .ipovisione, light), .black)
+        XCTAssertEqual(family(.appTheme, .calma, light), .calm)
+        XCTAssertEqual(family(.appTheme, .calma, darkPlus), .black)
+    }
+
+    /// Lettura e interfaccia hanno sempre la stessa tavolozza.
+    func test_letturaEInterfaccia_stessaTavolozza() {
+        for source in AppearanceSource.allCases {
+            for preset in ReadingPreset.allCases {
+                for dark in [false, true] {
+                    for contrast in [false, true] {
+                        let t = SystemAppearanceTraits(isDark: dark, increaseContrast: contrast)
+                        let axes = AppearanceAxes.startingPoint(source: source, preset: preset)
+                        let a = resolveAppearance(source: source, preset: preset, accent: .standard, axes: axes, traits: t)
+                        let s = resolveReadingStyle(source: source, preset: preset, spacing: .standard, accent: .standard,
+                                                    readingGuide: false, brightness: axes.brightness, traits: t)
+                        XCTAssertEqual(a.palette.page, s.colors.background)
+                        XCTAssertEqual(a.palette.card, s.colors.backgroundSecondary)
+                        XCTAssertEqual(a.palette.text, s.colors.textPrimary)
+                        XCTAssertEqual(a.isDark, s.isDark)
+                    }
+                }
+            }
+        }
+    }
+
+    func test_preferenze_unAsseMaiToccatoSegueIlTema() {
+        let store = InMemoryKeyValueStore()
+        XCTAssertEqual(getStoredAppearanceAxes(store), AppearanceAxes(decorations: .full, buttons: .filled, brightness: .balanced))
+        // Chi usava già Calma, senza le chiavi nuove, riceve il suo punto di partenza.
+        setStoredAppearanceSource(store, .appTheme)
+        setStoredReadingPreset(store, .calma)
+        XCTAssertEqual(getStoredAppearanceAxes(store), AppearanceAxes(decorations: .none, buttons: .outlined, brightness: .soft))
+        // Una scelta tiene; gli altri due assi continuano a seguire il tema.
+        setStoredDecorationLevel(store, .discrete)
+        XCTAssertEqual(getStoredAppearanceAxes(store), AppearanceAxes(decorations: .discrete, buttons: .outlined, brightness: .soft))
+    }
+
+    func test_preferenze_scegliereUnTemaRiportaGliAssiAlSuoInizio() {
+        let store = InMemoryKeyValueStore()
+        setStoredDecorationLevel(store, .none)
+        setStoredButtonFill(store, .outlined)
+        setStoredTextBrightness(store, .soft)
+        applyReadingPreset(store, .ipovisione)
+        XCTAssertEqual(getStoredAppearanceAxes(store), AppearanceAxes(decorations: .discrete, buttons: .filled, brightness: .maximum))
+        setStoredButtonFill(store, .outlined)
+        applyFollowSystem(store)
+        XCTAssertEqual(getStoredAppearanceSource(store), .followSystem)
+        XCTAssertEqual(getStoredAppearanceAxes(store), AppearanceAxes(decorations: .full, buttons: .filled, brightness: .balanced))
+    }
+
+    func test_preferenze_valoreSconosciuto_tornaAlTema() {
+        let store = InMemoryKeyValueStore([PreferenceKeys.decorationLevel: "boh", PreferenceKeys.buttonFill: "", PreferenceKeys.textBrightness: "12"])
+        XCTAssertEqual(getStoredAppearanceAxes(store), AppearanceAxes(decorations: .full, buttons: .filled, brightness: .balanced))
+    }
+
+    /// La luminosità arriva alla lettura dal punto unico che unisce preferenze e sistema.
+    func test_luminosita_arrivaAllaLettura() {
+        let store = InMemoryKeyValueStore()
+        setStoredTextBrightness(store, .maximum)
+        let t = SystemAppearanceTraits(isDark: true)
+        XCTAssertEqual(resolvedReadingStyle(store, traits: t).colors.textPrimary, "#FFFFFF")
+        XCTAssertEqual(resolvedAppearance(store, traits: t).palette.text, "#FFFFFF")
+        // «Aumenta contrasto» vince sulla luminosità scelta.
+        setStoredTextBrightness(store, .soft)
+        let plus = SystemAppearanceTraits(isDark: true, increaseContrast: true)
+        XCTAssertEqual(resolvedReadingStyle(store, traits: plus).colors.textPrimary, "#FFFFFF")
+    }
+
+    // MARK: - Il movimento
+
+    func test_movimento_unaCondizioneContrariaBastaAFermarlo() {
+        let go = DecorationMotionState(level: .full, reduceMotion: false, dimFlashingLights: false, lowPower: false, overheated: false,
+                                       appActive: true, screenVisible: true)
+        XCTAssertTrue(go.moves)
+        let stops: [WritableKeyPath<DecorationMotionState, Bool>: Bool] = [
+            \.reduceMotion: true, \.dimFlashingLights: true, \.lowPower: true, \.overheated: true, \.appActive: false, \.screenVisible: false,
+        ]
+        for (path, value) in stops {
+            var s = go
+            s[keyPath: path] = value
+            XCTAssertFalse(s.moves)
+        }
+        for level in [DecorationLevel.discrete, .none] {
+            var s = go
+            s.level = level
+            XCTAssertFalse(s.moves, "si anima solo il livello pieno")
+        }
+    }
+
+    func test_mix_componeComeLoSchermo() {
+        XCTAssertEqual(WCAGContrast.mix("#000000", "#FFFFFF", 0.5), "#808080")
+        XCTAssertEqual(WCAGContrast.mix("#102030", "#FFFFFF", 0), "#102030")
+        XCTAssertEqual(WCAGContrast.mix("#102030", "#A0B0C0", 1), "#A0B0C0")
+    }
+
+    // MARK: - La tabella dei numeri
+
+    func test_tabellaDeiContrasti_aRichiesta() throws {
+        guard let path = ProcessInfo.processInfo.environment["SCABO_TABELLA_CONTRASTI"] else {
+            throw XCTSkip("la tabella si scrive solo con SCABO_TABELLA_CONTRASTI=<percorso>")
+        }
+        func n(_ x: Double) -> String { String(format: "%.1f", x).replacingOccurrences(of: ".", with: ",") }
+        var lines = ["combinazione\ttesto min\tsecondario min\taccento min\truoli min\tbordo min\tpieno min\tfuoco min\tscritta sul tasto, peggiore\tforma del tasto, peggiore\tlastra"]
+        for c in combinations {
+            let p = c.palette, r = c.reading
+            let surfaces = [p.page, p.card, p.raised]
+            func lowest(_ hexes: [String], _ on: [String]) -> Double {
+                hexes.flatMap { h in on.map { WCAGContrast.ratio(h, $0) } }.min() ?? 0
+            }
+            let plate = ButtonPlate.resolve(buttons: .filled, palette: p, traits: c.traits)
+            var label = 99.0, shape = 99.0
+            for behind in ["#000000", "#FFFFFF", p.page, p.card] + p.sparks {
+                let seen = WCAGContrast.mix(behind, p.fill, plate.opacity)
+                let corner = WCAGContrast.mix(seen, p.fillHighlight, plate.highlight)
+                label = min(label, WCAGContrast.ratio(p.onFill, seen), WCAGContrast.ratio(p.onFill, corner))
+                shape = min(shape, WCAGContrast.ratio(seen, p.page), WCAGContrast.ratio(corner, p.page))
+            }
+            lines.append([c.name, n(lowest([p.text], surfaces)), n(lowest([p.textSecondary], surfaces)), n(lowest([p.accent], surfaces)),
+                          n(lowest([r.accentHeading, r.accentLink, r.accentWarning, r.accentProcedural, r.accentNote], [r.background, r.backgroundSecondary])),
+                          n(lowest([p.controlBorder], surfaces)), n(lowest([p.fill], surfaces)), n(lowest([p.focus], surfaces)),
+                          n(label), n(shape), n(plate.opacity * 100) + " %"].joined(separator: "\t"))
+        }
+        try lines.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
+    }
+}
+
+// MARK: - Le dicromie e quanto distano due colori
+
+/// La vista normale e le tre dicromie (matrici di Machado, Oliveira e Fernandes, 2009, gravità 1, sui valori lineari), e la distanza
+/// CIEDE2000 fra due colori visti.
+private enum ColorVision: CaseIterable {
+    case normal, protan, deutan, tritan
+
+    typealias Lab = (l: Double, a: Double, b: Double)
+
+    private var matrix: [[Double]] {
+        switch self {
+        case .normal: return [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+        case .protan: return [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]]
+        case .deutan: return [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]]
+        case .tritan: return [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]]
+        }
+    }
+
+    func lab(_ hex: String) -> Lab {
+        let c = WCAGContrast.linearChannels(hex)
+        let v = matrix.map { min(1, max(0, $0[0] * c.r + $0[1] * c.g + $0[2] * c.b)) }
+        let x = (0.4124 * v[0] + 0.3576 * v[1] + 0.1805 * v[2]) / 0.95047
+        let y = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+        let z = (0.0193 * v[0] + 0.1192 * v[1] + 0.9505 * v[2]) / 1.08883
+        func f(_ t: Double) -> Double { t > 0.008856 ? cbrt(t) : 7.787 * t + 16.0 / 116 }
+        return (116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z)))
+    }
+
+    static func difference(_ p: Lab, _ q: Lab) -> Double {
+        func rad(_ d: Double) -> Double { d * .pi / 180 }
+        let cm = (hypot(p.a, p.b) + hypot(q.a, q.b)) / 2
+        let g = 0.5 * (1 - sqrt(pow(cm, 7) / (pow(cm, 7) + pow(25, 7))))
+        let a1 = p.a * (1 + g), a2 = q.a * (1 + g)
+        let c1 = hypot(a1, p.b), c2 = hypot(a2, q.b)
+        func hue(_ b: Double, _ a: Double) -> Double { let h = atan2(b, a) * 180 / .pi; return h < 0 ? h + 360 : h }
+        let h1 = hue(p.b, a1), h2 = hue(q.b, a2)
+        var dh = c1 * c2 == 0 ? 0 : h2 - h1
+        if dh > 180 { dh -= 360 } else if dh < -180 { dh += 360 }
+        let dl = q.l - p.l, dc = c2 - c1, dH = 2 * sqrt(c1 * c2) * sin(rad(dh / 2))
+        let lm = (p.l + q.l) / 2, cmp = (c1 + c2) / 2
+        var hm = h1 + h2
+        if c1 * c2 != 0 { hm = abs(h1 - h2) <= 180 ? hm / 2 : (hm < 360 ? (hm + 360) / 2 : (hm - 360) / 2) }
+        let t = 1 - 0.17 * cos(rad(hm - 30)) + 0.24 * cos(rad(2 * hm)) + 0.32 * cos(rad(3 * hm + 6)) - 0.2 * cos(rad(4 * hm - 63))
+        let sl = 1 + 0.015 * pow(lm - 50, 2) / sqrt(20 + pow(lm - 50, 2)), sc = 1 + 0.045 * cmp, sh = 1 + 0.015 * cmp * t
+        let rt = -2 * sqrt(pow(cmp, 7) / (pow(cmp, 7) + pow(25, 7))) * sin(rad(60 * exp(-pow((hm - 275) / 25, 2))))
+        return sqrt(pow(dl / sl, 2) + pow(dc / sc, 2) + pow(dH / sh, 2) + rt * dc / sc * dH / sh)
+    }
+}

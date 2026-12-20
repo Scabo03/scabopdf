@@ -54,7 +54,7 @@ final class SplitBar: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) non supportato.") }
 
     private func setUp() {
-        backgroundColor = .secondarySystemBackground
+        backgroundColor = .scaboPage
         isAccessibilityElement = false
         accessibilityContainerType = .semanticGroup
 
@@ -119,10 +119,10 @@ final class SplitBar: UIView {
     }
 
     private func applySelected(_ button: UIButton, _ isOn: Bool) {
-        button.backgroundColor = isOn ? button.tintColor : .tertiarySystemFill
-        button.configuration?.baseForegroundColor = isOn ? .systemBackground : .label
+        // Il tasto scelto è pieno, gli altri col bordo (`selectable`): si distinguono dalla forma, non solo dal colore.
         if isOn { button.accessibilityTraits.insert(.selected) }
         else { button.accessibilityTraits.remove(.selected) }
+        button.setNeedsUpdateConfiguration()
     }
 
     @objc private func closeLeftTapped() { onCloseLeft?() }
@@ -144,19 +144,25 @@ final class SplitBar: UIView {
     // MARK: - Factory tasti
 
     private static func iconButton(_ symbol: String, _ label: String) -> UIButton {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: symbol), for: .normal)
+        var config = UIButton.Configuration.plain()
+        config.image = UIImage(systemName: symbol)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 9, bottom: 7, trailing: 9)
+        let b = UIButton(configuration: config)
         b.accessibilityLabel = label
+        b.applyScaboLook(ScaboButtonLook(radius: 10))
+        b.offerLargeContent(title: label, image: config.image)
         return b
     }
 
     private static func textButton(_ title: String) -> UIButton {
-        // Margini, titolo e carattere nella configurazione (al posto di `contentEdgeInsets`, superato da iOS 15); sfondo e angoli
-        // restano del pulsante, il colore del titolo lo dà `applySelected`.
+        // Margini, titolo e carattere nella configurazione; fondo, bordo e colore del titolo li dà l'aspetto dell'app.
         let b = ScaboTextButton(type: .system)
         b.setScaboTextConfiguration(title: title, style: .footnote,
-                                    insets: NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10), cornerRadius: 8)
-        b.tintColor = .label
+                                    insets: NSDirectionalEdgeInsets(top: 7, leading: 10, bottom: 7, trailing: 10), cornerRadius: 10)
+        // Un pulsante schiacciato dallo spazio (il testo grandissimo) non lascia uscire il titolo sopra i comandi vicini. Serve solo
+        // qui: le etichette e le parole della sottolineatura non si schiacciano mai.
+        b.clipsToBounds = true
+        b.applyScaboLook(ScaboButtonLook(radius: 10, selectable: true))
         b.accessibilityLabel = title
         return b
     }

@@ -18,7 +18,7 @@ final class GlobalBookmarksViewController: UIViewController, UITableViewDataSour
     private let initialTagIds: Set<String>
 
     private let tagGrid = TagGridView()
-    private let tableView = UITableView(frame: .zero, style: .plain)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .plain)
     private let emptyLabel = UILabel()
 
     private var items: [LibraryStore.GlobalBookmark] = []
@@ -35,7 +35,7 @@ final class GlobalBookmarksViewController: UIViewController, UITableViewDataSour
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
 
         tagGrid.translatesAutoresizingMaskIntoConstraints = false
         tagGrid.configure(tags: store.tags(), selected: initialTagIds)
@@ -44,12 +44,12 @@ final class GlobalBookmarksViewController: UIViewController, UITableViewDataSour
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "gbm")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "gbm")
 
         emptyLabel.translatesAutoresizingMaskIntoConstraints = false
         emptyLabel.font = .preferredFont(forTextStyle: .body)
         emptyLabel.adjustsFontForContentSizeCategory = true
-        emptyLabel.textColor = .secondaryLabel
+        emptyLabel.textColor = .scaboTextSecondary
         emptyLabel.textAlignment = .center
         emptyLabel.numberOfLines = 0
         emptyLabel.text = "Nessun segnalibro per i tag selezionati."
@@ -57,6 +57,7 @@ final class GlobalBookmarksViewController: UIViewController, UITableViewDataSour
         let gridHeader = UILabel()
         gridHeader.font = .preferredFont(forTextStyle: .headline)
         gridHeader.adjustsFontForContentSizeCategory = true
+        gridHeader.textColor = .scaboText
         gridHeader.text = "Filtra per tag"
         gridHeader.translatesAutoresizingMaskIntoConstraints = false
 

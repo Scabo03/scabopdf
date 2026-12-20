@@ -9,7 +9,8 @@
 //  onesta sui filtri colore di sistema che l'app NON può rilevare. Seguono le voci
 //  storiche (granularità, pagine originali). Tutto pienamente accessibile a VoiceOver:
 //  ogni riga annuncia il proprio stato; niente menù numerati; l'anello descrizione→
-//  scelta è portato dai footer in prosa.
+//  scelta è portato dai footer in prosa. Dalla decisione 48, subito dopo il tema, le tre domande dell'aspetto nuovo
+//  (decorazioni, pulsanti, luminosità del testo), con le parole comuni al Mac (ScaboChain `AppearanceWording`).
 //
 
 import UIKit
@@ -20,7 +21,7 @@ import ScaboGuide
 final class SettingsViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
     private var prefs: KeyValueStore { LibraryService.shared.prefs }
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
 
     /// La lista ESCLUSIVA di tema (Fonte dell'aspetto + preset fusi), condivisa col chooser
     /// di prima apertura: `AppearanceOptions.all`.
@@ -41,20 +42,33 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
     private let granularities: [(GranularityLevel, String)] = ReadingSettingsWording.granularityLevels
 
     private enum Section: Int, CaseIterable {
-        case appearance, spacing, colorSignals, readingGuide, notes, systemFilters, keyboard, search, granularity, pages
+        case appearance
+        /// Decorazioni, pulsanti e luminosità del testo (decisione 48), subito dopo il tema che ne dà il punto di partenza.
+        case decorations, buttons, brightness
+        case spacing, colorSignals, readingGuide, notes, systemFilters, keyboard, search, granularity, pages
         /// La guida con la voce (decisione 47), in fondo: si riapre da qui.
         case guide
+
+        /// La domanda di una sezione nuova, con le parole comuni a iPhone, iPad e Mac.
+        var question: AppearanceWording.Question? {
+            switch self {
+            case .decorations: return AppearanceWording.question(.decorations)
+            case .buttons: return AppearanceWording.question(.buttons)
+            case .brightness: return AppearanceWording.question(.brightness)
+            default: return nil
+            }
+        }
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Impostazioni"
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         navigationController?.navigationBar.prefersLargeTitles = true
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "subtitle")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "cell")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "subtitle")
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
         NSLayoutConstraint.activate([
@@ -72,6 +86,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch Section(rawValue: section)! {
         case .appearance: return AppearanceOptions.all.count
+        case .decorations, .buttons, .brightness: return Section(rawValue: section)!.question!.options.count
         case .spacing: return spacingRows.count
         case .colorSignals: return accentRows.count
         case .readingGuide: return 1
@@ -88,6 +103,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch Section(rawValue: section)! {
         case .appearance: return "Aspetto della lettura"
+        case .decorations, .buttons, .brightness: return Section(rawValue: section)!.question!.title
         case .spacing: return "Spaziatura del testo"
         case .colorSignals: return "Colore e segnali"
         case .readingGuide: return "Guida di lettura"
@@ -106,6 +122,8 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
         case .appearance:
             return "Scegli come vuoi leggere. Un preset sposta in blocco sfondo, contrasto e spaziatura; "
                 + "puoi poi affinare qui sotto. La scelta è sempre modificabile."
+        case .decorations, .buttons, .brightness:
+            return Section(rawValue: section)!.question!.footer
         case .spacing:
             return "Più spazio fra righe e parole aiuta chi fatica a leggere; meno spazio mostra più testo a schermata."
         case .colorSignals:
@@ -154,6 +172,25 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             cell.accessibilityTraits = selected ? [.button, .selected] : .button
             // L'etichetta VoiceOver è titolo + descrizione: comprensibile senza vedere i colori.
             cell.accessibilityLabel = "\(row.title). \(row.subtitle)"
+            cell.accessibilityIdentifier = nil   // le righe delle domande nuove hanno il loro, e le celle si riusano
+            return cell
+
+        case .decorations, .buttons, .brightness:
+            let question = Section(rawValue: indexPath.section)!.question!
+            let option = question.options[indexPath.row]
+            let cell = tableView.dequeueReusableCell(withIdentifier: "subtitle", for: indexPath)
+            var config = UIListContentConfiguration.subtitleCell()
+            config.text = option.name
+            config.secondaryText = option.explanation
+            config.textProperties.numberOfLines = 0
+            config.secondaryTextProperties.numberOfLines = 0
+            config.secondaryTextProperties.color = .secondaryLabel
+            cell.contentConfiguration = config
+            let selected = question.selectedIndex(in: prefs) == indexPath.row
+            cell.accessoryType = selected ? .checkmark : .none
+            cell.accessibilityTraits = selected ? [.button, .selected] : .button
+            cell.accessibilityLabel = option.spoken
+            cell.accessibilityIdentifier = "aspetto.\(question.axis.rawValue).\(indexPath.row)"
             return cell
 
         case .spacing:
@@ -239,12 +276,17 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
         case .appearance:
             AppearanceOptions.apply(AppearanceOptions.all[indexPath.row], to: prefs)
             ReadingAppearance.applyToWindow(view.window, prefs: prefs)
-            tableView.reloadData()  // aggiorna spunte di aspetto E spaziatura (il preset la muove)
+            tableView.reloadData()  // aggiorna le spunte dell'aspetto e di ciò che il tema muove: spaziatura, decorazioni, pulsanti, luminosità
+        case .decorations, .buttons, .brightness:
+            Section(rawValue: indexPath.section)!.question!.choose(indexPath.row, in: prefs)
+            ReadingAppearance.applyToWindow(view.window, prefs: prefs)
+            tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
         case .spacing:
             setStoredSpacingProfile(prefs, spacingRows[indexPath.row].0)
             tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
         case .colorSignals:
             setStoredAccentMode(prefs, accentRows[indexPath.row].0)
+            ReadingAppearance.applyToWindow(view.window, prefs: prefs)   // «Senza colore» vale anche per pulsanti e decorazioni
             tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
         case .systemFilters:
             if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -313,7 +355,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
         config.text = text
         config.textProperties.numberOfLines = 0
         cell.contentConfiguration = config
-        let toggle = UISwitch()
+        let toggle = ScaboSwitch()
         toggle.isOn = isOn
         toggle.addTarget(self, action: action, for: .valueChanged)
         toggle.accessibilityLabel = text

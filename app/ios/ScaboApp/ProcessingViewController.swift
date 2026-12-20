@@ -63,7 +63,7 @@ final class ProcessingViewController: UIViewController {
 
     private let card: UIView = {
         let view = UIView()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboCard
         view.layer.cornerRadius = 16
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
@@ -73,6 +73,7 @@ final class ProcessingViewController: UIViewController {
         let label = UILabel()
         label.text = ProcessingWording.title
         label.font = UIFont.preferredFont(forTextStyle: .headline)
+        label.textColor = .scaboText
         label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0
         label.textAlignment = .center
@@ -84,7 +85,7 @@ final class ProcessingViewController: UIViewController {
         let label = UILabel()
         label.font = UIFont.preferredFont(forTextStyle: .subheadline)
         label.adjustsFontForContentSizeCategory = true
-        label.textColor = .secondaryLabel
+        label.textColor = .scaboTextSecondary
         label.numberOfLines = 0
         label.textAlignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -94,6 +95,8 @@ final class ProcessingViewController: UIViewController {
     private let progressView: UIProgressView = {
         let view = UIProgressView(progressViewStyle: .default)
         view.progress = 0
+        view.progressTintColor = .scaboAccent
+        view.trackTintColor = .scaboSeparator
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
@@ -104,6 +107,7 @@ final class ProcessingViewController: UIViewController {
     private let statusLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.preferredFont(forTextStyle: .body)
+        label.textColor = .scaboText
         label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0
         label.textAlignment = .center
@@ -120,6 +124,7 @@ final class ProcessingViewController: UIViewController {
         button.translatesAutoresizingMaskIntoConstraints = false
         button.accessibilityLabel = ProcessingWording.cancelTitle
         button.accessibilityHint = ProcessingWording.cancelHint
+        button.applyScaboLook()
         return button
     }()
 

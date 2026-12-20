@@ -31,7 +31,8 @@ final class ScreenTitleBand: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = .systemBackground
+        backgroundColor = .scaboPage
+        label.textColor = .scaboText
         label.font = UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: .systemFont(ofSize: 34, weight: .bold))
         label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0
@@ -41,7 +42,9 @@ final class ScreenTitleBand: UIView {
         addSubview(label)
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
-            label.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
+            // La cornice è quella della scritta (decisione 48): di fianco, sopra un fondo decorato, c'è la decorazione, e l'audit del
+            // contrasto di sistema misura tutto ciò che sta nella cornice.
+            label.trailingAnchor.constraint(lessThanOrEqualTo: layoutMarginsGuide.trailingAnchor),
             label.topAnchor.constraint(equalTo: topAnchor, constant: 4),
             label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
         ])
@@ -53,6 +56,12 @@ final class ScreenTitleBand: UIView {
     var text: String? {
         get { label.text }
         set { label.text = newValue }
+    }
+
+    /// La cornice della sola scritta, non di tutta la fascia: intorno a lei non si decora, di fianco sì.
+    var textFrame: CGRect {
+        layoutIfNeeded()
+        return label.frame
     }
 }
 
@@ -90,6 +99,9 @@ final class TabStackNavigationController: UINavigationController, UINavigationCo
         let item = screen.navigationItem
         item.largeTitleDisplayMode = .never
         takeTitle(from: item)
+        // Sopra un fondo decorato la fascia è trasparente: il suo contenuto comincia sotto la fascia, quindi non vi passa dietro
+        // niente, e la decorazione lascia calma la zona della scritta (`ScreenBackdrop`).
+        titleBand.backgroundColor = screen is DecoratedScreen ? .clear : .scaboPage
         titleBand.text = screenTitles.object(forKey: item) as String?
         titleObservation = item.observe(\.title, options: [.new]) { [weak self] item, _ in
             DispatchQueue.main.async { self?.titleDidChange(item) }

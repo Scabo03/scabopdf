@@ -81,7 +81,7 @@ final class UnderlineSelectionViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             title: "Annulla", style: .plain, target: self, action: #selector(cancelTapped))
         navigationItem.rightBarButtonItem = UIBarButtonItem(
@@ -90,17 +90,18 @@ final class UnderlineSelectionViewController: UIViewController {
 
         instructionLabel.font = .preferredFont(forTextStyle: .subheadline)
         instructionLabel.adjustsFontForContentSizeCategory = true
-        instructionLabel.textColor = .secondaryLabel
+        instructionLabel.textColor = .scaboTextSecondary
         instructionLabel.numberOfLines = 0
 
+        anchorLabel.textColor = .scaboText
         anchorLabel.font = .preferredFont(forTextStyle: .headline)
         anchorLabel.adjustsFontForContentSizeCategory = true
         anchorLabel.numberOfLines = 2
 
-        prevButton.setImage(UIImage(systemName: "chevron.left"), for: .normal)
+        prevButton.setScaboIcon("chevron.left")
         prevButton.accessibilityLabel = "Blocco precedente"
         prevButton.addTarget(self, action: #selector(prevBlock), for: .touchUpInside)
-        nextButton.setImage(UIImage(systemName: "chevron.right"), for: .normal)
+        nextButton.setScaboIcon("chevron.right")
         nextButton.accessibilityLabel = "Blocco successivo"
         nextButton.addTarget(self, action: #selector(nextBlock), for: .touchUpInside)
 
@@ -280,16 +281,11 @@ final class WordChipsView: UIView {
             let isSelected = index == startWord || index == endWord
             if isBlocked {
                 button.isEnabled = false
-                button.backgroundColor = .quaternarySystemFill
-                button.configuration?.baseForegroundColor = .tertiaryLabel
                 button.accessibilityLabel = "\(word), già sottolineata"
-            } else if isSelected {
-                button.backgroundColor = button.tintColor
-                button.configuration?.baseForegroundColor = .systemBackground
-            } else {
-                button.backgroundColor = .secondarySystemFill
-                button.configuration?.baseForegroundColor = .label
             }
+            // Piena la parola scelta, col bordo le altre, spenta quella già sottolineata. Per VoiceOver niente cambia: la parola scelta
+            // non ha mai avuto il tratto «selezionato», e la scelta arriva al disegno da `chosen`.
+            button.applyScaboLook(ScaboButtonLook(radius: 8, selectable: true, chosen: isSelected))
             button.addTarget(self, action: #selector(tapped(_:)), for: .touchUpInside)
             addSubview(button)
             return button

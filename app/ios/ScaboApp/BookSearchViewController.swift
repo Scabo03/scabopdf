@@ -244,9 +244,9 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
     /// Una ricerca nuova è finita (la lettura aggiorna rotore, valori ed evidenze anche se poi si annulla).
     private let onResultsChanged: () -> Void
 
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
     let searchField = UISearchTextField()
-    let wholeWordSwitch = UISwitch()
+    let wholeWordSwitch: UISwitch = ScaboSwitch()
     private var isSearching = false
     private var rowCache: [Int: BookSearchSession.Row] = [:]
     private var passageRowCache: [Int: BookSearchSession.Row] = [:]
@@ -353,7 +353,7 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemGroupedBackground
+        view.backgroundColor = .scaboPage
         // «Annulla» a destra: il titolo si legge per primo (§ 12.1), come «Chiudi» nella finestra dei Segnalibri.
         let cancel = UIBarButtonItem(title: "Annulla", style: .plain, target: self, action: #selector(cancelTapped))
         cancel.accessibilityIdentifier = "ricerca.annulla"
@@ -370,6 +370,7 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
         searchField.clearButtonMode = .whileEditing
         searchField.font = .preferredFont(forTextStyle: .body)
         searchField.adjustsFontForContentSizeCategory = true
+        searchField.textColor = .scaboText
         searchField.delegate = self
         searchField.text = session.query
         searchField.translatesAutoresizingMaskIntoConstraints = false
@@ -383,7 +384,7 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
         tableView.dataSource = self
         tableView.delegate = self
         tableView.keyboardDismissMode = .onDrag
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "cell")
         tableView.accessibilityIdentifier = "ricerca.risultati"
         view.addSubview(tableView)
         NSLayoutConstraint.activate([

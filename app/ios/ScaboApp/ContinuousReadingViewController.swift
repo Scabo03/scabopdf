@@ -298,7 +298,7 @@ final class ContinuousReadingViewController: UIViewController {
             controller.applyReadingAppearance(live: true)
         }
         buildAnchorIndexAsync()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         embedContainers()
         wireContainers()
         // Dimensione del testo (Fase 0 accessibilità visiva): applica l'offset globale salvato PRIMA

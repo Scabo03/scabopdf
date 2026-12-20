@@ -14,6 +14,8 @@
 		5CABC04E00000000000C0005 /* ScaboChain in Frameworks */ = {isa = PBXBuildFile; productRef = 5CABC04E00000000000C0004 /* ScaboChain */; };
 		5CABC04E00000000000D0003 /* ScaboGuide in Frameworks */ = {isa = PBXBuildFile; productRef = 5CABC04E00000000000D0002 /* ScaboGuide */; };
 		5CABC04E00000000000D0005 /* ScaboGuide in Frameworks */ = {isa = PBXBuildFile; productRef = 5CABC04E00000000000D0004 /* ScaboGuide */; };
+		5CABC04E00000000000E0003 /* ScaboAtmosphere in Frameworks */ = {isa = PBXBuildFile; productRef = 5CABC04E00000000000E0002 /* ScaboAtmosphere */; };
+		5CABC04E00000000000E0005 /* ScaboAtmosphere in Frameworks */ = {isa = PBXBuildFile; productRef = 5CABC04E00000000000E0004 /* ScaboAtmosphere */; };
 		5CABC04E000000000000000B /* ScaboAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC04E000000000000000C /* ScaboAppTests.swift */; };
 		5CABC04E0000000000000020 /* PdfKitExtractorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC04E0000000000000021 /* PdfKitExtractorTests.swift */; };
 		5CABC04E0000000000000030 /* PdfKitExplorationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC04E0000000000000031 /* PdfKitExplorationTests.swift */; };
@@ -44,6 +46,9 @@
 		5CABC06100000000000000B2 /* GuideUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06100000000000000B3 /* GuideUITests.swift */; };
 		5CABC06200000000000000B2 /* GuideVoiceOverUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06200000000000000B3 /* GuideVoiceOverUITests.swift */; };
 		5CABC06200000000000000E2 /* KeyTyping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06200000000000000E3 /* KeyTyping.swift */; };
+		5CABC06300000000000000B2 /* AtmospherePhotoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06300000000000000B3 /* AtmospherePhotoUITests.swift */; };
+		5CABC06300000000000000C2 /* AtmosphereUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06300000000000000C3 /* AtmosphereUITests.swift */; };
+		5CABC06300000000000000D2 /* AtmosphereAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06300000000000000D3 /* AtmosphereAppTests.swift */; };
 		5CABC05900000000000000E2 /* KeyboardAndLanguageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC05900000000000000E3 /* KeyboardAndLanguageTests.swift */; };
 		5CABC06000000000000000A2 /* BookSearchAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CABC06000000000000000A3 /* BookSearchAppTests.swift */; };
 		C539E11B306FE6AC0C7F5809 /* MotorAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71972E1431CAD5A4434B45C1 /* MotorAccessibilityTests.swift */; };
@@ -109,6 +114,9 @@
 		5CABC06100000000000000B3 /* GuideUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GuideUITests.swift; sourceTree = "<group>"; };
 		5CABC06200000000000000B3 /* GuideVoiceOverUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GuideVoiceOverUITests.swift; sourceTree = "<group>"; };
 		5CABC06200000000000000E3 /* KeyTyping.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyTyping.swift; sourceTree = "<group>"; };
+		5CABC06300000000000000B3 /* AtmospherePhotoUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AtmospherePhotoUITests.swift; sourceTree = "<group>"; };
+		5CABC06300000000000000C3 /* AtmosphereUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AtmosphereUITests.swift; sourceTree = "<group>"; };
+		5CABC06300000000000000D3 /* AtmosphereAppTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AtmosphereAppTests.swift; sourceTree = "<group>"; };
 		5CABC05900000000000000E3 /* KeyboardAndLanguageTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardAndLanguageTests.swift; sourceTree = "<group>"; };
 		5CABC06000000000000000A3 /* BookSearchAppTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BookSearchAppTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -147,6 +155,7 @@
 				F0BAA94FF589D04DB4649171 /* ScaboPageStructure in Frameworks */,
 				5CABC04E00000000000C0003 /* ScaboChain in Frameworks */,
 				5CABC04E00000000000D0003 /* ScaboGuide in Frameworks */,
+				5CABC04E00000000000E0003 /* ScaboAtmosphere in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -157,6 +166,7 @@
 				5CABC04E0000000000000005 /* ScaboCore in Frameworks */,
 				5CABC04E00000000000C0005 /* ScaboChain in Frameworks */,
 				5CABC04E00000000000D0005 /* ScaboGuide in Frameworks */,
+				5CABC04E00000000000E0005 /* ScaboAtmosphere in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -187,6 +197,8 @@
 				5CABC06100000000000000B3 /* GuideUITests.swift */,
 				5CABC06200000000000000B3 /* GuideVoiceOverUITests.swift */,
 				5CABC06200000000000000E3 /* KeyTyping.swift */,
+				5CABC06300000000000000B3 /* AtmospherePhotoUITests.swift */,
+				5CABC06300000000000000C3 /* AtmosphereUITests.swift */,
 			);
 			name = ScaboAppUITests;
 			path = ScaboAppUITests;
@@ -212,6 +224,7 @@
 				5CABC04E0000000000000087 /* SplitScreenWiringTests.swift */,
 				5CABC04E0000000000000089 /* FocusRestoreTests.swift */,
 				5CABC04E000000000000008B /* AppearanceWiringTests.swift */,
+				5CABC06300000000000000D3 /* AtmosphereAppTests.swift */,
 				71972E1431CAD5A4434B45C1 /* MotorAccessibilityTests.swift */,
 				5CABC06200000000000000C3 /* GuideVoiceOverGateTests.swift */,
 				5CABC06200000000000000D3 /* GuideVoiceOverPlayTests.swift */,
@@ -304,6 +317,7 @@
 				3B0961A87607C21A01D34CB3 /* ScaboPageStructure */,
 				5CABC04E00000000000C0002 /* ScaboChain */,
 				5CABC04E00000000000D0002 /* ScaboGuide */,
+				5CABC04E00000000000E0002 /* ScaboAtmosphere */,
 			);
 			productName = ScaboApp;
 			productReference = 252450262FDB5D06009D756D /* ScaboApp.app */;
@@ -327,6 +341,7 @@
 				5CABC04E0000000000000004 /* ScaboCore */,
 				5CABC04E00000000000C0004 /* ScaboChain */,
 				5CABC04E00000000000D0004 /* ScaboGuide */,
+				5CABC04E00000000000E0004 /* ScaboAtmosphere */,
 			);
 			productName = ScaboAppTests;
 			productReference = 5CABC04E0000000000000006 /* ScaboAppTests.xctest */;
@@ -372,6 +387,7 @@
 				CA993A3737C22611915990E2 /* XCLocalSwiftPackageReference "ScaboPageStructure" */,
 				5CABC04E00000000000C0001 /* XCLocalSwiftPackageReference "ScaboChain" */,
 				5CABC04E00000000000D0001 /* XCLocalSwiftPackageReference "ScaboGuide" */,
+				5CABC04E00000000000E0001 /* XCLocalSwiftPackageReference "ScaboAtmosphere" */,
 			);
 			productRefGroup = 83CBBA001A601CBA00E9B192 /* Products */;
 			projectDirPath = "";
@@ -437,6 +453,7 @@
 				5CABC04E0000000000000086 /* SplitScreenWiringTests.swift in Sources */,
 				5CABC04E0000000000000088 /* FocusRestoreTests.swift in Sources */,
 				5CABC04E000000000000008A /* AppearanceWiringTests.swift in Sources */,
+				5CABC06300000000000000D2 /* AtmosphereAppTests.swift in Sources */,
 				C539E11B306FE6AC0C7F5809 /* MotorAccessibilityTests.swift in Sources */,
 				5CABC06200000000000000C2 /* GuideVoiceOverGateTests.swift in Sources */,
 				5CABC06200000000000000D2 /* GuideVoiceOverPlayTests.swift in Sources */,
@@ -463,6 +480,8 @@
 				5CABC06100000000000000B2 /* GuideUITests.swift in Sources */,
 				5CABC06200000000000000B2 /* GuideVoiceOverUITests.swift in Sources */,
 				5CABC06200000000000000E2 /* KeyTyping.swift in Sources */,
+				5CABC06300000000000000B2 /* AtmospherePhotoUITests.swift in Sources */,
+				5CABC06300000000000000C2 /* AtmosphereUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -881,6 +900,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ScaboGuide;
 		};
+		5CABC04E00000000000E0001 /* XCLocalSwiftPackageReference "ScaboAtmosphere" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ScaboAtmosphere;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -911,6 +934,14 @@
 		5CABC04E00000000000D0004 /* ScaboGuide */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ScaboGuide;
+		};
+		5CABC04E00000000000E0002 /* ScaboAtmosphere */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ScaboAtmosphere;
+		};
+		5CABC04E00000000000E0004 /* ScaboAtmosphere */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ScaboAtmosphere;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

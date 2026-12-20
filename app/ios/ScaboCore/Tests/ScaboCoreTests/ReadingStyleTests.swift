@@ -12,49 +12,8 @@ import XCTest
 
 final class ReadingStyleTests: XCTestCase {
 
-    // MARK: - Conformità WCAG dei colori (la passata di conformità del design § 7)
-
-    /// Ogni palette base: testo primario sopra la soglia, e OGNI accento ≥ 4.5:1 sul
-    /// proprio sfondo (soglia testo, più severa della 3:1 per elementi grandi).
-    private func assertPalette(
-        _ c: ReadingColors, textMin: Double, file: StaticString = #filePath, line: UInt = #line
-    ) {
-        XCTAssertGreaterThanOrEqual(
-            WCAGContrast.ratio(c.textPrimary, c.background), textMin,
-            "testo primario sotto soglia", file: file, line: line)
-        for (name, accent) in [
-            ("heading", c.accentHeading), ("link", c.accentLink), ("warning", c.accentWarning),
-            ("procedural", c.accentProcedural), ("note", c.accentNote),
-        ] {
-            XCTAssertGreaterThanOrEqual(
-                WCAGContrast.ratio(accent, c.background), 4.5,
-                "accento \(name) (\(accent)) sotto 4.5:1 su \(c.background)", file: file, line: line)
-        }
-        // SPECS § A.2: mai bianco puro né sfondo bianco puro.
-        XCTAssertNotEqual(c.background.uppercased(), "#FFFFFF")
-        XCTAssertNotEqual(c.textPrimary.uppercased(), "#FFFFFF")
-    }
-
-    func test_wcag_darkStandard() { assertPalette(ReadingPalettes.darkStandard(), textMin: 4.5) }
-    func test_wcag_highContrast_AAA() { assertPalette(ReadingPalettes.highContrast(), textMin: 7.0) }
-    func test_wcag_crema() { assertPalette(ReadingPalettes.crema(reinforced: false), textMin: 4.5) }
-    func test_wcag_cremaReinforced_AAA() { assertPalette(ReadingPalettes.crema(reinforced: true), textMin: 7.0) }
-    func test_wcag_calma() { assertPalette(ReadingPalettes.calma(), textMin: 4.5) }
-
-    /// La collisione rosso-verde corretta (design § 3.1): heading (teal) e warning
-    /// (vermiglio) si distinguono per TINTA e — sulle famiglie scure, dove è
-    /// fisicamente possibile — anche per LUMINANZA (sopravvivono alla scala di grigi).
-    /// Nota onesta: sullo sfondo CHIARO (crema) i due accenti devono entrambi stare
-    /// nella stretta banda scura richiesta dai 4,5:1, quindi la separazione di
-    /// luminanza è limitata: lì è la TINTA (+ «mai-solo-colore») a portare il segnale,
-    /// e la Scala di grigi collassa comunque gli accenti sul testo (test dedicato).
-    func test_headingVsWarning_luminanceSeparatedOnDarkFamilies() {
-        for c in [ReadingPalettes.darkStandard(), ReadingPalettes.highContrast(), ReadingPalettes.calma()] {
-            XCTAssertGreaterThanOrEqual(
-                WCAGContrast.ratio(c.accentHeading, c.accentWarning), 1.25,
-                "heading e warning troppo vicini in luminanza (\(c.accentHeading) vs \(c.accentWarning))")
-        }
-    }
+    // La conformità WCAG dei colori e la distanza fra gli accenti stanno in `AtmosphereTests`
+    // (decisione 48): le palette della lettura sono quelle dell'atmosfera.
 
     func test_wcagContrast_knownValues() {
         // Nero/bianco ≈ 21:1; identici = 1:1.
@@ -70,14 +29,15 @@ final class ReadingStyleTests: XCTestCase {
     func test_followSystem_darkPicksDarkPalette() {
         let s = resolveReadingStyle(source: .followSystem, preset: .standard, spacing: .standard,
                                     accent: .standard, readingGuide: false, traits: dark)
-        XCTAssertEqual(s.colors.background, "#0A0A0A")
+        XCTAssertEqual(s.colors, AtmospherePalettes.reading(.elettrico, .night, brightness: .balanced))
         XCTAssertTrue(s.isDark)
     }
 
-    func test_followSystem_lightPicksCrema() {
+    /// Il chiaro di sistema ha la sua famiglia; la crema resta di Comfort, che la promette nella sua descrizione.
+    func test_followSystem_lightPicksMist() {
         let s = resolveReadingStyle(source: .followSystem, preset: .standard, spacing: .standard,
                                     accent: .standard, readingGuide: false, traits: light)
-        XCTAssertEqual(s.colors.background, "#F5F2EB")
+        XCTAssertEqual(s.colors, AtmospherePalettes.reading(.elettrico, .mist, brightness: .balanced))
         XCTAssertFalse(s.isDark)
     }
 
@@ -119,7 +79,7 @@ final class ReadingStyleTests: XCTestCase {
     func test_appTheme_calma_isCalmaPaletteMuted() {
         let s = resolveReadingStyle(source: .appTheme, preset: .calma, spacing: .standard,
                                     accent: .standard, readingGuide: false, traits: dark)
-        XCTAssertEqual(s.colors.background, "#121210")
+        XCTAssertEqual(s.colors, AtmospherePalettes.reading(.elettrico, .calm, brightness: .balanced))
         XCTAssertTrue(s.mutedAccents)
         XCTAssertEqual(s.differentiation, .sober)
     }

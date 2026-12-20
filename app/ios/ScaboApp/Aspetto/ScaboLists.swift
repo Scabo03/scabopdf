@@ -1,0 +1,113 @@
+//
+//  ScaboLists.swift
+//  ScaboApp — gli elenchi dell'app nella tavolozza (decisione 48): la tabella, la riga, l'interruttore.
+//
+//  Le schermate continuano a riempire le righe con le configurazioni di sistema; qui i colori di sistema (`.label`,
+//  `.secondaryLabel`, `.link`) diventano quelli dell'app in un punto solo. Testi, etichette e tratti d'accessibilità non si toccano.
+//
+
+import ScaboCore
+import UIKit
+
+/// Una riga della lettura a tendine (Consultazione Rapida): il contenitore del testo non ha riquadri, resta il fondo della pagina.
+final class ScaboReadingCell: ScaboCell {
+    override var surface: UIColor { .scaboPage }
+}
+
+/// Una riga d'elenco: il riquadro opaco dell'atmosfera, così le scritte hanno sempre il loro fondo, anche sopra le decorazioni.
+class ScaboCell: UITableViewCell {
+
+    var surface: UIColor { .scaboCard }
+
+    override func updateConfiguration(using state: UICellConfigurationState) {
+        super.updateConfiguration(using: state)
+        var background = defaultBackgroundConfiguration().updated(for: state)
+        background.backgroundColor = state.isHighlighted || state.isSelected ? .scaboRaised : surface
+        background.visualEffect = nil
+        // Il fuoco della tastiera: un contorno pieno e spesso, non un'ombra di colore.
+        background.strokeColor = state.isFocused ? .scaboFocus : .clear
+        background.strokeWidth = state.isFocused ? 3 : 0
+        backgroundConfiguration = background
+        if var content = contentConfiguration as? UIListContentConfiguration {
+            Self.paint(&content)
+            contentConfiguration = content.updated(for: state)
+        }
+        tintColor = .scaboAccent
+    }
+
+    /// I colori di sistema di una configurazione diventano quelli dell'app. Una riga che ha già un colore suo lo tiene.
+    static func paint(_ content: inout UIListContentConfiguration) {
+        content.textProperties.color = translate(content.textProperties.color)
+        content.secondaryTextProperties.color = translate(content.secondaryTextProperties.color)
+        if content.imageProperties.tintColor == nil { content.imageProperties.tintColor = .scaboAccent }
+    }
+
+    static func translate(_ color: UIColor) -> UIColor {
+        switch color {
+        case .label, .black, .white: return .scaboText
+        case .secondaryLabel, .tertiaryLabel: return .scaboTextSecondary
+        case .link, .tintColor: return .scaboAccent
+        default: return color
+        }
+    }
+}
+
+/// Una tabella dell'app: il fondo della pagina, i separatori dell'atmosfera, intestazioni e piè di sezione nei colori dell'app.
+class ScaboTableView: UITableView {
+
+    override init(frame: CGRect, style: UITableView.Style) {
+        super.init(frame: frame, style: style)
+        backgroundColor = .scaboPage
+        separatorColor = .scaboSeparator
+        tintColor = .scaboAccent
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) non supportato.") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Le intestazioni le crea il sistema dal titolo: se ne cambia solo il colore, quando compaiono.
+        for case let header as UITableViewHeaderFooterView in subviews { Self.paint(header) }
+    }
+
+    /// Le due strade del sistema: una configurazione, o (quando il testo viene dal titolo di sezione) l'etichetta interna.
+    static func paint(_ header: UITableViewHeaderFooterView) {
+        if var content = header.contentConfiguration as? UIListContentConfiguration {
+            guard content.textProperties.color != .scaboTextSecondary else { return }
+            content.textProperties.color = .scaboTextSecondary
+            header.contentConfiguration = content
+        } else if let label = header.textLabel, label.textColor != .scaboTextSecondary {
+            label.textColor = .scaboTextSecondary
+        }
+    }
+}
+
+/// L'interruttore nei colori dell'atmosfera, con un contorno che lo fa vedere anche da spento.
+final class ScaboSwitch: UISwitch {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        onTintColor = .scaboFill
+        registerForTraitChanges([ScaboAppearanceTrait.self]) { (view: ScaboSwitch, _: UITraitCollection) in view.paint() }
+        paint()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) non supportato.") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.cornerRadius = bounds.height / 2
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        paint()
+    }
+
+    private func paint() {
+        layer.borderWidth = 2
+        layer.borderColor = UIColor.scaboControlBorder.resolvedColor(with: traitCollection).cgColor
+        layer.cornerCurve = .continuous
+    }
+}

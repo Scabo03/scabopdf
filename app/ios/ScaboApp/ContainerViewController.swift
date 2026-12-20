@@ -20,7 +20,7 @@ final class ContainerViewController: UIViewController, UITableViewDataSource, UI
 
     private let ref: ContainerRef
     private var service: LibraryService { .shared }
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
     private let sortControl = UISegmentedControl(items: ["A-Z", "Modifica", "Importazione"])
     private var sortOrder: ScaboCore.SortOrder = .alphabetical
 
@@ -39,7 +39,7 @@ final class ContainerViewController: UIViewController, UITableViewDataSource, UI
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
 
         let options = UIBarButtonItem(
             image: UIImage(systemName: "ellipsis.circle"), style: .plain, target: self, action: #selector(containerOptions))
@@ -53,7 +53,7 @@ final class ContainerViewController: UIViewController, UITableViewDataSource, UI
         tableView.dataSource = self
         tableView.delegate = self
         tableView.register(LibraryRowCell.self, forCellReuseIdentifier: LibraryRowCell.reuseId)
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "basic")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "basic")
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
         NSLayoutConstraint.activate([

@@ -12,7 +12,7 @@ import ScaboCore
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
-
+    private var appearanceKeeper: AppearanceKeeper?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         // Radicamento programmatico della navigazione a tab (Home, Ricerca, Impostazioni, § 12.1).
@@ -36,7 +36,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // lo stato di prima apertura, così l'audit di accessibilità parte deterministico dal chooser.
         if CommandLine.arguments.contains("-uiTestFreshStart") {
             setStoredFirstOpenCompleted(prefs, false)
-            setStoredAppearanceSource(prefs, .followSystem)
+            applyFollowSystem(prefs)                    // «Segui il sistema», decorazioni e pulsanti di partenza
             setStoredSearchSettings(prefs, .standard)   // le scelte della ricerca di serie, ogni volta
         }
         if CommandLine.arguments.contains("-uiTestSeedReprocess")
@@ -49,6 +49,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             || CommandLine.arguments.contains("-uiTestSeedLongParagraphs")
             || UITestSeeding.macReadingSeeds.contains(where: CommandLine.arguments.contains) {
             setStoredFirstOpenCompleted(prefs, true)
+            resetAppearanceAxes(prefs)                  // decorazioni, pulsanti e luminosità di partenza
             setStoredSearchSettings(prefs, .standard)   // le scelte della ricerca di serie, ogni volta
             UITestSeeding.applyIfRequested()
         }
@@ -61,6 +62,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             }
         }
         #endif
+
+        // L'aspetto scelto (decisione 48) sta sulla finestra prima delle schermate, e la segue: scelte nelle Impostazioni, chiaro e
+        // scuro del sistema, Aumenta contrasto, Riduci trasparenza, Forme pulsanti, Scala di grigi.
+        appearanceKeeper = AppearanceKeeper(window: window, prefs: prefs)
 
         // La guida con la voce (decisione 47): conosce la finestra; propone sé stessa dopo la scelta del tema (al primo avvio)
         // o, una volta sola, a chi ha già l'app; se l'app si era chiusa con la guida a metà, propone di riprenderla.
@@ -98,13 +103,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             let chooser = FirstOpenThemeChooserViewController(prefs: prefs) { [weak window] in
                 guard let window else { return }
                 ReadingAppearance.applyToWindow(window, prefs: LibraryService.shared.prefs)
-                window.rootViewController = RootTabBarController()  // niente animazione vistosa (SPECS § A.4)
+                window.rootViewController = RootTabBarController()  // niente transizione vistosa (SPECS § A)
                 GuideCoordinator.shared.launchCheck(existingUser: false)
             }
             window.rootViewController = UINavigationController(rootViewController: chooser)
         }
-        // Il tema memorizzato è applicato alla finestra (posizione B → chiaro/scuro forzato; A → sistema).
-        ReadingAppearance.applyToWindow(window, prefs: prefs)
         scheduleSearchTextCatchUp()
         window.makeKeyAndVisible()
         #if DEBUG

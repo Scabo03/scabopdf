@@ -85,10 +85,10 @@ final class PageMarkerView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         isAccessibilityElement = false
-        line.backgroundColor = .separator
+        line.backgroundColor = .scaboSeparator
         line.translatesAutoresizingMaskIntoConstraints = false
         label.font = .preferredFont(forTextStyle: .caption2)
-        label.textColor = .tertiaryLabel
+        label.textColor = .scaboTextSecondary   // prima era più tenue del contrasto minimo
         // La dimensione è pilotata ESPLICITAMENTE dalla leva "dimensione del testo" (via
         // `applyTextSizeTraits`), non dall'auto-adeguamento di UIKit: così lo stacco scala col corpo e
         // la sua altezza (in cache) combacia sempre con la resa. Il cambio di Dynamic Type di sistema è
@@ -1638,7 +1638,7 @@ final class ContinuousReadingView: UIView {
                 contentView.backgroundColor = UIColor.fromHex(style.colors.backgroundSecondary, fallback: .clear)
                 textLabel.alpha = 1.0
             } else {
-                textLabel.alpha = 0.5
+                textLabel.alpha = CGFloat(style.guideDimming)   // la metà, o quanto basta per il contrasto minimo
             }
         } else {
             textLabel.alpha = 1.0

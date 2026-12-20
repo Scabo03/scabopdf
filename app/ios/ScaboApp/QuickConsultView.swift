@@ -99,7 +99,7 @@ final class QuickConsultView: UIView {
         let headingId: String
     }
 
-    private let tableView = UITableView(frame: .zero, style: .plain)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .plain)
     private let roots: [QuickConsultNode]
     /// Mappa id-nodo → testo, per mostrare il contenuto dell'articolo all'espansione foglia.
     private let nodeText: [String: String]
@@ -141,11 +141,11 @@ final class QuickConsultView: UIView {
     }
 
     private func setUp() {
-        backgroundColor = .systemBackground
+        backgroundColor = .scaboPage
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellId)
+        tableView.register(ScaboReadingCell.self, forCellReuseIdentifier: Self.cellId)
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 56
         tableView.separatorStyle = .none

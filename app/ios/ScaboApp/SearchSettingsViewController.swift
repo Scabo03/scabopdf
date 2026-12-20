@@ -16,7 +16,7 @@ import ScaboCore
 final class SearchSettingsViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
     private let store: KeyValueStore
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
     private let questions = SearchSettingsWording.questions
 
     init(store: KeyValueStore = LibraryService.shared.prefs) {
@@ -30,10 +30,10 @@ final class SearchSettingsViewController: UIViewController, UITableViewDataSourc
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "riga")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "riga")
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
         NSLayoutConstraint.activate([

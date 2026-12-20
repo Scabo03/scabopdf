@@ -41,7 +41,9 @@ func systemAppearanceTraits(for traitCollection: UITraitCollection) -> SystemApp
         isDark: traitCollection.userInterfaceStyle == .dark,
         increaseContrast: UIAccessibility.isDarkerSystemColorsEnabled,
         differentiateWithoutColor: UIAccessibility.shouldDifferentiateWithoutColor,
-        grayscale: UIAccessibility.isGrayscaleEnabled)
+        grayscale: UIAccessibility.isGrayscaleEnabled,
+        reduceTransparency: UIAccessibility.isReduceTransparencyEnabled,
+        buttonShapes: UIAccessibility.buttonShapesEnabled)
 }
 
 /// Le notifiche di cambio dei trait che il sistema di accessibilità visiva osserva
@@ -83,9 +85,9 @@ enum AppearanceOptions {
     /// Applica l'opzione scelta alle preferenze (posizione A o B + preset).
     static func apply(_ option: AppearanceOption, to prefs: KeyValueStore) {
         if let preset = option.preset {
-            applyReadingPreset(prefs, preset)  // → appTheme + preset + spaziatura di partenza
+            applyReadingPreset(prefs, preset)  // → appTheme + preset + spaziatura e aspetto di partenza
         } else {
-            setStoredAppearanceSource(prefs, .followSystem)
+            applyFollowSystem(prefs)
         }
     }
 
@@ -108,14 +110,18 @@ enum ReadingAppearance {
     /// la finestra eredita il sistema (`.unspecified`); in `appTheme` si forza il
     /// chiaro/scuro base del tema scelto — l'UNICA cosa che la posizione B scavalca.
     /// I trait di accessibilità di sistema restano onorati sopra (design § 2.2).
+    /// Poi mette sulla finestra l'aspetto risolto (decisione 48): da lì lo leggono i
+    /// colori, i pulsanti e le decorazioni di ogni vista (`ScaboAppearance.swift`).
     static func applyToWindow(_ window: UIWindow?, prefs: KeyValueStore) {
         guard let window else { return }
-        switch getStoredAppearanceSource(prefs) {
-        case .followSystem:
-            window.overrideUserInterfaceStyle = .unspecified
-        case .appTheme:
-            let s = style(prefs: prefs, traitCollection: window.traitCollection)
-            window.overrideUserInterfaceStyle = s.isDark ? .dark : .light
-        }
+        // Il chiaro e lo scuro del SISTEMA: quelli della scena, che la scelta dell'app non tocca.
+        let system = window.windowScene?.traitCollection ?? window.traitCollection
+        let appearance = resolvedAppearance(prefs, traits: systemAppearanceTraits(for: system))
+        let style: UIUserInterfaceStyle = getStoredAppearanceSource(prefs) == .followSystem
+            ? .unspecified : (appearance.isDark ? .dark : .light)
+        if window.overrideUserInterfaceStyle != style { window.overrideUserInterfaceStyle = style }
+        if window.traitOverrides.contains(ScaboAppearanceTrait.self), window.traitOverrides[ScaboAppearanceTrait.self] == appearance { return }
+        window.traitOverrides[ScaboAppearanceTrait.self] = appearance
+        window.tintColor = .scaboAccent
     }
 }

@@ -29,11 +29,36 @@ import ScaboCore
 
 final class ReadingInterfaceBar: UIView {
 
+    /// I tasti della barra (decisione 48): pieni o col contorno. La forma sta tre punti dentro l'area che si tocca, così la barra
+    /// resta alta come prima e la lettura non perde una riga. Niente vetro: dietro c'è un colore uniforme, e qui niente si muove.
+    static let look = ScaboButtonLook(radius: 10, backgroundInsets: NSDirectionalEdgeInsets(top: 3, leading: 0, bottom: 3, trailing: 0))
+
+    /// Un tasto a icona della barra.
+    private static func iconButton(_ symbol: String, label: String, hint: String? = nil) -> UIButton {
+        let b = UIButton(configuration: .plain())
+        b.setScaboIcon(symbol, look: look)
+        b.accessibilityLabel = label
+        b.accessibilityHint = hint
+        b.offerLargeContent(title: label, image: UIImage(systemName: symbol))
+        return b
+    }
+
+    /// Il filo fra la barra e il testo, nei toni dell'atmosfera: fermo, e fuori dal contenitore del testo.
+    private let edge = BarEdgeView()
+
     /// Tasto "Indietro": torna alla Home nuda (azione impostata dal controller).
     let backButton: UIButton = {
-        let button = UIButton(type: .system)
-        button.setTitle("Indietro", for: .normal)
-        button.titleLabel?.font = UIFont.preferredFont(forTextStyle: .body)
+        var config = UIButton.Configuration.plain()
+        config.title = "Indietro"
+        config.titleLineBreakMode = .byTruncatingTail
+        config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var a = incoming
+            a.font = UIFont.preferredFont(forTextStyle: .headline)
+            return a
+        }
+        let button = UIButton(configuration: config)
+        button.applyScaboLook(ReadingInterfaceBar.look)
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.translatesAutoresizingMaskIntoConstraints = false
         button.accessibilityLabel = "Indietro"
@@ -53,14 +78,14 @@ final class ReadingInterfaceBar: UIView {
         var config = UIButton.Configuration.plain()
         config.titleLineBreakMode = .byWordWrapping
         config.titleAlignment = .center
-        config.baseForegroundColor = .label
-        config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 8)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12)
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var a = incoming
             a.font = UIFont.preferredFont(forTextStyle: .headline)
             return a
         }
         let button = UIButton(configuration: config)
+        button.applyScaboLook(ReadingInterfaceBar.look)
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.translatesAutoresizingMaskIntoConstraints = false
         button.showsMenuAsPrimaryAction = true   // il doppio tap apre il menù, non un'azione separata
@@ -73,10 +98,7 @@ final class ReadingInterfaceBar: UIView {
     /// Pulsante Segnalibri (§ 5.4): apre la finestra dei segnalibri del documento corrente. Vive in
     /// QUESTO container d'interfaccia (chiuso): mai raggiungibile dallo swipe di lettura (§ 2.2).
     let bookmarksButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: "bookmark"), for: .normal)
-        b.accessibilityLabel = "Segnalibri"
-        b.accessibilityHint = "Apre i segnalibri del documento e il filtro per tag"
+        let b = iconButton("bookmark", label: "Segnalibri", hint: "Apre i segnalibri del documento e il filtro per tag")
         b.isHidden = true   // visibile solo quando il documento è reale (lo abilita il controller)
         return b
     }()
@@ -87,10 +109,8 @@ final class ReadingInterfaceBar: UIView {
     /// Ricerca nel libro (§ 13.3): apre la finestra «Cerca nel libro», da ogni Layout. Con una ricerca attiva il valore
     /// dice quanti risultati e per che cosa (il nome resta lo stesso).
     let searchButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: "magnifyingglass"), for: .normal)
-        b.accessibilityLabel = "Cerca nel libro"
-        b.accessibilityHint = "Cerca una parola o una frase nel testo del libro, note comprese"
+        let b = iconButton("magnifyingglass", label: "Cerca nel libro",
+                           hint: "Cerca una parola o una frase nel testo del libro, note comprese")
         b.isHidden = true   // visibile solo con un documento reale (lo abilita il controller)
         return b
     }()
@@ -98,16 +118,12 @@ final class ReadingInterfaceBar: UIView {
     /// Con una ricerca attiva: il risultato precedente e il successivo nella lettura (per chi guarda o usa i comandi a
     /// sfioramento; con VoiceOver ci sono anche il rotore «Risultati della ricerca» e, da tastiera, ⌘G e Maiuscole ⌘G).
     let prevResultButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: "chevron.up"), for: .normal)
-        b.accessibilityLabel = "Risultato precedente"
+        let b = iconButton("chevron.up", label: "Risultato precedente")
         b.isHidden = true
         return b
     }()
     let nextResultButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: "chevron.down"), for: .normal)
-        b.accessibilityLabel = "Risultato successivo"
+        let b = iconButton("chevron.down", label: "Risultato successivo")
         b.isHidden = true
         return b
     }()
@@ -132,10 +148,7 @@ final class ReadingInterfaceBar: UIView {
     /// Pulsante Split screen (§ 11.1, attivazione da dentro un file): apre lo split con questo
     /// documento in una metà. Solo iPad, solo full-screen (mai in una metà già embedded).
     let splitButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: "rectangle.split.2x1"), for: .normal)
-        b.accessibilityLabel = "Affianca"
-        b.accessibilityHint = "Apre questo documento in split screen accanto a un altro"
+        let b = iconButton("rectangle.split.2x1", label: "Affianca", hint: "Apre questo documento in split screen accanto a un altro")
         b.isHidden = true
         return b
     }()
@@ -149,18 +162,12 @@ final class ReadingInterfaceBar: UIView {
     // scrubando alla barra, mai dallo swipe di lettura (§ 2.2).
 
     let decreaseTextSizeButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: "textformat.size.smaller"), for: .normal)
-        b.accessibilityLabel = "Testo più piccolo"
-        b.accessibilityHint = "Riduce la dimensione del testo del documento"
+        let b = iconButton("textformat.size.smaller", label: "Testo più piccolo", hint: "Riduce la dimensione del testo del documento")
         b.isHidden = true
         return b
     }()
     let increaseTextSizeButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: "textformat.size.larger"), for: .normal)
-        b.accessibilityLabel = "Testo più grande"
-        b.accessibilityHint = "Aumenta la dimensione del testo del documento"
+        let b = iconButton("textformat.size.larger", label: "Testo più grande", hint: "Aumenta la dimensione del testo del documento")
         b.isHidden = true
         return b
     }()
@@ -245,25 +252,16 @@ final class ReadingInterfaceBar: UIView {
 
     /// "Reset struttura" (§ 8.5): comprime tutto l'albero, previo pop-up di conferma.
     let resetStructureButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: "arrow.up.left.and.arrow.down.right.circle"), for: .normal)
-        b.accessibilityLabel = "Reset struttura"
-        b.accessibilityHint = "Comprime tutte le tendine dell'albero. Chiede conferma."
-        return b
+        iconButton("arrow.up.left.and.arrow.down.right.circle", label: "Reset struttura",
+                   hint: "Comprime tutte le tendine dell'albero. Chiede conferma.")
     }()
     /// Freccia "precedente" (§ 8.5): va alla foglia espansa precedente.
     let prevExpandedButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: "chevron.left"), for: .normal)
-        b.accessibilityLabel = "Elemento espanso precedente"
-        return b
+        iconButton("chevron.left", label: "Elemento espanso precedente")
     }()
     /// Freccia "successivo" (§ 8.5): va alla foglia espansa successiva.
     let nextExpandedButton: UIButton = {
-        let b = UIButton(type: .system)
-        b.setImage(UIImage(systemName: "chevron.right"), for: .normal)
-        b.accessibilityLabel = "Elemento espanso successivo"
-        return b
+        iconButton("chevron.right", label: "Elemento espanso successivo")
     }()
 
     private lazy var quickControlsStack: UIStackView = {
@@ -298,10 +296,11 @@ final class ReadingInterfaceBar: UIView {
         let label = InsetLabel()
         label.font = UIFont.preferredFont(forTextStyle: .footnote)
         label.adjustsFontForContentSizeCategory = true
-        label.textColor = .label
+        label.textColor = .scaboText
         label.textAlignment = .center
         label.numberOfLines = 1
-        label.backgroundColor = .tertiarySystemFill
+        // Un fondo tenue, senza bordo: è un'informazione, non un tasto.
+        label.backgroundColor = .scaboRaised
         label.layer.cornerRadius = 6
         label.layer.masksToBounds = true
         label.setContentHuggingPriority(.required, for: .horizontal)
@@ -333,7 +332,8 @@ final class ReadingInterfaceBar: UIView {
     }
 
     private func setUp() {
-        backgroundColor = .secondarySystemBackground
+        backgroundColor = .scaboPage
+        addSubview(edge)
         addSubview(backButton)
         addSubview(layoutSelectorButton)
         addSubview(rightStack)
@@ -477,6 +477,7 @@ final class ReadingInterfaceBar: UIView {
     /// (niente andirivieni).
     override func layoutSubviews() {
         super.layoutSubviews()
+        edge.frame = CGRect(x: 0, y: bounds.height - BarEdgeView.thickness, width: bounds.width, height: BarEdgeView.thickness)
         guard bounds.width > 0 else { return }
         let row = bounds.width - layoutMargins.left - layoutMargins.right
         let back = singleLineWidth(backButton), selector = singleLineWidth(layoutSelectorButton)
@@ -652,6 +653,51 @@ final class ReadingInterfaceBar: UIView {
         guard let onEscape else { return false }
         onEscape()
         return true
+    }
+}
+
+/// Il filo in fondo alla barra del lettore: una lama sottile nei toni dell'atmosfera, oppure, senza decorazioni, una riga piana. Sta
+/// nella barra, non nel testo; non si muove mai; per VoiceOver non esiste.
+final class BarEdgeView: UIView {
+    static let thickness: CGFloat = 2
+
+    override static var layerClass: AnyClass { CAGradientLayer.self }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        isAccessibilityElement = false
+        accessibilityElementsHidden = true
+        registerForTraitChanges([ScaboAppearanceTrait.self]) { (view: BarEdgeView, _: UITraitCollection) in view.paint() }
+        paint()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) non supportato.") }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        paint()
+    }
+
+    private func paint() {
+        guard let gradient = layer as? CAGradientLayer else { return }
+        let a = traitCollection.scaboAppearance
+        let line = UIColor.fromHex(a.palette.separator)
+        let sparks = a.palette.sparks.map { UIColor.fromHex($0) }
+        gradient.startPoint = CGPoint(x: 0, y: 0.5)
+        gradient.endPoint = CGPoint(x: 1, y: 0.5)
+        switch a.decorations {
+        case .full:
+            gradient.colors = [line, sparks[1], sparks[2], sparks[3], sparks[2], sparks[1], line].map(\.cgColor)
+            gradient.locations = [0, 0.2, 0.42, 0.5, 0.58, 0.8, 1]
+        case .discrete:
+            gradient.colors = [line, sparks[1], line].map(\.cgColor)
+            gradient.locations = [0, 0.5, 1]
+        case .none:
+            gradient.colors = [line, line].map(\.cgColor)
+            gradient.locations = [0, 1]
+        }
     }
 }
 

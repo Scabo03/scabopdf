@@ -17,13 +17,18 @@
 //
 
 import UIKit
+import ScaboAtmosphere
 import ScaboChain
 import ScaboCore
 
-final class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
+final class HomeViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, DecoratedScreen {
 
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
     private var service: LibraryService { .shared }
+    /// Il fondo decorato (decisione 48): dietro a tutto, invisibile a VoiceOver e ai tocchi.
+    private(set) var backdrop: ScreenBackdrop!
+    /// La decorazione fra i Recenti e i Workspaces: vive nell'intestazione, che la tabella ricrea.
+    private weak var workspacesHeader: WorkspacesHeaderView?
 
     private var recents: [ArchivedDocument] = []
     private var workspaces: [Workspace] = []
@@ -42,30 +47,24 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
         // Il titolo della SCHERMATA, non quello della scheda: `title` lo copierebbe anche sulla scheda, che si chiama
         // «Home» (§ 12.1; prima si leggeva «ScaboPDF» due volte, titolo e scheda).
         navigationItem.title = LibraryWording.homeTitle
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         navigationController?.navigationBar.prefersLargeTitles = true
 
-        let importItem = UIBarButtonItem(
-            barButtonSystemItem: .add, target: self, action: #selector(importTapped))
-        importItem.accessibilityLabel = LibraryWording.importDocument
-        importItem.accessibilityHint = "Apre la scelta di un file PDF dal dispositivo"
-        importItem.accessibilityIdentifier = "home.importa"   // per la guida (decisione 47); VoiceOver non lo dice
-        navigationItem.rightBarButtonItem = importItem
+        // L'identificatore serve alla guida (decisione 47); VoiceOver non lo dice.
+        navigationItem.rightBarButtonItem = .scabo(
+            symbol: "plus", label: LibraryWording.importDocument, hint: "Apre la scelta di un file PDF dal dispositivo",
+            identifier: "home.importa", target: self, action: #selector(importTapped))
 
         // Ingresso alla schermata Tag globali (§ 5.6): gestione dei tag e vista globale dei
         // segnalibri per tag su tutta la libreria.
-        let tagsItem = UIBarButtonItem(
-            image: UIImage(systemName: "tag"), style: .plain, target: self, action: #selector(tagsTapped))
-        tagsItem.accessibilityLabel = "Tag"
-        tagsItem.accessibilityHint = "Gestisci i tag e trova i segnalibri per tag"
+        let tagsItem = UIBarButtonItem.scabo(
+            symbol: "tag", label: "Tag", hint: "Gestisci i tag e trova i segnalibri per tag", target: self, action: #selector(tagsTapped))
 
         // Split screen (§ 11.1): attivabile dalla Home, SOLO su iPad. Su iPhone non si offre.
         if UIDevice.current.userInterfaceIdiom == .pad {
-            let splitItem = UIBarButtonItem(
-                image: UIImage(systemName: "rectangle.split.2x1"), style: .plain,
+            let splitItem = UIBarButtonItem.scabo(
+                symbol: "rectangle.split.2x1", label: "Affianca due documenti", hint: "Apre due documenti in split screen",
                 target: self, action: #selector(splitTapped))
-            splitItem.accessibilityLabel = "Affianca due documenti"
-            splitItem.accessibilityHint = "Apre due documenti in split screen"
             navigationItem.leftBarButtonItems = [tagsItem, splitItem]
         } else {
             navigationItem.leftBarButtonItem = tagsItem
@@ -89,7 +88,7 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
         // Type senza clip del testo): serve una stima > 0 perché `automaticDimension` funzioni.
         tableView.estimatedSectionHeaderHeight = 44
         tableView.register(LibraryRowCell.self, forCellReuseIdentifier: LibraryRowCell.reuseId)
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "empty")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "empty")
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
         NSLayoutConstraint.activate([
@@ -98,6 +97,28 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
+        backdrop = ScreenBackdrop(owner: self, behind: tableView)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        backdrop.update()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        setDecorationsVisible(true)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        // Se sopra c'è una schermata che copre tutto (un libro in lettura), il disegno lascia la sua memoria.
+        setDecorationsVisible(false, coveredByReading: tabBarController?.presentedViewController != nil)
+    }
+
+    private func setDecorationsVisible(_ visible: Bool, coveredByReading: Bool = false) {
+        backdrop.screenIsVisible(visible, coveredByReading: coveredByReading)
+        workspacesHeader?.divider.isScreenVisible = visible
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -246,9 +267,23 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         guard Section(rawValue: section) == .workspaces else { return nil }
-        let header = WorkspacesHeaderView()
+        let header = WorkspacesHeaderView(divided: !recents.isEmpty || offerCount > 0 || fromMacCount > 0)
         header.onNewWorkspace = { [weak self] in self?.newWorkspaceTapped() }
+        header.divider.isScreenVisible = backdrop.view.isScreenVisible
+        workspacesHeader = header
         return header
+    }
+
+    /// L'intestazione «Recenti» la crea il sistema: riceve solo la sua zona calma.
+    func tableView(_ tableView: UITableView, willDisplayHeaderView view: UIView, forSection section: Int) {
+        guard Section(rawValue: section) == .recents, let header = view as? UITableViewHeaderFooterView else { return }
+        let calm = CalmBandView()
+        var background = UIBackgroundConfiguration.clear()
+        background.customView = calm
+        header.backgroundConfiguration = background
+        header.layoutIfNeeded()
+        func labels(_ v: UIView) -> [UILabel] { v.subviews.flatMap { ($0 as? UILabel).map { [$0] } ?? labels($0) } }
+        calm.around = labels(header).filter { !($0.text ?? "").isEmpty }
     }
 
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
@@ -377,7 +412,11 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
     /// L'azione del tasto «Nuovo workspace».
     var onNewWorkspace: (() -> Void)?
     private let titleLabel = UILabel()
-    private let button = UIButton(type: .system)
+    private let button = UIButton(configuration: .plain())
+    /// La decorazione fra la sezione di sopra e questa (decisione 48), sopra la scritta.
+    let divider = DecorationView(frame: .zero)
+    private let calm = CalmBandView()
+    private let divided: Bool
     /// I due elementi che VoiceOver legge, nell'ordine (§ 12.1): il testo «Workspaces», poi il tasto. Sono elementi
     /// d'accessibilità nostri, con la cornice delle viste vere; le viste vere sono nascoste all'accessibilità. Con le viste
     /// vere esposte la tabella le elencava DUE volte, al loro posto e di nuovo in fondo alla lista (misura del giro
@@ -385,9 +424,12 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
     private var titleElement: ViewBackedElement!
     private var buttonElement: ViewBackedElement!
 
-    init() {
+    /// `divided`: sopra c'è un'altra sezione, e fra le due ci sta la decorazione.
+    init(divided: Bool) {
+        self.divided = divided
         super.init(reuseIdentifier: nil)
         titleLabel.text = "Workspaces"
+        titleLabel.textColor = .scaboText
         titleLabel.font = UIFont.preferredFont(forTextStyle: .headline)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.numberOfLines = 0
@@ -398,26 +440,51 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         titleLabel.isAccessibilityElement = false
 
         var config = UIButton.Configuration.plain()
-        config.image = UIImage(systemName: "plus.circle")
+        config.image = UIImage(systemName: "plus")
         config.title = "Nuovo workspace"
+        config.titleLineBreakMode = .byWordWrapping
         config.imagePadding = 6
+        config.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14)
         button.configuration = config
+        button.applyScaboLook(ScaboButtonLook(
+            radius: 12, backgroundInsets: NSDirectionalEdgeInsets(top: 3, leading: 0, bottom: 3, trailing: 0), overDecorations: true))
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.translatesAutoresizingMaskIntoConstraints = false
         button.isAccessibilityElement = false
         button.accessibilityElementsHidden = true   // anche l'etichetta interna del tasto: la tabella la elencherebbe a sé
         button.addAction(UIAction { [weak self] _ in self?.onNewWorkspace?() }, for: .touchUpInside)
 
+        calm.translatesAutoresizingMaskIntoConstraints = false
+        divider.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(calm)
+        contentView.addSubview(divider)
         contentView.addSubview(titleLabel)
         contentView.addSubview(button)
+        calm.around = [titleLabel, button]
+        let dividerHeight = divider.heightAnchor.constraint(equalToConstant: 0)
+        self.dividerHeight = dividerHeight
         NSLayoutConstraint.activate([
+            divider.topAnchor.constraint(equalTo: contentView.topAnchor),
+            divider.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            divider.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            dividerHeight,
+            calm.topAnchor.constraint(equalTo: divider.bottomAnchor),
+            calm.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            calm.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            calm.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             titleLabel.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
-            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
-            titleLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
+            titleLabel.topAnchor.constraint(greaterThanOrEqualTo: divider.bottomAnchor, constant: 8),
+            titleLabel.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -8),
+            titleLabel.centerYAnchor.constraint(equalTo: calm.centerYAnchor),
             button.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
             button.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
             button.leadingAnchor.constraint(greaterThanOrEqualTo: titleLabel.trailingAnchor, constant: 8),
+            button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            button.topAnchor.constraint(greaterThanOrEqualTo: divider.bottomAnchor, constant: 5),
+            button.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -5),
         ])
+        registerForTraitChanges([ScaboAppearanceTrait.self]) { (header: WorkspacesHeaderView, _: UITraitCollection) in header.updateDivider() }
+        updateDivider()
 
         titleElement = ViewBackedElement(accessibilityContainer: self, view: titleLabel)
         buttonElement = ViewBackedElement(accessibilityContainer: self, view: button)
@@ -432,8 +499,25 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         accessibilityElements = [titleElement as Any, buttonElement as Any]
     }
 
+    private var dividerHeight: NSLayoutConstraint?
+
+    /// Senza decorazioni, o senza una sezione sopra, la riga non occupa spazio.
+    private func updateDivider() {
+        dividerHeight?.constant = divided && traitCollection.scaboAppearance.decorations != .none ? 26 : 0
+        setNeedsLayout()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateDivider()   // il tratto dell'aspetto arriva con la finestra
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        divider.show(dividerHeight?.constant ?? 0 > 0 ? DecorationRequest(
+            place: .divider, size: CGSize(width: contentView.bounds.width, height: 26), calm: [],
+            appearance: traitCollection.scaboAppearance, scale: traitCollection.displayScale) : nil)
+        calm.setNeedsLayout()   // la scritta e il tasto possono essersi spostati
         // L'etichetta interna del tasto (creata dal tasto stesso) resta fuori dall'accessibilità: la tabella elenca a parte
         // le etichette accessibili delle intestazioni, anche dentro un tasto nascosto.
         func mute(_ v: UIView) { for sub in v.subviews { sub.isAccessibilityElement = false; mute(sub) } }

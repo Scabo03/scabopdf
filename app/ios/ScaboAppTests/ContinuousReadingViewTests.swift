@@ -427,7 +427,7 @@ final class ContinuousReadingViewTests: XCTestCase {
         XCTAssertEqual(hGenerous, realCellHeight(view, at: 0, width: width), accuracy: 2)
     }
 
-    /// La palette è davvero cablata: lo sfondo della reading view diventa quello risolto (#0A0A0A).
+    /// La palette è davvero cablata: lo sfondo della reading view diventa quello risolto dall'atmosfera.
     func test_readingStyle_paletteApplied_backgroundColor() {
         let view = makeView()
         view.render([bodySegment("a", "Testo")])
@@ -435,9 +435,8 @@ final class ContinuousReadingViewTests: XCTestCase {
                                        accent: .standard, readingGuide: false,
                                        traits: SystemAppearanceTraits(isDark: true))
         view.applyReadingStyle(dark)
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        XCTAssertTrue(view.backgroundColor?.getRed(&r, green: &g, blue: &b, alpha: &a) ?? false)
-        XCTAssertEqual(Double(r), 10.0 / 255.0, accuracy: 0.01, "sfondo = #0A0A0A risolto")
+        XCTAssertEqual(view.backgroundColor, UIColor.fromHex(dark.colors.background))
+        XCTAssertEqual(dark.colors.background, AtmospherePalettes.interface(.elettrico, .night, brightness: .balanced).page)
     }
 
     // MARK: - 9. End-to-end da PDF sintetico: corpo E note (lette), in ordine

@@ -22,7 +22,7 @@ final class FirstOpenThemeChooserViewController: UIViewController,
 
     private let prefs: KeyValueStore
     private let onComplete: () -> Void
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
 
     init(prefs: KeyValueStore, onComplete: @escaping () -> Void) {
         self.prefs = prefs
@@ -36,13 +36,13 @@ final class FirstOpenThemeChooserViewController: UIViewController,
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Come vuoi leggere?"
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         navigationController?.navigationBar.prefersLargeTitles = true
         // Nessun pulsante di chiusura: la scelta è obbligatoria (una qualsiasi va bene).
         navigationItem.hidesBackButton = true
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "opt")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "opt")
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
         NSLayoutConstraint.activate([

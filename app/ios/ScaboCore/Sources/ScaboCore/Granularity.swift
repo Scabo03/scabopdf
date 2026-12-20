@@ -78,7 +78,7 @@ public let DEFAULT_GRANULARITY_TARGET = 400
 
 /// I quattro livelli di granularità di lettura del prodotto (§ 7.7), come
 /// vocabolario CHIUSO. Il `rawValue` è la stringa persistita, esattamente come
-/// `ThemeSelection`/`LayoutId`: un valore mancante o fuori vocabolario collassa al
+/// `LayoutId`: un valore mancante o fuori vocabolario collassa al
 /// default in `getStoredGranularityLevel`. Ogni livello mappa a un target di
 /// caratteri consumato da `granularizeBody(_:target:)` — il motore §7.6 esistente,
 /// invariato. `fine` (400) è il default e coincide con `DEFAULT_GRANULARITY_TARGET`,

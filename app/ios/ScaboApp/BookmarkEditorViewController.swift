@@ -77,7 +77,7 @@ final class BookmarkEditorViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
 
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             title: "Annulla", style: .plain, target: self, action: #selector(cancelTapped))
@@ -99,7 +99,7 @@ final class BookmarkEditorViewController: UIViewController {
         let previewLabel = UILabel()
         previewLabel.font = .preferredFont(forTextStyle: .subheadline)
         previewLabel.adjustsFontForContentSizeCategory = true
-        previewLabel.textColor = .secondaryLabel
+        previewLabel.textColor = .scaboTextSecondary
         previewLabel.numberOfLines = 3
         previewLabel.text = previewText
         previewLabel.accessibilityLabel = "Elemento: " + previewText
@@ -109,6 +109,8 @@ final class BookmarkEditorViewController: UIViewController {
         nameField.borderStyle = .roundedRect
         nameField.font = .preferredFont(forTextStyle: .body)
         nameField.adjustsFontForContentSizeCategory = true
+        nameField.textColor = .scaboText
+        nameField.backgroundColor = .scaboCard
         nameField.placeholder = "Nome"
         nameField.text = initialName
         nameField.clearButtonMode = .whileEditing
@@ -146,6 +148,7 @@ final class BookmarkEditorViewController: UIViewController {
         let label = UILabel()
         label.font = .preferredFont(forTextStyle: .headline)
         label.adjustsFontForContentSizeCategory = true
+        label.textColor = .scaboText
         label.text = text
         return label
     }

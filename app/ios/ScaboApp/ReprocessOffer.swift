@@ -422,7 +422,7 @@ class ReprocessTextViewController: UIViewController, EscapeClosable {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         scroll.translatesAutoresizingMaskIntoConstraints = false
         stack.axis = .vertical
         stack.spacing = 20
@@ -464,6 +464,7 @@ class ReprocessTextViewController: UIViewController, EscapeClosable {
         b.accessibilityIdentifier = identifier
         b.titleLabel?.adjustsFontForContentSizeCategory = true
         b.heightAnchor.constraint(greaterThanOrEqualToConstant: 50).isActive = true
+        b.applyScaboLook(ScaboButtonLook(radius: 14, quiet: !prominent))
         stack.addArrangedSubview(b)
         return b
     }
@@ -473,6 +474,7 @@ class ReprocessTextViewController: UIViewController, EscapeClosable {
         l.text = text
         l.numberOfLines = 0
         l.font = .preferredFont(forTextStyle: style)
+        l.textColor = .scaboText
         l.adjustsFontForContentSizeCategory = true
         return l
     }
@@ -661,10 +663,17 @@ final class ReprocessListViewController: UITableViewController {
     private var eligible: [ArchivedDocument] = []
     private var pending: [ArchivedDocument] = []
 
+    override func loadView() {
+        let table = ScaboTableView(frame: .zero, style: .insetGrouped)
+        table.dataSource = self
+        table.delegate = self
+        tableView = table
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Lettura migliore"
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "cell")
         reload()
     }
 

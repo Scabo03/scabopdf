@@ -33,9 +33,9 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
 
     private var service: LibraryService { .shared }
     private var index: LibrarySearchIndex { .shared }
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
     let searchBar = UISearchBar()
-    let wholeWordSwitch = UISwitch()
+    let wholeWordSwitch: UISwitch = ScaboSwitch()
     /// I documenti il cui titolo o nome di file contiene la ricerca (a campo vuoto: tutto l'archivio).
     private var results: [ArchivedDocument] = []
     /// La ricerca nel testo dei libri per la ricerca scritta adesso; `nil` finché non la si chiede.
@@ -50,7 +50,7 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Ricerca"
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         navigationController?.navigationBar.prefersLargeTitles = true
 
         searchBar.delegate = self
@@ -58,6 +58,7 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
         searchBar.placeholder = "Cerca nei documenti"
         searchBar.accessibilityLabel = "Cerca nei documenti dell'archivio"
         searchBar.accessibilityHint = "Mentre scrivi trova i titoli; con Cerca anche il testo di tutti i libri"
+        searchBar.searchTextField.textColor = .scaboText
         searchBar.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(searchBar)
 
@@ -69,8 +70,8 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
         tableView.delegate = self
         tableView.keyboardDismissMode = .onDrag
         tableView.register(LibraryRowCell.self, forCellReuseIdentifier: LibraryRowCell.reuseId)
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "empty")
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "text")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "empty")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "text")
         tableView.accessibilityIdentifier = "libreria.lista"
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)

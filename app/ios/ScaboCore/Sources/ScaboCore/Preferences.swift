@@ -72,7 +72,6 @@ public final class UserDefaultsKeyValueStore: KeyValueStore {
 
 /// Storage keys, verbatim from the TS.
 public enum PreferenceKeys {
-    public static let themeSelection = "@scabopdf/theme/selection"
     public static let layoutId = "@scabopdf/reading/layout"
     /// Livello di granularità di lettura GLOBALE di default (§ 7.7).
     public static let granularityLevel = "@scabopdf/reading/granularity"
@@ -102,6 +101,12 @@ public enum PreferenceKeys {
     public static let noteSpokenLabels = "@scabopdf/reading/noteSpokenLabels"
     /// Note: riquadro visivo per le note (sordi vedenti).
     public static let noteVisualBox = "@scabopdf/reading/noteVisualBox"
+    /// Quante decorazioni (full/discrete/none), decisione 48. Assente o vuota: come parte il tema.
+    public static let decorationLevel = "@scabopdf/appearance/decorations"
+    /// Pulsanti pieni o col solo contorno (filled/outlined), decisione 48. Assente o vuota: come parte il tema.
+    public static let buttonFill = "@scabopdf/appearance/buttons"
+    /// Luminosità del testo (soft/balanced/maximum), decisione 48. Assente o vuota: come parte il tema.
+    public static let textBrightness = "@scabopdf/appearance/textBrightness"
     /// Flag: la schermata di scelta tema alla prima apertura è stata completata.
     public static let firstOpenCompleted = "@scabopdf/firstOpenCompleted"
 
@@ -262,6 +267,54 @@ public func applyReadingPreset(_ store: KeyValueStore, _ preset: ReadingPreset) 
     setStoredSpacingProfile(store, preset.startingSpacing)
     // Calma suggerisce la guida di lettura; gli altri preset non la forzano.
     if preset == .calma { setStoredReadingGuide(store, true) }
+    resetAppearanceAxes(store)
+}
+
+/// «Segui il sistema» (posizione A): la palette la sceglie il sistema, e i tre assi dell'aspetto tornano al punto di partenza.
+public func applyFollowSystem(_ store: KeyValueStore) {
+    setStoredAppearanceSource(store, .followSystem)
+    resetAppearanceAxes(store)
+}
+
+// MARK: - Decorazioni, pulsanti, luminosità del testo (decisione 48)
+
+/// I tre assi come sono adesso: ciò che la persona ha scelto, e dove non ha scelto i valori con cui parte il tema.
+public func getStoredAppearanceAxes(_ store: KeyValueStore) -> AppearanceAxes {
+    var axes = AppearanceAxes.startingPoint(source: getStoredAppearanceSource(store), preset: getStoredReadingPreset(store))
+    if let v = store.getItem(PreferenceKeys.decorationLevel).flatMap(DecorationLevel.init(rawValue:)) { axes.decorations = v }
+    if let v = store.getItem(PreferenceKeys.buttonFill).flatMap(ButtonFill.init(rawValue:)) { axes.buttons = v }
+    if let v = store.getItem(PreferenceKeys.textBrightness).flatMap(TextBrightness.init(rawValue:)) { axes.brightness = v }
+    return axes
+}
+
+public func setStoredDecorationLevel(_ store: KeyValueStore, _ value: DecorationLevel) {
+    store.setItem(PreferenceKeys.decorationLevel, value.rawValue)
+}
+
+public func setStoredButtonFill(_ store: KeyValueStore, _ value: ButtonFill) {
+    store.setItem(PreferenceKeys.buttonFill, value.rawValue)
+}
+
+public func setStoredTextBrightness(_ store: KeyValueStore, _ value: TextBrightness) {
+    store.setItem(PreferenceKeys.textBrightness, value.rawValue)
+}
+
+/// Toglie le scelte dei tre assi: tornano i valori con cui parte il tema. Il valore vuoto è «nessuna scelta» (il confine
+/// `KeyValueStore` non ha una cancellazione).
+public func resetAppearanceAxes(_ store: KeyValueStore) {
+    for key in [PreferenceKeys.decorationLevel, PreferenceKeys.buttonFill, PreferenceKeys.textBrightness] {
+        store.setItem(key, "")
+    }
+}
+
+/// L'aspetto dell'app risolto dai valori memorizzati e dai tratti del sistema.
+public func resolvedAppearance(_ store: KeyValueStore, traits: SystemAppearanceTraits) -> ResolvedAppearance {
+    resolveAppearance(
+        source: getStoredAppearanceSource(store),
+        preset: getStoredReadingPreset(store),
+        accent: getStoredAccentMode(store),
+        axes: getStoredAppearanceAxes(store),
+        traits: traits)
 }
 
 /// Costruisce lo stile di lettura risolto dai valori memorizzati + i trait di
@@ -277,23 +330,8 @@ public func resolvedReadingStyle(
         readingGuide: getStoredReadingGuide(store),
         noteSpokenLabels: getStoredNoteSpokenLabels(store),
         noteVisualBox: getStoredNoteVisualBox(store),
+        brightness: getStoredAppearanceAxes(store).brightness,
         traits: traits)
-}
-
-/// Reads the stored theme selection, validating it against the closed vocabulary.
-/// A missing or unknown value yields `DEFAULT_THEME_SELECTION` (dark), exactly as
-/// the TS returns `DEFAULT_THEME_ID`. (Validation is `ThemeSelection(rawValue:)`,
-/// the Swift analog of the TS `VALID_THEME_SELECTIONS` set membership.)
-public func getStoredThemeSelection(_ store: KeyValueStore) -> ThemeSelection {
-    if let raw = store.getItem(PreferenceKeys.themeSelection),
-       let selection = ThemeSelection(rawValue: raw) {
-        return selection
-    }
-    return DEFAULT_THEME_SELECTION
-}
-
-public func setStoredThemeSelection(_ store: KeyValueStore, _ selection: ThemeSelection) {
-    store.setItem(PreferenceKeys.themeSelection, selection.rawValue)
 }
 
 /// Reads the stored layout id, validating it against the closed vocabulary. A

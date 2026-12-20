@@ -25,7 +25,7 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
     private let onJump: (_ bookmark: Bookmark) -> Void
 
     private let tagGrid = TagGridView()
-    private let tableView = UITableView(frame: .zero, style: .plain)
+    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .plain)
     private let emptyLabel = UILabel()
 
     private var filtered: [Bookmark] = []
@@ -63,7 +63,7 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .scaboPage
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             title: "Chiudi", style: .prominent, target: self, action: #selector(closeTapped))
 
@@ -74,12 +74,12 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "bm")
+        tableView.register(ScaboCell.self, forCellReuseIdentifier: "bm")
 
         emptyLabel.translatesAutoresizingMaskIntoConstraints = false
         emptyLabel.font = .preferredFont(forTextStyle: .body)
         emptyLabel.adjustsFontForContentSizeCategory = true
-        emptyLabel.textColor = .secondaryLabel
+        emptyLabel.textColor = .scaboTextSecondary
         emptyLabel.textAlignment = .center
         emptyLabel.numberOfLines = 0
         emptyLabel.isHidden = true
@@ -87,6 +87,7 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
         let gridHeader = UILabel()
         gridHeader.font = .preferredFont(forTextStyle: .headline)
         gridHeader.adjustsFontForContentSizeCategory = true
+        gridHeader.textColor = .scaboText
         gridHeader.text = "Filtra per tag"
         gridHeader.translatesAutoresizingMaskIntoConstraints = false
 

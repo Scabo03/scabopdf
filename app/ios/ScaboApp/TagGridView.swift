@@ -39,12 +39,12 @@ final class TagChipButton: ScaboTextButton {
         self.tagName = tag.name
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        // Margini, titolo e carattere nella configurazione (al posto di `contentEdgeInsets`, superato da iOS 15); sfondo, angoli e bordo
-        // restano del pulsante, come prima.
+        // Margini, titolo e carattere nella configurazione; fondo e bordo li dà l'aspetto dell'app, che segue tema e scelte anche a
+        // etichetta già mostrata (prima il bordo si fissava quando l'etichetta nasceva).
         setScaboTextConfiguration(title: tag.name, style: .body,
                                   insets: NSDirectionalEdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14), cornerRadius: 10,
                                   lineBreakMode: .byTruncatingTail)
-        layer.borderWidth = 1
+        applyScaboLook(ScaboButtonLook(radius: 10, selectable: true))
         accessibilityLabel = tag.name
         applySelected(false)
     }
@@ -54,17 +54,8 @@ final class TagChipButton: ScaboTextButton {
 
     /// Aggiorna resa visiva e tratto di accessibilità in base allo stato di selezione.
     func applySelected(_ isOn: Bool) {
-        if isOn {
-            backgroundColor = tintColor
-            configuration?.baseForegroundColor = .systemBackground
-            layer.borderColor = UIColor.clear.cgColor
-            accessibilityTraits = [.button, .selected]
-        } else {
-            backgroundColor = .secondarySystemFill
-            configuration?.baseForegroundColor = .label
-            layer.borderColor = UIColor.separator.cgColor
-            accessibilityTraits = .button
-        }
+        accessibilityTraits = isOn ? [.button, .selected] : .button
+        setNeedsUpdateConfiguration()   // pieno se scelta, col bordo se no
     }
 }
 

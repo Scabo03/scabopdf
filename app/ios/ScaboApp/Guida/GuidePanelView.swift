@@ -36,17 +36,18 @@ final class GuidePanelView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = .secondarySystemBackground
+        backgroundColor = .scaboCard
         layer.cornerRadius = 14
-        layer.borderWidth = 1
-        layer.borderColor = UIColor.separator.cgColor
+        layer.borderWidth = 1.5
+        registerForTraitChanges([ScaboAppearanceTrait.self]) { (panel: GuidePanelView, _: UITraitCollection) in panel.paintBorder() }
+        paintBorder()
         accessibilityIdentifier = "guida.riquadro"
         accessibilityLanguage = "it"
 
         captionLabel.numberOfLines = 0
         captionLabel.font = .preferredFont(forTextStyle: .body)
         captionLabel.adjustsFontForContentSizeCategory = true
-        captionLabel.textColor = .label
+        captionLabel.textColor = .scaboText
         captionLabel.accessibilityIdentifier = "guida.testo"
         captionLabel.accessibilityTraits = .staticText
         captionLabel.setContentCompressionResistancePriority(.defaultHigh, for: .vertical)
@@ -146,12 +147,23 @@ final class GuidePanelView: UIView {
         captionMinHeight.constant = ceil(UIFont.preferredFont(forTextStyle: .body, compatibleWith: traitCollection).lineHeight * 2)
     }
 
+    /// Il bordo del riquadro segue l'aspetto dell'app (un colore di livello non si aggiorna da sé).
+    private func paintBorder() {
+        layer.borderColor = UIColor.scaboControlBorder.resolvedColor(with: traitCollection).cgColor
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        paintBorder()
+    }
+
     private func configure(_ button: UIButton, title: String, identifier: String, hint: String, action: @escaping () -> Void) {
         var config = UIButton.Configuration.bordered()
         config.title = title
         config.buttonSize = .medium
         config.titleLineBreakMode = .byWordWrapping
         button.configuration = config
+        button.applyScaboLook(ScaboButtonLook(radius: 12))
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.accessibilityIdentifier = identifier
         button.accessibilityHint = hint
