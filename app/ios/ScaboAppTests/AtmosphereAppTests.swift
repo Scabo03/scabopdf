@@ -312,6 +312,12 @@ final class AtmosphereAppTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(t.bounds.width + 1, t.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)).width, "\(name): il titolo intero")
             let row = try XCTUnwrap(b.superview)
             XCTAssertEqual(b.frame.maxX, row.layoutMarginsGuide.layoutFrame.maxX, accuracy: 1, "\(name): a destra")
+            // Lo spazio che la Home stima per titolo e tasto è quello vero della riga (la sezione dentro la tabella, la scritta dentro la sezione).
+            let table = try XCTUnwrap(descendants(of: w).compactMap { $0 as? UITableView }.first)
+            XCTAssertEqual(row.layoutMarginsGuide.layoutFrame.width,
+                           HomeViewController.workspacesRoom(tableWidth: table.bounds.width, tableMargin: table.layoutMargins.left), accuracy: 0.5,
+                           "\(name): riga \(row.bounds.width), margini \(row.layoutMargins.left), tabella \(table.layoutMargins.left)")
+            if beside { XCTAssertGreaterThanOrEqual(b.frame.minX - t.frame.maxX, 8, "\(name): fra titolo e tasto") }
             // L'altezza è quella della disposizione che si vede, senza vuoti: subito, dopo un aggiornamento della lista e dopo un altro
             // passaggio in primo piano.
             func height(_ when: String) throws {

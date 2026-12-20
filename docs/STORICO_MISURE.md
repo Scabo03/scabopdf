@@ -593,26 +593,34 @@ test senza errori; la prova al contrario dello schema dei passi rossa, come deve
 
 ## 19. L'overhaul grafico, prima tappa: quanto costa l'aspetto (20 dicembre 2026, verso la build 74 dell'iPad e la 10 del Mac)
 
-Prima: `df73100` (build 73+). Dopo: il ramo dell'overhaul, ai commit indicati. Xcode 27.3 (27C47), macOS 27.0.1, simulatori iPad Pro 11
+Prima: `df73100` (build 73+). Dopo: il ramo dell'overhaul, ai commit scritti riga per riga. Xcode 27.3 (27C47), macOS 27.0.1, simulatori iPad Pro 11
 pollici (M5) e iPhone 16 con iOS 27.0 (24A434), configurazione Debug, stesso simulatore nelle due versioni, misure alternate (campo). Sono
 tempi del Mac di sviluppo: dicono se una cosa costa di più di prima, non quanto ci mette un iPad A14. Dati grezzi nel laboratorio
 `giro_overhaul_20261220_df73100` (`registri/ui_misure_*`, `ui_mem_*`, `uscite/misure_home.txt`, `impronta_*`, `heap_*`, `lampi_*`).
 
-**La lettura** (un documento inventato di 30.000 elementi, sei aperture per corsa):
+**La lettura** (un documento inventato di 30.000 elementi, sei aperture per corsa). Corse valide: quelle col Mac senza altre prove in
+parallelo, in coppie alternate prima/dopo (`misure_*_f2`, `misure_*_f3`, `mem_dopo_3`, `fin_*`); le escluse sono scritte sotto.
 
-| Misura | Prima | Dopo |
-|---|---|---|
-| Apertura, mediana della corsa | 2,41 e 2,48 s | 2,43 e 2,48 s; 2,39 s con la cura della memoria |
-| Scorrimento di 40 schermate | 65-90 ms | 67-94 ms |
-| Memoria alla prima apertura, oltre quella di partenza | 360-362 MB (sette corse) | **49 MB** |
-| Memoria alle aperture seguenti | 17,6-18,0 MB | 15,9-17,8 MB |
+| Misura | Prima (`df73100`) | Dopo, `2c3583c` | Dopo, con la cura (`f9f7afc` e `a72dfc5`) |
+|---|---|---|---|
+| Apertura, mediana della corsa | 2,41 e 2,48 s (`f2`, `f3`); 2,43 s (`fin_prima_1`) | 2,43 e 2,48 s (`f2`, `f3`) | 2,39 s (`mem_dopo_3`); 2,46 e 2,49 s (`fin_dopo_1`, `fin_dopo_2`) |
+| Scorrimento di 40 schermate | 65-90 ms | 67-94 ms | 67-91 ms |
+| Memoria alla prima apertura, oltre quella di partenza | 353-362 MB (otto corse) | 375-400 MB (sei corse) | **18, 19 e 49 MB** (tre corse) |
+| Memoria alle aperture seguenti | 9,8-20,3 MB | 15,9-19,1 MB | 8,7-17,8 MB |
+
+Escluse dalle mediane: le corse con altre prove in parallelo sul Mac (`misure_prima_f1`, `misure_dopo_f1`, `mem_prima_3` a 2,77 s, `misure_dopo_f4`
+a 2,75 s) e quelle con le pause per leggere la memoria (`imp_*`); i loro numeri restano nei registri. La memoria «di partenza» cambia da una
+prova all'altra (fra 35 e 50 MB): i valori sono differenze.
 
 La memoria della prima apertura: con il tratto su misura dell'aspetto sulla finestra, ogni richiesta di un carattere crea due oggetti temporanei
 di sistema in più (contati: 150.063 contro 90.062, 320 byte l'uno), cioè 18-19 MB con 30.000 elementi. La cura lascia andare i temporanei
-elemento per elemento, mentre si misurano le altezze: tolgono anche quelli di prima (soprattutto le righe composte, 239 MB). Le altezze
-misurate non cambiano.
+elemento per elemento, mentre si misurano le altezze: tolgono anche quelli di prima (soprattutto le righe composte, 239 MB).
 
-**La schermata iniziale, ferma** (30 secondi; due corse per le righe dell'iPad coi valori doppi):
+**Le altezze**, elemento per elemento (6.000 elementi, a 393 e 820 punti con la dimensione di serie, a 820 con una grande, a 1.366 con la più
+grande delle normali): somme e impronte **identiche** prima e dopo la cura (`fin_prima_1`, `fin_dopo_1`).
+
+**La schermata iniziale, ferma** (30 secondi; due corse per le righe dell'iPad coi valori doppi; dopo: `6a6df63` per l'iPad, `2c3583c` per
+l'iPhone):
 
 | Misura | Prima | Decorazioni piene | Discrete |
 |---|---|---|---|

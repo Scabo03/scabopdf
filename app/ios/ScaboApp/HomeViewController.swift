@@ -27,6 +27,13 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
     private var service: LibraryService { .shared }
     /// Il fondo decorato (decisione 48): dietro a tutto, invisibile a VoiceOver e ai tocchi.
     private(set) var backdrop: ScreenBackdrop!
+    /// Lo spazio per la scritta di un'intestazione: la riga è larga quanto la tabella meno i suoi margini, e la scritta rientra di 16 punti
+    /// nelle righe strette, di 20 nelle altre (misurati su iPhone e iPad, iOS 26.5 e 27; una prova li confronta con la riga vera).
+    static func workspacesRoom(tableWidth: CGFloat, tableMargin: CGFloat) -> CGFloat {
+        let row = tableWidth - 2 * tableMargin
+        return row - 2 * (row >= 400 ? 20 : 16)
+    }
+
     /// La decorazione fra i Recenti e i Workspaces. La tabella ricrea l'intestazione a ogni aggiornamento; la decorazione passa dall'una
     /// all'altra, così la sua luce continua.
     let sectionDivider = DecorationView(frame: .zero)
@@ -267,9 +274,7 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
         header.onNewWorkspace = { [weak self] in self?.newWorkspaceTapped() }
         header.room = { [weak tableView] in
             guard let tableView else { return (0, .current) }
-            // La sezione sta 16 punti dentro la tabella, e la scritta 16 punti dentro la sezione (20 con la classe larga): misurati.
-            let inside: CGFloat = tableView.traitCollection.horizontalSizeClass == .regular ? 20 : 16
-            return (tableView.bounds.width - 32 - 2 * inside, tableView.traitCollection)
+            return (HomeViewController.workspacesRoom(tableWidth: tableView.bounds.width, tableMargin: tableView.layoutMargins.left), tableView.traitCollection)
         }
         return header
     }
@@ -541,9 +546,10 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         guard let (width, traits) = room?(), width > 0 else { return true }
         func font(_ style: UIFont.TextStyle) -> UIFont { .preferredFont(forTextStyle: style, compatibleWith: traits) }
         func wide(_ text: String, _ style: UIFont.TextStyle) -> CGFloat { ceil((text as NSString).size(withAttributes: [.font: font(style)]).width) }
-        // Il tasto: la scritta, i margini (14 per lato), l'icona (1,3 volte il carattere, misurata) e lo spazio fra le due. Più dodici punti
-        // d'avanzo: al limite basta un arrotondamento, e il titolo andrebbe a capo a metà parola.
-        return wide("Workspaces", .headline) + 8 + wide("Nuovo workspace", .body) + 28 + font(.body).pointSize * 1.3 + 6 + 12 <= width
+        // Il tasto: la scritta, i margini (14 per lato), l'icona (1,3 volte il carattere, misurata) e lo spazio fra le due. Più quattro punti
+        // d'avanzo per gli arrotondamenti: al limite il titolo andrebbe a capo a metà parola. Con l'avanzo, alla dimensione di serie anche
+        // gli iPhone più stretti tengono titolo e tasto affiancati, come prima.
+        return wide("Workspaces", .headline) + 8 + wide("Nuovo workspace", .body) + 28 + font(.body).pointSize * 1.3 + 6 + 4 <= width
     }
 
     override func didMoveToWindow() {

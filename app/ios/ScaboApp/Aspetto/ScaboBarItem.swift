@@ -24,6 +24,10 @@ final class BarCommandView: UIView {
             button.leadingAnchor.constraint(equalTo: leadingAnchor), button.trailingAnchor.constraint(equalTo: trailingAnchor),
             button.widthAnchor.constraint(greaterThanOrEqualToConstant: 44), button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
         ])
+        // Col testo che cambia (anche con un foglio aperto) la scritta cambia misura: la barra la rilegge.
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: BarCommandView, _: UITraitCollection) in
+            view.invalidateIntrinsicContentSize()
+        }
     }
 
     @available(*, unavailable)
