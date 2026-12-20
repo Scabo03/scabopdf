@@ -123,7 +123,7 @@ final class GenericReclassifyCleanFamiliesTests: XCTestCase {
     // MARK: - GUARDIE / TRAPPOLE (restano NOTE)
 
     func test_guard_bodyProseWithLowercaseTitolo_notReclassified() {
-        // forma della trappola reale (Mercato p149, testo inventato): prosa di corpo che cita "titolo secondo…",
+        // forma della trappola reale (v14 p149, testo inventato): prosa di corpo che cita "titolo secondo…",
         // keyword MINUSCOLA e riga lunga → NON è un'intestazione.
         let trap = note("titolo terzo della parte seconda, concernente la manutenzione dei "
             + "canali. In un medesimo contesto si collocano poi le disposizioni seguenti.")

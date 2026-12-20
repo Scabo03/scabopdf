@@ -694,7 +694,7 @@ private let GIAPPICHELLI_SECTION_BOUNDARY_ROLES: Set<String> = [
 /// invariati e diventano adiacenti dove prima c'era la bibliografia in mezzo.
 ///
 /// GUARDIA d'isolamento: agisce solo se il documento ha titoli di paragrafo § (HEADING_4 a firma
-/// §, prodotti solo dalla foglia gated di build 30 → nella famiglia solo Lezioni li ha). Sui
+/// §, prodotti solo dalla foglia gated di build 30 → nella famiglia solo v16 li ha). Sui
 /// volumi della famiglia a note numerate (niente §) è un no-op → byte-identici.
 func holdGiappichelliSectionBibliography(_ segments: [ContentSegment]) -> [ContentSegment] {
     let letteratura = SemanticCategory.LETTERATURA.rawValue

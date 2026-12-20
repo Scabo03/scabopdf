@@ -293,7 +293,7 @@ func recognizeNumberedTitles(
                           abs(leadingSpanSize(n) - size) <= NUMBERED_TITLE_CONT_TOLERANCE
                     else {
                         // Il rientro sporgente FINISCE: la riga dopo torna all'allineamento del
-                        // numero (inizio del paragrafo) → il titolo si chiude qui (Elementi 55.1).
+                        // numero (inizio del paragrafo) → il titolo si chiude qui (v12 55.1).
                         if parts.count >= 2, n.x0 < sm.x0 + NUMBERED_TITLE_HANGING_MIN { closed = true }
                         break
                     }

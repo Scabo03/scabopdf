@@ -268,7 +268,7 @@ def truth_mono(pages):
     all_blocks = [blocks_of(rows) for rows in pages]
     if para is None:
         # calibrazione: la riga vuota marca i TITOLI solo se dopo di essa arriva per lo più una testa breve chiusa da
-        # una riga che riparte in maiuscola; se arriva per lo più corpo, è uno stacco di paragrafo (es. appunti Teoria)
+        # una riga che riparte in maiuscola; se arriva per lo più corpo, è uno stacco di paragrafo (es. v03)
         post = shaped = 0
         for blocks in all_blocks:
             for b in blocks:
