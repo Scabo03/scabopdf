@@ -17,7 +17,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 ## 1. Stato e regole del progetto
 
 - **`INDICE.md`** — attivo, nuovo il 12 dicembre 2026. Questo indice.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.3 del 19-20 dicembre 2026. Lo stato vero di oggi, da avere davanti
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.4 del 20 dicembre 2026 (manutenzione). Lo stato vero di oggi, da avere davanti
   all'apertura di ogni giro: le app e le build, le decisioni del maintainer (rimando a LAYER2 § 12.16), le domande aperte, la coda
   dei lavori, i laboratori, le regole fisse del lavoro, e in fondo un blocco breve per ogni giro dopo la 3.0.
 - **`archivio/`** (cartella, 1 file: `CARRYOVER_STORICO.md`) — storico per natura, dal 12 dicembre 2026. Il CARRYOVER fino alla
@@ -203,8 +203,10 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 - **`SCHEMA_v0.1.0.md`** — storico, lo dice la sua testata — 2026-05-13. Il primo schema del contratto.
 - **`analysis/`** (cartella, 13 file) — storico: fase della pipeline Python — 2026-10-18 (contenuto 2026-05-20). Le
   analisi tecniche dei corpus editoriali (manuali, codici, enciclopedia, banche dati giuridiche, materiali di studio) e una
-  sintesi trasversale dei manuali, scritte fra il 9 e il 20 maggio 2026 per i plugin del Layer 1. Alcuni nomi di file
-  contengono ancora nomi d'autore (residuo della decisione 42: i documenti in questo giro non si spostavano; rinomina proposta).
+  sintesi trasversale dei manuali, scritte fra il 9 e il 20 maggio 2026 per i plugin del Layer 1. Dal 20 dicembre 2026 le sei
+  analisi dei manuali portano il nome del loro plugin (`ANALYSIS_MANUALE_GIAPPICHELLI`, `ANALYSIS_MANUALE_BIC`,
+  `ANALYSIS_MANUALE_UTET_WOLTERSKLUWER`, `ANALYSIS_MANUALE_ZANICHELLI_GIURIDICA`, `ANALYSIS_COMPENDIO_UTET`,
+  `ANALYSIS_MANUALE_GIUFFRE_DIRETTO`), non più un nome d'autore (decisione 42).
 
 ## 7. Analisi e diagnosi dei giri passati
 
