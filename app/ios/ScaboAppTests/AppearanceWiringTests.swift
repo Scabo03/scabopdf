@@ -247,7 +247,13 @@ final class ButtonConfigurationAppearanceTests: XCTestCase {
         for shot in nuovi { window.rootViewController?.view.addSubview(shot.view) }
         settle(window)
         XCTAssertEqual(dopo, misure(nuovi), "i pulsanti già in finestra prendono le misure di quelli creati col testo nuovo")
-        XCTAssertNotEqual(prima, dopo, "e le misure cambiano davvero")
+        // Ogni pulsante cresce, in altezza e in larghezza, non solo qualcuno (rilievo della terza revisione: UIKit fa crescere da sé
+        // una parte dei pulsanti; i due tag e la parola spenta crescono solo col gestore).
+        XCTAssertEqual(prima.count, dopo.count)
+        for (k, (p, d)) in zip(prima, dopo).enumerated() {
+            XCTAssertGreaterThan(d.height, p.height, "il pulsante \(k) cresce in altezza col testo più grande")
+            XCTAssertGreaterThan(d.width, p.width, "il pulsante \(k) cresce in larghezza col testo più grande")
+        }
         for shot in giaInFinestra + nuovi { shot.view.removeFromSuperview() }
     }
 
