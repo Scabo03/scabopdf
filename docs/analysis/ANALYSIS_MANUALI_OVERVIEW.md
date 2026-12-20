@@ -9,7 +9,7 @@
 > di qualche campione DeJure).
 
 > Documento di sintesi che raccoglie la conoscenza accumulata dall'analisi dei sei manuali del progetto.
-> Affianca (non sostituisce) i sei file di analisi singoli: `ANALYSIS_MARRONE.md`, `ANALYSIS_TORRENTE_SCHLESINGER.md`, `ANALYSIS_MOSCONI_CAMPIGLIO.md`, `ANALYSIS_PATRIARCA_BENAZZO.md`, `ANALYSIS_MANDRIOLI_CARRATTA.md`, `ANALYSIS_TESAURO_COMPENDIO.md`.
+> Affianca (non sostituisce) i sei file di analisi singoli: `ANALYSIS_MANUALE_BIC.md`, `ANALYSIS_MANUALE_GIUFFRE_DIRETTO.md`, `ANALYSIS_MANUALE_UTET_WOLTERSKLUWER.md`, `ANALYSIS_MANUALE_ZANICHELLI_GIURIDICA.md`, `ANALYSIS_MANUALE_GIAPPICHELLI.md`, `ANALYSIS_COMPENDIO_UTET.md` (dal 20 dicembre 2026 coi nomi dei plugin, prima con un nome d'autore).
 >
 > Versione: 1.0 (maggio 2026, dopo sesto profilo `compendio_utet`)
 > Stato: i sei file singoli restano canonici per i dettagli misurati con PyMuPDF; questo documento è la lettura veloce trasversale e il punto di consolidamento delle decisioni operative.

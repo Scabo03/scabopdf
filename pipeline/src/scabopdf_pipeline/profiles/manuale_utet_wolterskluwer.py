@@ -3,7 +3,7 @@
 Third real corpus plugin of the project. Handles the v26
 treatise, Volume I (UTET
 Giuridica / Wolters Kluwer Italia, 11th edition, 2024) — see
-``docs/analysis/ANALYSIS_MOSCONI_CAMPIGLIO.md`` for the editorial
+``docs/analysis/ANALYSIS_MANUALE_UTET_WOLTERSKLUWER.md`` for the editorial
 analysis the plugin is built against.
 
 The manual is the most apparatus-heavy in the project to date: dense

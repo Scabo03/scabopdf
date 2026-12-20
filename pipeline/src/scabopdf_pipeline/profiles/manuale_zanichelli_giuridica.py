@@ -2,7 +2,7 @@
 
 First real corpus plugin of the project. Handles v27
 (Zanichelli, Editoria Giuridica, Torino, 2022) — see
-``docs/analysis/ANALYSIS_PATRIARCA_BENAZZO.md`` for the editorial
+``docs/analysis/ANALYSIS_MANUALE_ZANICHELLI_GIURIDICA.md`` for the editorial
 analysis the plugin is built against.
 
 The manual is the simplest of the analysed corpus by a long margin:

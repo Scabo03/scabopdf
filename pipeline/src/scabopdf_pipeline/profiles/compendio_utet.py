@@ -2,7 +2,7 @@
 
 Second real corpus plugin of the project. Handles the v32 compendium
 (UTET Giuridica, 9th edition, 2023) —
-see ``docs/analysis/ANALYSIS_TESAURO_COMPENDIO.md`` for the editorial
+see ``docs/analysis/ANALYSIS_COMPENDIO_UTET.md`` for the editorial
 analysis the plugin is built against.
 
 The manual is a **pure compendium**: single-column body in

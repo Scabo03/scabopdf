@@ -4,7 +4,7 @@ Fourth real corpus plugin of the project, consolidated on the
 integral v17-v20 series. Handles all four volumes of the
 v17-v20 series (Giappichelli, 30th edition for v20, 20th
 edition for v17/v18, v19 at the 30th edition for processi
-speciali). See ``docs/analysis/ANALYSIS_MANDRIOLI_CARRATTA.md`` for
+speciali). See ``docs/analysis/ANALYSIS_MANUALE_GIAPPICHELLI.md`` for
 the editorial analysis on Vol. III; the consolidation pass on the
 remaining three volumes is empirically driven (no separate analysis
 document).

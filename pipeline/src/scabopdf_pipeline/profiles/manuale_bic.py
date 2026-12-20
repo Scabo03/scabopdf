@@ -6,7 +6,7 @@ G.B. Palumbo & C. Editore S.P.A. (2006) and adapted
 in 2009 by the Biblioteca Italiana per i Ciechi "Regina Margherita" -
 Monza for the Servizio Nazionale del Libro Informatico under the
 accessibility framework of legge 9.1.2004 n. 4 and D.P.R. 1.3.2005
-n. 75. See ``docs/analysis/ANALYSIS_MARRONE.md`` for the editorial
+n. 75. See ``docs/analysis/ANALYSIS_MANUALE_BIC.md`` for the editorial
 analysis the plugin is built against. The plugin is calibrated on the
 684-page fixture ``pipeline/tests/fixtures/private/v24.pdf``.
 
@@ -358,7 +358,7 @@ driven by the text-prefix predicate of
 # ---------------------------------------------------------------------------
 # Color constants (RGB packed into a single int the way PyMuPDF exposes
 # Span.color). The hex literals below mirror the BIC palette documented
-# in ANALYSIS_MARRONE.md § 4.2.
+# in ANALYSIS_MANUALE_BIC.md § 4.2.
 
 COLOR_BLACK = 0x000000
 """Black (#000000): body and most regular text."""

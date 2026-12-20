@@ -93,10 +93,10 @@ intervento dal più conservativo al più strutturale, senza sceglierne una.
 
 ### Analisi di corpus (come appare un indice nei PDF reali)
 
-- **`docs/analysis/ANALYSIS_MANUALI_OVERVIEW.md`**, **`ANALYSIS_TORRENTE_SCHLESINGER.md`**,
-  **`ANALYSIS_TESAURO_COMPENDIO.md`**, **`ANALYSIS_MOSCONI_CAMPIGLIO.md`**,
-  **`ANALYSIS_PATRIARCA_BENAZZO.md`**, **`ANALYSIS_MANDRIOLI_CARRATTA.md`**,
-  **`ANALYSIS_MARRONE.md`**, **`ANALYSIS_MATERIALI_STUDIO.md`** — misure tipografiche
+- **`docs/analysis/ANALYSIS_MANUALI_OVERVIEW.md`**, **`ANALYSIS_MANUALE_GIUFFRE_DIRETTO.md`**,
+  **`ANALYSIS_COMPENDIO_UTET.md`**, **`ANALYSIS_MANUALE_UTET_WOLTERSKLUWER.md`**,
+  **`ANALYSIS_MANUALE_ZANICHELLI_GIURIDICA.md`**, **`ANALYSIS_MANUALE_GIAPPICHELLI.md`**,
+  **`ANALYSIS_MANUALE_BIC.md`**, **`ANALYSIS_MATERIALI_STUDIO.md`** — misure tipografiche
   reali di sommari e indici analitici per editore (§ 2). *Ne traggo* la tabella dei font
   e delle taglie e i due tratti strutturali ricorrenti: gli indici usano sempre una
   variante della famiglia del corpo (mai un contrasto serif/sans), differenziandosi solo

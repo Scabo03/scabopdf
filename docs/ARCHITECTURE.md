@@ -207,7 +207,7 @@ The detection produces a `DocumentProfile` object containing:
 1. **Typographic family signature** (most robust): the dominant font family + size combinations on a sample of pages. Verdana → BIC, MScotchRoman → Giuffrè diretto, TimesTenLTStd → UTET-WK, Times New Roman 81% dominance → Zanichelli minimal, SimonciniGaramondStd no-bold → Giappichelli or EdD modern, etc.
 2. **Apparatus presence** (genre discrimination): count of marginal headings, footnote markers, italic 9pt boxes, summary markers. Distinguishes treatise from compendium when family is identical.
 3. **Page geometry**: A4 vs tascabile vs Letter US vs editorial 481×680. Corroborating signal.
-4. **Producer + creator metadata**: corroborating only. Documented to be unreliable when used alone (EdD § 12.1, BIC § 2 of `ANALYSIS_MARRONE.md`).
+4. **Producer + creator metadata**: corroborating only. Documented to be unreliable when used alone (EdD § 12.1, BIC § 2 of `ANALYSIS_MANUALE_BIC.md`).
 5. **Embedded outline presence + structure**: corroborating. Outlines are unreliable when used alone.
 6. **Specific structural markers**: filigree text ("Versione riservata Biblioteca It. Ciechi"), banner BD700x300 (codici), `Pag. N-M` footer (BIC), `ARTIFACT_STAMP` (v32), language metadata.
 
