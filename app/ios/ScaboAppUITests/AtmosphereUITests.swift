@@ -66,9 +66,11 @@ final class AtmosphereUITests: XCTestCase {
         try audit(app, "Impostazioni, aspetto")
         app.terminate()
 
-        // Senza il seme: il seme riporta le scelte ai valori iniziali, per le altre prove.
+        // Senza il seme: il seme riporta le scelte ai valori iniziali, per le altre prove. `-uiTestSenzaSeme` non semina niente:
+        // tiene lontana la domanda della ripresa della guida, che le prove della guida girate prima nella suite possono aver
+        // lasciato a metà e che coprirebbe le schede.
         let again = XCUIApplication()
-        again.launchArguments = ["-scabo.guida.proposta", "1"]
+        again.launchArguments = ["-scabo.guida.proposta", "1", "-uiTestSenzaSeme", "1"]
         again.launch()
         XCTAssertTrue(again.waitForScreen("ScaboPDF", timeout: 30), "la Home ricompare")
         XCTAssertTrue(again.tapTab("Impostazioni"))
