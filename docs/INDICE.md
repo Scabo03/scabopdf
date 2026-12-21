@@ -110,9 +110,9 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`RELEASE_TESTFLIGHT.md`** — attivo, aggiornato a ogni caricamento — 2026-12-21. La procedura di pubblicazione su
+- **`RELEASE_TESTFLIGHT.md`** — attivo, aggiornato a ogni caricamento — 2026-12-22. La procedura di pubblicazione su
   TestFlight dell'iPad e del Mac (stesso record App Store): parte comune (chiavi, tester, note «Cosa testare», lezioni dei
-  caricamenti), corsie `fastlane`, numeri di build (iPad ultima 74, Mac ultima 10), controlli prima e dopo, storia delle
+  caricamenti), corsie `fastlane`, numeri di build (iPad ultima 75, Mac ultima 11), controlli prima e dopo, storia delle
   build.
 - **`VALIDATION_LOOP.md`** — attivo, riferimento dello script dei test — 2026-10-05. Come si lancia
   `app/ios/scripts/validate.sh` (i test di ScaboCore e dell'app per iPad, con un verdetto verde o rosso), che cosa

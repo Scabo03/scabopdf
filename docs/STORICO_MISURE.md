@@ -33,6 +33,7 @@
 | iPad build 72 | `719ac5e` (main) | 2026-12-16 | le frasi della guida hanno la precedenza su VoiceOver (decisione 47; i tempi nella sezione 17); il codice che legge i PDF non cambia, e la rete delle generazioni non è stata rifatta; parlato con la vista vera identico al byte su 55 libri (192 descrizioni, sul codice `d896515`). Il Mac resta alla build 8 |
 | iPad build 73, Mac build 9 | `93e012e` (main; il codice delle app da `09b3260`) | 2026-12-20 | la guida a turni con la regola comune (i tempi e la persona a caso nella sezione 18); il codice che legge i PDF non cambia |
 | iPad build 74, Mac build 10 | `248bc27` (main; il codice di iPhone e iPad da `66665d4`, quello del Mac da `e0e2c13`) | 2026-12-21 | l'atmosfera Elettrico (decisione 48; le misure nella sezione 19): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni); la prima apertura di un documento grande usa molta meno memoria, coi tempi di prima |
+| iPad build 75, Mac build 11 | `6942453` (main; il codice delle app da `47f9b23`) | 2026-12-21 | l'atmosfera Ambra, l'Elettrico rivisto e i temi sul Mac (decisione 49; le misure nella sezione 20): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192); apertura, scorrimento e memoria come prima |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 

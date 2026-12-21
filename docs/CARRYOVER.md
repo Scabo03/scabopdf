@@ -19,14 +19,14 @@
 
 ---
 
-## 1. Le app e le build (21 dicembre 2026)
+## 1. Le app e le build (22 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **74** (main `248bc27`, 21 dicembre 2026, l'overhaul grafico,
-  prima tappa: l'atmosfera Elettrico, con dentro la manutenzione del 20 dicembre), prossima **75**. Su App Store Connect (lettura del 21
-  dicembre, subito dopo il caricamento, sola lettura): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione»
-  riceve tutte le build); **solo ai tester interni**. Scade verso il 21 marzo 2027 (novanta giorni, dedotto). Agli esterni resta la build
-  **73** (BETA_APPROVED dal 20 dicembre; scade verso il 20 marzo 2027, dedotto); prima c'era la **65**, che scade l'8 febbraio 2027.
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **10** (main `248bc27`, 21 dicembre 2026), prossima **11**; VALID, tester
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **75** (main `6942453`, 21 dicembre 2026, l'overhaul grafico,
+  seconda tappa: l'atmosfera Ambra e i temi sul Mac), prossima **76**. Su App Store Connect (lettura del 22 dicembre alle 00:03, subito dopo
+  i caricamenti, sola lettura): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build);
+  **solo ai tester interni**. Scade verso il 21 marzo 2027 (novanta giorni, dedotto). Agli esterni resta la build **73** (BETA_APPROVED dal
+  20 dicembre; scade verso il 20 marzo 2027, dedotto); prima c'era la **65**, che scade l'8 febbraio 2027.
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **11** (main `6942453`, 21 dicembre 2026), prossima **12**; VALID, tester
   interni IN_BETA_TESTING, solo interni; scade verso il 21 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del
   12 dicembre), che scade il 16 febbraio 2027.
 - **Sistema minimo 26** per iPhone, iPad e Mac (decisione 43); Xcode 27.3 (27C47, installato il 18 dicembre; il primo avvio chiede la
@@ -654,3 +654,7 @@ video, misure, referto).
   senza argomenti di prova e trovava la proposta di riprendere una guida lasciata a metà dalle prove della guida. Curata nella prova (`f7b41be`,
   `-uiTestSenzaSeme`); con la guida ancora a metà nei simulatori, la prova vecchia torna rossa sui due «27» e la classe nuova è verde sui
   quattro simulatori (5 prove su 5). Saltate le reti della catena e delle letture, che il giro non tocca.
+- **Build** (main `6942453`, solo tester interni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 75** caricata alle 23:51 del 21 dicembre, data ai
+  tester interni alle 23:54 col «Cosa testare» del file, VALID, ultima del Mac invariata (10); **Mac 11** validata alle 23:56, caricata alle
+  23:59, data ai tester interni alle 00:03 del 22, VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (75). Agli esterni
+  niente.
