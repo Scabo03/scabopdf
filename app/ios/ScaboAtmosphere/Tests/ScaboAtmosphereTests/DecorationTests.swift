@@ -290,9 +290,10 @@ final class DecorationTests: XCTestCase {
                 for turn in 2...7 {
                     let joint = Int((Double(turn) - 0.5) * pitch * Double(scale))
                     for y in [Int(3.5 * Double(scale)), Int(10.5 * Double(scale))] {   // al centro dei due nastri
+                        // Ogni pixel contro la media di quelli a un punto di distanza: lungo il nastro il colore cambia piano, un filo no.
                         for x in (joint - 2 * scale)...(joint + 2 * scale) { for c in 0..<3 {
-                            let around = (value(joint - 4 * scale, y, c) + value(joint + 4 * scale, y, c)) / 2
-                            XCTAssertLessThan(abs(value(x, y, c) - around), 60, "un filo a \(Double(x) / Double(scale)) punti, \(scale) pixel per punto")
+                            let around = (value(x - scale, y, c) + value(x + scale, y, c)) / 2
+                            XCTAssertLessThan(abs(value(x, y, c) - around), 20, "un filo a \(Double(x) / Double(scale)) punti, \(scale) pixel per punto")
                         } }
                     }
                 }

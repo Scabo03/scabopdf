@@ -501,7 +501,9 @@ enum AuditContrasto {
         let finestre = app.windows.allElementsBoundByIndex.map(\.frame)
         let aree = app.scrollViews.allElementsBoundByIndex
         return finestre.contains { $0.insetBy(dx: -1, dy: -1).contains(f) }
-            && !aree.contains { $0.frame.intersects(f) && !$0.frame.insetBy(dx: -1, dy: -1).contains(f) }
+            // La SUA area: quella di un'altra finestra dell'app che gli passa dietro non lo taglia (giro dell'Ambra, 21 dicembre 2026: un
+            // paragrafo del libro, con l'elenco della finestra principale sotto).
+            && !aree.contains { $0.frame.intersects(f) && !$0.frame.insetBy(dx: -1, dy: -1).contains(f) && contiene($0, el) }
             // Un elemento d'un'area di scorrimento scorso tutto fuori dalla parte visibile non si vede, anche se la sua cornice sta
             // dentro la finestra: per esempio sotto il selettore delle schede, sopra l'area (manutenzione del 20 dicembre 2026,
             // finestra alta 620 punti riaperta dopo una rimisura: una voce del pannello passata sopra l'area).

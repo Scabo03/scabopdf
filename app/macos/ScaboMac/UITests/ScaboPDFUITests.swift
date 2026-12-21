@@ -151,6 +151,11 @@ final class ScaboPDFUITests: XCTestCase {
         XCTAssertEqual(home.title, "ScaboPDF", "il titolo della Home, come la schermata dell'iPad")
         XCTAssertTrue(home.buttons["home.barra.importa"].exists, "«Importa un documento» nella barra")
         XCTAssertTrue(home.buttons["home.barra.modelli"].exists, "la finestra in più, «Modelli e officina»")
+        // Da fuori danno il nome come titolo, come un pulsante di AppKit qualunque (una barra «solo icona» lo darebbe come descrizione).
+        for (id, nome) in [("home.barra.importa", "Importa un documento"), ("home.barra.modelli", "Modelli e officina")] {
+            XCTAssertEqual(home.buttons[id].title, nome)
+            XCTAssertEqual(home.buttons[id].label, "")
+        }
         XCTAssertTrue(home.staticTexts["home.vuota"].exists, "la libreria vuota lo dice")
         // Ordine: la barra (i comandi) viene prima del contenuto nell'albero della finestra.
         let albero = app.debugDescription

@@ -240,7 +240,9 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         w.contentView = pila
         let barra = NSToolbar(identifier: "home.barra")
         barra.delegate = self
-        barra.displayMode = .iconOnly   // ogni pulsante ha già il suo nome scritto dentro: sotto si ripeteva, in grigio tenue
+        // «Icona e scritta», con la scritta vuota (vedi sotto). Nel modo «solo icona» macOS dà ai comandi il nome come descrizione invece che
+        // come titolo (misurato da fuori il 21 dicembre 2026): VoiceOver deve incontrarli come sempre.
+        barra.displayMode = .iconAndLabel
         w.toolbar = barra
         pila.mettiDecorazione()
         pila.decorazione.onMotionChange = { [weak self] si in self?.quandoSiMuovono?(si) }
@@ -487,8 +489,12 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         b.setAccessibilityIdentifier(ident)
         item.view = b
         item.isBordered = false   // il pulsante ha già la sua forma: il sistema non gliene mette un'altra dietro
-        item.label = titolo
+        item.label = ""   // il nome è già scritto nel pulsante: sotto si ripeterebbe, in grigio tenue
         item.paletteLabel = titolo
+        // Se la finestra è troppo stretta il comando va nel menu in fondo alla barra, che prende il nome da qui.
+        let voce = NSMenuItem(title: titolo, action: azione, keyEquivalent: "")
+        voce.target = self
+        item.menuFormRepresentation = voce
         return item
     }
 
