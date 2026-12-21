@@ -28,6 +28,15 @@ struct ElectricScene {
 
     struct Node { var p: CGPoint; var charge: CGFloat }
 
+    /// La tavolozza ha due scale di quattro toni, dal più profondo al più acceso: `violet` va dall'indaco al blu elettrico, `cyan` dal blu
+    /// oltremare al ciano (decisione 49: blu più saturi e più vari). Dove prevale l'una e dove l'altra lo dicono due onde larghe: il colore
+    /// cambia per zone, come in una scarica vera, e non a coriandoli.
+    enum Ramp { static let violet = 0, cyan = 4 }
+    private func ramp(at p: CGPoint, wander: CGFloat = 0) -> Int {
+        let drift = sin(p.x * 0.0085 + p.y * 0.0052 + 0.9) + 0.6 * cos(p.y * 0.0113 - p.x * 0.0047)
+        return drift + wander > 0.42 ? Ramp.violet : Ramp.cyan
+    }
+
     func drawing() -> DecorationDrawing {
         let calm = request.calm.map { $0.insetBy(dx: -DecorationRequest.calmMargin, dy: -DecorationRequest.calmMargin) }
         switch request.place {
@@ -95,9 +104,10 @@ struct ElectricScene {
         }
         pieces.insert(contentsOf: field(nodes: nodes, calm: calm, random: &random), at: 0)
         let auras: [DecorationAura] = full && request.glow ? [
-            DecorationAura(center: CGPoint(x: w, y: h * 0.06), radius: short * 0.62, tone: 1, alpha: request.isDark ? 0.34 : 0.2),
-            DecorationAura(center: CGPoint(x: w * 0.04, y: h * 0.97), radius: short * 0.7, tone: 0, alpha: request.isDark ? 0.5 : 0.34),
-            DecorationAura(center: CGPoint(x: w * 0.6, y: h * 0.8), radius: short * 0.42, tone: 2, alpha: request.isDark ? 0.13 : 0.1),
+            DecorationAura(center: CGPoint(x: w, y: h * 0.06), radius: short * 0.62, tone: Ramp.cyan + 1, alpha: request.isDark ? 0.34 : 0.2),
+            DecorationAura(center: CGPoint(x: w * 0.04, y: h * 0.97), radius: short * 0.7, tone: Ramp.violet, alpha: request.isDark ? 0.5 : 0.34),
+            DecorationAura(center: CGPoint(x: w * 0.6, y: h * 0.8), radius: short * 0.42, tone: Ramp.cyan + 2, alpha: request.isDark ? 0.15 : 0.1),
+            DecorationAura(center: CGPoint(x: w * 0.02, y: h * 0.3), radius: short * 0.36, tone: Ramp.violet + 1, alpha: request.isDark ? 0.2 : 0.1),
         ] : []
         return DecorationDrawing(size: size, pieces: pieces, auras: auras, calm: calm)
     }
@@ -168,7 +178,8 @@ struct ElectricScene {
                 let half = length / 2
                 let kink = (bend - 0.5) * length * 0.34
                 let dx = cos(angle), dy = sin(angle)
-                let tone = min(3, Int(shade * 1.6 + near * 2.1 + (kind > 0.93 ? 1 : 0)))
+                // Ai confini fra le due zone i frammenti si mescolano.
+                let tone = ramp(at: p, wander: (bend - 0.5) * 1.1) + min(3, Int(shade * 1.6 + near * 2.1 + (kind > 0.93 ? 1 : 0)))
                 let thick = kind > 0.66 && kind <= 0.8 ? 1 : 0
                 let key = tone * 2 + thick
                 let t = Int(p.y / Self.tile) * columns + Int(p.x / Self.tile)
@@ -202,7 +213,7 @@ struct ElectricScene {
                 .intersection(content).intersection(CGRect(origin: .zero, size: size)).integral
             let strokes = styles.sorted { $0.key < $1.key }.map { key, path in
                 SparkStroke(path: path, width: key % 2 == 1 ? 1.15 : 0.7, tone: key / 2,
-                            alpha: presence * [0.62, 0.66, 0.74, 0.86][key / 2])
+                            alpha: presence * [0.62, 0.7, 0.76, 0.86][key / 2 % 4])
             }
             return DecorationPiece(role: .field, frame: frame, rest: strokes, light: [], order: 0)
         }
@@ -241,16 +252,18 @@ struct ElectricScene {
         // Un fulmine tutto dentro una zona calma non c'è.
         guard !frame.isNull, frame.width > 2, frame.height > 2, !calm.contains(where: { $0.contains(frame) }) else { return nil }
         let k: CGFloat = full ? 1 : 0.6
-        var rest = [SparkStroke(path: trunk, width: full ? 1.5 : 1, tone: 1, alpha: 0.75 * k),
-                    SparkStroke(path: burst, width: 0.9, tone: 2, alpha: 0.7 * k),
-                    SparkStroke(path: twigs, width: full ? 0.9 : 0.7, tone: 1, alpha: 0.7 * k)]
-        var light = [SparkStroke(path: trunk, width: full ? 1.1 : 0.7, tone: 3, alpha: 0.95 * k),
-                     SparkStroke(path: burst, width: 0.7, tone: 3, alpha: 0.85 * k),
-                     SparkStroke(path: twigs, width: full ? 0.7 : 0.5, tone: 2, alpha: 0.8 * k)]
+        // Il tronco nella scala della sua zona, i rami nell'altra: dallo stesso fulmine escono due blu.
+        let main = ramp(at: CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)), other = Ramp.violet + Ramp.cyan - main
+        var rest = [SparkStroke(path: trunk, width: full ? 1.5 : 1, tone: main + 1, alpha: 0.8 * k),
+                    SparkStroke(path: burst, width: 0.9, tone: other + 2, alpha: 0.7 * k),
+                    SparkStroke(path: twigs, width: full ? 0.9 : 0.7, tone: other + 1, alpha: 0.75 * k)]
+        var light = [SparkStroke(path: trunk, width: full ? 1.1 : 0.7, tone: main + 3, alpha: 0.95 * k),
+                     SparkStroke(path: burst, width: 0.7, tone: other + 3, alpha: 0.85 * k),
+                     SparkStroke(path: twigs, width: full ? 0.7 : 0.5, tone: other + 2, alpha: 0.8 * k)]
         if full, request.glow {
-            rest.insert(SparkStroke(path: trunk, width: 6, tone: 1, alpha: 0.16), at: 0)
-            light.insert(SparkStroke(path: trunk, width: 9, tone: 2, alpha: 0.10), at: 0)
-            light.insert(SparkStroke(path: trunk, width: 4, tone: 2, alpha: 0.24), at: 1)
+            rest.insert(SparkStroke(path: trunk, width: 6, tone: main + 1, alpha: 0.18), at: 0)
+            light.insert(SparkStroke(path: trunk, width: 9, tone: main + 2, alpha: 0.11), at: 0)
+            light.insert(SparkStroke(path: trunk, width: 4, tone: main + 2, alpha: 0.26), at: 1)
         }
         return DecorationPiece(role: .arc, frame: frame, rest: rest, light: light, order: order)
     }
@@ -268,9 +281,10 @@ struct ElectricScene {
         }
         let frame = rays.boundingBoxOfPath.insetBy(dx: -6, dy: -6).intersection(CGRect(origin: .zero, size: size)).integral
         guard !frame.isNull, frame.width > 2, frame.height > 2, !calm.contains(where: { $0.intersects(frame) }) else { return nil }
-        var light = [SparkStroke(path: rays, width: 0.7, tone: 3, alpha: 0.9)]
-        if request.glow { light.insert(SparkStroke(path: rays, width: 3.4, tone: 2, alpha: 0.2), at: 0) }
-        return DecorationPiece(role: .arc, frame: frame, rest: [SparkStroke(path: rays, width: 0.9, tone: 1, alpha: 0.7)], light: light, order: order)
+        let main = ramp(at: p)
+        var light = [SparkStroke(path: rays, width: 0.7, tone: main + 3, alpha: 0.9)]
+        if request.glow { light.insert(SparkStroke(path: rays, width: 3.4, tone: main + 2, alpha: 0.2), at: 0) }
+        return DecorationPiece(role: .arc, frame: frame, rest: [SparkStroke(path: rays, width: 0.9, tone: main + 1, alpha: 0.75)], light: light, order: order)
     }
 
     /// Una linea spezzata fra due punti: il punto di mezzo si sposta di lato, poi lo stesso per le due metà.

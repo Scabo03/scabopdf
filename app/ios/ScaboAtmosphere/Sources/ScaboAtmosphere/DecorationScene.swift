@@ -1,7 +1,7 @@
 //
 //  DecorationScene.swift
-//  ScaboAtmosphere — la scena di una decorazione: tratti, aloni e pezzi, descritti e non ancora disegnati. Ogni atmosfera ha la sua
-//  (`ElectricScene`); la resa e il respiro sono comuni.
+//  ScaboAtmosphere — la scena di una decorazione: tratti, veli, aloni e pezzi, descritti e non ancora disegnati. Ogni atmosfera ha la sua
+//  (`ElectricScene`, `AmberScene`); la resa e il motore del respiro sono comuni.
 //
 
 import CoreGraphics
@@ -25,31 +25,60 @@ struct SeededRandom: RandomNumberGenerator {
     mutating func range(_ lo: CGFloat, _ hi: CGFloat) -> CGFloat { lo + (hi - lo) * unit() }
 }
 
-/// Un tratto: un percorso, uno spessore, il tono (indice nella scala delle decorazioni) e quanto si vede.
+/// Un tratto: un percorso, uno spessore, il tono (indice nella scala delle decorazioni) e quanto si vede. Con `width` a zero il percorso
+/// si riempie invece di tracciarsi.
 struct SparkStroke {
     var path: CGPath
     var width: CGFloat
     var tone: Int
     var alpha: CGFloat
+    /// Un secondo tono verso cui sfumare, e quanto (0 = solo `tone`). I nastri dell'Ambra passano così da un colore all'altro.
+    var towards: Int?
+    var blend: CGFloat = 0
+    /// Il colore che cambia lungo la strada, senza gradini.
+    var sweep: Sweep?
+
+    /// Dal tono `tone`, con l'opacità `alpha`, in `from`, a `towards`, con `endAlpha`, in `to`. Un tratto così si dipinge tutto insieme: dove
+    /// torna su sé stesso non raddoppia, e ha i capi dritti, così il pezzo che segue comincia dove finisce lui.
+    struct Sweep { var from: CGPoint; var to: CGPoint; var endAlpha: CGFloat }
+}
+
+/// Una colonna di luce di un velo d'aurora: un rettangolo stretto che sfuma in alto e si spegne in basso.
+struct AuroraColumn {
+    var rect: CGRect
+    var tone: Int
+    var towards: Int
+    var blend: CGFloat
+    /// L'opacità nel punto più acceso della colonna.
+    var alpha: CGFloat
 }
 
 /// Un pezzo della scena, che diventa un livello a sé. `rest` si vede sempre; `light` è la parte che respira.
 struct DecorationPiece {
-    enum Role { case field, arc }
+    /// `curtain` è un velo d'aurora: sta sotto a tutto il resto, respira per conto suo e si disegna a un pixel per punto, perché è
+    /// tutto sfumature. `under` è come `arc`, ma passa sotto agli altri, col suo riflesso.
+    enum Role { case field, arc, under, curtain }
+    /// Dove la parte che respira si spegne: quello che precede `from` sparisce, e torna intero in `to`. Così due pezzi vicini, che
+    /// respirano uno dopo l'altro, si passano la luce senza un gradino.
+    struct Fade { var from: CGPoint; var to: CGPoint }
     var role: Role
     var frame: CGRect
     var rest: [SparkStroke]
     var light: [SparkStroke]
     /// L'ordine lungo la catena: il respiro passa da un pezzo al seguente.
     var order: Int
+    /// Solo per i veli d'aurora.
+    var columns: [AuroraColumn] = []
+    var fades: [Fade] = []
 }
 
-/// Un alone d'angolo: una sfumatura radiale larga e tenue.
+/// Un alone d'angolo: una sfumatura radiale larga e tenue. `stretch` lo allarga in orizzontale: una nebbia invece di un cerchio.
 struct DecorationAura {
     var center: CGPoint
     var radius: CGFloat
     var tone: Int
     var alpha: CGFloat
+    var stretch: CGFloat = 1
 }
 
 /// La scena intera.
@@ -124,6 +153,7 @@ public struct DecorationRequest: Hashable, Sendable {
         }
         switch atmosphere {
         case .elettrico: return ElectricScene(request: self).drawing()
+        case .ambra: return AmberScene(request: self).drawing()
         }
     }
 }

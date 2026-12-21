@@ -40,7 +40,8 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
     /// Nella prima tappa del Mac non ci sono segnalibri (tappa B): nessuna azione di segnalibro.
     public let statoSegnalibri: ReadingBookmarkState = .unavailable
     public var ricercaAttiva: BookSearchResult? = nil
-    public let altezzaRiga: CGFloat = 28
+    /// L'altezza della riga di un elemento: 28 punti, di più nei temi che allargano o ingrandiscono il testo (`MisureMac`).
+    public var altezzaRiga: CGFloat { colori.misure.rigaLibro }
     /// Il diario delle richieste d'accessibilità: spento, si accende solo per le prove (argomento `--diario`, i banchi; con
     /// l'argomento l'app ne dà uno solo a tutte le finestre, aperto dall'avvio).
     public var diario: Diario = { let d = Diario(); d.attivo = false; return d }()
@@ -75,7 +76,7 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
     public init(modello: ReadingSpeechModel, impostazioni: ReadingSpeechSettings) {
         self.modello = modello
         self.impostazioni = impostazioni
-        super.init(frame: NSRect(x: 0, y: 0, width: 800, height: CGFloat(max(1, modello.segments.count)) * 28))
+        super.init(frame: NSRect(x: 0, y: 0, width: 800, height: CGFloat(max(1, modello.segments.count)) * MisureMac().rigaLibro))
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         setAccessibilityLabel(Parole.gruppoTesto)
@@ -346,7 +347,7 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
                                                  noteSpokenLabels: impostazioni.noteSpokenLabels)
         segnaliEmessi.append((i, segnali, origine))
         if segnaliEmessi.count > 4096 { segnaliEmessi.removeFirst(2048) }
-        let precedente = fuoco
+        let precedente = fuoco, attenuava = attenua
         fuoco = i
         ruoloPrecedente = s.role
         attenzione = nil
@@ -354,8 +355,10 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         scrollToVisible(rettangolo(i))
         diario.registra(i, "fuoco:\(origine.rawValue):\(segnali.map(\.rawValue).joined(separator: "+"))")
         if !segnali.isEmpty, !provaASecco, !descrizioneInCorso { suonatore?(segnali) }
-        if let p = precedente { setNeedsDisplay(rettangolo(p)) }
-        setNeedsDisplay(rettangolo(i))
+        if let p = precedente { setNeedsDisplay(rigaIntera(p)) }
+        setNeedsDisplay(rigaIntera(i))
+        attenuata = attenua
+        if attenuata != attenuava { needsDisplay = true }
         if !provaASecco, !descrizioneInCorso {
             quandoCambiaIlFuoco?(i)
             // La guida (decisione 47) conta i passi e sente VoiceOver arrivare; quando la guida non c'è nessuno ascolta.
@@ -511,6 +514,9 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
     public func rettangolo(_ i: Int) -> NSRect {
         NSRect(x: margineFuoco, y: CGFloat(i) * altezzaRiga, width: max(0, bounds.width - margineFuoco), height: altezzaRiga)
     }
+    /// La riga da un bordo all'altro, col margine dove sta la barra del fuoco: è ciò che va ridisegnato quando il fuoco si sposta.
+    func rigaIntera(_ i: Int) -> NSRect { NSRect(x: 0, y: CGFloat(i) * altezzaRiga, width: bounds.width, height: altezzaRiga) }
+
     public func corniceSchermo(_ i: Int) -> NSRect {
         guard let w = window else { return .zero }
         return w.convertToScreen(convert(rettangolo(i), to: nil))
@@ -519,9 +525,12 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         // Il rettangolo visibile dentro i bordi della vista: fuori da una finestra AppKit può darne uno non finito (misurato:
         // la conversione in intero fermava il processo).
         let r = visibleRect.intersection(bounds)
+        return righe(in: r, alte: altezzaRiga)
+    }
+    private func righe(in r: NSRect, alte altezza: CGFloat) -> Range<Int> {
         guard conteggio > 0, !r.isNull, !r.isEmpty, r.minY.isFinite, r.maxY.isFinite else { return 0..<0 }
-        let primo = max(0, Int(floor(r.minY / altezzaRiga)))
-        let ultimo = min(conteggio, Int(ceil(r.maxY / altezzaRiga)) + 1)
+        let primo = max(0, Int(floor(r.minY / altezza)))
+        let ultimo = min(conteggio, Int(ceil(r.maxY / altezza)) + 1)
         return primo < ultimo ? primo..<ultimo : 0..<0
     }
 
@@ -618,16 +627,51 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
     var coloriPer: ((NSAppearance) -> ColoriLettura)? { didSet { aggiornaColori() } }
     private(set) var colori = ColoriLettura.diSistema
 
-    /// Rilegge i colori; ridisegna solo se sono cambiati. Non tocca elementi, fuoco né parlato.
+    /// Rilegge i colori e le misure; ridisegna solo se sono cambiati. Non tocca elementi, fuoco né parlato. Se cambia l'altezza delle
+    /// righe (un tema col testo più grande) resta in vista, alla stessa altezza sullo schermo, l'elemento che si stava leggendo.
     func aggiornaColori() {
         let nuovi = coloriPer?(effectiveAppearance) ?? .diSistema
         guard nuovi != colori else { return }
+        let visibile = visibleRect.intersection(bounds), prima = altezzaRiga
         colori = nuovi
+        if prima != altezzaRiga {
+            let fermo: Int? = visibile.isEmpty ? nil
+                : fuoco.flatMap { righe(in: visibile, alte: prima).contains($0) ? $0 : nil } ?? Int(visibile.minY / prima)
+            setFrameSize(NSSize(width: frame.width, height: CGFloat(max(1, conteggio)) * altezzaRiga))
+            if let i = fermo {
+                let dallAlto = max(0, CGFloat(i) * prima - visibile.minY)
+                scroll(NSPoint(x: 0, y: max(0, CGFloat(i) * altezzaRiga - dallAlto)))
+                if fuoco == i { scrollToVisible(rettangolo(i)) }
+            }
+        }
         quandoCambianoIColori?(nuovi)
+        attenuata = attenua
         needsDisplay = true
     }
     /// La finestra tinge il suo fondo come il libro.
     var quandoCambianoIColori: ((ColoriLettura) -> Void)?
+
+    /// «Un elemento alla volta» (tema «Calma»): gli altri si attenuano finché la riga del fuoco è in vista. Chi scorre lontano col trackpad o
+    /// con la rotella legge con gli occhi altrove, e lì il testo è pieno.
+    var attenua: Bool {
+        guard colori.fuoriDalFuoco < 1, let f = fuoco else { return false }
+        return rigaIntera(f).insetBy(dx: 0, dy: 1).intersects(visibleRect.intersection(bounds))
+    }
+    /// Come si è disegnato l'ultima volta: quando la riga del fuoco entra o esce, si ridisegna tutto.
+    private(set) var attenuata = false
+
+    public override func viewDidMoveToSuperview() {
+        super.viewDidMoveToSuperview()
+        NotificationCenter.default.removeObserver(self, name: NSView.boundsDidChangeNotification, object: nil)
+        guard let clip = superview as? NSClipView else { return }
+        clip.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(self, selector: #selector(scorsa(_:)), name: NSView.boundsDidChangeNotification, object: clip)
+    }
+    @objc private func scorsa(_ avviso: Notification) {
+        guard attenuata != attenua else { return }
+        attenuata = attenua
+        needsDisplay = true
+    }
 
     public override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
@@ -638,16 +682,20 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
     public override func draw(_ dirtyRect: NSRect) {
         // Nel contenitore del testo non c'è nessuna decorazione: fondo unito, testo, la barra del fuoco (decisione 48).
         colori.fondo.setFill(); dirtyRect.fill()
-        // Il colore pieno del testo (non quello delle etichette, trasparente all'85 %), corpo 16 di peso medio, su una riga sola
-        // troncata in coda: tratti pieni, contrasto pieno (l'audit di sistema bocciava a volte il tondo sottile, misurato).
+        // Il colore pieno del testo (non quello delle etichette, trasparente all'85 %), corpo 16 di peso medio (di più col testo grande),
+        // su una riga sola troncata in coda: tratti pieni, contrasto pieno (l'audit di sistema bocciava a volte il tondo sottile, misurato).
+        let m = colori.misure
         let riga1 = NSMutableParagraphStyle(); riga1.lineBreakMode = .byTruncatingTail
-        let normale: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 16, weight: .medium), .foregroundColor: colori.testo,
-                                                      .paragraphStyle: riga1]
-        let titolo: [NSAttributedString.Key: Any] = [.font: NSFont.boldSystemFont(ofSize: 16), .foregroundColor: colori.titoli,
+        let carattere = NSFont.systemFont(ofSize: m.corpoLibro, weight: .medium)
+        let normale: [NSAttributedString.Key: Any] = [.font: carattere, .foregroundColor: colori.testo, .paragraphStyle: riga1]
+        let titolo: [NSAttributedString.Key: Any] = [.font: NSFont.boldSystemFont(ofSize: m.corpoLibro), .foregroundColor: colori.titoli,
                                                      .paragraphStyle: riga1]
+        // Quattro punti sopra il testo con le misure di serie; con le altre il testo sta a metà della sua riga.
+        let sopra = m.rigaLibro == MisureMac().rigaLibro ? 4 : max(4, ((m.rigaLibro - carattere.ascender + carattere.descender) / 2).rounded(.down))
+        let attenuaGliAltri = attenua
         for i in righeVisibili {
             let riga = rettangolo(i)
-            guard riga.intersects(dirtyRect) else { continue }
+            guard rigaIntera(i).intersects(dirtyRect) else { continue }
             if fuoco == i {
                 // La riga col fuoco ha una barra nel margine, non uno sfondo: il testo resta sul suo fondo, col contrasto pieno.
                 colori.fuoco.setFill()
@@ -658,8 +706,16 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
             // Col ruolo d'intestazione la qualifica la dice VoiceOver: si disegna il titolo senza.
             let parlato = livelloTitolo(i) != nil ? testoSenzaQualifica(i) : testoPronunciato(i)
             let t = String(parlato.prefix(160))
-            (t as NSString).draw(in: riga.insetBy(dx: 6, dy: 4),
-                                 withAttributes: ReadingSpeech.isHeadingRole(segmento(i).role) ? titolo : normale)
+            var aspetto = ReadingSpeech.isHeadingRole(segmento(i).role) ? titolo : normale
+            if attenuaGliAltri, fuoco != i, let pieno = aspetto[.foregroundColor] as? NSColor {
+                aspetto[.foregroundColor] = pieno.withAlphaComponent(colori.fuoriDalFuoco)
+            }
+            (t as NSString).draw(in: riga.insetBy(dx: 6, dy: sopra), withAttributes: aspetto)
+            if m.separatori, i < conteggio - 1 {
+                // Non è una decorazione: dice dove finisce un elemento e comincia l'altro (tema «Testo grande, contrasto massimo»).
+                colori.separatore.setFill()
+                NSRect(x: riga.minX, y: riga.maxY - 1, width: riga.width, height: 1).fill()
+            }
         }
     }
 

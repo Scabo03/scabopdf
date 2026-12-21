@@ -101,6 +101,8 @@ public enum PreferenceKeys {
     public static let noteSpokenLabels = "@scabopdf/reading/noteSpokenLabels"
     /// Note: riquadro visivo per le note (sordi vedenti).
     public static let noteVisualBox = "@scabopdf/reading/noteVisualBox"
+    /// L'atmosfera (elettrico/ambra), decisione 49. Assente o vuota: quella di serie.
+    public static let atmosphere = "@scabopdf/appearance/atmosphere"
     /// Quante decorazioni (full/discrete/none), decisione 48. Assente o vuota: come parte il tema.
     public static let decorationLevel = "@scabopdf/appearance/decorations"
     /// Pulsanti pieni o col solo contorno (filled/outlined), decisione 48. Assente o vuota: come parte il tema.
@@ -270,10 +272,25 @@ public func applyReadingPreset(_ store: KeyValueStore, _ preset: ReadingPreset) 
     resetAppearanceAxes(store)
 }
 
-/// «Segui il sistema» (posizione A): la palette la sceglie il sistema, e i tre assi dell'aspetto tornano al punto di partenza.
+/// «Segui il sistema» (posizione A): chiaro o scuro lo sceglie il sistema, e i tre assi dell'aspetto tornano al punto di partenza.
 public func applyFollowSystem(_ store: KeyValueStore) {
     setStoredAppearanceSource(store, .followSystem)
     resetAppearanceAxes(store)
+}
+
+// MARK: - L'atmosfera (decisione 49)
+
+/// L'atmosfera di serie. È l'Elettrico: è quella che chi ha già l'app vede oggi, e nessuno si ritrova l'app di un altro colore senza
+/// averlo chiesto; e i suoi tasti ciano e blu abbagliano meno dell'oro chi è sensibile alla luce, quando non ha ancora scelto niente.
+public let DEFAULT_ATMOSPHERE: Atmosphere = .elettrico
+
+/// L'atmosfera scelta. Il tema non la tocca: `applyReadingPreset` e `applyFollowSystem` la lasciano com'è.
+public func getStoredAtmosphere(_ store: KeyValueStore) -> Atmosphere {
+    store.getItem(PreferenceKeys.atmosphere).flatMap(Atmosphere.init(rawValue:)) ?? DEFAULT_ATMOSPHERE
+}
+
+public func setStoredAtmosphere(_ store: KeyValueStore, _ value: Atmosphere) {
+    store.setItem(PreferenceKeys.atmosphere, value.rawValue)
 }
 
 // MARK: - Decorazioni, pulsanti, luminosità del testo (decisione 48)
@@ -310,6 +327,7 @@ public func resetAppearanceAxes(_ store: KeyValueStore) {
 /// L'aspetto dell'app risolto dai valori memorizzati e dai tratti del sistema.
 public func resolvedAppearance(_ store: KeyValueStore, traits: SystemAppearanceTraits) -> ResolvedAppearance {
     resolveAppearance(
+        atmosphere: getStoredAtmosphere(store),
         source: getStoredAppearanceSource(store),
         preset: getStoredReadingPreset(store),
         accent: getStoredAccentMode(store),
@@ -330,6 +348,7 @@ public func resolvedReadingStyle(
         readingGuide: getStoredReadingGuide(store),
         noteSpokenLabels: getStoredNoteSpokenLabels(store),
         noteVisualBox: getStoredNoteVisualBox(store),
+        atmosphere: getStoredAtmosphere(store),
         brightness: getStoredAppearanceAxes(store).brightness,
         traits: traits)
 }

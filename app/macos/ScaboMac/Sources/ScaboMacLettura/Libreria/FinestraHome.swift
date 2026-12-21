@@ -41,8 +41,11 @@ final class CellaLibro: NSTableCellView {
     }
     required init?(coder: NSCoder) { fatalError("non si usa") }
 
-    /// Il colore della scritta, dalla tavolozza.
+    /// Il colore della scritta, dalla tavolozza, e la sua misura, dal tema.
     var inchiostro: NSColor = .textColor { didSet { testo.textColor = inchiostro } }
+    var corpo: CGFloat = MisureMac().corpoElenco {
+        didSet { if corpo != oldValue { testo.font = .systemFont(ofSize: corpo, weight: .medium) } }
+    }
 
     private func aggiorna() {
         guard documento != nil else { testo.stringValue = ""; return }
@@ -235,6 +238,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         barra.displayMode = .iconOnly   // ogni pulsante ha già il suo nome scritto dentro: sotto si ripeteva, in grigio tenue
         w.toolbar = barra
         pila.mettiDecorazione()
+        pila.decorazione.onMotionChange = { [weak self] si in self?.quandoSiMuovono?(si) }
         pila.quandoSiDispone = { [weak self] in self?.aggiornaAspetto() }
         osservatoreAspetto = OsservatoreAspetto { [weak self] in self?.aggiornaAspetto() }
         libreria.quandoCambia.append { [weak self] in self?.ricarica() }
@@ -245,6 +249,9 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
     // MARK: L'aspetto (decisione 48)
 
     private var tavolozza: InterfacePalette?
+    private var misure = MisureMac()
+    /// Chiamata quando le decorazioni cominciano a muoversi o si fermano: l'app lo annota nel diario della diagnostica.
+    public var quandoSiMuovono: ((Bool) -> Void)?
 
     /// Porta colori e fondo decorato in pari con le scelte, col sistema e con la disposizione della finestra. Si può chiamare spesso:
     /// rifà solo ciò che è cambiato. Non tocca il fuoco né i dati della tabella.
@@ -260,6 +267,14 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
                 (riga as? RigaLibro)?.tavolozza = a.palette
                 (riga.view(atColumn: 0) as? CellaLibro).map { self?.colora($0) }
             }
+        }
+        // Un tema col testo grande ingrandisce anche l'elenco: cambiano solo le misure delle righe, non i dati né la riga scelta.
+        let m = AspettoMac.misure(libreria.prefs)
+        if misure != m {
+            misure = m
+            tabella.rowHeight = m.rigaElenco
+            for scritta in [vuota, avviso] { scritta.font = .systemFont(ofSize: m.corpoElenco, weight: .medium) }
+            tabella.enumerateAvailableRowViews { [weak self] riga, _ in (riga.view(atColumn: 0) as? CellaLibro).map { self?.colora($0) } }
         }
         // Si muove solo quando la Home è la finestra principale: accanto a un libro aperto sta ferma, e mentre si legge non si muove niente.
         // Ferma anche sotto un foglio, per esempio quello di un'elaborazione.
@@ -293,6 +308,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
 
     private func colora(_ cella: CellaLibro) {
         if let t = tavolozza { cella.inchiostro = AspettoMac.colore(t.text) }
+        cella.corpo = misure.corpoElenco
     }
 
     /// La finestra è comparsa, o lo schermo ha cambiato nitidezza: le decorazioni possono muoversi, o rifarsi alla scala giusta.

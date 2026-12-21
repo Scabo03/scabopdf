@@ -1,6 +1,6 @@
 //
 //  DecorationTests.swift
-//  ScaboAtmosphereTests — la scena e la resa dell'Elettrico, senza simulatore: le zone calme restano vuote, i livelli si distinguono,
+//  ScaboAtmosphereTests — le scene e la resa delle due atmosfere, senza simulatore: le zone calme restano vuote, i livelli si distinguono,
 //  la memoria è poca, il respiro è lento, la vista non esiste per l'accessibilità (decisione 48).
 //  Con `SCABO_FOTO_DECORAZIONI=<cartella>` scrive anche le fotografie della scena su ogni famiglia di sfondo.
 //
@@ -17,7 +17,8 @@ import XCTest
 @MainActor
 final class DecorationTests: XCTestCase {
 
-    private func appearance(_ family: PaletteFamily = .night, level: DecorationLevel = .full, reduceTransparency: Bool = false) -> ResolvedAppearance {
+    private func appearance(_ family: PaletteFamily = .night, _ atmosphere: Atmosphere = .elettrico, level: DecorationLevel = .full,
+                            reduceTransparency: Bool = false) -> ResolvedAppearance {
         let traits = SystemAppearanceTraits(isDark: family.isDark, reduceTransparency: reduceTransparency)
         let (source, preset): (AppearanceSource, ReadingPreset) = switch family {
         case .night: (.appTheme, .standard)
@@ -26,7 +27,7 @@ final class DecorationTests: XCTestCase {
         case .cream: (.appTheme, .comfort)
         case .calm: (.appTheme, .calma)
         }
-        return resolveAppearance(source: source, preset: preset, accent: .standard,
+        return resolveAppearance(atmosphere: atmosphere, source: source, preset: preset, accent: .standard,
                                  axes: AppearanceAxes(decorations: level, buttons: .filled, brightness: .balanced), traits: traits)
     }
 
@@ -42,15 +43,17 @@ final class DecorationTests: XCTestCase {
 
     /// Nemmeno un punto disegnato sotto le scritte e i comandi, né nel margine intorno: si guardano i pixel di ogni immagine.
     func test_zoneCalme_nemmenoUnPuntoDisegnato() throws {
-        for level in [DecorationLevel.full, .discrete] {
-            let calm = iPadCalm + [CGRect(x: 400, y: 560, width: 300, height: 90), CGRect(x: 1120, y: 300, width: 44, height: 44)]
-            let art = DecorationArtwork.make(request(appearance(level: level), calm: calm))
-            XCTAssertFalse(art.pieces.isEmpty)
-            let quiet = calm.map { $0.insetBy(dx: -DecorationRequest.calmMargin, dy: -DecorationRequest.calmMargin) }
-            for piece in art.pieces {
-                for image in [piece.rest, piece.light].compactMap({ $0 }) {
-                    for zone in quiet where zone.intersects(piece.frame) {
-                        XCTAssertEqual(try maximumAlpha(of: image, in: zone.intersection(piece.frame), frame: piece.frame), 0, "\(level) \(zone)")
+        for atmosphere in Atmosphere.allCases {
+            for level in [DecorationLevel.full, .discrete] {
+                let calm = iPadCalm + [CGRect(x: 400, y: 660, width: 300, height: 60), CGRect(x: 1120, y: 300, width: 44, height: 44)]
+                let art = DecorationArtwork.make(request(appearance(.night, atmosphere, level: level), calm: calm))
+                XCTAssertFalse(art.pieces.isEmpty)
+                let quiet = calm.map { $0.insetBy(dx: -DecorationRequest.calmMargin, dy: -DecorationRequest.calmMargin) }
+                for piece in art.pieces {
+                    for image in [piece.rest, piece.light].compactMap({ $0 }) {
+                        for zone in quiet where zone.intersects(piece.frame) {
+                            XCTAssertEqual(try maximumAlpha(of: image, in: zone.intersection(piece.frame), frame: piece.frame), 0, "\(atmosphere) \(level) \(zone)")
+                        }
                     }
                 }
             }
@@ -72,13 +75,43 @@ final class DecorationTests: XCTestCase {
         XCTAssertEqual(phone.veils.count, 1)
     }
 
-    /// Dove non c'è una zona calma l'alone resta tenue: anche senza il colore della pagina sopra, il testo avrebbe il suo contrasto.
-    func test_aloni_nonSpostanoIlContrastoDelTesto() {
-        for family in PaletteFamily.allCases {
-            let a = appearance(family)
-            for aura in request(a).drawing().auras {
-                let seen = WCAGContrast.mix(a.palette.page, a.palette.sparks[aura.tone], Double(aura.alpha))
-                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(a.palette.text, seen), 4.5, "\(family) tono \(aura.tone)")
+    /// Dove non c'è una zona calma aloni e veli restano tenui: composti tutti insieme, punto per punto, al massimo del respiro, lascerebbero
+    /// al testo 4,5 a 1 anche senza il colore della pagina sopra, con ogni luminosità. (Alle scritte secondarie no: per loro la zona calma
+    /// serve davvero, e `test_zoneCalme_coperteSopraGliAloni` prova che c'è.)
+    func test_aloniEVeli_nonSpostanoIlContrastoDelTesto() {
+        /// L'opacità lungo una sfumatura, dai suoi gradini.
+        func along(_ stops: [(CGFloat, CGFloat)], _ t: CGFloat) -> CGFloat {
+            for k in 1..<stops.count where t <= stops[k].0 {
+                let (a, b) = (stops[k - 1], stops[k])
+                return a.1 + (b.1 - a.1) * (t - a.0) / max(0.0001, b.0 - a.0)
+            }
+            return 0
+        }
+        for atmosphere in Atmosphere.allCases {
+            for family in PaletteFamily.allCases {
+                let a = appearance(family, atmosphere), scene = request(a).drawing(), sparks = a.palette.sparks
+                let columns = scene.pieces.flatMap(\.columns)
+                XCTAssertEqual(columns.isEmpty, atmosphere == .elettrico, "l'aurora è dell'Ambra")
+                let inks = TextBrightness.allCases.map { AtmospherePalettes.interface(atmosphere, family, brightness: $0).text }
+                var worst = Double.infinity
+                // I punti di una griglia, e i più accesi: il centro di ogni alone, il piede di ogni colonna.
+                let grid = stride(from: CGFloat(6), to: iPad.width, by: 24).flatMap { x in stride(from: CGFloat(6), to: iPad.height, by: 24).map { CGPoint(x: x, y: $0) } }
+                let peaks = scene.auras.map(\.center) + columns.map { CGPoint(x: $0.rect.midX, y: $0.rect.minY + $0.rect.height * 0.88) }
+                for p in grid + peaks {
+                    var seen = a.palette.page
+                    for aura in scene.auras {
+                        let d = hypot((p.x - aura.center.x) / (aura.radius * aura.stretch), (p.y - aura.center.y) / aura.radius)
+                        let alpha = aura.alpha * along(DecorationLayer.auraStops, d)
+                        if alpha > 0 { seen = WCAGContrast.mix(seen, sparks[aura.tone], Double(alpha)) }
+                    }
+                    for c in columns where c.rect.contains(p) {
+                        let alpha = Double(c.alpha * along(DecorationArtwork.curtainStops, (p.y - c.rect.minY) / c.rect.height))
+                        seen = WCAGContrast.mix(seen, WCAGContrast.mix(sparks[c.tone], sparks[c.towards], Double(c.blend)), alpha)
+                    }
+                    worst = min(worst, inks.map { WCAGContrast.ratio($0, seen) }.min() ?? 0)
+                }
+                print("RISULTATO testo_su_aloni_e_veli_\(atmosphere.rawValue)_\(family.rawValue) \(worst)")
+                XCTAssertGreaterThanOrEqual(worst, 4.5, "\(atmosphere) \(family)")
             }
         }
     }
@@ -114,51 +147,158 @@ final class DecorationTests: XCTestCase {
 
     /// Riduci trasparenza: restano i tratti, spariscono i veli.
     func test_riduciTrasparenza_nienteAloni() {
-        let d = request(appearance(reduceTransparency: true)).drawing()
-        XCTAssertTrue(d.auras.isEmpty)
-        XCTAssertTrue(d.pieces.allSatisfy { ($0.rest + $0.light).allSatisfy { $0.width < 2 } })
+        for atmosphere in Atmosphere.allCases {
+            let d = request(appearance(.night, atmosphere, reduceTransparency: true)).drawing()
+            XCTAssertTrue(d.auras.isEmpty)
+            XCTAssertTrue(d.pieces.allSatisfy { $0.role != .curtain }, "niente aurora")
+            // Un velo è largo e quasi trasparente: i nastri, larghi, sono pieni.
+            XCTAssertTrue(d.pieces.allSatisfy { ($0.rest + $0.light).allSatisfy { ($0.width > 0 && $0.width < 2) || $0.alpha > 0.7 } }, "\(atmosphere)")
+        }
     }
 
     func test_stessaRichiesta_stessaScena() {
-        func print_(_ d: DecorationDrawing) -> [String] { d.pieces.map { "\($0.frame) \($0.order) \($0.rest.map(\.path.boundingBoxOfPath))" } }
-        XCTAssertEqual(print_(request(appearance()).drawing()), print_(request(appearance()).drawing()))
+        func print_(_ d: DecorationDrawing) -> [String] { d.pieces.map { "\($0.frame) \($0.order) \($0.rest.map(\.path.boundingBoxOfPath)) \($0.columns.map(\.rect))" } }
+        for a in Atmosphere.allCases {
+            XCTAssertEqual(print_(request(appearance(.night, a)).drawing()), print_(request(appearance(.night, a)).drawing()))
+        }
     }
 
-    /// Schermate piccole, strette, col margine di un iPhone, e la riga fra due sezioni: nessuna misura rompe la scena.
+    // MARK: - L'Ambra
+
+    /// Nastri di blu e d'oro intrecciati, aurora, reticoli: tutti i toni della tavolozza al lavoro, e i due colori che si fronteggiano.
+    func test_ambra_blueOroInsieme() {
+        let scene = request(appearance(.night, .ambra)).drawing()
+        let strokes = scene.pieces.flatMap { $0.rest + $0.light }
+        XCTAssertEqual(Set(strokes.map(\.tone)), Set(0...5))
+        XCTAssertGreaterThan(strokes.filter { $0.width == 0 }.count, 200, "nastri a righe piene")
+        XCTAssertGreaterThanOrEqual(scene.pieces.filter { $0.role == .curtain }.count, 2, "l'aurora")
+        XCTAssertGreaterThan(scene.auras.count, 2, "le nebbie")
+        // Discreta: pochi segni sottili, senza nastri né veli né nebbie, e fermi (niente che respiri).
+        let discrete = request(appearance(.night, .ambra, level: .discrete)).drawing()
+        XCTAssertFalse(discrete.pieces.isEmpty)
+        XCTAssertTrue(discrete.auras.isEmpty)
+        XCTAssertTrue(discrete.pieces.allSatisfy { $0.light.isEmpty && $0.columns.isEmpty && $0.rest.allSatisfy { $0.width > 0 && $0.width < 1.3 } })
+    }
+
+    /// Agli incroci i due nastri si passano davanti a turno: il bordo dell'uno è dipinto dopo l'altro, e poi il contrario.
+    func test_ambra_iNastriSiIntrecciano() throws {
+        let braid = request(appearance(.night, .ambra), size: CGSize(width: 900, height: 26), calm: [], place: .divider).drawing()
+        XCTAssertGreaterThan(braid.pieces.count, 8)
+        XCTAssertEqual(braid.pieces.map(\.order), braid.pieces.map(\.order).sorted(), "la luce li percorre in ordine")
+        // L'ultima riga dipinta sta sul nastro di sopra. Poco prima dell'incrocio quel nastro è, a turno, quello alto o quello basso.
+        let sides = try braid.pieces.dropFirst(2).dropLast(2).map { piece -> Bool in
+            let top = try XCTUnwrap(piece.rest.last)
+            let left = top.path.boundingBoxOfPath
+            var first = CGPoint.zero
+            top.path.applyWithBlock { if $0.pointee.type == .moveToPoint { first = $0.pointee.points[0] } }
+            return first.y > left.midY
+        }
+        XCTAssertTrue(zip(sides, sides.dropFirst()).allSatisfy { $0 == $1 }, "di due pezzi vicini sta sopra il nastro che scende nello stesso verso")
+    }
+
+    /// Schermate piccole, strette, larghe, coi comandi in alto e con la barra delle schede in basso, coi margini stretti e con quelli di un
+    /// iPhone in orizzontale, e la riga fra due sezioni: nessuna misura rompe la scena.
     func test_ogniMisura() {
-        for size in [CGSize(width: 393, height: 852), CGSize(width: 852, height: 393), CGSize(width: 320, height: 480), CGSize(width: 1366, height: 1024),
-                     CGSize(width: 41, height: 9), .zero] {
-            for level in DecorationLevel.allCases {
-                let art = DecorationArtwork.make(request(appearance(level: level), size: size, calm: [CGRect(x: 0, y: 0, width: size.width, height: 60)],
-                                                         place: .backdrop(sideMargin: 16)))
-                let canvas = CGRect(origin: .zero, size: size).insetBy(dx: -1, dy: -1)
-                XCTAssertTrue(art.pieces.allSatisfy { canvas.contains($0.frame) }, "\(size)")
+        let sizes: [(CGFloat, CGFloat, margin: CGFloat, bottom: CGFloat)] = [
+            (393, 852, 16, 92), (852, 393, 78, 70), (320, 480, 16, 80), (1366, 1024, 20, 0), (375, 1194, 16, 0), (41, 9, 16, 0), (0, 0, 16, 0),
+            (460, 1300, 14, 0), (2560, 1300, 14, 0),   // una finestra del Mac alta e stretta, e una grande
+        ]
+        for (width, height, margin, bottom) in sizes {
+            let size = CGSize(width: width, height: height)
+            var calm = [CGRect(x: 0, y: 0, width: width, height: 60)]
+            if bottom > 0 { calm.append(CGRect(x: 0, y: height - bottom, width: width, height: bottom)) }
+            for atmosphere in Atmosphere.allCases {
+                for level in DecorationLevel.allCases {
+                    let r = request(appearance(.night, atmosphere, level: level), size: size, calm: calm, place: .backdrop(sideMargin: margin))
+                    let art = DecorationArtwork.make(r)
+                    let canvas = CGRect(origin: .zero, size: size).insetBy(dx: -1, dy: -1)
+                    XCTAssertTrue(art.pieces.allSatisfy { canvas.contains($0.frame) }, "\(atmosphere) \(size)")
+                    // Le eliche del margine stanno in quattordici punti, più lo spessore: nessun margine le allarga.
+                    guard atmosphere == .ambra, level == .full, width > 300 else { continue }
+                    let helices = r.drawing().pieces.filter { $0.role == .arc && $0.frame.maxX < margin + 6 && $0.frame.height > $0.frame.width }
+                    XCTAssertFalse(helices.isEmpty, "\(size)")
+                    XCTAssertTrue(helices.allSatisfy { $0.frame.width <= 24 }, "\(size): \(helices.map(\.frame.width))")
+                    // A destra, dove il sistema disegna l'indicatore di scorrimento, niente guide verticali.
+                    XCTAssertTrue(r.drawing().pieces.allSatisfy { $0.role != .arc || $0.frame.minX < width - margin || $0.frame.height < 60 }, "\(size)")
+                }
             }
         }
-        XCTAssertFalse(DecorationArtwork.make(request(appearance(), size: CGSize(width: 1140, height: 26), calm: [], place: .divider)).pieces.isEmpty)
+        for atmosphere in Atmosphere.allCases {
+            let line = request(appearance(.night, atmosphere), size: CGSize(width: 1140, height: 26), calm: [], place: .divider)
+            XCTAssertFalse(DecorationArtwork.make(line).pieces.isEmpty)
+        }
     }
 
     // MARK: - Il costo
 
-    /// La schermata intera dell'iPad di prova costa una ventina di megabyte e si disegna in fretta.
+    /// La schermata intera dell'iPad di prova costa una ventina di megabyte, e il disegno, che sta fuori dal filo principale, sul Mac di
+    /// sviluppo sta in una frazione di secondo. Il limite del tempo è largo apposta: scatta se il costo cambia di natura, non se il Mac è occupato.
     func test_costo_memoriaETempo() {
-        let r = request(appearance())
-        let start = CACurrentMediaTime()
-        let art = DecorationArtwork.make(r)
-        let ms = (CACurrentMediaTime() - start) * 1000
-        print("RISULTATO costo_decorazione {\"megabyte\": \(Double(art.byteCount) / 1_048_576), \"millisecondi\": \(ms), \"pezzi\": \(art.pieces.count)}")
-        XCTAssertLessThan(art.byteCount, 30 * 1_048_576)
+        for atmosphere in Atmosphere.allCases {
+            let r = request(appearance(.night, atmosphere))
+            let start = CACurrentMediaTime()
+            let art = DecorationArtwork.make(r)
+            let ms = (CACurrentMediaTime() - start) * 1000
+            print("RISULTATO costo_decorazione_\(atmosphere.rawValue) {\"megabyte\": \(Double(art.byteCount) / 1_048_576), \"millisecondi\": \(ms), \"pezzi\": \(art.pieces.count)}")
+            XCTAssertLessThan(art.byteCount, 30 * 1_048_576, "\(atmosphere)")
+            XCTAssertLessThan(ms, 1500, "\(atmosphere)")
+        }
+    }
+
+    /// Agli incroci dei nastri nessun segno a croce: nella stessa schermata il «+» è il simbolo di due comandi. Nessun tratto dell'Ambra è fatto
+    /// di segmenti corti, dritti e staccati, uno orizzontale e uno verticale.
+    func test_ambra_nienteSegniACroce() {
+        for size in [iPad, CGSize(width: 393, height: 852)] {
+            for s in request(appearance(.night, .ambra), size: size, calm: []).drawing().pieces.flatMap({ $0.rest + $0.light }) {
+                var from = CGPoint.zero, flat = false, upright = false, elements = 0
+                s.path.applyWithBlock { e in
+                    let p = e.pointee.points[0]
+                    switch e.pointee.type {
+                    case .moveToPoint: from = p
+                    case .addLineToPoint:
+                        elements += 1
+                        if abs(p.y - from.y) < 0.01, abs(p.x - from.x) > 4 { flat = true }
+                        if abs(p.x - from.x) < 0.01, abs(p.y - from.y) > 4 { upright = true }
+                        from = p
+                    default: break
+                    }
+                }
+                XCTAssertFalse(elements <= 4 && flat && upright, "un segno a croce in \(s.path.boundingBoxOfPath)")
+            }
+        }
     }
 
     // MARK: - Il respiro
 
     /// Ben sotto i tre lampi al secondo di WCAG 2.3.1, e mai spento del tutto.
     func test_respiro_lentoEMaiSpento() {
-        for (period, range) in [(ElectricBreath.lightPeriod, ElectricBreath.lightRange), (ElectricBreath.fieldPeriod, ElectricBreath.fieldRange),
-                                (ElectricBreath.auraPeriod, ElectricBreath.auraRange)] {
-            XCTAssertGreaterThanOrEqual(period, 10, "al più un giro ogni dieci secondi, cioè un cambio di verso ogni cinque")
-            XCTAssertGreaterThan(range.lowerBound, 0.2, "niente sparisce")
+        for atmosphere in Atmosphere.allCases {
+            let b = DecorationBreath.of(atmosphere)
+            for swing in [b.light, b.curtain, b.field, b.aura] {
+                XCTAssertGreaterThanOrEqual(swing.period, 10, "al più un giro ogni dieci secondi, cioè un cambio di verso ogni cinque")
+                XCTAssertGreaterThan(swing.range.lowerBound, 0.2, "niente sparisce")
+                XCTAssertEqual(swing.range.upperBound, 1)
+            }
         }
+        XCTAssertGreaterThan(DecorationBreath.of(.ambra).light.period, DecorationBreath.of(.elettrico).light.period, "l'Ambra è più lenta")
+    }
+
+    /// Cambiare atmosfera ricomincia il respiro coi tempi di quella nuova, dal punto di mezzo.
+    func test_respiro_atmosferaNuova_tempiNuovi() {
+        let layer = DecorationLayer()
+        layer.frame = CGRect(origin: .zero, size: iPad)
+        func periods() -> Set<CFTimeInterval> {
+            Set((layer.sublayers ?? []).flatMap { [$0] + ($0.sublayers ?? []) }.compactMap { $0.animation(forKey: "scabo.respiro")?.duration })
+        }
+        layer.show(DecorationArtwork.make(request(appearance(.night, .elettrico))))
+        layer.setBreathing(true)
+        let electric = DecorationBreath.of(.elettrico), amber = DecorationBreath.of(.ambra)
+        XCTAssertEqual(periods(), [electric.light.period, electric.field.period, electric.aura.period])
+        layer.show(DecorationArtwork.make(request(appearance(.night, .ambra))))
+        XCTAssertFalse(layer.isBreathing, "chi ospita la vista lo fa ripartire")
+        layer.setBreathing(true)
+        XCTAssertEqual(periods(), [amber.light.period, amber.curtain.period, amber.field.period, amber.aura.period])
+        XCTAssertEqual(layer.speed, 1)
     }
 
     func test_respiro_siFermaERiparte() {
@@ -245,14 +385,23 @@ final class DecorationTests: XCTestCase {
         guard let path = ProcessInfo.processInfo.environment["SCABO_FOTO_DECORAZIONI"] else {
             throw XCTSkip("le fotografie si scrivono solo con SCABO_FOTO_DECORAZIONI=<cartella>")
         }
-        for family in PaletteFamily.allCases {
+        // SCABO_FOTO_ATMOSFERA e SCABO_FOTO_FAMIGLIA: una sola, per guardare in fretta mentre si disegna.
+        let only = ProcessInfo.processInfo.environment
+        let backdrops: [(String, CGSize, [CGRect], DecorationPlace)] = [
+            ("ipad", iPad, iPadCalm, .backdrop(sideMargin: 20)),
+            ("iphone", CGSize(width: 393, height: 852), [CGRect(x: 0, y: 0, width: 393, height: 103), CGRect(x: 16, y: 107, width: 170, height: 44),
+                                                         CGRect(x: 0, y: 760, width: 393, height: 92)], .backdrop(sideMargin: 16)),
+            ("mac", CGSize(width: 720, height: 520), [CGRect(x: 0, y: 0, width: 720, height: 10)], .backdrop(sideMargin: 14)),
+            ("riga", CGSize(width: 820, height: 26), [], .divider),
+        ]
+        for (atmosphere, family) in Atmosphere.allCases.flatMap({ a in PaletteFamily.allCases.map { (a, $0) } })
+        where (only["SCABO_FOTO_ATMOSFERA"] ?? atmosphere.rawValue) == atmosphere.rawValue && (only["SCABO_FOTO_FAMIGLIA"] ?? family.rawValue) == family.rawValue {
             for level in [DecorationLevel.full, .discrete] {
-                for (name, size, calm) in [("ipad", iPad, iPadCalm), ("iphone", CGSize(width: 393, height: 852), [
-                    CGRect(x: 0, y: 0, width: 393, height: 103), CGRect(x: 16, y: 107, width: 170, height: 44), CGRect(x: 0, y: 760, width: 393, height: 92)])] {
-                    let a = appearance(family, level: level)
+                for (name, size, calm, place) in backdrops {
+                    let a = appearance(family, atmosphere, level: level)
                     let layer = DecorationLayer()
                     layer.frame = CGRect(origin: .zero, size: size)
-                    layer.show(DecorationArtwork.make(request(a, size: size, calm: calm, place: .backdrop(sideMargin: name == "ipad" ? 20 : 16))))
+                    layer.show(DecorationArtwork.make(request(a, size: size, calm: calm, place: place)))
                     let context = CGContext(data: nil, width: Int(size.width * 2), height: Int(size.height * 2), bitsPerComponent: 8, bytesPerRow: 0,
                                             space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
                     context.setFillColor(DecorationArtwork.color(a.palette.page))
@@ -268,7 +417,7 @@ final class DecorationTests: XCTestCase {
                     upright.translateBy(x: 0, y: CGFloat(context.height))
                     upright.scaleBy(x: 1, y: -1)
                     upright.draw(context.makeImage()!, in: CGRect(x: 0, y: 0, width: context.width, height: context.height))
-                    let url = URL(fileURLWithPath: path).appendingPathComponent("\(name)_\(family.rawValue)_\(level.rawValue).png")
+                    let url = URL(fileURLWithPath: path).appendingPathComponent("\(atmosphere.rawValue)_\(family.rawValue)_\(name)_\(level.rawValue).png")
                     let out = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)!
                     CGImageDestinationAddImage(out, upright.makeImage()!, nil)
                     XCTAssertTrue(CGImageDestinationFinalize(out))

@@ -26,6 +26,7 @@
 //                             lettura, i fermi del filo principale (sentinella dall'avvio), le fasi dell'apertura, i tasti arrivati
 //                             all'app e la finestra in primo piano, solo codici (i test e il laboratorio)
 //    --apri-primo             apre all'avvio il primo libro dell'elenco della Home (misure di tempi e memoria)
+//    --primo-avvio            la domanda del tema, come al primissimo avvio (con la libreria di prova)
 //    --raggio-finestra <n>    i figli finestrati con una finestra di 2n+1 elementi invece di 401 (prove d'orecchio e test da fuori)
 //    -ScaboMacProvaPannello   la prova del laboratorio sul pannello (giro del 2026-10-16), poi l'app si chiude
 //    La GUIDA con la voce (decisione 47, giro «tutorial guidato con voce», 14 dicembre 2026). Con uno qualunque degli argomenti
@@ -95,6 +96,9 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
     private var letture: [FinestraLettura] = []
     private var modelli: NSWindowController?
     private var impostazioni: FinestraImpostazioni?
+    /// La scelta del tema al primo avvio, finché è aperta (decisione 49).
+    private var primoAvvio: FinestraPrimoAvvio?
+    private var osservatoreTema: OsservatoreAspetto?
     private var pannello: PanelViewModel!
     private var officina: OfficinaViewModel!
     /// La lettura delle scansioni e la lettura migliore (giro «modelli e scansioni», 2026-11-18): tenuti vivi qui.
@@ -164,6 +168,11 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
         pannello = Self.makeModel()
         officina = OfficinaViewModel(announcer: VoiceOverAnnouncer())
         libreria = LibreriaMac(service: service)
+        // Prima di creare la Home, perché la sua finestra lascia nelle preferenze il segno che `eNuovo` cerca.
+        let nuovo = FinestraPrimoAvvio.eNuovo(service.prefs, libri: libreria.libri().count)
+        // Il tema dell'app (decisione 49), prima delle finestre, e a ogni scelta: vale anche per i menu, i fogli e i pannelli di sistema.
+        AspettoMac.applicaTema(service.prefs, a: NSApp)
+        osservatoreTema = OsservatoreAspetto { AspettoMac.applicaTema(service.prefs, a: NSApp) }
         // Un libro eliminato chiude la sua finestra di lettura, se è aperta.
         libreria.quandoElimina.append { [weak self] id in
             self?.letture.filter { $0.documentId == id }.forEach { $0.window?.close() }
@@ -196,12 +205,34 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
         officinaPronta = officina.$pronta.compactMap { $0 }.receive(on: DispatchQueue.main).sink { [weak self] r in
             MainActor.assumeIsolated { self?.letturaDallOfficina(r) }
         }
-        home.showWindow(nil)
-        home.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        // Le decorazioni della Home non esistono per l'accessibilità: quando si muovono e quando si fermano lo dice il diario.
+        home.quandoSiMuovono = { [weak self] si in
+            self?.diagnostica.diario?.registraFatto(-3, si ? "decorazioni:si-muovono" : "decorazioni:ferme")
+        }
         // I libri importati prima dell'impronta la ricevono in sottofondo, come sull'iPad.
         DocumentIdentity.fingerprintMissingDocumentsInBackground(service: service)
         preparaGuida()
+        // Il primo avvio (decisione 49): chi è nuovo sceglie il tema, come sull'iPad, e poi trova la Home; chi ha già l'app tiene quello
+        // che ha. Con gli argomenti di prova la domanda non compare, salvo con --primo-avvio.
+        if argomenti.contains("--primo-avvio") || (nuovo && !proposteDellaGuidaSospese) {
+            let f = FinestraPrimoAvvio(prefs: service.prefs) { [weak self] in
+                self?.primoAvvio = nil
+                self?.apriLaHome(service)
+            }
+            primoAvvio = f
+            f.mostra()
+            NSApp.activate(ignoringOtherApps: true)
+        } else {
+            if !nuovo { setStoredFirstOpenCompleted(service.prefs, true) }
+            apriLaHome(service)
+        }
+    }
+
+    /// La seconda metà dell'avvio: la Home sullo schermo, i file in arrivo, l'ultimo libro, la guida.
+    @MainActor private func apriLaHome(_ service: LibraryService) {
+        home.showWindow(nil)
+        home.window?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
         pronto = true
 
         if argomenti.contains("--libro-di-prova") {
@@ -281,9 +312,11 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
         MainActor.assumeIsolated { guida.ascolta() }
     }
 
-    /// «Torna alla guida» e «Ascolta la guida» valgono solo a guida in corso; le altre voci dell'app sempre.
+    /// «Torna alla guida» e «Ascolta la guida» valgono solo a guida in corso; le altre voci dell'app sempre, tranne mentre si sceglie il
+    /// tema al primo avvio: fino a «Continua» c'è solo quella finestra (e «Esci»).
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         MainActor.assumeIsolated {
+            guard primoAvvio == nil else { return false }
             if menuItem.action == #selector(tornaAllaGuida(_:)) || menuItem.action == #selector(ascoltaLaGuida(_:)) {
                 return guida?.attiva ?? false
             }
@@ -370,7 +403,7 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag { mostraHome(nil) }
+        if let primoAvvio { MainActor.assumeIsolated { primoAvvio.window?.makeKeyAndOrderFront(nil) } } else if !flag { mostraHome(nil) }
         return true
     }
 

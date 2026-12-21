@@ -37,6 +37,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if CommandLine.arguments.contains("-uiTestFreshStart") {
             setStoredFirstOpenCompleted(prefs, false)
             applyFollowSystem(prefs)                    // «Segui il sistema», decorazioni e pulsanti di partenza
+            setStoredAtmosphere(prefs, DEFAULT_ATMOSPHERE)
             setStoredSearchSettings(prefs, .standard)   // le scelte della ricerca di serie, ogni volta
         }
         if CommandLine.arguments.contains("-uiTestSeedReprocess")
@@ -50,6 +51,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             || UITestSeeding.macReadingSeeds.contains(where: CommandLine.arguments.contains) {
             setStoredFirstOpenCompleted(prefs, true)
             resetAppearanceAxes(prefs)                  // decorazioni, pulsanti e luminosità di partenza
+            setStoredAtmosphere(prefs, DEFAULT_ATMOSPHERE)
             setStoredSearchSettings(prefs, .standard)   // le scelte della ricerca di serie, ogni volta
             UITestSeeding.applyIfRequested()
         }

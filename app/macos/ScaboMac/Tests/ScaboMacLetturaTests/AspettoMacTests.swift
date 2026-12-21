@@ -312,11 +312,11 @@ final class AspettoMacTests: XCTestCase {
 
     // MARK: Le Impostazioni
 
-    func test_impostazioni_treScelte_conLeParoleDelliPad() throws {
+    func test_impostazioni_leScelte_conLeParoleDelliPad() throws {
         let p = InMemoryKeyValueStore()
         let w = FinestraImpostazioni(prefs: p)
-        XCTAssertEqual(w.aspetto.count, 3)
-        for (menu, domanda) in zip(w.aspetto, AppearanceWording.questions) {
+        XCTAssertEqual(w.aspetto.count, 4)
+        for (menu, domanda) in zip(w.aspetto, AppearanceWording.questions(in: p)) {
             XCTAssertEqual(menu.accessibilityLabel(), domanda.title)
             XCTAssertEqual(menu.itemTitles, domanda.options.map(\.name))
             XCTAssertEqual(menu.itemArray.map(\.subtitle), domanda.options.map(\.explanation))
@@ -326,11 +326,355 @@ final class AspettoMacTests: XCTestCase {
         var avvisi = 0
         let o = NotificationCenter.default.addObserver(forName: AspettoMac.cambiato, object: nil, queue: nil) { _ in avvisi += 1 }
         defer { NotificationCenter.default.removeObserver(o) }
-        w.aspetto[0].selectItem(at: 2)
-        w.cambiaAspetto(w.aspetto[0])
+        w.aspetto[1].selectItem(at: 2)
+        w.cambiaAspetto(w.aspetto[1])
         XCTAssertEqual(getStoredAppearanceAxes(p).decorations, .none)
         XCTAssertEqual(avvisi, 1)
         w.close()
+    }
+
+    /// Il tema, in cima all'aspetto: le parole dell'iPad (col nome del Mac), vale subito, porta le altre scelte al suo inizio e lascia
+    /// l'atmosfera; e l'atmosfera cambia ciò che si dice delle decorazioni piene.
+    func test_impostazioni_ilTema_eLAtmosfera() throws {
+        let p = InMemoryKeyValueStore()
+        let w = FinestraImpostazioni(prefs: p)
+        let temi = AppearanceThemes.all(device: "Mac")
+        XCTAssertEqual(w.tema.itemTitles, temi.map(\.title))
+        XCTAssertEqual(w.tema.itemArray.map(\.subtitle), temi.map(\.subtitle))
+        XCTAssertEqual(w.tema.accessibilityLabel(), "Tema")
+        XCTAssertTrue(temi[0].subtitle.contains("del tuo Mac"), temi[0].subtitle)
+        XCTAssertEqual(w.tema.indexOfSelectedItem, 0, "chi ha già l'app segue il sistema, come prima")
+        XCTAssertNil(p.getItem(PreferenceKeys.appearanceSource), "aprire le Impostazioni non scrive niente")
+        let piene = w.aspetto[1].item(at: 0)?.subtitle
+        w.aspetto[0].selectItem(at: 1)
+        w.cambiaAspetto(w.aspetto[0])
+        XCTAssertEqual(getStoredAtmosphere(p), .ambra)
+        XCTAssertNotEqual(w.aspetto[1].item(at: 0)?.subtitle, piene)
+        let calma = try XCTUnwrap(temi.firstIndex { $0.preset == .calma })
+        w.tema.selectItem(at: calma)
+        w.cambiaTema(w.tema)
+        XCTAssertEqual(getStoredAppearanceSource(p), .appTheme)
+        XCTAssertEqual(getStoredReadingPreset(p), .calma)
+        XCTAssertEqual(w.aspetto.map(\.indexOfSelectedItem), [1, 2, 1, 0], "Ambra resta; nessuna decorazione, solo contorno, attenuata")
+        // Richiudere il menu sul tema che c'è già non azzera le scelte fatte dopo.
+        w.aspetto[3].selectItem(at: 2)
+        w.cambiaAspetto(w.aspetto[3])
+        w.cambiaTema(w.tema)
+        XCTAssertEqual(getStoredAppearanceAxes(p).brightness, .maximum)
+        XCTAssertEqual(w.aspetto.map(\.indexOfSelectedItem), [1, 2, 1, 2])
+        w.close()
+    }
+
+    /// Il nome di una scelta sta accanto al suo menu, non dall'altra parte della finestra.
+    func test_impostazioni_ilNomeAccantoAlMenu() throws {
+        let w = FinestraImpostazioni(prefs: InMemoryKeyValueStore(), altezzaMassima: 2000)
+        let v = try XCTUnwrap(w.window?.contentView)
+        v.layoutSubtreeIfNeeded()
+        let scritte = discendenti(v).compactMap { $0 as? NSTextField }
+        var sinistre: Set<CGFloat> = []
+        for menu in [w.tema] + w.aspetto {
+            let nome = try XCTUnwrap(scritte.first { $0.stringValue == menu.accessibilityLabel() })
+            let a = nome.convert(nome.bounds, to: v), b = menu.convert(menu.bounds, to: v)
+            // La colonna è larga quanto il nome più lungo, «Luminosità del testo»: di più non serve.
+            XCTAssertLessThan(b.minX - (a.minX + nome.intrinsicContentSize.width), 130, nome.stringValue)
+            sinistre.insert(b.minX.rounded())
+        }
+        XCTAssertEqual(sinistre.count, 1, "i menu in colonna")
+        w.close()
+    }
+
+    /// Le scritte che VoiceOver incontra in una vista: gli elementi col ruolo di testo, dall'albero d'accessibilità.
+    private func scritteDiVoiceOver(_ e: Any) -> [String] {
+        guard let a = e as? NSAccessibilityProtocol else { return [] }
+        let mia = a.accessibilityRole() == .staticText && a.isAccessibilityElement() ? [a.accessibilityValue() as? String ?? ""] : []
+        return mia + (a.accessibilityChildren() ?? []).flatMap(scritteDiVoiceOver)
+    }
+
+    /// Il nome di ogni scelta dell'aspetto si sente una volta sola, dal suo menu: la scritta accanto è muta.
+    func test_impostazioni_iNomiDelleScelte_unaVoltaSola() throws {
+        let w = FinestraImpostazioni(prefs: InMemoryKeyValueStore(), altezzaMassima: 2000)
+        let scritte = scritteDiVoiceOver(try XCTUnwrap(w.window?.contentView))
+        for menu in [w.tema] + w.aspetto {
+            let nome = try XCTUnwrap(menu.accessibilityLabel())
+            XCTAssertFalse(nome.isEmpty)
+            XCTAssertFalse(scritte.contains(nome), nome)
+        }
+        XCTAssertTrue(scritte.contains("Aspetto"), "i titoli delle parti restano")
+        XCTAssertTrue(scritte.contains(Parole.impostazioniAspettoSpiegazione))
+        w.close()
+    }
+
+    // MARK: I temi (decisione 49)
+
+    /// Il tema decide il chiaro e lo scuro di tutta l'app; «Segui il sistema» li restituisce al sistema.
+    func test_tema_chiaroEScuroDiTuttaLApp() {
+        let app = NSApplication.shared, prima = app.appearance
+        defer { app.appearance = prima }
+        let p = InMemoryKeyValueStore()
+        for (preset, nome) in [(ReadingPreset.standard, NSAppearance.Name.darkAqua), (.comfort, .aqua), (.ipovisione, .darkAqua), (.calma, .darkAqua)] {
+            applyReadingPreset(p, preset)
+            AspettoMac.applicaTema(p, a: app)
+            XCTAssertEqual(app.appearance?.name, nome, "\(preset)")
+            XCTAssertEqual(app.appearance.map { AspettoMac.risolto(p, per: $0).isDark }, nome == .darkAqua, "\(preset): la tavolozza è d'accordo")
+        }
+        applyFollowSystem(p)
+        AspettoMac.applicaTema(p, a: app)
+        XCTAssertNil(app.appearance)
+        XCTAssertNil(AspettoMac.tema(p))
+        XCTAssertEqual(AspettoMac.misure(p), MisureMac(), "senza un tema le misure sono quelle di sempre")
+    }
+
+    /// Ogni tema mantiene ciò che promette, nel libro, senza cambiare una parola di ciò che si sente; e chi leggeva resta dov'era.
+    func test_lettura_neiTemi_promesseMantenute_stesseParole() throws {
+        let f = finestraDiLettura()
+        let w = try XCTUnwrap(f.window)
+        w.appearance = NSAppearance(named: .darkAqua)
+        w.setContentSize(NSSize(width: 700, height: 300))
+        w.contentView?.layoutSubtreeIfNeeded()
+        f.vista.aggiornaColori()
+        XCTAssertEqual(f.vista.altezzaRiga, 28)
+        f.vista.spostaFuoco(a: 9, origine: .tastiera)
+        let detto = (0..<f.vista.conteggio).map { f.vista.testoPronunciato($0) }
+        func applica(_ preset: ReadingPreset) {
+            applyReadingPreset(libreria.prefs, preset)
+            NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
+            f.vista.aggiornaColori()
+        }
+        func dallAlto(_ i: Int) -> CGFloat { f.vista.rettangolo(i).minY - f.vista.visibleRect.minY }
+        // Chi legge un elemento a metà della finestra lo ritrova alla stessa altezza, con le righe più alte o più basse.
+        f.vista.scroll(NSPoint(x: 0, y: f.vista.rettangolo(6).minY))
+        let altezza = dallAlto(9)
+        XCTAssertGreaterThan(altezza, 40)
+        applica(.comfort)
+        XCTAssertEqual(dallAlto(9), altezza, accuracy: 1)
+        applica(.standard)
+        XCTAssertEqual(dallAlto(9), altezza, accuracy: 1)
+        // Chi ha scorso lontano dal fuoco resta sulle righe che guardava.
+        f.vista.spostaFuoco(a: 17, origine: .tastiera)
+        f.vista.scroll(.zero)
+        applica(.ipovisione)
+        XCTAssertEqual(f.vista.visibleRect.minY, 0, accuracy: 1)
+        XCTAssertEqual(f.vista.fuoco, 17)
+        applica(.standard)
+        f.vista.spostaFuoco(a: 9, origine: .tastiera)
+        for preset in ReadingPreset.allCases {
+            applica(preset)
+            let c = f.vista.colori, nome = "\(preset)"
+            XCTAssertEqual((0..<f.vista.conteggio).map { f.vista.testoPronunciato($0) }, detto, nome)
+            XCTAssertEqual(f.vista.frame.height, CGFloat(f.vista.conteggio) * f.vista.altezzaRiga, accuracy: 0.5, nome)
+            XCTAssertEqual(f.vista.fuoco, 9, nome)
+            XCTAssertTrue(f.vista.visibleRect.contains(f.vista.rettangolo(9).insetBy(dx: 2, dy: 1)), "\(nome): l'elemento in lettura resta in vista")
+            switch preset {
+            case .standard: XCTAssertEqual(c.misure, MisureMac(), nome)
+            case .comfort: XCTAssertGreaterThan(c.misure.rigaLibro, 28, "più spazio fra le righe")
+            case .ipovisione:
+                XCTAssertGreaterThanOrEqual(c.misure.corpoLibro, 24, "testo molto grande")
+                XCTAssertTrue(c.misure.separatori, "elementi ben distinti")
+            case .calma:
+                XCTAssertLessThan(c.fuoriDalFuoco, 1, "un elemento alla volta")
+                XCTAssertEqual(c.titoli, c.testo, "accenti spenti")
+            }
+        }
+        f.close()
+    }
+
+    /// Nel tema «Calma» il testo attenuato si vede attenuato, e tiene comunque il contrasto minimo sulla pagina.
+    func test_lettura_calma_attenuatoMaLeggibile() throws {
+        for atmosfera in Atmosphere.allCases {
+            let p = InMemoryKeyValueStore()
+            setStoredAtmosphere(p, atmosfera)
+            applyReadingPreset(p, .calma)
+            let scuro = try XCTUnwrap(NSAppearance(named: .darkAqua))
+            let c = AspettoMac.lettura(p, per: scuro), stile = resolvedReadingStyle(p, traits: AspettoMac.tratti(scuro))
+            let visto = WCAGContrast.mix(stile.colors.background, stile.colors.textPrimary, Double(c.fuoriDalFuoco))
+            XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(visto, stile.colors.background), 4.5, "\(atmosfera)")
+        }
+    }
+
+    /// Lo stesso, sul disegno: la riga che si legge è piena e le altre attenuate; chi scorre lontano col trackpad trova tutto pieno, e
+    /// tornando ritrova l'attenuazione. La barra del fuoco sta nella zona che si ridisegna quando il fuoco si sposta.
+    func test_lettura_calma_attenuaSoloAccantoAlFuoco() throws {
+        applyReadingPreset(libreria.prefs, .calma)
+        let f = finestraDiLettura(), v = f.vista
+        let w = try XCTUnwrap(f.window)
+        w.appearance = NSAppearance(named: .darkAqua)
+        w.setContentSize(NSSize(width: 700, height: 160))
+        w.contentView?.layoutSubtreeIfNeeded()
+        v.aggiornaColori()
+        /// Quanto stacca dal fondo il punto più chiaro della riga, a destra della barra del fuoco.
+        func stacco(_ i: Int) throws -> Double {
+            let zona = v.rettangolo(i).insetBy(dx: 4, dy: 2)
+            let rep = try XCTUnwrap(v.bitmapImageRepForCachingDisplay(in: zona))
+            v.cacheDisplay(in: zona, to: rep)
+            var piu = 1.0
+            let fondo = esa(v.colori.fondo)
+            for y in 0..<rep.pixelsHigh { for x in stride(from: 0, to: min(rep.pixelsWide, 400), by: 1) {
+                if let c = rep.colorAt(x: x, y: y) { piu = max(piu, WCAGContrast.ratio(esa(c), fondo)) }
+            } }
+            return piu
+        }
+        v.spostaFuoco(a: 1, origine: .tastiera)
+        XCTAssertTrue(v.attenua && v.attenuata)
+        let pieno = try stacco(1), attenuato = try stacco(2)
+        XCTAssertLessThan(attenuato, pieno * 0.8)
+        XCTAssertGreaterThanOrEqual(attenuato, 4.4)
+        // Lontano dal fuoco il testo è tutto pieno.
+        v.scroll(NSPoint(x: 0, y: v.rettangolo(12).minY))
+        XCTAssertEqual(v.fuoco, 1)
+        XCTAssertFalse(v.attenua)
+        XCTAssertFalse(v.attenuata, "lo scorrimento lo dice al disegno")
+        XCTAssertGreaterThan(try stacco(12), pieno * 0.9)
+        v.scroll(.zero)
+        XCTAssertTrue(v.attenuata)
+        XCTAssertLessThan(try stacco(2), pieno * 0.8)
+        for i in [0, 5] { XCTAssertTrue(v.rigaIntera(i).contains(NSRect(x: 2, y: v.rettangolo(i).minY + 3, width: 5, height: 20)), "la barra del fuoco") }
+        f.close()
+    }
+
+    /// Col testo grande l'elenco dei libri e i pulsanti crescono, e tornano com'erano.
+    func test_home_colTestoGrande() throws {
+        let h = home(libri: ["Libro di prova"])
+        let tabella = try XCTUnwrap(discendenti(h.pila).compactMap { $0 as? NSTableView }.first)
+        // Il pulsante vero della barra, nella finestra già aperta.
+        let voci = try XCTUnwrap(h.window?.toolbar?.items)
+        let b = try XCTUnwrap(voci.compactMap { $0.view as? PulsanteScabo }.first), prima = b.intrinsicContentSize
+        XCTAssertEqual(tabella.rowHeight, 52)
+        let detta = libreria.rigaDelLibro(try XCTUnwrap(libreria.libri().first))
+        applyReadingPreset(libreria.prefs, .ipovisione)
+        NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
+        aspetta(2) { tabella.rowHeight != 52 }
+        XCTAssertGreaterThan(tabella.rowHeight, 60)
+        XCTAssertGreaterThan(b.intrinsicContentSize.height, prima.height)
+        XCTAssertGreaterThan(b.intrinsicContentSize.width, prima.width)
+        let cella = try XCTUnwrap(tabella.view(atColumn: 0, row: 0, makeIfNecessary: true) as? CellaLibro)
+        XCTAssertEqual(cella.accessibilityValue() as? String, detta)
+        XCTAssertGreaterThan(try XCTUnwrap(cella.textField?.font).pointSize, 20)
+        applyFollowSystem(libreria.prefs)
+        NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
+        aspetta(2) { tabella.rowHeight == 52 }
+        XCTAssertEqual(tabella.rowHeight, 52)
+        XCTAssertEqual(b.intrinsicContentSize, prima)
+    }
+
+    // MARK: Il primo avvio (decisione 49)
+
+    /// La domanda è solo per chi è nuovo: basta un segno qualsiasi di una versione di prima, e non compare.
+    func test_primoAvvio_soloPerChiENuovo() {
+        let nessuno: (String) -> Bool = { _ in false }
+        XCTAssertTrue(FinestraPrimoAvvio.eNuovo(InMemoryKeyValueStore(), libri: 0, segno: nessuno))
+        XCTAssertFalse(FinestraPrimoAvvio.eNuovo(InMemoryKeyValueStore(), libri: 1, segno: nessuno), "ha già un libro")
+        XCTAssertFalse(FinestraPrimoAvvio.eNuovo(InMemoryKeyValueStore(), libri: 0, segno: { $0 == "NSWindow Frame home" }), "ha già aperto l'app")
+        for (chiave, valore) in [(GuidaMac.Chiavi.proposta, "1"), (PreferenceKeys.granularityLevel, "fine"), (PreferenceKeys.decorationLevel, "none"),
+                                 (PreferenceKeys.firstOpenCompleted, "1")] {
+            XCTAssertFalse(FinestraPrimoAvvio.eNuovo(InMemoryKeyValueStore([chiave: valore]), libri: 0, segno: nessuno), chiave)
+        }
+        // Uscito a metà: la finestra della Home può aver lasciato il suo segno, e un tema può essere già provato. La domanda torna.
+        let aMeta = InMemoryKeyValueStore([FinestraPrimoAvvio.chiaveInCorso: "1", PreferenceKeys.appearanceSource: "appTheme"])
+        XCTAssertTrue(FinestraPrimoAvvio.eNuovo(aMeta, libri: 0, segno: { _ in true }))
+        setStoredFirstOpenCompleted(aMeta, true)
+        XCTAssertFalse(FinestraPrimoAvvio.eNuovo(aMeta, libri: 0, segno: nessuno))
+    }
+
+    /// Cinque temi con le parole dell'iPad, dette per intero; si parte da «Segui il sistema»; una scelta vale subito; «Continua» finisce una
+    /// volta sola.
+    func test_primoAvvio_sceglieEContinua() throws {
+        let p = InMemoryKeyValueStore()
+        var finite = 0
+        let f = FinestraPrimoAvvio(prefs: p) { finite += 1 }
+        let w = try XCTUnwrap(f.window)
+        XCTAssertFalse(w.styleMask.contains(.closable), "una scelta si fa, come sull'iPad")
+        XCTAssertEqual(w.title, "Come vuoi leggere?")
+        let temi = AppearanceThemes.all(device: "Mac")
+        XCTAssertEqual(f.scelte.map { $0.accessibilityLabel() }, temi.map(\.spoken))
+        XCTAssertEqual(f.scelte.map(\.state), [.on, .off, .off, .off, .off])
+        XCTAssertTrue(w.initialFirstResponder === f.scelte[0])
+        XCTAssertEqual(f.continua.keyEquivalent, "\r")
+        // Ogni scritta che non sia già detta da un pulsante la trova VoiceOver, una volta sola.
+        XCTAssertEqual(scritteDiVoiceOver(try XCTUnwrap(w.contentView)), [AppearanceThemes.chooserIntro, Parole.primoAvvioDopo])
+        let k = try XCTUnwrap(temi.firstIndex { $0.preset == .comfort })
+        f.scegli(f.scelte[k])
+        XCTAssertEqual(getStoredReadingPreset(p), .comfort)
+        XCTAssertEqual(f.scelte.map(\.state).filter { $0 == .on }.count, 1)
+        XCTAssertFalse(getStoredFirstOpenCompleted(p), "finché non si preme «Continua»")
+        f.conferma(nil)
+        f.conferma(nil)
+        XCTAssertTrue(getStoredFirstOpenCompleted(p))
+        XCTAssertEqual(finite, 1)
+        XCTAssertFalse(FinestraPrimoAvvio.eNuovo(p, libri: 0, segno: { _ in false }))
+    }
+
+    /// Le finestre vestite dalla tavolozza: ogni scritta tiene il suo contrasto sul fondo, in ogni tema e in ogni atmosfera.
+    func test_finestreVestite_contrastoInOgniTema() throws {
+        for atmosfera in Atmosphere.allCases {
+            for tema in AppearanceThemes.all(device: "Mac") {
+                for scuro in [true, false] {
+                    let p = InMemoryKeyValueStore()
+                    setStoredAtmosphere(p, atmosfera)
+                    AppearanceThemes.apply(tema, to: p)
+                    let finestre = [FinestraImpostazioni(prefs: p, altezzaMassima: 2000).window!, FinestraPrimoAvvio(prefs: p) {}.window!]
+                    for w in finestre {
+                        w.appearance = NSAppearance(named: scuro ? .darkAqua : .aqua)
+                        NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
+                        let soglia = AspettoMac.risolto(p, per: w.effectiveAppearance).family == .black ? 7.0 : 4.5
+                        for t in discendenti(w.contentView!).compactMap({ $0 as? NSTextField }) {
+                            let c = WCAGContrast.ratio(esa(try XCTUnwrap(t.textColor)), esa(w.backgroundColor))
+                            XCTAssertGreaterThanOrEqual(c, soglia, "\(atmosfera) \(tema.title) scuro \(scuro): \(t.stringValue.prefix(30))")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Il chiaro e lo scuro del sistema che cambiano a finestra aperta, senza nessun altro avviso: Impostazioni, primo avvio e guida se ne
+    /// accorgono da sole.
+    func test_finestreVestite_seguonoIlChiaroEScuroDelSistema() throws {
+        let p = InMemoryKeyValueStore()
+        let i = FinestraImpostazioni(prefs: p, altezzaMassima: 2000), a = FinestraPrimoAvvio(prefs: p) {}
+        for w in [i.window!, a.window!] {
+            for scuro in [false, true, false] {
+                let aspetto = try XCTUnwrap(NSAppearance(named: scuro ? .darkAqua : .aqua))
+                w.appearance = aspetto
+                let atteso = AspettoMac.risolto(p, per: aspetto).palette.page
+                aspetta(2) { esa(w.backgroundColor) == atteso }
+                XCTAssertEqual(esa(w.backgroundColor), atteso, "\(w.title) scuro \(scuro)")
+            }
+        }
+        i.close(); a.close()
+    }
+
+    private func esa(_ c: NSColor) -> String {
+        let s = c.usingColorSpace(.sRGB)!
+        return String(format: "#%02X%02X%02X", Int(round(s.redComponent * 255)), Int(round(s.greenComponent * 255)), Int(round(s.blueComponent * 255)))
+    }
+
+    /// Le Impostazioni stanno per intero sullo schermo del Mac del maintainer (740 punti liberi fra la barra dei menu e il Dock, meno la
+    /// barra del titolo), senza scorrere: per VoiceOver la finestra resta fatta come sempre.
+    func test_impostazioni_stannoSuUnPortatile() throws {
+        for tema in AppearanceThemes.all(device: "Mac") {
+            let p = InMemoryKeyValueStore()
+            AppearanceThemes.apply(tema, to: p)
+            let w = FinestraImpostazioni(prefs: p, altezzaMassima: 2000)
+            let alta = try XCTUnwrap(w.window?.contentView).fittingSize.height
+            print("RISULTATO impostazioni_altezza {\"tema\": \"\(tema.title)\", \"punti\": \(alta), \"schermo\": \(NSScreen.main?.visibleFrame.height ?? 0)}")
+            XCTAssertLessThanOrEqual(alta, 702, tema.title)
+            w.close()
+        }
+    }
+
+    /// Il primo avvio su uno schermo basso: il contenuto scorre, e «Continua» si raggiunge anche col solo mouse.
+    func test_primoAvvio_suUnoSchermoBasso_scorre() throws {
+        let p = InMemoryKeyValueStore()
+        let alta = FinestraPrimoAvvio(prefs: p, altezzaMassima: 2000) {}, bassa = FinestraPrimoAvvio(prefs: p, altezzaMassima: 400) {}
+        XCTAssertFalse(alta.window?.contentView is NSScrollView)
+        let area = try XCTUnwrap(bassa.window?.contentView as? NSScrollView)
+        area.layoutSubtreeIfNeeded()
+        XCTAssertEqual(area.frame.height, 400, accuracy: 1)
+        XCTAssertEqual(area.contentView.bounds.minY, 0, "si comincia dalla domanda")
+        XCTAssertEqual(try XCTUnwrap(area.documentView).frame.height, try XCTUnwrap(alta.window?.contentView).fittingSize.height, accuracy: 2)
+        XCTAssertTrue(bassa.window!.makeFirstResponder(bassa.continua))
+        XCTAssertTrue(area.contentView.bounds.contains(bassa.continua.convert(bassa.continua.bounds, to: area.contentView)))
+        alta.close(); bassa.close()
     }
 
     /// Su uno schermo alto la finestra è fatta come sempre; su uno basso il contenuto scorre e non resta fuori niente. Per VoiceOver gli
@@ -357,6 +701,43 @@ final class AspettoMacTests: XCTestCase {
     }
 
     // MARK: Le fotografie
+
+    /// Ogni tema in ogni atmosfera: la finestra principale coi libri, un libro aperto, le Impostazioni e il primo avvio.
+    func test_fotografieDeiTemi() throws {
+        guard ProcessInfo.processInfo.environment["SCABO_FOTO_MAC"] != nil else { throw XCTSkip("a richiesta: SCABO_FOTO_MAC=<cartella>") }
+        for nome in ["Libro di prova uno", "Libro di prova due", "Libro di prova tre"] {
+            libreria.service.store.addDocument(title: nome, sourceFileName: "prova.pdf", sourcePageCount: 3)
+        }
+        func scatta(_ w: NSWindow?, _ nome: String) throws {
+            w?.contentView?.superview?.layoutSubtreeIfNeeded()
+            try fotografa(try XCTUnwrap(w?.contentView?.superview), nome)
+        }
+        for atmosfera in Atmosphere.allCases {
+            setStoredAtmosphere(libreria.prefs, atmosfera)
+            for (k, tema) in AppearanceThemes.all(device: "Mac").enumerated() {
+                AppearanceThemes.apply(tema, to: libreria.prefs)
+                for scuro in k == 0 ? [true, false] : [k != 2] {
+                    let segno = "\(atmosfera.rawValue)_\(["sistema", "standard", "comfort", "ipovisione", "calma"][k])_\(scuro ? "scuro" : "chiaro")"
+                    let h = home(scuro: scuro)
+                    if getStoredAppearanceAxes(libreria.prefs).decorations != .none { aspetta { h.pila.decorazione.decoration.artwork != nil } }
+                    try scatta(h.window, "home_\(segno)")
+                    let f = finestraDiLettura()
+                    f.window?.appearance = NSAppearance(named: scuro ? .darkAqua : .aqua)
+                    f.vista.aggiornaColori()
+                    f.vista.spostaFuoco(a: 3, origine: .tastiera)
+                    try scatta(f.window, "lettura_\(segno)")
+                    f.close()
+                    libreria.libri().filter { $0.title == "Libro di prova" }.forEach { libreria.service.store.deleteDocumentFromArchive(id: $0.id) }
+                    let i = FinestraImpostazioni(prefs: libreria.prefs, altezzaMassima: 2000), a = FinestraPrimoAvvio(prefs: libreria.prefs) {}
+                    for (w, nome) in [(i.window, "impostazioni"), (a.window, "primoavvio")] {
+                        w?.appearance = NSAppearance(named: scuro ? .darkAqua : .aqua)
+                        NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
+                        try scatta(w, "\(nome)_\(segno)")
+                    }
+                }
+            }
+        }
+    }
 
     func test_fotografie() throws {
         guard ProcessInfo.processInfo.environment["SCABO_FOTO_MAC"] != nil else { throw XCTSkip("a richiesta: SCABO_FOTO_MAC=<cartella>") }

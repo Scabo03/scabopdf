@@ -15,6 +15,7 @@
 //
 
 import UIKit
+import ScaboChain
 import ScaboCore
 
 final class FirstOpenThemeChooserViewController: UIViewController,
@@ -35,7 +36,7 @@ final class FirstOpenThemeChooserViewController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Come vuoi leggere?"
+        title = AppearanceThemes.chooserTitle
         view.backgroundColor = .scaboPage
         navigationController?.navigationBar.prefersLargeTitles = true
         // Nessun pulsante di chiusura: la scelta è obbligatoria (una qualsiasi va bene).
@@ -69,12 +70,12 @@ final class FirstOpenThemeChooserViewController: UIViewController,
     }
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        "Scegli come preferisci leggere. Ogni opzione è descritta: scegli quella che ti somiglia."
+        AppearanceThemes.chooserIntro
     }
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         "Potrai cambiare in ogni momento dalle Impostazioni, alla voce «Aspetto della lettura». "
-            + "L'app non affida mai un'informazione al solo colore."
+            + AppearanceThemes.neverColourAlone
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -91,7 +92,7 @@ final class FirstOpenThemeChooserViewController: UIViewController,
         cell.accessoryType = .disclosureIndicator
         cell.accessibilityTraits = .button
         // Etichetta parlata = titolo + descrizione: comprensibile senza vedere i colori.
-        cell.accessibilityLabel = "\(option.title). \(option.subtitle)"
+        cell.accessibilityLabel = option.spoken
         cell.accessibilityHint = "Tocca due volte per scegliere questo tema"
         return cell
     }

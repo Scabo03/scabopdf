@@ -40,9 +40,14 @@ final class AtmospherePhotoUITests: XCTestCase {
         ["-@scabopdf/reading/appearanceSource", "appTheme", "-@scabopdf/reading/preset", p]
     }
 
+    /// `TEST_RUNNER_SCABO_FOTO_ATMOSFERA`: «elettrico» o «ambra»; senza, quella di serie.
+    private var atmosphere: [String] {
+        ProcessInfo.processInfo.environment["SCABO_FOTO_ATMOSFERA"].map { ["-@scabopdf/appearance/atmosphere", $0] } ?? []
+    }
+
     private func launch(_ look: Look, seed: String) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = [seed, "-scabo.guida.proposta", "1"] + look.arguments
+        app.launchArguments = [seed, "-scabo.guida.proposta", "1"] + atmosphere + look.arguments
         app.launch()
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
         return app

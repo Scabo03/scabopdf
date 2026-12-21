@@ -8,7 +8,8 @@
 //  Dal giro «ScaboPDF per Mac su TestFlight» (2026-11-12), in fondo, «Per chi sviluppa ScaboPDF»: la scelta che mostra il menu
 //  «Diagnostica» (spenta se nessuno l'ha accesa; su una chiave del Mac, `PreferenzeDiagnostica`).
 //  Dal 20 dicembre 2026 (decisione 48), dopo le note, «Aspetto»: decorazioni, pulsanti e luminosità del testo, con le parole e le
-//  chiavi dell'iPad. Le voci di prima restano dove erano, nello stesso ordine.
+//  chiavi dell'iPad; dal 21 dicembre (decisione 49), sopra di loro, il tema e l'atmosfera, nell'ordine dell'iPad. Le voci di prima restano
+//  dove erano, nello stesso ordine.
 //
 import AppKit
 import ScaboChain
@@ -27,15 +28,21 @@ public final class FinestraImpostazioni: NSWindowController {
     /// «Apri la guida di ScaboPDF» (decisione 47): l'app avvia la guida.
     public var quandoApreLaGuida: (() -> Void)?
     let guida: PulsanteScabo
-    /// Le tre scelte dell'aspetto (decisione 48), nell'ordine di `AppearanceWording.questions`.
+    /// Il tema (decisione 49), coi nomi e le descrizioni dell'iPad.
+    let tema = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let temi = AppearanceThemes.all(device: "Mac")
+    /// Le scelte dell'aspetto (decisioni 48 e 49), nell'ordine di `AppearanceWording.questions`: atmosfera, decorazioni, pulsanti, luminosità.
     private(set) var aspetto: [NSPopUpButton] = []
+    private var osservatore: OsservatoreAspetto?
+
+    /// La finestra è larga quanto basta perché, con le voci nuove, tutto stia sullo schermo di un portatile senza scorrere.
+    private static let larghezza: CGFloat = 760, larghezzaTesti: CGFloat = 716
 
     /// `altezzaMassima`: quanto può essere alto il contenuto (le prove); di serie lo dice lo schermo.
     public init(prefs: KeyValueStore, altezzaMassima: CGFloat? = nil) {
         self.prefs = prefs
-        self.altezzaMassima = altezzaMassima
         guida = PulsanteScabo(titolo: Parole.impostazioniGuidaApri, prefs: prefs)
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 360), styleMask: [.titled, .closable],
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Self.larghezza, height: 360), styleMask: [.titled, .closable],
                          backing: .buffered, defer: false)
         w.title = Parole.impostazioni
         w.setAccessibilityIdentifier("impostazioni.finestra")
@@ -56,43 +63,49 @@ public final class FinestraImpostazioni: NSWindowController {
             viste.append(b)
         }
         let spiegazione = NSTextField(wrappingLabelWithString: ReadingSettingsWording.granularityFooter + " " + Parole.granularitaQuandoVale)
-        spiegazione.preferredMaxLayoutWidth = 470
+        spiegazione.preferredMaxLayoutWidth = Self.larghezzaTesti
         viste.append(spiegazione)
         note.target = self
         note.action = #selector(cambiaNote(_:))
         note.state = PreferenzeLettura.noteAVoce(prefs) ? .on : .off
         note.setAccessibilityIdentifier("impostazioni.noteAVoce")
         let spiegazioneNote = NSTextField(wrappingLabelWithString: Parole.noteAVoceSpiegazione)
-        spiegazioneNote.preferredMaxLayoutWidth = 470
+        spiegazioneNote.preferredMaxLayoutWidth = Self.larghezzaTesti
         viste += [note, spiegazioneNote]
-        // L'aspetto (decisione 48): tre menu, così la finestra resta entro lo schermo di un portatile. Ogni voce del menu ha sotto la
+        // L'aspetto (decisioni 48 e 49): menu, così la finestra resta entro lo schermo di un portatile. Ogni voce del menu ha sotto la
         // sua spiegazione, che VoiceOver dice; il nome della domanda sta sul menu, e la scritta accanto non si ripete.
         let titoloAspetto = NSTextField(labelWithString: Parole.impostazioniAspetto)
         titoloAspetto.font = .boldSystemFont(ofSize: 13)
         titoloAspetto.setAccessibilityRole(.staticText)
-        let righe = AppearanceWording.questions.map { domanda -> [NSView] in
-            let scritta = NSTextField(labelWithString: domanda.title)
-            scritta.setAccessibilityElement(false)
-            let menu = NSPopUpButton(frame: .zero, pullsDown: false)
-            for scelta in domanda.options {
-                menu.addItem(withTitle: scelta.name)
-                menu.lastItem?.subtitle = scelta.explanation
-            }
-            menu.selectItem(at: domanda.selectedIndex(in: prefs))
+        func riga(_ nome: String, _ menu: NSPopUpButton, _ azione: Selector, _ identificatore: String) -> [NSView] {
+            let scritta = NSTextField(labelWithString: nome)
+            scritta.muta()
             menu.target = self
-            menu.action = #selector(cambiaAspetto(_:))
-            menu.setAccessibilityLabel(domanda.title)
-            menu.setAccessibilityIdentifier("impostazioni.aspetto.\(domanda.axis.rawValue)")
-            aspetto.append(menu)
+            menu.action = azione
+            menu.setAccessibilityLabel(nome)
+            menu.setAccessibilityIdentifier("impostazioni.\(identificatore)")
             return [scritta, menu]
+        }
+        for t in temi {
+            tema.addItem(withTitle: t.title)
+            tema.lastItem?.subtitle = t.subtitle
+        }
+        var righe = [riga(Parole.impostazioniTema, tema, #selector(cambiaTema(_:)), "tema")]
+        for domanda in AppearanceWording.questions(in: prefs) {
+            let menu = NSPopUpButton(frame: .zero, pullsDown: false)
+            for scelta in domanda.options { menu.addItem(withTitle: scelta.name) }
+            aspetto.append(menu)
+            righe.append(riga(domanda.title, menu, #selector(cambiaAspetto(_:)), "aspetto.\(domanda.axis.rawValue)"))
         }
         let griglia = NSGridView(views: righe)
         griglia.rowSpacing = 8
         griglia.columnSpacing = 12
         griglia.column(at: 1).xPlacement = .fill
         griglia.rowAlignment = .firstBaseline
+        // Larga quanto serve: con lo spazio della finestra fra il nome e il suo menu, chi ingrandisce lo schermo non li vedrebbe insieme.
+        griglia.setContentHuggingPriority(.required, for: .horizontal)
         let spiegazioneAspetto = NSTextField(wrappingLabelWithString: Parole.impostazioniAspettoSpiegazione)
-        spiegazioneAspetto.preferredMaxLayoutWidth = 470
+        spiegazioneAspetto.preferredMaxLayoutWidth = Self.larghezzaTesti
         viste += [titoloAspetto, griglia, spiegazioneAspetto]
         // La guida con la voce (decisione 47): si riapre da qui o dal menu «Aiuto».
         let titoloGuida = NSTextField(labelWithString: Parole.impostazioniGuida)
@@ -102,7 +115,7 @@ public final class FinestraImpostazioni: NSWindowController {
         guida.action = #selector(apriGuida(_:))
         guida.setAccessibilityIdentifier("impostazioni.guida")
         let spiegazioneGuida = NSTextField(wrappingLabelWithString: Parole.impostazioniGuidaSpiegazione)
-        spiegazioneGuida.preferredMaxLayoutWidth = 470
+        spiegazioneGuida.preferredMaxLayoutWidth = Self.larghezzaTesti
         viste += [titoloGuida, guida, spiegazioneGuida]
         let titoloSviluppo = NSTextField(labelWithString: Parole.impostazioniSviluppo)
         titoloSviluppo.font = .boldSystemFont(ofSize: 13)
@@ -112,74 +125,37 @@ public final class FinestraImpostazioni: NSWindowController {
         diagnostica.state = PreferenzeDiagnostica.mostrata(prefs) ? .on : .off
         diagnostica.setAccessibilityIdentifier("impostazioni.diagnostica")
         let spiegazioneDiagnostica = NSTextField(wrappingLabelWithString: Parole.impostazioniMostraDiagnosticaSpiegazione)
-        spiegazioneDiagnostica.preferredMaxLayoutWidth = 470
+        spiegazioneDiagnostica.preferredMaxLayoutWidth = Self.larghezzaTesti
         viste += [titoloSviluppo, diagnostica, spiegazioneDiagnostica]
         let pila = NSStackView(views: viste)
         pila.orientation = .vertical
         pila.alignment = .leading
-        pila.spacing = 8
-        pila.setCustomSpacing(16, after: spiegazione)
-        pila.setCustomSpacing(16, after: spiegazioneNote)
-        pila.setCustomSpacing(16, after: spiegazioneAspetto)
-        pila.setCustomSpacing(16, after: spiegazioneGuida)
-        pila.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
-        contenuto = pila
-        disponi()
+        pila.spacing = 7
+        for fine in [spiegazione, spiegazioneNote, spiegazioneAspetto, spiegazioneGuida] { pila.setCustomSpacing(13, after: fine) }
+        pila.edgeInsets = NSEdgeInsets(top: 12, left: 22, bottom: 12, right: 22)
+        misura = FinestraCheCiSta(finestra: w, pila: pila, larghezza: Self.larghezza, minima: 360, massima: altezzaMassima)
+        rileggiAspetto()
+        osservatore = OsservatoreAspetto(finestra: w) { [weak self] in self?.rileggiAspetto() }
     }
 
-    private let altezzaMassima: CGFloat?
-    private var contenuto: NSStackView!
+    /// Porta i menu dell'aspetto in pari con le preferenze: un tema muove le scelte che dipendono da lui, e l'atmosfera cambia ciò che si
+    /// dice delle decorazioni piene.
+    private func rileggiAspetto() {
+        tema.selectItem(at: temi.firstIndex { AppearanceThemes.isSelected($0, in: prefs) } ?? 0)
+        for (menu, domanda) in zip(aspetto, AppearanceWording.questions(in: prefs)) {
+            for (voce, scelta) in zip(menu.itemArray, domanda.options) where voce.subtitle != scelta.explanation { voce.subtitle = scelta.explanation }
+            let k = domanda.selectedIndex(in: prefs)
+            if menu.indexOfSelectedItem != k { menu.selectItem(at: k) }
+        }
+        window.map { AspettoMac.vesti($0, prefs) }
+    }
+
+    private var misura: FinestraCheCiSta?
 
     /// Ogni volta che si mostra: lo schermo può essere un altro, o la finestra aver cambiato posto.
     public override func showWindow(_ sender: Any?) {
-        disponi()
+        misura?.disponi()
         super.showWindow(sender)
-    }
-
-    /// La finestra prende l'altezza che serve. Se lo schermo è più basso (un portatile piccolo con «Testo più grande») il contenuto
-    /// scorre; altrimenti l'area di scorrimento non c'è, e per VoiceOver la finestra è fatta come sempre.
-    private func disponi() {
-        guard let w = window, let pila = contenuto else { return }
-        let serve = max(360, pila.fittingSize.height)
-        let cornice = w.frameRect(forContentRect: NSRect(x: 0, y: 0, width: 520, height: 100)).height - 100
-        let spazio = altezzaMassima ?? (((w.screen ?? NSScreen.main)?.visibleFrame.height ?? 900) - cornice)
-        if serve > spazio {
-            if !(w.contentView is NSScrollView) { faiScorrere(pila, in: w) }
-        } else if w.contentView !== pila {
-            seguiIlFuoco = nil
-            pila.removeFromSuperview()
-            pila.translatesAutoresizingMaskIntoConstraints = true
-            w.contentView = pila
-        }
-        let misura = NSSize(width: 520, height: min(serve, spazio))
-        if w.contentView?.frame.size != misura { w.setContentSize(misura) }
-    }
-
-    private var seguiIlFuoco: NSKeyValueObservation?
-
-    private func faiScorrere(_ pila: NSStackView, in w: NSWindow) {
-        final class Foglio: NSView { override var isFlipped: Bool { true } }   // si comincia dall'alto
-        let foglio = Foglio(), area = NSScrollView()
-        foglio.translatesAutoresizingMaskIntoConstraints = false
-        pila.translatesAutoresizingMaskIntoConstraints = false
-        foglio.addSubview(pila)
-        area.drawsBackground = false
-        area.hasVerticalScroller = true
-        area.documentView = foglio
-        w.contentView = area
-        NSLayoutConstraint.activate([
-            pila.topAnchor.constraint(equalTo: foglio.topAnchor), pila.bottomAnchor.constraint(equalTo: foglio.bottomAnchor),
-            pila.leadingAnchor.constraint(equalTo: foglio.leadingAnchor), pila.trailingAnchor.constraint(equalTo: foglio.trailingAnchor),
-            foglio.topAnchor.constraint(equalTo: area.contentView.topAnchor), foglio.leadingAnchor.constraint(equalTo: area.contentView.leadingAnchor),
-            foglio.widthAnchor.constraint(equalTo: area.contentView.widthAnchor),
-        ])
-        // Con la tastiera si arriva anche ai comandi fuori vista: li si porta in vista.
-        seguiIlFuoco = w.observe(\.firstResponder) { w, _ in
-            MainActor.assumeIsolated {
-                guard let v = w.firstResponder as? NSView, v.isDescendant(of: foglio) else { return }
-                v.scrollToVisible(v.bounds.insetBy(dx: 0, dy: -12))
-            }
-        }
     }
 
     @objc func apriGuida(_ sender: Any?) {
@@ -198,7 +174,17 @@ public final class FinestraImpostazioni: NSWindowController {
     /// Una scelta dell'aspetto vale subito, in tutte le finestre aperte.
     @objc func cambiaAspetto(_ sender: NSPopUpButton) {
         guard let k = aspetto.firstIndex(where: { $0 === sender }) else { return }
-        AppearanceWording.questions[k].choose(sender.indexOfSelectedItem, in: prefs)
+        AppearanceWording.questions(in: prefs)[k].choose(sender.indexOfSelectedItem, in: prefs)
+        NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
+    }
+
+    /// Un tema vale subito in tutta l'app. Richiudere il menu con Invio sulla voce che c'era già non è una scelta: AppKit manda l'azione lo
+    /// stesso, e riapplicare il tema azzererebbe in silenzio decorazioni, pulsanti e luminosità.
+    @objc func cambiaTema(_ sender: NSPopUpButton) {
+        guard temi.indices.contains(sender.indexOfSelectedItem) else { return }
+        let scelto = temi[sender.indexOfSelectedItem]
+        guard !AppearanceThemes.isSelected(scelto, in: prefs) else { return }
+        AppearanceThemes.apply(scelto, to: prefs)
         NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
     }
 

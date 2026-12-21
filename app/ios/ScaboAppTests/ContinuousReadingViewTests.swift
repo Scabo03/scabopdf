@@ -816,3 +816,11 @@ final class ContinuousReadingViewTests: XCTestCase {
             .appendingPathComponent("pipeline/tests/fixtures/private/\(slug).pdf")
     }
 }
+
+/// Le prove della vista di lettura non parlano dell'atmosfera: usano quella di serie. Nell'app l'atmosfera va sempre detta
+/// (`resolveReadingStyle` non ha un valore di serie, apposta).
+func resolveReadingStyle(source: AppearanceSource, preset: ReadingPreset, spacing: SpacingProfile, accent: AccentMode, readingGuide: Bool,
+                         noteSpokenLabels: Bool = false, noteVisualBox: Bool = false, traits: SystemAppearanceTraits) -> ResolvedReadingStyle {
+    ScaboCore.resolveReadingStyle(source: source, preset: preset, spacing: spacing, accent: accent, readingGuide: readingGuide,
+                                  noteSpokenLabels: noteSpokenLabels, noteVisualBox: noteVisualBox, atmosphere: DEFAULT_ATMOSPHERE, traits: traits)
+}

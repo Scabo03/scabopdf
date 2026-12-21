@@ -3,9 +3,19 @@
 //  ScaboMacLettura — l'aspetto di ScaboPDF sul Mac (decisione 48, giro «overhaul grafico, prima tappa», 20 dicembre 2026).
 //
 //  La tavolozza, la ricetta dei pulsanti e le decorazioni sono quelle dell'iPad (ScaboCore `Atmosphere`, ScaboAtmosphere); qui stanno
-//  i modi del Mac di leggerle: le impostazioni di accessibilità di macOS, i colori di AppKit, il pulsante dell'app. Il Mac segue il
-//  sistema (chiaro, scuro, Aumenta contrasto, Riduci trasparenza; con Differenzia senza colore non cambia niente, perché sul Mac nessuna
-//  informazione sta nel solo colore) e ha le tre scelte nuove delle Impostazioni; i temi dell'iPad (Comfort, Ipovisione, Calma) sul Mac non ci sono ancora.
+//  i modi del Mac di leggerle: le impostazioni di accessibilità di macOS, i colori di AppKit, il pulsante dell'app. Le impostazioni del
+//  sistema valgono sempre (Aumenta contrasto, Riduci trasparenza; con Differenzia senza colore non cambia niente, perché sul Mac nessuna
+//  informazione sta nel solo colore).
+//
+//  ── I temi dell'iPad sul Mac (decisione 49, 21 dicembre 2026) ────────────────────────────────────────────────────────────
+//
+//  Gli stessi cinque, con le stesse parole. Il tema decide il chiaro e lo scuro di TUTTA l'app (`NSApp.appearance`): così lo seguono
+//  anche le finestre che non hanno ancora la tavolozza, i menu, i fogli e i pannelli di sistema. Ciò che un tema promette, sul Mac è:
+//   - «Testo grande, contrasto massimo»: caratteri più grandi nel libro, nell'elenco dei libri e nei pulsanti, e una riga sottile fra un
+//     elemento e l'altro del libro («elementi ben distinti»);
+//   - «Chiaro e caldo»: fondo crema e più spazio fra le righe;
+//   - «Calma»: accenti spenti, e nel libro gli elementi fuori dal fuoco attenuati («un elemento alla volta»), sempre sopra i contrasti.
+//  Cambiano solo il disegno e le misure: ciò che VoiceOver dice e l'ordine sono gli stessi in ogni tema.
 //
 import AppKit
 import ScaboAtmosphere
@@ -39,13 +49,59 @@ public enum AspettoMac {
         resolvedAppearance(prefs, traits: tratti(aspetto))
     }
 
-    /// I colori della lettura, con la luminosità del testo scelta: fondo, testo, titoli, segno del fuoco.
+    // MARK: Il tema
+
+    /// Il tema dell'app, o `nil` con «Segui il sistema».
+    public static func tema(_ prefs: KeyValueStore) -> ReadingPreset? {
+        getStoredAppearanceSource(prefs) == .followSystem ? nil : getStoredReadingPreset(prefs)
+    }
+
+    /// Porta il chiaro e lo scuro di tutta l'app in pari col tema: `nil` restituisce la scelta al sistema.
+    public static func applicaTema(_ prefs: KeyValueStore, a app: NSApplication) {
+        let nome: NSAppearance.Name? = tema(prefs) == nil ? nil
+            : (PaletteFamily.resolve(source: .appTheme, preset: getStoredReadingPreset(prefs), traits: SystemAppearanceTraits(isDark: true)).isDark ? .darkAqua : .aqua)
+        guard app.appearance?.name != nome else { return }
+        app.appearance = nome.flatMap(NSAppearance.init(named:))
+    }
+
+    /// Le misure dell'app nel tema scelto. Senza un tema, o con «Scuro ad alto contrasto», sono quelle di sempre.
+    public static func misure(_ prefs: KeyValueStore) -> MisureMac {
+        switch tema(prefs) {
+        case .ipovisione:
+            return MisureMac(corpoLibro: 26, rigaLibro: 46, separatori: true, corpoElenco: 23, rigaElenco: 74, corpoPulsante: 17)
+        case .comfort: return MisureMac(rigaLibro: 38)
+        case .calma, .standard, nil: return MisureMac()
+        }
+    }
+
+    /// I colori della lettura, con la luminosità del testo scelta: fondo, testo, titoli, segno del fuoco, e le misure del tema.
     public static func lettura(_ prefs: KeyValueStore, per aspetto: NSAppearance) -> ColoriLettura {
         let stile = resolvedReadingStyle(prefs, traits: tratti(aspetto))
         return ColoriLettura(
             fondo: colore(stile.colors.background), testo: colore(stile.colors.textPrimary),
             titoli: colore(stile.mutedAccents ? stile.colors.textPrimary : stile.colors.accentHeading),
-            fuoco: colore(risolto(prefs, per: aspetto).palette.focus))
+            fuoco: colore(risolto(prefs, per: aspetto).palette.focus), separatore: colore(stile.colors.border),
+            // Sul Mac «un elemento alla volta» è del tema Calma: una voce a sé, come sull'iPad, non c'è.
+            fuoriDalFuoco: tema(prefs) == .calma ? CGFloat(stile.guideDimming) : 1, misure: misure(prefs))
+    }
+
+    /// Veste una finestra fatta di scritte e comandi di sistema (Impostazioni, guida, primo avvio): il fondo della pagina e le scritte nei
+    /// colori della tavolozza. I comandi di sistema tengono i loro (con Aumenta contrasto AppKit li contorna): le pagine della tavolozza hanno
+    /// luminanze vicine a quelle delle finestre di sistema, chiare e scure, quindi si staccano quanto in una finestra qualunque. `minori`: le
+    /// scritte che spiegano, nel tono secondario.
+    static func vesti(_ finestra: NSWindow, _ prefs: KeyValueStore, minori: [NSTextField] = []) {
+        guard let v = finestra.contentView else { return }
+        let p = risolto(prefs, per: finestra.effectiveAppearance).palette
+        finestra.backgroundColor = colore(p.page)
+        func tutte(_ v: NSView) -> [NSView] { v.subviews.flatMap { [$0] + tutte($0) } }
+        for vista in tutte(v) {
+            if let t = vista as? NSTextField, !t.isEditable {
+                t.textColor = colore(minori.contains(t) ? p.textSecondary : p.text)
+            } else if let b = vista as? NSButton, !(b is PulsanteScabo), !(b is NSPopUpButton), !b.title.isEmpty {
+                // Pulsanti d'opzione e caselle: il segno è quello di sistema, la scritta accanto è nella tavolozza. Il nome non cambia.
+                b.attributedTitle = NSAttributedString(string: b.title, attributes: [.font: b.font ?? .systemFont(ofSize: 13), .foregroundColor: colore(p.text)])
+            }
+        }
     }
 
     /// Un colore della tavolozza.
@@ -56,20 +112,49 @@ public enum AspettoMac {
     }
 }
 
-/// I colori con cui si disegna un libro.
+extension NSTextField {
+    /// Una scritta che VoiceOver non deve incontrare, perché la dice già il comando accanto. In AppKit l'elemento d'accessibilità di
+    /// un'etichetta è la sua CELLA: spegnere solo la vista non basta, e la parola si sentirebbe due volte (misurato il 21 dicembre 2026).
+    func muta() {
+        setAccessibilityElement(false)
+        cell?.setAccessibilityElement(false)
+    }
+}
+
+/// Le misure dell'app sul Mac, in punti. I valori di serie sono quelli di sempre.
+public struct MisureMac: Equatable, Sendable {
+    /// Il testo del libro e l'altezza della riga di un elemento.
+    public var corpoLibro: CGFloat = 16
+    public var rigaLibro: CGFloat = 28
+    /// Una riga sottile fra un elemento e l'altro del libro.
+    public var separatori = false
+    /// L'elenco dei libri nella finestra principale.
+    public var corpoElenco: CGFloat = 15
+    public var rigaElenco: CGFloat = 52
+    public var corpoPulsante: CGFloat = 13
+}
+
+/// I colori e le misure con cui si disegna un libro.
 public struct ColoriLettura: Equatable {
     public var fondo, testo, titoli, fuoco: NSColor
+    public var separatore: NSColor = .separatorColor
+    /// L'opacità del testo degli elementi che non hanno il fuoco (1 = nessuna attenuazione).
+    public var fuoriDalFuoco: CGFloat = 1
+    public var misure = MisureMac()
     /// Senza una finestra dell'app intorno (le prove): i colori di sistema, come prima della decisione 48.
     static let diSistema = ColoriLettura(fondo: .textBackgroundColor, testo: .textColor, titoli: .textColor, fuoco: .labelColor)
 }
 
 /// Chiama `quandoCambia` ogni volta che l'aspetto può essere diverso: una scelta nelle Impostazioni o un'impostazione di
-/// accessibilità di macOS. Il chiaro e lo scuro arrivano alle viste da `viewDidChangeEffectiveAppearance`.
+/// accessibilità di macOS. Il chiaro e lo scuro arrivano alle viste da `viewDidChangeEffectiveAppearance`; a chi tiene una finestra e
+/// non una vista, da `finestra`.
 @MainActor
-final class OsservatoreAspetto {
+public final class OsservatoreAspetto {
     private var osservatori: [(NotificationCenter, NSObjectProtocol)] = []
+    private var chiaroScuro: NSKeyValueObservation?
 
-    init(quandoCambia: @escaping @MainActor () -> Void) {
+    public init(finestra: NSWindow? = nil, quandoCambia: @escaping @MainActor () -> Void) {
+        chiaroScuro = finestra?.observe(\.effectiveAppearance) { _, _ in MainActor.assumeIsolated { quandoCambia() } }
         for (centro, nome) in [(NotificationCenter.default, AspettoMac.cambiato),
                                (NSWorkspace.shared.notificationCenter, NSWorkspace.accessibilityDisplayOptionsDidChangeNotification)] {
             osservatori.append((centro, centro.addObserver(forName: nome, object: nil, queue: .main) { _ in
@@ -152,10 +237,15 @@ public final class PulsanteScabo: NSButton {
         case .contorno, .secondario: inchiostro = p.text
         case .spento: inchiostro = p.textSecondary
         }
+        let carattere = NSFont.systemFont(ofSize: (prefs.map(AspettoMac.misure) ?? MisureMac()).corpoPulsante, weight: .semibold)
+        if font != carattere {
+            font = carattere
+            invalidateIntrinsicContentSize()
+        }
         let centrato = NSMutableParagraphStyle()
         centrato.alignment = .center
         let scritto = NSAttributedString(string: title, attributes: [
-            .font: font ?? .systemFont(ofSize: 13, weight: .semibold), .foregroundColor: AspettoMac.colore(inchiostro), .paragraphStyle: centrato,
+            .font: carattere, .foregroundColor: AspettoMac.colore(inchiostro), .paragraphStyle: centrato,
         ])
         if attributedTitle != scritto { attributedTitle = scritto }
         needsDisplay = true

@@ -687,15 +687,15 @@ final class BarEdgeView: UIView {
         guard let gradient = layer as? CAGradientLayer else { return }
         let a = traitCollection.scaboAppearance
         let line = UIColor.fromHex(a.palette.separator)
-        let sparks = a.palette.sparks.map { UIColor.fromHex($0) }
+        let thread = a.palette.thread.map { UIColor.fromHex($0) }
         gradient.startPoint = CGPoint(x: 0, y: 0.5)
         gradient.endPoint = CGPoint(x: 1, y: 0.5)
         switch a.decorations {
         case .full:
-            gradient.colors = [line, sparks[1], sparks[2], sparks[3], sparks[2], sparks[1], line].map(\.cgColor)
+            gradient.colors = [line, thread[0], thread[1], thread[2], thread[1], thread[0], line].map(\.cgColor)
             gradient.locations = [0, 0.2, 0.42, 0.5, 0.58, 0.8, 1]
         case .discrete:
-            gradient.colors = [line, sparks[1], line].map(\.cgColor)
+            gradient.colors = [line, thread[0], line].map(\.cgColor)
             gradient.locations = [0, 0.5, 1]
         case .none:
             gradient.colors = [line, line].map(\.cgColor)

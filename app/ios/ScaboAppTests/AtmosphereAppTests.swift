@@ -36,8 +36,10 @@ final class AtmosphereAppTests: XCTestCase {
         return w
     }
 
-    private func store(_ preset: ReadingPreset? = nil, _ decorations: DecorationLevel? = nil, _ buttons: ButtonFill? = nil) -> KeyValueStore {
+    private func store(_ preset: ReadingPreset? = nil, _ decorations: DecorationLevel? = nil, _ buttons: ButtonFill? = nil,
+                       atmosphere: Atmosphere = .elettrico) -> KeyValueStore {
         let s = InMemoryKeyValueStore()
+        setStoredAtmosphere(s, atmosphere)
         if let preset { applyReadingPreset(s, preset) }
         if let decorations { setStoredDecorationLevel(s, decorations) }
         if let buttons { setStoredButtonFill(s, buttons) }
@@ -67,6 +69,14 @@ final class AtmosphereAppTests: XCTestCase {
         ReadingAppearance.applyToWindow(w, prefs: s)
         w.layoutIfNeeded()
         XCTAssertNotEqual(page(), before)
+        XCTAssertEqual(w.rootViewController!.view.traitCollection.userInterfaceStyle, .light)
+        // L'atmosfera cambia i colori e lascia il chiaro e lo scuro del tema.
+        func fill() -> UIColor { UIColor.scaboFill.resolvedColor(with: w.rootViewController!.view.traitCollection) }
+        let blue = fill()
+        setStoredAtmosphere(s, .ambra)
+        ReadingAppearance.applyToWindow(w, prefs: s)
+        w.layoutIfNeeded()
+        XCTAssertNotEqual(fill(), blue)
         XCTAssertEqual(w.rootViewController!.view.traitCollection.userInterfaceStyle, .light)
     }
 
@@ -203,10 +213,10 @@ final class AtmosphereAppTests: XCTestCase {
         }
     }
 
-    /// Ciò che VoiceOver trova nella Home è identico con le decorazioni piene e senza.
+    /// Ciò che VoiceOver trova nella Home è identico con le decorazioni piene e senza, e in ogni atmosfera.
     func test_home_soundsTheSame_withAndWithoutDecorations() throws {
-        func spoken(_ level: DecorationLevel) throws -> [String] {
-            let (w, vc) = try home(store(.standard, level), size: CGSize(width: 834, height: 1194))
+        func spoken(_ level: DecorationLevel, _ atmosphere: Atmosphere = .elettrico) throws -> [String] {
+            let (w, vc) = try home(store(.standard, level, atmosphere: atmosphere), size: CGSize(width: 834, height: 1194))
             if level != .none { wait { vc.backdrop.view.decoration.artwork != nil } } else { wait(0.4) { false } }
             var found: [String] = []
             func walk(_ element: NSObject) {
@@ -225,6 +235,28 @@ final class AtmosphereAppTests: XCTestCase {
         XCTAssertFalse(full.isEmpty)
         XCTAssertEqual(full, try spoken(.none))
         XCTAssertEqual(full, try spoken(.discrete))
+        XCTAssertEqual(full, try spoken(.full, .ambra))
+    }
+
+    /// Cambiare atmosfera nelle Impostazioni ridisegna la Home coi colori e col disegno nuovi, senza ricaricarla.
+    func test_home_followsTheAtmosphere() throws {
+        // Un libro fra i recenti: la riga decorata sta fra le due sezioni, quando ci sono tutte e due.
+        let service = LibraryService.shared
+        let doc = service.store.addDocument(title: "Libro di prova dell'atmosfera", sourceFileName: "prova.pdf", sourcePageCount: 3)
+        service.store.recordOpened(id: doc.id)
+        defer { service.store.deleteDocumentFromArchive(id: doc.id) }
+        let prefs = store(.standard)
+        let (w, vc) = try home(prefs, size: CGSize(width: 834, height: 1194))
+        wait { vc.backdrop.view.decoration.artwork != nil }
+        XCTAssertEqual(vc.backdrop.view.decoration.artwork?.request.atmosphere, .elettrico)
+        setStoredAtmosphere(prefs, .ambra)
+        ReadingAppearance.applyToWindow(w, prefs: prefs)
+        w.layoutIfNeeded()   // questa finestra non sta in una scena: i tratti nuovi arrivano alle viste con la disposizione
+        wait { vc.backdrop.view.decoration.artwork?.request.atmosphere == .ambra }
+        XCTAssertEqual(vc.backdrop.view.decoration.artwork?.request.atmosphere, .ambra)
+        XCTAssertFalse(try XCTUnwrap(vc.backdrop.view.decoration.artwork).isEmpty)
+        wait { vc.sectionDivider.decoration.artwork?.request.atmosphere == .ambra }
+        XCTAssertEqual(vc.sectionDivider.decoration.artwork?.request.atmosphere, .ambra, "anche la riga fra le sezioni")
     }
 
     /// Un libro aperto sopra la Home fa liberare il disegno; quando la Home ricompare, torna.
@@ -455,22 +487,24 @@ final class AtmosphereAppTests: XCTestCase {
 
     private func withRestoredPreferences(_ body: (KeyValueStore) throws -> Void) rethrows {
         let prefs = LibraryService.shared.prefs
-        let keys = ["@scabopdf/appearance/decorations", "@scabopdf/appearance/buttons", "@scabopdf/appearance/textBrightness",
+        let keys = ["@scabopdf/appearance/atmosphere", "@scabopdf/appearance/decorations", "@scabopdf/appearance/buttons", "@scabopdf/appearance/textBrightness",
                     "@scabopdf/reading/appearanceSource", "@scabopdf/reading/preset", "@scabopdf/reading/spacing", "@scabopdf/reading/readingGuide"]
         let before = keys.map { prefs.getItem($0) }
         defer { for (key, value) in zip(keys, before) { prefs.setItem(key, value ?? "") } }
         try body(prefs)
     }
 
-    /// Le tre domande nuove stanno subito dopo il tema; ogni riga dice il nome e che cosa fa, e porta «selezionato» una sola volta.
+    /// Le domande dell'aspetto stanno subito dopo il tema; ogni riga dice il nome e che cosa fa, e porta «selezionato» una sola volta.
     func test_settings_newQuestions_sayWhatTheyDo() throws {
         try withRestoredPreferences { prefs in
+            setStoredAtmosphere(prefs, DEFAULT_ATMOSPHERE)
             applyReadingPreset(prefs, .calma)
+            func chosenNow() -> [Int] { AppearanceWording.questions(in: prefs).map { $0.selectedIndex(in: prefs) } }
             let vc = SettingsViewController()
             let w = window(prefs: prefs, root: vc)
             let table = try XCTUnwrap(descendants(of: vc.view).compactMap { $0 as? UITableView }.first)
             XCTAssertEqual(vc.tableView(table, titleForHeaderInSection: 0), "Aspetto della lettura")
-            for (n, question) in AppearanceWording.questions.enumerated() {
+            for (n, question) in AppearanceWording.questions(in: prefs).enumerated() {
                 let section = n + 1
                 XCTAssertEqual(vc.tableView(table, titleForHeaderInSection: section), question.title)
                 XCTAssertEqual(vc.tableView(table, titleForFooterInSection: section), question.footer)
@@ -485,25 +519,35 @@ final class AtmosphereAppTests: XCTestCase {
                 XCTAssertEqual(chosen, [question.selectedIndex(in: prefs)], question.title)
             }
             // Il tema «Calma» parte senza decorazioni, col contorno e col testo attenuato.
-            XCTAssertEqual(AppearanceWording.questions.map { $0.selectedIndex(in: prefs) }, [2, 1, 0])
+            XCTAssertEqual(chosenNow(), [0, 2, 1, 0])
             // Una scelta vale subito, sulla finestra, e non tocca le altre.
-            vc.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1))
-            XCTAssertEqual(AppearanceWording.questions.map { $0.selectedIndex(in: prefs) }, [0, 1, 0])
+            vc.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 2))
+            XCTAssertEqual(chosenNow(), [0, 0, 1, 0])
             XCTAssertEqual(w.traitCollection.scaboAppearance.decorations, .full)
-            // Scegliere un tema riporta al suo punto di partenza.
+            // L'atmosfera cambia i colori e il disegno, e ciò che si dice delle decorazioni piene; non tocca le altre scelte.
+            let electricFull = vc.tableView(table, cellForRowAt: IndexPath(row: 0, section: 2)).accessibilityLabel
+            vc.tableView(table, didSelectRowAt: IndexPath(row: 1, section: 1))
+            XCTAssertEqual(chosenNow(), [1, 0, 1, 0])
+            XCTAssertEqual(w.traitCollection.scaboAppearance.atmosphere, .ambra)
+            XCTAssertNotEqual(vc.tableView(table, cellForRowAt: IndexPath(row: 0, section: 2)).accessibilityLabel, electricFull)
+            // Scegliere un tema riporta al suo punto di partenza le altre tre, e lascia l'atmosfera.
             let standard = try XCTUnwrap(AppearanceOptions.all.firstIndex { $0.preset == .standard })
             vc.tableView(table, didSelectRowAt: IndexPath(row: standard, section: 0))
-            XCTAssertEqual(AppearanceWording.questions.map { $0.selectedIndex(in: prefs) }, [0, 0, 1])
+            XCTAssertEqual(chosenNow(), [1, 0, 0, 1])
         }
     }
 
-    /// Le parole delle opzioni stanno nell'ordine dei casi di ScaboCore.
+    /// I nomi delle opzioni stanno nell'ordine dei casi di ScaboCore. (Le frasi intere, uguali a quelle di prima: `AppearanceWordingTests`.)
     func test_wording_matchesTheCases() {
-        XCTAssertEqual(AppearanceWording.question(.decorations).options.map(\.name), ["Piene", "Discrete", "Nessuna"])
+        let prefs = InMemoryKeyValueStore()
+        func names(_ axis: AppearanceWording.Axis) -> [String] { AppearanceWording.question(axis, in: prefs).options.map(\.name) }
+        XCTAssertEqual(names(.atmosphere), ["Elettrico", "Ambra"])
+        XCTAssertEqual(Atmosphere.allCases, [.elettrico, .ambra])
+        XCTAssertEqual(names(.decorations), ["Piene", "Discrete", "Nessuna"])
         XCTAssertEqual(DecorationLevel.allCases, [.full, .discrete, .none])
-        XCTAssertEqual(AppearanceWording.question(.buttons).options.map(\.name), ["Pieni", "Solo contorno"])
+        XCTAssertEqual(names(.buttons), ["Pieni", "Solo contorno"])
         XCTAssertEqual(ButtonFill.allCases, [.filled, .outlined])
-        XCTAssertEqual(AppearanceWording.question(.brightness).options.map(\.name), ["Attenuata", "Equilibrata", "Massima"])
+        XCTAssertEqual(names(.brightness), ["Attenuata", "Equilibrata", "Massima"])
         XCTAssertEqual(TextBrightness.allCases, [.soft, .balanced, .maximum])
     }
 }

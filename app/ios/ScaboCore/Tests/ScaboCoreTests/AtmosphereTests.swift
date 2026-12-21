@@ -25,11 +25,11 @@ final class AtmosphereTests: XCTestCase {
         }
         var palette: InterfacePalette {
             let p = AtmospherePalettes.interface(atmosphere, family, brightness: brightness, reinforced: reinforced)
-            return monochrome ? p.monochromed() : p
+            return monochrome ? p.monochromed(reinforced: reinforced) : p
         }
         var reading: ReadingColors {
             let c = AtmospherePalettes.reading(atmosphere, family, brightness: brightness, reinforced: reinforced)
-            return monochrome ? c.monochromed() : c
+            return monochrome ? c.monochromed(reinforced: reinforced) : c
         }
         var traits: SystemAppearanceTraits { SystemAppearanceTraits(isDark: family.isDark, increaseContrast: reinforced) }
     }
@@ -95,13 +95,71 @@ final class AtmosphereTests: XCTestCase {
 
     /// Le tre luminosità si distinguono davvero, nell'ordine giusto.
     func test_luminosita_treGradiniInOrdine() {
-        for f in PaletteFamily.allCases {
-            let r = TextBrightness.allCases.map { b -> Double in
-                let p = AtmospherePalettes.interface(.elettrico, f, brightness: b)
-                return WCAGContrast.ratio(p.text, p.page)
+        for a in Atmosphere.allCases {
+            for f in PaletteFamily.allCases {
+                let r = TextBrightness.allCases.map { b -> Double in
+                    let p = AtmospherePalettes.interface(a, f, brightness: b)
+                    return WCAGContrast.ratio(p.text, p.page)
+                }
+                XCTAssertLessThan(r[0] * 1.2, r[1], "\(a)/\(f): attenuata e equilibrata")
+                XCTAssertLessThan(r[1] * 1.05, r[2], "\(a)/\(f): equilibrata e massima")
             }
-            XCTAssertLessThan(r[0] * 1.2, r[1], "\(f): attenuata e equilibrata")
-            XCTAssertLessThan(r[1] * 1.05, r[2], "\(f): equilibrata e massima")
+        }
+    }
+
+    // MARK: - Senza abbaglio (decisione 49)
+
+    /// Oro e arancio sono i toni più a rischio di abbagliare. Sulle pagine scure un tasto dell'Ambra non è mai più luminoso di quello
+    /// dell'Elettrico, né nel colore pieno (sotto la metà della luminanza del bianco) né nell'angolo chiaro; e il testo attenuato, per chi
+    /// viene abbagliato, non stacca più di quello dell'Elettrico.
+    func test_ambra_nonAbbaglia() {
+        for f in PaletteFamily.allCases where f.isDark {
+            let amber = AtmospherePalettes.interface(.ambra, f, brightness: .soft)
+            let electric = AtmospherePalettes.interface(.elettrico, f, brightness: .soft)
+            func light(_ hex: String) -> Double { WCAGContrast.relativeLuminance(hex) }
+            XCTAssertLessThanOrEqual(light(amber.fill), light(electric.fill), "\(f): il tasto")
+            XCTAssertLessThan(light(amber.fill), 0.5, "\(f): il tasto")
+            XCTAssertLessThanOrEqual(light(amber.fillHighlight), light(electric.fillHighlight), "\(f): l'angolo chiaro del tasto")
+            XCTAssertLessThanOrEqual(WCAGContrast.ratio(amber.text, amber.page), WCAGContrast.ratio(electric.text, electric.page), "\(f): il testo attenuato")
+        }
+        // Sulle pagine chiare niente oro chiaro nei comandi e negli accenti: sparirebbe. Ambra bruciata, almeno 5,5 a 1 sulla pagina.
+        for f in PaletteFamily.allCases where !f.isDark {
+            let p = AtmospherePalettes.interface(.ambra, f, brightness: .balanced)
+            for hex in [p.accent, p.fill] { XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(hex, p.page), 5.5, "\(f)") }
+        }
+    }
+
+    /// Con l'Elettrico il testo dei libri ha i colori della prima tappa (build 74 dell'iPad e 10 del Mac), scritti qui per esteso, anche con
+    /// Aumenta contrasto: i blu nuovi stanno solo nei comandi e nelle decorazioni.
+    func test_elettrico_iColoriDeiLibri_sonoQuelliDellaPrimaTappa() {
+        let first: [(PaletteFamily, [String], reinforced: [String])] = [
+            (.night, ["#070B21", "#10173B", "#2C3874", "#E3E8FA", "#A9B5E2", "#77F6FE", "#73B2FF", "#FF5B34", "#EFD76D", "#D175B5"], ["#7387E0", "#FFFFFF", "#D5DDF8"]),
+            (.black, ["#000000", "#0A0F28", "#4C5AA0", "#F1F4FF", "#C6D0F5", "#7DF7F7", "#99C9FF", "#FF8E4F", "#F8E39B", "#DB94C8"], ["#9DAEFF", "#FFFFFF", "#DCE3FA"]),
+            (.mist, ["#F1F5FF", "#FCFDFF", "#C2CDF0", "#0D1233", "#434D7E", "#0448E1", "#063238", "#B04100", "#452C08", "#813675"], ["#5C6DB8", "#000000", "#252C52"]),
+            (.cream, ["#F5F2EB", "#FBF9F4", "#D3CCBC", "#191C2B", "#4A4C5E", "#0345E1", "#063737", "#AA4004", "#452C08", "#7F1D74"], ["#66688A", "#000000", "#2A2C3A"]),
+            (.calm, ["#10131D", "#191E2C", "#333C55", "#D6DAE6", "#A0A9C2", "#75BDBD", "#98A2E5", "#CB8665", "#CEB84A", "#F2CEF3"], ["#7C8AB0", "#F4F6FC", "#D6DAE6"]),
+        ]
+        XCTAssertEqual(first.count, PaletteFamily.allCases.count)
+        for (family, plain, reinforced) in first {
+            func all(_ c: ReadingColors) -> [String] {
+                [c.background, c.backgroundSecondary, c.border, c.textPrimary, c.textSecondary, c.accentHeading, c.accentLink, c.accentWarning, c.accentProcedural, c.accentNote]
+            }
+            XCTAssertEqual(all(AtmospherePalettes.reading(.elettrico, family, brightness: .balanced)), plain, "\(family)")
+            // Aumenta contrasto cambia il separatore e i due testi, e basta.
+            XCTAssertEqual(all(AtmospherePalettes.reading(.elettrico, family, brightness: .balanced, reinforced: true)),
+                           plain.prefix(2) + reinforced + plain.suffix(5), "\(family), Aumenta contrasto")
+        }
+    }
+
+    /// Ogni atmosfera dà alle decorazioni i toni che chi le disegna si aspetta, tutti diversi, e tre toni al filo della barra.
+    func test_toniDelleDecorazioni() {
+        for a in Atmosphere.allCases {
+            for f in PaletteFamily.allCases {
+                let p = AtmospherePalettes.interface(a, f, brightness: .balanced)
+                XCTAssertEqual(p.sparks.count, a == .elettrico ? 8 : 6, "\(a)/\(f)")
+                XCTAssertEqual(Set(p.sparks).count, p.sparks.count, "\(a)/\(f)")
+                XCTAssertEqual(p.thread.count, 3, "\(a)/\(f)")
+            }
         }
     }
 
@@ -195,12 +253,33 @@ final class AtmosphereTests: XCTestCase {
 
     /// «Senza colore»: nessuna tinta, né negli accenti né nei tasti né nelle decorazioni, oltre quella del testo.
     func test_senzaColore_tuttoNeiToniDelTesto() {
-        let p = AtmospherePalettes.interface(.elettrico, .night, brightness: .balanced).monochromed()
-        XCTAssertEqual(p.fill, p.text)
-        XCTAssertEqual(p.accent, p.text)
-        XCTAssertEqual(p.onFill, p.page)
-        XCTAssertEqual(p.sparks.last, p.text)
-        XCTAssertEqual(p.sparks.count, 4)
+        for a in Atmosphere.allCases {
+            for f in PaletteFamily.allCases {
+                let coloured = AtmospherePalettes.interface(a, f, brightness: .balanced), p = coloured.monochromed(reinforced: false)
+                XCTAssertEqual(p.fill, p.text)
+                XCTAssertEqual(p.accent, p.text)
+                XCTAssertEqual(p.onFill, p.page)
+                XCTAssertEqual(p.sparks.count, coloured.sparks.count)
+                XCTAssertEqual(p.thread.count, coloured.thread.count)
+                XCTAssertTrue(p.sparks.contains(p.text), "il tono che stacca di più è quello del testo")
+                // Ogni tono sta fra la pagina e il testo: nessuna tinta sua.
+                let steps = Set((0...8000).map { WCAGContrast.mix(p.page, p.text, Double($0) / 8000) })
+                XCTAssertTrue((p.sparks + p.thread).allSatisfy(steps.contains), "\(a)/\(f)")
+            }
+            // Con Aumenta contrasto il separatore è marcato, e porterebbe il blu o l'oro anche dentro i libri: prende il tono del testo.
+            for source in AppearanceSource.allCases {
+                for preset in ReadingPreset.allCases {
+                    for dark in [false, true] {
+                        let t = SystemAppearanceTraits(isDark: dark, increaseContrast: true)
+                        let p = resolveAppearance(atmosphere: a, source: source, preset: preset, accent: .monochrome,
+                                                  axes: AppearanceAxes(decorations: .full, buttons: .filled, brightness: .balanced), traits: t).palette
+                        let s = resolveReadingStyle(source: source, preset: preset, spacing: .standard, accent: .monochrome, readingGuide: false, atmosphere: a, traits: t)
+                        XCTAssertEqual(p.separator, p.textSecondary, "\(a) \(preset)")
+                        XCTAssertEqual(s.colors.border, s.colors.textSecondary, "\(a) \(preset)")
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Temi, assi e preferenze
@@ -224,23 +303,57 @@ final class AtmosphereTests: XCTestCase {
 
     /// Lettura e interfaccia hanno sempre la stessa tavolozza.
     func test_letturaEInterfaccia_stessaTavolozza() {
-        for source in AppearanceSource.allCases {
-            for preset in ReadingPreset.allCases {
-                for dark in [false, true] {
-                    for contrast in [false, true] {
-                        let t = SystemAppearanceTraits(isDark: dark, increaseContrast: contrast)
-                        let axes = AppearanceAxes.startingPoint(source: source, preset: preset)
-                        let a = resolveAppearance(source: source, preset: preset, accent: .standard, axes: axes, traits: t)
-                        let s = resolveReadingStyle(source: source, preset: preset, spacing: .standard, accent: .standard,
-                                                    readingGuide: false, brightness: axes.brightness, traits: t)
-                        XCTAssertEqual(a.palette.page, s.colors.background)
-                        XCTAssertEqual(a.palette.card, s.colors.backgroundSecondary)
-                        XCTAssertEqual(a.palette.text, s.colors.textPrimary)
-                        XCTAssertEqual(a.isDark, s.isDark)
+        for atmosphere in Atmosphere.allCases {
+            for source in AppearanceSource.allCases {
+                for preset in ReadingPreset.allCases {
+                    for dark in [false, true] {
+                        for contrast in [false, true] {
+                            let t = SystemAppearanceTraits(isDark: dark, increaseContrast: contrast)
+                            let store = InMemoryKeyValueStore()
+                            setStoredAppearanceSource(store, source)
+                            setStoredReadingPreset(store, preset)
+                            setStoredAtmosphere(store, atmosphere)
+                            let a = resolvedAppearance(store, traits: t), s = resolvedReadingStyle(store, traits: t)
+                            XCTAssertEqual(a.atmosphere, atmosphere)
+                            XCTAssertEqual(a.palette.page, s.colors.background)
+                            XCTAssertEqual(a.palette.card, s.colors.backgroundSecondary)
+                            XCTAssertEqual(a.palette.text, s.colors.textPrimary)
+                            XCTAssertEqual(a.isDark, s.isDark)
+                            XCTAssertEqual(s.colors, AtmospherePalettes.reading(atmosphere, a.family, brightness: getStoredAppearanceAxes(store).brightness, reinforced: contrast))
+                        }
                     }
                 }
             }
         }
+    }
+
+    /// L'atmosfera: di serie l'Elettrico, resta quella scelta quando si cambia tema, e un valore sconosciuto torna alla prima.
+    func test_preferenze_latmosfera_nonLaToccaIlTema() {
+        let store = InMemoryKeyValueStore()
+        XCTAssertEqual(getStoredAtmosphere(store), .elettrico)
+        setStoredAtmosphere(store, .ambra)
+        for preset in ReadingPreset.allCases {
+            applyReadingPreset(store, preset)
+            XCTAssertEqual(getStoredAtmosphere(store), .ambra, "\(preset)")
+        }
+        applyFollowSystem(store)
+        XCTAssertEqual(getStoredAtmosphere(store), .ambra)
+        resetAppearanceAxes(store)
+        XCTAssertEqual(getStoredAtmosphere(store), .ambra)
+        store.setItem(PreferenceKeys.atmosphere, "acido?")
+        XCTAssertEqual(getStoredAtmosphere(store), .elettrico)
+    }
+
+    /// I temi restano riconoscibili da un'atmosfera all'altra: chiari chiari, scuri scuri, il nero nero, e pagine vicine fra loro.
+    func test_temi_riconoscibiliInOgniAtmosfera() {
+        for f in PaletteFamily.allCases {
+            let pages = Atmosphere.allCases.map { AtmospherePalettes.interface($0, f, brightness: .balanced).page }
+            for page in pages {
+                XCTAssertEqual(WCAGContrast.relativeLuminance(page) < 0.2, f.isDark, "\(f)")
+                XCTAssertLessThan(WCAGContrast.ratio(page, pages[0]), 1.12, "\(f): pagine della stessa luminosità")
+            }
+        }
+        XCTAssertEqual(AtmospherePalettes.interface(.ambra, .black, brightness: .balanced).page, "#000000")
     }
 
     func test_preferenze_unAsseMaiToccatoSegueIlTema() {

@@ -191,8 +191,10 @@ public struct ReadingColors: Equatable, Sendable {
 
     /// Tutti gli accenti collassati sul testo primario: modalità monocroma / Scala di
     /// grigi (nessuna dipendenza dal colore; la differenziazione è non-cromatica).
-    func monochromed() -> ReadingColors {
+    /// Con Aumenta contrasto anche il separatore, che lì è marcato, perde la tinta.
+    func monochromed(reinforced: Bool) -> ReadingColors {
         var c = self
+        if reinforced { c.border = textSecondary }
         c.accentHeading = textPrimary
         c.accentLink = textPrimary
         c.accentWarning = textPrimary
@@ -329,7 +331,7 @@ public func resolveReadingStyle(
     readingGuide: Bool,
     noteSpokenLabels: Bool = false,
     noteVisualBox: Bool = false,
-    atmosphere: Atmosphere = .elettrico,
+    atmosphere: Atmosphere,
     brightness: TextBrightness = .balanced,
     traits: SystemAppearanceTraits
 ) -> ResolvedReadingStyle {
@@ -343,7 +345,7 @@ public func resolveReadingStyle(
 
     // 3. Monocromia (scelta o Scala di grigi di sistema): accenti sul testo.
     if accent == .monochrome || traits.grayscale {
-        colors = colors.monochromed()
+        colors = colors.monochromed(reinforced: reinforce)
     }
 
     // 4. Differenziazione: dal preset, rafforzata se «Differentiate Without Color».

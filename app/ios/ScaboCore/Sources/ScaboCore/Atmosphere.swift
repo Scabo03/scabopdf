@@ -3,7 +3,8 @@
 //  ScaboCore
 //
 //  L'ASPETTO DELL'APP per atmosfere (decisione 48 del maintainer, 20 dicembre 2026; SPECS § A; DESIGN_ACCESSIBILITA_VISIVA_LETTURA
-//  § 9). Un'atmosfera è una tavolozza più un linguaggio decorativo. La prima è l'ELETTRICO.
+//  § 9). Un'atmosfera è una tavolozza più un linguaggio decorativo. Sono due: l'ELETTRICO, la prima, e l'AMBRA (decisione 49, 21 dicembre
+//  2026; la sua tavolozza sta in `AmberPalette.swift`).
 //
 //  Qui sta la parte pura, comune a iPhone, iPad e Mac: le scelte della persona (decorazioni, pulsanti, luminosità del testo), le
 //  tavolozze di ogni famiglia di sfondo, e la funzione che da scelte e stato del sistema ricava l'aspetto risolto. Solo Foundation:
@@ -27,11 +28,13 @@ import Foundation
 
 // MARK: - Le scelte della persona
 
-/// L'atmosfera dell'app: la sua tavolozza e il suo linguaggio decorativo. Finché è unica non si può scegliere, e le
-/// Impostazioni non la mostrano (App Store Review Guidelines 2.5.19: nessuna funzione nascosta o dormiente).
+/// L'atmosfera dell'app: la sua tavolozza e il suo linguaggio decorativo. È una scelta a sé: il tema dice quanto è chiaro lo sfondo,
+/// l'atmosfera di che colori è fatta l'app, e scegliere un tema non la cambia.
 public enum Atmosphere: String, CaseIterable, Hashable, Sendable {
     /// Scintille elettrostatiche piccolissime e intrecciate, piccole scariche, fulmini a catena.
     case elettrico
+    /// Aurora e nebbie, nastri di blu, oro e arancio che si intrecciano come eliche, reticoli sottili.
+    case ambra
 }
 
 /// Quante decorazioni si vedono (asse nuovo, decisione 48). Solo al livello pieno si animano.
@@ -149,12 +152,16 @@ public struct InterfacePalette: Hashable, Sendable {
     public var onFill: String
     /// L'indicatore del fuoco della tastiera.
     public var focus: String
-    /// I toni delle decorazioni, dal più profondo al più acceso. Non portano mai un'informazione.
+    /// I toni delle decorazioni. Non portano mai un'informazione. L'ordine è dell'atmosfera, e lo conosce chi la disegna
+    /// (ScaboAtmosphere): l'Elettrico ha due scale di quattro toni, dal più profondo al più acceso, una verso il viola e una verso il
+    /// ciano; l'Ambra ha tre blu (profondo, reale, celeste), l'arancio, l'oro e la luce.
     public var sparks: [String]
+    /// I tre toni del filo sotto la barra della lettura, dai lati verso il centro.
+    public var thread: [String]
 
     public init(page: String, card: String, raised: String, separator: String, controlBorder: String, text: String,
                 textSecondary: String, accent: String, fill: String, fillHighlight: String, onFill: String, focus: String,
-                sparks: [String]) {
+                sparks: [String], thread: [String]) {
         self.page = page
         self.card = card
         self.raised = raised
@@ -168,6 +175,7 @@ public struct InterfacePalette: Hashable, Sendable {
         self.onFill = onFill
         self.focus = focus
         self.sparks = sparks
+        self.thread = thread
     }
 
     /// Il fondo di un tasto pieno mentre lo si preme. Va dalla parte che AUMENTA lo stacco della scritta: più scuro sotto una scritta
@@ -186,17 +194,31 @@ public struct InterfacePalette: Hashable, Sendable {
     }
 
     /// Senza colore (scelta «Senza colore», o Scala di grigi di sistema): accenti, tasti e decorazioni nei toni del testo. La forma
-    /// dei comandi resta la stessa, e resta il contrasto.
-    func monochromed() -> InterfacePalette {
+    /// dei comandi resta la stessa, e resta il contrasto. Con Aumenta contrasto anche il separatore, che lì è marcato, perde la tinta.
+    func monochromed(reinforced: Bool) -> InterfacePalette {
         var p = self
+        if reinforced { p.separator = textSecondary }
         p.accent = text
         p.fill = text
         p.fillHighlight = text
         p.onFill = page
         p.controlBorder = textSecondary
         p.focus = text
-        p.sparks = [0.22, 0.42, 0.66, 1.0].map { WCAGContrast.mix(page, text, $0) }
+        p.sparks = Self.greys(sparks, page: page, text: text)
+        p.thread = Self.greys(thread, page: page, text: text)
         return p
+    }
+
+    /// I toni delle decorazioni senza tinta: ciascuno prende il posto che aveva per quanto stacca dalla pagina, da un velo di testo a
+    /// tutto il testo. Così i nastri e le scintille tengono il loro rilievo.
+    private static func greys(_ tones: [String], page: String, text: String) -> [String] {
+        let ranked = tones.indices.sorted { WCAGContrast.ratio(tones[$0], page) < WCAGContrast.ratio(tones[$1], page) }
+        var out = tones
+        for (place, index) in ranked.enumerated() {
+            let amount = tones.count > 1 ? 0.22 + 0.78 * Double(place) / Double(tones.count - 1) : 1
+            out[index] = WCAGContrast.mix(page, text, amount)
+        }
+        return out
     }
 }
 
@@ -210,6 +232,7 @@ public enum AtmospherePalettes {
         var palette: InterfacePalette
         switch atmosphere {
         case .elettrico: palette = elettrico(family)
+        case .ambra: palette = ambra(family)
         }
         let ink = inks(atmosphere, family)
         switch reinforced ? .maximum : brightness {
@@ -218,7 +241,7 @@ public enum AtmospherePalettes {
         case .maximum: palette.text = ink.maximum
         }
         if reinforced {
-            palette.separator = palette.controlBorder
+            palette.separator = ink.reinforcedSeparator ?? palette.controlBorder
             palette.controlBorder = palette.text
             palette.textSecondary = ink.reinforcedSecondary
         }
@@ -236,58 +259,78 @@ public enum AtmospherePalettes {
             accentHeading: a.heading, accentLink: a.link, accentWarning: a.warning, accentProcedural: a.procedural, accentNote: a.note)
     }
 
-    struct Inks { let soft: String; let balanced: String; let maximum: String; let reinforcedSecondary: String }
+    /// `reinforcedSeparator`: il separatore con Aumenta contrasto, se non è il bordo dei comandi. Sta anche dentro i libri (la linea sopra il
+    /// numero di pagina), dove l'Elettrico tiene i colori della prima tappa.
+    struct Inks {
+        let soft: String, balanced: String, maximum: String, reinforcedSecondary: String
+        var reinforcedSeparator: String?
+    }
     struct Roles { let heading: String; let link: String; let warning: String; let procedural: String; let note: String }
 
     // MARK: Elettrico
+    //
+    // Rivisto il 21 dicembre 2026 (decisione 49): blu più saturi e più vari in tasti, accenti, bordi e decorazioni. Pagina, riquadro,
+    // separatore, testo e ruoli della lettura sono quelli di prima: il testo di un libro non cambia un colore, nemmeno con Aumenta contrasto.
 
     private static func elettrico(_ family: PaletteFamily) -> InterfacePalette {
         switch family {
         case .night:
             return InterfacePalette(
-                page: "#070B21", card: "#10173B", raised: "#1A2352", separator: "#2C3874", controlBorder: "#7387E0",
-                text: "#E3E8FA", textSecondary: "#A9B5E2", accent: "#6FE7F7",
-                fill: "#1FD2F0", fillHighlight: "#8AEFFF", onFill: "#03101F", focus: "#FFFFFF",
-                sparks: ["#1B2FA0", "#2E63FF", "#19C8F0", "#D9FBFF"])
+                page: "#070B21", card: "#10173B", raised: "#172468", separator: "#2C3874", controlBorder: "#6E8AFF",
+                text: "#E3E8FA", textSecondary: "#A9B5E2", accent: "#5FD0FF",
+                fill: "#17B6FF", fillHighlight: "#6FEBFF", onFill: "#03101F", focus: "#FFFFFF",
+                sparks: ["#2A1CBE", "#4348FF", "#4B95FF", "#D2DFFF", "#0F3BD6", "#0A78FF", "#0FD0F8", "#D2FBFF"],
+                thread: ["#2F55FF", "#0FB8FA", "#D2FBFF"])
         case .black:
             return InterfacePalette(
-                page: "#000000", card: "#0A0F28", raised: "#141B40", separator: "#4C5AA0", controlBorder: "#9DAEFF",
-                text: "#F1F4FF", textSecondary: "#C6D0F5", accent: "#8BEFFC",
-                fill: "#37E0FB", fillHighlight: "#A9F5FF", onFill: "#000A14", focus: "#FFFFFF",
-                sparks: ["#16277F", "#2B5CF0", "#1CC4EC", "#E2FCFF"])
+                page: "#000000", card: "#0A0F28", raised: "#121D52", separator: "#4C5AA0", controlBorder: "#93A9FF",
+                text: "#F1F4FF", textSecondary: "#C6D0F5", accent: "#83DAFF",
+                fill: "#33C6FF", fillHighlight: "#93F0FF", onFill: "#000A14", focus: "#FFFFFF",
+                sparks: ["#2418A0", "#4044F5", "#4890FA", "#DAE4FF", "#0C33BC", "#0A70F2", "#10CBF3", "#DBFCFF"],
+                thread: ["#2B50F2", "#10B4F3", "#DBFCFF"])
         case .mist:
             return InterfacePalette(
-                page: "#F1F5FF", card: "#FCFDFF", raised: "#E2E9FC", separator: "#C2CDF0", controlBorder: "#5C6DB8",
-                text: "#0D1233", textSecondary: "#434D7E", accent: "#0B46C4",
-                fill: "#0C4AD6", fillHighlight: "#2C66E8", onFill: "#FFFFFF", focus: "#0D1233",
-                sparks: ["#A9BEF7", "#5B86F5", "#0E9FC4", "#0A3FD0"])
+                page: "#F1F5FF", card: "#FCFDFF", raised: "#DFE7FF", separator: "#C2CDF0", controlBorder: "#4A62CF",
+                text: "#0D1233", textSecondary: "#434D7E", accent: "#0A3FD6",
+                fill: "#0A42E4", fillHighlight: "#1C6CF2", onFill: "#FFFFFF", focus: "#0D1233",
+                sparks: ["#B7B8FB", "#6D70F8", "#4452F0", "#2A26CC", "#A3C0FC", "#3F86FA", "#00A3DE", "#063BDC"],
+                thread: ["#6D70F8", "#0095E0", "#063BDC"])
         case .cream:
             return InterfacePalette(
-                page: "#F5F2EB", card: "#FBF9F4", raised: "#E9E4D8", separator: "#D3CCBC", controlBorder: "#66688A",
-                text: "#191C2B", textSecondary: "#4A4C5E", accent: "#1845AE",
-                fill: "#1B4BBB", fillHighlight: "#3A66CE", onFill: "#FFFFFF", focus: "#191C2B",
-                sparks: ["#C3C8E2", "#7D95DC", "#2E93AE", "#1B4BBB"])
+                page: "#F5F2EB", card: "#FBF9F4", raised: "#E9E4D8", separator: "#D3CCBC", controlBorder: "#565FA8",
+                text: "#191C2B", textSecondary: "#4A4C5E", accent: "#153FC0",
+                fill: "#1746CC", fillHighlight: "#2F68DE", onFill: "#FFFFFF", focus: "#191C2B",
+                sparks: ["#CDC6E4", "#8E7FDD", "#5B5AD2", "#3F2FA8", "#BCC8E8", "#5B8AE2", "#1F92BC", "#1746CC"],
+                thread: ["#8E7FDD", "#1F92BC", "#1746CC"])
         case .calm:
             return InterfacePalette(
-                page: "#10131D", card: "#191E2C", raised: "#232A3C", separator: "#333C55", controlBorder: "#7C8AB0",
-                text: "#D6DAE6", textSecondary: "#A0A9C2", accent: "#9CCEDC",
-                fill: "#8FC6D6", fillHighlight: "#B5DCE7", onFill: "#0B121C", focus: "#F4F6FC",
-                sparks: ["#25304F", "#3D5688", "#5C97AC", "#B9DDE7"])
+                page: "#10131D", card: "#191E2C", raised: "#212B45", separator: "#333C55", controlBorder: "#728CC8",
+                text: "#D6DAE6", textSecondary: "#A0A9C2", accent: "#94C8EC",
+                fill: "#84BDE8", fillHighlight: "#AEDCF2", onFill: "#0B121C", focus: "#F4F6FC",
+                sparks: ["#2C2A56", "#4B4C94", "#6A88C4", "#CBD6F0", "#223A66", "#38629E", "#5AA0C0", "#B9DDEC"],
+                thread: ["#4B62A4", "#5AA0C0", "#B9DDEC"])
         }
     }
 
     private static func inks(_ atmosphere: Atmosphere, _ family: PaletteFamily) -> Inks {
         switch (atmosphere, family) {
-        case (.elettrico, .night): return Inks(soft: "#BAC4E6", balanced: "#E3E8FA", maximum: "#FFFFFF", reinforcedSecondary: "#D5DDF8")
-        case (.elettrico, .black): return Inks(soft: "#CCD4F0", balanced: "#F1F4FF", maximum: "#FFFFFF", reinforcedSecondary: "#DCE3FA")
-        case (.elettrico, .mist): return Inks(soft: "#333C66", balanced: "#0D1233", maximum: "#000000", reinforcedSecondary: "#252C52")
-        case (.elettrico, .cream): return Inks(soft: "#3A3C4C", balanced: "#191C2B", maximum: "#000000", reinforcedSecondary: "#2A2C3A")
-        case (.elettrico, .calm): return Inks(soft: "#B4BBCC", balanced: "#D6DAE6", maximum: "#F4F6FC", reinforcedSecondary: "#D6DAE6")
+        case (.ambra, _): return ambraInks(family)
+        case (.elettrico, .night):
+            return Inks(soft: "#BAC4E6", balanced: "#E3E8FA", maximum: "#FFFFFF", reinforcedSecondary: "#D5DDF8", reinforcedSeparator: "#7387E0")
+        case (.elettrico, .black):
+            return Inks(soft: "#CCD4F0", balanced: "#F1F4FF", maximum: "#FFFFFF", reinforcedSecondary: "#DCE3FA", reinforcedSeparator: "#9DAEFF")
+        case (.elettrico, .mist):
+            return Inks(soft: "#333C66", balanced: "#0D1233", maximum: "#000000", reinforcedSecondary: "#252C52", reinforcedSeparator: "#5C6DB8")
+        case (.elettrico, .cream):
+            return Inks(soft: "#3A3C4C", balanced: "#191C2B", maximum: "#000000", reinforcedSecondary: "#2A2C3A", reinforcedSeparator: "#66688A")
+        case (.elettrico, .calm):
+            return Inks(soft: "#B4BBCC", balanced: "#D6DAE6", maximum: "#F4F6FC", reinforcedSecondary: "#D6DAE6", reinforcedSeparator: "#7C8AB0")
         }
     }
 
     private static func roles(_ atmosphere: Atmosphere, _ family: PaletteFamily) -> Roles {
         switch (atmosphere, family) {
+        case (.ambra, _): return ambraRoles(family)
         case (.elettrico, .night):
             return Roles(heading: "#77F6FE", link: "#73B2FF", warning: "#FF5B34", procedural: "#EFD76D", note: "#D175B5")
         case (.elettrico, .black):
@@ -393,8 +436,9 @@ public struct ResolvedAppearance: Hashable, Sendable {
 }
 
 /// Ricava l'aspetto risolto da scelte e tratti del sistema. Pura, come `resolveReadingStyle`, di cui condivide famiglia e precedenza.
+/// L'atmosfera va sempre detta: un valore di serie qui farebbe dimenticare la scelta della persona senza che nessuno se ne accorga.
 public func resolveAppearance(
-    atmosphere: Atmosphere = .elettrico,
+    atmosphere: Atmosphere,
     source: AppearanceSource,
     preset: ReadingPreset,
     accent: AccentMode,
@@ -403,7 +447,7 @@ public func resolveAppearance(
 ) -> ResolvedAppearance {
     let family = PaletteFamily.resolve(source: source, preset: preset, traits: traits)
     var palette = AtmospherePalettes.interface(atmosphere, family, brightness: axes.brightness, reinforced: traits.increaseContrast)
-    if accent == .monochrome || traits.grayscale { palette = palette.monochromed() }
+    if accent == .monochrome || traits.grayscale { palette = palette.monochromed(reinforced: traits.increaseContrast) }
     return ResolvedAppearance(
         atmosphere: atmosphere, family: family, isDark: family.isDark, palette: palette,
         decorations: axes.decorations, decorationGlow: !traits.reduceTransparency,

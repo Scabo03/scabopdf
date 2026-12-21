@@ -3,10 +3,10 @@
 //  ScaboAtmosphere — i livelli di una decorazione e il suo RESPIRO.
 //
 //  Il respiro tocca solo la luminosità di ciò che è già disegnato (decisione 48): una luce lenta che percorre la catena, un pezzo
-//  dopo l'altro; il campo di scintille e gli aloni respirano appena, più lenti ancora. Niente compare, niente sparisce, niente
-//  lampeggia: il giro più corto dura undici secondi, quindi ogni livello cambia verso una volta ogni cinque secondi e mezzo, contro
-//  i tre lampi al secondo di WCAG 2.3.1. Lo fa il motore grafico del sistema: il filo principale non lavora, e la frequenza
-//  chiesta è bassa, perché un cambio così lento non ne ha bisogno.
+//  dopo l'altro; il fondo e gli aloni respirano appena, più lenti ancora. Ogni atmosfera ha i suoi tempi (`DecorationBreath`). Niente
+//  compare, niente sparisce, niente lampeggia: il giro più corto dura undici secondi, quindi ogni livello cambia verso una volta ogni
+//  cinque secondi e mezzo, contro i tre lampi al secondo di WCAG 2.3.1. Lo fa il motore grafico del sistema: il filo principale non
+//  lavora, e la frequenza chiesta è bassa, perché un cambio così lento non ne ha bisogno.
 //
 //  Fermare non è spegnere: il tempo dei livelli si ferma dov'è e poi riparte da lì, senza scatti.
 //
@@ -15,18 +15,35 @@ import Foundation
 import QuartzCore
 import ScaboCore
 
-/// I tempi del respiro dell'Elettrico. Pubblici per le prove e per il referto.
-public enum ElectricBreath {
-    /// Il giro della luce che percorre la catena, e quanto ritardo c'è fra un pezzo e il seguente.
-    public static let lightPeriod: CFTimeInterval = 11
-    public static let lightStep: CFTimeInterval = 0.62
-    public static let lightRange: ClosedRange<Float> = 0.28...1
-    /// Il campo di scintille.
-    public static let fieldPeriod: CFTimeInterval = 17
-    public static let fieldRange: ClosedRange<Float> = 0.74...1
-    /// Gli aloni.
-    public static let auraPeriod: CFTimeInterval = 23
-    public static let auraRange: ClosedRange<Float> = 0.7...1
+/// I tempi del respiro di un'atmosfera. Pubblici per le prove e per il referto.
+public struct DecorationBreath: Equatable, Sendable {
+    /// Un movimento: quanto dura un giro, quanto ritardo c'è fra un pezzo e il seguente, e fra quali luminosità.
+    public struct Swing: Equatable, Sendable {
+        public let period: CFTimeInterval
+        public let step: CFTimeInterval
+        public let range: ClosedRange<Float>
+    }
+    /// La luce che percorre la catena (i fulmini, i nastri).
+    public let light: Swing
+    /// I veli d'aurora: si accendono uno dopo l'altro, come se la luce si spostasse.
+    public let curtain: Swing
+    /// Il fondo minuto: le scintille, i reticoli.
+    public let field: Swing
+    /// Gli aloni e le nebbie.
+    public let aura: Swing
+
+    public static func of(_ atmosphere: Atmosphere) -> DecorationBreath {
+        switch atmosphere {
+        case .elettrico:
+            return DecorationBreath(light: Swing(period: 11, step: 0.62, range: 0.28...1), curtain: Swing(period: 21, step: 2.6, range: 0.5...1),
+                                    field: Swing(period: 17, step: 0, range: 0.74...1), aura: Swing(period: 23, step: 0, range: 0.7...1))
+        case .ambra:
+            // Più lenta dell'Elettrico: qui la luce sono aurore e riflessi su un nastro, non scariche.
+            return DecorationBreath(light: Swing(period: 16, step: 0.95, range: 0.24...1), curtain: Swing(period: 21, step: 3.4, range: 0.4...1),
+                                    field: Swing(period: 19, step: 0, range: 0.76...1), aura: Swing(period: 27, step: 0, range: 0.66...1))
+        }
+    }
+
     /// La frequenza chiesta al sistema, in fotogrammi al secondo.
     public static let frameRate = CAFrameRateRange(minimum: 8, maximum: 30, preferred: 15)
 }
@@ -35,13 +52,28 @@ public final class DecorationLayer: CALayer {
     private let auras = CALayer()
     /// Il colore della pagina sopra gli aloni, dove c'è una scritta o un comando: dietro alle scritte il fondo è uno solo e non respira.
     private let veils = CALayer()
+    /// I veli d'aurora: sopra i colori della pagina, perché le loro zone calme sono già ritagliate nel disegno.
+    private let curtains = CALayer()
+    /// Ciò che passa sotto agli altri tratti, e la sua luce.
+    private let unders = CALayer()
+    private let underLights = CALayer()
     private let field = CALayer()
     private let arcs = CALayer()
     private let lights = CALayer()
     public private(set) var artwork: DecorationArtwork?
     /// Vero se il respiro è in corso in questo momento.
     public private(set) var isBreathing = false
-    private var groups: [CALayer] { [auras, veils, field, arcs, lights] }
+    private var groups: [CALayer] { [auras, veils, curtains, unders, underLights, field, arcs, lights] }
+    /// Dove va un pezzo: la parte ferma, e quella che respira.
+    private func homes(_ role: DecorationPiece.Role) -> (rest: CALayer, light: CALayer) {
+        switch role {
+        case .field: return (field, lights)
+        case .arc: return (arcs, lights)
+        case .under: return (unders, underLights)
+        case .curtain: return (curtains, curtains)
+        }
+    }
+    private var tempo: DecorationBreath { .of(artwork?.request.atmosphere ?? DEFAULT_ATMOSPHERE) }
 
     public override init() {
         super.init()
@@ -71,8 +103,9 @@ public final class DecorationLayer: CALayer {
     public func show(_ new: DecorationArtwork?) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        // Un disegno che sta fermo per sua natura (discreto) comincia invece dal punto di mezzo, non da dove si era fermato l'altro.
-        let goesOn = artwork != nil && new?.request.level == .full && breathStart != nil
+        // Un disegno che sta fermo per sua natura (discreto), o di un'altra atmosfera, che respira coi suoi tempi, comincia invece dal punto di
+        // mezzo, non da dove si era fermato l'altro.
+        let goesOn = artwork != nil && new?.request.level == .full && breathStart != nil && artwork?.request.atmosphere == new?.request.atmosphere
         if !goesOn {
             stopClock()
             isBreathing = false
@@ -87,19 +120,21 @@ public final class DecorationLayer: CALayer {
         if let new {
             let scale = new.request.scale
             for piece in new.pieces {
-                if let rest = piece.rest { (piece.role == .field ? field : arcs).addSublayer(tile(rest, piece.frame, scale)) }
+                let home = homes(piece.role)
+                if let rest = piece.rest { home.rest.addSublayer(tile(rest, piece.frame, scale)) }
                 if let light = piece.light {
-                    let layer = tile(light, piece.frame, scale)
-                    layer.opacity = middle(ElectricBreath.lightRange)
+                    let isCurtain = piece.role == .curtain
+                    let layer = tile(light, piece.frame, isCurtain ? 1 : scale)
+                    layer.opacity = middle((isCurtain ? tempo.curtain : tempo.light).range)
                     layer.setValue(piece.order, forKey: Self.orderKey)
-                    lights.addSublayer(layer)
+                    home.light.addSublayer(layer)
                 }
             }
             for aura in new.auras { auras.addSublayer(gradient(aura, sparks: new.request.sparks)) }
             if !new.auras.isEmpty { for zone in new.request.veils { veils.addSublayer(veil(zone, page: new.request.page)) } }
-            field.opacity = middle(ElectricBreath.fieldRange)
-            auras.opacity = middle(ElectricBreath.auraRange)
-            if goesOn, let breathStart { breatheLights(from: breathStart) }
+            field.opacity = middle(tempo.field.range)
+            auras.opacity = middle(tempo.aura.range)
+            if goesOn, let breathStart { breathePieces(from: breathStart) }
         }
         CATransaction.commit()
         if !goesOn { restartClock() }
@@ -114,17 +149,18 @@ public final class DecorationLayer: CALayer {
         guard breathStart == nil else { return }   // era solo fermo: riprende da dov'era
         let now = convertTime(CACurrentMediaTime(), from: nil)
         breathStart = now
-        field.add(breath(ElectricBreath.fieldRange, period: ElectricBreath.fieldPeriod, begin: now), forKey: Self.breathKey)
-        auras.add(breath(ElectricBreath.auraRange, period: ElectricBreath.auraPeriod, begin: now), forKey: Self.breathKey)
-        breatheLights(from: now)
+        field.add(breath(tempo.field, begin: now), forKey: Self.breathKey)
+        auras.add(breath(tempo.aura, begin: now), forKey: Self.breathKey)
+        breathePieces(from: now)
     }
 
     /// La luce parte dal primo pezzo e arriva agli altri uno dopo l'altro; chi aspetta resta com'è.
-    private func breatheLights(from start: CFTimeInterval) {
-        for layer in lights.sublayers ?? [] {
-            let order = layer.value(forKey: Self.orderKey) as? Int ?? 0
-            layer.add(breath(ElectricBreath.lightRange, period: ElectricBreath.lightPeriod,
-                             begin: start + Double(order) * ElectricBreath.lightStep), forKey: Self.breathKey)
+    private func breathePieces(from start: CFTimeInterval) {
+        for (group, swing) in [(lights, tempo.light), (underLights, tempo.light), (curtains, tempo.curtain)] {
+            for layer in group.sublayers ?? [] {
+                let order = layer.value(forKey: Self.orderKey) as? Int ?? 0
+                layer.add(breath(swing, begin: start + Double(order) * swing.step), forKey: Self.breathKey)
+            }
         }
     }
 
@@ -154,17 +190,17 @@ public final class DecorationLayer: CALayer {
 
     /// Un giro: dal punto di mezzo al massimo, di nuovo al mezzo, al minimo e al mezzo. Comincia e finisce dov'è la decorazione
     /// ferma, così non c'è mai uno scatto.
-    private func breath(_ range: ClosedRange<Float>, period: CFTimeInterval, begin: CFTimeInterval) -> CAAnimation {
+    private func breath(_ swing: DecorationBreath.Swing, begin: CFTimeInterval) -> CAAnimation {
         let a = CAKeyframeAnimation(keyPath: "opacity")
-        let mid = middle(range)
-        a.values = [mid, range.upperBound, mid, range.lowerBound, mid]
+        let mid = middle(swing.range)
+        a.values = [mid, swing.range.upperBound, mid, swing.range.lowerBound, mid]
         a.keyTimes = [0, 0.25, 0.5, 0.75, 1]
         a.timingFunctions = [.easeOut, .easeIn, .easeOut, .easeIn].map { CAMediaTimingFunction(name: $0) }
-        a.duration = period
+        a.duration = swing.period
         a.repeatCount = .infinity
         a.beginTime = begin
         a.isRemovedOnCompletion = false
-        a.preferredFrameRateRange = ElectricBreath.frameRate
+        a.preferredFrameRateRange = DecorationBreath.frameRate
         return a
     }
 
@@ -199,14 +235,18 @@ public final class DecorationLayer: CALayer {
     private func gradient(_ aura: DecorationAura, sparks: [String]) -> CALayer {
         let layer = StillGradientLayer()
         layer.type = .radial
-        layer.frame = CGRect(x: aura.center.x - aura.radius, y: aura.center.y - aura.radius, width: aura.radius * 2, height: aura.radius * 2)
+        let wide = aura.radius * aura.stretch
+        layer.frame = CGRect(x: aura.center.x - wide, y: aura.center.y - aura.radius, width: wide * 2, height: aura.radius * 2)
         layer.startPoint = CGPoint(x: 0.5, y: 0.5)
         layer.endPoint = CGPoint(x: 1, y: 1)
         let color = DecorationArtwork.color(sparks[min(aura.tone, sparks.count - 1)])
-        layer.colors = [1, 0.62, 0.28, 0.08, 0].map { color.copy(alpha: aura.alpha * $0) as Any }
-        layer.locations = [0, 0.25, 0.5, 0.75, 1]
+        layer.colors = Self.auraStops.map { color.copy(alpha: aura.alpha * $0.1) as Any }
+        layer.locations = Self.auraStops.map { NSNumber(value: Double($0.0)) }
         return layer
     }
+
+    /// Come si spegne un alone dal centro al bordo: (posizione, quanta della sua opacità).
+    nonisolated static let auraStops: [(CGFloat, CGFloat)] = [(0, 1), (0.25, 0.62), (0.5, 0.28), (0.75, 0.08), (1, 0)]
 }
 
 /// Livelli senza animazioni implicite.

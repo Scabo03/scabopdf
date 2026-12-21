@@ -170,7 +170,153 @@ final class ScaboPDFUITests: XCTestCase {
         scrivi("home_vuota", ["voci_barra_menu": app.menuBars.menuBarItems.allElementsBoundByIndex.map(\.title)])
     }
 
-    /// Le tre scelte dell'aspetto (decisione 48): si trovano, si scelgono da menu, valgono subito e non aggiungono né tolgono niente a
+    /// Diagnostica a richiesta (SCABOMAC_ALBERI=1): tutti gli attributi con cui i pulsanti dell'app si presentano da fuori, per confrontare
+    /// due versioni dell'app. VoiceOver legge gli stessi.
+    func test_diagnostica_attributiDeiPulsanti() throws {
+        guard ProcessInfo.processInfo.environment["SCABOMAC_ALBERI"] == "1" else { throw XCTSkip("a richiesta") }
+        let app = app(["--libreria-di-prova"])
+        app.launch()
+        defer { app.terminate() }
+        let home = app.windows["home.finestra"]
+        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        app.typeKey(",", modifierFlags: [.command])
+        XCTAssertTrue(app.windows["impostazioni.finestra"].waitForExistence(timeout: 10))
+        for (finestra, id) in [(home, "home.barra.importa"), (home, "home.barra.modelli"), (app.windows["impostazioni.finestra"], "impostazioni.guida")] {
+            let e = finestra.descendants(matching: .any)[id].firstMatch
+            guard e.exists else { print("RISULTATO attributi \(id) assente"); continue }
+            let tutti = (try? e.snapshot().dictionaryRepresentation).map { d in d.map { "\($0.key.rawValue)=\($0.value)" }.sorted().joined(separator: "; ") } ?? "-"
+            print("RISULTATO attributi \(id) titolo=«\(e.title)» etichetta=«\(e.label)» valore=«\(String(describing: e.value ?? "nil"))» | \(tutti)")
+        }
+    }
+
+    /// Le parti che si fermano quando un'altra finestra è davanti: la Home si muove da finestra principale, si ferma sotto un foglio e accanto
+    /// a un libro, e riprende dopo. Le decorazioni non esistono per l'accessibilità, quindi lo dice il diario dell'app (SCABOMAC_DIARIO, un
+    /// percorso nella cartella dei diari): qui si fanno i gesti e se ne scrive l'ora, il laboratorio legge il diario e confronta.
+    func test_decorazioni_gestiPerIlDiario() throws {
+        guard let diario = ProcessInfo.processInfo.environment["SCABOMAC_DIARIO"], ProcessInfo.processInfo.environment["SCABOMAC_DECORAZIONI"] == "1" else {
+            throw XCTSkip("a richiesta: SCABOMAC_DECORAZIONI=1 e SCABOMAC_DIARIO=<percorso>")
+        }
+        let app = app(["--libreria-di-prova", "--diario", diario])
+        app.launch()
+        defer { app.terminate() }
+        let home = app.windows["home.finestra"]
+        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        func gesto(_ nome: String, _ secondi: TimeInterval = 3) {
+            print("RISULTATO gesto \(nome) \(Date().timeIntervalSince1970)")
+            Thread.sleep(forTimeInterval: secondi)
+        }
+        gesto("home_principale", 4)
+        app.typeKey("o", modifierFlags: .command)   // il pannello d'apertura è un foglio della Home
+        XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 20))
+        gesto("foglio_aperto")
+        app.typeKey(.escape, modifierFlags: [])
+        let chiuso = NSPredicate(format: "exists == false")
+        wait(for: [XCTNSPredicateExpectation(predicate: chiuso, object: app.sheets.firstMatch)], timeout: 10)
+        gesto("foglio_chiuso")
+        app.typeKey(",", modifierFlags: [.command])   // un'altra finestra dell'app diventa la principale
+        XCTAssertTrue(app.windows["impostazioni.finestra"].waitForExistence(timeout: 10))
+        gesto("altra_finestra_davanti")
+        app.windows["impostazioni.finestra"].typeKey("w", modifierFlags: [.command])
+        gesto("home_di_nuovo_principale")
+        Thread.sleep(forTimeInterval: 2.5)   // il diario si scrive ogni due secondi
+    }
+
+    /// Lo stesso accanto a un libro aperto.
+    func test_decorazioni_accantoAUnLibro_perIlDiario() throws {
+        guard let diario = ProcessInfo.processInfo.environment["SCABOMAC_DIARIO_LIBRO"], ProcessInfo.processInfo.environment["SCABOMAC_DECORAZIONI"] == "1" else {
+            throw XCTSkip("a richiesta: SCABOMAC_DECORAZIONI=1 e SCABOMAC_DIARIO_LIBRO=<percorso>")
+        }
+        let app = app(["--libreria-di-prova", "--libro-di-prova", "--diario", diario])
+        app.launch()
+        defer { app.terminate() }
+        let lettura = app.windows["lettura.finestra"]
+        XCTAssertTrue(lettura.waitForExistence(timeout: 60))
+        print("RISULTATO gesto libro_aperto \(Date().timeIntervalSince1970)")
+        Thread.sleep(forTimeInterval: 4)
+        XCTAssertTrue(app.windows["home.finestra"].exists, "la Home resta accanto al libro")
+        lettura.typeKey("w", modifierFlags: [.command])
+        XCTAssertTrue(app.windows["home.finestra"].waitForExistence(timeout: 10))
+        print("RISULTATO gesto libro_chiuso \(Date().timeIntervalSince1970)")
+        Thread.sleep(forTimeInterval: 5.5)
+    }
+
+    /// Il primo avvio (decisione 49): cinque temi descritti a parole, le frecce passano dall'uno all'altro, i comandi dell'app aspettano,
+    /// Invio conferma e arriva la Home.
+    func test_primoAvvio_sceltaDaTastiera_poiLaHome() throws {
+        let app = app(["--libreria-di-prova", "--primo-avvio"])
+        app.launch()
+        defer { app.terminate() }
+        let finestra = app.windows["primoAvvio.finestra"]
+        XCTAssertTrue(finestra.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.windows["home.finestra"].exists, "prima si sceglie")
+        let nomi = ["Segui il sistema", "Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma"]
+        let opzioni = (0..<5).map { finestra.radioButtons["primoAvvio.tema.\($0)"] }
+        for (o, nome) in zip(opzioni, nomi) {
+            XCTAssertTrue(o.exists, nome)
+            XCTAssertTrue(o.label.hasPrefix(nome) && o.label.contains(". "), "nome e descrizione insieme: \(o.label)")
+        }
+        XCTAssertEqual(opzioni[0].value as? Int, 1, "si parte da «Segui il sistema»")
+        // Da fuori macOS mette fra i testi anche il titolo della barra: contano le scritte dell'app.
+        let scritte = finestra.staticTexts.allElementsBoundByIndex.map { "\($0.value ?? "")" }
+        scrivi("primo_avvio", ["scritte": scritte, "opzioni": opzioni.map(\.label)])
+        XCTAssertEqual(scritte.filter { $0 != "Come vuoi leggere?" }.count, 2, "la domanda e che cosa si potrà fare dopo; le descrizioni le dicono già i pulsanti")
+        XCTAssertLessThanOrEqual(scritte.filter { $0 == "Come vuoi leggere?" }.count, 1, "il titolo una volta sola")
+        try audit(app, "primo_avvio")
+        app.typeKey(.downArrow, modifierFlags: [])
+        app.typeKey(.downArrow, modifierFlags: [])
+        XCTAssertEqual(opzioni[2].value as? Int, 1, "le frecce passano da un tema all'altro")
+        try audit(app, "primo_avvio_crema")
+        app.typeKey("o", modifierFlags: .command)
+        XCTAssertFalse(app.sheets.firstMatch.waitForExistence(timeout: 2), "i comandi dell'app aspettano la scelta")
+        app.typeKey(.return, modifierFlags: [])
+        XCTAssertTrue(app.windows["home.finestra"].waitForExistence(timeout: 10))
+        XCTAssertFalse(finestra.exists)
+        app.typeKey(",", modifierFlags: [.command])
+        let tema = app.windows["impostazioni.finestra"].popUpButtons["impostazioni.tema"]
+        XCTAssertTrue(tema.waitForExistence(timeout: 10))
+        XCTAssertTrue((tema.value as? String ?? "").hasPrefix("Chiaro e caldo"), "la scelta è rimasta")
+    }
+
+    /// Ogni tema passa l'audit di sistema nella finestra principale e in un libro, nelle due atmosfere; e non cambia ciò che VoiceOver trova.
+    func test_temi_auditDellaHomeEDelLibro() throws {
+        let app = app(["--libreria-di-prova", "--libro-di-prova"])
+        app.launch()
+        defer { app.terminate() }
+        let lettura = app.windows["lettura.finestra"], home = app.windows["home.finestra"], impostazioni = app.windows["impostazioni.finestra"]
+        XCTAssertTrue(lettura.waitForExistence(timeout: 60))
+        let primo = lettura.descendants(matching: .any).matching(identifier: "lettura.elemento.0").firstMatch
+        XCTAssertTrue(primo.waitForExistence(timeout: 10))
+        func elementi() -> [String] {
+            lettura.groups["Testo del documento"].descendants(matching: .any).allElementsBoundByIndex.map { "\($0.elementType.rawValue)|\($0.identifier)|\($0.label)|\($0.value ?? "")" }
+        }
+        let prima = elementi()
+        XCTAssertGreaterThan(prima.count, 5)
+        func scegli(_ menu: String, _ voce: String) {
+            app.typeKey(",", modifierFlags: [.command])
+            XCTAssertTrue(impostazioni.waitForExistence(timeout: 10))
+            let m = impostazioni.popUpButtons[menu]
+            m.click()
+            let v = app.menuItems.matching(NSPredicate(format: "title BEGINSWITH %@", voce + ",")).firstMatch
+            XCTAssertTrue(v.waitForExistence(timeout: 5), voce)
+            v.click()
+            impostazioni.typeKey("w", modifierFlags: [.command])
+        }
+        for (atmosfera, temi) in [("Ambra", ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"]),
+                                  ("Elettrico", ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"])] {
+            scegli("impostazioni.aspetto.atmosphere", atmosfera)
+            for tema in temi {
+                let intero = ["Chiaro e caldo": "Chiaro e caldo, lettura riposante", "Testo grande": "Testo grande, contrasto massimo", "Calma": "Calma, poche distrazioni"][tema] ?? tema
+                scegli("impostazioni.tema", intero)
+                XCTAssertEqual(elementi().count, prima.count, tema)
+                XCTAssertEqual(elementi().map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") },
+                               prima.map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") }, "\(tema): le stesse parole")
+                try audit(app, "tema_\(atmosfera)_\(tema)")
+            }
+        }
+        XCTAssertTrue(home.exists)
+    }
+
+    /// Le scelte dell'aspetto (decisioni 48 e 49): si trovano, si scelgono da menu, valgono subito e non aggiungono né tolgono niente a
     /// ciò che VoiceOver trova nella Home.
     func test_impostazioni_aspetto_scelteEAudit() throws {
         let app = app(["--libreria-di-prova"])
@@ -192,11 +338,13 @@ final class ScaboPDFUITests: XCTestCase {
         app.typeKey(",", modifierFlags: [.command])
         let impostazioni = app.windows["impostazioni.finestra"]
         XCTAssertTrue(impostazioni.waitForExistence(timeout: 10))
-        for (asse, nome, scelta) in [("decorations", "Decorazioni", "Nessuna"), ("buttons", "Pulsanti", "Solo contorno"),
-                                     ("brightness", "Luminosità del testo", "Massima")] {
-            let menu = impostazioni.popUpButtons["impostazioni.aspetto.\(asse)"]
+        for (asse, nome, scelta) in [("tema", "Tema", "Scuro ad alto contrasto"), ("aspetto.atmosphere", "Atmosfera", "Ambra"),
+                                     ("aspetto.decorations", "Decorazioni", "Nessuna"), ("aspetto.buttons", "Pulsanti", "Solo contorno"),
+                                     ("aspetto.brightness", "Luminosità del testo", "Massima")] {
+            let menu = impostazioni.popUpButtons["impostazioni.\(asse)"]
             XCTAssertTrue(menu.exists, nome)
             XCTAssertEqual(menu.label, nome)
+            XCTAssertEqual(impostazioni.staticTexts.matching(NSPredicate(format: "value == %@", nome)).count, 0, "\(nome): si sente una volta sola, dal menu")
             menu.click()
             // Le voci hanno anche la spiegazione sotto il nome (il sottotitolo), e il loro titolo per l'accessibilità è «nome,
             // spiegazione»: si cercano dal nome, nel menu aperto.

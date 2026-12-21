@@ -182,8 +182,10 @@ final class CalmBandView: UIView {
             band.frame = convert(used, from: view).insetBy(dx: -8, dy: -4)
             band.backgroundColor = color
             band.shadowColor = color
-            let round = min(band.cornerRadius, band.bounds.width / 2, band.bounds.height / 2)
-            band.shadowPath = CGPath(roundedRect: band.bounds, cornerWidth: round, cornerHeight: round, transform: nil)
+            // La sfumatura comincia più in fuori del bordo: un'ombra grande quanto la zona sul bordo varrebbe la metà, e sopra le nebbie
+            // dell'Ambra si vedrebbe un rettangolo coi lati netti, che somiglia a un tasto.
+            let spread = band.bounds.insetBy(dx: -20, dy: -16)
+            band.shadowPath = CGPath(roundedRect: spread, cornerWidth: 20, cornerHeight: min(20, spread.height / 2), transform: nil)
         }
         // Sotto l'intestazione comincia il riquadro opaco delle righe, e la tabella disegna le intestazioni SOPRA le righe: la zona, ombra
         // compresa, si ferma lì. Sopra e ai lati resta larga.

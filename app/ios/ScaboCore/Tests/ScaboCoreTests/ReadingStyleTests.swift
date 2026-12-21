@@ -180,3 +180,11 @@ final class ReadingStyleTests: XCTestCase {
         XCTAssertEqual(s.differentiation, .strong)
     }
 }
+
+/// Le prove di questo file non parlano dell'atmosfera: usano quella di serie. Nell'app l'atmosfera va sempre detta (`resolveReadingStyle` non
+/// ha un valore di serie, apposta).
+private func resolveReadingStyle(source: AppearanceSource, preset: ReadingPreset, spacing: SpacingProfile, accent: AccentMode, readingGuide: Bool,
+                                 traits: SystemAppearanceTraits) -> ResolvedReadingStyle {
+    ScaboCore.resolveReadingStyle(source: source, preset: preset, spacing: spacing, accent: accent, readingGuide: readingGuide,
+                                  atmosphere: DEFAULT_ATMOSPHERE, traits: traits)
+}

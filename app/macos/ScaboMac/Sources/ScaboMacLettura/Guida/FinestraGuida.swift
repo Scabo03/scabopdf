@@ -63,7 +63,10 @@ public final class FinestraGuida: NSWindowController {
         pila.edgeInsets = NSEdgeInsets(top: 16, left: 18, bottom: 16, right: 18)
         p.contentView = pila
         p.initialFirstResponder = ascolta
+        AspettoMac.vesti(p, prefs)
+        osservatore = OsservatoreAspetto(finestra: p) { [weak p] in p.map { AspettoMac.vesti($0, prefs) } }
     }
+    private var osservatore: OsservatoreAspetto?
 
     required init?(coder: NSCoder) { fatalError("non si usa") }
 

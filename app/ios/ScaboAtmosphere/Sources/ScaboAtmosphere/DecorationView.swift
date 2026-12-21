@@ -213,7 +213,19 @@ public final class DecorationView: PlatformView {
             overheated: DecorationConditions.overheated, appActive: isAppActive, screenVisible: isScreenVisible && isOnScreen)
     }
 
-    public func updateMotion() { decoration.setBreathing(motionState.moves) }
+    public func updateMotion() {
+        decoration.setBreathing(motionState.moves)
+        // Si confronta con l'ultimo stato detto: anche un disegno nuovo può fermare il respiro.
+        guard decoration.isBreathing != toldMotion else { return }
+        toldMotion = decoration.isBreathing
+        onMotionChange?(toldMotion)
+    }
+
+    private var toldMotion = false
+
+    /// Chiamata quando la decorazione comincia a muoversi o si ferma (per il diario del Mac e per le prove: da fuori non si vede, perché
+    /// la decorazione non esiste per l'accessibilità).
+    public var onMotionChange: ((Bool) -> Void)?
 
     #if canImport(UIKit)
     private var isAppActive: Bool { appIsActive && (window?.windowScene?.activationState ?? .foregroundActive) == .foregroundActive }
