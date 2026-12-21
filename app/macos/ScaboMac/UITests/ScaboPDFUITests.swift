@@ -194,6 +194,114 @@ final class ScaboPDFUITests: XCTestCase {
         }
     }
 
+    /// Il menu contestuale che macOS dà alla barra (icona e scritta, solo icona, solo scritta): in ogni modo i due comandi hanno un nome, fra
+    /// titolo e descrizione (quinta revisione, 21 dicembre 2026).
+    func test_barraDellaHome_ogniModoHaUnNome() throws {
+        let app = app(["--libreria-di-prova"])
+        app.launch()
+        defer { app.terminate() }
+        let home = app.windows["home.finestra"]
+        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        func nomi(_ modo: String) {
+            for (id, nome) in [("home.barra.importa", "Importa un documento"), ("home.barra.modelli", "Modelli e officina")] {
+                let e = home.descendants(matching: .any)[id].firstMatch
+                let c = e.exists ? e : home.toolbars.firstMatch.buttons[nome].firstMatch
+                let (titolo, etichetta) = c.exists ? (c.title, c.label) : ("assente", "assente")
+                print("RISULTATO barra_modo {\"modo\": \"\(modo)\", \"id\": \"\(id)\", \"titolo\": \"\(titolo)\", \"etichetta\": \"\(etichetta)\"}")
+                XCTAssertTrue(titolo == nome || etichetta == nome, "\(modo): \(id) senza nome")
+            }
+        }
+        nomi("di serie")
+        let barra = home.toolbars.firstMatch
+        func apriMenu() -> [XCUIElement] {
+            barra.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.5)).rightClick()
+            _ = app.menuItems.firstMatch.waitForExistence(timeout: 2)
+            return barra.menuItems.allElementsBoundByIndex + home.menus.firstMatch.menuItems.allElementsBoundByIndex
+        }
+        let voci = apriMenu().filter(\.isHittable).map(\.title)
+        print("RISULTATO barra_menu {\"voci\": \(voci)}")
+        app.typeKey(.escape, modifierFlags: [])
+        for voce in Set(voci).subtracting([""]).sorted() {
+            guard let v = apriMenu().first(where: { $0.isHittable && $0.title == voce }) else { continue }
+            v.click()
+            Thread.sleep(forTimeInterval: 0.5)
+            nomi(voce)
+        }
+    }
+
+    /// Con la libreria di prova la finestra principale non lascia la sua misura nelle preferenze, che sono quelle dell'app vera (21 dicembre
+    /// 2026: una prova l'aveva lasciata larga 97 punti).
+    func test_libreriaDiProva_nonToccaLaFinestraDiChiUsaLApp() throws {
+        let app = app(["--libreria-di-prova"])
+        app.launch()
+        defer { app.terminate() }
+        let home = app.windows["home.finestra"]
+        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        let prima = home.frame
+        let angolo = home.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 1)).withOffset(CGVector(dx: -2, dy: -2))
+        angolo.click(forDuration: 0.3, thenDragTo: angolo.withOffset(CGVector(dx: -60, dy: -40)))
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertLessThan(home.frame.width, prima.width - 30, "la prova deve averla stretta davvero")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        XCTAssertEqual(home.frame, prima)
+    }
+
+    /// Col tema dal testo più grande i due comandi stanno interi nella barra; con la finestra stretta quanto si può, ciascuno è nella barra o
+    /// nel menu in fondo alla barra, col suo nome.
+    func test_barraDellaHome_testoGrandeEFinestraStretta() throws {
+        let app = app(["--libreria-di-prova"])
+        app.launch()
+        defer { app.terminate() }
+        let home = app.windows["home.finestra"], impostazioni = app.windows["impostazioni.finestra"]
+        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        app.typeKey(",", modifierFlags: [.command])
+        XCTAssertTrue(impostazioni.waitForExistence(timeout: 10))
+        impostazioni.popUpButtons["impostazioni.tema"].click()
+        let tema = app.menuItems.matching(NSPredicate(format: "title BEGINSWITH %@", "Testo grande")).firstMatch
+        XCTAssertTrue(tema.waitForExistence(timeout: 5))
+        tema.click()
+        impostazioni.typeKey("w", modifierFlags: [.command])
+        let comandi = [("home.barra.importa", "Importa un documento"), ("home.barra.modelli", "Modelli e officina")]
+        func fotografa(_ nome: String) {
+            let foto = XCTAttachment(screenshot: home.screenshot())
+            foto.name = nome
+            foto.lifetime = .keepAlways
+            add(foto)
+        }
+        fotografa("barra_testo_grande")
+        for (id, _) in comandi {
+            let b = home.buttons[id]
+            XCTAssertTrue(b.isHittable, id)
+            XCTAssertTrue(home.toolbars.firstMatch.frame.contains(b.frame), "\(id) esce dalla barra: \(b.frame) in \(home.toolbars.firstMatch.frame)")
+        }
+        // Una scritta tagliata non cambia il nome per l'accessibilità: si vede dalla larghezza, e la prima scritta è la più lunga.
+        XCTAssertGreaterThan(home.buttons[comandi[0].0].frame.width, home.buttons[comandi[1].0].frame.width + 10, "«\(comandi[0].1)» tagliato")
+        // Dall'angolo in basso a destra, fino a una finestra larga 400 punti.
+        let angolo = home.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 1)).withOffset(CGVector(dx: -2, dy: -2))
+        angolo.click(forDuration: 0.3, thenDragTo: angolo.withOffset(CGVector(dx: 400 - home.frame.width, dy: 0)))
+        Thread.sleep(forTimeInterval: 0.7)
+        fotografa("barra_testo_grande_stretta")
+        print("RISULTATO barra_stretta {\"larghezza\": \(home.frame.width), \"in_vista\": \(comandi.map { home.buttons[$0.0].exists && home.buttons[$0.0].isHittable })}")
+        let fuori = comandi.filter { !(home.buttons[$0.0].exists && home.buttons[$0.0].isHittable) }
+        if !fuori.isEmpty {
+            let altri = home.toolbars.firstMatch.descendants(matching: .any).allElementsBoundByIndex
+                .filter { [.popUpButton, .menuButton].contains($0.elementType) }
+            print("RISULTATO barra_stretta_menu {\"candidati\": \(altri.map { "\($0.elementType.rawValue) \($0.title) \($0.label)" })}")
+            let menu = try XCTUnwrap(altri.first, "nessun menu in fondo alla barra")
+            menu.click()
+            _ = app.menuItems.firstMatch.waitForExistence(timeout: 2)
+            Thread.sleep(forTimeInterval: 0.5)
+            let voci = menu.menuItems.allElementsBoundByIndex
+            print("RISULTATO barra_stretta_voci {\"voci\": \(voci.map(\.title))}")
+            for (id, nome) in fuori {
+                XCTAssertTrue(voci.contains { $0.title == nome && $0.isEnabled && $0.isHittable }, "\(id) non è nel menu")
+            }
+            app.typeKey(.escape, modifierFlags: [])
+        }
+    }
+
     /// Le parti che si fermano quando un'altra finestra è davanti: la Home si muove da finestra principale, si ferma sotto un foglio e accanto
     /// a un libro, e riprende dopo. Le decorazioni non esistono per l'accessibilità, quindi lo dice il diario dell'app (SCABOMAC_DIARIO, un
     /// percorso nella cartella dei diari): qui si fanno i gesti e se ne scrive l'ora, il laboratorio legge il diario e confronta.

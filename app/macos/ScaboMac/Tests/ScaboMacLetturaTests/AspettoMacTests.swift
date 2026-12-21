@@ -590,6 +590,27 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertEqual(b.intrinsicContentSize, prima)
     }
 
+    /// Cambiando tema con la finestra aperta, la barra dà a ogni pulsante lo spazio della sua scritta: con «Testo grande» «Importa un
+    /// documento» si vedeva a metà (trovato sulla fotografia, 21 dicembre 2026).
+    func test_barra_pulsantiInteriAlCambioDiTema() throws {
+        let h = home(misura: NSSize(width: 800, height: 600))
+        let w = try XCTUnwrap(h.window)
+        w.orderFront(nil)
+        defer { h.close() }
+        let pulsanti = try XCTUnwrap(w.toolbar?.items).compactMap { $0.view as? PulsanteScabo }
+        XCTAssertEqual(pulsanti.count, 2)
+        for preset in [nil, ReadingPreset.ipovisione, .calma, .ipovisione, nil] {
+            if let preset { applyReadingPreset(libreria.prefs, preset) } else { applyFollowSystem(libreria.prefs) }
+            NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
+            func interi() -> Bool { pulsanti.allSatisfy { $0.window != nil && $0.frame.width >= $0.intrinsicContentSize.width - 0.5 } }
+            aspetta(2) { interi() }
+            for b in pulsanti {
+                XCTAssertGreaterThanOrEqual(b.frame.width, b.intrinsicContentSize.width - 0.5, "\(String(describing: preset)): «\(b.title)» tagliato")
+                XCTAssertGreaterThanOrEqual(b.frame.height, b.intrinsicContentSize.height - 0.5, "\(String(describing: preset)): «\(b.title)» basso")
+            }
+        }
+    }
+
     // MARK: Il primo avvio (decisione 49)
 
     /// La domanda è solo per chi è nuovo: basta un segno qualsiasi di una versione di prima, e non compare.

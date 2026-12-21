@@ -184,6 +184,9 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
         }
         importazione = ImportazioneMac(libreria: libreria)
         home = FinestraHome(libreria: libreria, importazione: importazione, comandi: self)
+        // Con la libreria di prova la finestra non ricorda misura e posto: le preferenze sono quelle dell'app vera, e una prova che la
+        // stringe la lascerebbe stretta a chi usa l'app.
+        if radiceProve != nil { home.window?.setFrameAutosaveName("") }
         presentatore = PresentatoreAppKit(finestra: home.window) { [weak self] doc, lettura in
             self?.apriFinestraDiLettura(doc, lettura)
         }

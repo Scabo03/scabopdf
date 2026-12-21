@@ -487,6 +487,9 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         b.target = self
         b.action = azione
         b.setAccessibilityIdentifier(ident)
+        // La barra non stringe la scritta: cambiando tema con la finestra aperta la tagliava («Importa un»). Se non c'è posto, il comando va
+        // intero nel menu in fondo alla barra.
+        b.setContentCompressionResistancePriority(.required, for: .horizontal)
         item.view = b
         item.isBordered = false   // il pulsante ha già la sua forma: il sistema non gliene mette un'altra dietro
         item.label = ""   // il nome è già scritto nel pulsante: sotto si ripeterebbe, in grigio tenue
