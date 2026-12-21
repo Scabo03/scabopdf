@@ -501,9 +501,9 @@ conformità WCAG AA del § 7.
 
 ---
 
-## 9. Le atmosfere: gli assi nuovi (decisione 48, 20 dicembre 2026)
+## 9. Le atmosfere: gli assi nuovi (decisioni 48 e 49, 20-21 dicembre 2026)
 
-Scritto a cose fatte, con la prima tappa dell'overhaul grafico. Le regole visive stanno in `SPECS.md` § A, le decisioni del maintainer in
+Scritto a cose fatte, con la prima tappa dell'overhaul grafico, e aggiornato con la seconda (l'Ambra e i temi sul Mac, § 9.6 e § 9.7). Le regole visive stanno in `SPECS.md` § A, le decisioni del maintainer in
 `LAYER2_PRODUCT_DECISIONS.md` § 12.16 (48). Qui sta come si innestano nel disegno di sopra, che resta valido: preset esclusivi × assi
 combinabili, la Fonte dell'aspetto del § 2, la verità sui filtri del § 3, la clausola di non degrado del § 5.3.
 
@@ -511,7 +511,7 @@ combinabili, la Fonte dell'aspetto del § 2, la verità sui filtri del § 3, la 
 
 | Asse | Valori | Chiave | Dove agisce |
 |---|---|---|---|
-| Atmosfera | Elettrico (poi Ambra, Acido) | nessuna, finché è una sola | tavolozza, linguaggio delle decorazioni |
+| Atmosfera | Elettrico (di serie), Ambra (poi Acido) | `@scabopdf/appearance/atmosphere` | tavolozza, linguaggio delle decorazioni, tempi del respiro |
 | Decorazioni | piene, discrete, nessuna | `@scabopdf/appearance/decorations` | schermata iniziale; filo sotto la barra del lettore |
 | Pulsanti | pieni, solo contorno | `@scabopdf/appearance/buttons` | tutta l'app |
 | Luminosità del testo | attenuata, equilibrata, massima | `@scabopdf/appearance/textBrightness` | tutta l'app, libri compresi |
@@ -521,7 +521,7 @@ Non ci sono doppioni con gli assi del § 4.2: la spaziatura, la dimensione, il c
 
 **Una scelta non fatta resta non fatta.** La chiave vuota vuol dire «come parte il tema» (`AppearanceAxes.startingPoint`; la
 tabella è in SPECS § A.6). Chi ha già l'app riceve l'aspetto nuovo del suo tema senza che l'app scriva una preferenza al suo posto;
-scegliere un tema azzera i tre assi, come il preset già faceva con la spaziatura.
+scegliere un tema azzera i tre assi, come il preset già faceva con la spaziatura. L'atmosfera no: è una scelta a sé, e nessun tema la muove.
 
 **Dal tema allo sfondo.** Il preset e la Fonte scelgono una delle cinque famiglie di sfondo (`PaletteFamily.resolve`), l'atmosfera dà la
 tavolozza di quella famiglia. La regola del § 2.3 resta: Aumenta contrasto porta gli scuri al nero, e sui chiari tiene lo sfondo e
@@ -531,7 +531,8 @@ rinforza testo e bordi; porta sempre la luminosità al massimo.
 
 - **iPhone e iPad.** Un tratto su misura (`ScaboAppearanceTrait`) sulla finestra porta l'aspetto risolto; i colori dell'app sono colori
   dinamici che lo leggono. Una scelta cambia un valore solo e si ridisegna tutto, senza ricaricare le altre schermate. Le Impostazioni
-  ricaricano la sezione in cui si sceglie (tutta la tabella, per un tema) per spostare la spunta: lo facevano già.
+  ricaricano la sezione in cui si sceglie (tutta la tabella, per un tema) per spostare la spunta: lo facevano già. Con l'atmosfera si
+  ricarica anche la sezione delle decorazioni, perché la descrizione di quelle piene dipende da lei.
 - **Mac.** Le viste leggono lo stesso aspetto risolto (`AspettoMac`) e si aggiornano con una notifica, con i cambi di chiaro e scuro e con
   le impostazioni di accessibilità di macOS.
 - **Il contenitore del testo** riceve i colori dallo stile risolto del § 5.1, come prima: nessuna vista, nessuna misura e nessuna stringa in
@@ -544,7 +545,7 @@ Il cursore del Liquid Glass di iOS, iPadOS e macOS 27 **non si può leggere** co
 contrasto sì. Quindi il contrasto non si può correggere a posteriori: si garantisce per costruzione. Davanti al vetro di sistema
 (`UIGlassEffect`) sta una lastra colorata, coperta all'88 % o quanto basta perché la scritta stia sopra 4,5 a 1 e la forma sopra 3 a 1 con
 **qualunque** cosa dietro: il nero, il bianco, il fondo, i toni delle decorazioni. Si provano tutti i toni della lastra: il colore pieno,
-l'angolo chiaro, il tasto premuto; nella famiglia Bruma servono due punti di copertura in più. Il cursore di sistema cambia ciò che
+l'angolo chiaro, il tasto premuto; nelle famiglie chiare serve qualche punto di copertura in più, fino al 92 %. Il cursore di sistema cambia ciò che
 traspare in quel poco che resta, mai la leggibilità. Con Riduci trasparenza e Aumenta contrasto niente vetro e tinta unita. Il vetro sta
 solo dove dietro c'è qualcosa (i comandi della schermata iniziale e le intestazioni); nella barra del lettore, nelle righe e sul Mac il fondo è uniforme, e la lastra
 copre del tutto.
@@ -587,3 +588,52 @@ ora lascia andare i temporanei elemento per elemento: il picco della prima apert
 | Scala di grigi (iOS) | come «Senza colore» |
 | Aumenta contrasto, Riduci trasparenza, Riduci movimento, Attenua luci lampeggianti (macOS) | come sopra |
 | Differenzia senza colore (macOS) | niente da cambiare: sul Mac nessuna informazione sta nel solo colore |
+
+### 9.6 Un'atmosfera nuova: che cosa aggiunge, e l'Ambra (21 dicembre 2026)
+
+Un'atmosfera è cinque tavolozze (`ScaboCore`), una scena (`ScaboAtmosphere`), i suoi tempi del respiro (`DecorationBreath`) e due righe di
+parole (`ScaboChain/AppearanceWording`). Il resto (lastre, zone calme, livelli, movimento, memoria) è comune e non si tocca.
+
+**I toni delle decorazioni sono dell'atmosfera.** L'Elettrico ne ha otto, due scale di quattro che si dividono la schermata per zone (indaco e
+blu elettrico, oltremare e ciano): le linee sono quelle di prima, cambia quale blu sta dove, e c'è un alone in più al bordo sinistro. L'Ambra ne ha sei: tre blu, arancio, oro, luce.
+Il tasto pieno si prova con dietro **ciascuno** di loro. Il filo sotto la barra della lettura ha tre toni suoi.
+
+**La scena dell'Ambra** (`AmberScene.swift`): nebbie (aloni larghi), veli d'aurora (colonne di luce, disegnate a un pixel per punto perché sono
+sole sfumature), due nastri a righe che si intrecciano passando davanti a turno, un terzo che passa sotto, eliche a filo nei margini e fra le
+sezioni, reticoli di onde. Con Riduci trasparenza spariscono nebbie, veli e chiarori, e restano i nastri, pieni. Tre cose imparate disegnandola:
+
+- le giunture fra i pezzi di un nastro stanno nei ventri, dove i due nastri sono lontani, e ciò che è trasparente non si sovrappone;
+- la luce che percorre un nastro si spegne ai capi di ogni pezzo in dissolvenza: due pezzi vicini respirano uno dopo l'altro, e senza si vedrebbe
+  un gradino;
+- ciò che passa sotto porta con sé la sua luce (`role: .under`): i riflessi in un livello solo, sopra a tutto, finivano davanti alla treccia.
+
+**L'abbaglio.** Oro e arancio sono luminosi per natura. Le prove (`test_ambra_nonAbbaglia`) tengono la luminanza dei tasti dell'Ambra sulle pagine
+scure non oltre quella dei tasti dell'Elettrico, il testo attenuato non più staccato del suo, e sui chiari vietano l'oro nei comandi e negli
+accenti. L'aurora e le nebbie, composte tutte insieme punto per punto al massimo del respiro, lascerebbero al testo 4,5 a 1 con ogni luminosità
+anche senza zona calma (4,54 nel caso peggiore, Calma); alle scritte secondarie no, ed è per loro che la zona calma c'è sempre.
+
+**Che cosa non deve somigliare a un comando.** Tre cose tolte dopo la prima revisione: il punto di luce agli incroci era fatto di due tratti in
+croce, cioè il «+» di «Importa un documento», ed è una scaglia stesa lungo il nastro; l'elica del margine destro stava dove il sistema disegna
+l'indicatore di scorrimento: ora l'elica sta solo a sinistra, e non supera i quattordici punti nemmeno coi margini larghi (iPhone in
+orizzontale); la zona calma di «Recenti» aveva i lati netti, e sfuma.
+
+### 9.7 I temi sul Mac (decisione 49)
+
+Gli stessi cinque dell'iPad, con le stesse parole da un posto solo (`AppearanceThemes`). Il tema mette `NSApp.appearance`, quindi il chiaro e lo
+scuro arrivano da soli a menu, fogli, pannelli di sistema e finestre senza tavolozza; «Segui il sistema» lo restituisce al sistema. La finestra
+principale, i libri, le Impostazioni, la guida e il primo avvio leggono la tavolozza (`AspettoMac`).
+
+Ciò che il tema promette a parole, sul Mac è fatto di misure (`MisureMac`): il corpo e l'altezza della riga nel libro, la riga di separazione,
+l'elenco dei libri, i pulsanti; per «Calma», l'opacità degli elementi fuori dal fuoco, la stessa della guida di lettura dell'iPad col suo minimo di
+contrasto, e solo finché la riga del fuoco è in vista (chi scorre lontano col trackpad legge altrove, e lì il testo è pieno). Cambiando tema a
+libro aperto l'elemento che si legge resta in vista alla stessa altezza. Richiudere il menu «Tema» sulla voce che c'era già non è una scelta:
+AppKit manda l'azione lo stesso, e le altre tre scelte restano come sono. Il parlato, l'ordine e i figli della vista
+non dipendono dal tema: solo le cornici degli elementi.
+
+**Il primo avvio.** La domanda compare se l'app non è mai stata usata su quel Mac (`FinestraPrimoAvvio.eNuovo`): nessun libro, nessuna preferenza,
+nessuna proposta della guida, nessuna posizione salvata della finestra principale. Chi ha già l'app riceve il segno «già fatto» senza che cambi
+altro. Mentre la domanda è aperta i comandi dell'app sono spenti, e i file aperti dal Finder aspettano. Su uno schermo basso il contenuto scorre,
+come nelle Impostazioni (`FinestraCheCiSta`). Lì nessun tema si dice «predefinito», perché la domanda si apre con «Segui il sistema» già scelto.
+
+**Una trappola di AppKit.** L'elemento d'accessibilità di un'etichetta è la sua cella: `setAccessibilityElement(false)` sulla sola vista non la
+nasconde a VoiceOver (`NSTextField.muta()`).

@@ -1,7 +1,7 @@
 # ScaboPDF Layer 2 — Decisioni di prodotto
 
 > **Nota del 12 dicembre 2026.** La testata qui sotto è quella della versione 0.4 di maggio 2026 e resta per storia. Da allora il
-> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 48 (20
+> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 49 (21
 > dicembre 2026, § 12.16); l'app è in Swift e UIKit, per iPad e per Mac; `ARCHITECTURE.md` e `SPECS.md` sono storici (salvo `SPECS.md` § A, l'identità visiva, riscritto il 20 dicembre) e lo stato del
 > progetto sta in `CARRYOVER.md` (la mappa dei documenti è `INDICE.md`).
 >
@@ -2084,6 +2084,25 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     (l'atmosfera non è ancora una voce, perché è unica). Scelte dell'attuazione: ogni tema dà i suoi valori di partenza alle tre voci, e
     scegliere un tema le riporta lì; il Mac segue il sistema e ha le tre voci, non i temi dell'iPad; su iPhone e iPad, mentre si legge un
     libro, la schermata iniziale libera la memoria del suo disegno; con le decorazioni accese la parte dei workspaces scende di otto punti. Ambra, Acido e le altre schermate nelle tappe successive (CARRYOVER).]*
+49. **L'overhaul, seconda tappa: l'Ambra, i temi anche sul Mac, l'Elettrico coi blu più vivi.** *21 dicembre 2026*, dal brief del giro
+    «overhaul grafico, seconda tappa», sulle proposte e sul giudizio della prima. Le decisioni del maintainer:
+    - **i temi dell'iPad arrivano anche sul Mac**: «Segui il sistema», Scuro ad alto contrasto, Chiaro e caldo, Testo grande e contrasto
+      massimo, Calma, con una voce nelle Impostazioni del Mac e la scelta al primo avvio come sull'iPad, per chi è nuovo; chi ha già l'app
+      tiene quello che ha;
+    - **la quarta quantità di decorazioni, «Piene, ma ferme», non si fa**. La regola: se la luce stanca si sceglie «Discrete»; se dà
+      fastidio, «Nessuna»; se non è un problema si lascia tutto acceso al livello pieno;
+    - **l'Elettrico va bene come partenza**, coi blu un po' più saturi e più vari;
+    - **la prossima atmosfera è l'Ambra**, completa in ogni tema e preset, chiari compresi, su iPhone, iPad e Mac. Oro e arancio sono i toni
+      più a rischio di abbagliare: contrasto e luminosità del testo si sorvegliano con cura. L'Acido resta per la terza tappa.
+    *[Attuazione (21-22 dicembre 2026), laboratorio `giro_ambra_20261221_3382c4b`. Scelte dell'attuazione: l'atmosfera di serie resta
+    l'Elettrico, perché nessuno si ritrovi l'app di un altro colore senza averlo chiesto e perché i suoi tasti abbagliano meno dell'oro; la voce
+    «Atmosfera» sta subito dopo il tema, e scegliere un tema non la cambia; con l'Elettrico il testo dei libri ha i colori di prima (fondo,
+    testo, titoli e ruoli), cambiano solo i comandi intorno. Sul Mac il tema
+    decide il chiaro e lo scuro di tutta l'app, menu e pannelli di sistema compresi; «Testo grande» ingrandisce il libro, l'elenco dei libri e i
+    pulsanti e mette una riga fra gli elementi del libro, «Chiaro e caldo» allarga le righe, «Calma» attenua gli elementi fuori dal fuoco; ciò
+    che VoiceOver dice è lo stesso in ogni tema. Resta il limite di sempre della lettura sul Mac: ogni elemento si vede su una riga sola, e se
+    è lungo la fine è tagliata (con «Testo grande» prima), mentre VoiceOver lo legge intero. Al primo avvio il Mac usa pulsanti d'opzione e «Continua» (Invio), così si passa da un tema
+    all'altro ascoltandoli prima di decidere. «Modelli e officina» e «Diagnostica» restano per la quarta tappa.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

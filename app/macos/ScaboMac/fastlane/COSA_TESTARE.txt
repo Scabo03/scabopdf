@@ -1,22 +1,22 @@
-Decima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Undicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo
-- L'aspetto: l'atmosfera Elettrico. La finestra principale, quella con l'elenco dei libri, è decorata con scintille piccolissime e fulmini a catena, dietro all'elenco, con una luce che li percorre molto lentamente. Ogni libro sta su un riquadro pieno, e il libro scelto ha un bordo intorno. «Importa un documento» e «Modelli e officina» sono pulsanti con un fondo colorato: si trovano dalla forma prima che dalla scritta.
-- Nei libri il fondo, il testo e i titoli hanno i colori dell'atmosfera. Nel testo non c'è nessuna decorazione, e mentre leggi non si muove niente.
-- Nelle Impostazioni (Comando virgola), dopo le note, c'è «Aspetto» con tre scelte: «Decorazioni» (piene, discrete, nessuna), «Pulsanti» (pieni o col solo contorno), «Luminosità del testo» (attenuata, equilibrata, massima). Valgono subito, anche nei libri aperti.
-
-Le impostazioni del Mac contano sempre
-L'app segue il chiaro e lo scuro del sistema. Con Aumenta contrasto e Riduci trasparenza i pulsanti sono di un colore solo, e con Aumenta contrasto hanno un bordo e il testo è alla massima luminosità. Con Riduci movimento le decorazioni stanno ferme.
+- I temi dell'iPad ora ci sono anche sul Mac: «Segui il sistema», «Scuro ad alto contrasto», «Chiaro e caldo, lettura riposante», «Testo grande, contrasto massimo», «Calma, poche distrazioni». Si scelgono nelle Impostazioni (Comando virgola), nella parte «Aspetto», alla voce «Tema». Valgono subito in tutta l'app, libri compresi. Se avevi già l'app non cambia niente: resti su «Segui il sistema» finché non scegli.
+- «Testo grande» ingrandisce il testo dei libri, l'elenco dei libri e i pulsanti. «Chiaro e caldo» ha lo sfondo crema e più spazio fra le righe. «Calma» attenua gli elementi del libro che non stai leggendo.
+- L'atmosfera Ambra: blu, oro e arancio, con nastri che si intrecciano, eliche sottili e veli di luce nella finestra principale. Si sceglie alla voce «Atmosfera», subito sotto «Tema». L'Elettrico resta di serie, con blu più vivi e più vari.
+- Chi apre ScaboPDF per la prima volta sceglie il tema da una finestra, con le frecce e con Invio. Tu, che hai già l'app, non la vedi.
+- Nelle Impostazioni, con VoiceOver, i nomi delle scelte dell'aspetto si sentono una volta sola: prima si sentivano due volte.
 
 Che cosa non cambia
-- VoiceOver: stesse parole, stesso ordine. Le decorazioni VoiceOver non le incontra.
+- VoiceOver nei libri e nella finestra principale: stesse parole, stesso ordine, in ogni tema. Le decorazioni VoiceOver non le incontra, e nei libri non ce ne sono.
 - La lettura dei libri e delle scansioni, e la guida con la voce.
+- Le impostazioni del Mac contano sempre: Aumenta contrasto, Riduci trasparenza, Riduci movimento.
 
 Che cosa manca ancora
-Le finestre «Modelli e officina» e «Diagnostica» hanno ancora l'aspetto di prima. Non ci sono ancora: la ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
+Le finestre «Modelli e officina» e «Diagnostica» seguono il chiaro e lo scuro del tema, ma non hanno ancora i colori dell'atmosfera. Nei libri ogni elemento si vede su una riga sola: se è lungo la fine è tagliata, e con «Testo grande» si taglia prima; VoiceOver lo legge sempre intero. Non ci sono ancora: la ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
 
 Da provare per primo
-Con VoiceOver, la finestra principale e le tre scelte nuove nelle Impostazioni: dicci se senti qualcosa in più, in meno o in un ordine diverso da prima. Se vedi, anche poco: le decorazioni ti disturbano? I pulsanti si trovano meglio?
+Con VoiceOver: la voce «Tema» e la voce «Atmosfera» nelle Impostazioni, poi un libro in due o tre temi: devi sentire sempre le stesse cose. Poi i due pulsanti in cima alla finestra principale, «Importa un documento» e «Modelli e officina». Se vedi, anche poco: prova l'Ambra e «Testo grande», e dicci se l'oro ti abbaglia.
 
 La diagnostica, per le prove
 1. Comando virgola apre le Impostazioni. In fondo, sotto «Per chi sviluppa ScaboPDF», c'è «Mostra la diagnostica nel menu Finestra»: va accesa.

@@ -25,11 +25,12 @@
 
 ## A. Identità Visiva e Design System
 
-> **Riscritto il 20 dicembre 2026** (decisione 48, `docs/LAYER2_PRODUCT_DECISIONS.md` § 12.16; giro «overhaul grafico, prima tappa»).
+> **Riscritto il 20 dicembre 2026** (decisione 48, `docs/LAYER2_PRODUCT_DECISIONS.md` § 12.16; giro «overhaul grafico, prima tappa») e
+> aggiornato il 21 con l'Ambra, i blu nuovi dell'Elettrico e i temi sul Mac (decisione 49).
 > Fino alla build 73 dell'iPad e alla 9 del Mac valeva un'identità austera: un tema scuro su nero, accenti fissi, decorazioni quasi
 > nulle, divieto di ombre, di raggi oltre gli 8 punti, di trame, di sfondi non uniformi, di giallo e di animazioni. Quel testo è nella
 > storia di git. La tecnica (assi, precedenze, vetro) sta in `docs/DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 9; i valori dei colori
-> stanno nel codice (`ScaboCore/Atmosphere.swift`), verificati uno per uno dalle prove.
+> stanno nel codice (`ScaboCore/Atmosphere.swift` e, per l'Ambra, `AmberPalette.swift`), verificati uno per uno dalle prove.
 
 ### A.1 Filosofia visiva
 
@@ -48,25 +49,30 @@ Tre principi vengono prima della bellezza:
 
 ### A.2 Le atmosfere e la palette
 
-L'aspetto è un'**atmosfera**: una tavolozza e un linguaggio decorativo. Sono tre; nell'app c'è la prima, le altre arrivano con le tappe
-successive dell'overhaul.
+L'aspetto è un'**atmosfera**: una tavolozza e un linguaggio decorativo. Sono tre; nell'app ci sono le prime due, la terza arriva con la
+prossima tappa dell'overhaul.
 
 | Atmosfera | Linguaggio decorativo | Stato |
 |---|---|---|
-| **Elettrico** | Tantissimi frammenti piccolissimi e intrecciati, come scintille elettrostatiche, con piccole scariche e fulmini a catena | nell'app dalla prima tappa |
-| **Ambra** | Aurora e nebbie, intrecci di colori contrastanti in nastri, reticoli o eliche come il DNA | tappa successiva |
+| **Elettrico** | Tantissimi frammenti piccolissimi e intrecciati, come scintille elettrostatiche, con piccole scariche e fulmini a catena. I blu vanno dall'indaco al ciano, per zone | nell'app dalla prima tappa; è quella di serie |
+| **Ambra** | Aurora e nebbie, nastri di blu, oro e arancio che si intrecciano, reticoli sottili, eliche come il DNA | nell'app dalla seconda tappa |
 | **Acido** | Linee, curve, sagome gassose e fumose, filamenti e segni alchemici | tappa successiva |
 
-Ogni atmosfera ha una tavolozza per ciascuna delle **cinque famiglie di sfondo**. I temi restano così riconoscibili da un'atmosfera
-all'altra: la crema di Comfort resta crema, il nero di Ipovisione resta nero.
+L'atmosfera si sceglie nelle Impostazioni, subito dopo il tema, e **il tema non la cambia**: il tema dice quanto è chiaro lo sfondo,
+l'atmosfera di che colori è fatta l'app. Ogni atmosfera ha una tavolozza per ciascuna delle **cinque famiglie di sfondo**. I temi restano
+così riconoscibili da un'atmosfera all'altra: la crema di Comfort resta crema, il nero di Ipovisione resta nero.
 
-| Famiglia | Quando | Elettrico: fondo, riquadro, testo, tasto pieno |
-|---|---|---|
-| Notte | «Scuro ad alto contrasto», e «Segui il sistema» col sistema scuro | `#070B21`, `#10173B`, `#E3E8FA`, `#1FD2F0` |
-| Nero | «Testo grande, contrasto massimo», e Aumenta contrasto sugli scuri | `#000000`, `#0A0F28`, `#F1F4FF`, `#37E0FB` |
-| Bruma | «Segui il sistema» col sistema chiaro | `#F1F5FF`, `#FCFDFF`, `#0D1233`, `#0C4AD6` |
-| Crema | «Chiaro e caldo, lettura riposante» | `#F5F2EB`, `#FBF9F4`, `#191C2B`, `#1B4BBB` |
-| Calma | «Calma, poche distrazioni» | `#10131D`, `#191E2C`, `#D6DAE6`, `#8FC6D6` |
+| Famiglia | Quando | Elettrico: fondo, riquadro, testo, tasto pieno | Ambra: fondo, riquadro, testo, tasto pieno |
+|---|---|---|---|
+| Notte | «Scuro ad alto contrasto», e «Segui il sistema» col sistema scuro | `#070B21`, `#10173B`, `#E3E8FA`, `#17B6FF` | `#0C1122`, `#182038`, `#F4ECDD`, `#E39D2C` |
+| Nero | «Testo grande, contrasto massimo», e Aumenta contrasto sugli scuri | `#000000`, `#0A0F28`, `#F1F4FF`, `#33C6FF` | `#000000`, `#12131C`, `#FFF7E8`, `#ECAC42` |
+| Bruma | «Segui il sistema» col sistema chiaro | `#F1F5FF`, `#FCFDFF`, `#0D1233`, `#0A42E4` | `#F5F8FE`, `#FDFEFF`, `#1B1730`, `#8F4200` |
+| Crema | «Chiaro e caldo, lettura riposante» | `#F5F2EB`, `#FBF9F4`, `#191C2B`, `#1746CC` | `#F5F2EB`, `#FBF9F4`, `#231B12`, `#8C450B` |
+| Calma | «Calma, poche distrazioni» | `#10131D`, `#191E2C`, `#D6DAE6`, `#84BDE8` | `#15151B`, `#1F1F27`, `#E0D9CD`, `#D2B07A` |
+
+**Oro e arancio senza abbaglio.** Sulle pagine scure i tasti dell'Ambra sono d'ambra piena, mai gialli: la loro luminanza non supera quella
+dei tasti dell'Elettrico e sta sotto la metà di quella del bianco, con la scritta quasi nera; il testo è avorio. Sulle pagine chiare tasti e accenti
+sono d'ambra bruciata con la scritta bianca, perché un oro chiaro sparirebbe. L'oro chiaro vive solo nelle decorazioni.
 
 Il testo ha tre luminosità (attenuata, equilibrata, massima): per il testo il bianco e il nero puri sono ammessi solo come luminosità
 massima, che è una scelta della persona, di Ipovisione o di Aumenta contrasto. (Il nero puro è anche la pagina della famiglia Nero, il
@@ -133,7 +139,9 @@ Uso esclusivo di font di sistema Apple per garantire la massima compatibilità c
   compare, niente sparisce, niente si sposta. Quando il disegno arriva (all'avvio e al ritorno da un libro, che se n'era preso la
   memoria) affiora piano, in poco più di un secondo; dove le decorazioni stanno ferme è subito al suo posto.
 - È lento e graduale. Elettrico: ogni fulmine si accende e si attenua in undici secondi, uno dopo l'altro, così la luce percorre la catena
-  in una dozzina di secondi; le scintille respirano in diciassette, gli aloni in ventitré. Nessun lampo (WCAG 2.3.1): la luminosità di un
+  in una dozzina di secondi; le scintille respirano in diciassette, gli aloni in ventitré. Ambra, più lenta: un riflesso percorre i nastri,
+  sedici secondi per ciascun tratto; i veli dell'aurora si accendono uno dopo l'altro in ventuno, i reticoli respirano in diciannove, le
+  nebbie in ventisette. Nessun lampo (WCAG 2.3.1): la luminosità di un
   punto cambia in secondi, non in frazioni di secondo.
 - Si può sempre fermare o togliere (WCAG 2.2.2): con «Decorazioni» nelle Impostazioni, e con le impostazioni di sistema qui sotto.
 - Si ferma con Riduci movimento, con Attenua luci lampeggianti, col risparmio energetico, col dispositivo caldo, quando l'app non è in
@@ -150,7 +158,7 @@ L'overhaul del 20 dicembre 2026 non la tocca; un'eventuale icona nella tavolozza
 
 ### A.6 I temi e le scelte della persona
 
-Su iPhone e iPad il tema si sceglie al primo avvio e nelle Impostazioni: «Segui il sistema», «Scuro ad alto contrasto», «Chiaro e caldo»,
+Su iPhone, iPad e Mac il tema si sceglie al primo avvio e nelle Impostazioni: «Segui il sistema», «Scuro ad alto contrasto», «Chiaro e caldo»,
 «Testo grande, contrasto massimo», «Calma, poche distrazioni» (nella tabella qui sotto i primi nomi sono abbreviati). Ogni tema dà un **punto di partenza** alle tre scelte dell'aspetto, che poi
 si cambiano una per una:
 
@@ -162,7 +170,15 @@ si cambiano una per una:
 | Testo grande, contrasto massimo | Discrete | Pieni | Massima |
 | Calma, poche distrazioni | Nessuna | Solo contorno | Attenuata |
 
-Sul Mac l'app segue il sistema e ha le stesse tre scelte. Le impostazioni di accessibilità del sistema valgono sempre sopra ogni scelta.
+L'atmosfera sta fuori da questa tabella: di serie è l'Elettrico, e nessun tema la muove. Se la luce che si muove stanca, si sceglie
+«Discrete»; se dà fastidio, «Nessuna» (decisione 49: una quantità «piene, ma ferme» non c'è, apposta).
+
+**Sul Mac** i temi sono gli stessi, con le stesse parole (dal 21 dicembre 2026), e decidono il chiaro e lo scuro di tutta l'app. «Testo
+grande» ingrandisce il testo del libro, l'elenco dei libri e i pulsanti, e mette una riga sottile fra gli elementi del libro; «Chiaro e caldo»
+allarga le righe; «Calma» attenua gli elementi che non si stanno leggendo, sempre sopra i contrasti minimi. Le finestre «Modelli e officina»
+e «Diagnostica» seguono il chiaro e lo scuro del tema, ma non hanno ancora la tavolozza. La domanda del primo avvio compare solo a chi è nuovo.
+
+Le impostazioni di accessibilità del sistema valgono sempre sopra ogni scelta.
 
 Nessuna scelta dell'aspetto altera la struttura dell'interfaccia, l'ordine e il posto dei comandi o il comportamento di VoiceOver. Due
 eccezioni nei posti, dichiarate, tutte e due nella schermata iniziale di iPhone e iPad: con le decorazioni accese l'intestazione

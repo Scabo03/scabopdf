@@ -1,6 +1,7 @@
-# ScaboPDF — CARRYOVER 3.6
+# ScaboPDF — CARRYOVER 3.7
 
-> Versione **3.6**, 21 dicembre 2026: l'overhaul grafico, prima tappa, l'atmosfera Elettrico (la 3.5, del 20 dicembre, sono le decisioni sulle
+> Versione **3.7**, 22 dicembre 2026: l'overhaul grafico, seconda tappa, l'atmosfera Ambra e i temi sul Mac (la 3.6, del 21 dicembre, è la
+> prima tappa, l'atmosfera Elettrico; la 3.5, del 20 dicembre, sono le decisioni sulle
 > domande dei due giri del 19-20 dicembre e la regola «Chi decide che cosa»; la 3.4 è della manutenzione dello stesso giorno; la 3.3 del 19-20 dicembre, giro «la guida, chiusura e test esterno»; la 3.2 del 16
 > dicembre, giro «la guida ha la precedenza su VoiceOver»). Il documento dice **lo stato vero di oggi**:
 > le app e le build, le decisioni del maintainer, le domande aperte, la coda dei lavori, i laboratori e le regole fisse. La storia
@@ -42,7 +43,7 @@
 ## 2. Le decisioni del maintainer
 
 Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, le decisioni numerate della lettura e dei giri dal 20
-ottobre 2026 nel **§ 12.16** (da 1 a **48**, l'ultima del 20 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
+ottobre 2026 nel **§ 12.16** (da 1 a **49**, l'ultima del 21 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
 
 - 33-41 (28 novembre): un difetto nuovo solo su testo che prima non si sentiva non è un peggioramento, ma va elencato per un giro
   futuro; nella ricerca nella libreria
@@ -70,6 +71,9 @@ ottobre 2026 nel **§ 12.16** (da 1 a **48**, l'ultima del 20 dicembre). Le più
   la sua tavolozza e le sue decorazioni; pulsanti pieni come strada principale, col solo contorno a scelta; conta la visibilità delle
   forme. Nel testo dei libri nessuna decorazione e nessuna animazione, mai. VoiceOver dice e fa le stesse cose di prima. La prima tappa è
   l'Elettrico (sezione 8); le altre nella sezione 4.
+- 49 (21 dicembre): la seconda tappa. L'Ambra è la prossima atmosfera; l'Elettrico è buono come partenza, coi blu un po' più saturi e più
+  vari; i temi dell'iPad arrivano anche sul Mac, con la scelta al primo avvio per chi è nuovo, e chi ha già l'app tiene quello che ha;
+  niente quarta scelta «Piene, ma ferme» fra le decorazioni: chi non vuole il movimento ha «Discrete», «Nessuna» e Riduci movimento.
 
 ## 3. Domande aperte per il maintainer
 
@@ -79,6 +83,13 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
   classe di colore (dal 9 dicembre).
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
+- Se su iPhone e iPad il tema «Testo grande, contrasto massimo» debba davvero ingrandire il testo dei libri (dal 21 dicembre, revisione della
+  seconda tappa). La frase che VoiceOver dice promette «Testo molto grande», ma il tema cambia fondo, contrasto, spaziatura e luminosità, non
+  la dimensione, che resta quella dei due tasti A e di Testo dinamico; sul Mac, dal 21 dicembre, lo stesso tema ingrandisce. Raccomandazione:
+  sì, come punto di partenza più grande quando si sceglie il tema, regolabile coi tasti A, senza toccare chi l'ha già scelto.
+- Se sul Mac il testo dei libri debba andare a capo (dal 21 dicembre, stessa revisione): oggi ogni elemento si vede su una riga sola e, se è
+  lungo, la fine è tagliata; VoiceOver lo legge intero, ma chi legge con gli occhi no, e con «Testo grande» meno ancora. Raccomandazione: sì,
+  in un giro suo, perché cambia l'altezza di ogni riga e con lei le cornici che VoiceOver usa.
 - **Chiuse il 20 dicembre.** Il maintainer ha affidato a chi lavora le nove domande dei due giri del 19-20 dicembre, decise come
   raccomandato (sezione 4, e col motivo in fondo ai due referti): il paragrafo più alto dello schermo, cambiando verso (un giro suo dopo
   il test esterno); «Ascolta» sul Mac (tutto il turno conta come chiesto); gli ultimi residui della decisione 42 (le coordinate
@@ -148,18 +159,28 @@ decisioni sulle domande dei due giri al 20):
   prova sorella a quattro altezze con le riaperture); i tre `contentEdgeInsets`, coi pulsanti rifatti con `UIButton.Configuration` e lo
   stesso aspetto, salvo quattro piccole differenze (la voce dei pulsanti, sotto); i residui della decisione 42 (gli ultimi, decisi il 20
   dicembre, sono una voce sopra).
-- **L'overhaul grafico, le tappe dopo la prima** (decisione 48; dal 20 dicembre). Nell'ordine proposto: *seconda tappa*, l'atmosfera
-  **Ambra** (aurora e nebbie, nastri e reticoli intrecciati) con la voce «Atmosfera» nelle Impostazioni, che compare solo allora perché
-  prima non c'è una scelta; *terza tappa*, l'atmosfera **Acido** (linee, curve, sagome fumose, segni alchemici); *quarta tappa*, le altre
-  schermate (Tag, workspace e cartelle, Ricerca, Impostazioni, le finestre dei segnalibri e della ricerca nel libro, il primo avvio):
-  decorazioni più sobrie che nella schermata iniziale, stesse regole; sul Mac «Modelli e officina» e «Diagnostica». Da proporre al
-  maintainer, perché sono funzioni nuove: i temi dell'iPad anche sul Mac; un'icona nella tavolozza delle atmosfere. Prima di ogni tappa
-  contano le risposte dei tester sulla prima.
+- **L'overhaul grafico, le tappe che restano** (decisioni 48 e 49; le due già fatte: sezione 8). *Terza tappa*, l'atmosfera
+  **Acido** (linee, curve, sagome fumose, segni alchemici), che entra nella voce «Atmosfera» come terza scelta: servono la sua tavolozza
+  nelle cinque famiglie (`ScaboCore`), la sua scena e i suoi tempi (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`), e le prove
+  esistenti la coprono da sole perché girano su tutte le atmosfere. *Quarta tappa*, le altre schermate (Tag, workspace e cartelle, Ricerca,
+  Impostazioni, le finestre dei segnalibri e della ricerca nel libro, il primo avvio): decorazioni più sobrie che nella schermata iniziale,
+  stesse regole; sul Mac la tavolozza anche a «Modelli e officina» e «Diagnostica», che oggi seguono solo il chiaro e lo scuro del tema.
+  Resta da proporre al maintainer, perché è una funzione nuova: un'icona nella tavolozza delle atmosfere. Prima di ogni tappa contano le
+  risposte dei tester sulle precedenti.
 - **I pulsanti rifatti con `UIButton.Configuration`** e **il bordo delle etichette spente**: chiusi dall'overhaul del 20 dicembre. I
   pulsanti hanno una forma nuova in ogni stato, premuto compreso; il ritaglio ai bordi vale solo per i pulsanti della barra della vista
   divisa; il bordo delle etichette segue i cambi di tema.
-- **La frase della guida sulle Impostazioni del Mac** (`lettore.impostazioni`, dal 20 dicembre): salta la parte «Aspetto»; si riregistra nel
-  prossimo giro che tocca l'audio, insieme alla nota non registrata sopra la frase nel copione.
+- **Le frasi della guida da rifare** (elenco aggiornato il 21 dicembre, dopo aver riletto tutto il copione contro l'app; si registrano nel
+  prossimo giro che tocca l'audio). Una sola: `lettore.impostazioni`, variante del Mac, con e senza VoiceOver. Elenca la finestra dall'alto e
+  salta la parte «Aspetto», che sta fra la casella delle note e il pulsante della guida e ha cinque scelte. Testo proposto: «Le Impostazioni si
+  aprono con Comando virgola, in una finestra al centro dello schermo. Dall'alto: la granularità di lettura, cioè quanto testo sta in ogni
+  elemento; la casella che fa annunciare le note con la voce, invece che col suono; la parte Aspetto, dove scegli il tema, l'atmosfera, le
+  decorazioni, i pulsanti e la luminosità del testo; il pulsante che riapre questa guida.» Con lei si corregge la nota non registrata sopra la
+  frase nel copione. La scelta del tema al primo avvio del Mac viene prima della guida, e nessuna frase dice il contrario.
+- **Le scritte mute del Mac, altri tre posti** (dal 21 dicembre, revisione della seconda tappa; dedotto, non misurato): la domanda e la
+  descrizione dei lettori nella schermata delle scansioni (`PresentatoreAppKit`) e la scritta dentro la riga del libro nella finestra principale
+  (`FinestraHome`) spengono l'accessibilità della sola vista, e in AppKit l'elemento è la cella: VoiceOver potrebbe dirle due volte. Prima si
+  misura da fuori che cosa si incontra, poi si cura con `muta()`: cambia ciò che si sente, quindi in un giro che lo dichiara.
 - **Gli avvisi del compilatore nelle prove dell'iPad** (misurati il 20 dicembre, di prima): 28 in sette file di `ScaboAppTests` (soprattutto
   `UIWindow(frame:)`, deprecato con iOS 26: le prove possono creare le finestre dalla scena), più quattro note del compilatore C sui pacchetti
   compilati per il simulatore. Il codice dell'app non ne ha più; la manutenzione voleva l'iPad senza avvisi, e per le prove resta da fare.

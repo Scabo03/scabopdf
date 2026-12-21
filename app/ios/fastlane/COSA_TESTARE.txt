@@ -1,28 +1,25 @@
-Build 74 — l'aspetto nuovo, prima parte: l'atmosfera Elettrico
+Build 75 — l'aspetto nuovo, seconda parte: l'atmosfera Ambra
 
 Che cosa cambia
-ScaboPDF ha un aspetto nuovo. La schermata iniziale è decorata: scintille piccolissime e fulmini a catena lungo i bordi, fra le sezioni e in basso, con una luce che li percorre molto lentamente. I pulsanti ora hanno un fondo pieno e colorato, così si trovano dalla forma prima che dalla scritta. Anche la barra della lettura ha i pulsanti nuovi. Nel testo dei libri non c'è nessuna decorazione, e mentre leggi non si muove niente.
-Cambiano colore anche i libri: sfondo, testo, titoli, note. Con «Segui il sistema» e il sistema chiaro la pagina prima era color crema, adesso è di un bianco azzurrino: la crema resta nel tema «Chiaro e caldo, lettura riposante».
+Adesso le atmosfere sono due, e si scelgono. L'Ambra è fatta di blu, oro e arancio: nella schermata iniziale ci sono nastri a righe che si intrecciano, eliche sottili ai lati e fra le sezioni, veli di luce come un'aurora e reticoli leggeri. Al livello pieno la luce si muove molto lentamente. L'Ambra c'è in ogni tema, anche in quelli chiari.
+L'Elettrico, quella che hai già, resta di serie: se non tocchi niente ritrovi la tua app, con blu più vivi e più vari nei pulsanti e nelle decorazioni.
+
+Dove si sceglie
+Nelle Impostazioni, subito dopo «Aspetto della lettura», c'è la voce nuova «Atmosfera»: Elettrico o Ambra. Vale subito, in tutta l'app. Cambia anche i colori dei libri: titoli, testo, sfondo. Quando cambi tema, l'atmosfera resta quella che hai scelto.
 
 Che cosa non cambia
-I comandi sono nello stesso ordine e, salvo due dettagli, nello stesso posto: con le decorazioni accese la parte dei workspaces sta appena più in basso; col testo grande, su uno schermo stretto, il pulsante «Nuovo workspace» sta sotto la parola «Workspaces» e non più di fianco. Con VoiceOver senti le stesse parole di prima: le decorazioni VoiceOver non le incontra. Il testo letto dei libri è identico.
+I comandi sono nello stesso ordine e nello stesso posto. Con VoiceOver senti le stesse parole di prima: in più ci sono solo la voce «Atmosfera» e, con l'Ambra, una descrizione diversa per le decorazioni «Piene». Il testo letto dei libri è identico. Nel testo dei libri non c'è nessuna decorazione, e mentre leggi non si muove niente. Con l'Elettrico il testo dei libri ha gli stessi colori di prima: cambiano solo i pulsanti della barra.
 
-Le voci nuove
-Nelle Impostazioni, subito dopo «Aspetto della lettura», ci sono tre scelte:
-- «Decorazioni»: piene, discrete o nessuna. Le discrete sono poche e ferme.
-- «Pulsanti»: pieni, o col solo contorno.
-- «Luminosità del testo»: attenuata, se il testo chiaro ti abbaglia; equilibrata; massima, se vuoi il massimo stacco. Vale anche per i libri.
-Ogni tema parte con scelte sue: «Calma», per esempio, parte senza decorazioni e coi pulsanti col contorno. Se cambi tema, le tre scelte tornano come le propone quel tema; poi le cambi come vuoi.
-
-Le impostazioni del sistema contano sempre
-Le decorazioni si fermano con Riduci movimento, con Attenua luci lampeggianti e col risparmio energetico. Con Riduci trasparenza e Aumenta contrasto i pulsanti sono di un colore solo. Con Aumenta contrasto e con Forme pulsanti hanno anche un bordo.
+Se la luce che si muove ti stanca
+Scegli «Discrete» in «Decorazioni»: pochi segni sottili e fermi. Se ti dà fastidio, scegli «Nessuna». Le decorazioni si fermano da sole con Riduci movimento, con Attenua luci lampeggianti e col risparmio energetico.
 
 Da provare
-- Con VoiceOver: la schermata iniziale, le tre voci nuove e la barra della lettura. Dicci se senti qualcosa in più, in meno o in un ordine diverso da prima.
-- Se vedi, anche poco: trovi i pulsanti più in fretta? Le decorazioni ti disturbano, o passano sotto una scritta? Prova i temi e le tre quantità di decorazioni, e dicci quale tieni.
+- Con VoiceOver: la voce «Atmosfera», e la schermata iniziale con l'Ambra. Dicci se senti qualcosa in più, in meno o in un ordine diverso.
+- Se vedi, anche poco: prova l'Ambra col tuo tema. L'oro e l'arancio ti abbagliano? I pulsanti si trovano bene? Un nastro passa sotto una scritta? Nei temi chiari l'Ambra si legge bene?
+- L'Elettrico: preferisci i blu nuovi o quelli della build 74?
+- Un libro con l'Ambra: i titoli e le parti con la barra colorata di fianco si distinguono? Le note hanno la barra se accendi «Riquadro visivo per le note».
 - Col testo molto grande: dicci se un pulsante o una scritta si taglia.
-- Se hai iOS o iPadOS 27: prova a spostare il cursore del vetro nelle impostazioni del sistema. I pulsanti in alto nella schermata iniziale devono restare leggibili sempre.
 
 Limiti noti
-- È la prima parte. Le altre due atmosfere e le decorazioni delle altre schermate arrivano con le prossime build.
+- La terza atmosfera, l'Acido, e le decorazioni delle altre schermate arrivano con le prossime build.
 - Se fai «indietro» subito dopo «avanti» su un paragrafo più alto dello schermo, VoiceOver può fermarsi lì: un passo avanti e poi due indietro lo sbloccano.
