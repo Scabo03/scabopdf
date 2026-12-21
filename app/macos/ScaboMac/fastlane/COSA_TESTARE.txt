@@ -3,7 +3,7 @@ Undicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build s
 Che cosa c'è di nuovo
 - I temi dell'iPad ora ci sono anche sul Mac: «Segui il sistema», «Scuro ad alto contrasto», «Chiaro e caldo, lettura riposante», «Testo grande, contrasto massimo», «Calma, poche distrazioni». Si scelgono nelle Impostazioni (Comando virgola), nella parte «Aspetto», alla voce «Tema». Valgono subito in tutta l'app, libri compresi. Se avevi già l'app non cambia niente: resti su «Segui il sistema» finché non scegli.
 - «Testo grande» ingrandisce il testo dei libri, l'elenco dei libri e i pulsanti. «Chiaro e caldo» ha lo sfondo crema e più spazio fra le righe. «Calma» attenua gli elementi del libro che non stai leggendo.
-- L'atmosfera Ambra: blu, oro e arancio, con nastri che si intrecciano, eliche sottili e veli di luce nella finestra principale. Si sceglie alla voce «Atmosfera», subito sotto «Tema». L'Elettrico resta di serie, con blu più vivi e più vari.
+- L'atmosfera Ambra: blu, oro e arancio, con nastri che si intrecciano, un'elica sottile e veli di luce nella finestra principale. Si sceglie alla voce «Atmosfera», subito sotto «Tema». L'Elettrico resta di serie, con blu più vivi e più vari.
 - Chi apre ScaboPDF per la prima volta sceglie il tema da una finestra, con le frecce e con Invio. Tu, che hai già l'app, non la vedi.
 - Nelle Impostazioni, con VoiceOver, i nomi delle scelte dell'aspetto si sentono una volta sola: prima si sentivano due volte.
 

@@ -599,10 +599,12 @@ blu elettrico, oltremare e ciano): le linee sono quelle di prima, cambia quale b
 Il tasto pieno si prova con dietro **ciascuno** di loro. Il filo sotto la barra della lettura ha tre toni suoi.
 
 **La scena dell'Ambra** (`AmberScene.swift`): nebbie (aloni larghi), veli d'aurora (colonne di luce, disegnate a un pixel per punto perché sono
-sole sfumature), due nastri a righe che si intrecciano passando davanti a turno, un terzo che passa sotto, eliche a filo nei margini e fra le
+sole sfumature), due nastri a righe che si intrecciano passando davanti a turno, un terzo che passa sotto, un'elica a filo nel margine sinistro e una fra le
 sezioni, reticoli di onde. Con Riduci trasparenza spariscono nebbie, veli e chiarori, e restano i nastri, pieni. Tre cose imparate disegnandola:
 
-- le giunture fra i pezzi di un nastro stanno nei ventri, dove i due nastri sono lontani, e ciò che è trasparente non si sovrappone;
+- le giunture fra i pezzi di un nastro stanno nei ventri, dove i due nastri sono lontani, e si tagliano a pixel interi in due modi (`DecorationPiece.Cut`):
+  ciò che è pieno si sovrappone di un pixel o due, perché altrimenti resterebbe un filo, soprattutto sull'iPhone, che ha tre pixel per punto e
+  ingrandisce l'immagine; il chiarore, che è trasparente, finisce sul taglio esatto, perché sovrapposto raddoppierebbe e si vedrebbe una riga;
 - la luce che percorre un nastro si spegne ai capi di ogni pezzo in dissolvenza: due pezzi vicini respirano uno dopo l'altro, e senza si vedrebbe
   un gradino;
 - ciò che passa sotto porta con sé la sua luce (`role: .under`): i riflessi in un livello solo, sopra a tutto, finivano davanti alla treccia.
@@ -610,7 +612,7 @@ sezioni, reticoli di onde. Con Riduci trasparenza spariscono nebbie, veli e chia
 **L'abbaglio.** Oro e arancio sono luminosi per natura. Le prove (`test_ambra_nonAbbaglia`) tengono la luminanza dei tasti dell'Ambra sulle pagine
 scure non oltre quella dei tasti dell'Elettrico, il testo attenuato non più staccato del suo, e sui chiari vietano l'oro nei comandi e negli
 accenti. L'aurora e le nebbie, composte tutte insieme punto per punto al massimo del respiro, lascerebbero al testo 4,5 a 1 con ogni luminosità
-anche senza zona calma (4,54 nel caso peggiore, Calma); alle scritte secondarie no, ed è per loro che la zona calma c'è sempre.
+anche senza zona calma (4,61 nel caso peggiore, Calma sull'iPad più grande, dove le nebbie sono più larghe); alle scritte secondarie no, ed è per loro che la zona calma c'è sempre.
 
 **Che cosa non deve somigliare a un comando.** Tre cose tolte dopo la prima revisione: il punto di luce agli incroci era fatto di due tratti in
 croce, cioè il «+» di «Importa un documento», ed è una scaglia stesa lungo il nastro; l'elica del margine destro stava dove il sistema disegna
@@ -632,8 +634,9 @@ non dipendono dal tema: solo le cornici degli elementi.
 
 **Il primo avvio.** La domanda compare se l'app non è mai stata usata su quel Mac (`FinestraPrimoAvvio.eNuovo`): nessun libro, nessuna preferenza,
 nessuna proposta della guida, nessuna posizione salvata della finestra principale. Chi ha già l'app riceve il segno «già fatto» senza che cambi
-altro. Mentre la domanda è aperta i comandi dell'app sono spenti, e i file aperti dal Finder aspettano. Su uno schermo basso il contenuto scorre,
-come nelle Impostazioni (`FinestraCheCiSta`). Lì nessun tema si dice «predefinito», perché la domanda si apre con «Segui il sistema» già scelto.
+altro. Mentre la domanda è aperta i comandi dell'app sono spenti, e i file aperti dal Finder aspettano. Le frecce passano
+da un tema all'altro perché lo fa la finestra: AppKit non le gestisce fra pulsanti d'opzione sciolti, e con «Navigazione da tastiera» spenta
+(com'è di serie) nemmeno Tab li raggiunge. Su uno schermo basso il contenuto scorre, come nelle Impostazioni (`FinestraCheCiSta`). Lì nessun tema si dice «predefinito», perché la domanda si apre con «Segui il sistema» già scelto.
 
 **Una trappola di AppKit.** L'elemento d'accessibilità di un'etichetta è la sua cella: `setAccessibilityElement(false)` sulla sola vista non la
 nasconde a VoiceOver (`NSTextField.muta()`).

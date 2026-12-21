@@ -2095,7 +2095,7 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     - **la prossima atmosfera è l'Ambra**, completa in ogni tema e preset, chiari compresi, su iPhone, iPad e Mac. Oro e arancio sono i toni
       più a rischio di abbagliare: contrasto e luminosità del testo si sorvegliano con cura. L'Acido resta per la terza tappa.
     *[Attuazione (21-22 dicembre 2026), laboratorio `giro_ambra_20261221_3382c4b`. Scelte dell'attuazione: l'atmosfera di serie resta
-    l'Elettrico, perché nessuno si ritrovi l'app di un altro colore senza averlo chiesto e perché i suoi tasti abbagliano meno dell'oro; la voce
+    l'Elettrico, perché nessuno si ritrovi l'app di un altro colore senza averlo chiesto e perché è già giudicato buono come partenza; la voce
     «Atmosfera» sta subito dopo il tema, e scegliere un tema non la cambia; con l'Elettrico il testo dei libri ha i colori di prima (fondo,
     testo, titoli e ruoli), cambiano solo i comandi intorno. Sul Mac il tema
     decide il chiaro e lo scuro di tutta l'app, menu e pannelli di sistema compresi; «Testo grande» ingrandisce il libro, l'elenco dei libri e i

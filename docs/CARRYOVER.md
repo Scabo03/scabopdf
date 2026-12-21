@@ -161,8 +161,9 @@ decisioni sulle domande dei due giri al 20):
   dicembre, sono una voce sopra).
 - **L'overhaul grafico, le tappe che restano** (decisioni 48 e 49; le due già fatte: sezione 8). *Terza tappa*, l'atmosfera
   **Acido** (linee, curve, sagome fumose, segni alchemici), che entra nella voce «Atmosfera» come terza scelta: servono la sua tavolozza
-  nelle cinque famiglie (`ScaboCore`), la sua scena e i suoi tempi (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`), e le prove
-  esistenti la coprono da sole perché girano su tutte le atmosfere. *Quarta tappa*, le altre schermate (Tag, workspace e cartelle, Ricerca,
+  nelle cinque famiglie (`ScaboCore`), la sua scena e i suoi tempi (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`). Le prove
+  dei pacchetti e quella che confronta il parlato della schermata iniziale girano da sole su ogni atmosfera; in `AtmosphereUITests` i nomi sono
+  scritti a mano, e lì si aggiungono la prova dell'audit in ogni tema e il confronto dell'albero d'accessibilità. *Quarta tappa*, le altre schermate (Tag, workspace e cartelle, Ricerca,
   Impostazioni, le finestre dei segnalibri e della ricerca nel libro, il primo avvio): decorazioni più sobrie che nella schermata iniziale,
   stesse regole; sul Mac la tavolozza anche a «Modelli e officina» e «Diagnostica», che oggi seguono solo il chiaro e lo scuro del tema.
   Resta da proporre al maintainer, perché è una funzione nuova: un'icona nella tavolozza delle atmosfere. Prima di ogni tappa contano le

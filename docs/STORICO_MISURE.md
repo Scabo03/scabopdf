@@ -636,3 +636,44 @@ in un secondo è 0,016 sull'iPad scuro, 0,040 e 0,061 sull'iPhone scuro e chiaro
 
 **La barra della lettura**: stesse righe di prima in 1.080 combinazioni (30 larghezze, 12 dimensioni del testo, 3 scene); in 123, coi testi
 grandi, è più bassa di 2-13 punti, perché «Indietro» non ha più il margine verticale che il sistema dava al pulsante di prima. Mai più alta.
+
+## 20. L'overhaul grafico, seconda tappa: l'Ambra e i blu nuovi (21 dicembre 2026, build 75 dell'iPad e 11 del Mac)
+
+Prima: `3382c4b` (build 74). Dopo: `e8c4904`, sul ramo della seconda tappa; dopo di lui sono cambiati, nell'Ambra, le giunture e i capi dei
+nastri, la riga fra le sezioni, i colori dei fili, nebbie e veli un poco più tenui, e nella schermata iniziale la forma della zona calma intorno
+alle intestazioni: niente che cambi il numero o la misura delle immagini. Stessi strumenti, stesse macchine e stessa configurazione del § 19 (Xcode 27.3, iOS
+27.0, Debug), corse alternate sullo stesso simulatore, Mac senza altre prove in parallelo (campo). Sono tempi del Mac di sviluppo, non
+dell'iPad A14. Dati grezzi nel laboratorio `giro_ambra_20261221_3382c4b` (`uscite/misure_m1_e8c4904/`, `uscite/misure_home.txt`,
+`uscite/lampi.txt`, `prove/video/`).
+
+**La lettura** (30.000 elementi inventati, sei aperture per corsa; mediana e, fra parentesi, minimo e massimo):
+
+| Misura | Prima, corsa 1 | Dopo, Elettrico | Prima, corsa 2 | Dopo, Ambra |
+|---|---|---|---|---|
+| Apertura | 2,43 s (2,40-2,71) | 2,39 s (2,37-2,58) | 2,41 s (2,40-2,66) | 2,39 s (2,36-2,46) |
+| Scorrimento di 40 schermate | 90 ms (69-92) | 89 ms (70-92) | 85 ms (70-90) | 89 ms (89-90) |
+| Memoria alla prima apertura, oltre quella di partenza | 18,8 MB | 18,7 MB | 19,0 MB | 19,0 MB |
+| Memoria alle aperture seguenti | 8,7-8,9 MB | 8,9-9,0 MB | 9,0 MB | 9,3-9,4 MB |
+
+Le altezze, elemento per elemento (6.000 elementi, quattro combinazioni di larghezza e dimensione del testo): somme e impronte identiche in
+tutte e quattro le corse, e uguali a quelle del § 19.
+
+**La schermata iniziale, ferma, decorazioni piene** (30 secondi):
+
+| Schermata | Processore dell'app | Processore del motore grafico del simulatore | Memoria dell'app |
+|---|---|---|---|
+| iPad scuro, prima (Elettrico della build 74) | 0,00 s | 1,29 s | 25 MB |
+| iPad scuro, Elettrico | 0,00 s | 1,41 s | 26 MB |
+| iPad scuro, Ambra | 0,00 s | 1,25 s | 23 MB |
+| iPad chiaro, Ambra | 0,00 s | 1,36 s | 23 MB |
+| iPhone scuro, Ambra | 0,00 s | 1,09 s | 22 MB |
+| iPhone chiaro, Ambra | 0,00 s | 1,09 s | non letta |
+
+Le due colonne del § 19 sommavano anche i processi comuni a tutti i simulatori; qui c'è solo quello del simulatore misurato.
+
+**Il disegno della decorazione** (una volta per schermata, fuori dal filo principale; iPad da 1180 per 820 punti; commit `ff405d3`, sei corse da
+sole, `uscite/costo_decorazione_ff405d3.txt`): Ambra 16,6 MB e 53 ms, Elettrico 19,8 MB e 109-113 ms. Con altre prove in corso sul Mac si arriva a
+83 e 156 ms.
+
+**I lampi** (WCAG 2.3.1): zero in cinque video, quattro da un minuto per l'Ambra e uno di 35 secondi per l'Elettrico. Il cambio di luminanza più
+grande in un secondo è 0,016 con l'Elettrico (iPad scuro) e 0,018-0,029 con l'Ambra; per un lampo ne servono due opposti di 0,10.
