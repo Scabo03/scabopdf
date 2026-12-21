@@ -1,22 +1,19 @@
-Undicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Dodicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo
-- I temi dell'iPad ora ci sono anche sul Mac: «Segui il sistema», «Scuro ad alto contrasto», «Chiaro e caldo, lettura riposante», «Testo grande, contrasto massimo», «Calma, poche distrazioni». Si scelgono nelle Impostazioni (Comando virgola), nella parte «Aspetto», alla voce «Tema». Valgono subito in tutta l'app, libri compresi. Se avevi già l'app non cambia niente: resti su «Segui il sistema» finché non scegli.
-- «Testo grande» ingrandisce il testo dei libri, l'elenco dei libri e i pulsanti. «Chiaro e caldo» ha lo sfondo crema e più spazio fra le righe. «Calma» attenua gli elementi del libro che non stai leggendo.
-- L'atmosfera Ambra: blu, oro e arancio, con nastri che si intrecciano, un'elica sottile e veli di luce nella finestra principale. Si sceglie alla voce «Atmosfera», subito sotto «Tema». L'Elettrico resta di serie, con blu più vivi e più vari.
-- Chi apre ScaboPDF per la prima volta sceglie il tema da una finestra, con le frecce e con Invio. Tu, che hai già l'app, non la vedi.
-- Nelle Impostazioni, con VoiceOver, i nomi delle scelte dell'aspetto si sentono una volta sola: prima si sentivano due volte.
+- La terza atmosfera, l'Acido: verde petrolio, verde acqua, verde acido e lime, con lame lucide che si toccano di punta, fasci di fili sottili, raggi di luce di sbieco, un fumo verde e pochi piccoli segni d'alchimia nella finestra principale. Al livello pieno cambia solo la luce, e molto lentamente. Si sceglie nelle Impostazioni (Comando virgola), nella parte «Aspetto», alla voce «Atmosfera»: Elettrico, Ambra o Acido. L'Elettrico resta quello di serie.
+- Le finestre «Modelli e officina» e «Diagnostica» hanno i colori del tema e dell'atmosfera. Nella Diagnostica i tre comandi sono i pulsanti dell'app: stessi nomi e stessa tastiera.
 
 Che cosa non cambia
-- VoiceOver nei libri e nella finestra principale: stesse parole, stesso ordine, in ogni tema. Le decorazioni VoiceOver non le incontra, e nei libri non ce ne sono.
+- VoiceOver nei libri e nelle finestre: stesse parole, stesso ordine, in ogni tema e in ogni atmosfera. Le decorazioni VoiceOver non le incontra, e nei libri non ce ne sono.
 - La lettura dei libri e delle scansioni, e la guida con la voce.
 - Le impostazioni del Mac contano sempre: Aumenta contrasto, Riduci trasparenza, Riduci movimento.
 
 Che cosa manca ancora
-Le finestre «Modelli e officina» e «Diagnostica» seguono il chiaro e lo scuro del tema, ma non hanno ancora i colori dell'atmosfera. Nei libri ogni elemento si vede su una riga sola: se è lungo la fine è tagliata, e con «Testo grande» si taglia prima; VoiceOver lo legge sempre intero. Non ci sono ancora: la ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
+Nei libri ogni elemento si vede su una riga sola: se è lungo la fine è tagliata, e con «Testo grande» si taglia prima; VoiceOver lo legge sempre intero. Andrà a capo in un giro dedicato. Non ci sono ancora: la ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
 
 Da provare per primo
-Con VoiceOver: la voce «Tema» e la voce «Atmosfera» nelle Impostazioni, poi un libro in due o tre temi: devi sentire sempre le stesse cose. Poi i due pulsanti in cima alla finestra principale, «Importa un documento» e «Modelli e officina». Se vedi, anche poco: prova l'Ambra e «Testo grande», e dicci se l'oro ti abbaglia.
+Con VoiceOver: la voce «Atmosfera» con le sue tre scelte, poi la finestra principale e un libro con l'Acido: devi sentire sempre le stesse cose. Poi «Modelli e officina» e «Diagnostica», con la tastiera. Se vedi, anche poco: prova l'Acido col tuo tema e dicci se il verde acido o il lime ti abbagliano.
 
 La diagnostica, per le prove
 1. Comando virgola apre le Impostazioni. In fondo, sotto «Per chi sviluppa ScaboPDF», c'è «Mostra la diagnostica nel menu Finestra»: va accesa.

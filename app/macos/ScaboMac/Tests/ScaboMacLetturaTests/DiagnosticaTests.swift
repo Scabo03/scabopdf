@@ -320,6 +320,28 @@ final class DiagnosticaTests: XCTestCase {
         w.close()
     }
 
+    /// Dalla terza tappa dell'overhaul i tre comandi del pannello sono i pulsanti dell'app: per VoiceOver sono gli stessi pulsanti di sistema
+    /// di prima (ruolo, descrizione del ruolo, titolo, etichetta, attivo), con e senza le preferenze, e Tab ci arriva come prima.
+    func test_pannello_iPulsantiDellApp_siPresentanoComePrima() {
+        for prefs in [nil, InMemoryKeyValueStore() as KeyValueStore?] {
+            let d = Diagnostica(prefs: InMemoryKeyValueStore(), cartella: cartella)
+            let w = FinestraDiagnostica(diagnostica: d, prefs: prefs)
+            for (b, nome) in [(w.mostraCartella, Parole.diagnosticaMostraCartella), (w.esporta, Parole.diagnosticaEsporta),
+                              (w.apriLibro, Parole.diagnosticaApriLibroDiProva)] {
+                let prima = NSButton(title: nome, target: nil, action: nil)
+                XCTAssertTrue(b is PulsanteScabo, nome)
+                XCTAssertEqual(b.accessibilityRole(), prima.accessibilityRole(), nome)
+                XCTAssertEqual(b.accessibilityRoleDescription(), prima.accessibilityRoleDescription(), nome)
+                XCTAssertEqual(b.accessibilityTitle(), prima.accessibilityTitle(), nome)
+                XCTAssertEqual(b.accessibilityLabel() ?? "", prima.accessibilityLabel() ?? "", nome)
+                XCTAssertEqual(b.isEnabled, prima.isEnabled, nome)
+                XCTAssertEqual(b.title, nome)
+                XCTAssertTrue(b.canBecomeKeyView == prima.canBecomeKeyView, "\(nome): Tab ci arriva come prima")
+            }
+            w.close()
+        }
+    }
+
     // MARK: L'eccezione del confronto: solo i titoli, solo due campi
 
     func test_eccezioneTitoli_soloTitoli_soloRuoloETestoDetto() async throws {

@@ -1,25 +1,19 @@
-Build 75 — l'aspetto nuovo, seconda parte: l'atmosfera Ambra
+Build 76 — l'aspetto nuovo, terza parte: l'atmosfera Acido e le altre schermate
 
 Che cosa cambia
-Adesso le atmosfere sono due, e si scelgono. L'Ambra è fatta di blu, oro e arancio: nella schermata iniziale ci sono nastri a righe che si intrecciano, un'elica sottile sul lato sinistro e una fra le sezioni, veli di luce come un'aurora e reticoli leggeri. Al livello pieno la luce si muove molto lentamente. L'Ambra c'è in ogni tema, anche in quelli chiari.
-L'Elettrico, quella che hai già, resta di serie: se non tocchi niente ritrovi la tua app, con blu più vivi e più vari nei pulsanti e nelle decorazioni.
+Adesso le atmosfere sono tre. La nuova si chiama Acido: verde petrolio, verde acqua, verde acido e lime. Nella schermata iniziale ci sono lame lucide a mezzaluna che si toccano di punta, una lama lunga e sottile che le attraversa, fasci di fili sottili, raggi di luce che salgono di sbieco, un fumo verde in basso e pochi piccoli segni d'alchimia. Al livello pieno cambia solo la luce, e molto lentamente. L'Acido c'è in ogni tema, anche in quelli chiari.
+Le altre schermate ora hanno l'aspetto dell'atmosfera: Tag, workspace e cartelle, Ricerca, Impostazioni, segnalibri per tag e la scelta del tema al primo avvio. Il loro fondo è più sobrio di quello della schermata iniziale: pochi segni sottili e fermi, anche con le decorazioni piene. Con «Nessuna» non c'è niente.
 
 Dove si sceglie
-Nelle Impostazioni, subito dopo «Aspetto della lettura», c'è la voce nuova «Atmosfera»: Elettrico o Ambra. Vale subito, in tutta l'app. Cambia anche i colori dei libri: titoli, testo, sfondo. Quando cambi tema, l'atmosfera resta quella che hai scelto.
+Nelle Impostazioni, alla voce «Atmosfera»: Elettrico, Ambra o Acido. Vale subito, in tutta l'app, libri compresi. L'Elettrico resta quello di serie: se non tocchi niente ritrovi la tua app.
 
 Che cosa non cambia
-I comandi sono nello stesso ordine e nello stesso posto. Con VoiceOver senti le stesse parole di prima: in più ci sono solo la voce «Atmosfera» e, con l'Ambra, una descrizione diversa per le decorazioni «Piene». Il testo letto dei libri è identico. Nel testo dei libri non c'è nessuna decorazione, e mentre leggi non si muove niente. Con l'Elettrico il testo dei libri ha gli stessi colori di prima: cambiano solo i pulsanti della barra.
-
-Se la luce che si muove ti stanca
-Scegli «Discrete» in «Decorazioni»: pochi segni sottili e fermi. Se ti dà fastidio, scegli «Nessuna». Le decorazioni si fermano da sole con Riduci movimento, con Attenua luci lampeggianti e col risparmio energetico.
+I comandi sono nello stesso ordine e nello stesso posto. Con VoiceOver senti le stesse parole di prima: in più ci sono solo la scelta «Acido» e, con l'Acido, una descrizione diversa per le decorazioni «Piene». Il testo letto dei libri è identico. Nel testo dei libri non c'è nessuna decorazione, e mentre leggi non si muove niente. Le finestre che si aprono sopra un libro, come i segnalibri e la ricerca nel libro, non hanno decorazioni.
 
 Da provare
-- Con VoiceOver: la voce «Atmosfera», e la schermata iniziale con l'Ambra. Dicci se senti qualcosa in più, in meno o in un ordine diverso.
-- Se vedi, anche poco: prova l'Ambra col tuo tema. L'oro e l'arancio ti abbagliano? I pulsanti si trovano bene? Un nastro passa sotto una scritta? Nei temi chiari l'Ambra si legge bene?
-- L'Elettrico: preferisci i blu nuovi o quelli della build 74?
-- Un libro con l'Ambra: i titoli e le parti con la barra colorata di fianco si distinguono? Le note hanno la barra se accendi «Riquadro visivo per le note».
-- Col testo molto grande: dicci se un pulsante o una scritta si taglia.
+- Con VoiceOver: la voce «Atmosfera» con le sue tre scelte, e la schermata iniziale con l'Acido. Poi Tag, un workspace, la Ricerca e le Impostazioni: dicci se senti qualcosa in più, in meno o in un ordine diverso.
+- Se vedi, anche poco: il verde acido e il lime ti abbagliano? Nei temi chiari l'Acido si legge bene? I segni d'alchimia sembrano pulsanti? Un segno o un filo passa sotto una scritta?
+- Un libro con l'Acido: i titoli e le parti con la barra colorata di fianco si distinguono?
 
 Limiti noti
-- La terza atmosfera, l'Acido, e le decorazioni delle altre schermate arrivano con le prossime build.
 - Se fai «indietro» subito dopo «avanti» su un paragrafo più alto dello schermo, VoiceOver può fermarsi lì: un passo avanti e poi due indietro lo sbloccano.
