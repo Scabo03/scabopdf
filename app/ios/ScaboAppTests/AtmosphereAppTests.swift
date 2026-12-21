@@ -546,6 +546,32 @@ final class AtmosphereAppTests: XCTestCase {
         }
     }
 
+    // MARK: - Le altre schermate (terza tappa)
+
+    /// Le schermate che non sono la Home hanno un fondo sobrio: al più discreto, quindi fermo, anche con le decorazioni piene; niente con
+    /// «Nessuna». Sta dietro a tutto, non si tocca, e le scritte delle intestazioni e dei piè di sezione hanno la loro zona calma.
+    func test_otherScreens_haveASoberBackdrop() throws {
+        for (decorations, expected) in [(DecorationLevel.full, DecorationLevel.discrete), (.discrete, .discrete), (.none, .none)] {
+            let vc = SettingsViewController()
+            let w = window(prefs: store(.standard, decorations, atmosphere: .acido), root: vc)
+            wait { vc.backdrop.view.decoration.artwork != nil }
+            let artwork = try XCTUnwrap(vc.backdrop.view.decoration.artwork, "\(decorations)")
+            XCTAssertEqual(artwork.request.level, expected, "\(decorations)")
+            XCTAssertEqual(artwork.request.atmosphere, .acido)
+            XCTAssertEqual(artwork.isEmpty, expected == .none, "\(decorations)")
+            XCTAssertFalse(vc.backdrop.view.motionState.moves, "il fondo sobrio non si muove")
+            XCTAssertTrue(vc.view.subviews.first === vc.backdrop.view, "dietro a tutto")
+            XCTAssertFalse(vc.backdrop.view.isUserInteractionEnabled)
+            let table = try XCTUnwrap(descendants(of: vc.view).compactMap { $0 as? ScaboTableView }.first)
+            XCTAssertTrue(table.calmsSectionTexts)
+            w.layoutIfNeeded()
+            let headers = table.subviews.compactMap { $0 as? UITableViewHeaderFooterView }
+            XCTAssertFalse(headers.isEmpty)
+            XCTAssertTrue(headers.allSatisfy { $0.backgroundConfiguration?.customView is CalmBandView }, "\(decorations)")
+            w.isHidden = true
+        }
+    }
+
     /// I nomi delle opzioni stanno nell'ordine dei casi di ScaboCore. (Le frasi intere, uguali a quelle di prima: `AppearanceWordingTests`.)
     func test_wording_matchesTheCases() {
         let prefs = InMemoryKeyValueStore()

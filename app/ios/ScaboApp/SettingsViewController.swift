@@ -83,6 +83,26 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
+        // Il fondo sobrio dell'atmosfera (terza tappa dell'overhaul): qui si vede subito che cosa cambia scegliendo un'atmosfera.
+        backdrop = ScreenBackdrop(owner: self, behind: tableView, sober: true)
+    }
+
+    /// Visibile alle prove, come quello della Home.
+    var backdrop: ScreenBackdrop!
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        backdrop.update()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        backdrop.screenIsVisible(true)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        backdrop.screenIsVisible(false)
     }
 
     // MARK: - Struttura

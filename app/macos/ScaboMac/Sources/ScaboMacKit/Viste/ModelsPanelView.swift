@@ -35,7 +35,7 @@ public struct ModelsPanelView: View {
                     Label(Testi.catalogoProblemaAvvio(problema), systemImage: "exclamationmark.octagon")
                         .font(.callout)
                         .padding(8)
-                        .background(Color(nsColor: .controlBackgroundColor))
+                        .sfondoRiquadro()
                         .accessibilityElement(children: .combine)
                         .accessibilityLabel(Testi.catalogoProblemaAvvio(problema))
                         .accessibilityIdentifier("problemaCatalogo")
@@ -44,7 +44,7 @@ public struct ModelsPanelView: View {
                     Label(Testi.simulazioneAvviso, systemImage: "exclamationmark.triangle")
                         .font(.callout)
                         .padding(8)
-                        .background(Color(nsColor: .controlBackgroundColor))
+                        .sfondoRiquadro()
                         .accessibilityElement(children: .combine)
                         .accessibilityLabel(Testi.simulazioneAvviso)
                 }
@@ -157,7 +157,7 @@ struct CatalogEntryView: View {
                     }
                 }
                 .padding(8)
-                .background(Color(nsColor: .controlBackgroundColor))
+                .sfondoRiquadro()
             }
             if model.confermaRimozionePer == entry.id {
                 VStack(alignment: .leading, spacing: 6) {
@@ -171,11 +171,11 @@ struct CatalogEntryView: View {
                     }
                 }
                 .padding(8)
-                .background(Color(nsColor: .controlBackgroundColor))
+                .sfondoRiquadro()
             }
         }
         .padding(10)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .sfondoRiquadro()
         .cornerRadius(8)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(riassunto)

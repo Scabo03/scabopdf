@@ -61,6 +61,25 @@ final class ContainerViewController: UIViewController, UITableViewDataSource, UI
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
+        // Il fondo sobrio dell'atmosfera (terza tappa dell'overhaul).
+        backdrop = ScreenBackdrop(owner: self, behind: tableView, sober: true)
+    }
+
+    private var backdrop: ScreenBackdrop!
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        backdrop.update()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        backdrop.screenIsVisible(true)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        backdrop.screenIsVisible(false)   // se a coprirla è un libro, il disegno si libera (`DecorationsCover`)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -238,9 +257,18 @@ final class ContainerViewController: UIViewController, UITableViewDataSource, UI
         // Il controllo di ordinamento vive sopra la sezione File, ma solo se c'è qualcosa da ordinare.
         guard Section(rawValue: section) == .files, !files.isEmpty else { return nil }
         let container = UIView()
+        // Sta sul fondo decorato: il comando ha la sua zona calma, che scorre con lui (`CalmBandView`, nascosta all'accessibilità).
+        let calm = CalmBandView()
+        calm.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(calm)
         sortControl.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(sortControl)
+        calm.around = [sortControl]
         NSLayoutConstraint.activate([
+            calm.topAnchor.constraint(equalTo: container.topAnchor),
+            calm.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            calm.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            calm.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             sortControl.leadingAnchor.constraint(equalTo: container.layoutMarginsGuide.leadingAnchor),
             sortControl.trailingAnchor.constraint(lessThanOrEqualTo: container.layoutMarginsGuide.trailingAnchor),
             sortControl.topAnchor.constraint(equalTo: container.topAnchor, constant: 6),

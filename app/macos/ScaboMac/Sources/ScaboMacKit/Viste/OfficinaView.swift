@@ -105,7 +105,7 @@ public struct OfficinaView: View {
             }
         }
         .padding(12)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .sfondoRiquadro()
         .cornerRadius(8)
     }
 

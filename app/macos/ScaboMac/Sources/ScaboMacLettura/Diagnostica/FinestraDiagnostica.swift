@@ -21,18 +21,28 @@ public final class FinestraDiagnostica: NSWindowController {
     private let diagnostica: Diagnostica
     let interruttoreDiario = NSButton(checkboxWithTitle: Parole.diagnosticaDiarioInterruttore, target: nil, action: nil)
     let statoDiario = NSTextField(wrappingLabelWithString: "")
-    let mostraCartella = NSButton(title: Parole.diagnosticaMostraCartella, target: nil, action: nil)
-    let esporta = NSButton(title: Parole.diagnosticaEsporta, target: nil, action: nil)
+    /// I tre comandi sono i pulsanti dell'app (terza tappa dell'overhaul, 22 dicembre 2026): stesso nome, stesso ruolo, stessa tastiera,
+    /// il disegno della tavolozza. Le due caselle restano quelle di sistema, con la scritta nella tavolozza.
+    let mostraCartella: NSButton
+    let esporta: NSButton
     let finestraPiccola = NSButton(checkboxWithTitle: Parole.diagnosticaFinestraPiccola, target: nil, action: nil)
-    let apriLibro = NSButton(title: Parole.diagnosticaApriLibroDiProva, target: nil, action: nil)
+    let apriLibro: NSButton
+    private let prefs: KeyValueStore?
+    private var osservatore: OsservatoreAspetto?
 
     /// Chiamata quando il maintainer apre il libro di prova (`true`: con la finestra dei figli piccola).
     public var quandoApreIlLibroDiProva: ((Bool) -> Void)?
     /// Chiamata quando il diario si accende o si spegne dal pannello (l'app salva la scelta).
     public var quandoCambiaIlDiario: ((Bool) -> Void)?
 
-    public init(diagnostica: Diagnostica, info: [String: Any]? = Bundle.main.infoDictionary) {
+    /// `prefs`: le preferenze dell'app, da cui vengono il tema e l'atmosfera. Senza (le prove della finestra da sola) restano i colori di
+    /// sistema, come prima.
+    public init(diagnostica: Diagnostica, info: [String: Any]? = Bundle.main.infoDictionary, prefs: KeyValueStore? = nil) {
         self.diagnostica = diagnostica
+        self.prefs = prefs
+        mostraCartella = PulsanteScabo(titolo: Parole.diagnosticaMostraCartella, prefs: prefs)
+        esporta = PulsanteScabo(titolo: Parole.diagnosticaEsporta, prefs: prefs)
+        apriLibro = PulsanteScabo(titolo: Parole.diagnosticaApriLibroDiProva, prefs: prefs)
         let w = FinestraConEsc(contentRect: NSRect(x: 0, y: 0, width: 600, height: 640), styleMask: [.titled, .closable],
                                backing: .buffered, defer: false)
         w.title = Parole.diagnostica
@@ -89,6 +99,17 @@ public final class FinestraDiagnostica: NSWindowController {
         pila.layoutSubtreeIfNeeded()
         w.setContentSize(NSSize(width: max(600, pila.fittingSize.width), height: pila.fittingSize.height))
         diagnostica.quandoCambia.append { [weak self] in self?.aggiorna() }
+        // La tavolozza del tema e dell'atmosfera, come nelle Impostazioni, rifatta a ogni cambio d'aspetto. Le spiegazioni nel tono secondario.
+        if prefs != nil {
+            let minori = viste.compactMap { $0 as? NSTextField }.filter { $0.font?.fontDescriptor.symbolicTraits.contains(.bold) != true && $0 !== statoDiario }
+            vesti(minori: minori)
+            osservatore = OsservatoreAspetto(finestra: w) { [weak self] in self?.vesti(minori: minori) }
+        }
+    }
+
+    private func vesti(minori: [NSTextField]) {
+        guard let prefs, let w = window else { return }
+        AspettoMac.vesti(w, prefs, minori: minori)
     }
 
     required init?(coder: NSCoder) { fatalError("non si usa") }

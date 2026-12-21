@@ -81,10 +81,40 @@ class ScaboTableView: UITableView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) non supportato.") }
 
+    /// Vero quando dietro la tabella c'è un fondo decorato sobrio (`ScreenBackdrop`, terza tappa dell'overhaul): le scritte e i comandi delle
+    /// intestazioni e dei piè di sezione, che stanno sulla pagina e non su un riquadro, hanno la loro zona calma, e scorrendo se la portano dietro.
+    var calmsSectionTexts = false { didSet { setNeedsLayout() } }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         // Le intestazioni le crea il sistema dal titolo: se ne cambia solo il colore, quando compaiono.
-        for case let header as UITableViewHeaderFooterView in subviews { Self.paint(header) }
+        for case let header as UITableViewHeaderFooterView in subviews {
+            Self.paint(header)
+            if calmsSectionTexts { Self.calm(header) }
+        }
+    }
+
+    /// La zona calma di un'intestazione o di un piè: intorno alle sue scritte e ai suoi comandi, rifatta se cambiano (le intestazioni si
+    /// riusano). Nascosta all'accessibilità, come ogni `CalmBandView`.
+    private static func calm(_ header: UITableViewHeaderFooterView) {
+        func parts(_ v: UIView) -> [UIView] {
+            v.subviews.flatMap { sub -> [UIView] in
+                if sub is CalmBandView { return [] }
+                if let label = sub as? UILabel { return (label.text ?? "").isEmpty || label.isHidden ? [] : [label] }
+                return sub is UIControl ? [sub] : parts(sub)
+            }
+        }
+        let found = parts(header)
+        if let band = header.backgroundConfiguration?.customView as? CalmBandView {
+            if band.around.count != found.count || zip(band.around, found).contains(where: { $0 !== $1 }) { band.around = found }
+            return
+        }
+        guard !found.isEmpty, header.backgroundConfiguration?.customView == nil else { return }
+        let band = CalmBandView()
+        var background = UIBackgroundConfiguration.clear()
+        background.customView = band
+        header.backgroundConfiguration = background
+        band.around = found
     }
 
     /// Le due strade del sistema: una configurazione, o (quando il testo viene dal titolo di sezione) l'etichetta interna.

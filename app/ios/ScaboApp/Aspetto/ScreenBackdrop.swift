@@ -44,11 +44,19 @@ final class ScreenBackdrop {
     private var isVisible = false
     /// Vero mentre il disegno è stato lasciato andare: si rifà quando la schermata ricompare.
     private var released = false
+    /// Le schermate che non sono la Home (terza tappa dell'overhaul, 22 dicembre 2026): il fondo è al più discreto, fermo e sobrio, anche
+    /// quando la persona ha scelto le decorazioni piene; con «Nessuna» resta nessuna.
+    private let sober: Bool
+    /// Zone calme che conosce solo la schermata (la barra di ricerca, i filtri sopra la tabella), nelle coordinate della sua vista.
+    var extraCalm: (() -> [CGRect])?
 
-    init(owner: UIViewController, behind scroll: UIScrollView) {
+    init(owner: UIViewController, behind scroll: UIScrollView, sober: Bool = false) {
         self.owner = owner
         self.scroll = scroll
+        self.sober = sober
         scroll.backgroundColor = .clear
+        // Sul fondo sobrio le intestazioni e i piè di sezione stanno sulla pagina, non su un riquadro: hanno la loro zona calma.
+        if sober { (scroll as? ScaboTableView)?.calmsSectionTexts = true }
         view.translatesAutoresizingMaskIntoConstraints = false
         owner.view.insertSubview(view, at: 0)
         NSLayoutConstraint.activate([
@@ -79,9 +87,11 @@ final class ScreenBackdrop {
     /// Rifà il disegno se è cambiato qualcosa che si vede: misura, zone calme, aspetto.
     func update() {
         guard let owner, owner.isViewLoaded, owner.view.bounds.width > 0, !released else { return }
-        view.show(DecorationRequest(
+        var request = DecorationRequest(
             place: .backdrop(sideMargin: max(8, scroll?.layoutMargins.left ?? 16)), size: owner.view.bounds.size, calm: calmZones(),
-            appearance: owner.traitCollection.scaboAppearance, scale: owner.traitCollection.displayScale))
+            appearance: owner.traitCollection.scaboAppearance, scale: owner.traitCollection.displayScale)
+        if sober, request.level == .full { request.level = .discrete }
+        view.show(request)
     }
 
     /// La schermata si vede, o non si vede più.
@@ -131,7 +141,17 @@ final class ScreenBackdrop {
                 zones.append(CGRect(x: 0, y: frame.minY, width: space.bounds.width, height: space.bounds.height - frame.minY))
             }
         }
-        return zones
+        // Le scritte di una tabella vuota («Nessun tag», …) stanno sul fondo, senza riquadro: hanno anche loro la zona calma.
+        if let table = scroll as? UITableView, let empty = table.backgroundView, !empty.isHidden, empty.window != nil {
+            func texts(_ v: UIView) -> [UIView] {
+                v.subviews.flatMap { sub -> [UIView] in
+                    if let label = sub as? UILabel { return (label.text ?? "").isEmpty || label.isHidden ? [] : [label] }
+                    return sub is UIControl ? [sub] : texts(sub)
+                }
+            }
+            zones += texts(empty).map { $0.convert($0.bounds, to: space) }
+        }
+        return zones + (extraCalm?() ?? [])
     }
 }
 

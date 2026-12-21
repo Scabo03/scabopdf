@@ -52,6 +52,25 @@ final class FirstOpenThemeChooserViewController: UIViewController,
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
+        // Il fondo sobrio dell'atmosfera (terza tappa dell'overhaul): chi apre l'app la prima volta la vede già nel suo aspetto.
+        backdrop = ScreenBackdrop(owner: self, behind: tableView, sober: true)
+    }
+
+    private var backdrop: ScreenBackdrop!
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        backdrop.update()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        backdrop.screenIsVisible(true)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        backdrop.screenIsVisible(false)
     }
 
     override func viewDidAppear(_ animated: Bool) {

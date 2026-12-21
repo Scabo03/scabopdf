@@ -83,6 +83,26 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
+        // Il fondo sobrio dell'atmosfera (terza tappa dell'overhaul); la barra di ricerca, fissa, ha la sua zona calma.
+        backdrop = ScreenBackdrop(owner: self, behind: tableView, sober: true)
+        backdrop.extraCalm = { [weak self] in self.map { [$0.searchBar.frame] } ?? [] }
+    }
+
+    private var backdrop: ScreenBackdrop!
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        backdrop.update()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        backdrop.screenIsVisible(true)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        backdrop.screenIsVisible(false)   // se a coprirla è un libro, il disegno si libera (`DecorationsCover`)
     }
 
     override func viewWillAppear(_ animated: Bool) {

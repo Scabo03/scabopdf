@@ -52,6 +52,7 @@ import SwiftUI
 struct ModelliEOfficinaView: View {
     @ObservedObject var pannello: PanelViewModel
     @ObservedObject var officina: OfficinaViewModel
+    @ObservedObject var aspetto: AspettoModelli
     @State private var scheda = 0
 
     var body: some View {
@@ -72,10 +73,20 @@ struct ModelliEOfficinaView: View {
         }
         .padding(8)
         .frame(minWidth: 680, minHeight: 540)
+        // La tavolozza dell'atmosfera (terza tappa dell'overhaul): il fondo della pagina qui, quello dei riquadri dentro le viste. Niente
+        // decorazioni: è una finestra di lavoro.
+        .background(aspetto.tavolozza.map { Color(scaboHex: $0.page) } ?? Color.clear)
+        .environment(\.tavolozzaScabo, aspetto.tavolozza)
         // Il contenitore ha un nome: l'audit di sistema non vuole gruppi muti, e VoiceOver lo dice entrando.
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Parole.modelliEOfficina)
     }
+}
+
+/// La tavolozza di «Modelli e officina», tenuta in pari col tema, l'atmosfera e le impostazioni di macOS; `nil` finché la finestra non c'è.
+@MainActor
+final class AspettoModelli: ObservableObject {
+    @Published var tavolozza: InterfacePalette?
 }
 
 @main
@@ -99,6 +110,8 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
     /// La scelta del tema al primo avvio, finché è aperta (decisione 49).
     private var primoAvvio: FinestraPrimoAvvio?
     private var osservatoreTema: OsservatoreAspetto?
+    /// Tiene in pari la tavolozza di «Modelli e officina» (terza tappa dell'overhaul).
+    private var osservatoreModelli: OsservatoreAspetto?
     private var pannello: PanelViewModel!
     private var officina: OfficinaViewModel!
     /// La lettura delle scansioni e la lettura migliore (giro «modelli e scansioni», 2026-11-18): tenuti vivi qui.
@@ -468,8 +481,19 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
     @objc func mostraModelliEOfficina(_ sender: Any?) {
         MainActor.assumeIsolated {
             if modelli == nil {
-                let ospite = NSHostingController(rootView: ModelliEOfficinaView(pannello: pannello, officina: officina))
+                let aspetto = AspettoModelli()
+                let ospite = NSHostingController(rootView: ModelliEOfficinaView(pannello: pannello, officina: officina, aspetto: aspetto))
                 let w = NSWindow(contentViewController: ospite)
+                // La tavolozza, rifatta a ogni cambio d'aspetto: il fondo della finestra e quello delle viste.
+                let prefs = libreria.prefs
+                let rileggi: @MainActor () -> Void = { [weak w] in
+                    guard let w else { return }
+                    let p = AspettoMac.risolto(prefs, per: w.effectiveAppearance).palette
+                    aspetto.tavolozza = p
+                    w.backgroundColor = AspettoMac.colore(p.page)
+                }
+                rileggi()
+                osservatoreModelli = OsservatoreAspetto(finestra: w) { rileggi() }
                 // La vista SwiftUI è il primo risponditore: così Tab gira fra i suoi controlli, come nella finestra
                 // delle impostazioni dell'officina di prima.
                 w.initialFirstResponder = ospite.view
@@ -514,7 +538,7 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
     @objc func mostraDiagnostica(_ sender: Any?) {
         MainActor.assumeIsolated {
             if finestraDiagnostica == nil {
-                let f = FinestraDiagnostica(diagnostica: diagnostica)
+                let f = FinestraDiagnostica(diagnostica: diagnostica, prefs: libreria.prefs)
                 f.quandoCambiaIlDiario = { [weak self] si in
                     guard let self else { return }
                     PreferenzeDiagnostica.impostaDiario(self.libreria.prefs, si)

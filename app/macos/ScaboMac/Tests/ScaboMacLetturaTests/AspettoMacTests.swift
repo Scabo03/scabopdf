@@ -705,7 +705,11 @@ final class AspettoMacTests: XCTestCase {
                     let p = InMemoryKeyValueStore()
                     setStoredAtmosphere(p, atmosfera)
                     AppearanceThemes.apply(tema, to: p)
-                    let finestre = [FinestraImpostazioni(prefs: p, altezzaMassima: 2000).window!, FinestraPrimoAvvio(prefs: p) {}.window!]
+                    // Dalla terza tappa anche la Diagnostica è vestita con la tavolozza.
+                    let cartella = FileManager.default.temporaryDirectory.appendingPathComponent("aspetto-diagnostica-\(UUID().uuidString)")
+                    let diagnostica = FinestraDiagnostica(diagnostica: Diagnostica(prefs: p, cartella: cartella), prefs: p)
+                    let finestre = [FinestraImpostazioni(prefs: p, altezzaMassima: 2000).window!, FinestraPrimoAvvio(prefs: p) {}.window!,
+                                    diagnostica.window!]
                     for w in finestre {
                         w.appearance = NSAppearance(named: scuro ? .darkAqua : .aqua)
                         NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)

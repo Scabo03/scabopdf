@@ -63,8 +63,31 @@ final class TagsScreenViewController: UIViewController, UITableViewDataSource, U
             emptyLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),
             emptyLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24),
         ])
+        // Il fondo sobrio dell'atmosfera (terza tappa dell'overhaul), con la zona calma anche intorno alla scritta della schermata vuota.
+        backdrop = ScreenBackdrop(owner: self, behind: tableView, sober: true)
+        backdrop.extraCalm = { [weak self] in
+            guard let self, !self.emptyLabel.isHidden else { return [] }
+            return [self.emptyLabel.frame]
+        }
 
         reload()
+    }
+
+    private var backdrop: ScreenBackdrop!
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        backdrop.update()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        backdrop.screenIsVisible(true)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        backdrop.screenIsVisible(false)
     }
 
     override func viewWillAppear(_ animated: Bool) {
