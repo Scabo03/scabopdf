@@ -57,6 +57,11 @@ final class ScreenBackdrop {
         scroll.backgroundColor = .clear
         // Sul fondo sobrio le intestazioni e i piè di sezione stanno sulla pagina, non su un riquadro: hanno la loro zona calma.
         if sober { (scroll as? ScaboTableView)?.calmsSectionTexts = true }
+        // UIKit cerca la vista che scorre sotto le barre (il fondo della barra in alto, il titolo grande che si richiude, la barra delle schede)
+        // nella vista radice o nella sua prima sottovista, e da qui la prima sottovista è il fondo: glielo si dice. Nelle schermate sobrie la
+        // tabella era la prima sottovista, e così tutto torna com'era (seconda passata di revisione). La Home, che ha il fondo dalla prima tappa
+        // e la tabella sotto l'area sicura, resta com'è.
+        if sober { owner.setContentScrollView(scroll) }
         view.translatesAutoresizingMaskIntoConstraints = false
         owner.view.insertSubview(view, at: 0)
         NSLayoutConstraint.activate([

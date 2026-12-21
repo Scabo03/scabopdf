@@ -336,7 +336,12 @@ final class DiagnosticaTests: XCTestCase {
                 XCTAssertEqual(b.accessibilityLabel() ?? "", prima.accessibilityLabel() ?? "", nome)
                 XCTAssertEqual(b.isEnabled, prima.isEnabled, nome)
                 XCTAssertEqual(b.title, nome)
+                // Il fuoco: lo stesso modo di prenderlo. (`canBecomeKeyView` dipende anche dalla navigazione da tastiera del Mac che fa girare
+                // le prove; le due proprietà sotto no.)
                 XCTAssertTrue(b.canBecomeKeyView == prima.canBecomeKeyView, "\(nome): Tab ci arriva come prima")
+                XCTAssertEqual(b.acceptsFirstResponder, prima.acceptsFirstResponder, nome)
+                XCTAssertEqual(b.refusesFirstResponder, prima.refusesFirstResponder, nome)
+                XCTAssertEqual(b.keyEquivalent, "", "\(nome): nessuno dei tre risponde a Invio")
             }
             w.close()
         }

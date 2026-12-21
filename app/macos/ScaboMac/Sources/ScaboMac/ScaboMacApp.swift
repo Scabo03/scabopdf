@@ -485,16 +485,17 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
                 let aspetto = AspettoModelli()
                 let ospite = NSHostingController(rootView: ModelliEOfficinaView(pannello: pannello, officina: officina, aspetto: aspetto))
                 let w = NSWindow(contentViewController: ospite)
-                // Le tavolozze, rifatte quando cambiano tema, atmosfera o le impostazioni di macOS. Il chiaro e lo scuro no: la vista e il fondo
-                // della finestra scelgono da sé, insieme alle scritte di sistema.
+                // Le tavolozze, rifatte quando cambiano tema, atmosfera o le impostazioni di macOS (l'osservatore guarda anche il chiaro e lo
+                // scuro della finestra, e allora le rifà uguali). Fra il chiaro e lo scuro la vista e il fondo della finestra scelgono da sé,
+                // insieme alle scritte di sistema. I due colori del fondo si calcolano qui: il blocco del colore dinamico, che AppKit chiama
+                // quando vuole, li sceglie soltanto.
                 let prefs = libreria.prefs
                 let rileggi: @MainActor () -> Void = { [weak w] in
                     guard let w, let chiaro = NSAppearance(named: .aqua), let scuro = NSAppearance(named: .darkAqua) else { return }
                     let t = TavolozzeScabo(chiara: AspettoMac.risolto(prefs, per: chiaro).palette, scura: AspettoMac.risolto(prefs, per: scuro).palette)
                     aspetto.tavolozze = t
-                    w.backgroundColor = NSColor(name: nil) { a in
-                        AspettoMac.colore(a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? t.scura.page : t.chiara.page)
-                    }
+                    let fondoChiaro = AspettoMac.colore(t.chiara.page), fondoScuro = AspettoMac.colore(t.scura.page)
+                    w.backgroundColor = NSColor(name: nil) { a in a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? fondoScuro : fondoChiaro }
                 }
                 rileggi()
                 osservatoreModelli = OsservatoreAspetto(finestra: w) { rileggi() }

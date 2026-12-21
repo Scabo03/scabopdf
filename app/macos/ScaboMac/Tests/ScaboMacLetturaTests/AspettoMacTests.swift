@@ -725,7 +725,10 @@ final class AspettoMacTests: XCTestCase {
                                 }
                                 // Le scritte delle caselle e dei pulsanti d'opzione, colorate da `vesti`.
                                 for b in discendenti(w.contentView!).compactMap({ $0 as? NSButton }) where !(b is PulsanteScabo) && !(b is NSPopUpButton) && !b.title.isEmpty {
-                                    guard let colore = b.attributedTitle.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor else { continue }
+                                    guard let colore = b.attributedTitle.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor else {
+                                        XCTFail("\(nome): «\(b.title)» senza il colore della tavolozza")
+                                        continue
+                                    }
                                     XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(esa(colore), esa(w.backgroundColor)), soglia, "\(nome): \(b.title.prefix(30))")
                                 }
                             }

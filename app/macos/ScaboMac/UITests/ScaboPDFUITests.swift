@@ -421,7 +421,6 @@ final class ScaboPDFUITests: XCTestCase {
             impostazioni.typeKey("w", modifierFlags: [.command])
         }
         scegli("impostazioni.aspetto.atmosphere", atmosfera)
-        // L'ultimo tema è quello di serie, e alla fine torna l'atmosfera di serie: la prova lascia le scelte come le trova chi apre l'app.
         for tema in ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"] {
             let intero = ["Chiaro e caldo": "Chiaro e caldo, lettura riposante", "Testo grande": "Testo grande, contrasto massimo", "Calma": "Calma, poche distrazioni"][tema] ?? tema
             scegli("impostazioni.tema", intero)
@@ -430,7 +429,6 @@ final class ScaboPDFUITests: XCTestCase {
                            prima.map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") }, "\(tema): le stesse parole")
             try audit(app, "tema_\(atmosfera)_\(tema)")
         }
-        if atmosfera != "Elettrico" { scegli("impostazioni.aspetto.atmosphere", "Elettrico") }
         XCTAssertTrue(home.exists)
     }
 

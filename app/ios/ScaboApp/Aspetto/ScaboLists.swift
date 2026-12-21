@@ -122,7 +122,7 @@ class ScaboTableView: UITableView {
             header.backgroundConfiguration = background
         }
         band.rowsAbove = rowsAbove
-        let signature = found.map { "\(($0 as? UILabel)?.text ?? "")|\($0.convert($0.bounds, to: header))" }.joined(separator: ";")
+        let signature = found.map { "\(ObjectIdentifier($0))|\(($0 as? UILabel)?.text ?? "")|\($0.convert($0.bounds, to: header))" }.joined(separator: ";")
         if band.signature != signature {
             band.signature = signature
             band.around = found

@@ -555,8 +555,10 @@ final class AtmosphereAppTests: XCTestCase {
             let vc = SettingsViewController()
             let w = window(prefs: store(.standard, decorations, atmosphere: .acido), root: vc)
             if expected == .none {
-                // Con «Nessuna» il disegno non c'è proprio (`DecorationView.show` lo toglie).
+                // Con «Nessuna» il disegno non c'è proprio (`DecorationView.show` lo toglie). Il disegno arriva da un'altra coda: si aspetta
+                // più di quanto ci metterebbe, perché un fondo disegnato per sbaglio abbia il tempo di comparire.
                 w.layoutIfNeeded()
+                RunLoop.main.run(until: Date().addingTimeInterval(1.5))
                 XCTAssertTrue(vc.backdrop.view.decoration.artwork?.isEmpty ?? true)
             } else {
                 wait { vc.backdrop.view.decoration.artwork != nil }

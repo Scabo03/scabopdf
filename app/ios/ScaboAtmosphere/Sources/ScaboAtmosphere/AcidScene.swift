@@ -12,8 +12,8 @@
 //   4. I FASCI: due o tre fili sottili e paralleli che attraversano la parte alta, ora più vicini ora più lontani.
 //   5. Gli ARCHI di cornice, ai due angoli in basso: mai un rettangolo intorno a qualcosa, e a destra niente guida verticale, perché lì il
 //      sistema disegna l'indicatore di scorrimento.
-//   6. I SEGNI alchemici, piccoli e tenui, nelle parti vuote: i triangoli dell'aria e della terra, e la luna. Mai croci, mai cerchi col punto:
-//      un «+» è un comando, un cerchio col punto sembra un pulsante d'opzione.
+//   6. I SEGNI alchemici, piccoli e tenui, nelle parti vuote: la luna e il segno dell'acqua, fatti solo di curve. Mai croci, mai cerchi col
+//      punto, mai triangoli: un «+» è un comando, un cerchio col punto sembra un pulsante d'opzione, un triangolo un indicatore d'apertura.
 //
 //  Il respiro è quasi solo di luminosità, più lento di quello dell'Ambra. Il livello «discrete» ha un fascio di fili e il profilo di una lama,
 //  senza vapori, senza raggi, senza segni e fermo.
