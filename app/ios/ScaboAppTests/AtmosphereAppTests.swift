@@ -550,8 +550,8 @@ final class AtmosphereAppTests: XCTestCase {
     func test_wording_matchesTheCases() {
         let prefs = InMemoryKeyValueStore()
         func names(_ axis: AppearanceWording.Axis) -> [String] { AppearanceWording.question(axis, in: prefs).options.map(\.name) }
-        XCTAssertEqual(names(.atmosphere), ["Elettrico", "Ambra"])
-        XCTAssertEqual(Atmosphere.allCases, [.elettrico, .ambra])
+        XCTAssertEqual(names(.atmosphere), ["Elettrico", "Ambra", "Acido"])
+        XCTAssertEqual(Atmosphere.allCases, [.elettrico, .ambra, .acido])
         XCTAssertEqual(names(.decorations), ["Piene", "Discrete", "Nessuna"])
         XCTAssertEqual(DecorationLevel.allCases, [.full, .discrete, .none])
         XCTAssertEqual(names(.buttons), ["Pieni", "Solo contorno"])

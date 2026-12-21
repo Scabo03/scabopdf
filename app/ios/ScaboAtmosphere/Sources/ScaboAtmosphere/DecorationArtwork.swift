@@ -93,14 +93,23 @@ public struct DecorationArtwork: @unchecked Sendable {
 
     /// Un velo d'aurora: ogni colonna sfuma dall'alto, si accende verso il fondo e lì si spegne in fretta, come le aurore vere. Un pixel per
     /// punto: è fatto di sole sfumature, e più nitido costerebbe quattro volte la memoria senza vedersi.
-    private static func curtain(_ columns: [AuroraColumn], in frame: CGRect, calm: [CGRect], tones: [CGColor]) -> CGImage? {
+    static func curtain(_ columns: [AuroraColumn], in frame: CGRect, calm: [CGRect], tones: [CGColor]) -> CGImage? {
         guard !columns.isEmpty, let context = canvas(frame, scale: 1), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         for c in columns {
             let stops = curtainStops
             let colors = stops.map { tint(tones, c.tone, c.towards, c.blend, alpha: c.alpha * $0.1) } as CFArray
             guard let gradient = CGGradient(colorsSpace: space, colors: colors, locations: stops.map(\.0)) else { continue }
             context.saveGState()
-            context.clip(to: c.rect)
+            if c.lean == 0 {
+                context.clip(to: c.rect)
+            } else {
+                // Una colonna che pende (i raggi dell'Acido): il contorno è un parallelogramma, coi bordi ammorbiditi come quelli delle colonne
+                // dritte. Tagliati netti farebbero una scala a ogni pixel, e i raggi sembrerebbero tratteggiati (fotografia della prima scena);
+                // dove due colonne ammorbidite si toccano manca al più un centesimo di luce, perché i veli sono tenui. La sfumatura va dall'alto
+                // in basso come per le altre: il taglio obliquo non cambia l'altezza dei punti.
+                context.addPath(c.outline)
+                context.clip()
+            }
             context.drawLinearGradient(gradient, start: CGPoint(x: c.rect.midX, y: c.rect.minY), end: CGPoint(x: c.rect.midX, y: c.rect.maxY), options: [])
             context.restoreGState()
         }

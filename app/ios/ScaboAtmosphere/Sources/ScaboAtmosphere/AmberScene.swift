@@ -140,7 +140,8 @@ struct AmberScene {
         return out
     }
 
-    private static func ease(_ x: CGFloat) -> CGFloat { let t = max(0, min(1, x)); return t * t * (3 - 2 * t) }
+    /// Da 0 a 1 senza scatti ai capi. La usa anche l'Acido, come `smooth` e `Sample`.
+    static func ease(_ x: CGFloat) -> CGFloat { let t = max(0, min(1, x)); return t * t * (3 - 2 * t) }
 
     /// Il punto a `offset` dalla linea.
     private static func off(_ s: Sample, _ offset: CGFloat) -> CGPoint { CGPoint(x: s.p.x + s.n.dx * offset, y: s.p.y + s.n.dy * offset) }

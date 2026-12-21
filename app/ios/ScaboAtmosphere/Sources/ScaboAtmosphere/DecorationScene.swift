@@ -53,6 +53,37 @@ struct AuroraColumn {
     var blend: CGFloat
     /// L'opacità nel punto più acceso della colonna.
     var alpha: CGFloat
+    /// Quanto si sposta di lato la colonna salendo, per ogni punto d'altezza: zero è dritta (l'aurora dell'Ambra), meno di zero pende verso
+    /// sinistra (i raggi dell'Acido). `rect` è la colonna dritta: il piede resta lì, la cima si sposta di `lean * rect.height`.
+    var lean: CGFloat = 0
+
+    /// La zona che la colonna occupa davvero.
+    var bounds: CGRect { lean == 0 ? rect : rect.union(rect.offsetBy(dx: lean * rect.height, dy: 0)) }
+
+    /// Il contorno: il rettangolo, o un parallelogramma se pende.
+    var outline: CGPath {
+        guard lean != 0 else { return CGPath(rect: rect, transform: nil) }
+        let shift = lean * rect.height, path = CGMutablePath()
+        path.addLines(between: [CGPoint(x: rect.minX + shift, y: rect.minY), CGPoint(x: rect.maxX + shift, y: rect.minY),
+                                CGPoint(x: rect.maxX, y: rect.maxY), CGPoint(x: rect.minX, y: rect.maxY)])
+        path.closeSubpath()
+        return path
+    }
+
+    /// Dove sta un punto nella colonna, da 0 in cima a 1 al piede; `nil` se ne è fuori. Come `CGRect.contains`, il bordo di destra e quello
+    /// in basso sono fuori: un punto sul confine fra due colonne vicine sta in una sola.
+    func depth(of p: CGPoint) -> CGFloat? {
+        guard rect.height > 0, p.y >= rect.minY, p.y < rect.maxY else { return nil }
+        let shift = lean * (rect.maxY - p.y)
+        guard p.x >= rect.minX + shift, p.x < rect.maxX + shift else { return nil }
+        return (p.y - rect.minY) / rect.height
+    }
+
+    /// Il punto sull'asse della colonna a `depth` (0 in cima, 1 al piede).
+    func point(atDepth depth: CGFloat) -> CGPoint {
+        let y = rect.minY + rect.height * depth
+        return CGPoint(x: rect.midX + lean * (rect.maxY - y), y: y)
+    }
 }
 
 /// Un pezzo della scena, che diventa un livello a sé. `rest` si vede sempre; `light` è la parte che respira.
@@ -171,6 +202,7 @@ public struct DecorationRequest: Hashable, Sendable {
         switch atmosphere {
         case .elettrico: return ElectricScene(request: self).drawing()
         case .ambra: return AmberScene(request: self).drawing()
+        case .acido: return AcidScene(request: self).drawing()
         }
     }
 }

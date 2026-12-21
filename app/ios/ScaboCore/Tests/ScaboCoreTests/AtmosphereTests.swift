@@ -109,23 +109,27 @@ final class AtmosphereTests: XCTestCase {
 
     // MARK: - Senza abbaglio (decisione 49)
 
-    /// Oro e arancio sono i toni più a rischio di abbagliare. Sulle pagine scure un tasto dell'Ambra non è mai più luminoso di quello
-    /// dell'Elettrico, né nel colore pieno (sotto la metà della luminanza del bianco) né nell'angolo chiaro; e il testo attenuato, per chi
-    /// viene abbagliato, non stacca più di quello dell'Elettrico.
-    func test_ambra_nonAbbaglia() {
-        for f in PaletteFamily.allCases where f.isDark {
-            let amber = AtmospherePalettes.interface(.ambra, f, brightness: .soft)
-            let electric = AtmospherePalettes.interface(.elettrico, f, brightness: .soft)
-            func light(_ hex: String) -> Double { WCAGContrast.relativeLuminance(hex) }
-            XCTAssertLessThanOrEqual(light(amber.fill), light(electric.fill), "\(f): il tasto")
-            XCTAssertLessThan(light(amber.fill), 0.5, "\(f): il tasto")
-            XCTAssertLessThanOrEqual(light(amber.fillHighlight), light(electric.fillHighlight), "\(f): l'angolo chiaro del tasto")
-            XCTAssertLessThanOrEqual(WCAGContrast.ratio(amber.text, amber.page), WCAGContrast.ratio(electric.text, electric.page), "\(f): il testo attenuato")
-        }
-        // Sulle pagine chiare niente oro chiaro nei comandi e negli accenti: sparirebbe. Ambra bruciata, almeno 5,5 a 1 sulla pagina.
-        for f in PaletteFamily.allCases where !f.isDark {
-            let p = AtmospherePalettes.interface(.ambra, f, brightness: .balanced)
-            for hex in [p.accent, p.fill] { XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(hex, p.page), 5.5, "\(f)") }
+    /// Oro e arancio dell'Ambra, verde acido e lime dell'Acido sono i toni più a rischio di abbagliare. Sulle pagine scure un tasto di queste
+    /// atmosfere non è mai più luminoso di quello dell'Elettrico, né nel colore pieno (sotto la metà della luminanza del bianco) né nell'angolo
+    /// chiaro; e il testo attenuato, per chi viene abbagliato, non stacca più di quello dell'Elettrico.
+    func test_ambraEAcido_nonAbbagliano() {
+        for atmosphere in [Atmosphere.ambra, .acido] {
+            for f in PaletteFamily.allCases where f.isDark {
+                let warm = AtmospherePalettes.interface(atmosphere, f, brightness: .soft)
+                let electric = AtmospherePalettes.interface(.elettrico, f, brightness: .soft)
+                func light(_ hex: String) -> Double { WCAGContrast.relativeLuminance(hex) }
+                XCTAssertLessThanOrEqual(light(warm.fill), light(electric.fill), "\(atmosphere)/\(f): il tasto")
+                XCTAssertLessThan(light(warm.fill), 0.5, "\(atmosphere)/\(f): il tasto")
+                XCTAssertLessThanOrEqual(light(warm.fillHighlight), light(electric.fillHighlight), "\(atmosphere)/\(f): l'angolo chiaro del tasto")
+                XCTAssertLessThanOrEqual(WCAGContrast.ratio(warm.text, warm.page), WCAGContrast.ratio(electric.text, electric.page),
+                                         "\(atmosphere)/\(f): il testo attenuato")
+            }
+            // Sulle pagine chiare niente oro chiaro né lime nei comandi e negli accenti: sparirebbero. Ambra bruciata e verde bosco, almeno 5,5
+            // a 1 sulla pagina.
+            for f in PaletteFamily.allCases where !f.isDark {
+                let p = AtmospherePalettes.interface(atmosphere, f, brightness: .balanced)
+                for hex in [p.accent, p.fill] { XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(hex, p.page), 5.5, "\(atmosphere)/\(f)") }
+            }
         }
     }
 

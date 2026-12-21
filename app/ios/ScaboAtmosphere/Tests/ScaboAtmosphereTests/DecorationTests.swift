@@ -93,12 +93,13 @@ final class DecorationTests: XCTestCase {
                 let calm = size == iPad ? iPadCalm : [CGRect(x: 0, y: 0, width: size.width, height: 60)]
                 let a = appearance(family, atmosphere), scene = request(a, size: size, calm: calm).drawing(), sparks = a.palette.sparks
                 let columns = scene.pieces.flatMap(\.columns)
-                XCTAssertEqual(columns.isEmpty, atmosphere == .elettrico, "l'aurora è dell'Ambra")
+                XCTAssertEqual(columns.isEmpty, atmosphere == .elettrico, "l'aurora dell'Ambra, i raggi e i fumi dell'Acido")
                 let inks = TextBrightness.allCases.map { AtmospherePalettes.interface(atmosphere, family, brightness: $0).text }
                 var worst = Double.infinity
                 // I punti di una griglia, e i più accesi: il centro di ogni alone, il piede di ogni colonna.
                 let grid = stride(from: CGFloat(6), to: size.width, by: 24).flatMap { x in stride(from: CGFloat(6), to: size.height, by: 24).map { CGPoint(x: x, y: $0) } }
-                let peaks = (scene.auras.map(\.center) + columns.map { CGPoint(x: $0.rect.midX, y: $0.rect.minY + $0.rect.height * 0.88) })
+                // Le colonne che pendono (i raggi dell'Acido) si misurano dove stanno davvero, non dove starebbero dritte.
+                let peaks = (scene.auras.map(\.center) + columns.map { $0.point(atDepth: 0.88) })
                     .filter { CGRect(origin: .zero, size: size).contains($0) }
                 for p in grid + peaks {
                     var seen = a.palette.page
@@ -107,8 +108,9 @@ final class DecorationTests: XCTestCase {
                         let alpha = aura.alpha * along(DecorationLayer.auraStops, d)
                         if alpha > 0 { seen = WCAGContrast.mix(seen, sparks[aura.tone], Double(alpha)) }
                     }
-                    for c in columns where c.rect.contains(p) {
-                        let alpha = Double(c.alpha * along(DecorationArtwork.curtainStops, (p.y - c.rect.minY) / c.rect.height))
+                    for c in columns {
+                        guard let depth = c.depth(of: p) else { continue }
+                        let alpha = Double(c.alpha * along(DecorationArtwork.curtainStops, depth))
                         seen = WCAGContrast.mix(seen, WCAGContrast.mix(sparks[c.tone], sparks[c.towards], Double(c.blend)), alpha)
                     }
                     worst = min(worst, inks.map { WCAGContrast.ratio($0, seen) }.min() ?? 0)
@@ -181,6 +183,63 @@ final class DecorationTests: XCTestCase {
         XCTAssertFalse(discrete.pieces.isEmpty)
         XCTAssertTrue(discrete.auras.isEmpty)
         XCTAssertTrue(discrete.pieces.allSatisfy { $0.light.isEmpty && $0.columns.isEmpty && $0.rest.allSatisfy { $0.width > 0 && $0.width < 1.3 } })
+    }
+
+    // MARK: - L'Acido
+
+    /// Lame dipinte a fasce, fasci di fili, raggi che pendono, un fumo, aloni e pochi segni: tutti i toni della tavolozza al lavoro. La luce
+    /// passa da una lama all'altra in ordine. Discreta: un fascio e il profilo di una lama, sottili e fermi, senza raggi, fumi né aloni.
+    func test_acido_lameFasciRaggiESegni() {
+        let scene = request(appearance(.night, .acido)).drawing()
+        let strokes = scene.pieces.flatMap { $0.rest + $0.light }
+        XCTAssertEqual(Set(strokes.map(\.tone)), Set(0...5))
+        XCTAssertGreaterThan(strokes.filter { $0.width == 0 && !$0.veil }.count, 40, "lame dipinte a fasce")
+        let curtains = scene.pieces.filter { $0.role == .curtain }
+        XCTAssertEqual(curtains.count, 2, "i raggi e il fumo")
+        XCTAssertTrue(curtains.contains { $0.columns.contains { $0.lean < 0 } }, "i raggi pendono verso sinistra")
+        XCTAssertTrue(curtains.contains { $0.columns.allSatisfy { $0.lean == 0 } }, "il fumo sale dritto")
+        XCTAssertGreaterThan(scene.auras.count, 2, "i vapori")
+        let blades = scene.pieces.filter { $0.role == .arc }
+        XCTAssertEqual(blades.count, 3, "tre lame lungo la linea che ondeggia")
+        XCTAssertEqual(blades.map(\.order), blades.map(\.order).sorted(), "la luce le percorre in ordine")
+        XCTAssertTrue(blades.allSatisfy { !$0.light.isEmpty && $0.fades.count == 2 }, "il riflesso, che si spegne alle punte")
+        // I segni: pochi, piccoli, a filo e tenui.
+        let signs = scene.pieces.filter { $0.role == .field && $0.frame.width < 40 && $0.frame.height < 40 }
+        XCTAssertFalse(signs.isEmpty)
+        XCTAssertLessThanOrEqual(signs.count, 4)
+        XCTAssertTrue(signs.flatMap(\.rest).allSatisfy { $0.width > 0 && $0.width < 1.2 && $0.alpha <= 0.55 })
+        let discrete = request(appearance(.night, .acido, level: .discrete)).drawing()
+        XCTAssertFalse(discrete.pieces.isEmpty)
+        XCTAssertTrue(discrete.auras.isEmpty)
+        XCTAssertTrue(discrete.pieces.allSatisfy { $0.light.isEmpty && $0.columns.isEmpty && $0.rest.allSatisfy { $0.width > 0 && $0.width < 1.3 } })
+    }
+
+    /// Un raggio che pende si disegna pendente: nell'immagine del velo, in alto la luce sta più a sinistra che in basso.
+    func test_acido_iRaggiPendono() throws {
+        let column = AuroraColumn(rect: CGRect(x: 200, y: 20, width: 12, height: 200), tone: 5, towards: 5, blend: 0, alpha: 1, lean: -0.5)
+        XCTAssertEqual(column.bounds.minX, 100, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(column.depth(of: CGPoint(x: 106, y: 21))), 0.005, accuracy: 0.001, "la cima sta cento punti più a sinistra")
+        XCTAssertNil(column.depth(of: CGPoint(x: 206, y: 21)), "dove starebbe dritta, in cima, non c'è")
+        XCTAssertEqual(try XCTUnwrap(column.depth(of: CGPoint(x: 206, y: 219))), 0.995, accuracy: 0.001)
+        XCTAssertEqual(column.point(atDepth: 0).x, 106, accuracy: 0.01)
+        XCTAssertEqual(column.point(atDepth: 1).x, 206, accuracy: 0.01)
+        // Disegnato (a un pixel per punto, come i veli): il centro della luce, poco sopra il piede, sta 17,5 punti a sinistra del piede, e a
+        // metà altezza cinquanta.
+        let frame = column.bounds.integral
+        let image = try XCTUnwrap(DecorationArtwork.curtain([column], in: frame, calm: [], tones: [DecorationArtwork.color("#FFFFFF")]))
+        var pixels = [UInt8](repeating: 0, count: image.width * image.height)
+        let context = try XCTUnwrap(CGContext(data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width,
+                                              space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        /// Il centro dei pixel accesi di una riga (la riga zero della memoria è quella in cima), nelle coordinate della vista.
+        func centre(atY y: CGFloat) -> CGFloat {
+            let row = Int(y - frame.minY), values = (0..<image.width).map { pixels[row * image.width + $0] }
+            let top = values.max() ?? 0
+            let lit = values.indices.filter { values[$0] > 0 && values[$0] >= top / 2 }
+            return frame.minX + CGFloat(lit.reduce(0, +)) / CGFloat(max(1, lit.count)) + 0.5
+        }
+        XCTAssertEqual(centre(atY: 185), 206 - 0.5 * 35, accuracy: 2, "poco sopra il piede")
+        XCTAssertEqual(centre(atY: 120), 206 - 0.5 * 100, accuracy: 2, "a metà altezza")
     }
 
     /// Agli incroci i due nastri si passano davanti a turno: il bordo dell'uno è dipinto dopo l'altro, e poi il contrario.
@@ -323,11 +382,11 @@ final class DecorationTests: XCTestCase {
         }
     }
 
-    /// Agli incroci dei nastri nessun segno a croce: nella stessa schermata il «+» è il simbolo di due comandi. Nessun tratto dell'Ambra è fatto
-    /// di segmenti corti, dritti e staccati, uno orizzontale e uno verticale.
-    func test_ambra_nienteSegniACroce() {
-        for size in [iPad, CGSize(width: 393, height: 852)] {
-            for s in request(appearance(.night, .ambra), size: size, calm: []).drawing().pieces.flatMap({ $0.rest + $0.light }) {
+    /// Agli incroci dei nastri, e fra i segni alchemici dell'Acido, nessun segno a croce: nella stessa schermata il «+» è il simbolo di due
+    /// comandi. Nessun tratto dell'Ambra e dell'Acido è fatto di segmenti corti, dritti e staccati, uno orizzontale e uno verticale.
+    func test_ambraEAcido_nienteSegniACroce() {
+        for (atmosphere, size) in [Atmosphere.ambra, .acido].flatMap({ a in [iPad, CGSize(width: 393, height: 852)].map { (a, $0) } }) {
+            for s in request(appearance(.night, atmosphere), size: size, calm: []).drawing().pieces.flatMap({ $0.rest + $0.light }) {
                 var from = CGPoint.zero, flat = false, upright = false, elements = 0
                 s.path.applyWithBlock { e in
                     let p = e.pointee.points[0]
@@ -359,6 +418,11 @@ final class DecorationTests: XCTestCase {
             }
         }
         XCTAssertGreaterThan(DecorationBreath.of(.ambra).light.period, DecorationBreath.of(.elettrico).light.period, "l'Ambra è più lenta")
+        let acid = DecorationBreath.of(.acido), amber = DecorationBreath.of(.ambra)
+        XCTAssertGreaterThan(acid.light.period, amber.light.period, "l'Acido è il più lento")
+        // Quasi solo luminosità, e delicata: il fondo e gli aloni dell'Acido cambiano meno di quelli dell'Ambra.
+        XCTAssertGreaterThan(acid.field.range.lowerBound, amber.field.range.lowerBound)
+        XCTAssertGreaterThan(acid.aura.range.lowerBound, amber.aura.range.lowerBound)
     }
 
     /// Cambiare atmosfera ricomincia il respiro coi tempi di quella nuova, dal punto di mezzo.

@@ -96,6 +96,9 @@ final class AtmosphereUITests: XCTestCase {
     /// Lo stesso con l'Ambra: oro e arancio sono i toni più a rischio.
     func testHome_passesTheSystemAudit_inEveryTheme_amber() throws { try auditEveryTheme("ambra") }
 
+    /// Lo stesso con l'Acido: il verde acido e il lime abbagliano facilmente.
+    func testHome_passesTheSystemAudit_inEveryTheme_acid() throws { try auditEveryTheme("acido") }
+
     private func auditEveryTheme(_ atmosphere: String) throws {
         let themes: [(String, [String])] = [
             // «Segui il sistema», col simulatore chiaro: la famiglia Bruma, che nessun tema usa.
@@ -148,5 +151,6 @@ final class AtmosphereUITests: XCTestCase {
         XCTAssertFalse(full.isEmpty)
         XCTAssertEqual(full, elements("none"))
         XCTAssertEqual(full, elements("full", "ambra"))
+        XCTAssertEqual(full, elements("full", "acido"))
     }
 }

@@ -77,4 +77,22 @@ final class AppearanceWordingTests: XCTestCase {
         let changed = zip(before, after).filter { $0 != $1 }.map(\.1)
         XCTAssertEqual(changed, ["Piene. Aurore e nastri intrecciati ben visibili, con una luce che cambia molto lentamente."])
     }
+
+    /// Con l'Acido, lo stesso: cambia solo la descrizione delle decorazioni piene. E la voce «Atmosfera» ha tre scelte, nell'ordine dei casi
+    /// di ScaboCore, ciascuna col suo nome e la sua spiegazione.
+    func test_conLAcido_cambiaSoloLaDescrizioneDellePiene_eLAtmosferaHaTreScelte() {
+        let electric = InMemoryKeyValueStore(), acid = InMemoryKeyValueStore()
+        setStoredAtmosphere(acid, .acido)
+        func words(_ store: KeyValueStore) -> [String] {
+            AppearanceWording.questions(in: store).flatMap { [$0.title, $0.footer] + $0.options.map(\.spoken) }
+        }
+        let before = words(electric), after = words(acid)
+        XCTAssertEqual(before.count, after.count)
+        XCTAssertEqual(zip(before, after).filter { $0 != $1 }.map(\.1),
+                       ["Piene. Lame, fili e fumi ben visibili, con una luce che cambia molto lentamente."])
+        let atmosphere = AppearanceWording.question(.atmosphere, in: acid)
+        XCTAssertEqual(atmosphere.options.map(\.name), ["Elettrico", "Ambra", "Acido"])
+        XCTAssertEqual(atmosphere.options.count, Atmosphere.allCases.count)
+        XCTAssertEqual(atmosphere.options.last?.spoken, "Acido. Verde petrolio, verde acido e lime, con lame lucide, fili sottili e fumi.")
+    }
 }

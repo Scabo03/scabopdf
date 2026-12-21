@@ -3,8 +3,8 @@
 //  ScaboCore
 //
 //  L'ASPETTO DELL'APP per atmosfere (decisione 48 del maintainer, 20 dicembre 2026; SPECS § A; DESIGN_ACCESSIBILITA_VISIVA_LETTURA
-//  § 9). Un'atmosfera è una tavolozza più un linguaggio decorativo. Sono due: l'ELETTRICO, la prima, e l'AMBRA (decisione 49, 21 dicembre
-//  2026; la sua tavolozza sta in `AmberPalette.swift`).
+//  § 9). Un'atmosfera è una tavolozza più un linguaggio decorativo. Sono tre: l'ELETTRICO, la prima, l'AMBRA (decisione 49, 21 dicembre
+//  2026; la sua tavolozza sta in `AmberPalette.swift`) e l'ACIDO (terza tappa, 22 dicembre 2026; la sua tavolozza sta in `AcidPalette.swift`).
 //
 //  Qui sta la parte pura, comune a iPhone, iPad e Mac: le scelte della persona (decorazioni, pulsanti, luminosità del testo), le
 //  tavolozze di ogni famiglia di sfondo, e la funzione che da scelte e stato del sistema ricava l'aspetto risolto. Solo Foundation:
@@ -35,6 +35,8 @@ public enum Atmosphere: String, CaseIterable, Hashable, Sendable {
     case elettrico
     /// Aurora e nebbie, nastri di blu, oro e arancio che si intrecciano come eliche, reticoli sottili.
     case ambra
+    /// Lame lucide a mezzaluna, fasci di fili, fumi e raggi, piccoli segni alchemici, nei verdi del petrolio, dell'acqua, dell'acido e del lime.
+    case acido
 }
 
 /// Quante decorazioni si vedono (asse nuovo, decisione 48). Solo al livello pieno si animano.
@@ -154,7 +156,8 @@ public struct InterfacePalette: Hashable, Sendable {
     public var focus: String
     /// I toni delle decorazioni. Non portano mai un'informazione. L'ordine è dell'atmosfera, e lo conosce chi la disegna
     /// (ScaboAtmosphere): l'Elettrico ha due scale di quattro toni, dal più profondo al più acceso, una verso il viola e una verso il
-    /// ciano; l'Ambra ha tre blu (profondo, reale, celeste), l'arancio, l'oro e la luce.
+    /// ciano; l'Ambra ha tre blu (profondo, reale, celeste), l'arancio, l'oro e la luce; l'Acido il petrolio, la giada, il verde acqua,
+    /// il verde acido, il lime e la luce.
     public var sparks: [String]
     /// I tre toni del filo sotto la barra della lettura, dai lati verso il centro.
     public var thread: [String]
@@ -233,6 +236,7 @@ public enum AtmospherePalettes {
         switch atmosphere {
         case .elettrico: palette = elettrico(family)
         case .ambra: palette = ambra(family)
+        case .acido: palette = acido(family)
         }
         let ink = inks(atmosphere, family)
         switch reinforced ? .maximum : brightness {
@@ -315,6 +319,7 @@ public enum AtmospherePalettes {
     private static func inks(_ atmosphere: Atmosphere, _ family: PaletteFamily) -> Inks {
         switch (atmosphere, family) {
         case (.ambra, _): return ambraInks(family)
+        case (.acido, _): return acidoInks(family)
         case (.elettrico, .night):
             return Inks(soft: "#BAC4E6", balanced: "#E3E8FA", maximum: "#FFFFFF", reinforcedSecondary: "#D5DDF8", reinforcedSeparator: "#7387E0")
         case (.elettrico, .black):
@@ -331,6 +336,7 @@ public enum AtmospherePalettes {
     private static func roles(_ atmosphere: Atmosphere, _ family: PaletteFamily) -> Roles {
         switch (atmosphere, family) {
         case (.ambra, _): return ambraRoles(family)
+        case (.acido, _): return acidoRoles(family)
         case (.elettrico, .night):
             return Roles(heading: "#77F6FE", link: "#73B2FF", warning: "#FF5B34", procedural: "#EFD76D", note: "#D175B5")
         case (.elettrico, .black):

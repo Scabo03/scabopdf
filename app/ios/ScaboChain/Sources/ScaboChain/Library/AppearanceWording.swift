@@ -125,6 +125,7 @@ public enum AppearanceWording {
         options: [
             Option(name: "Elettrico", explanation: "Blu e ciano, con scintille e fulmini sottili."),
             Option(name: "Ambra", explanation: "Blu, oro e arancio, con aurore e nastri intrecciati."),
+            Option(name: "Acido", explanation: "Verde petrolio, verde acido e lime, con lame lucide, fili sottili e fumi."),
         ])
 
     private static func decorations(_ atmosphere: Atmosphere) -> Question {
@@ -132,6 +133,7 @@ public enum AppearanceWording {
         switch atmosphere {
         case .elettrico: full = "Scintille e fulmini ben visibili, con una luce che cambia molto lentamente."
         case .ambra: full = "Aurore e nastri intrecciati ben visibili, con una luce che cambia molto lentamente."
+        case .acido: full = "Lame, fili e fumi ben visibili, con una luce che cambia molto lentamente."
         }
         return Question(
             axis: .decorations, title: "Decorazioni",

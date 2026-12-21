@@ -41,6 +41,11 @@ public struct DecorationBreath: Equatable, Sendable {
             // Più lenta dell'Elettrico: qui la luce sono aurore e riflessi su un nastro, non scariche.
             return DecorationBreath(light: Swing(period: 16, step: 0.95, range: 0.24...1), curtain: Swing(period: 21, step: 3.4, range: 0.4...1),
                                     field: Swing(period: 19, step: 0, range: 0.76...1), aura: Swing(period: 27, step: 0, range: 0.66...1))
+        case .acido:
+            // La più lenta delle tre, e quasi solo di luminosità: il riflesso passa da una lama all'altra, i raggi e i fumi si accendono piano,
+            // e il resto appena respira (decisione 48: animazioni lente e delicate).
+            return DecorationBreath(light: Swing(period: 20, step: 1.3, range: 0.32...1), curtain: Swing(period: 26, step: 4.4, range: 0.46...1),
+                                    field: Swing(period: 23, step: 0, range: 0.82...1), aura: Swing(period: 31, step: 0, range: 0.72...1))
         }
     }
 

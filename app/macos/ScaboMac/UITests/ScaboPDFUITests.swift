@@ -415,6 +415,7 @@ final class ScaboPDFUITests: XCTestCase {
             impostazioni.typeKey("w", modifierFlags: [.command])
         }
         for (atmosfera, temi) in [("Ambra", ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"]),
+                                  ("Acido", ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"]),
                                   ("Elettrico", ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"])] {
             scegli("impostazioni.aspetto.atmosphere", atmosfera)
             for tema in temi {
