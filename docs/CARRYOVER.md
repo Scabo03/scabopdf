@@ -1,7 +1,7 @@
-# ScaboPDF — CARRYOVER 3.5
+# ScaboPDF — CARRYOVER 3.6
 
-> Versione **3.5**, 20 dicembre 2026: le decisioni sulle domande dei due giri del 19-20 dicembre e la regola «Chi decide che cosa» (la
-> 3.4 è della manutenzione dello stesso giorno; la 3.3 del 19-20 dicembre, giro «la guida, chiusura e test esterno»; la 3.2 del 16
+> Versione **3.6**, 21 dicembre 2026: l'overhaul grafico, prima tappa, l'atmosfera Elettrico (la 3.5, del 20 dicembre, sono le decisioni sulle
+> domande dei due giri del 19-20 dicembre e la regola «Chi decide che cosa»; la 3.4 è della manutenzione dello stesso giorno; la 3.3 del 19-20 dicembre, giro «la guida, chiusura e test esterno»; la 3.2 del 16
 > dicembre, giro «la guida ha la precedenza su VoiceOver»). Il documento dice **lo stato vero di oggi**:
 > le app e le build, le decisioni del maintainer, le domande aperte, la coda dei lavori, i laboratori e le regole fisse. La storia
 > (gli stati dalla versione 2.84 del 9 dicembre 2026 fino a maggio, la cronologia delle sessioni, i tipi di documento analizzati, le
@@ -31,8 +31,10 @@
   che scade il 16 febbraio 2027.
 - **Sistema minimo 26** per iPhone, iPad e Mac (decisione 43); Xcode 27.3 (27C47, installato il 18 dicembre; il primo avvio chiede la
   password dell'amministratore, che dà il maintainer) sul Mac di sviluppo.
-- **Il codice.** App dell'iPad `app/ios/ScaboApp`; pacchetti ScaboCore (modello, lettura, plugin, parlato), ScaboChain (la catena di
-  elaborazione comune a iPad e Mac, l'estrattore PDFKit), ScaboPageStructure (il modello d'impaginazione in Core ML, pesi in Git LFS);
+- **Il codice.** App dell'iPad `app/ios/ScaboApp`; pacchetti ScaboCore (modello, lettura, plugin, parlato, e dal 20 dicembre le tavolozze
+  delle atmosfere), ScaboChain (la catena di elaborazione comune a iPad e Mac, l'estrattore PDFKit), ScaboPageStructure (il modello
+  d'impaginazione in Core ML, pesi in Git LFS), ScaboGuide (la guida con la voce), ScaboAtmosphere (dal 20 dicembre: il disegno e il
+  respiro delle decorazioni, comune a iPhone, iPad e Mac; le sue prove si lanciano con `swift test` nella sua cartella, senza simulatore);
   il pacchetto del Mac `app/macos/ScaboMac` (ScaboMacKit con l'officina e il pannello «Modelli e officina», ScaboMacLettura, ScaboMacOCR
   con llama.cpp b11429 per GLM lettura pagine). La pipeline Python `pipeline/` (Layer 1, schema JSON 0.7.0) è in gran parte dormiente:
   l'app legge i PDF da sé con la catena.
@@ -41,7 +43,7 @@
 ## 2. Le decisioni del maintainer
 
 Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, le decisioni numerate della lettura e dei giri dal 20
-ottobre 2026 nel **§ 12.16** (da 1 a **47**, l'ultima del 14 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
+ottobre 2026 nel **§ 12.16** (da 1 a **48**, l'ultima del 20 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
 
 - 33-41 (28 novembre): un difetto nuovo solo su testo che prima non si sentiva non è un peggioramento, ma va elencato per un giro
   futuro; nella ricerca nella libreria
@@ -65,6 +67,10 @@ ottobre 2026 nel **§ 12.16** (da 1 a **47**, l'ultima del 14 dicembre). Le più
   Dal 19 dicembre la stessa regola vale sul Mac, coi turni di «Ascolta» che restano (la frase si decide quando la persona lo preme, e la
   finestra della guida mostra ciò che si sentirà); e su iPhone e iPad con VoiceOver le frasi che dicono dove si è hanno una forma registrata
   per chi è già fra i comandi e per chi ha già lasciato l'elemento.
+- 48 (20 dicembre): l'aspetto dell'app da austero a ricco e rifinito, accademico e serio. Tre atmosfere (Elettrico, Ambra, Acido), ognuna con
+  la sua tavolozza e le sue decorazioni; pulsanti pieni come strada principale, col solo contorno a scelta; conta la visibilità delle
+  forme. Nel testo dei libri nessuna decorazione e nessuna animazione, mai. VoiceOver dice e fa le stesse cose di prima. La prima tappa è
+  l'Elettrico (sezione 8); le altre nella sezione 4.
 
 ## 3. Domande aperte per il maintainer
 
@@ -143,16 +149,18 @@ decisioni sulle domande dei due giri al 20):
   prova sorella a quattro altezze con le riaperture); i tre `contentEdgeInsets`, coi pulsanti rifatti con `UIButton.Configuration` e lo
   stesso aspetto, salvo quattro piccole differenze (la voce dei pulsanti, sotto); i residui della decisione 42 (gli ultimi, decisi il 20
   dicembre, sono una voce sopra).
-- **I pulsanti rifatti con `UIButton.Configuration`** (dal 20 dicembre, rilievi minori delle revisioni della manutenzione; deciso il 20
-  dicembre): si cura solo l'attenuazione del titolo premendo un'etichetta (prima non c'era), perché il titolo resti com'era in ogni
-  stato; il modo va provato, per esempio fissando il colore del titolo in ogni stato. Il ritaglio ai bordi (`clipsToBounds`) serve solo
-  ai pulsanti della barra della vista divisa, schiacciati col testo molto grande, ma vale anche per le etichette e le parole della
-  sottolineatura, dove può costare un disegno fuori schermo per box (non misurato): passa in `SplitBar.textButton`. Le altre differenze si
-  accettano: il testo mezzo punto più in alto, la smussatura agli angoli della barra (un livello su 255), e in Split View la barra stretta
-  che tronca i pulsanti schiacciati con «S…» invece di «…». Nello stesso giro, che tocca il codice dell'app e vuole le sue reti, si guarda
-  a schermo **il bordo delle etichette spente** (di prima, dalla prima revisione della manutenzione): il suo colore
-  (`UIColor.separator.cgColor` in `TagGridView.swift`) si fissa quando l'etichetta nasce o cambia stato e non segue i cambi di tema, e col
-  sistema chiaro e l'app scura sparirebbe quasi (dedotto, non visto); se c'è, si cura lì.
+- **L'overhaul grafico, le tappe dopo la prima** (decisione 48; dal 20 dicembre). Nell'ordine proposto: *seconda tappa*, l'atmosfera
+  **Ambra** (aurora e nebbie, nastri e reticoli intrecciati) con la voce «Atmosfera» nelle Impostazioni, che compare solo allora perché
+  prima non c'è una scelta; *terza tappa*, l'atmosfera **Acido** (linee, curve, sagome fumose, segni alchemici); *quarta tappa*, le altre
+  schermate (Tag, workspace e cartelle, Ricerca, Impostazioni, le finestre dei segnalibri e della ricerca nel libro, il primo avvio):
+  decorazioni più sobrie che nella schermata iniziale, stesse regole; sul Mac «Modelli e officina» e «Diagnostica». Da proporre al
+  maintainer, perché sono funzioni nuove: i temi dell'iPad anche sul Mac; un'icona nella tavolozza delle atmosfere. Prima di ogni tappa
+  contano le risposte dei tester sulla prima.
+- **I pulsanti rifatti con `UIButton.Configuration`** e **il bordo delle etichette spente**: chiusi dall'overhaul del 20 dicembre. I
+  pulsanti hanno una forma nuova in ogni stato, premuto compreso; il ritaglio ai bordi vale solo per i pulsanti della barra della vista
+  divisa; il bordo delle etichette segue i cambi di tema.
+- **La frase della guida sulle Impostazioni del Mac** (`lettore.impostazioni`, dal 20 dicembre): salta la parte «Aspetto»; si riregistra nel
+  prossimo giro che tocca l'audio, insieme alla nota non registrata sopra la frase nel copione.
 - **Gli avvisi del compilatore nelle prove dell'iPad** (misurati il 20 dicembre, di prima): 28 in sette file di `ScaboAppTests` (soprattutto
   `UIWindow(frame:)`, deprecato con iOS 26: le prove possono creare le finestre dalla scena), più quattro note del compilatore C sui pacchetti
   compilati per il simulatore. Il codice dell'app non ne ha più; la manutenzione voleva l'iPad senza avvisi, e per le prove resta da fare.
@@ -536,3 +544,49 @@ sezione 4 e, col motivo, in fondo ai due referti (`giro_guida_chiusura_20261219_
 `giro_manutenzione_20261220_35fced7/REFERTO.md`). Il referto della manutenzione e il suo blocco qui sopra sono stati completati dove
 dicevano meno del diario e delle revisioni: nessuna passata pulita, l'attenuazione fra le differenze dei pulsanti, gli avvisi rimasti
 nelle prove, il bilancio del disco, il bordo delle etichette spente. Nessun codice cambiato e nessun lavoro nuovo avviato.
+
+### Giro «overhaul grafico, prima tappa: l'atmosfera Elettrico» — 20-21 dicembre 2026
+
+Ramo `feat/overhaul-elettrico` da main `df73100` (decisione 48 in LAYER2 § 12.16; SPECS § A riscritto; la tecnica in
+`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 9). Laboratorio: `giro_overhaul_20261220_df73100` (diario con le decisioni e i motivi, revisioni,
+fotografie prima e dopo con un indice, video, misure, referto).
+
+- **Che cosa c'è.** L'atmosfera Elettrico in ogni tema di iPhone, iPad e Mac: cinque tavolozze (notte, nero, bruma, crema, calma), una per
+  famiglia di sfondo. La schermata iniziale decorata, con una luce lentissima al livello pieno. Pulsanti pieni o col solo contorno in tutta
+  l'app di iPhone e iPad, barra della lettura e comandi in cima alle finestre compresi; sul Mac nella finestra principale, nelle Impostazioni
+  e nella guida. Tre voci nuove nelle Impostazioni: «Decorazioni», «Pulsanti», «Luminosità del testo». I colori dei libri nella tavolozza;
+  nel testo nessuna decorazione e nessun movimento. Entra anche la manutenzione del 20 dicembre.
+- **Il codice nuovo.** `ScaboCore/Atmosphere.swift` (tavolozze, assi, ricetta dei pulsanti), il pacchetto `app/ios/ScaboAtmosphere` (la
+  scena a seme fisso, la resa, il respiro), `app/ios/ScaboApp/Aspetto/`, `ScaboChain/Library/AppearanceWording.swift` (le parole delle voci),
+  `ScaboMacLettura/Aspetto/AspettoMac.swift`. Tolti `Tokens.swift`, `ThemeResolution.swift` e la chiave `themeSelection`, mai usati dall'app.
+- **Due spostamenti dichiarati** nella schermata iniziale di iPhone e iPad: otto punti in più sopra «Workspaces» con le decorazioni accese;
+  «Nuovo workspace» sotto il titolo dove di fianco non ci sta. La barra del lettore sta sulle stesse righe di prima (1.080 combinazioni di
+  larghezza, dimensione del testo e scena).
+- **Prestazioni** (STORICO_MISURE § 19): apertura e scorrimento dei libri come prima; la memoria della prima apertura di un documento di
+  30.000 elementi scende da circa 360 MB a meno di 50, perché la misura delle altezze ora lascia andare gli oggetti temporanei elemento per
+  elemento (l'aspetto nuovo ne aggiungeva 18 MB: cercando quelli si sono trovati gli altri); le altezze sono identiche, elemento per elemento. La schermata iniziale ferma non usa il processore
+  dell'app. Nessun lampo (WCAG 2.3.1), misurato sui video.
+- **Sul Mac del maintainer** sono accesi Aumenta contrasto e Riduci trasparenza (campo, 20 dicembre): lì l'app ha il fondo nero, i pulsanti in
+  tinta unita col bordo e le decorazioni senza aloni. È il comportamento voluto.
+- **La guida con la voce**: una frase sola è rimasta indietro, `lettore.impostazioni` nella variante del Mac, che elenca la finestra delle
+  Impostazioni dall'alto e salta «Aspetto». Da riregistrare nel prossimo giro che tocca l'audio.
+- **Revisioni**: cinque passate indipendenti (il tetto), nessuna pulita; la gravità è scesa a ogni passata, fino a un solo rilievo minore
+  nella quinta, curato con una prova e non più rivisto. I referti sono nel laboratorio, `revisioni/`.
+- **Reti sul codice finale** (`66665d4`, notte del 20-21 dicembre, col via libera del maintainer alle 21:55): parlato con la vista vera
+  dell'iPad 192 su 192 al byte (630.124 elementi); vista del Mac verde (le 36 differenze dell'estrattore sono le stesse della rete del 20
+  dicembre, numero per numero); confronto iPad-Mac 192 su 192 (628.256 elementi); pacchetti ScaboCore 1171, ScaboAtmosphere 15, ScaboChain 38,
+  ScaboGuide 111, Mac 150, senza errori; suite dell'app sui quattro simulatori: iPad 27 432 passate e una rossa, iPhone 27 431, iPad 26.5
+  416, iPhone 26.5 414, le altre senza errori. La rossa (`KeyboardUITests.testReader_textSizeKeys_workOnTheSimulatorLayout`: Comando + e
+  Comando − non arrivati al lettore) è passata sugli altri tre simulatori e tre volte su tre rifatta sull'iPad 27, da sola e con la sua classe:
+  intermittenza dell'ambiente (dedotto). Le reti della catena (generazioni, annotazioni, cure mirate, banco delle scansioni) non sono girate:
+  il giro non tocca la catena né le letture.
+- **Le prove d'interfaccia del Mac e la barra del titolo** (notte del 21 dicembre). Sul codice `66665d4` quattro rosse, nessuna dell'app: tre
+  erano l'audit del contrasto di macOS, ingannato dalla grana di un'unità che la fotografia dello schermo di questo Mac ha sui fondi scuri
+  nuovi (le fotografie degli elementi misurano 21:1 e 18,9:1; l'app di prima passa, l'app nuova coi colori di sistema passa); la quarta una
+  prova nuova scritta male. Da allora, quando l'audit di sistema dice «Contrast failed» su un elemento in vista, la prova rimisura sulla
+  fotografia dell'elemento e accetta solo da 4,5:1, col numero nel registro (`AuditContrasto.misura` in `UITests/ScaboMacUITests.swift`).
+  Confrontando gli alberi d'accessibilità prima e dopo è venuta fuori una perdita vera: la **barra del titolo trasparente** di Home e lettura
+  toglieva dal menu «Finestra» le sei voci dei pannelli del sistema («Unisci tutte le finestre», «Mostra la barra dei pannelli»…). La barra
+  è tornata quella di sistema (commit `e0e2c13`) e una prova controlla le voci. Sulla barra di sistema scura i pulsanti pieni misurano 10,5:1
+  e il loro bordo 16,7:1 (campo, con Aumenta contrasto). Nell'albero della Home resta una differenza di forma: i pulsanti della barra danno il
+  nome come descrizione invece che come titolo; VoiceOver li dice uguale (dedotto, da ascoltare in TestFlight).

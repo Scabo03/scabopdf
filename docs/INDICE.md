@@ -17,8 +17,8 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 ## 1. Stato e regole del progetto
 
 - **`INDICE.md`** — attivo, nuovo il 12 dicembre 2026. Questo indice.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.5 del 20 dicembre 2026 (le decisioni sulle domande dei due giri del 19-20
-  dicembre e la regola «Chi decide che cosa»). Lo stato vero di oggi, da avere davanti
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.6 del 21 dicembre 2026 (l'overhaul grafico, prima tappa). Lo stato vero
+  di oggi, da avere davanti
   all'apertura di ogni giro: le app e le build, le decisioni del maintainer (rimando a LAYER2 § 12.16), le domande aperte, la coda
   dei lavori, i laboratori, le regole fisse del lavoro, e in fondo un blocco breve per ogni giro dopo la 3.0.
 - **`archivio/`** (cartella, 1 file: `CARRYOVER_STORICO.md`) — storico per natura, dal 12 dicembre 2026. Il CARRYOVER fino alla
@@ -57,13 +57,14 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 - **`GLOSSE_LATERALI.md`** — attivo, riferimento di una capacità (incerto: non aggiornato da giugno) — 2026-10-18
   (contenuto 2026-06-21). Indagine e realizzazione del riconoscimento delle glosse a margine (categoria `MARGINAL_GLOSS`,
   riconoscimento geometrico, scarto dal flusso) con le sue reti; citato dal codice di ScaboCore (campo).
-- **`ANALYSIS_ACCESSIBILITA_AREE_SCOPERTE.md`** — attivo, la mappa WCAG (incerto: ferma al 19 ottobre) — 2026-10-19. Le
+- **`ANALYSIS_ACCESSIBILITA_AREE_SCOPERTE.md`** — attivo, la mappa WCAG (ferma al 19 ottobre, salvo il movimento, aggiornato il 20
+  dicembre 2026) — 2026-10-19. Le
   aree d'accessibilità ancora scoperte: ricognizione, mappatura di conformità WCAG 2.1 AA criterio per criterio, piano a
   fasi, registro dell'onestà (che cosa è provato e che cosa va validato sul campo), bivi per il maintainer.
-- **`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md`** — attivo, riferimento (incerto: realizzato e fermo dall'11 luglio) —
-  2026-07-11. Il sistema d'accessibilità visiva della lettura: preset e assi, temi interni contro impostazioni di sistema,
-  palette verificate, guida di lettura, scelta del tema alla prima apertura; citato dal codice (`ReadingStyle.swift`,
-  `Preferences.swift`, campo).
+- **`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md`** — attivo, riferimento: realizzato l'11 luglio 2026, ampliato il 20 dicembre 2026 col § 9
+  (le atmosfere e gli assi nuovi, decisione 48). Il sistema d'accessibilità visiva della lettura e dell'app: preset e assi, temi interni
+  contro impostazioni di sistema, guida di lettura, scelta del tema alla prima apertura, decorazioni, pulsanti, luminosità del testo; citato
+  dal codice (`ReadingStyle.swift`, `Preferences.swift`, campo). La nota in testa dice quali nomi e colori di luglio sono superati.
 
 ### Storici
 
@@ -271,10 +272,11 @@ ordine di data.
 
 ## 8. Storia: l'inizio del progetto, l'era React Native, i bilanci di fase
 
-- **`SPECS.md`** — storico: specifiche iniziali, superate per il prodotto da `LAYER2_PRODUCT_DECISIONS.md` — 2026-06-13. Le
+- **`SPECS.md`** — **attivo per il § A** (l'identità visiva: atmosfere, tavolozze, soglie di contrasto, decorazioni, pulsanti, movimento),
+  riscritto il 20 dicembre 2026 con la decisione 48; storico per il resto, superato per il prodotto da `LAYER2_PRODUCT_DECISIONS.md`. Le
   specifiche di progetto v0.4 (identità, accessibilità, input, pipeline, Layout, interfaccia, tecnologie); la nota del 13
-  giugno segna i punti superati. Ritoccato il 14 e il 15 dicembre 2026: un § 5.4 nuovo riassume la guida con la voce e rimanda alla
-  decisione 47 e al copione.
+  giugno segna i punti superati. Il § 5.4, del 14 e 15 dicembre 2026, riassume la guida con la voce e rimanda alla decisione 47 e al
+  copione.
 - **`LAYER2_NATIVE_READING_MODULE.md`** — storico: era React Native — 2026-05-29. La proposta del modulo nativo di lettura
   dentro l'app React Native.
 - **`LAYER2_AUDIT_REPORT.md`** — storico: era React Native — 2026-05-30. L'audit strutturato dell'app React Native prima
