@@ -31,6 +31,8 @@
 | iPad build 70, Mac build 7 | `1d046fa` (main; il codice delle app da `1196c4c`) | 2026-12-09 | sistema minimo 26 (decisione 43); il testo chiaro su sfondo scuro letto nei soli documenti a testo chiaro su sfondo scuro (decisioni 44-46, cura 70): letture del banco dei 52 volumi identiche al byte alla base `mds2` sulle due generazioni, 55 libri misurati identici ai quattro livelli; Mac: la cura della memoria delle scansioni (libro di 300 pagine col lettore di Apple, picco residente da 2,57 a 1,23 GB: sezione 6), letture del banco delle scansioni e degli estratti identiche al byte alla build 6 (234 su 234; CARRYOVER 2.84) |
 | iPad build 71, Mac build 8 | `8f6a4f3` (main; il codice delle app da `5403cf4`) | 2026-12-15 | la guida con la voce (decisione 47; 127 frasi registrate, 9,2 MB di risorse nell'IPA), il controllo del testo chiaro con l'avanzamento suo (`6d9b5bb`): letture del banco dei 52 volumi identiche al byte alla base `mds2` (iOS 26.5 e 27, sul codice di prima delle ultime correzioni della guida, che non toccano la lettura); parlato con la vista e confronto iPad-Mac 192 su 192 al byte; Mac: letture del banco delle scansioni e degli estratti identiche al byte alla build 7 (234 su 234; CARRYOVER 3.1, sezione 8) |
 | iPad build 72 | `719ac5e` (main) | 2026-12-16 | le frasi della guida hanno la precedenza su VoiceOver (decisione 47; i tempi nella sezione 17); il codice che legge i PDF non cambia, e la rete delle generazioni non è stata rifatta; parlato con la vista vera identico al byte su 55 libri (192 descrizioni, sul codice `d896515`). Il Mac resta alla build 8 |
+| iPad build 73, Mac build 9 | `93e012e` (main; il codice delle app da `09b3260`) | 2026-12-20 | la guida a turni con la regola comune (i tempi e la persona a caso nella sezione 18); il codice che legge i PDF non cambia |
+| iPad build 74, Mac build 10 | `248bc27` (main; il codice di iPhone e iPad da `66665d4`, quello del Mac da `e0e2c13`) | 2026-12-21 | l'atmosfera Elettrico (decisione 48; le misure nella sezione 19): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni); la prima apertura di un documento grande usa molta meno memoria, coi tempi di prima |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -591,7 +593,7 @@ iPad-Mac 192 su 192 al byte (628.256 elementi); banco delle scansioni identico a
 senza errori sui quattro simulatori (409, 407, 392 e 390 prove passate); prove d'interfaccia del Mac 21 senza errori; `validate.sh` 1248
 test senza errori; la prova al contrario dello schema dei passi rossa, come deve.
 
-## 19. L'overhaul grafico, prima tappa: quanto costa l'aspetto (20 dicembre 2026, verso la build 74 dell'iPad e la 10 del Mac)
+## 19. L'overhaul grafico, prima tappa: quanto costa l'aspetto (20 dicembre 2026, build 74 dell'iPad e 10 del Mac)
 
 Prima: `df73100` (build 73+). Dopo: il ramo dell'overhaul, ai commit scritti riga per riga. Xcode 27.3 (27C47), macOS 27.0.1, simulatori iPad Pro 11
 pollici (M5) e iPhone 16 con iOS 27.0 (24A434), configurazione Debug, stesso simulatore nelle due versioni, misure alternate (campo). Sono

@@ -18,17 +18,16 @@
 
 ---
 
-## 1. Le app e le build (20 dicembre 2026)
+## 1. Le app e le build (21 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **73** (main `93e012e`, 20 dicembre 2026, la guida, chiusura e
-  test esterno), prossima **74**. Su App Store Connect (lettura del 20 dicembre, subito dopo il caricamento, sola lettura): VALID, tester
-  interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build); data anche ai tester esterni («ScaboPDF
-  Prova esterna»): la revisione beta di Apple l'ha approvata subito (invio APPROVED, stato esterno BETA_APPROVED alle 01:18). Scade verso
-  il 20 marzo 2027 (novanta giorni, dedotto). Prima, agli esterni c'era la build **65**, che scade l'8 febbraio 2027. Le modifiche
-  della manutenzione del 20 dicembre (sezione 8) non sono in una build: entrano nella 74 dell'iPad e nella 10 del Mac.
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **9** (main `93e012e`, 20 dicembre 2026), prossima **10**; VALID, tester
-  interni IN_BETA_TESTING; scade verso il 20 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del 12 dicembre),
-  che scade il 16 febbraio 2027.
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **74** (main `248bc27`, 21 dicembre 2026, l'overhaul grafico,
+  prima tappa: l'atmosfera Elettrico, con dentro la manutenzione del 20 dicembre), prossima **75**. Su App Store Connect (lettura del 21
+  dicembre, subito dopo il caricamento, sola lettura): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione»
+  riceve tutte le build); **solo ai tester interni**. Scade verso il 21 marzo 2027 (novanta giorni, dedotto). Agli esterni resta la build
+  **73** (BETA_APPROVED dal 20 dicembre; scade verso il 20 marzo 2027, dedotto); prima c'era la **65**, che scade l'8 febbraio 2027.
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **10** (main `248bc27`, 21 dicembre 2026), prossima **11**; VALID, tester
+  interni IN_BETA_TESTING, solo interni; scade verso il 21 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del
+  12 dicembre), che scade il 16 febbraio 2027.
 - **Sistema minimo 26** per iPhone, iPad e Mac (decisione 43); Xcode 27.3 (27C47, installato il 18 dicembre; il primo avvio chiede la
   password dell'amministratore, che dà il maintainer) sul Mac di sviluppo.
 - **Il codice.** App dell'iPad `app/ios/ScaboApp`; pacchetti ScaboCore (modello, lettura, plugin, parlato, e dal 20 dicembre le tavolozze
@@ -590,3 +589,10 @@ fotografie prima e dopo con un indice, video, misure, referto).
   è tornata quella di sistema (commit `e0e2c13`) e una prova controlla le voci. Sulla barra di sistema scura i pulsanti pieni misurano 10,5:1
   e il loro bordo 16,7:1 (campo, con Aumenta contrasto). Nell'albero della Home resta una differenza di forma: i pulsanti della barra danno il
   nome come descrizione invece che come titolo; VoiceOver li dice uguale (dedotto, da ascoltare in TestFlight).
+- **Reti sul codice finale del Mac** (`e0e2c13`; il commit pubblicato `7cea393` cambia solo una riga di commento in una prova): prove
+  d'interfaccia del Mac 25, 9 saltate a richiesta, zero rosse; pacchetti ScaboCore 1171, ScaboAtmosphere 15, ScaboChain 38, ScaboGuide 111,
+  Mac 150, zero errori; vista del Mac verde, con le 36 differenze dell'estrattore identiche riga per riga. Il codice di iPhone e iPad non è
+  cambiato da `66665d4`: per loro valgono le reti sopra.
+- **Build** (main `248bc27`, 21 dicembre, solo tester interni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 74** caricata alle 03:03, VALID alle
+  03:06, «Cosa testare» impostato, ultima del Mac invariata (9); **Mac 10** caricata alle 03:12, VALID alle 03:15, «Cosa testare» identico
+  al file, ultima dell'iPad invariata (74). Agli esterni niente.
