@@ -43,7 +43,7 @@
 ## 2. Le decisioni del maintainer
 
 Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, le decisioni numerate della lettura e dei giri dal 20
-ottobre 2026 nel **§ 12.16** (da 1 a **49**, l'ultima del 21 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
+ottobre 2026 nel **§ 12.16** (da 1 a **50**, l'ultima del 21 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
 
 - 33-41 (28 novembre): un difetto nuovo solo su testo che prima non si sentiva non è un peggioramento, ma va elencato per un giro
   futuro; nella ricerca nella libreria
@@ -74,6 +74,8 @@ ottobre 2026 nel **§ 12.16** (da 1 a **49**, l'ultima del 21 dicembre). Le più
 - 49 (21 dicembre): la seconda tappa. L'Ambra è la prossima atmosfera; l'Elettrico è buono come partenza, coi blu un po' più saturi e più
   vari; i temi dell'iPad arrivano anche sul Mac, con la scelta al primo avvio per chi è nuovo, e chi ha già l'app tiene quello che ha;
   niente quarta scelta «Piene, ma ferme» fra le decorazioni: chi non vuole il movimento ha «Discrete», «Nessuna» e Riduci movimento.
+- 50 (21 dicembre): su iPhone e iPad «Testo grande, contrasto massimo» fa partire più grande il testo dei libri, regolabile coi tasti A e senza
+  toccare chi l'ha già scelto; sul Mac il testo dei libri va a capo invece di tagliarsi. Due giri futuri.
 
 ## 3. Domande aperte per il maintainer
 
@@ -83,13 +85,8 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
   classe di colore (dal 9 dicembre).
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
-- Se su iPhone e iPad il tema «Testo grande, contrasto massimo» debba davvero ingrandire il testo dei libri (dal 21 dicembre, revisione della
-  seconda tappa). La frase che VoiceOver dice promette «Testo molto grande», ma il tema cambia fondo, contrasto, spaziatura e luminosità, non
-  la dimensione, che resta quella dei due tasti A e di Testo dinamico; sul Mac, dal 21 dicembre, lo stesso tema ingrandisce. Raccomandazione:
-  sì, come punto di partenza più grande quando si sceglie il tema, regolabile coi tasti A, senza toccare chi l'ha già scelto.
-- Se sul Mac il testo dei libri debba andare a capo (dal 21 dicembre, stessa revisione): oggi ogni elemento si vede su una riga sola e, se è
-  lungo, la fine è tagliata; VoiceOver lo legge intero, ma chi legge con gli occhi no, e con «Testo grande» meno ancora. Raccomandazione: sì,
-  in un giro suo, perché cambia l'altezza di ogni riga e con lei le cornici che VoiceOver usa.
+- **Chiuse il 21 dicembre** (decisione 50): «Testo grande» su iPhone e iPad farà partire più grande il testo dei libri; sul Mac il testo dei
+  libri andrà a capo. Tutt'e due in giri futuri (sezione 4).
 - **Chiuse il 20 dicembre.** Il maintainer ha affidato a chi lavora le nove domande dei due giri del 19-20 dicembre, decise come
   raccomandato (sezione 4, e col motivo in fondo ai due referti): il paragrafo più alto dello schermo, cambiando verso (un giro suo dopo
   il test esterno); «Ascolta» sul Mac (tutto il turno conta come chiesto); gli ultimi residui della decisione 42 (le coordinate
@@ -103,6 +100,11 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
 
 Dal più importante, con lo stato al 12 dicembre (le voci della guida e della lettura al 19 dicembre; quelle della manutenzione e le
 decisioni sulle domande dei due giri al 20):
+
+- **Il testo grande nei libri** (decisione 50, 21 dicembre), due giri distinti. *Su iPhone e iPad*: scegliendo «Testo grande, contrasto
+  massimo» il testo dei libri parte più grande (`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 4.2: il tema dà un punto di partenza alla
+  dimensione), sempre regolabile coi tasti A; chi l'ha già scelto non cambia. *Sul Mac*: il testo dei libri va a capo invece di tagliarsi; un
+  giro dedicato, perché cambia l'altezza delle righe e con lei le cornici che VoiceOver usa, con tutte le reti della lettura e della vista del Mac.
 
 - **La regola generale della decisione 44** nei documenti normali, con le foglie: le linguette dei codici (patch pronta nel laboratorio,
   `giro_build7_build70_20261209_5db10b2/elenchi/foglia_linguette_codici_20261209.patch`), le copertine, le cifre bianche nei cerchietti,
@@ -261,7 +263,10 @@ Queste sono le regole di lavoro venute dai giri, com'erano nel CARRYOVER 2.84 (l
   identificativo e lo stesso contenitore: le build di sviluppo si aprono **solo** con `--libreria-di-prova`; la prova di laboratorio del
   pannello dei modelli non si lancia senza chiedere. Il diario della «Diagnostica» si legge solo nella sua cartella
   (`…/Containers/com.scabo.scabopdf/Data/Library/Application Support/ScaboPDF per Mac/Diagnostica/`), mai altrove nel contenitore,
-  nemmeno con ricerche che lo attraversano: contiene collegamenti verso cartelle personali protette.
+  nemmeno con ricerche che lo attraversano: contiene collegamenti verso cartelle personali protette. Anche le **preferenze di sistema
+  dell'app sono in comune**, libreria di prova compresa: il 21 dicembre 2026 una prova d'interfaccia ha lasciato larga 97 punti la finestra
+  principale di chi usa l'app (rimessa com'era). Da allora con la libreria di prova la finestra principale non ricorda la sua misura; una prova
+  che cambia altro di condiviso lo rimette a posto da sé, come quella delle altezze di «Modelli e officina».
 - **Due piattaforme nello stesso record (2026-11-14).** Ogni caricamento dichiara la piattaforma all'inizio; prima dell'invio si
   verificano sull'archivio piattaforma, identificativo, versione, numero di build e commit d'origine; dopo l'invio, con l'API filtrata per
   piattaforma, che la build sia sulla piattaforma giusta e che l'ultima dell'altra non sia cambiata.
@@ -612,7 +617,8 @@ fotografie prima e dopo con un indice, video, misure, referto).
   toglieva dal menu «Finestra» le sei voci dei pannelli del sistema («Unisci tutte le finestre», «Mostra la barra dei pannelli»…). La barra
   è tornata quella di sistema (commit `e0e2c13`) e una prova controlla le voci. Sulla barra di sistema scura i pulsanti pieni misurano 10,5:1
   e il loro bordo 16,7:1 (campo, con Aumenta contrasto). Nell'albero della Home resta una differenza di forma: i pulsanti della barra danno il
-  nome come descrizione invece che come titolo; VoiceOver li dice uguale (dedotto, da ascoltare in TestFlight).
+  nome come descrizione invece che come titolo; VoiceOver li dice uguale (dedotto, da ascoltare in TestFlight). [Chiusa nella seconda
+  tappa: dalla build 11 si presentano com'erano prima dell'overhaul.]
 - **Reti sul codice finale del Mac** (`e0e2c13`; il commit pubblicato `7cea393` cambia solo una riga di commento in una prova): prove
   d'interfaccia del Mac 25, 9 saltate a richiesta, zero rosse; pacchetti ScaboCore 1171, ScaboAtmosphere 15, ScaboChain 38, ScaboGuide 111,
   Mac 150, zero errori; vista del Mac verde, con le 36 differenze dell'estrattore identiche riga per riga. Il codice di iPhone e iPad non è
@@ -620,3 +626,30 @@ fotografie prima e dopo con un indice, video, misure, referto).
 - **Build** (main `248bc27`, 21 dicembre, solo tester interni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 74** caricata alle 03:03, VALID alle
   03:06, «Cosa testare» impostato, ultima del Mac invariata (9); **Mac 10** caricata alle 03:12, VALID alle 03:15, «Cosa testare» identico
   al file, ultima dell'iPad invariata (74). Agli esterni niente.
+
+### Giro «overhaul grafico, seconda tappa: l'atmosfera Ambra e i temi sul Mac» — 21-22 dicembre 2026
+
+Ramo `feat/overhaul-ambra` da main `3382c4b` (decisione 49 in LAYER2 § 12.16; SPECS § A; la tecnica in
+`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` §§ 9.6 e 9.7). Laboratorio: `giro_ambra_20261221_3382c4b` (diario, revisioni, fotografie con un indice,
+video, misure, referto).
+
+- **Che cosa c'è.** L'atmosfera **Ambra** in ogni tema di iPhone, iPad e Mac: blu profondi, oro e arancio; nella schermata iniziale nastri a righe
+  che si intrecciano, un'elica a sinistra, veli come un'aurora, reticoli. La voce **«Atmosfera»** subito dopo il tema; l'Elettrico resta di serie,
+  e cambiare tema non cambia l'atmosfera. L'**Elettrico** ha due scale di blu, più sature; il testo dei libri non cambia un colore. I **temi
+  dell'iPad sul Mac**, con la voce nelle Impostazioni e la scelta al primo avvio solo per chi è nuovo.
+- **Curato lungo la strada**: nelle Impostazioni del Mac i nomi delle scelte dell'aspetto si sentivano due volte (dalla prima tappa). Cambiando tema a
+  finestra aperta la barra del Mac tagliava la scritta di «Importa un documento» (nato e curato in questo giro).
+- **I due punti aperti della prima tappa.** La schermata iniziale del Mac si ferma sotto un foglio, accanto a un libro e con le Impostazioni davanti, e
+  poi riprende (campo: i gesti delle prove d'interfaccia contro il diario dell'app). I due pulsanti in cima danno di nuovo il nome come titolo,
+  identici a prima dell'overhaul (campo, da fuori); che suonino uguali con VoiceOver resta da confermare a orecchio.
+- **Misure** (STORICO_MISURE § 20): apertura, scorrimento, memoria e altezze dei libri come prima; schermata iniziale ferma senza processore dell'app;
+  zero lampi in cinque video. Contrasti dell'Ambra nel caso peggiore: testo 7,2, testo secondario 5,8, scritta sul tasto 4,5, bordo dei comandi 3,9.
+- **Revisioni**: cinque passate (il tetto): 0 bloccanti in tutte; importanti 8, 2, 1, 0, 0; minori 24, 13, 6, 3, 1. Il minore della quinta, misurato, non
+  si avvera. La cura della scritta tagliata (`47f9b23`) è venuta dopo e nessun revisore l'ha vista: la reggono due prove, una rossa prima e verde dopo.
+- **Reti** (sul codice `47f9b23`, l'ultimo che cambia l'app; dopo cambiano solo una prova e i documenti): parlato con la vista 192 su 192 al byte
+  (630.124 elementi), vista del Mac verde (differenze identiche alla prima tappa), confronto iPad-Mac 192 su 192 (628.256); pacchetti ScaboCore
+  1176, ScaboAtmosphere 20, ScaboChain 42, ScaboGuide 111, Mac 122 + 150, zero errori; prove d'interfaccia del Mac 33, zero rosse. Suite dell'app:
+  iPhone 26.5 416 passate, iPad 26.5 418, zero rosse; iPad 27 434 e iPhone 27 432, una rossa, la stessa: `AtmosphereUITests`, che riapriva l'app
+  senza argomenti di prova e trovava la proposta di riprendere una guida lasciata a metà dalle prove della guida. Curata nella prova (`f7b41be`,
+  `-uiTestSenzaSeme`); con la guida ancora a metà nei simulatori, la prova vecchia torna rossa sui due «27» e la classe nuova è verde sui
+  quattro simulatori (5 prove su 5). Saltate le reti della catena e delle letture, che il giro non tocca.

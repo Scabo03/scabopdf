@@ -2103,6 +2103,14 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     che VoiceOver dice è lo stesso in ogni tema. Resta il limite di sempre della lettura sul Mac: ogni elemento si vede su una riga sola, e se
     è lungo la fine è tagliata (con «Testo grande» prima), mentre VoiceOver lo legge intero. Al primo avvio il Mac usa pulsanti d'opzione e «Continua» (Invio), così si passa da un tema
     all'altro ascoltandoli prima di decidere. «Modelli e officina» e «Diagnostica» restano per la quarta tappa.]*
+50. **Il testo grande nei libri: su iPhone e iPad parte più grande, sul Mac va a capo.** *21 dicembre 2026*, sulle due domande della revisione
+    della seconda tappa dell'overhaul. Le decisioni del maintainer:
+    - **su iPhone e iPad, scegliendo «Testo grande, contrasto massimo», il testo dei libri parte più grande**, sempre regolabile coi tasti A, e
+      senza toccare chi l'ha già scelto. È quanto prevede `DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 4.2: il tema dà un punto di partenza alla
+      dimensione. Si fa in un giro futuro;
+    - **sul Mac il testo dei libri va a capo invece di tagliarsi.** Si fa in un giro dedicato, perché tocca la lettura, con tutte le reti della
+      lettura e della vista del Mac.
+    Nessuna delle due entra nella seconda tappa né nella terza. *[Da attuare: CARRYOVER § 4.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

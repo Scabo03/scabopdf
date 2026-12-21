@@ -638,5 +638,15 @@ altro. Mentre la domanda è aperta i comandi dell'app sono spenti, e i file aper
 da un tema all'altro perché lo fa la finestra: AppKit non le gestisce fra pulsanti d'opzione sciolti, e con «Navigazione da tastiera» spenta
 (com'è di serie) nemmeno Tab li raggiunge. Su uno schermo basso il contenuto scorre, come nelle Impostazioni (`FinestraCheCiSta`). Lì nessun tema si dice «predefinito», perché la domanda si apre con «Segui il sistema» già scelto.
 
-**Una trappola di AppKit.** L'elemento d'accessibilità di un'etichetta è la sua cella: `setAccessibilityElement(false)` sulla sola vista non la
+**Tre trappole di AppKit.** L'elemento d'accessibilità di un'etichetta è la sua cella: `setAccessibilityElement(false)` sulla sola vista non la
 nasconde a VoiceOver (`NSTextField.muta()`).
+
+La barra della finestra principale cambia come i suoi pulsanti si presentano da fuori. In modo «solo icona» macOS dà il loro nome come descrizione
+e lascia vuoto il titolo; in modo «icona e scritta» lascia il titolo del pulsante, com'era prima dell'overhaul. Per questo la barra è «icona e
+scritta» con la scritta sotto vuota (il nome è già nel pulsante), e il nome sta anche nella voce per il menu in fondo alla barra
+(`menuFormRepresentation`), da cui macOS lo riprende negli altri modi. Dentro il processo tutto questo non si vede: si misura con le prove
+d'interfaccia (`test_barraDellaHome_ogniModoHaUnNome`).
+
+La barra non ridà spazio da sola a un pulsante che cresce: cambiando tema a finestra aperta tagliava la scritta. Il pulsante chiede di non essere
+compresso, e se il posto manca va intero nel menu in fondo alla barra. Una prova sulla misura che il pulsante chiede non se ne accorge: serve quella
+che ha avuto (`test_barra_pulsantiInteriAlCambioDiTema`).
