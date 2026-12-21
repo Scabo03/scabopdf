@@ -106,6 +106,18 @@ final class AtmosphereUITests: XCTestCase {
         for (name, arguments) in themes {
             let app = launch(arguments + ["-@scabopdf/appearance/atmosphere", atmosphere])
             sleep(2)
+            if name == "sistema" {
+                // Col simulatore scuro «Segui il sistema» sarebbe la Notte, che «standard» prova già: la prova direbbe di aver guardato la
+                // Bruma senza averla vista. Il chiaro lo mette chi lancia; cambiato da dentro la prova non arriva all'app.
+                // Si guarda la luminosità media dello schermo intero: un punto solo potrebbe cadere su una scintilla.
+                let screen = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage)
+                var pixels = [UInt8](repeating: 0, count: 32 * 32)
+                let context = try XCTUnwrap(CGContext(data: &pixels, width: 32, height: 32, bitsPerComponent: 8, bytesPerRow: 32, space: CGColorSpaceCreateDeviceGray(),
+                                                      bitmapInfo: CGImageAlphaInfo.none.rawValue))
+                context.draw(screen, in: CGRect(x: 0, y: 0, width: 32, height: 32))
+                let mean = pixels.reduce(0) { $0 + Int($1) } / pixels.count
+                XCTAssertGreaterThan(mean, 128, "il simulatore va messo in chiaro: `xcrun simctl ui <UDID> appearance light`")
+            }
             try audit(app, "Home, \(name), \(atmosphere)")
         }
     }

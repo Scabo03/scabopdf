@@ -131,7 +131,7 @@ struct ElectricScene {
             }
         }
         pieces.insert(contentsOf: field(nodes: nodes, calm: calm, random: &random), at: 0)
-        return DecorationDrawing(size: size, pieces: pieces, auras: [], calm: calm)
+        return DecorationDrawing(size: size, pieces: pieces, auras: [], calm: calm, spills: true)
     }
 
     // MARK: - Il campo di frammenti

@@ -87,16 +87,19 @@ final class DecorationTests: XCTestCase {
             }
             return 0
         }
-        for atmosphere in Atmosphere.allCases {
+        // Le nebbie crescono col lato corto della schermata: la misura peggiore è l'iPad più grande in verticale.
+        for (atmosphere, size) in Atmosphere.allCases.flatMap({ a in [iPad, CGSize(width: 1024, height: 1366), CGSize(width: 393, height: 852)].map { (a, $0) } }) {
             for family in PaletteFamily.allCases {
-                let a = appearance(family, atmosphere), scene = request(a).drawing(), sparks = a.palette.sparks
+                let calm = size == iPad ? iPadCalm : [CGRect(x: 0, y: 0, width: size.width, height: 60)]
+                let a = appearance(family, atmosphere), scene = request(a, size: size, calm: calm).drawing(), sparks = a.palette.sparks
                 let columns = scene.pieces.flatMap(\.columns)
                 XCTAssertEqual(columns.isEmpty, atmosphere == .elettrico, "l'aurora è dell'Ambra")
                 let inks = TextBrightness.allCases.map { AtmospherePalettes.interface(atmosphere, family, brightness: $0).text }
                 var worst = Double.infinity
                 // I punti di una griglia, e i più accesi: il centro di ogni alone, il piede di ogni colonna.
-                let grid = stride(from: CGFloat(6), to: iPad.width, by: 24).flatMap { x in stride(from: CGFloat(6), to: iPad.height, by: 24).map { CGPoint(x: x, y: $0) } }
-                let peaks = scene.auras.map(\.center) + columns.map { CGPoint(x: $0.rect.midX, y: $0.rect.minY + $0.rect.height * 0.88) }
+                let grid = stride(from: CGFloat(6), to: size.width, by: 24).flatMap { x in stride(from: CGFloat(6), to: size.height, by: 24).map { CGPoint(x: x, y: $0) } }
+                let peaks = (scene.auras.map(\.center) + columns.map { CGPoint(x: $0.rect.midX, y: $0.rect.minY + $0.rect.height * 0.88) })
+                    .filter { CGRect(origin: .zero, size: size).contains($0) }
                 for p in grid + peaks {
                     var seen = a.palette.page
                     for aura in scene.auras {
@@ -110,8 +113,8 @@ final class DecorationTests: XCTestCase {
                     }
                     worst = min(worst, inks.map { WCAGContrast.ratio($0, seen) }.min() ?? 0)
                 }
-                print("RISULTATO testo_su_aloni_e_veli_\(atmosphere.rawValue)_\(family.rawValue) \(worst)")
-                XCTAssertGreaterThanOrEqual(worst, 4.5, "\(atmosphere) \(family)")
+                print("RISULTATO testo_su_aloni_e_veli_\(atmosphere.rawValue)_\(family.rawValue)_\(Int(size.width)) \(worst)")
+                XCTAssertGreaterThanOrEqual(worst, 4.5, "\(atmosphere) \(family) \(size)")
             }
         }
     }
@@ -226,6 +229,80 @@ final class DecorationTests: XCTestCase {
         for atmosphere in Atmosphere.allCases {
             let line = request(appearance(.night, atmosphere), size: CGSize(width: 1140, height: 26), calm: [], place: .divider)
             XCTAssertFalse(DecorationArtwork.make(line).pieces.isEmpty)
+        }
+    }
+
+    /// I pezzi di un nastro si sovrappongono di un pixel o due, e solo dove sono pieni: il chiarore raddoppierebbe. Alle giunture non resta un
+    /// filo, nemmeno sull'iPhone, che ha tre pixel per punto e ingrandisce l'immagine. E la riga fra due sezioni sta tutta nella sua altezza,
+    /// che nell'app è di 13-15 punti: in cima e in fondo non è tagliata.
+    func test_ambra_giuntureERiga_allAltezzaVera() throws {
+        func alpha(_ image: CGImage) throws -> [UInt8] {
+            var pixels = [UInt8](repeating: 0, count: image.width * image.height)
+            let context = try XCTUnwrap(CGContext(data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width,
+                                                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            return pixels
+        }
+        let line = CGSize(width: 353, height: 14)
+        for (r, role) in [(request(appearance(.mist, .ambra), size: line, calm: [], place: .divider), DecorationPiece.Role.arc),
+                          (request(appearance(.mist, .ambra), calm: []), .arc), (request(appearance(.mist, .ambra), calm: []), .under)] {
+            let pieces = DecorationArtwork.make(r).pieces.filter { $0.role == role && $0.frame.width > 30 }.sorted { $0.order < $1.order }
+            XCTAssertGreaterThan(pieces.count, 2)
+            for (a, b) in zip(pieces, pieces.dropFirst()) where b.order == a.order + 1 {
+                let left = try XCTUnwrap(a.rest), right = try XCTUnwrap(b.rest), common = a.frame.intersection(b.frame)
+                guard !common.isEmpty else { continue }
+                let one = try alpha(left), two = try alpha(right)
+                var widest = 0, soft = 0
+                for y in Int(common.minY * 2)..<Int(common.maxY * 2) {
+                    var doubled = 0
+                    for x in Int(common.minX * 2)..<Int(common.maxX * 2) {
+                        let p = one[(y - Int(a.frame.minY * 2)) * left.width + x - Int(a.frame.minX * 2)]
+                        let q = two[(y - Int(b.frame.minY * 2)) * right.width + x - Int(b.frame.minX * 2)]
+                        if p > 0 && q > 0 { doubled += 1 }
+                        if (1..<90).contains(p) && (1..<90).contains(q) { soft += 1 }
+                    }
+                    widest = max(widest, doubled)
+                }
+                XCTAssertGreaterThan(widest, 0, "pezzi \(a.order) e \(b.order), \(r.size)")
+                XCTAssertLessThanOrEqual(widest, 5, "pezzi \(a.order) e \(b.order), \(r.size)")
+                // Il chiarore non raddoppia: restano i pochi punti del bordo ammorbidito dei nastri. (Ai capi della riga fra le sezioni
+                // sfumano anche i nastri pieni, e lì si sovrappongono.)
+                if r.size != line { XCTAssertLessThanOrEqual(soft, 12, "una riga nel chiarore fra i pezzi \(a.order) e \(b.order), \(r.size)") }
+            }
+            guard r.size == line else { continue }
+            // Come si vede sullo schermo, a due e a tre pixel per punto: lungo il ventre di un nastro il colore non salta da un pixel al seguente
+            // per tornare subito com'era.
+            for scale in [2, 3] {
+                let w = Int(line.width) * scale, h = Int(line.height) * scale
+                var pixels = [UInt8](repeating: 0, count: w * h * 4)
+                let context = try XCTUnwrap(CGContext(data: &pixels, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                context.setFillColor(DecorationArtwork.color(r.page))
+                context.fill(CGRect(x: 0, y: 0, width: w, height: h))
+                context.interpolationQuality = .low
+                for piece in pieces {
+                    let f = piece.frame   // il contesto ha l'origine in basso
+                    context.draw(try XCTUnwrap(piece.rest), in: CGRect(x: f.minX * CGFloat(scale), y: (line.height - f.maxY) * CGFloat(scale), width: f.width * CGFloat(scale), height: f.height * CGFloat(scale)))
+                }
+                func value(_ x: Int, _ y: Int, _ c: Int) -> Int { Int(pixels[(y * w + x) * 4 + c]) }
+                // Le giunture stanno nei ventri: otto ventri interi in 353 punti, e i due mezzi ai capi, dove la riga sfuma.
+                let pitch = Double(line.width) / 8
+                for turn in 2...7 {
+                    let joint = Int((Double(turn) - 0.5) * pitch * Double(scale))
+                    for y in [Int(3.5 * Double(scale)), Int(10.5 * Double(scale))] {   // al centro dei due nastri
+                        for x in (joint - 2 * scale)...(joint + 2 * scale) { for c in 0..<3 {
+                            let around = (value(joint - 4 * scale, y, c) + value(joint + 4 * scale, y, c)) / 2
+                            XCTAssertLessThan(abs(value(x, y, c) - around), 60, "un filo a \(Double(x) / Double(scale)) punti, \(scale) pixel per punto")
+                        } }
+                    }
+                }
+            }
+            for piece in pieces {
+                let image = try XCTUnwrap(piece.rest), values = try alpha(image)
+                XCTAssertEqual(piece.frame.minY, 0); XCTAssertEqual(piece.frame.maxY, line.height)
+                XCTAssertLessThan(values.prefix(image.width).max() ?? 0, 40, "la prima fila di pixel")
+                XCTAssertLessThan(values.suffix(image.width).max() ?? 0, 40, "l'ultima fila di pixel")
+            }
         }
     }
 
@@ -392,7 +469,7 @@ final class DecorationTests: XCTestCase {
             ("iphone", CGSize(width: 393, height: 852), [CGRect(x: 0, y: 0, width: 393, height: 103), CGRect(x: 16, y: 107, width: 170, height: 44),
                                                          CGRect(x: 0, y: 760, width: 393, height: 92)], .backdrop(sideMargin: 16)),
             ("mac", CGSize(width: 720, height: 520), [CGRect(x: 0, y: 0, width: 720, height: 10)], .backdrop(sideMargin: 14)),
-            ("riga", CGSize(width: 820, height: 26), [], .divider),
+            ("riga", CGSize(width: 820, height: 26), [], .divider), ("rigavera", CGSize(width: 353, height: 14), [], .divider),
         ]
         for (atmosphere, family) in Atmosphere.allCases.flatMap({ a in PaletteFamily.allCases.map { (a, $0) } })
         where (only["SCABO_FOTO_ATMOSFERA"] ?? atmosphere.rawValue) == atmosphere.rawValue && (only["SCABO_FOTO_FAMIGLIA"] ?? family.rawValue) == family.rawValue {

@@ -44,8 +44,8 @@ public struct DecorationArtwork: @unchecked Sendable {
                 guard let veil = curtain(piece.columns, in: piece.frame, calm: drawing.calm, tones: tones) else { return nil }
                 return Piece(role: .curtain, frame: piece.frame, rest: nil, light: veil, order: piece.order)
             }
-            let rest = image(of: piece.rest, in: piece.frame, calm: drawing.calm, strip: strip, tones: tones, scale: request.scale)
-            let light = image(of: piece.light, in: piece.frame, calm: drawing.calm, strip: strip, tones: tones, scale: request.scale, fades: piece.fades)
+            let rest = image(of: piece.rest, in: piece.frame, calm: drawing.calm, strip: strip, spills: drawing.spills, tones: tones, scale: request.scale, cut: piece.cut)
+            let light = image(of: piece.light, in: piece.frame, calm: drawing.calm, strip: strip, spills: drawing.spills, tones: tones, scale: request.scale, fades: piece.fades)
             guard rest != nil || light != nil else { return nil }
             return Piece(role: piece.role, frame: piece.frame, rest: rest, light: light, order: piece.order)
         }
@@ -109,10 +109,47 @@ public struct DecorationArtwork: @unchecked Sendable {
     }
 
     /// Un'immagine con l'origine in alto a sinistra, o `nil` se la scena è vuota.
-    /// `strip`: la misura della scena, se è una striscia coi bordi che sfumano.
-    private static func image(of strokes: [SparkStroke], in frame: CGRect, calm: [CGRect], strip: CGSize?, tones: [CGColor], scale: CGFloat,
-                              fades: [DecorationPiece.Fade] = []) -> CGImage? {
+    /// `strip`: la misura della scena, se è una striscia coi capi che sfumano; con `spills` sfumano anche i bordi sopra e sotto.
+    private static func image(of strokes: [SparkStroke], in frame: CGRect, calm: [CGRect], strip: CGSize?, spills: Bool, tones: [CGColor], scale: CGFloat,
+                              fades: [DecorationPiece.Fade] = [], cut: DecorationPiece.Cut? = nil) -> CGImage? {
         guard !strokes.isEmpty, let context = canvas(frame, scale: scale) else { return nil }
+        if let cut {
+            /// Un ritaglio a pixel interi, senza il bordo ammorbidito.
+            func clipHard(to zone: CGPath) {
+                context.setShouldAntialias(false)
+                context.addPath(zone)
+                context.clip()
+                context.setShouldAntialias(true)
+            }
+            context.saveGState()
+            clipHard(to: cut.veil)
+            paint(strokes.filter(\.veil), tones: tones, in: context)
+            if let next = cut.next {
+                clipHard(to: next)
+                context.clear(frame)
+            }
+            context.restoreGState()
+            context.saveGState()
+            clipHard(to: cut.solid)
+            paint(strokes.filter { !$0.veil }, tones: tones, in: context)
+            context.restoreGState()
+        } else {
+            paint(strokes, tones: tones, in: context)
+        }
+        if !fades.isEmpty, let mask = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: [CGColor(gray: 0, alpha: 1), CGColor(gray: 0, alpha: 0)] as CFArray,
+                                                 locations: [0, 1]) {
+            context.saveGState()
+            context.setBlendMode(.destinationOut)
+            for f in fades { context.drawLinearGradient(mask, start: f.from, end: f.to, options: .drawsBeforeStartLocation) }
+            context.restoreGState()
+        }
+        carve(calm, frame: frame, from: context, feather: feather)
+        if let strip { fadeEdges(of: strip, spills: spills, frame: frame, in: context) }
+        return context.makeImage()
+    }
+
+    /// I tratti, uno sopra l'altro.
+    private static func paint(_ strokes: [SparkStroke], tones: [CGColor], in context: CGContext) {
         for s in strokes {
             if let sweep = s.sweep {
                 let ends = [tint(tones, s.tone, nil, 0, alpha: s.alpha), tint(tones, s.towards ?? s.tone, nil, 0, alpha: sweep.endAlpha)] as CFArray
@@ -138,35 +175,25 @@ public struct DecorationArtwork: @unchecked Sendable {
                 context.strokePath()
             }
         }
-        if !fades.isEmpty, let mask = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: [CGColor(gray: 0, alpha: 1), CGColor(gray: 0, alpha: 0)] as CFArray,
-                                                 locations: [0, 1]) {
-            context.saveGState()
-            context.setBlendMode(.destinationOut)
-            for f in fades { context.drawLinearGradient(mask, start: f.from, end: f.to, options: .drawsBeforeStartLocation) }
-            context.restoreGState()
+    }
+
+    /// I bordi di una striscia: i due capi sfumano sempre, i lati lunghi solo se i tratti ne escono.
+    private static func fadeEdges(of strip: CGSize, spills: Bool, frame: CGRect, in context: CGContext) {
+        context.saveGState()
+        context.setBlendMode(.destinationOut)
+        context.setFillColor(gray: 0, alpha: 0.5)
+        for deep in spills ? [CGFloat(0.8), 1.6, 2.4, 3.2] : [] {
+            context.fill(CGRect(x: frame.minX, y: 0, width: frame.width, height: deep))
+            context.fill(CGRect(x: frame.minX, y: strip.height - deep, width: frame.width, height: deep))
         }
-        carve(calm, frame: frame, from: context, feather: feather)
-        if let strip {
-            context.saveGState()
-            context.setBlendMode(.destinationOut)
-            context.setFillColor(gray: 0, alpha: 0.5)
-            for deep in [CGFloat(0.8), 1.6, 2.4, 3.2] {
-                context.fill(CGRect(x: frame.minX, y: 0, width: frame.width, height: deep))
-                context.fill(CGRect(x: frame.minX, y: strip.height - deep, width: frame.width, height: deep))
-            }
-            context.restoreGState()
-            context.saveGState()
-            context.setBlendMode(.destinationOut)
-            // Ai due capi una sfumatura continua di 28 punti: a gradini, su un nastro pieno, si vedrebbero delle righe verticali.
-            let stops = (0...7).map { CGFloat($0) / 7 }
-            let fade = stops.map { CGColor(gray: 0, alpha: 1 - pow(0.84, 14 * (1 - $0))) } as CFArray
-            if let mask = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: fade, locations: stops) {
-                context.drawLinearGradient(mask, start: .zero, end: CGPoint(x: 28, y: 0), options: .drawsBeforeStartLocation)
-                context.drawLinearGradient(mask, start: CGPoint(x: strip.width, y: 0), end: CGPoint(x: strip.width - 28, y: 0), options: .drawsBeforeStartLocation)
-            }
-            context.restoreGState()
+        // Ai due capi una sfumatura continua di 28 punti: a gradini, su un nastro pieno, si vedrebbero delle righe verticali.
+        let stops = (0...7).map { CGFloat($0) / 7 }
+        let fade = stops.map { CGColor(gray: 0, alpha: 1 - pow(0.84, 14 * (1 - $0))) } as CFArray
+        if let mask = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: fade, locations: stops) {
+            context.drawLinearGradient(mask, start: .zero, end: CGPoint(x: 28, y: 0), options: .drawsBeforeStartLocation)
+            context.drawLinearGradient(mask, start: CGPoint(x: strip.width, y: 0), end: CGPoint(x: strip.width - 28, y: 0), options: .drawsBeforeStartLocation)
         }
-        return context.makeImage()
+        context.restoreGState()
     }
 
     /// Toglie le zone calme: il rettangolo intero, e fuori dal rettangolo una sfumatura a gradini che si spegne in `feather` punti.

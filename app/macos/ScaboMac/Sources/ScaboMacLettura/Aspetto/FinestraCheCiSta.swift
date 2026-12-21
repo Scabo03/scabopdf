@@ -12,7 +12,7 @@ final class FinestraCheCiSta {
     private let pila: NSStackView
     private let larghezza, minima: CGFloat
     /// Quanto può essere alto il contenuto (le prove); di serie lo dice lo schermo.
-    private let massima: CGFloat?
+    var massima: CGFloat?
     private var seguiIlFuoco: NSKeyValueObservation?
 
     init(finestra: NSWindow, pila: NSStackView, larghezza: CGFloat, minima: CGFloat = 0, massima: CGFloat?) {
@@ -45,13 +45,15 @@ final class FinestraCheCiSta {
     private func faiScorrere(in w: NSWindow) {
         final class Foglio: NSView { override var isFlipped: Bool { true } }   // si comincia dall'alto
         let foglio = Foglio(), area = NSScrollView()
+        // Prima la finestra cambia contenuto, poi la pila entra nel foglio: `contentView` toglie il contenuto di prima da dove sta, e se la
+        // pila fosse già nel foglio la toglierebbe da lì.
+        w.contentView = area
         foglio.translatesAutoresizingMaskIntoConstraints = false
         pila.translatesAutoresizingMaskIntoConstraints = false
-        foglio.addSubview(pila)
         area.drawsBackground = false
         area.hasVerticalScroller = true
         area.documentView = foglio
-        w.contentView = area
+        foglio.addSubview(pila)
         NSLayoutConstraint.activate([
             pila.topAnchor.constraint(equalTo: foglio.topAnchor), pila.bottomAnchor.constraint(equalTo: foglio.bottomAnchor),
             pila.leadingAnchor.constraint(equalTo: foglio.leadingAnchor), pila.trailingAnchor.constraint(equalTo: foglio.trailingAnchor),

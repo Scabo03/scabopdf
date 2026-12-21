@@ -355,10 +355,8 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         scrollToVisible(rettangolo(i))
         diario.registra(i, "fuoco:\(origine.rawValue):\(segnali.map(\.rawValue).joined(separator: "+"))")
         if !segnali.isEmpty, !provaASecco, !descrizioneInCorso { suonatore?(segnali) }
-        if let p = precedente { setNeedsDisplay(rigaIntera(p)) }
-        setNeedsDisplay(rigaIntera(i))
-        attenuata = attenua
-        if attenuata != attenuava { needsDisplay = true }
+        for zona in zoneDaRidisegnare(da: precedente, a: i) { setNeedsDisplay(zona) }
+        if attenua != attenuava { needsDisplay = true }
         if !provaASecco, !descrizioneInCorso {
             quandoCambiaIlFuoco?(i)
             // La guida (decisione 47) conta i passi e sente VoiceOver arrivare; quando la guida non c'è nessuno ascolta.
@@ -514,8 +512,12 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
     public func rettangolo(_ i: Int) -> NSRect {
         NSRect(x: margineFuoco, y: CGFloat(i) * altezzaRiga, width: max(0, bounds.width - margineFuoco), height: altezzaRiga)
     }
-    /// La riga da un bordo all'altro, col margine dove sta la barra del fuoco: è ciò che va ridisegnato quando il fuoco si sposta.
+    /// La riga da un bordo all'altro, col margine dove sta la barra del fuoco.
     func rigaIntera(_ i: Int) -> NSRect { NSRect(x: 0, y: CGFloat(i) * altezzaRiga, width: bounds.width, height: altezzaRiga) }
+    /// Ciò che va ridisegnato quando il fuoco si sposta: le due righe per intero, barra compresa.
+    func zoneDaRidisegnare(da precedente: Int?, a i: Int) -> [NSRect] { ([precedente, i] as [Int?]).compactMap { $0 }.map(rigaIntera) }
+    /// La barra del fuoco, nel margine.
+    func barraDelFuoco(_ i: Int) -> NSRect { NSRect(x: 2, y: CGFloat(i) * altezzaRiga + 3, width: 5, height: altezzaRiga - 6) }
 
     public func corniceSchermo(_ i: Int) -> NSRect {
         guard let w = window else { return .zero }
@@ -668,9 +670,7 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         NotificationCenter.default.addObserver(self, selector: #selector(scorsa(_:)), name: NSView.boundsDidChangeNotification, object: clip)
     }
     @objc private func scorsa(_ avviso: Notification) {
-        guard attenuata != attenua else { return }
-        attenuata = attenua
-        needsDisplay = true
+        if attenuata != attenua { needsDisplay = true }
     }
 
     public override func viewDidChangeEffectiveAppearance() {
@@ -693,13 +693,16 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         // Quattro punti sopra il testo con le misure di serie; con le altre il testo sta a metà della sua riga.
         let sopra = m.rigaLibro == MisureMac().rigaLibro ? 4 : max(4, ((m.rigaLibro - carattere.ascender + carattere.descender) / 2).rounded(.down))
         let attenuaGliAltri = attenua
-        for i in righeVisibili {
+        attenuata = attenuaGliAltri
+        // Le righe della zona chiesta, non solo quelle in vista: per scorrere senza scatti AppKit fa disegnare in anticipo anche un pezzo fuori
+        // vista, e poi lo mostra com'è.
+        for i in righe(in: dirtyRect.intersection(bounds), alte: altezzaRiga) {
             let riga = rettangolo(i)
             guard rigaIntera(i).intersects(dirtyRect) else { continue }
             if fuoco == i {
                 // La riga col fuoco ha una barra nel margine, non uno sfondo: il testo resta sul suo fondo, col contrasto pieno.
                 colori.fuoco.setFill()
-                NSBezierPath(roundedRect: NSRect(x: 2, y: riga.minY + 3, width: 5, height: riga.height - 6), xRadius: 2, yRadius: 2).fill()
+                NSBezierPath(roundedRect: barraDelFuoco(i), xRadius: 2, yRadius: 2).fill()
             }
             // Si vede ciò che si sente (il testo pronunciato, qualifica del titolo compresa): la stessa resa per chi guarda e per
             // chi ascolta, e l'audit di sistema del contrasto ritrova nell'immagine il testo dell'elemento (misurato l'8 novembre).

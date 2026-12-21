@@ -52,16 +52,17 @@ struct AmberScene {
         if full, request.glow {
             pieces += curtains(top: top, calm: calm)
         }
-        // Il reticolo in alto, sotto il titolo, e quello in basso a destra.
+        // Nastri e reticoli cominciano e finiscono dentro i margini, dove stanno le righe: così dietro un riquadro spariscono interi, e non ne
+        // spunta un pezzo di lato, sopra l'elica del margine.
+        let inner = min(w * 0.2, sideMargin + 6)
+        // Il reticolo in alto, sotto il titolo, e quello in basso.
         let band = max(9, min(26, h * 0.022))
-        pieces.append(contentsOf: lattice(from: CGPoint(x: w * (full ? 0.42 : 0.6), y: top + h * 0.05), to: CGPoint(x: w * 1.02, y: top + h * 0.045),
+        pieces.append(contentsOf: lattice(from: CGPoint(x: w * (full ? 0.42 : 0.6), y: top + h * 0.05), to: CGPoint(x: w - inner, y: top + h * 0.045),
                                           half: band, calm: calm))
         if full {
-            pieces.append(contentsOf: lattice(from: CGPoint(x: -w * 0.02, y: floor * 0.962), to: CGPoint(x: w * 0.52, y: floor * 0.972), half: band * 0.9, calm: calm))
+            pieces.append(contentsOf: lattice(from: CGPoint(x: inner, y: floor * 0.962), to: CGPoint(x: w * 0.52, y: floor * 0.972), half: band * 0.9, calm: calm))
         }
-        // La linea dei nastri: attraversa la parte bassa, quella che si vede quando la libreria è corta. Comincia e finisce dentro i margini,
-        // dove stanno le righe: così dietro un riquadro sparisce tutta, e non ne spunta un pezzo sopra l'elica del margine.
-        let inner = min(w * 0.2, sideMargin + 6)
+        // La linea dei nastri: attraversa la parte bassa, quella che si vede quando la libreria è corta.
         let spine = full
             ? [CGPoint(x: inner, y: floor * 0.745), CGPoint(x: w * 0.22, y: floor * 0.785), CGPoint(x: w * 0.47, y: floor * 0.862), CGPoint(x: w * 0.74, y: floor * 0.846),
                CGPoint(x: w - inner, y: floor * 0.895)]
@@ -84,9 +85,9 @@ struct AmberScene {
         }
         let dark = request.isDark
         let auras: [DecorationAura] = full && request.glow ? [
-            DecorationAura(center: CGPoint(x: w * 0.02, y: h * 0.1), radius: short * 0.6, tone: Tone.royal, alpha: dark ? 0.32 : 0.15, stretch: 1.3),
-            DecorationAura(center: CGPoint(x: w * 0.98, y: h * 0.96), radius: short * 0.62, tone: Tone.orange, alpha: dark ? 0.26 : 0.17, stretch: 1.25),
-            DecorationAura(center: CGPoint(x: w * 0.93, y: h * 0.1), radius: short * 0.42, tone: Tone.gold, alpha: dark ? 0.17 : 0.2, stretch: 1.5),
+            DecorationAura(center: CGPoint(x: w * 0.02, y: h * 0.1), radius: short * 0.6, tone: Tone.royal, alpha: dark ? 0.27 : 0.15, stretch: 1.3),
+            DecorationAura(center: CGPoint(x: w * 0.98, y: h * 0.96), radius: short * 0.62, tone: Tone.orange, alpha: dark ? 0.19 : 0.17, stretch: 1.25),
+            DecorationAura(center: CGPoint(x: w * 0.93, y: h * 0.1), radius: short * 0.42, tone: Tone.gold, alpha: dark ? 0.15 : 0.2, stretch: 1.5),
             DecorationAura(center: CGPoint(x: w * 0.12, y: h * 0.95), radius: short * 0.5, tone: Tone.deep, alpha: dark ? 0.5 : 0.14, stretch: 1.6),
         ] : []
         return DecorationDrawing(size: size, pieces: pieces, auras: auras, calm: calm)
@@ -99,8 +100,10 @@ struct AmberScene {
         var pieces: [DecorationPiece] = [], order = 0
         let line = [CGPoint(x: 0, y: mid), CGPoint(x: w, y: mid)]
         if full {
-            // Un'elica schiacciata: due nastri sottili che si passano davanti.
-            pieces += braid(along: line, amplitude: mid * 0.48, half: 2.3, lobe: 46, calm: calm, order: &order, rungs: true)
+            // Un'elica schiacciata: due nastri sottili che si passano davanti. Sta tutta dentro la riga, che nell'app è alta 13-15 punti, chiarore
+            // compreso: sopra e sotto non sfuma.
+            let half = min(2.3, mid * 0.32), amplitude = mid * 0.5
+            pieces += braid(along: line, amplitude: amplitude, half: half, lobe: 46, calm: calm, order: &order, rungs: true, room: mid - amplitude - half - 0.5)
         } else {
             pieces += helix(along: line, amplitude: mid * 0.32, pitch: 92, rung: 0, calm: calm, order: &order)
         }
@@ -209,8 +212,9 @@ struct AmberScene {
 
     /// Due nastri intorno alla stessa linea, sfasati di mezzo giro. Ogni pezzo va da un ventre al seguente, con l'incrocio nel mezzo: lì il
     /// nastro che passa davanti si alterna.
+    /// `room`: quanto spazio c'è fuori dai nastri per il chiarore; senza, quanto ne vuole.
     private func braid(along points: [CGPoint], amplitude: CGFloat, half: CGFloat, lobe: CGFloat, calm: [CGRect], order: inout Int,
-                       rungs: Bool = false) -> [DecorationPiece] {
+                       rungs: Bool = false, room: CGFloat = .infinity) -> [DecorationPiece] {
         let line = Self.smooth(points, step: half < 4 ? 1.5 : 4)
         guard let length = line.last?.s, length > lobe else { return [] }
         let turns = max(2, (length / lobe).rounded()), pitch = length / turns   // un numero intero di ventri: i capi si chiudono
@@ -236,14 +240,17 @@ struct AmberScene {
             guard exact.count > 2 else { continue }
             let firstOnTop = turn.isMultiple(of: 2)
             let below = firstOnTop ? second : first, above = firstOnTop ? first : second
+            // Un campione in più per parte: ciò che si dipinge esce dal pezzo, e il ritaglio (`cut`) lo ferma alla giuntura.
+            let covered = max(0, exact.lowerBound - 1)...min(line.count - 1, exact.upperBound + 1)
             var rest: [SparkStroke] = []
-            if request.glow {
+            if request.glow, room > 0 {
                 // Un chiarore che si spegne in cinque passi verso l'esterno: uno solo sembrerebbe un bordo di cartone. Ogni nastro ha il suo
                 // colore, sopra o sotto che passi: così alla giuntura non cambia.
+                let halo = min(half, room / 1.7)
                 for reach: CGFloat in [1.7, 1.25, 0.86, 0.52, 0.24] {
-                    let grow = { (s: CGFloat) -> CGFloat in half * reach * envelope(s) }
-                    rest.append(SparkStroke(path: outline(exact, first, grow), width: 0, tone: Tone.royal, alpha: request.isDark ? 0.055 : 0.03))
-                    rest.append(SparkStroke(path: outline(exact, second, grow), width: 0, tone: Tone.gold, alpha: request.isDark ? 0.035 : 0.045))
+                    let grow = { (s: CGFloat) -> CGFloat in halo * reach * envelope(s) }
+                    rest.append(SparkStroke(path: outline(covered, first, grow), width: 0, tone: Tone.royal, alpha: request.isDark ? 0.055 : 0.03, veil: true))
+                    rest.append(SparkStroke(path: outline(covered, second, grow), width: 0, tone: Tone.gold, alpha: request.isDark ? 0.035 : 0.045, veil: true))
                 }
             }
             if rungs {
@@ -255,14 +262,12 @@ struct AmberScene {
                 }
                 rest.append(SparkStroke(path: ladder, width: 0.8, tone: Tone.orange, alpha: 0.75))
             }
-            // Un campione in più per parte copre la giuntura dei nastri, che sono pieni.
-            let covered = max(0, exact.lowerBound - 1)...min(line.count - 1, exact.upperBound + 1)
             func strip(_ range: ClosedRange<Int>, _ values: [CGFloat]) -> [CGFloat] { Array(values[range]) }
             rest += painted(Array(line[covered]), center: strip(covered, below), half: strip(covered, wide), mirrored: firstOnTop)
             // Un'ombra sottile intorno a quello che passa davanti, che si spegne lontano dall'incrocio: si legge chi sta sopra. Con Riduci
-            // trasparenza è un bordo pieno.
+            // trasparenza è un bordo pieno. Si assottiglia col nastro: ai due capi, dove lui finisce in punta, resterebbe un mozzicone.
             let cross = CGFloat(turn) * pitch
-            rest.append(SparkStroke(path: outline(exact, above) { s in min(2.4, half * 0.24) * Self.ease(1 - abs(s - cross) / (pitch * 0.5)) },
+            rest.append(SparkStroke(path: outline(covered, above) { s in min(2.4, half * 0.24) * envelope(s) * Self.ease(1 - abs(s - cross) / (pitch * 0.5)) },
                                     width: 0, tone: Tone.deep, alpha: request.glow ? 0.6 : 1))
             rest += painted(Array(line[covered]), center: strip(covered, above), half: strip(covered, wide), mirrored: !firstOnTop)
             // Il riflesso sta sul nastro di sopra, e ai capi si spegne: la luce passa da un incrocio all'altro senza un gradino.
@@ -272,10 +277,34 @@ struct AmberScene {
             }
             let fades = [Self.fade(line, from: exact.lowerBound, by: pitch * 0.3), Self.fade(line, from: exact.upperBound, by: -pitch * 0.3)]
             let frame = framed(rest.map(\.path) + light.map(\.path), margin: half * 0.4 + 2)
-            if worthDrawing(frame, calm) { pieces.append(DecorationPiece(role: .arc, frame: frame, rest: rest, light: light, order: order, fades: fades)) }
+            if worthDrawing(frame, calm) {
+                pieces.append(DecorationPiece(role: .arc, frame: frame, rest: rest, light: light, order: order, fades: fades,
+                                              cut: Self.cut(line, exact, turn < Int(turns) ? cuts[turn + 1]...cuts[turn + 2] : nil, reach: amplitude + half * 3)))
+            }
             order += 1
         }
         return pieces
+    }
+
+    /// Il ritaglio di un pezzo: ciò che è pieno entra di mezzo punto in quello che segue, il chiarore no.
+    private static func cut(_ line: [Sample], _ own: ClosedRange<Int>, _ next: ClosedRange<Int>?, reach: CGFloat) -> DecorationPiece.Cut {
+        DecorationPiece.Cut(solid: region(of: line, own, reach: reach, beyondEnd: 0.5), veil: region(of: line, own, reach: reach, beyondEnd: 0),
+                            next: next.map { region(of: line, $0, reach: reach, beyondEnd: 0) })
+    }
+
+    /// La zona di un pezzo: la linea allargata di `reach` per parte, tagliata di netto alle giunture, `beyondEnd` punti dopo l'ultima; ai due
+    /// capi della linea esce.
+    private static func region(of line: [Sample], _ range: ClosedRange<Int>, reach: CGFloat, beyondEnd: CGFloat) -> CGPath {
+        func beyond(_ s: Sample, _ along: CGFloat) -> Sample {
+            Sample(p: CGPoint(x: s.p.x + s.n.dy * along, y: s.p.y - s.n.dx * along), n: s.n, s: s.s)
+        }
+        var part = Array(line[range])
+        if range.lowerBound == 0, let first = part.first { part.insert(beyond(first, -reach), at: 0) }
+        if let last = part.last { part.append(beyond(last, range.upperBound == line.count - 1 ? reach : beyondEnd)) }
+        let path = CGMutablePath()
+        path.addLines(between: part.map { off($0, reach) } + part.reversed().map { off($0, -reach) })
+        path.closeSubpath()
+        return path
     }
 
     /// La sfumatura che accende (o spegne, con `by` negativo) una luce a partire da un punto della linea, nella direzione della linea.
@@ -310,7 +339,10 @@ struct AmberScene {
             let rest = painted(Array(line[covered]), center: covered.map { _ in 0 }, half: Array(wide[covered]), mirrored: true)
             let light = sheen(Array(line[part.lit]), center: part.lit.map { _ in 0 }, half: Array(wide[part.lit]), mirrored: true)
             let frame = framed(rest.map(\.path) + light.map(\.path), margin: half * 0.5 + 2)
-            if worthDrawing(frame, calm) { pieces.append(DecorationPiece(role: .under, frame: frame, rest: rest, light: light, order: order, fades: part.fades)) }
+            if worthDrawing(frame, calm) {
+                pieces.append(DecorationPiece(role: .under, frame: frame, rest: rest, light: light, order: order, fades: part.fades,
+                                              cut: Self.cut(line, part.exact, nil, reach: half * 3)))
+            }
             order += 1
         }
         return pieces
@@ -407,13 +439,13 @@ struct AmberScene {
         let threads: [(turns: CGFloat, phase: CGFloat, size: CGFloat, width: CGFloat)] = [
             (3.0, 0.3, 1.0, 0.9), (3.7, 1.7, 0.86, 0.75), (4.6, 2.9, 1.14, 0.7), (2.3, 4.2, 1.25, 0.8), (5.4, 5.3, 0.7, 0.6), (6.1, 0.9, 1.05, 0.55),
         ].map { ($0.0 * (0.35 + 0.65 * ease), $0.1, $0.2, $0.3) }
-        // Il celeste lascia il posto all'oro in dissolvenza, dal quinto della strada ai quattro quinti: mescolati in un colore solo darebbero un
-        // verde spento. Ogni pezzo finisce sul campione da cui comincia il seguente.
+        // Il celeste si spegne entro la metà della strada, e da lì si accende l'oro: insieme, mescolati o uno sull'altro, darebbero un grigio
+        // verde. Ogni pezzo finisce sul campione da cui comincia il seguente.
         let start = line[0].p, end = line[line.count - 1].p
         func along(_ t: CGFloat) -> CGPoint { CGPoint(x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t) }
         func fading(_ path: CGPath, _ width: CGFloat, _ alpha: CGFloat) -> [SparkStroke] {
-            [SparkStroke(path: path, width: width, tone: Tone.sky, alpha: alpha, sweep: .init(from: along(0.2), to: along(0.8), endAlpha: 0)),
-             SparkStroke(path: path, width: width, tone: Tone.gold, alpha: 0, sweep: .init(from: along(0.2), to: along(0.8), endAlpha: alpha))]
+            [SparkStroke(path: path, width: width, tone: Tone.sky, alpha: alpha, sweep: .init(from: along(0.24), to: along(0.51), endAlpha: 0)),
+             SparkStroke(path: path, width: width, tone: Tone.gold, alpha: 0, sweep: .init(from: along(0.49), to: along(0.76), endAlpha: alpha))]
         }
         let span: CGFloat = 200, parts = max(1, Int((length / span).rounded(.up)))
         let cuts = (0...parts).map { k in line.firstIndex { $0.s >= CGFloat(k) * span } ?? line.count - 1 }
@@ -468,14 +500,14 @@ struct AmberScene {
         }
         let sky = max(h * 0.2, 120)
         return [
-            veil(x: 0...(w * 0.5), foot: top + sky * 0.92, height: sky * 0.9, sway: h * 0.018, seed: 1.3, strength: dark ? 0.44 : 0.3, order: 0) {
+            veil(x: 0...(w * 0.5), foot: top + sky * 0.92, height: sky * 0.9, sway: h * 0.018, seed: 1.3, strength: dark ? 0.41 : 0.3, order: 0) {
                 (Tone.royal, Tone.sky, 0.25 + 0.6 * $0)
             },
             veil(x: (w * 0.52)...w, foot: top + sky * 1.02, height: sky * 0.95, sway: h * 0.02, seed: 4.1, strength: dark ? 0.32 : 0.34, order: 1) {
                 (Tone.gold, Tone.orange, 0.15 + 0.5 * $0)
             },
             // Il blu diventa oro a metà strada, dove il velo si apre: mescolati direttamente darebbero un grigio.
-            veil(x: 0...w, foot: h * 0.99, height: h * 0.33, sway: h * 0.026, seed: 2.6, strength: dark ? 0.42 : 0.3, order: 2, gap: 0.46) { t in
+            veil(x: 0...w, foot: h * 0.99, height: h * 0.33, sway: h * 0.026, seed: 2.6, strength: dark ? 0.37 : 0.3, order: 2, gap: 0.46) { t in
                 t < 0.46 ? (Tone.royal, Tone.sky, t / 0.46 * 0.75) : (Tone.gold, Tone.orange, (t - 0.46) / 0.54 * 0.7)
             },
         ].compactMap { $0 }

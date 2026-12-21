@@ -150,7 +150,7 @@ public final class FinestraImpostazioni: NSWindowController {
         window.map { AspettoMac.vesti($0, prefs) }
     }
 
-    private var misura: FinestraCheCiSta?
+    private(set) var misura: FinestraCheCiSta?
 
     /// Ogni volta che si mostra: lo schermo può essere un altro, o la finestra aver cambiato posto.
     public override func showWindow(_ sender: Any?) {

@@ -145,9 +145,9 @@ final class CalmBandView: UIView {
             bands = around.map { _ in
                 let band = CALayer()
                 band.shadowOpacity = 1
-                band.shadowRadius = 12   // sfuma piano: una macchia netta sembrerebbe un riquadro
+                band.shadowRadius = 5
                 band.shadowOffset = .zero
-                band.cornerRadius = 12
+                band.cornerRadius = 4
                 layer.addSublayer(band)
                 return band
             }
@@ -176,22 +176,25 @@ final class CalmBandView: UIView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let color = UIColor.scaboPage.resolvedColor(with: traitCollection).cgColor
+        var lowest: CGFloat = 0
         for (band, view) in zip(bands, around) {
             // Di un'etichetta conta la scritta, non la cornice, che può essere larga quanto la riga.
             let used = (view as? UILabel).map { $0.textRect(forBounds: $0.bounds, limitedToNumberOfLines: 0) } ?? view.bounds
-            band.frame = convert(used, from: view).insetBy(dx: -8, dy: -4)
+            // La parte piena è stretta intorno alla scritta; il resto è un'ombra, che sul bordo della parte piena vale già nove decimi. Più
+            // netta sembrerebbe un tasto, sopra le nebbie dell'Ambra; più larga spegnerebbe l'elica del margine e scurirebbe la riga di sopra.
+            band.frame = convert(used, from: view).insetBy(dx: -2, dy: -1)
             band.backgroundColor = color
             band.shadowColor = color
-            // La sfumatura comincia più in fuori del bordo: un'ombra grande quanto la zona sul bordo varrebbe la metà, e sopra le nebbie
-            // dell'Ambra si vedrebbe un rettangolo coi lati netti, che somiglia a un tasto.
-            let spread = band.bounds.insetBy(dx: -20, dy: -16)
-            band.shadowPath = CGPath(roundedRect: spread, cornerWidth: 20, cornerHeight: min(20, spread.height / 2), transform: nil)
+            let spread = band.bounds.insetBy(dx: -6, dy: -5), round = min(spread.width, spread.height) / 2
+            band.shadowPath = CGPath(roundedRect: spread, cornerWidth: round, cornerHeight: round, transform: nil)
+            lowest = max(lowest, band.frame.maxY)
         }
-        // Sotto l'intestazione comincia il riquadro opaco delle righe, e la tabella disegna le intestazioni SOPRA le righe: la zona, ombra
-        // compresa, si ferma lì. Sopra e ai lati resta larga.
-        let limit = layer.mask ?? CALayer()
-        limit.backgroundColor = UIColor.black.cgColor
+        // Sotto l'intestazione comincia il riquadro opaco delle righe, e la tabella disegna le intestazioni SOPRA le righe: la zona finisce
+        // lì, e ci arriva sfumando, perché negli angoli tondi del riquadro il fondo si vede. Sopra e ai lati resta larga.
+        let limit = layer.mask as? CAGradientLayer ?? CAGradientLayer()
         limit.frame = CGRect(x: -60, y: -60, width: bounds.width + 120, height: bounds.height + 60)
+        limit.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+        limit.locations = [0, NSNumber(value: min(1, (lowest + 60) / max(1, limit.frame.height))), 1]
         layer.mask = limit
         // Senza decorazioni non serve: il fondo è già quello.
         isHidden = traitCollection.scaboAppearance.decorations == .none

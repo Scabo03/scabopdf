@@ -281,7 +281,7 @@ public func applyFollowSystem(_ store: KeyValueStore) {
 // MARK: - L'atmosfera (decisione 49)
 
 /// L'atmosfera di serie. È l'Elettrico: è quella che chi ha già l'app vede oggi, e nessuno si ritrova l'app di un altro colore senza
-/// averlo chiesto; e i suoi tasti ciano e blu abbagliano meno dell'oro chi è sensibile alla luce, quando non ha ancora scelto niente.
+/// averlo chiesto. Il maintainer l'ha giudicata buona come partenza.
 public let DEFAULT_ATMOSPHERE: Atmosphere = .elettrico
 
 /// L'atmosfera scelta. Il tema non la tocca: `applyReadingPreset` e `applyFollowSystem` la lasciano com'è.

@@ -207,6 +207,15 @@ final class AtmosphereAppTests: XCTestCase {
                 for (view, calm) in zip(band.around, band.layer.sublayers ?? []) {
                     let used = (view as? UILabel).map { $0.textRect(forBounds: $0.bounds, limitedToNumberOfLines: 0) } ?? view.bounds
                     XCTAssertTrue(calm.frame.contains(band.convert(used, from: view)), "\(size)")
+                    // La sfumatura si spegne nel margine, dove l'Ambra ha la sua elica (i primi 13-17 punti): a due raggi dal bordo dell'ombra
+                    // ne resta il 2 per cento.
+                    let shade = try XCTUnwrap(calm.shadowPath).boundingBoxOfPath.insetBy(dx: -2 * calm.shadowRadius, dy: 0)
+                    XCTAssertGreaterThan(calm.convert(shade, to: w.layer).minX, 10, "\(size)")
+                    // E sopra non arriva all'ultima riga della sezione che precede: la tabella disegna le intestazioni sopra le righe.
+                    let table = try XCTUnwrap(descendants(of: w).compactMap { $0 as? UITableView }.first)
+                    let top = calm.convert(shade.insetBy(dx: 0, dy: -2 * calm.shadowRadius), to: table.layer).minY
+                    let before = table.visibleCells.map(\.frame.maxY).filter { $0 <= band.convert(band.bounds, to: table).maxY }.max()
+                    if let before { XCTAssertGreaterThanOrEqual(top, before, "\(size)") }
                 }
             }
             w.isHidden = true
@@ -235,7 +244,7 @@ final class AtmosphereAppTests: XCTestCase {
         XCTAssertFalse(full.isEmpty)
         XCTAssertEqual(full, try spoken(.none))
         XCTAssertEqual(full, try spoken(.discrete))
-        XCTAssertEqual(full, try spoken(.full, .ambra))
+        for atmosphere in Atmosphere.allCases { XCTAssertEqual(full, try spoken(.full, atmosphere), "\(atmosphere)") }
     }
 
     /// Cambiare atmosfera nelle Impostazioni ridisegna la Home coi colori e col disegno nuovi, senza ricaricarla.

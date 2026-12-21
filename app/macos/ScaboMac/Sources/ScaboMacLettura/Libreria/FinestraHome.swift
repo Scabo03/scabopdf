@@ -27,7 +27,12 @@ final class CellaLibro: NSTableCellView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         testo.translatesAutoresizingMaskIntoConstraints = false
+        // Due righe, e i puntini se non bastano: un'etichetta di serie non va a capo e taglia di netto.
+        testo.lineBreakMode = .byWordWrapping
+        testo.cell?.wraps = true
+        testo.cell?.truncatesLastVisibleLine = true
         testo.maximumNumberOfLines = 2
+        testo.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         testo.font = .systemFont(ofSize: 15, weight: .medium)
         testo.textColor = .textColor
         testo.setAccessibilityElement(false)

@@ -115,8 +115,32 @@ public final class FinestraPrimoAvvio: NSWindowController {
         window.map { AspettoMac.vesti($0, prefs, minori: descrizioni + [dopo]) }
     }
 
+    /// Le frecce passano da un tema all'altro, come in un gruppo di opzioni: AppKit non lo fa fra pulsanti sciolti, e con «Navigazione da
+    /// tastiera» spenta (com'è di serie) nemmeno Tab li raggiunge. Il pulsante a fuoco manda `moveDown:` lungo la catena dei risponditori,
+    /// dove la finestra trova questo controllore; se il fuoco non è su un pulsante arriva il tasto. Ai due capi ci si ferma.
+    public override func moveDown(_ sender: Any?) { spostaScelta(di: 1) }
+    public override func moveUp(_ sender: Any?) { spostaScelta(di: -1) }
+    public override func keyDown(with event: NSEvent) {
+        guard event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty, event.keyCode == 125 || event.keyCode == 126 else {
+            super.keyDown(with: event)
+            return
+        }
+        spostaScelta(di: event.keyCode == 125 ? 1 : -1)
+    }
+
+    /// Si parte dal tema a fuoco (con Tab o con VoiceOver può non essere quello scelto), o da quello scelto. Su «Continua» le frecce non fanno
+    /// niente: la scelta è già fatta.
+    private func spostaScelta(di passo: Int) {
+        let fuoco = window?.firstResponder
+        guard fuoco !== continua else { return }
+        let k = (scelte.firstIndex { $0 === fuoco } ?? scelte.firstIndex { $0.state == .on } ?? 0) + passo
+        guard scelte.indices.contains(k) else { return }
+        scegli(scelte[k])
+    }
+
     @objc func scegli(_ sender: NSButton) {
         guard temi.indices.contains(sender.tag) else { return }
+        window?.makeFirstResponder(sender)   // il fuoco sta sul tema scelto, anche col mouse; con VoiceOver il cursore segue
         AppearanceThemes.apply(temi[sender.tag], to: prefs)
         for b in scelte { b.state = b === sender ? .on : .off }
         NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)

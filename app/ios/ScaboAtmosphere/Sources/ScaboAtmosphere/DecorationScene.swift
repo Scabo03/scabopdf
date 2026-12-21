@@ -37,6 +37,8 @@ struct SparkStroke {
     var blend: CGFloat = 0
     /// Il colore che cambia lungo la strada, senza gradini.
     var sweep: Sweep?
+    /// Un chiarore trasparente: nei pezzi col ritaglio finisce sul taglio esatto. Sta prima dei tratti pieni.
+    var veil = false
 
     /// Dal tono `tone`, con l'opacità `alpha`, in `from`, a `towards`, con `endAlpha`, in `to`. Un tratto così si dipinge tutto insieme: dove
     /// torna su sé stesso non raddoppia, e ha i capi dritti, così il pezzo che segue comincia dove finisce lui.
@@ -70,6 +72,19 @@ struct DecorationPiece {
     /// Solo per i veli d'aurora.
     var columns: [AuroraColumn] = []
     var fades: [Fade] = []
+    var cut: Cut?
+
+    /// Dove comincia e finisce `rest`: i tratti escono di poco dalla zona del pezzo, e il ritaglio è a pixel interi. Ciò che è pieno e ciò che è
+    /// trasparente (`SparkStroke.veil`) si tagliano in due modi diversi.
+    struct Cut {
+        /// Ciò che è pieno: due pezzi vicini si sovrappongono di un pixel o due, perché non resti un filo in mezzo, soprattutto dove lo schermo
+        /// ha tre pixel per punto e l'immagine, che ne ha due, si ingrandisce.
+        var solid: CGPath
+        /// Il chiarore: sovrapposto raddoppierebbe, e si vedrebbe una riga. Finisce sul taglio esatto, e i pixel che la sua zona e quella del
+        /// pezzo seguente (`next`) toccano insieme restano a quello.
+        var veil: CGPath
+        var next: CGPath?
+    }
 }
 
 /// Un alone d'angolo: una sfumatura radiale larga e tenue. `stretch` lo allarga in orizzontale: una nebbia invece di un cerchio.
@@ -88,6 +103,8 @@ struct DecorationDrawing {
     var auras: [DecorationAura]
     /// Le zone senza decorazioni, già allargate del margine: lì non resta nemmeno un punto disegnato.
     var calm: [CGRect]
+    /// Nella riga fra due sezioni i tratti escono sopra e sotto, e lì devono sfumare (le scintille). Falso se ci stanno dentro.
+    var spills = false
 }
 
 /// Dove sta la decorazione.

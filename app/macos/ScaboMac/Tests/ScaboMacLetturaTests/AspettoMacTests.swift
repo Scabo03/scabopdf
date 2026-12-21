@@ -191,6 +191,9 @@ final class AspettoMacTests: XCTestCase {
             XCTAssertEqual(b.cell?.accessibilityTitle(), comune.cell?.accessibilityTitle())
             XCTAssertGreaterThanOrEqual(b.intrinsicContentSize.height, 28)
         }
+        // Anche i due che stanno davvero nella barra della finestra.
+        let nellaBarra = try XCTUnwrap(h.window?.toolbar?.items).compactMap { ($0.view as? PulsanteScabo)?.cell?.accessibilityTitle() }
+        XCTAssertEqual(nellaBarra, [LibraryWording.importDocument, Parole.modelliEOfficina])
     }
 
     // MARK: Il pulsante
@@ -513,22 +516,53 @@ final class AspettoMacTests: XCTestCase {
             } }
             return piu
         }
-        v.spostaFuoco(a: 1, origine: .tastiera)
-        XCTAssertTrue(v.attenua && v.attenuata)
-        let pieno = try stacco(1), attenuato = try stacco(2)
+        // Dall'apertura, senza che nessuno abbia mosso il fuoco.
+        XCTAssertEqual(v.fuoco, 0)
+        XCTAssertTrue(v.attenua)
+        let pieno = try stacco(0), attenuato = try stacco(2)
+        XCTAssertTrue(v.attenuata, "com'è stato disegnato")
         XCTAssertLessThan(attenuato, pieno * 0.8)
         XCTAssertGreaterThanOrEqual(attenuato, 4.4)
-        // Lontano dal fuoco il testo è tutto pieno.
+        // Le righe fuori vista si disegnano, se AppKit le chiede: scorrendo le mostra com'erano.
+        XCTAssertGreaterThan(try stacco(15), 4.4)
+        // Un salto lontano dal fuoco: la vista chiede il disegno nuovo, e il testo è tutto pieno.
+        v.needsDisplay = false
         v.scroll(NSPoint(x: 0, y: v.rettangolo(12).minY))
-        XCTAssertEqual(v.fuoco, 1)
+        XCTAssertEqual(v.fuoco, 0)
         XCTAssertFalse(v.attenua)
-        XCTAssertFalse(v.attenuata, "lo scorrimento lo dice al disegno")
+        XCTAssertTrue(v.needsDisplay, "si ridisegna")
         XCTAssertGreaterThan(try stacco(12), pieno * 0.9)
+        v.needsDisplay = false
         v.scroll(.zero)
-        XCTAssertTrue(v.attenuata)
+        XCTAssertTrue(v.attenua)
+        XCTAssertTrue(v.needsDisplay, "si ridisegna")
         XCTAssertLessThan(try stacco(2), pieno * 0.8)
-        for i in [0, 5] { XCTAssertTrue(v.rigaIntera(i).contains(NSRect(x: 2, y: v.rettangolo(i).minY + 3, width: 5, height: 20)), "la barra del fuoco") }
+        // Il fuoco che si sposta ridisegna le due righe per intero, barra compresa.
+        let zone = v.zoneDaRidisegnare(da: 3, a: 4)
+        for i in [3, 4] {
+            XCTAssertTrue(zone.contains { $0.contains(v.barraDelFuoco(i)) && $0.contains(v.rettangolo(i)) }, "\(i)")
+        }
+        XCTAssertEqual(v.zoneDaRidisegnare(da: nil, a: 4).count, 1)
         f.close()
+    }
+
+    /// Un titolo lungo va su due righe, e se non basta finisce coi puntini: non si taglia a metà parola senza dirlo.
+    func test_home_titoloLungo_dueRighe() throws {
+        let h = home(libri: [String(repeating: "Il mulino e la strada lungo il fiume ", count: 6)])
+        let tabella = try XCTUnwrap(discendenti(h.pila).compactMap { $0 as? NSTableView }.first)
+        for preset in [ReadingPreset.standard, .ipovisione] {
+            applyReadingPreset(libreria.prefs, preset)
+            NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
+            aspetta(2) { tabella.rowHeight == AspettoMac.misure(self.libreria.prefs).rigaElenco }
+            let cella = try XCTUnwrap(tabella.view(atColumn: 0, row: 0, makeIfNecessary: true) as? CellaLibro)
+            cella.layoutSubtreeIfNeeded()
+            let testo = try XCTUnwrap(cella.textField), riga = try XCTUnwrap(testo.font).boundingRectForFont.height
+            XCTAssertGreaterThan(testo.frame.height, riga * 1.4, "\(preset): due righe")
+            XCTAssertLessThanOrEqual(testo.frame.height, tabella.rowHeight, "\(preset): dentro la riga")
+            XCTAssertLessThanOrEqual(testo.frame.maxX, cella.bounds.width, "\(preset)")
+            XCTAssertTrue(testo.cell?.truncatesLastVisibleLine == true)
+        }
+        h.close()
     }
 
     /// Col testo grande l'elenco dei libri e i pulsanti crescono, e tornano com'erano.
@@ -601,6 +635,45 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertTrue(getStoredFirstOpenCompleted(p))
         XCTAssertEqual(finite, 1)
         XCTAssertFalse(FinestraPrimoAvvio.eNuovo(p, libri: 0, segno: { _ in false }))
+    }
+
+    /// Le frecce passano da un tema all'altro e si fermano ai capi. Il tasto vero, dato al pulsante a fuoco e alla finestra senza fuoco.
+    func test_primoAvvio_leFrecce() throws {
+        let p = InMemoryKeyValueStore()
+        let f = FinestraPrimoAvvio(prefs: p) {}
+        let w = try XCTUnwrap(f.window)
+        func premi(_ codice: UInt16, _ carattere: Int) throws {
+            let s = String(try XCTUnwrap(UnicodeScalar(carattere)))
+            let e = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.numericPad, .function], timestamp: 0, windowNumber: w.windowNumber,
+                                                   context: nil, characters: s, charactersIgnoringModifiers: s, isARepeat: false, keyCode: codice))
+            try XCTUnwrap(w.firstResponder).keyDown(with: e)
+        }
+        func giu() throws { try premi(125, NSDownArrowFunctionKey) }
+        func su() throws { try premi(126, NSUpArrowFunctionKey) }
+        func scelto() -> Int? { f.scelte.firstIndex { $0.state == .on } }
+        for partenza in [f.scelte[0] as NSResponder, w] {
+            f.scegli(f.scelte[0])
+            XCTAssertTrue(w.makeFirstResponder(partenza === w ? nil : partenza))
+            try su()
+            XCTAssertEqual(scelto(), 0, "in cima ci si ferma")
+            try giu(); try giu()
+            XCTAssertEqual(scelto(), 2)
+            XCTAssertTrue(w.firstResponder === f.scelte[2], "il fuoco va col tema")
+            XCTAssertEqual(getStoredReadingPreset(p), .comfort)
+            try su()
+            XCTAssertEqual(scelto(), 1)
+            for _ in 0..<6 { try giu() }
+            XCTAssertEqual(scelto(), 4, "in fondo ci si ferma")
+        }
+        // Dal tema a fuoco, se non è quello scelto; e su «Continua» la scelta non si tocca.
+        f.scegli(f.scelte[0])
+        XCTAssertTrue(w.makeFirstResponder(f.scelte[2]))
+        try giu()
+        XCTAssertEqual(scelto(), 3)
+        XCTAssertTrue(w.makeFirstResponder(f.continua))
+        try su()
+        XCTAssertEqual(scelto(), 3)
+        f.close()
     }
 
     /// Le finestre vestite dalla tavolozza: ogni scritta tiene il suo contrasto sul fondo, in ogni tema e in ogni atmosfera.
@@ -697,6 +770,17 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertTrue(bassa.window!.makeFirstResponder(bassa.diagnostica))
         let dove = bassa.diagnostica.convert(bassa.diagnostica.bounds, to: area.contentView)
         XCTAssertTrue(area.contentView.bounds.contains(dove), "\(dove) in \(area.contentView.bounds)")
+        // La stessa finestra riaperta su schermi diversi: alta, bassa, alta, bassa. I comandi restano tutti, al loro posto.
+        let misura = try XCTUnwrap(alta.misura), nomi = comandi(alta)
+        for spazio in [CGFloat(500), 2000, 420] {
+            misura.massima = spazio
+            misura.disponi()
+            let v = try XCTUnwrap(alta.window?.contentView)
+            v.layoutSubtreeIfNeeded()
+            XCTAssertEqual(v is NSScrollView, spazio < 2000, "\(spazio)")
+            XCTAssertEqual(comandi(alta), nomi, "\(spazio)")
+            XCTAssertEqual(v.frame.height, min(spazio, altezza), accuracy: 2, "\(spazio)")
+        }
         alta.close(); bassa.close()
     }
 

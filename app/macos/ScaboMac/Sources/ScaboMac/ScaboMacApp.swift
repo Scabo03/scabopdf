@@ -502,8 +502,8 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
                     }
                 }
             }
+            impostazioni?.showWindow(nil)   // prende la misura per lo schermo di adesso: si centra dopo
             impostazioni?.window?.center()
-            impostazioni?.showWindow(nil)
             impostazioni?.window?.makeKeyAndOrderFront(nil)
         }
     }
