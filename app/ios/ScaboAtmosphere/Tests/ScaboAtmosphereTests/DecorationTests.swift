@@ -208,6 +208,12 @@ final class DecorationTests: XCTestCase {
         XCTAssertFalse(signs.isEmpty)
         XCTAssertLessThanOrEqual(signs.count, 4)
         XCTAssertTrue(signs.flatMap(\.rest).allSatisfy { $0.width > 0 && $0.width < 1.2 && $0.alpha <= 0.55 })
+        // Solo curve: nessun lato dritto, quindi né triangoli (un indicatore d'apertura, una freccia d'ordinamento) né croci.
+        for s in signs.flatMap(\.rest) {
+            var straight = 0
+            s.path.applyWithBlock { if $0.pointee.type == .addLineToPoint { straight += 1 } }
+            XCTAssertEqual(straight, 0, "un segno con un lato dritto in \(s.path.boundingBoxOfPath)")
+        }
         let discrete = request(appearance(.night, .acido, level: .discrete)).drawing()
         XCTAssertFalse(discrete.pieces.isEmpty)
         XCTAssertTrue(discrete.auras.isEmpty)

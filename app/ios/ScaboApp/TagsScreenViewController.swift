@@ -98,6 +98,8 @@ final class TagsScreenViewController: UIViewController, UITableViewDataSource, U
     private func reload() {
         tags = store.tags()
         emptyLabel.isHidden = !tags.isEmpty
+        // La scritta della lista vuota compare o sparisce: la sua zona calma con lei.
+        backdrop?.update()
         tableView.reloadData()
     }
 

@@ -121,6 +121,8 @@ final class GlobalBookmarksViewController: UIViewController, UITableViewDataSour
     private func reloadList() {
         items = store.bookmarksAcrossLibrary(withAnyTag: tagGrid.selectedTagIds)
         emptyLabel.isHidden = !items.isEmpty
+        // La scritta della lista vuota compare o sparisce: la sua zona calma con lei.
+        backdrop?.update()
         tableView.reloadData()
     }
 

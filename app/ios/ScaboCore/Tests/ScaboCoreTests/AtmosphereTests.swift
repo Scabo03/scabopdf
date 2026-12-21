@@ -123,6 +123,11 @@ final class AtmosphereTests: XCTestCase {
                 XCTAssertLessThanOrEqual(light(warm.fillHighlight), light(electric.fillHighlight), "\(atmosphere)/\(f): l'angolo chiaro del tasto")
                 XCTAssertLessThanOrEqual(WCAGContrast.ratio(warm.text, warm.page), WCAGContrast.ratio(electric.text, electric.page),
                                          "\(atmosphere)/\(f): il testo attenuato")
+                // L'Acido anche nell'accento (simboli, contorni, scritte che agiscono): il verde acido abbaglia più dell'oro. (L'Ambra della
+                // seconda tappa ha l'accento un poco più luminoso dell'Elettrico, e resta com'è: è già nelle mani dei tester.)
+                if atmosphere == .acido {
+                    XCTAssertLessThanOrEqual(light(warm.accent), light(electric.accent), "\(f): l'accento dell'Acido")
+                }
             }
             // Sulle pagine chiare niente oro chiaro né lime nei comandi e negli accenti: sparirebbero. Ambra bruciata e verde bosco, almeno 5,5
             // a 1 sulla pagina.

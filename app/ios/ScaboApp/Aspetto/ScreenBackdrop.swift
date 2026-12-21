@@ -141,16 +141,7 @@ final class ScreenBackdrop {
                 zones.append(CGRect(x: 0, y: frame.minY, width: space.bounds.width, height: space.bounds.height - frame.minY))
             }
         }
-        // Le scritte di una tabella vuota («Nessun tag», …) stanno sul fondo, senza riquadro: hanno anche loro la zona calma.
-        if let table = scroll as? UITableView, let empty = table.backgroundView, !empty.isHidden, empty.window != nil {
-            func texts(_ v: UIView) -> [UIView] {
-                v.subviews.flatMap { sub -> [UIView] in
-                    if let label = sub as? UILabel { return (label.text ?? "").isEmpty || label.isHidden ? [] : [label] }
-                    return sub is UIControl ? [sub] : texts(sub)
-                }
-            }
-            zones += texts(empty).map { $0.convert($0.bounds, to: space) }
-        }
+        // Le scritte che stanno sul fondo senza riquadro («Nessun tag», il filtro dei tag, la barra di ricerca) le dice la schermata.
         return zones + (extraCalm?() ?? [])
     }
 }
@@ -175,6 +166,12 @@ final class CalmBandView: UIView {
         }
     }
     private var bands: [CALayer] = []
+    /// Vero per un piè di sezione: le righe stanno sopra la scritta, e la zona sfuma verso l'alto invece che verso il basso.
+    var rowsAbove = false { didSet { if rowsAbove != oldValue { setNeedsLayout() } } }
+    /// Le scritte e le cornici per cui la zona è stata fatta (`ScaboTableView`): se cambiano, si rifà.
+    var signature = ""
+    /// Dove sta la parte piena di ogni zona, nelle coordinate della vista (per le prove).
+    var zones: [CGRect] { bands.map(\.frame) }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -196,7 +193,7 @@ final class CalmBandView: UIView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let color = UIColor.scaboPage.resolvedColor(with: traitCollection).cgColor
-        var lowest: CGFloat = 0
+        var lowest: CGFloat = 0, highest = CGFloat.greatestFiniteMagnitude
         for (band, view) in zip(bands, around) {
             // Di un'etichetta conta la scritta, non la cornice, che può essere larga quanto la riga.
             let used = (view as? UILabel).map { $0.textRect(forBounds: $0.bounds, limitedToNumberOfLines: 0) } ?? view.bounds
@@ -208,13 +205,21 @@ final class CalmBandView: UIView {
             let spread = band.bounds.insetBy(dx: -6, dy: -5), round = min(spread.width, spread.height) / 2
             band.shadowPath = CGPath(roundedRect: spread, cornerWidth: round, cornerHeight: round, transform: nil)
             lowest = max(lowest, band.frame.maxY)
+            highest = min(highest, band.frame.minY)
         }
         // Sotto l'intestazione comincia il riquadro opaco delle righe, e la tabella disegna le intestazioni SOPRA le righe: la zona finisce
-        // lì, e ci arriva sfumando, perché negli angoli tondi del riquadro il fondo si vede. Sopra e ai lati resta larga.
+        // lì, e ci arriva sfumando, perché negli angoli tondi del riquadro il fondo si vede. Sopra e ai lati resta larga. Un piè di sezione
+        // ha le righe sopra: lo stesso, rovesciato (terza tappa: i piè delle schermate sobrie).
         let limit = layer.mask as? CAGradientLayer ?? CAGradientLayer()
-        limit.frame = CGRect(x: -60, y: -60, width: bounds.width + 120, height: bounds.height + 60)
-        limit.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
-        limit.locations = [0, NSNumber(value: min(1, (lowest + 60) / max(1, limit.frame.height))), 1]
+        if rowsAbove {
+            limit.frame = CGRect(x: -60, y: 0, width: bounds.width + 120, height: bounds.height + 60)
+            limit.colors = [UIColor.clear.cgColor, UIColor.black.cgColor, UIColor.black.cgColor]
+            limit.locations = [0, NSNumber(value: min(1, max(0, highest == .greatestFiniteMagnitude ? 0 : highest) / max(1, limit.frame.height))), 1]
+        } else {
+            limit.frame = CGRect(x: -60, y: -60, width: bounds.width + 120, height: bounds.height + 60)
+            limit.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+            limit.locations = [0, NSNumber(value: min(1, (lowest + 60) / max(1, limit.frame.height))), 1]
+        }
         layer.mask = limit
         // Senza decorazioni non serve: il fondo è già quello.
         isHidden = traitCollection.scaboAppearance.decorations == .none

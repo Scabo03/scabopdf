@@ -88,15 +88,20 @@ class ScaboTableView: UITableView {
     override func layoutSubviews() {
         super.layoutSubviews()
         // Le intestazioni le crea il sistema dal titolo: se ne cambia solo il colore, quando compaiono.
-        for case let header as UITableViewHeaderFooterView in subviews {
-            Self.paint(header)
-            if calmsSectionTexts { Self.calm(header) }
+        for case let header as UITableViewHeaderFooterView in subviews { Self.paint(header) }
+        guard calmsSectionTexts else { return }
+        // Sezione per sezione, perché un'intestazione ha le righe sotto e un piè le ha sopra: la zona calma sfuma dalla loro parte.
+        for section in 0..<numberOfSections {
+            if let header = headerView(forSection: section) { Self.calm(header, rowsAbove: false) }
+            if let footer = footerView(forSection: section) { Self.calm(footer, rowsAbove: true) }
         }
     }
 
-    /// La zona calma di un'intestazione o di un piè: intorno alle sue scritte e ai suoi comandi, rifatta se cambiano (le intestazioni si
-    /// riusano). Nascosta all'accessibilità, come ogni `CalmBandView`.
-    private static func calm(_ header: UITableViewHeaderFooterView) {
+    /// La zona calma di un'intestazione o di un piè: intorno alle sue scritte e ai suoi comandi. Le scritte prendono prima la loro misura
+    /// (come fa la Home), e la zona si rifà quando cambiano le scritte o le loro cornici: le intestazioni si riusano, e una zona rimasta della
+    /// misura di un titolo più corto lascerebbe la coda del nuovo sulle decorazioni (prima passata di revisione). Nascosta all'accessibilità,
+    /// come ogni `CalmBandView`.
+    private static func calm(_ header: UITableViewHeaderFooterView, rowsAbove: Bool) {
         func parts(_ v: UIView) -> [UIView] {
             v.subviews.flatMap { sub -> [UIView] in
                 if sub is CalmBandView { return [] }
@@ -104,17 +109,24 @@ class ScaboTableView: UITableView {
                 return sub is UIControl ? [sub] : parts(sub)
             }
         }
+        header.layoutIfNeeded()
         let found = parts(header)
-        if let band = header.backgroundConfiguration?.customView as? CalmBandView {
-            if band.around.count != found.count || zip(band.around, found).contains(where: { $0 !== $1 }) { band.around = found }
-            return
+        let band: CalmBandView
+        if let existing = header.backgroundConfiguration?.customView as? CalmBandView {
+            band = existing
+        } else {
+            guard !found.isEmpty, header.backgroundConfiguration?.customView == nil else { return }
+            band = CalmBandView()
+            var background = UIBackgroundConfiguration.clear()
+            background.customView = band
+            header.backgroundConfiguration = background
         }
-        guard !found.isEmpty, header.backgroundConfiguration?.customView == nil else { return }
-        let band = CalmBandView()
-        var background = UIBackgroundConfiguration.clear()
-        background.customView = band
-        header.backgroundConfiguration = background
-        band.around = found
+        band.rowsAbove = rowsAbove
+        let signature = found.map { "\(($0 as? UILabel)?.text ?? "")|\($0.convert($0.bounds, to: header))" }.joined(separator: ";")
+        if band.signature != signature {
+            band.signature = signature
+            band.around = found
+        }
     }
 
     /// Le due strade del sistema: una configurazione, o (quando il testo viene dal titolo di sezione) l'etichetta interna.

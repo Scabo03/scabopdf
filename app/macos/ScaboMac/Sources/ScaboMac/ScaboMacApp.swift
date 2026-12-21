@@ -75,18 +75,19 @@ struct ModelliEOfficinaView: View {
         .frame(minWidth: 680, minHeight: 540)
         // La tavolozza dell'atmosfera (terza tappa dell'overhaul): il fondo della pagina qui, quello dei riquadri dentro le viste. Niente
         // decorazioni: è una finestra di lavoro.
-        .background(aspetto.tavolozza.map { Color(scaboHex: $0.page) } ?? Color.clear)
-        .environment(\.tavolozzaScabo, aspetto.tavolozza)
+        .sfondoPagina()
+        .environment(\.tavolozzeScabo, aspetto.tavolozze)
         // Il contenitore ha un nome: l'audit di sistema non vuole gruppi muti, e VoiceOver lo dice entrando.
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Parole.modelliEOfficina)
     }
 }
 
-/// La tavolozza di «Modelli e officina», tenuta in pari col tema, l'atmosfera e le impostazioni di macOS; `nil` finché la finestra non c'è.
+/// Le tavolozze di «Modelli e officina», per il chiaro e per lo scuro, tenute in pari col tema, l'atmosfera e le impostazioni di macOS; la
+/// vista sceglie da sé quale vale (`TavolozzeScabo`). `nil` finché la finestra non c'è.
 @MainActor
 final class AspettoModelli: ObservableObject {
-    @Published var tavolozza: InterfacePalette?
+    @Published var tavolozze: TavolozzeScabo?
 }
 
 @main
@@ -484,13 +485,16 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
                 let aspetto = AspettoModelli()
                 let ospite = NSHostingController(rootView: ModelliEOfficinaView(pannello: pannello, officina: officina, aspetto: aspetto))
                 let w = NSWindow(contentViewController: ospite)
-                // La tavolozza, rifatta a ogni cambio d'aspetto: il fondo della finestra e quello delle viste.
+                // Le tavolozze, rifatte quando cambiano tema, atmosfera o le impostazioni di macOS. Il chiaro e lo scuro no: la vista e il fondo
+                // della finestra scelgono da sé, insieme alle scritte di sistema.
                 let prefs = libreria.prefs
                 let rileggi: @MainActor () -> Void = { [weak w] in
-                    guard let w else { return }
-                    let p = AspettoMac.risolto(prefs, per: w.effectiveAppearance).palette
-                    aspetto.tavolozza = p
-                    w.backgroundColor = AspettoMac.colore(p.page)
+                    guard let w, let chiaro = NSAppearance(named: .aqua), let scuro = NSAppearance(named: .darkAqua) else { return }
+                    let t = TavolozzeScabo(chiara: AspettoMac.risolto(prefs, per: chiaro).palette, scura: AspettoMac.risolto(prefs, per: scuro).palette)
+                    aspetto.tavolozze = t
+                    w.backgroundColor = NSColor(name: nil) { a in
+                        AspettoMac.colore(a.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? t.scura.page : t.chiara.page)
+                    }
                 }
                 rileggi()
                 osservatoreModelli = OsservatoreAspetto(finestra: w) { rileggi() }

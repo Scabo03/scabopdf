@@ -35,14 +35,16 @@ public final class FinestraDiagnostica: NSWindowController {
     /// Chiamata quando il diario si accende o si spegne dal pannello (l'app salva la scelta).
     public var quandoCambiaIlDiario: ((Bool) -> Void)?
 
-    /// `prefs`: le preferenze dell'app, da cui vengono il tema e l'atmosfera. Senza (le prove della finestra da sola) restano i colori di
-    /// sistema, come prima.
+    /// `prefs`: le preferenze dell'app, da cui vengono il tema e l'atmosfera. Senza (le prove della finestra da sola) le scritte e il fondo
+    /// restano di sistema, e i tre comandi hanno la tavolozza di serie, quella dell'Elettrico.
+    /// I tre comandi sono «secondari» (fondo suo e bordo, senza la tinta piena): nessuno risponde a Invio, e il bordo della tinta, col solo
+    /// contorno, segna nell'app il pulsante che ci risponde (prima passata di revisione).
     public init(diagnostica: Diagnostica, info: [String: Any]? = Bundle.main.infoDictionary, prefs: KeyValueStore? = nil) {
         self.diagnostica = diagnostica
         self.prefs = prefs
-        mostraCartella = PulsanteScabo(titolo: Parole.diagnosticaMostraCartella, prefs: prefs)
-        esporta = PulsanteScabo(titolo: Parole.diagnosticaEsporta, prefs: prefs)
-        apriLibro = PulsanteScabo(titolo: Parole.diagnosticaApriLibroDiProva, prefs: prefs)
+        mostraCartella = PulsanteScabo(titolo: Parole.diagnosticaMostraCartella, prefs: prefs, secondario: true)
+        esporta = PulsanteScabo(titolo: Parole.diagnosticaEsporta, prefs: prefs, secondario: true)
+        apriLibro = PulsanteScabo(titolo: Parole.diagnosticaApriLibroDiProva, prefs: prefs, secondario: true)
         let w = FinestraConEsc(contentRect: NSRect(x: 0, y: 0, width: 600, height: 640), styleMask: [.titled, .closable],
                                backing: .buffered, defer: false)
         w.title = Parole.diagnostica

@@ -554,11 +554,17 @@ final class AtmosphereAppTests: XCTestCase {
         for (decorations, expected) in [(DecorationLevel.full, DecorationLevel.discrete), (.discrete, .discrete), (.none, .none)] {
             let vc = SettingsViewController()
             let w = window(prefs: store(.standard, decorations, atmosphere: .acido), root: vc)
-            wait { vc.backdrop.view.decoration.artwork != nil }
-            let artwork = try XCTUnwrap(vc.backdrop.view.decoration.artwork, "\(decorations)")
-            XCTAssertEqual(artwork.request.level, expected, "\(decorations)")
-            XCTAssertEqual(artwork.request.atmosphere, .acido)
-            XCTAssertEqual(artwork.isEmpty, expected == .none, "\(decorations)")
+            if expected == .none {
+                // Con «Nessuna» il disegno non c'è proprio (`DecorationView.show` lo toglie).
+                w.layoutIfNeeded()
+                XCTAssertTrue(vc.backdrop.view.decoration.artwork?.isEmpty ?? true)
+            } else {
+                wait { vc.backdrop.view.decoration.artwork != nil }
+                let artwork = try XCTUnwrap(vc.backdrop.view.decoration.artwork, "\(decorations)")
+                XCTAssertEqual(artwork.request.level, expected, "\(decorations)")
+                XCTAssertEqual(artwork.request.atmosphere, .acido)
+                XCTAssertFalse(artwork.isEmpty, "\(decorations)")
+            }
             XCTAssertFalse(vc.backdrop.view.motionState.moves, "il fondo sobrio non si muove")
             XCTAssertTrue(vc.view.subviews.first === vc.backdrop.view, "dietro a tutto")
             XCTAssertFalse(vc.backdrop.view.isUserInteractionEnabled)
@@ -568,6 +574,30 @@ final class AtmosphereAppTests: XCTestCase {
             let headers = table.subviews.compactMap { $0 as? UITableViewHeaderFooterView }
             XCTAssertFalse(headers.isEmpty)
             XCTAssertTrue(headers.allSatisfy { $0.backgroundConfiguration?.customView is CalmBandView }, "\(decorations)")
+            // Dove stanno le zone: intorno a ogni scritta, e sfumano dalla parte delle righe (sotto per le intestazioni, sopra per i piè).
+            func checkZones(_ note: String) {
+                for section in 0..<table.numberOfSections {
+                    for (view, isFooter) in [(table.headerView(forSection: section), false), (table.footerView(forSection: section), true)] {
+                        guard let h = view, let band = h.backgroundConfiguration?.customView as? CalmBandView else { continue }
+                        band.layoutIfNeeded()
+                        XCTAssertEqual(band.rowsAbove, isFooter, "\(note): sezione \(section)")
+                        XCTAssertEqual(band.zones.count, band.around.count)
+                        for (zone, part) in zip(band.zones, band.around) {
+                            let text = (part as? UILabel).map { $0.textRect(forBounds: $0.bounds, limitedToNumberOfLines: 0) } ?? part.bounds
+                            XCTAssertTrue(zone.insetBy(dx: -0.5, dy: -0.5).contains(band.convert(text, from: part)), "\(note): sezione \(section)")
+                        }
+                    }
+                }
+            }
+            checkZones("\(decorations)")
+            // Un'intestazione riusata con un titolo più lungo: la zona si rifà della misura nuova.
+            if let header = table.headerView(forSection: 1), let label = descendants(of: header).compactMap({ $0 as? UILabel }).first(where: { !($0.text ?? "").isEmpty }) {
+                label.text = (label.text ?? "") + " con un titolo molto più lungo di prima"
+                header.setNeedsLayout()
+                table.setNeedsLayout()
+                table.layoutIfNeeded()
+                checkZones("\(decorations), titolo cambiato")
+            }
             w.isHidden = true
         }
     }

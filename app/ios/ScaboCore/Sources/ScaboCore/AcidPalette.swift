@@ -12,7 +12,8 @@
 //  Perciò, come per l'oro dell'Ambra:
 //   - sulle pagine scure i tasti sono di una giada piena, e il lime ne colora solo l'angolo che sfuma: la loro luminanza non supera quella dei
 //     tasti dell'Elettrico (`AtmosphereTests`), la scritta sopra è quasi nera, e il testo è un bianco appena verde, più riposante di un bianco
-//     freddo;
+//     freddo. Anche l'accento (i simboli, il contorno dei pulsanti «Solo contorno», le scritte che agiscono) non è più luminoso di quello
+//     dell'Elettrico (prima passata di revisione);
 //   - sulle pagine chiare tasti e accenti sono d'un verde bosco scuro con la scritta bianca. Il lime vive solo nelle decorazioni, che non portano
 //     informazioni e non stanno mai sotto una scritta.
 //  I colori dei ruoli della lettura vengono dal banco del giro (`strumenti/ruoli_acido.py`): la più piccola distanza fra due ruoli, con la vista
@@ -29,14 +30,14 @@ extension AtmospherePalettes {
         case .night:
             return InterfacePalette(
                 page: "#06151A", card: "#0E2228", raised: "#163238", separator: "#2C4A4A", controlBorder: "#58B898",
-                text: "#E4F2EA", textSecondary: "#A6C2B6", accent: "#8EDB72",
+                text: "#E4F2EA", textSecondary: "#A6C2B6", accent: "#86D46A",
                 fill: "#22B887", fillHighlight: "#A8E86A", onFill: "#021A12", focus: "#FFFFFF",
                 sparks: ["#0B4A48", "#1E9C78", "#2FD3C9", "#7DE23C", "#C8F24A", "#F2FFD9"],
                 thread: ["#1E9C78", "#7DE23C", "#F2FFD9"])
         case .black:
             return InterfacePalette(
                 page: "#000000", card: "#0A1614", raised: "#13221F", separator: "#4E6E62", controlBorder: "#8FD6B5",
-                text: "#E9F5EE", textSecondary: "#CBE3D7", accent: "#A6EE8E",
+                text: "#E9F5EE", textSecondary: "#CBE3D7", accent: "#94DC7E",
                 fill: "#36CB98", fillHighlight: "#B4F07A", onFill: "#001108", focus: "#FFFFFF",
                 sparks: ["#0A4440", "#1C9E79", "#33D8CE", "#84E83E", "#D0F650", "#F5FFE0"],
                 thread: ["#1C9E79", "#84E83E", "#F5FFE0"])
@@ -57,7 +58,7 @@ extension AtmospherePalettes {
         case .calm:
             return InterfacePalette(
                 page: "#11171A", card: "#1A2226", raised: "#232E31", separator: "#3A4744", controlBorder: "#7FA595",
-                text: "#D8E2DC", textSecondary: "#A4B3AC", accent: "#A9D3B0",
+                text: "#D8E2DC", textSecondary: "#A4B3AC", accent: "#9ECAA5",
                 fill: "#84BB9D", fillHighlight: "#A9D4B8", onFill: "#0D1612", focus: "#F3F8F5",
                 sparks: ["#24423F", "#3F7564", "#5A9E98", "#86AE62", "#B5C987", "#E6EEDC"],
                 thread: ["#3F7564", "#86AE62", "#E6EEDC"])

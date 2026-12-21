@@ -699,24 +699,36 @@ final class AspettoMacTests: XCTestCase {
 
     /// Le finestre vestite dalla tavolozza: ogni scritta tiene il suo contrasto sul fondo, in ogni tema e in ogni atmosfera.
     func test_finestreVestite_contrastoInOgniTema() throws {
-        for atmosfera in Atmosphere.allCases {
-            for tema in AppearanceThemes.all(device: "Mac") {
-                for scuro in [true, false] {
-                    let p = InMemoryKeyValueStore()
-                    setStoredAtmosphere(p, atmosfera)
-                    AppearanceThemes.apply(tema, to: p)
-                    // Dalla terza tappa anche la Diagnostica è vestita con la tavolozza.
-                    let cartella = FileManager.default.temporaryDirectory.appendingPathComponent("aspetto-diagnostica-\(UUID().uuidString)")
-                    let diagnostica = FinestraDiagnostica(diagnostica: Diagnostica(prefs: p, cartella: cartella), prefs: p)
-                    let finestre = [FinestraImpostazioni(prefs: p, altezzaMassima: 2000).window!, FinestraPrimoAvvio(prefs: p) {}.window!,
-                                    diagnostica.window!]
-                    for w in finestre {
-                        w.appearance = NSAppearance(named: scuro ? .darkAqua : .aqua)
-                        NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
-                        let soglia = AspettoMac.risolto(p, per: w.effectiveAppearance).family == .black ? 7.0 : 4.5
-                        for t in discendenti(w.contentView!).compactMap({ $0 as? NSTextField }) {
-                            let c = WCAGContrast.ratio(esa(try XCTUnwrap(t.textColor)), esa(w.backgroundColor))
-                            XCTAssertGreaterThanOrEqual(c, soglia, "\(atmosfera) \(tema.title) scuro \(scuro): \(t.stringValue.prefix(30))")
+        // Anche con Aumenta contrasto (soglia 7), e le caselle oltre alle scritte (prima passata di revisione della terza tappa).
+        for contrasto in [false, true] {
+            tratti(contrasto: contrasto)
+            for atmosfera in Atmosphere.allCases {
+                for tema in AppearanceThemes.all(device: "Mac") {
+                    for scuro in [true, false] {
+                        let p = InMemoryKeyValueStore()
+                        setStoredAtmosphere(p, atmosfera)
+                        AppearanceThemes.apply(tema, to: p)
+                        // Dalla terza tappa anche la Diagnostica è vestita con la tavolozza. I controllori restano vivi per tutta la misura.
+                        let cartella = FileManager.default.temporaryDirectory.appendingPathComponent("aspetto-diagnostica-\(UUID().uuidString)")
+                        let controllori: [NSWindowController] = [FinestraImpostazioni(prefs: p, altezzaMassima: 2000), FinestraPrimoAvvio(prefs: p) {},
+                                                                 FinestraDiagnostica(diagnostica: Diagnostica(prefs: p, cartella: cartella), prefs: p)]
+                        try withExtendedLifetime(controllori) {
+                            for w in controllori.compactMap(\.window) {
+                                w.appearance = NSAppearance(named: scuro ? .darkAqua : .aqua)
+                                NotificationCenter.default.post(name: AspettoMac.cambiato, object: nil)
+                                let risolto = AspettoMac.risolto(p, per: w.effectiveAppearance)
+                                let soglia = risolto.family == .black || contrasto ? 7.0 : 4.5
+                                let nome = "\(atmosfera) \(tema.title) scuro \(scuro) contrasto \(contrasto)"
+                                for t in discendenti(w.contentView!).compactMap({ $0 as? NSTextField }) {
+                                    let c = WCAGContrast.ratio(esa(try XCTUnwrap(t.textColor)), esa(w.backgroundColor))
+                                    XCTAssertGreaterThanOrEqual(c, soglia, "\(nome): \(t.stringValue.prefix(30))")
+                                }
+                                // Le scritte delle caselle e dei pulsanti d'opzione, colorate da `vesti`.
+                                for b in discendenti(w.contentView!).compactMap({ $0 as? NSButton }) where !(b is PulsanteScabo) && !(b is NSPopUpButton) && !b.title.isEmpty {
+                                    guard let colore = b.attributedTitle.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor else { continue }
+                                    XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(esa(colore), esa(w.backgroundColor)), soglia, "\(nome): \(b.title.prefix(30))")
+                                }
+                            }
                         }
                     }
                 }
@@ -729,7 +741,10 @@ final class AspettoMacTests: XCTestCase {
     func test_finestreVestite_seguonoIlChiaroEScuroDelSistema() throws {
         let p = InMemoryKeyValueStore()
         let i = FinestraImpostazioni(prefs: p, altezzaMassima: 2000), a = FinestraPrimoAvvio(prefs: p) {}
-        for w in [i.window!, a.window!] {
+        // Dalla terza tappa anche la Diagnostica.
+        let cartella = FileManager.default.temporaryDirectory.appendingPathComponent("aspetto-diagnostica-\(UUID().uuidString)")
+        let d = FinestraDiagnostica(diagnostica: Diagnostica(prefs: p, cartella: cartella), prefs: p)
+        for w in [i.window!, a.window!, d.window!] {
             for scuro in [false, true, false] {
                 let aspetto = try XCTUnwrap(NSAppearance(named: scuro ? .darkAqua : .aqua))
                 w.appearance = aspetto
@@ -738,7 +753,7 @@ final class AspettoMacTests: XCTestCase {
                 XCTAssertEqual(esa(w.backgroundColor), atteso, "\(w.title) scuro \(scuro)")
             }
         }
-        i.close(); a.close()
+        i.close(); a.close(); d.close()
     }
 
     private func esa(_ c: NSColor) -> String {

@@ -5,7 +5,8 @@
 //  Il pannello degli strumenti, come il maintainer l'ha immaginato: catalogo per RUOLO (ogni ruolo è
 //  un'intestazione navigabile dal rotore), ogni voce un GRUPPO di accessibilità con un riassunto e le sue
 //  azioni, stato sempre detto in parole (mai solo col colore), nessuna animazione se «Riduci movimento» è
-//  attivo, colori di sistema (rispettano «Aumenta contrasto»).
+//  attivo, scritte e controlli nei colori di sistema (rispettano «Aumenta contrasto»); dal 22 dicembre 2026 i fondi dei riquadri vengono dalla
+//  tavolozza dell'atmosfera, se chi ospita la vista la mette nell'ambiente (`TavolozzaVista.swift`).
 //
 //  Ordine in cui VoiceOver incontra gli elementi (dall'alto): titolo del pannello (intestazione di livello 1)
 //  → eventuale problema del catalogo → avviso di simulazione → spazio libero → frase sulle voci provvisorie →

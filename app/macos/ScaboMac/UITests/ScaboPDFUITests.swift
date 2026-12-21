@@ -390,8 +390,14 @@ final class ScaboPDFUITests: XCTestCase {
         XCTAssertTrue((tema.value as? String ?? "").hasPrefix("Chiaro e caldo"), "la scelta è rimasta")
     }
 
-    /// Ogni tema passa l'audit di sistema nella finestra principale e in un libro, nelle due atmosfere; e non cambia ciò che VoiceOver trova.
-    func test_temi_auditDellaHomeEDelLibro() throws {
+    /// Ogni tema passa l'audit di sistema nella finestra principale e in un libro, in ogni atmosfera; e non cambia ciò che VoiceOver trova.
+    /// Una prova per atmosfera: tutte e tre in una sola, quindici temi con un audit e un albero ciascuno, l'esecutore delle prove si è chiuso
+    /// a metà della terza (22 dicembre 2026).
+    func test_temi_auditDellaHomeEDelLibro_acido() throws { try temiAudit("Acido") }
+    func test_temi_auditDellaHomeEDelLibro_ambra() throws { try temiAudit("Ambra") }
+    func test_temi_auditDellaHomeEDelLibro_elettrico() throws { try temiAudit("Elettrico") }
+
+    private func temiAudit(_ atmosfera: String) throws {
         let app = app(["--libreria-di-prova", "--libro-di-prova"])
         app.launch()
         defer { app.terminate() }
@@ -414,19 +420,17 @@ final class ScaboPDFUITests: XCTestCase {
             v.click()
             impostazioni.typeKey("w", modifierFlags: [.command])
         }
-        for (atmosfera, temi) in [("Ambra", ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"]),
-                                  ("Acido", ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"]),
-                                  ("Elettrico", ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"])] {
-            scegli("impostazioni.aspetto.atmosphere", atmosfera)
-            for tema in temi {
-                let intero = ["Chiaro e caldo": "Chiaro e caldo, lettura riposante", "Testo grande": "Testo grande, contrasto massimo", "Calma": "Calma, poche distrazioni"][tema] ?? tema
-                scegli("impostazioni.tema", intero)
-                XCTAssertEqual(elementi().count, prima.count, tema)
-                XCTAssertEqual(elementi().map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") },
-                               prima.map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") }, "\(tema): le stesse parole")
-                try audit(app, "tema_\(atmosfera)_\(tema)")
-            }
+        scegli("impostazioni.aspetto.atmosphere", atmosfera)
+        // L'ultimo tema è quello di serie, e alla fine torna l'atmosfera di serie: la prova lascia le scelte come le trova chi apre l'app.
+        for tema in ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"] {
+            let intero = ["Chiaro e caldo": "Chiaro e caldo, lettura riposante", "Testo grande": "Testo grande, contrasto massimo", "Calma": "Calma, poche distrazioni"][tema] ?? tema
+            scegli("impostazioni.tema", intero)
+            XCTAssertEqual(elementi().count, prima.count, tema)
+            XCTAssertEqual(elementi().map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") },
+                           prima.map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") }, "\(tema): le stesse parole")
+            try audit(app, "tema_\(atmosfera)_\(tema)")
         }
+        if atmosfera != "Elettrico" { scegli("impostazioni.aspetto.atmosphere", "Elettrico") }
         XCTAssertTrue(home.exists)
     }
 

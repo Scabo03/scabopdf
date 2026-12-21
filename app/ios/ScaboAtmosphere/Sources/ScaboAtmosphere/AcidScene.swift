@@ -317,8 +317,9 @@ struct AcidScene {
 
     // MARK: - I segni
 
-    /// Tre o quattro segni piccoli nelle parti vuote, lontani dalle zone calme e dalle lame: i triangoli dell'aria (in su, con la barra) e della
-    /// terra (in giù, con la barra), e la luna. A filo, tenui.
+    /// Tre o quattro segni piccoli nelle parti vuote, lontani dalle zone calme e dalle lame: la luna e il segno dell'acqua (due onde corte
+    /// parallele). A filo, tenui, fatti solo di curve. Niente che abbia una direzione: un triangolo in giù sembra un indicatore d'apertura, uno
+    /// in su una freccia d'ordinamento (prima passata di revisione); niente croci né cerchi col punto.
     private func signs(short: CGFloat, calm: [CGRect], avoid: [CGRect]) -> [DecorationPiece] {
         let w = size.width, h = size.height
         let r = max(6, min(10, short * 0.012))
@@ -331,20 +332,17 @@ struct AcidScene {
             guard CGRect(origin: .zero, size: size).contains(room), !calm.contains(where: { $0.intersects(room) }),
                   !avoid.contains(where: { $0.intersects(room) }), !placed.contains(where: { $0.frame.intersects(room) }) else { continue }
             let path = CGMutablePath()
-            switch k % 3 {
-            case 0, 1:
-                // Il triangolo, in su (l'aria) o in giù (la terra), con la barra che lo attraversa e ne esce appena.
-                let up: CGFloat = k % 3 == 0 ? 1 : -1
-                let apex = CGPoint(x: c.x, y: c.y - up * r), left = CGPoint(x: c.x - r * 0.95, y: c.y + up * r * 0.7), right = CGPoint(x: c.x + r * 0.95, y: c.y + up * r * 0.7)
-                path.addLines(between: [apex, right, left])
-                path.closeSubpath()
-                let barY = c.y + up * r * 0.05
-                path.move(to: CGPoint(x: c.x - r * 0.95, y: barY))
-                path.addLine(to: CGPoint(x: c.x + r * 0.95, y: barY))
-            default:
+            if k.isMultiple(of: 2) {
                 // La luna: due archi che si toccano alle punte, senza niente dentro.
                 path.addArc(center: c, radius: r, startAngle: .pi * 0.3, endAngle: .pi * 1.7, clockwise: false)
                 path.addQuadCurve(to: CGPoint(x: c.x + r * cos(.pi * 0.3), y: c.y + r * sin(.pi * 0.3)), control: CGPoint(x: c.x - r * 0.15, y: c.y))
+            } else {
+                // L'acqua: due onde corte, una sopra l'altra, ciascuna di due mezze curve.
+                for dy in [-r * 0.32, r * 0.32] {
+                    path.move(to: CGPoint(x: c.x - r, y: c.y + dy))
+                    path.addQuadCurve(to: CGPoint(x: c.x, y: c.y + dy), control: CGPoint(x: c.x - r * 0.5, y: c.y + dy - r * 0.42))
+                    path.addQuadCurve(to: CGPoint(x: c.x + r, y: c.y + dy), control: CGPoint(x: c.x + r * 0.5, y: c.y + dy + r * 0.42))
+                }
             }
             let rest = [SparkStroke(path: path, width: 0.9, tone: tone, alpha: request.isDark ? 0.42 : 0.5)]
             let frame = framed([path], margin: 2)
