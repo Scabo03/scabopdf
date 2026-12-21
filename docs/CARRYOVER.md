@@ -162,8 +162,9 @@ decisioni sulle domande dei due giri al 20):
 - **L'overhaul grafico, le tappe che restano** (decisioni 48 e 49; le due già fatte: sezione 8). *Terza tappa*, l'atmosfera
   **Acido** (linee, curve, sagome fumose, segni alchemici), che entra nella voce «Atmosfera» come terza scelta: servono la sua tavolozza
   nelle cinque famiglie (`ScaboCore`), la sua scena e i suoi tempi (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`). Le prove
-  dei pacchetti e quella che confronta il parlato della schermata iniziale girano da sole su ogni atmosfera; in `AtmosphereUITests` i nomi sono
-  scritti a mano, e lì si aggiungono la prova dell'audit in ogni tema e il confronto dell'albero d'accessibilità. *Quarta tappa*, le altre schermate (Tag, workspace e cartelle, Ricerca,
+  dei pacchetti e quella che confronta il parlato della schermata iniziale girano da sole su ogni atmosfera; nelle prove d'interfaccia i nomi sono
+  scritti a mano, e lì si aggiungono: `AtmosphereUITests` su iPad (l'audit in ogni tema e il confronto dell'albero d'accessibilità),
+  `ScaboPDFUITests.test_temi_auditDellaHomeEDelLibro` sul Mac. *Quarta tappa*, le altre schermate (Tag, workspace e cartelle, Ricerca,
   Impostazioni, le finestre dei segnalibri e della ricerca nel libro, il primo avvio): decorazioni più sobrie che nella schermata iniziale,
   stesse regole; sul Mac la tavolozza anche a «Modelli e officina» e «Diagnostica», che oggi seguono solo il chiaro e lo scuro del tema.
   Resta da proporre al maintainer, perché è una funzione nuova: un'icona nella tavolozza delle atmosfere. Prima di ogni tappa contano le
@@ -178,10 +179,11 @@ decisioni sulle domande dei due giri al 20):
   elemento; la casella che fa annunciare le note con la voce, invece che col suono; la parte Aspetto, dove scegli il tema, l'atmosfera, le
   decorazioni, i pulsanti e la luminosità del testo; il pulsante che riapre questa guida.» Con lei si corregge la nota non registrata sopra la
   frase nel copione. La scelta del tema al primo avvio del Mac viene prima della guida, e nessuna frase dice il contrario.
-- **Le scritte mute del Mac, altri tre posti** (dal 21 dicembre, revisione della seconda tappa; dedotto, non misurato): la domanda e la
-  descrizione dei lettori nella schermata delle scansioni (`PresentatoreAppKit`) e la scritta dentro la riga del libro nella finestra principale
-  (`FinestraHome`) spengono l'accessibilità della sola vista, e in AppKit l'elemento è la cella: VoiceOver potrebbe dirle due volte. Prima si
-  misura da fuori che cosa si incontra, poi si cura con `muta()`: cambia ciò che si sente, quindi in un giro che lo dichiara.
+- **Le scritte mute del Mac, altri tre posti** (dal 21 dicembre, revisione della seconda tappa): la scritta dentro la riga del libro nella
+  finestra principale (`FinestraHome`) e, dedotto, la domanda e la descrizione dei lettori nella schermata delle scansioni
+  (`PresentatoreAppKit`). Spengono l'accessibilità della sola vista, e in AppKit l'elemento è la cella: da fuori la riga del libro contiene un
+  secondo testo uguale (campo, prove d'interfaccia del 21 dicembre), e VoiceOver potrebbe dirla due volte entrando nella riga. È così dalla prima
+  build. Si cura con `muta()`: cambia ciò che si sente, quindi in un giro che lo dichiara, dopo averlo ascoltato.
 - **Gli avvisi del compilatore nelle prove dell'iPad** (misurati il 20 dicembre, di prima): 28 in sette file di `ScaboAppTests` (soprattutto
   `UIWindow(frame:)`, deprecato con iOS 26: le prove possono creare le finestre dalla scena), più quattro note del compilatore C sui pacchetti
   compilati per il simulatore. Il codice dell'app non ne ha più; la manutenzione voleva l'iPad senza avvisi, e per le prove resta da fare.

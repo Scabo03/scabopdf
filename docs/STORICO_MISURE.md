@@ -639,7 +639,8 @@ grandi, è più bassa di 2-13 punti, perché «Indietro» non ha più il margine
 
 ## 20. L'overhaul grafico, seconda tappa: l'Ambra e i blu nuovi (21 dicembre 2026, build 75 dell'iPad e 11 del Mac)
 
-Prima: `3382c4b` (build 74). Dopo: `e8c4904`, sul ramo della seconda tappa; dopo di lui sono cambiati, nell'Ambra, le giunture e i capi dei
+Prima: `3382c4b` (build 74). Dopo: `e8c4904`, un commit di lavoro della seconda tappa, mai pubblicato e ricomposto in `b43a885` (la differenza
+fra i due è nel laboratorio, `uscite/e8c4904_b43a885.diff`); dopo di lui sono cambiati, nell'Ambra, le giunture e i capi dei
 nastri, la riga fra le sezioni, i colori dei fili, nebbie e veli un poco più tenui, e nella schermata iniziale la forma della zona calma intorno
 alle intestazioni: niente che cambi il numero o la misura delle immagini. Stessi strumenti, stesse macchine e stessa configurazione del § 19 (Xcode 27.3, iOS
 27.0, Debug), corse alternate sullo stesso simulatore, Mac senza altre prove in parallelo (campo). Sono tempi del Mac di sviluppo, non
@@ -671,9 +672,8 @@ tutte e quattro le corse, e uguali a quelle del § 19.
 
 Le due colonne del § 19 sommavano anche i processi comuni a tutti i simulatori; qui c'è solo quello del simulatore misurato.
 
-**Il disegno della decorazione** (una volta per schermata, fuori dal filo principale; iPad da 1180 per 820 punti; commit `ff405d3`, sei corse da
-sole, `uscite/costo_decorazione_ff405d3.txt`): Ambra 16,6 MB e 53 ms, Elettrico 19,8 MB e 109-113 ms. Con altre prove in corso sul Mac si arriva a
-83 e 156 ms.
+**Il disegno della decorazione** (una volta per schermata, fuori dal filo principale; iPad da 1180 per 820 punti; codice di `b43a885`, sei
+corse da sole, `uscite/costo_decorazione_ff405d3.txt`): Ambra 16,6 MB e 53 ms, Elettrico 19,8 MB e 109-113 ms.
 
 **I lampi** (WCAG 2.3.1): zero in cinque video, quattro da un minuto per l'Ambra e uno di 35 secondi per l'Elettrico. Il cambio di luminanza più
 grande in un secondo è 0,016 con l'Elettrico (iPad scuro) e 0,018-0,029 con l'Ambra; per un lampo ne servono due opposti di 0,10.
