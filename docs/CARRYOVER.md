@@ -166,11 +166,12 @@ decisioni sulle domande dei due giri al 20):
   nelle cinque famiglie (`ScaboCore`), la sua scena e i suoi tempi (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`). Le prove
   dei pacchetti e quella che confronta il parlato della schermata iniziale girano da sole su ogni atmosfera; nelle prove d'interfaccia i nomi sono
   scritti a mano, e lì si aggiungono: `AtmosphereUITests` su iPad (l'audit in ogni tema e il confronto dell'albero d'accessibilità),
-  `ScaboPDFUITests.test_temi_auditDellaHomeEDelLibro` sul Mac. *Quarta tappa*, le altre schermate (Tag, workspace e cartelle, Ricerca,
-  Impostazioni, le finestre dei segnalibri e della ricerca nel libro, il primo avvio): decorazioni più sobrie che nella schermata iniziale,
-  stesse regole; sul Mac la tavolozza anche a «Modelli e officina» e «Diagnostica», che oggi seguono solo il chiaro e lo scuro del tema.
-  Resta da proporre al maintainer, perché è una funzione nuova: un'icona nella tavolozza delle atmosfere. Prima di ogni tappa contano le
-  risposte dei tester sulle precedenti.
+  `ScaboPDFUITests.test_temi_auditDellaHomeEDelLibro` sul Mac. *Nella stessa terza tappa*, per richiesta del maintainer del 21 dicembre
+  (era la quarta), le altre schermate (Tag, workspace e cartelle, Ricerca, Impostazioni, le finestre dei segnalibri e della ricerca nel
+  libro, il primo avvio): decorazioni più sobrie che nella schermata iniziale, stesse regole; sul Mac la tavolozza anche a «Modelli e
+  officina» e «Diagnostica», che oggi seguono solo il chiaro e lo scuro del tema. Restano fuori l'audio della guida e l'icona; un'icona
+  nella tavolozza delle atmosfere resta da proporre al maintainer, perché è una funzione nuova. Contano le risposte dei tester sulle
+  build precedenti.
 - **I pulsanti rifatti con `UIButton.Configuration`** e **il bordo delle etichette spente**: chiusi dall'overhaul del 20 dicembre. I
   pulsanti hanno una forma nuova in ogni stato, premuto compreso; il ritaglio ai bordi vale solo per i pulsanti della barra della vista
   divisa; il bordo delle etichette segue i cambi di tema.
