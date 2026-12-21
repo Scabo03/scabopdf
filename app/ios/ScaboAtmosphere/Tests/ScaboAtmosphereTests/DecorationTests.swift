@@ -385,6 +385,13 @@ final class DecorationTests: XCTestCase {
             print("RISULTATO costo_decorazione_\(atmosphere.rawValue) {\"megabyte\": \(Double(art.byteCount) / 1_048_576), \"millisecondi\": \(ms), \"pezzi\": \(art.pieces.count)}")
             XCTAssertLessThan(art.byteCount, 30 * 1_048_576, "\(atmosphere)")
             XCTAssertLessThan(ms, 1500, "\(atmosphere)")
+            // Il fondo sobrio delle altre schermate (terza tappa) è il livello discreto: costa molto meno.
+            let quiet = request(appearance(.night, atmosphere, level: .discrete))
+            let startQuiet = CACurrentMediaTime()
+            let quietArt = DecorationArtwork.make(quiet)
+            let quietMs = (CACurrentMediaTime() - startQuiet) * 1000
+            print("RISULTATO costo_decorazione_discreta_\(atmosphere.rawValue) {\"megabyte\": \(Double(quietArt.byteCount) / 1_048_576), \"millisecondi\": \(quietMs), \"pezzi\": \(quietArt.pieces.count)}")
+            XCTAssertLessThan(quietArt.byteCount, art.byteCount / 2, "\(atmosphere): il discreto costa meno della metà")
         }
     }
 
