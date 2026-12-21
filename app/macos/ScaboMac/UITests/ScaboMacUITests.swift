@@ -295,6 +295,82 @@ final class ScaboMacUITests: XCTestCase {
 /// rimasta indietro).
 enum AuditContrasto {
 
+    /// La soglia del testo (WCAG 1.4.3).
+    static let sogliaTesto = 4.5
+
+    /// Il contrasto di un elemento in vista, misurato sulla sua fotografia, quando l'audit di sistema dice «Contrast failed».
+    ///
+    /// Perché (giro dell'overhaul grafico, 21 dicembre 2026): sui fondi scuri della decisione 48 la fotografia dello schermo di
+    /// questo Mac è sgranata di un'unità (nei valori originali Display P3 il nero è un nero e tre neri da 1, un terzo dei pixel; lo
+    /// stesso per il blu scuro dei riquadri), e l'audit prende una di quelle tinte per la scritta: bocciava a 1:1 il titolo della
+    /// guida, bianco su nero, che sull'immagine misura 21:1, e la riga della Home, 18,9:1. Coi colori di sistema di prima la grana
+    /// non c'era e l'audit passava (stessa prova, stessa finestra, cambiati solo i colori: `registri/mac_audit_5_*`, `mac_audit_9_*`
+    /// nel laboratorio del giro). Come si misura: le tinte che distano al più 3 per canale si contano insieme; il fondo è il gruppo
+    /// più grande; per la scritta si prende il gruppo più distante dal fondo, purché abbia un centesimo dei pixel o più; il
+    /// rapporto è quello delle WCAG. Un testo poco contrastato resta rosso: la sua tinta è un gruppo grande vicino al fondo. Il
+    /// limite: dentro la cornice di un elemento ci sono solo la sua scritta e il suo fondo (le decorazioni non vanno mai sotto il
+    /// testo), altrimenti una forma molto contrastata accanto a una scritta debole la coprirebbe.
+    static func misura(_ el: XCUIElement) -> Double? {
+        guard let cg = el.screenshot().image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let spazio = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let w = cg.width, h = cg.height
+        guard w > 0, h > 0 else { return nil }
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        let disegnato: Bool = px.withUnsafeMutableBytes { buf in
+            guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: spazio,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard disegnato else { return nil }
+        var conta: [UInt32: Int] = [:]
+        for i in 0..<(w * h) {
+            conta[UInt32(px[i * 4]) << 16 | UInt32(px[i * 4 + 1]) << 8 | UInt32(px[i * 4 + 2]), default: 0] += 1
+        }
+        func canali(_ k: UInt32) -> (Int, Int, Int) { (Int(k >> 16 & 0xFF), Int(k >> 8 & 0xFF), Int(k & 0xFF)) }
+        func vicine(_ a: UInt32, _ b: UInt32) -> Bool {
+            let (r1, g1, b1) = canali(a), (r2, g2, b2) = canali(b)
+            return abs(r1 - r2) <= 3 && abs(g1 - g2) <= 3 && abs(b1 - b2) <= 3
+        }
+        // I gruppi, dalle tinte più frequenti: ogni tinta va nel primo gruppo con un capo vicino.
+        var gruppi: [(capo: UInt32, n: Int)] = []
+        for (k, n) in conta.sorted(by: { $0.value > $1.value }) {
+            if let j = gruppi.firstIndex(where: { vicine($0.capo, k) }) { gruppi[j].n += n } else { gruppi.append((k, n)) }
+        }
+        guard let fondo = gruppi.max(by: { $0.n < $1.n }) else { return nil }
+        func lum(_ k: UInt32) -> Double {
+            func lin(_ c: Int) -> Double { let v = Double(c) / 255; return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+            let (r, g, b) = canali(k)
+            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+        }
+        func rapporto(_ a: UInt32, _ b: UInt32) -> Double {
+            let la = lum(a), lb = lum(b)
+            return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+        }
+        let minimo = max(1, w * h / 100)
+        let scritte = gruppi.filter { $0.capo != fondo.capo && $0.n >= minimo }
+        guard let scritta = scritte.max(by: { rapporto($0.capo, fondo.capo) < rapporto($1.capo, fondo.capo) }) else { return nil }
+        return rapporto(scritta.capo, fondo.capo)
+    }
+
+    /// Un rilievo di contrasto dell'audit di sistema su un elemento in vista: si rimisura sulla fotografia (vedi `misura`); vero se
+    /// la misura arriva alla soglia del testo, e allora il rilievo si scarta. Sempre scritto sul registro, col numero.
+    static func smentito(_ el: XCUIElement, _ nome: String) -> Bool {
+        let m = misura(el)
+        let valore = m.map { String(format: "%.2f", $0) } ?? "null"
+        print("RISULTATO audit_\(nome)_rimisura_foto {\"id\": \"\(el.identifier)\", \"cornice\": \"\(el.frame)\", \"rapporto\": \(valore), \"soglia\": \(sogliaTesto)}")
+        return (m ?? 0) >= sogliaTesto
+    }
+
+    /// Un elemento d'una finestra dell'app coperta da un'altra finestra dell'app (per esempio il titolo della Home dietro la
+    /// lettura): l'audit fotografa la finestra che lo copre. Si misura nelle prove in cui la sua finestra è davanti.
+    static func coperto(_ el: XCUIElement, _ app: XCUIApplication) -> Bool {
+        // Le finestre dell'app dalla più avanti: l'elemento sta in una, e una di quelle davanti a lei gli passa sopra.
+        let finestre = app.windows.allElementsBoundByIndex
+        guard let sua = finestre.firstIndex(where: { contiene($0, el) }), sua > 0 else { return false }
+        return finestre[..<sua].contains { $0.frame.intersects(el.frame) }
+    }
+
     /// Prepara lo schermo per un audit: il puntatore fuori dalla finestra, poi la finestra ferma. Lanciata da xcodebuild con
     /// `TEST_RUNNER_SCABOMAC_AUDIT_SUBITO=1` (la prova vede `SCABOMAC_AUDIT_SUBITO`) non sposta il puntatore e non aspetta: per
     /// riprodurre il rilievo.
@@ -475,6 +551,12 @@ extension XCTestCase {
             AuditContrasto.preparaSchermo(app)
             let portato = AuditContrasto.inVista(el, app)
             print("RISULTATO audit_rimisura_scorrimento {\"in_vista\": \(portato), \"cornice\": \"\(el.frame)\"}")
+            if !portato && AuditContrasto.coperto(el, app) {
+                // Coperto da un'altra finestra dell'app: si misura nelle prove in cui la sua finestra è davanti (giro dell'overhaul,
+                // 21 dicembre 2026: il titolo della Home dietro la lettura).
+                print("RISULTATO audit_rimisura_coperto {\"id\": \"\(el.identifier)\", \"valore\": \"\(String(describing: el.value ?? "").prefix(60))\", \"cornice\": \"\(el.frame)\"}")
+                continue
+            }
             XCTAssertTrue(portato, "elemento rimasto senza misura del contrasto: \(el.elementType.rawValue) \(el.frame)")
             guard portato else { continue }
             let aree = app.scrollViews.allElementsBoundByIndex.map { "\($0.frame)" }.joined(separator: "; ")
@@ -483,6 +565,7 @@ extension XCTestCase {
                     print("RISULTATO audit_\(nome)_tagliato_dopo {\"descrizione\": \"\(issue.detailedDescription)\", \"cornice\": \"\(e.frame)\", \"aree\": \"\(aree)\"}")
                     return true
                 }
+                if let e = issue.element, AuditContrasto.smentito(e, nome) { return true }
                 print("RISULTATO audit_\(nome)_in_vista {\"descrizione\": \"\(issue.detailedDescription)\", \"cornice\": \"\(issue.element?.frame ?? .zero)\", \"aree\": \"\(aree)\"}")
                 let foto = XCTAttachment(screenshot: app.windows.element(boundBy: 0).screenshot())
                 foto.name = "audit_\(nome)_rilievo_dopo_\(n)"

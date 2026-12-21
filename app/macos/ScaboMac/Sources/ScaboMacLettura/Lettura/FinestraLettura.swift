@@ -78,7 +78,6 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
         vista.autoresizingMask = [.width]
         // I colori del libro seguono le scelte dell'aspetto e il sistema (decisione 48), anche a libro aperto.
         let prefs = libreria.prefs
-        w.titlebarAppearsTransparent = true
         vista.quandoCambianoIColori = { [weak w, weak scorrimento] c in
             w?.backgroundColor = c.fondo
             scorrimento?.backgroundColor = c.fondo

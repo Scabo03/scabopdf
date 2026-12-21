@@ -234,7 +234,6 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         barra.delegate = self
         barra.displayMode = .iconOnly   // ogni pulsante ha già il suo nome scritto dentro: sotto si ripeteva, in grigio tenue
         w.toolbar = barra
-        w.titlebarAppearsTransparent = true   // la barra prende il fondo della finestra, nella tavolozza
         pila.mettiDecorazione()
         pila.quandoSiDispone = { [weak self] in self?.aggiornaAspetto() }
         osservatoreAspetto = OsservatoreAspetto { [weak self] in self?.aggiornaAspetto() }

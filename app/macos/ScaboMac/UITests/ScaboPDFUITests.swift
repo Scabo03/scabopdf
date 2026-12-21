@@ -37,6 +37,12 @@ final class ScaboPDFUITests: XCTestCase {
         // Il puntatore fuori dalla finestra e la finestra ferma prima dell'audit, e la regola dell'elemento in vista e la rimisura
         // comuni a `ScaboMacUITests` (`AuditContrasto`, manutenzione del 20 dicembre 2026: qui c'era una copia rimasta indietro).
         AuditContrasto.preparaSchermo(app)
+        if ProcessInfo.processInfo.environment["SCABOMAC_FOTO_AUDIT"] == "1" {
+            let foto = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            foto.name = "prima_dell_audit_\(nome)"
+            foto.lifetime = .keepAlways
+            add(foto)
+        }
         try app.performAccessibilityAudit(for: tipi) { issue in
             let e = issue.element
             // Un rilievo di contrasto su un elemento che esce dalla cornice della sua finestra o dalla parte visibile della sua area
@@ -47,7 +53,17 @@ final class ScaboPDFUITests: XCTestCase {
                 print("RISULTATO audit_\(nome)_tagliato {\"descrizione\": \"\(issue.compactDescription)\", \"cornice\": \"\(el.frame)\"}")
                 return true
             }
+            // In vista: la grana della fotografia sui fondi scuri può ingannare l'audit; si rimisura (`AuditContrasto.misura`).
+            if issue.auditType == .contrast, let el = e, AuditContrasto.smentito(el, nome) { return true }
             print("RISULTATO audit_\(nome) {\"tipo\": \"\(issue.auditType.rawValue)\", \"descrizione\": \"\(issue.compactDescription)\", \"elemento\": \"\(e.map { "\($0.elementType.rawValue) id=\($0.identifier) label=\($0.label.prefix(40)) valore=\(String(describing: $0.value ?? "").prefix(40)) cornice=\($0.frame)" } ?? "-")\"}")
+            // La fotografia dell'elemento segnalato, fra gli allegati della prova: dice che cosa l'audit ha misurato.
+            print("RISULTATO audit_\(nome)_dettaglio {\"testo\": \"\(issue.detailedDescription.replacingOccurrences(of: "\"", with: "'"))\"}")
+            if let el = e {
+                let foto = XCTAttachment(screenshot: el.screenshot())
+                foto.name = "audit_\(nome)_\(el.identifier)"
+                foto.lifetime = .keepAlways
+                self.add(foto)
+            }
             return false
         }
         try rimisuraContrastoInVista(app, nome, tagliati)
@@ -64,6 +80,26 @@ final class ScaboPDFUITests: XCTestCase {
         app.typeKey("m", modifierFlags: [.command, .shift])
         XCTAssertTrue(app.windows["modelli.finestra"].waitForExistence(timeout: 10))
         print("ALBERO modelli INIZIO\n\(app.windows["modelli.finestra"].debugDescription)\nALBERO FINE")
+    }
+
+    /// Diagnostica a richiesta (TEST_RUNNER_SCABOMAC_ALBERI=1): le voci del menu «Finestra» con la lettura davanti e poi con la Home,
+    /// per confrontare due versioni dell'app (giro dell'overhaul, 21 dicembre 2026: le voci dei pannelli).
+    func test_diagnostica_menuFinestra() throws {
+        guard ProcessInfo.processInfo.environment["SCABOMAC_ALBERI"] == "1" else { throw XCTSkip("a richiesta") }
+        let app = app(["--libreria-di-prova", "--libro-di-prova"])
+        app.launch()
+        defer { app.terminate() }
+        XCTAssertTrue(app.windows["lettura.finestra"].waitForExistence(timeout: 60))
+        sleep(1)
+        func voci(_ nome: String) {
+            let titoli = app.menuBars.menuBarItems["Finestra"].menuItems.allElementsBoundByIndex.map { "\($0.identifier)=\($0.title)" }
+            print("RISULTATO menu_finestra_\(nome) {\"voci\": \"\(titoli.joined(separator: "; "))\"}")
+        }
+        voci("lettura")
+        app.windows["lettura.finestra"].typeKey("w", modifierFlags: [.command])
+        XCTAssertTrue(app.windows["home.finestra"].waitForExistence(timeout: 10))
+        sleep(1)
+        voci("home")
     }
 
     /// Importa un file come farebbe l'utente: ⌘O, poi «Vai alla cartella» (⌘⇧G) col percorso, poi Invio. L'app nella sandbox legge
@@ -125,6 +161,11 @@ final class ScaboPDFUITests: XCTestCase {
         XCTAssertTrue(app.menuBars.menuBarItems["Libro"].exists)
         XCTAssertTrue(app.menuBars.menuBarItems["Lettura"].exists)
         XCTAssertTrue(app.menuBars.menuBarItems["Finestra"].exists)
+        // Le voci dei pannelli che il sistema mette nel menu «Finestra» (unire le finestre dei libri in una, la barra dei pannelli):
+        // la barra del titolo trasparente le toglieva (giro dell'overhaul, 21 dicembre 2026), e qui si controlla che ci siano.
+        for azione in ["mergeAllWindows:", "toggleTabBar:", "selectNextTab:"] {
+            XCTAssertTrue(app.menuBars.menuBarItems["Finestra"].menuItems.matching(identifier: azione).firstMatch.exists, azione)
+        }
         try audit(app, "home")
         scrivi("home_vuota", ["voci_barra_menu": app.menuBars.menuBarItems.allElementsBoundByIndex.map(\.title)])
     }
@@ -138,9 +179,15 @@ final class ScaboPDFUITests: XCTestCase {
         let home = app.windows["home.finestra"]
         XCTAssertTrue(home.waitForExistence(timeout: 10))
         func elementi() -> [String] {
-            home.descendants(matching: .any).allElementsBoundByIndex.map { "\($0.elementType.rawValue)|\($0.identifier)|\($0.label)|\($0.title)" }
+            // Senza ciò che sta dentro i comandi della finestra del sistema (chiudi, riduci, a tutto schermo): sotto il pulsante verde
+            // macOS mette ora uno ora due gruppi, da solo (misurato il 21 dicembre 2026: alberi identici, conteggio diverso).
+            let sistema = home.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "_XCUI:")).allElementsBoundByIndex.map(\.frame)
+            return home.descendants(matching: .any).allElementsBoundByIndex
+                .filter { e in !(e.elementType == .group && sistema.contains { $0.contains(e.frame) }) }
+                .map { "\($0.elementType.rawValue)|\($0.identifier)|\($0.label)|\($0.title)" }
         }
         let prima = elementi()
+        let alberoPrima = home.debugDescription
         XCTAssertFalse(prima.isEmpty)
         app.typeKey(",", modifierFlags: [.command])
         let impostazioni = app.windows["impostazioni.finestra"]
@@ -151,14 +198,24 @@ final class ScaboPDFUITests: XCTestCase {
             XCTAssertTrue(menu.exists, nome)
             XCTAssertEqual(menu.label, nome)
             menu.click()
-            let voce = menu.menuItems[scelta]
-            XCTAssertTrue(voce.waitForExistence(timeout: 5), scelta)
+            // Le voci hanno anche la spiegazione sotto il nome (il sottotitolo), e il loro titolo per l'accessibilità è «nome,
+            // spiegazione»: si cercano dal nome, nel menu aperto.
+            let voce = app.menuItems.matching(NSPredicate(format: "title BEGINSWITH %@", scelta + ",")).firstMatch
+            if !voce.waitForExistence(timeout: 5) {
+                let voci = app.menuItems.allElementsBoundByIndex.filter(\.isHittable).map { "\($0.title)|\($0.label)" }
+                print("RISULTATO impostazioni_voci {\"cercata\": \"\(scelta)\", \"voci\": \"\(voci.joined(separator: "; "))\"}")
+            }
+            XCTAssertTrue(voce.exists, scelta)
             voce.click()
-            XCTAssertEqual(menu.value as? String, scelta)
+            // Il valore detto da VoiceOver: il nome della scelta, poi la sua spiegazione.
+            let valore = menu.value as? String ?? ""
+            XCTAssertTrue(valore.hasPrefix(scelta + ","), valore)
         }
         try audit(app, "impostazioni_aspetto")
         impostazioni.typeKey("w", modifierFlags: [.command])
-        XCTAssertEqual(elementi(), prima, "la Home per VoiceOver è la stessa, con e senza decorazioni")
+        let dopo = elementi()
+        if dopo != prima { print("ALBERO home_prima INIZIO\n\(alberoPrima)\nALBERO FINE\nALBERO home_dopo INIZIO\n\(home.debugDescription)\nALBERO FINE") }
+        XCTAssertEqual(dopo, prima, "la Home per VoiceOver è la stessa, con e senza decorazioni")
     }
 
     func test_importazione_libroDiProva_lettura_menu_audit() throws {
@@ -227,7 +284,12 @@ final class ScaboPDFUITests: XCTestCase {
         XCTAssertEqual(home.tables["home.libri"].tableRows.count, 1, "un libro solo: nessuna copia")
         try audit(app, "home_con_libro")   // il contrasto delle righe, senza fogli
         // Eliminazione definitiva dal menu «Libro», con la conferma in prosa.
-        home.tables["home.libri"].tableRows.element(boundBy: 0).click()
+        // Il clic sulla scritta della riga, dove clicca chi guarda: dal riquadro della decisione 48 XCTest dà la riga intera per
+        // «non colpibile» nello stesso punto in cui la sua scritta lo è (misurato il 21 dicembre 2026), e la riga si sceglie uguale.
+        let scritta = home.tables["home.libri"].descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "home.libro.")).firstMatch
+        XCTAssertTrue(scritta.isHittable)
+        scritta.click()
         app.menuBars.menuBarItems["Libro"].click()
         let elimina = app.menuBars.menuBarItems["Libro"].menuItems["Elimina definitivamente…"]
         XCTAssertTrue(elimina.waitForExistence(timeout: 5))
