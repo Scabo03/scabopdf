@@ -49,13 +49,16 @@ final class DecorationTests: XCTestCase {
                 let art = DecorationArtwork.make(request(appearance(.night, atmosphere, level: level), calm: calm))
                 XCTAssertFalse(art.pieces.isEmpty)
                 let quiet = calm.map { $0.insetBy(dx: -DecorationRequest.calmMargin, dy: -DecorationRequest.calmMargin) }
+                var looked = 0   // senza immagini che passano sotto una zona calma la prova non direbbe niente
                 for piece in art.pieces {
                     for image in [piece.rest, piece.light].compactMap({ $0 }) {
                         for zone in quiet where zone.intersects(piece.frame) {
+                            looked += 1
                             XCTAssertEqual(try maximumAlpha(of: image, in: zone.intersection(piece.frame), frame: piece.frame), 0, "\(atmosphere) \(level) \(zone)")
                         }
                     }
                 }
+                XCTAssertGreaterThan(looked, 0, "\(atmosphere) \(level)")
             }
         }
     }
@@ -73,6 +76,20 @@ final class DecorationTests: XCTestCase {
         let phone = request(appearance(level: .full), size: CGSize(width: 393, height: 852),
                             calm: [CGRect(x: 0, y: 0, width: 393, height: 103), CGRect(x: 16, y: 107, width: 361, height: 41)])
         XCTAssertEqual(phone.veils.count, 1)
+    }
+
+    /// Come si vede sullo schermo: disegnata tutta la decorazione sopra il colore della pagina, sotto ogni scritta e ogni comando resta solo quel
+    /// colore. La controprova è la stessa scena senza le coperture: lì un alone si vede, quindi a toglierlo sono loro.
+    func test_zoneCalme_sulloSchermo_soloIlColoreDellaPagina() throws {
+        let calm = iPadCalm + [CGRect(x: 400, y: 660, width: 300, height: 60)]
+        for (atmosphere, family) in Atmosphere.allCases.flatMap({ a in [PaletteFamily.night, .mist].map { (a, $0) } }) {
+            let art = DecorationArtwork.make(request(appearance(family, atmosphere), calm: calm))
+            var bare = art.request
+            bare.calm = []
+            let uncovered = DecorationArtwork(request: bare, pieces: art.pieces, auras: art.auras)
+            XCTAssertEqual(try farthestFromThePage(art, in: calm), 0, "\(atmosphere) \(family)")
+            XCTAssertGreaterThan(try farthestFromThePage(uncovered, in: calm), 20, "\(atmosphere) \(family): senza coperture un alone si vede")
+        }
     }
 
     /// Dove non c'è una zona calma aloni e veli restano tenui: composti tutti insieme, punto per punto, al massimo del respiro, lascerebbero
@@ -316,9 +333,10 @@ final class DecorationTests: XCTestCase {
                           (request(appearance(.mist, .ambra), calm: []), .arc), (request(appearance(.mist, .ambra), calm: []), .under)] {
             let pieces = DecorationArtwork.make(r).pieces.filter { $0.role == role && $0.frame.width > 30 }.sorted { $0.order < $1.order }
             XCTAssertGreaterThan(pieces.count, 2)
-            for (a, b) in zip(pieces, pieces.dropFirst()) where b.order == a.order + 1 {
+            XCTAssertEqual(pieces.map(\.order), Array(pieces[0].order..<(pieces[0].order + pieces.count)), "\(role), \(r.size): i pezzi si seguono tutti")
+            for (a, b) in zip(pieces, pieces.dropFirst()) {
                 let left = try XCTUnwrap(a.rest), right = try XCTUnwrap(b.rest), common = a.frame.intersection(b.frame)
-                guard !common.isEmpty else { continue }
+                guard !common.isEmpty else { XCTFail("fra i pezzi \(a.order) e \(b.order), \(r.size), resta un vuoto"); continue }
                 let one = try alpha(left), two = try alpha(right)
                 var widest = 0, soft = 0
                 for y in Int(common.minY * 2)..<Int(common.maxY * 2) {
@@ -592,6 +610,36 @@ final class DecorationTests: XCTestCase {
             s.path.applyWithBlock { if $0.pointee.type != .moveToPoint { n += 1 } }
             return total + n
         }
+    }
+
+    /// Disegna la decorazione ferma sopra il colore della sua pagina, un pixel per punto, e dice quanto se ne allontana il colore, nel canale
+    /// peggiore (0-255), dentro le zone date col loro margine calmo.
+    private func farthestFromThePage(_ art: DecorationArtwork, in zones: [CGRect]) throws -> Int {
+        let size = art.request.size, width = Int(size.width), height = Int(size.height)
+        let layer = DecorationLayer()
+        layer.frame = CGRect(origin: .zero, size: size)
+        layer.show(art)
+        layer.isGeometryFlipped = true   // l'origine in alto, come nella vista
+        layer.layoutIfNeeded()
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let context = try XCTUnwrap(CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                              space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(DecorationArtwork.color(art.request.page))
+        context.fill(CGRect(origin: .zero, size: size))
+        context.translateBy(x: 0, y: size.height)
+        context.scaleBy(x: 1, y: -1)
+        layer.render(in: context)
+        let page = try XCTUnwrap(DecorationArtwork.color(art.request.page).components).prefix(3).map { Int(($0 * 255).rounded()) }
+        // Meno l'ultimo punto del margine: le immagini, a due pixel per punto, rimpicciolite a uno lasciano lì un filo di ciò che sta fuori.
+        let margin = DecorationRequest.calmMargin - 1
+        var farthest = 0
+        for zone in zones {
+            let r = zone.insetBy(dx: -margin, dy: -margin).intersection(CGRect(origin: .zero, size: size))
+            for y in Int(r.minY)..<Int(r.maxY) { for x in Int(r.minX)..<Int(r.maxX) { for c in 0..<3 {
+                farthest = max(farthest, abs(Int(pixels[(y * width + x) * 4 + c]) - page[c]))
+            } } }
+        }
+        return farthest
     }
 
     /// L'opacità più alta fra i pixel dell'immagine dentro `zone` (coordinate della vista).
