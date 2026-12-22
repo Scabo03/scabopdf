@@ -22,13 +22,13 @@
 
 ## 1. Le app e le build (22 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **75** (main `6942453`, 21 dicembre 2026, l'overhaul grafico,
-  seconda tappa: l'atmosfera Ambra e i temi sul Mac), prossima **76**. Su App Store Connect (lettura del 22 dicembre alle 00:03, subito dopo
-  i caricamenti, sola lettura): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build);
-  **solo ai tester interni**. Scade verso il 21 marzo 2027 (novanta giorni, dedotto). Agli esterni resta la build **73** (BETA_APPROVED dal
-  20 dicembre; scade verso il 20 marzo 2027, dedotto); prima c'era la **65**, che scade l'8 febbraio 2027.
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **11** (main `6942453`, 21 dicembre 2026), prossima **12**; VALID, tester
-  interni IN_BETA_TESTING, solo interni; scade verso il 21 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **76** (main `83d6ab0`, 22 dicembre 2026, l'overhaul grafico,
+  terza tappa: l'atmosfera Acido e le altre schermate), prossima **77**. Su App Store Connect (lettura del 22 dicembre alle 05:14, subito
+  dopo i caricamenti, sola lettura): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le
+  build); **solo ai tester interni**. Scade verso il 22 marzo 2027 (novanta giorni, dedotto). Agli esterni resta la build **73** (BETA_APPROVED
+  dal 20 dicembre; scade verso il 20 marzo 2027, dedotto); prima c'era la **65**, che scade l'8 febbraio 2027.
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **12** (main `83d6ab0`, 22 dicembre 2026), prossima **13**; VALID, tester
+  interni IN_BETA_TESTING, solo interni; scade verso il 22 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del
   12 dicembre), che scade il 16 febbraio 2027.
 - **Sistema minimo 26** per iPhone, iPad e Mac (decisione 43); Xcode 27.3 (27C47, installato il 18 dicembre; il primo avvio chiede la
   password dell'amministratore, che dà il maintainer) sul Mac di sviluppo.
@@ -692,3 +692,6 @@ misure, referto).
   diario; i cinque pacchetti (ScaboCore 1176, ScaboAtmosphere 22, catena 43, guida 111, Mac 151); la suite dell'app su iPad 27 (438), iPad
   26.5 (421), iPhone 27 (436), iPhone 26.5 (419), nessuna rossa. Saltate le reti della catena (generazioni, annotazioni, cure mirate, banco
   delle scansioni, guasto di prova): il giro tocca solo l'aspetto.
+- **Build** (main `83d6ab0`, solo tester interni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 76** caricata alle 05:02 del 22 dicembre, data ai
+  tester interni alle 05:05 col «Cosa testare» del file, VALID, ultima del Mac invariata (11); **Mac 12** validata alle 05:07, caricata alle
+  05:10, data ai tester interni alle 05:13, VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (76). Agli esterni niente.

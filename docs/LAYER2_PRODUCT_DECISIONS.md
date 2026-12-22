@@ -2128,7 +2128,8 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     workspace e cartelle, Ricerca, Impostazioni, segnalibri per tag, primo avvio) hanno un fondo sobrio: al più discreto, quindi fermo, anche
     con le decorazioni piene; le scritte delle intestazioni e dei piè di sezione hanno la loro zona calma. Le finestre sopra il libro
     (segnalibri, ricerca nel libro) restano senza decorazioni, come la lettura. Sul Mac la Diagnostica è vestita come le Impostazioni, coi
-    pulsanti dell'app; «Modelli e officina» prende i fondi della tavolozza, mentre scritte e pulsanti restano di sistema.]*
+    pulsanti dell'app; «Modelli e officina» prende i fondi della tavolozza, mentre scritte e pulsanti restano di sistema. Ai tester interni
+    con la build 76 dell'iPad e la 12 del Mac (main `83d6ab0`); l'arco dell'overhaul è chiuso.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

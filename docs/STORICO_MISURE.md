@@ -34,6 +34,7 @@
 | iPad build 73, Mac build 9 | `93e012e` (main; il codice delle app da `09b3260`) | 2026-12-20 | la guida a turni con la regola comune (i tempi e la persona a caso nella sezione 18); il codice che legge i PDF non cambia |
 | iPad build 74, Mac build 10 | `248bc27` (main; il codice di iPhone e iPad da `66665d4`, quello del Mac da `e0e2c13`) | 2026-12-21 | l'atmosfera Elettrico (decisione 48; le misure nella sezione 19): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni); la prima apertura di un documento grande usa molta meno memoria, coi tempi di prima |
 | iPad build 75, Mac build 11 | `6942453` (main; il codice delle app da `47f9b23`) | 2026-12-21 | l'atmosfera Ambra, l'Elettrico rivisto e i temi sul Mac (decisione 49; le misure nella sezione 20): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192); apertura, scorrimento e memoria come prima |
+| iPad build 76, Mac build 12 | `83d6ab0` (main; il codice delle app da `169ef21`) | 2026-12-22 | l'atmosfera Acido e il fondo sobrio delle altre schermate, la Diagnostica e «Modelli e officina» con la tavolozza (decisione 51; le misure nella sezione 21): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac verde); la Home ferma senza processore dell'app, memoria come prima, zero lampi |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -679,7 +680,7 @@ corse da sole, `uscite/costo_decorazione_ff405d3.txt`): Ambra 16,6 MB e 53 ms, E
 **I lampi** (WCAG 2.3.1): zero in cinque video, quattro da un minuto per l'Ambra e uno di 35 secondi per l'Elettrico. Il cambio di luminanza più
 grande in un secondo è 0,016 con l'Elettrico (iPad scuro) e 0,018-0,029 con l'Ambra; per un lampo ne servono due opposti di 0,10.
 
-## 21. L'overhaul grafico, terza tappa: l'Acido e le altre schermate (22 dicembre 2026, verso la build 76 dell'iPad e la 12 del Mac)
+## 21. L'overhaul grafico, terza tappa: l'Acido e le altre schermate (22 dicembre 2026, build 76 dell'iPad e 12 del Mac)
 
 Prima: l'app del codice della build 75 (`47f9b23`, lo stesso codice dell'app di `6942453`). Dopo: `430750e` più la prova nuova di `80e251e`,
 prima delle cure della prima revisione (che non cambiano niente di ciò che si misura qui, salvo i segni dell'Acido e il colore dell'accento).
