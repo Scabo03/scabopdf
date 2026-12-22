@@ -68,6 +68,13 @@ final class RoleStyleTests: XCTestCase {
         for s in segs {
             XCTAssertEqual(s.acousticIntro, acousticIntroFor(s.role, s.lengthCategory))
         }
+        // Le stesse introduzioni scritte per esteso, ruolo per ruolo: la riga sopra le ricava con la funzione della produzione.
+        XCTAssertEqual(Dictionary(grouping: segs, by: \.role).mapValues { Set($0.map(\.acousticIntro)) }, [
+            "HEADING_2": [""], "ARTICLE_HEADER": [""], "ARTICLE_BODY": [""], "LIST_ITEM": [""],
+            "AMENDMENT": ["Modifica."], "QUOTED_TEXT_OLD": ["Testo previgente."], "QUOTED_TEXT_NEW": ["Nuovo testo."],
+            "UPDATE_BLOCK": ["Aggiornamento."], "SECTION_DIVIDER": ["Sezione."],
+            "NOTE": ["Nota.", "Nota lunga.", "Nota molto lunga."],
+        ])
     }
 
     // MARK: isSyntheticContainer (Punto 2 — rotor divider recognition)

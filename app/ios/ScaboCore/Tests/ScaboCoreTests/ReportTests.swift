@@ -58,12 +58,17 @@ final class ReportTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(report.layout.pagesProduced, 1)
     }
 
-    /// TS: "records timings as numbers".
+    /// TS: "records timings as numbers". Il tempo dell'estrazione è quello misurato da chi ha letto il PDF; gli altri tre sono tempi veri, in
+    /// millisecondi: la classificazione dura qualcosa, e la somma sta dentro il tempo passato a guardare.
     func test_recordsTimings() throws {
-        let t = try built().report.timings
-        for v in [t.extractMs, t.pluginMs, t.layoutMs, t.paginateMs] {
-            XCTAssertGreaterThanOrEqual(v, 0)
-        }
+        let capture = try exampleCapture()
+        let start = ProcessInfo.processInfo.systemUptime
+        let t = try buildReport(capture).report.timings
+        let elapsed = (ProcessInfo.processInfo.systemUptime - start) * 1000
+        XCTAssertEqual(t.extractMs, capture.extractMs)
+        XCTAssertGreaterThan(t.pluginMs, 0)
+        for v in [t.layoutMs, t.paginateMs] { XCTAssertGreaterThanOrEqual(v, 0) }
+        XCTAssertLessThanOrEqual(t.pluginMs + t.layoutMs + t.paginateMs, elapsed + 0.02, "i tre arrotondamenti al centesimo")
     }
 
     /// TS: "keeps text only in the dump, never in the report".

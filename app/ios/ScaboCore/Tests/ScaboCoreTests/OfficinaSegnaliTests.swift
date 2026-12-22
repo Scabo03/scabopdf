@@ -77,14 +77,15 @@ final class OfficinaSegnaliTests: XCTestCase {
     }
 
     func test_ricucitura_predicatoEsposto_ugualeAQuelloDellApp() {
-        let casi: [(String, String)] = [
-            ("La nota prosegue con la virgola,", "e qui continua in minuscolo."),
-            ("La nota si chiude.", "Una frase nuova comincia."),
-            ("Rinvio all'art.", "12 della legge."),
-            ("Testa aperta", "2. Una nota nuova con il suo numero."),
+        let casi: [(String, String, continua: Bool)] = [
+            ("La nota prosegue con la virgola,", "e qui continua in minuscolo.", true),
+            ("La nota si chiude.", "Una frase nuova comincia.", false),
+            ("Rinvio all'art.", "12 citato sopra.", true),
+            ("Testa aperta", "2. Una nota nuova con il suo numero.", false),
         ]
-        for (h, t) in casi {
-            XCTAssertEqual(officinaNoteTailContinuesHead(head: h, tail: t), noteTailContinuesHead(head: h, tail: t), "\(h) | \(t)")
+        for (h, t, continua) in casi {
+            XCTAssertEqual(officinaNoteTailContinuesHead(head: h, tail: t), continua, "officina: \(h) | \(t)")
+            XCTAssertEqual(noteTailContinuesHead(head: h, tail: t), continua, "app: \(h) | \(t)")
         }
     }
 }

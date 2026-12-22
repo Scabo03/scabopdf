@@ -63,6 +63,23 @@ final class AtmosphereTests: XCTestCase {
         }
     }
 
+    /// SPECS § A.2: nessuna superficie è di bianco puro, e il nero puro è solo la pagina della famiglia nera. Il testo è bianco o nero puro solo
+    /// quando lo vuole la persona: luminosità massima, Ipovisione, Aumenta contrasto.
+    func test_biancoENeroPuri_soloDoveSonoUnaScelta() {
+        for c in combinations {
+            let p = c.palette, r = c.reading
+            for surface in [p.page, p.card, p.raised, r.background, r.backgroundSecondary] {
+                XCTAssertNotEqual(surface.uppercased(), "#FFFFFF", "\(c.name): una superficie")
+            }
+            guard c.family != .black else { continue }
+            for page in [p.page, r.background] { XCTAssertNotEqual(page.uppercased(), "#000000", "\(c.name): la pagina") }
+            guard c.brightness != .maximum, !c.reinforced else { continue }
+            for ink in [p.text, r.textPrimary] {
+                XCTAssertFalse(["#FFFFFF", "#000000"].contains(ink.uppercased()), "\(c.name): il testo è \(ink)")
+            }
+        }
+    }
+
     /// I ruoli del contenuto nella lettura: sul fondo e nel riquadro dei box.
     func test_accentiDellaLettura_inOgniCombinazione() {
         for c in combinations {
@@ -108,6 +125,28 @@ final class AtmosphereTests: XCTestCase {
                 }
                 XCTAssertLessThan(r[0] * 1.2, r[1], "\(a)/\(f): attenuata e equilibrata")
                 XCTAssertLessThan(r[1] * 1.05, r[2], "\(a)/\(f): equilibrata e massima")
+            }
+        }
+    }
+
+    /// Lo stile che la lettura riceve davvero, non la formula: fuori dal fuoco il corpo del libro tiene 7 a 1 nel nero di Ipovisione e con
+    /// «Aumenta contrasto», altrimenti 4,5 a 1.
+    func test_guidaDiLettura_nelloStileRisolto_ilCorpoTieneIlMinimo() {
+        let choices: [(AppearanceSource, ReadingPreset)] = [(.followSystem, .standard)] + ReadingPreset.allCases.map { (.appTheme, $0) }
+        for atmosphere in Atmosphere.allCases {
+            for (source, preset) in choices {
+                for brightness in TextBrightness.allCases {
+                    for (dark, contrast) in [(false, false), (true, false), (false, true), (true, true)] {
+                        let t = SystemAppearanceTraits(isDark: dark, increaseContrast: contrast)
+                        let s = resolveReadingStyle(source: source, preset: preset, spacing: .standard, accent: .standard, readingGuide: true,
+                                                    atmosphere: atmosphere, brightness: brightness, traits: t)
+                        let floor = contrast || PaletteFamily.resolve(source: source, preset: preset, traits: t) == .black ? 7 : 4.5
+                        for surface in [s.colors.background, s.colors.backgroundSecondary] {
+                            let seen = WCAGContrast.mix(surface, s.colors.textPrimary, s.guideDimming)
+                            XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(seen, surface), floor, "\(atmosphere)/\(source)/\(preset)/\(brightness), scuro \(dark), contrasto \(contrast)")
+                        }
+                    }
+                }
             }
         }
     }
@@ -241,6 +280,14 @@ final class AtmosphereTests: XCTestCase {
         let outline = ButtonPlate.resolve(buttons: .outlined, palette: p, traits: SystemAppearanceTraits(isDark: true))
         XCTAssertGreaterThan(strong.borderWidth, outline.borderWidth)
         XCTAssertEqual(outline.opacity, 0)
+        // Aumenta contrasto da solo fa tutte e due le cose, in ogni forma: la lastra si riempie, il vetro sparisce e il bordo cresce.
+        let contrast = SystemAppearanceTraits(isDark: true, increaseContrast: true)
+        XCTAssertEqual(ButtonPlate.resolve(buttons: .filled, palette: p, traits: contrast), ButtonPlate(opacity: 1, highlight: 0, usesGlass: false, borderWidth: 2))
+        XCTAssertEqual(ButtonPlate.resolve(buttons: .outlined, palette: p, traits: contrast), ButtonPlate(opacity: 0, highlight: 0, usesGlass: false, borderWidth: 3))
+        // «Forme pulsanti» da sola dà il bordo al tasto pieno, che ne è senza, e gli lascia il suo vetro.
+        XCTAssertEqual(plain.borderWidth, 0)
+        let shapes = ButtonPlate.resolve(buttons: .filled, palette: p, traits: SystemAppearanceTraits(isDark: true, buttonShapes: true))
+        XCTAssertEqual(shapes, ButtonPlate(opacity: plain.opacity, highlight: plain.highlight, usesGlass: true, borderWidth: 2))
     }
 
     // MARK: - Gli accenti dei ruoli con la vista normale e con le dicromie

@@ -57,21 +57,24 @@ final class AknParserParityTests: XCTestCase {
         return nil
     }
 
+    /// Gli atti e le letture di riferimento stanno nel repo: se la cartella intera non c'è (una copia parziale) si salta, ma un atto che manca
+    /// o una lettura di riferimento che non si decodifica più è una caduta, e alla fine i confronti riusciti sono tredici.
     func test_parity_on_13_baselines() throws {
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: fixturesDir.path), "manca la cartella degli atti di prova, \(fixturesDir.path)")
         var failures: [String] = []
         var passed = 0
         for c in cases {
             let xmlURL = fixturesDir.appendingPathComponent("\(c.group)/\(c.name)/\(c.name).xml")
             let baseName = "xml_akn_baseline_\(c.name).json"
             guard let data = try? Data(contentsOf: xmlURL) else {
-                print("SKIP \(c.name): xml assente"); continue
+                failures.append("\(c.name): l'atto non si legge"); continue
             }
             let mine: ScabopdfDocument
             do { mine = try buildAknDocument(data, sourceName: "\(c.name).xml") }
             catch { failures.append("\(c.name): parser ha lanciato \(error)"); continue }
             let base: ScabopdfDocument
             do { base = try loadBaselineDocument(baseName) }
-            catch { print("SKIP \(c.name): baseline assente (\(error))"); continue }
+            catch { failures.append("\(c.name): la lettura di riferimento non si carica (\(error))"); continue }
 
             var reasons: [String] = []
             if mine.schema_version != base.schema_version { reasons.append("schema_version \(mine.schema_version) vs \(base.schema_version)") }
@@ -92,9 +95,7 @@ final class AknParserParityTests: XCTestCase {
             }
         }
         print("\n=== PARITÀ: \(passed)/\(cases.count) verdi ===")
-        if !failures.isEmpty {
-            XCTFail("\n" + failures.joined(separator: "\n"))
-        }
+        XCTAssertEqual(passed, cases.count, "\n" + failures.joined(separator: "\n"))
     }
 
     private func countAll(_ nodes: [NodeDict]) -> Int {

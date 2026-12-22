@@ -43,12 +43,13 @@ final class LayoutsTests: XCTestCase {
             let doc = try loadBaselineDocument(file)
             let continuous = buildContinuousLayout(doc)
             let quick = buildQuickConsultLayout(doc)
-            XCTAssertLessThanOrEqual(quick.count, continuous.count, "\(file)")
-            for segment in quick {
-                XCTAssertNotEqual(segment.role, "NOTE", "\(file)")
-                XCTAssertNotEqual(segment.role, "EDITORIAL_NOTE", "\(file)")
-            }
+            // Toglie le note e nient'altro: il resto c'è tutto, nello stesso ordine.
+            XCTAssertGreaterThan(quick.count, 0, "\(file)")
+            XCTAssertEqual(quick, continuous.filter { $0.role != "NOTE" && $0.role != "EDITORIAL_NOTE" }, "\(file)")
         }
+        // Fra i documenti c'è chi di note ne ha: senza, la prova non direbbe niente.
+        let capitali = try loadBaselineDocument("xml_akn_baseline_legge_capitali.json")
+        XCTAssertEqual(buildContinuousLayout(capitali).count - buildQuickConsultLayout(capitali).count, 23)
     }
 
     /// TS: "doctrine v1 matches continuous (sentence-level inline deferred)".
@@ -77,16 +78,12 @@ final class LayoutsTests: XCTestCase {
 
     // MARK: layout-specific spot checks
 
-    /// TS: "NOTE segments carry length_category when present (legge_capitali)".
+    /// TS: "NOTE segments carry length_category when present (legge_capitali)". Le ventitré note dell'atto col regime di lunghezza che la
+    /// lettura di riferimento dà loro: un regime perso per strada farebbe annunciare «Nota.» anche una nota lunghissima.
     func test_spot_noteLengthCategoryValid() throws {
         let doc = try loadBaselineDocument("xml_akn_baseline_legge_capitali.json")
-        let noteSegments = buildContinuousLayout(doc).filter { $0.role == "NOTE" }
-        if !noteSegments.isEmpty {
-            let valid: Set<String> = ["", "MICRO", "SHORT", "MEDIUM", "LONG", "VERY_LONG", "MEGA"]
-            for seg in noteSegments {
-                XCTAssertTrue(valid.contains(seg.lengthCategory), seg.lengthCategory)
-            }
-        }
+        let notes = buildContinuousLayout(doc).filter { $0.role == "NOTE" }
+        XCTAssertEqual(Dictionary(grouping: notes, by: \.lengthCategory).mapValues(\.count), ["MEGA": 15, "VERY_LONG": 7, "MEDIUM": 1])
     }
 
     /// TS: "legge_capitali XML exposes AMENDMENT-family categories (schema 0.7.0)".
