@@ -70,11 +70,7 @@ final class GuideUITests: XCTestCase {
         return nil
     }
 
-    private func typeTextLarger(_ app: XCUIApplication) {
-        // Uno dei due arriva come ⌘+ (o ⌘=) secondo la disposizione della tastiera del simulatore; l'altro non fa nulla.
-        app.press("]", .command)
-        app.press("=", .command)
-    }
+    private func typeTextLarger(_ app: XCUIApplication) { app.pressTextLarger() }
 
     private func escape(_ app: XCUIApplication) { app.pressEscape() }
 

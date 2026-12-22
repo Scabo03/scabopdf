@@ -18,9 +18,14 @@
 //  prova: un difetto vero dell'app non si nasconde dietro una ribattuta. Esc non conta come combinazione: arriva anche a comandi non
 //  registrati, quindi non dice niente di loro. Se il tasto arriva e il comando non parte, cade la prova.
 //
-//  Dal giro «verifiche e rifiniture» (22 dicembre 2026) battono così tutte le prove con la tastiera, non solo quelle della guida. La prova
-//  di ⌘+ e ⌘- (`KeyboardUITests`) era caduta una volta su 36 con la tastiera italiana: il primo ⌘+ dopo il lancio si era perso, la prova ne
-//  aveva dedotto una tastiera americana, e i due tasti battuti dopo lì non sono comandi.
+//  Un tasto che arriva può scrivere un'altra cosa. Dal giro «verifiche e rifiniture» (22 dicembre 2026) battono così tutte le prove con la
+//  tastiera, non solo quelle della guida, e l'app dice anche quale carattere le è arrivato: serviva a capire perché la prova di ⌘+ e ⌘-
+//  (`KeyboardUITests`) cadesse ogni tanto dove il simulatore usa la tastiera italiana. Misura (iPad iOS 27, sessanta corse): il primo
+//  «]», che con l'italiana è «+», 12 volte su 60 è arrivato come «]», cioè letto con la tastiera americana; meno di mezzo secondo dopo,
+//  nella stessa corsa, «=» arrivava quasi sempre come «ì», cioè letto con l'italiana. La disposizione cambia da una battuta all'altra, forse
+//  perché ogni volta la tastiera virtuale è nuova. La prova la riconosceva una volta per tutte, dall'effetto del primo tasto, e poi batteva
+//  tasti che con l'altra non sono comandi. Adesso a ogni battuta il posto giusto lo dice il carattere arrivato (`pressCommand`), e quando
+//  arriva «+» il comando deve partire: se non parte, cade la prova. In quelle corse è sempre partito.
 //
 
 import XCTest
@@ -78,6 +83,34 @@ extension XCUIApplication {
         return false
     }
 
+    /// «Testo più grande»: ⌘+ con la tastiera italiana, ⌘= con l'americana. Dice il carattere arrivato.
+    @discardableResult
+    func pressTextLarger(file: StaticString = #filePath, line: UInt = #line) -> String? {
+        pressCommand(writing: ["+", "="], positions: ["]", "="], file: file, line: line)
+    }
+
+    /// «Testo più piccolo»: ⌘-, che nelle due tastiere sta in due posti diversi. Dice il carattere arrivato.
+    @discardableResult
+    func pressTextSmaller(file: StaticString = #filePath, line: UInt = #line) -> String? {
+        pressCommand(writing: ["-"], positions: ["/", "-"], file: file, line: line)
+    }
+
+    /// Batte col Comando finché all'app arriva uno dei caratteri `wanted`, provando i posti in cui sta nelle due tastiere (`positions`,
+    /// secondo l'americana). Il posto giusto lo dice il carattere arrivato, mai l'effetto: se il carattere arriva e il comando non parte,
+    /// deve cadere la prova. Le combinazioni battute per strada non sono comandi dell'app.
+    private func pressCommand(writing wanted: [String], positions: [String], file: StaticString, line: UInt) -> String? {
+        for round in 1...3 {
+            for position in positions {
+                guard press(position, .command, file: file, line: line) else { return nil }
+                let arrived = keyReport?.character ?? ""
+                if wanted.contains(arrived) { return arrived }
+                print("TASTI|giro \(round): il tasto «\(position)» è arrivato come «\(arrived)»")
+            }
+        }
+        XCTFail("nessuno dei tasti \(positions) scrive \(wanted) con la tastiera in uso", file: file, line: line)
+        return nil
+    }
+
     /// Dopo un lancio: un tasto innocuo, finché UIKit ha chiesto all'app i suoi comandi (da lì il sistema le consegna le combinazioni).
     func warmUpKeyboard(file: StaticString = #filePath, line: UInt = #line) {
         for attempt in 1...5 {
@@ -100,13 +133,14 @@ extension XCUIApplication {
         return false
     }
 
-    private struct KeyReport { var received, combinations, modifiers, commandRequests: Int }
+    private struct KeyReport { var received, combinations, modifiers, commandRequests: Int; var character: String }
 
     /// Che cosa l'app sa della tastiera; `nil` finché non è successo nulla.
     private var keyReport: KeyReport? {
-        let parts = (windows.firstMatch.value as? String ?? "").split(separator: "|")
-        guard parts.count == 5, parts[0] == "tasti", let received = Int(parts[1]), let combinations = Int(parts[2]),
+        let parts = (windows.firstMatch.value as? String ?? "").split(separator: "|", maxSplits: 5, omittingEmptySubsequences: false)
+        guard parts.count == 6, parts[0] == "tasti", let received = Int(parts[1]), let combinations = Int(parts[2]),
               let modifiers = Int(parts[3]), let requests = Int(parts[4]) else { return nil }
-        return KeyReport(received: received, combinations: combinations, modifiers: modifiers, commandRequests: requests)
+        return KeyReport(received: received, combinations: combinations, modifiers: modifiers, commandRequests: requests,
+                         character: String(parts[5]))
     }
 }

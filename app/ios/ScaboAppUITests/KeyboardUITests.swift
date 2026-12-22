@@ -168,31 +168,28 @@ final class KeyboardUITests: XCTestCase {
     /// quella italiana il «+» è un tasto a sé (l'«=» del comando principale lì è Maiuscole+0, che il sistema non riconosce)
     /// e vale l'alias «+»; con quella americana vale l'«=». La disposizione non si legge dalla lingua: l'iPad iOS 26.5 usa
     /// quella americana anche in italiano e con le stesse impostazioni degli altri simulatori (campo, giro «accessibilità e
-    /// completamento»: il tasto alla posizione americana «]» arriva come «]» e non come «+»). La si riconosce dal tasto che
-    /// funziona: con la disposizione italiana il tasto «=» americano scrive «ì» e non è un comando, così un alias «+» rotto
-    /// fa comunque cadere la prova. Vale solo se il primo tasto è arrivato: `press` lo garantisce (un tasto perso, prima, faceva
-    /// credere americana una tastiera italiana, e la prova cadeva: `KeyTyping.swift`).
+    /// completamento»: il tasto alla posizione americana «]» arriva come «]» e non come «+»), e quello iOS 27 può cambiarla da
+    /// una battuta all'altra (`KeyTyping.swift`). Perciò la si guarda a ogni battuta, nel carattere arrivato all'app, e mai
+    /// dall'effetto: un alias «+» rotto fa cadere la prova appena arriva un «+».
     func testReader_textSizeKeys_workOnTheSimulatorLayout() throws {
         let app = launch()
         open(app, "Libro tastiera due", showing: "Capitolo primo del libro due")
         let heading = reading(app, "Capitolo primo del libro due")
         let before = heading.frame.height
-        app.press("]", .command)     // il «+» della tastiera italiana
-        sleep(2)
-        var larger = heading.frame.height
-        var layout = "italiana"
-        if larger <= before {
-            app.press("=", .command) // l'«=» della tastiera americana
-            sleep(2)
-            larger = heading.frame.height
-            layout = "americana"
-        }
-        app.press(layout == "italiana" ? "/" : "-", .command)   // il «-» delle due disposizioni
-        sleep(2)
-        let back = heading.frame.height
-        print("TASTI|disposizione \(layout); altezza del titolo \(before), dopo ⌘+ \(larger), dopo ⌘- \(back)")
-        XCTAssertGreaterThan(larger, before, "⌘+ ingrandisce il testo")
-        XCTAssertLessThan(back, larger, "⌘- rimpicciolisce il testo")
+        let plus = app.pressTextLarger() ?? "nessuno"
+        let larger = height(of: heading) { $0 > before }
+        let minus = app.pressTextSmaller() ?? "nessuno"
+        let back = height(of: heading) { $0 < larger }
+        print("TASTI|arrivati ⌘\(plus) e ⌘\(minus); altezza del titolo \(before), poi \(larger), poi \(back)")
+        XCTAssertGreaterThan(larger, before, "⌘\(plus) ingrandisce il testo")
+        XCTAssertEqual(back, before, accuracy: 0.5, "⌘\(minus) riporta il testo com'era")
+    }
+
+    /// L'altezza dell'elemento, appena soddisfa `done`, o quella che ha dopo cinque secondi.
+    private func height(of element: XCUIElement, once done: (CGFloat) -> Bool) -> CGFloat {
+        let deadline = Date().addingTimeInterval(5)
+        while !done(element.frame.height), Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+        return element.frame.height
     }
 
     // MARK: - Split screen (solo iPad)

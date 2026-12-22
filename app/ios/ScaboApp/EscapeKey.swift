@@ -56,13 +56,14 @@ final class ScaboWindow: UIWindow {
 
     #if DEBUG
     /// Solo per le prove d'interfaccia, con l'argomento `-uiTestTasti`: che cosa l'app sa della tastiera, nel valore d'accessibilità della
-    /// finestra («tasti|ricevuti|di cui combinazioni|modificatori dell'ultimo|volte che UIKit ha chiesto i comandi»). La prova deve sapere
-    /// se il tasto che ha battuto è arrivato o se il sistema l'ha dato a un altro processo: `KeyTyping.swift`, fra le prove, dice perché
-    /// succede.
+    /// finestra («tasti|ricevuti|di cui combinazioni|modificatori dell'ultimo|volte che UIKit ha chiesto i comandi|carattere dell'ultimo»). La
+    /// prova deve sapere se il tasto che ha battuto è arrivato o se il sistema l'ha dato a un altro processo, e che cosa scrive con la
+    /// disposizione in uso: `KeyTyping.swift`, fra le prove, dice perché.
     private static let reportsKeys = CommandLine.arguments.contains("-uiTestTasti")
-    private var keyReport = (received: 0, combinations: 0, modifiers: 0, commandRequests: 0) {
+    private var keyReport = (received: 0, combinations: 0, modifiers: 0, commandRequests: 0, character: "") {
         didSet {
-            accessibilityValue = "tasti|\(keyReport.received)|\(keyReport.combinations)|\(keyReport.modifiers)|\(keyReport.commandRequests)"
+            accessibilityValue = ["tasti", "\(keyReport.received)", "\(keyReport.combinations)", "\(keyReport.modifiers)",
+                                  "\(keyReport.commandRequests)", keyReport.character].joined(separator: "|")
         }
     }
 
@@ -73,6 +74,7 @@ final class ScaboWindow: UIWindow {
             where key.keyCode.rawValue < UIKeyboardHIDUsage.keyboardLeftControl.rawValue {
                 let modifiers = key.modifierFlags.intersection([.shift, .control, .alternate, .command])
                 keyReport.modifiers = modifiers.rawValue
+                keyReport.character = key.charactersIgnoringModifiers   // ciò che UIKit confronta coi comandi dell'app
                 if !modifiers.subtracting(.shift).isEmpty { keyReport.combinations += 1 }
                 keyReport.received += 1
             }
