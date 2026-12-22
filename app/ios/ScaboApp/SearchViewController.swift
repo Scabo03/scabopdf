@@ -41,6 +41,10 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
     /// La ricerca nel testo dei libri per la ricerca scritta adesso; `nil` finché non la si chiede.
     private(set) var textResult: LibrarySearchResult?
     private var textSearching = false
+    /// La ricerca annunciata ancora in corso. L'indice risponde solo all'ultima ricerca chiesta: se una in silenzio la sostituisce (il tab
+    /// che ricompare, i testi appena messi in pari) ne eredita l'annuncio, che prima si perdeva (giro «verifiche e rifiniture», 22 dicembre
+    /// 2026).
+    private var announcedSearch: (moveFocus: Bool, completion: (() -> Void)?)?
     /// Cresce a ogni cambio della ricerca scritta: un risultato arrivato per una ricerca di prima si scarta.
     private var textToken = 0
 
@@ -164,6 +168,7 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
         textToken += 1
         textResult = nil
         textSearching = false
+        announcedSearch = nil
         applyTitles(announce: true)
         tableView.reloadData()
     }
@@ -187,20 +192,24 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
         let token = textToken
         let previous = textResult
         if announce {
+            announcedSearch = (moveFocus, completion)
             textSearching = true
             tableView.reloadData()
         }
         index.search(query, wholeWord: wholeWordSwitch.isOn) { [weak self] r in
             guard let self, token == self.textToken else { return }
+            let announced = self.announcedSearch
+            self.announcedSearch = nil
             self.textSearching = false
             self.textResult = r
-            if announce || previous != r { self.tableView.reloadData() }
-            if announce {
-                if moveFocus { self.focusSummaryRow() } else {
+            if announced != nil || previous != r { self.tableView.reloadData() }
+            if let announced {
+                if announced.moveFocus { self.focusSummaryRow() } else {
                     UIAccessibility.post(notification: .announcement, argument: BookSearchWording.librarySummary(r))
                 }
+                announced.completion?()
             }
-            completion?()
+            if !announce { completion?() }
         }
     }
 

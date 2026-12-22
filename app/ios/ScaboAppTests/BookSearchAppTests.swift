@@ -52,7 +52,7 @@ final class BookSearchAppTests: XCTestCase {
     }
 
     private func window(with view: UIView) -> UIWindow {
-        let w = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        let w = sceneWindow(width: 393, height: 852)
         view.frame = w.bounds
         w.addSubview(view)
         w.makeKeyAndVisible()
@@ -225,7 +225,7 @@ final class BookSearchAppTests: XCTestCase {
     func test_reader_keyCommands_withAWindowOnTop() {
         let segs = book()
         let vc = ContinuousReadingViewController(content: content(segs), documentId: "", signalPlayer: SilentSearchSignals())
-        let w = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        let w = sceneWindow(width: 393, height: 852)
         w.rootViewController = vc
         w.makeKeyAndVisible()
         defer { w.isHidden = true }
@@ -281,7 +281,7 @@ final class BookSearchAppTests: XCTestCase {
                 bar.setQuickControls(visible: true, canNavigate: true)
                 bar.setPageIndicator(visualizationCurrent: 0, visualizationTotal: 0, originalCurrent: 412, originalTotal: 1559,
                                      showOriginal: true)
-                let window = UIWindow(frame: host.frame)
+                let window = sceneWindow(host.frame)
                 window.addSubview(host)
                 window.isHidden = false
                 for _ in 0..<3 { host.setNeedsLayout(); host.layoutIfNeeded() }
@@ -346,7 +346,7 @@ final class BookSearchAppTests: XCTestCase {
     func test_window_choosingAResult_hasOneExit_withThatResult() {
         let session = BookSearchSession(segments: book())
         var chosen: [BookSearchHit] = []
-        let vc = BookSearchViewController.makeForTesting(session: session) { chosen.append($0) }
+        let vc = BookSearchViewController.makeForTesting(session: session, onChoose: { chosen.append($0) })
         vc.loadViewIfNeeded()
         vc.searchField.text = "alba"
         let done = expectation(description: "ricerca")
@@ -363,7 +363,7 @@ final class BookSearchAppTests: XCTestCase {
     func test_window_wordsPassages_areSaidAndChosen() {
         let session = BookSearchSession(segments: book(), settingsProvider: { .standard })
         var chosen: [BookSearchHit] = []
-        let vc = BookSearchViewController.makeForTesting(session: session) { chosen.append($0) }
+        let vc = BookSearchViewController.makeForTesting(session: session, onChoose: { chosen.append($0) })
         vc.loadViewIfNeeded()
         vc.searchField.text = "pescatore reti mare"
         let done = expectation(description: "ricerca")
@@ -552,7 +552,7 @@ final class BookSearchAppTests: XCTestCase {
         let session = BookSearchSession(segments: book())
         session.searchNow("faro", wholeWord: false)
         let vc = BookSearchViewController.makeForTesting(session: session)
-        let w = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        let w = sceneWindow(width: 393, height: 852)
         w.rootViewController = vc
         w.makeKeyAndVisible()
         defer { w.isHidden = true }
@@ -679,7 +679,7 @@ final class BookSearchBenchTests: XCTestCase {
             let pageMap = ReadingAssembly.buildPageMap(document, content: content, doctrineContent: doctrine)
             let segs = content.pages.flatMap { $0.segments }
             autoreleasepool {
-                let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 820, height: 1180))
+                let window = sceneWindow(width: 820, height: 1180)
                 let vc = ContinuousReadingViewController(content: content, sourceName: name, documentId: "",
                                                          sourcePageCount: pageCount, showOriginalPages: true,
                                                          sourcePage: { pageMap[$0] }, doctrineContent: doctrine,
@@ -956,7 +956,7 @@ final class LibrarySearchAppTests: XCTestCase {
     private func hostedSearch() -> (SearchViewController, UIWindow) {
         let vc = SearchViewController()
         let nav = UINavigationController(rootViewController: vc)
-        let w = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        let w = sceneWindow(width: 393, height: 852)
         w.rootViewController = nav
         w.makeKeyAndVisible()
         vc.loadViewIfNeeded()
@@ -1016,6 +1016,21 @@ final class LibrarySearchAppTests: XCTestCase {
         XCTAssertNil(vc.textResult)
     }
 
+    /// Una ricerca in silenzio partita mentre ne è in corso una annunciata la sostituisce: il riassunto si deve sentire lo stesso.
+    func test_searchTab_aSilentSearch_doesNotSwallowTheAnnouncedOne() {
+        addBook("Zx libro solo", [seg("b", "BODY", "Il zxfalco vola.")])
+        let (vc, w) = hostedSearch()
+        defer { w.isHidden = true }
+        vc.searchBar.text = "zxfalco"
+        vc.searchBar(vc.searchBar, textDidChange: "zxfalco")
+        let announced = expectation(description: "la ricerca annunciata finisce"), silent = expectation(description: "e anche quella in silenzio")
+        vc.runTextSearch(announce: true) { announced.fulfill() }
+        vc.runTextSearch(announce: false) { silent.fulfill() }
+        wait(for: [announced, silent], timeout: 30)
+        XCTAssertEqual(vc.textResult?.totalCount, 1)
+        XCTAssertTrue(vc.textStatusSentence.contains("zxfalco"), vc.textStatusSentence)
+    }
+
     func test_searchTab_zeroResults_areSaidWithASuggestion_andNoDeadEnd() {
         addBook("Zx libro qualsiasi", [seg("b", "BODY", "Il fiume scorre.")])
         let (vc, w) = hostedSearch()
@@ -1038,9 +1053,8 @@ final class LibrarySearchAppTests: XCTestCase {
         // Senza animazioni: nelle prove d'unità la transizione a schermo intero non si conclude da sola.
         UIView.setAnimationsEnabled(false)
         defer { UIView.setAnimationsEnabled(true) }
-        // Una finestra della scena dell'app: senza scena la presentazione non mette la finestra a schermo.
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        let w = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        // Senza una scena la presentazione non metterebbe la finestra a schermo.
+        let w = sceneWindow(width: 393, height: 852)
         w.rootViewController = vc
         w.makeKeyAndVisible()
         defer { w.isHidden = true }
@@ -1072,7 +1086,7 @@ final class LibrarySearchAppTests: XCTestCase {
 
     func test_escape_goesToTheTopmostWindowWithCancelOrClose_neverBelow() {
         let root = UIViewController()
-        let w = ScaboWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        let w = sceneWindow(CGRect(x: 0, y: 0, width: 393, height: 852), make: { ScaboWindow(windowScene: $0) })
         w.rootViewController = root
         w.makeKeyAndVisible()
         defer { w.isHidden = true }
@@ -1118,7 +1132,7 @@ final class LibrarySearchAppTests: XCTestCase {
         let doc = service.store.addDocument(title: "Zx censimento", sourceFileName: "x.pdf", sourcePageCount: 1)
         created.append(doc.id)
         let root = UIViewController()
-        let w = ScaboWindow(frame: CGRect(x: 0, y: 0, width: 820, height: 1180))
+        let w = sceneWindow(CGRect(x: 0, y: 0, width: 820, height: 1180), make: { ScaboWindow(windowScene: $0) })
         w.rootViewController = root
         w.makeKeyAndVisible()
         defer { w.isHidden = true }
