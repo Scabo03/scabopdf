@@ -67,30 +67,45 @@ final class SplitScreenWiringTests: XCTestCase {
         XCTAssertEqual(vc.splitStateForTesting.regime, .partial)
     }
 
-    /// Usciti dall'app e tornati, chi legge scorrendo col dito ritrova le due metà com'erano. Prima tornavano all'ultimo fuoco, cioè al punto
-    /// in cui lo split si era aperto (giro «verifiche e rifiniture», 22 dicembre 2026).
-    func test_interruption_leavesBothHalvesAsTheyWere_withoutVoiceOver() throws {
-        func longHalf() -> ContinuousReadingViewController {
-            let segments = (0..<80).map {
-                ContentSegment(id: "s\($0)", role: "BODY", text: "Paragrafo \($0): la barca risale il fiume fino al mulino, scarica la farina "
-                                   + "e torna al porto; poi riparte, e la sera è di nuovo al mulino.", lengthCategory: "", acousticIntro: "")
-            }
-            return ContinuousReadingViewController(
-                content: PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count), embedded: true)
+    // MARK: Chi legge con gli occhi (giro «verifiche e rifiniture», 22 dicembre 2026)
+
+    /// Due metà di ottanta paragrafi, aperte ai punti dati, in una finestra dell'app e già comparse.
+    private func showSplit(at places: [Int]) -> [ContinuousReadingViewController] {
+        let segments = (0..<80).map {
+            ContentSegment(id: "s\($0)", role: "BODY", text: "Paragrafo \($0): la barca risale il fiume fino al mulino, scarica la farina "
+                               + "e torna al porto; poi riparte, e la sera è di nuovo al mulino.", lengthCategory: "", acousticIntro: "")
         }
-        let halves = [longHalf(), longHalf()]
-        let vc = SplitScreenViewController.makeForTesting(
-            left: halves[0], right: halves[1], split: SplitState(leftDocumentId: "a", rightDocumentId: "b"))
+        let content = PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count)
+        let halves = places.map {
+            ContinuousReadingViewController(content: content, initialReadingPosition: $0, doctrineContent: content, embedded: true)
+        }
         let window = sceneWindow(width: 1194, height: 834)
-        window.rootViewController = vc
+        window.rootViewController = SplitScreenViewController.makeForTesting(
+            left: halves[0], right: halves[1], split: SplitState(leftDocumentId: "a", rightDocumentId: "b"))
         window.makeKeyAndVisible()
         window.layoutIfNeeded()
-        let texts = halves.map(\.textContainer)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))   // le comparse arrivano nel giro seguente
+        return halves
+    }
+
+    /// Lo split si apre con ogni libro al suo punto (§ 11.9). Prima si vedeva l'inizio, e la prima scorsa l'avrebbe salvato al posto del
+    /// punto vero. Lo stesso tornando alla Lettura continua da un altro Layout.
+    func test_bothHalvesAreAtTheirPlace_withoutVoiceOver() {
+        let halves = showSplit(at: [30, 45])
+        XCTAssertEqual(halves.map(\.textContainer.topVisibleElementIndexForTesting), [30, 45], "all'apertura")
+        halves[1].switchLayoutForTesting(to: .doctrine)
+        XCTAssertEqual(halves[1].textContainer.topVisibleElementIndexForTesting, 0, "la Dottrina inline comincia dall'inizio")
+        halves[1].switchLayoutForTesting(to: .continuous)
+        XCTAssertEqual(halves.map(\.textContainer.topVisibleElementIndexForTesting), [30, 45], "di nuovo in Lettura continua")
+    }
+
+    /// Usciti dall'app e tornati, le due metà sono com'erano. Prima tornavano all'ultimo fuoco, cioè al punto in cui lo split si era aperto.
+    func test_interruption_leavesBothHalvesAsTheyWere_withoutVoiceOver() {
+        let texts = showSplit(at: [5, 5]).map(\.textContainer)
         let collections = texts.map { text in text.subviews.compactMap { $0 as? UICollectionView }[0] }
-        for (text, collection) in zip(texts, collections) {
-            text.goToElement(atIndex: 5, focus: false)
-            collection.setContentOffset(CGPoint(x: 0, y: collection === collections[0] ? 1234 : 777), animated: false)
-            text.layoutIfNeeded()
+        for (i, y) in [1234.0, 777.0].enumerated() {
+            collections[i].setContentOffset(CGPoint(x: 0, y: y), animated: false)
+            texts[i].layoutIfNeeded()
         }
         XCTAssertEqual(collections.map(\.contentOffset.y), [1234, 777])
         NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)

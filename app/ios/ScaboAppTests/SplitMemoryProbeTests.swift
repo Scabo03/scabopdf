@@ -109,7 +109,7 @@ final class SplitMemoryProbeTests: XCTestCase {
                 // Base nota (.large) e posizione a METÀ, come il collaudo del maintainer.
                 view.setTextSizeCategoryForTesting(.large)
                 view.layoutIfNeeded()
-                view.presetReadingPosition(toIndex: count / 2)
+                view.goToElement(atIndex: count / 2, focus: false)   // ci si è davvero: senza VoiceOver conta ciò che si vede
                 footBefore = footprintMB()
 
                 // Ri-misura LIVE (cronometro monotono): ingrandisci di 2 passi, poi rimpicciolisci.

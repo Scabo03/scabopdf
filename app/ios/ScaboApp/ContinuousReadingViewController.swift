@@ -588,6 +588,9 @@ final class ContinuousReadingViewController: UIViewController {
             signalPlayer.play(.mode1)
             restoreReadingPositionIfNeeded()
             openPendingLibrarySearchIfAny()
+        } else if !UIAccessibility.isVoiceOverRunning {
+            // Chi legge con gli occhi vedeva la metà all'inizio del libro, e scorrendo da lì perdeva il punto (22 dicembre 2026).
+            restoreReadingPositionIfNeeded()
         }
         updatePageIndicator()
     }
@@ -650,8 +653,9 @@ final class ContinuousReadingViewController: UIViewController {
         activateTextContainer(restoreFocus: false)
         // Embedded (§ 11): il fuoco lo governa il padre split (fuoco unico sui 6 container); non
         // rubarlo qui al cambio Layout della singola metà. Ripristino per INDICE (celle riciclanti):
-        // `goToElement` scrolla e materializza la cella prima di posarvi il fuoco.
-        if !embedded {
+        // `goToElement` scrolla e materializza la cella prima di posarvi il fuoco. Senza VoiceOver non c'è fuoco: si scorre soltanto,
+        // anche nella metà.
+        if !embedded || !UIAccessibility.isVoiceOverRunning {
             readingView.goToElement(atIndex: focusIndex, focus: true)
         }
     }
