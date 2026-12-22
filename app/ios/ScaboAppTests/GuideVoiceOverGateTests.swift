@@ -3,9 +3,12 @@
 //  ScaboAppTests — il CANCELLO DI VOICEOVER della guida (decisione 47; giro «la guida ha la precedenza su VoiceOver», 15 dicembre
 //  2026), provato con un VoiceOver finto e un orologio finto: quando la guida zittisce VoiceOver, quanto gli lascia dire, che
 //  cosa fa un gesto nuovo della persona a ogni momento. La guida intera con una persona a caso sta in `GuideVoiceOverPlayTests`;
-//  il comportamento di VoiceOver vero lo misurano le prove d'interfaccia (`GuideVoiceOverUITests`).
+//  il comportamento di VoiceOver vero lo misurano le prove d'interfaccia (`GuideVoiceOverUITests`). In fondo, ciò che la guida rimette
+//  a posto quando finisce (`GuideFinalChoicesTests`).
 //
 
+import ScaboChain
+import ScaboCore
 import ScaboGuide
 import UIKit
 import XCTest
@@ -1571,5 +1574,29 @@ final class GuideVoiceOverGateTests: XCTestCase {
         XCTAssertEqual(ended, inner.played.map { "\($0) true" })
         XCTAssertEqual(skipped, 1)
         XCTAssertEqual(outcome, [false, true, true], "lo scrub nominato in una frase non detta non conta come nominato")
+    }
+}
+
+/// Le scelte alla fine della guida, sulle preferenze vere dell'app che ospita le prove (alla fine tornano com'erano).
+@MainActor
+final class GuideFinalChoicesTests: XCTestCase {
+
+    /// Chi leggeva a +1 e con la guida ha provato fino a +3: uscendo ritrova +1, se non sceglie di tenere la dimensione nuova. Se dopo la
+    /// guida l'ha cambiata da sé, resta la sua.
+    func testTheTextSize_goesBackToWhatItWas() {
+        let prefs = LibraryService.shared.prefs
+        let keys = [PreferenceKeys.readingTextSizeOffset, GuideCoordinator.Keys.completed]
+        let before = keys.map { prefs.getItem($0) ?? "" }
+        defer { for (key, value) in zip(keys, before) { prefs.setItem(key, value) } }
+
+        let snapshot = GuideSnapshot(values: ["dimensioneTesto": "1", "dimensioneGuida": "3"])
+        func size(leaving now: Int, _ choices: GuideFinalChoices) -> Int {
+            setStoredReadingTextSizeOffset(prefs, now)
+            GuideCoordinator.shared.applyFinalChoices(choices, snapshot: snapshot)
+            return getStoredReadingTextSizeOffset(prefs)
+        }
+        XCTAssertEqual(size(leaving: 3, .restoreAll), 1, "torna com'era")
+        XCTAssertEqual(size(leaving: 3, GuideFinalChoices(keepDocument: false, keepTextSize: true)), 3, "scelta di tenerla")
+        XCTAssertEqual(size(leaving: 2, .restoreAll), 2, "cambiata da chi legge dopo la guida")
     }
 }

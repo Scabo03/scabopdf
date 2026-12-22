@@ -77,7 +77,8 @@ final class VisualResourceUITests: XCTestCase {
                 return true  // raccolto qui: il confronto con la vista di controllo decide
             }
         } catch {
-            issues["errore dell'audit: \(error)", default: 0] += 1
+            // Non fra i rilievi: se capitasse a tutte e due le letture il confronto lo toglierebbe.
+            XCTFail("audit non eseguito: \(error)")
         }
         return issues
     }

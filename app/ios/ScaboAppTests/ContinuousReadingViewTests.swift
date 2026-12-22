@@ -342,13 +342,16 @@ final class ContinuousReadingViewTests: XCTestCase {
         view.setTextSizeCategoryForTesting(.extraSmall)   // fondo scala
         XCTAssertFalse(view.canDecreaseTextSize)
         XCTAssertTrue(view.canIncreaseTextSize)
-        XCTAssertEqual(view.changeTextSize(by: -1), view.textSizeOffset,
-                       "al minimo un ulteriore -1 non cambia nulla")
+        let smallest = view.textSizeOffset
+        XCTAssertEqual(view.changeTextSize(by: -1), smallest, "al minimo un ulteriore -1 non cambia nulla")
         XCTAssertFalse(view.canDecreaseTextSize)
 
         view.setTextSizeCategoryForTesting(.accessibilityExtraExtraExtraLarge)  // AX5, cima scala
         XCTAssertFalse(view.canIncreaseTextSize)
         XCTAssertTrue(view.canDecreaseTextSize)
+        let largest = view.textSizeOffset
+        XCTAssertEqual(view.changeTextSize(by: +1), largest, "al massimo un ulteriore +1 non cambia nulla")
+        XCTAssertFalse(view.canIncreaseTextSize)
     }
 
     /// Criterio del gate: a OGNI dimensione (piccolissima → AX5) e per OGNI ruolo, l'altezza misurata

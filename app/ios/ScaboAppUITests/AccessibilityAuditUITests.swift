@@ -29,14 +29,13 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.launchArguments += ["-uiTestFreshStart"]
         app.launch()
 
-        // 1. Schermata di scelta tema alla prima apertura (accessibile PRIMA di ogni config).
-        audit(app, screen: "Prima apertura (scelta tema)")
-
-        // Procedi verso l'app scegliendo un tema (o saltando se il chooser non c'è).
+        // 1. Schermata di scelta tema alla prima apertura (accessibile PRIMA di ogni config). Si guarda che sia lei prima dell'audit:
+        // senza, l'audit «Prima apertura» era un altro audit della Home, e passava.
         let followSystem = app.staticTexts["Segui il sistema"].firstMatch
-        if followSystem.waitForExistence(timeout: 3) {
+        if followSystem.waitForExistence(timeout: 15) {
+            audit(app, screen: "Prima apertura (scelta tema)")
             followSystem.tap()
-        }
+        } else { XCTFail("alla prima apertura la scelta del tema non compare") }
 
         // 2. Home (Recenti / Spazi).
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 15), "la Home compare")
@@ -53,13 +52,14 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertTrue(app.waitForScreen("Impostazioni"))
         audit(app, screen: "Impostazioni")
 
-        // 5. Pannello «Comandi da tastiera» dentro Impostazioni (se presente).
+        // 5. Pannello «Comandi da tastiera» dentro Impostazioni.
         let keyboardRow = app.cells.staticTexts["Comandi da tastiera"].firstMatch
-        if keyboardRow.waitForExistence(timeout: 2) {
+        if keyboardRow.waitForExistence(timeout: 5) {
             keyboardRow.tap()
+            XCTAssertTrue(app.waitForScreen("Comandi da tastiera"))
             audit(app, screen: "Comandi da tastiera")
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-        }
+            app.backButton.tap()
+        } else { XCTFail("riga «Comandi da tastiera» assente") }
 
         // 6. La sezione «Ricerca» delle Impostazioni (giro «scansioni, ricerca e build», 2026-11-28): la riga «Come cerca ScaboPDF»
         // apre la schermata con la frase in cima e le otto domande.
@@ -104,7 +104,8 @@ final class AccessibilityAuditUITests: XCTestCase {
                 return false  // non sopprimere: ogni altro problema è un fallimento reale
             }
         } catch {
-            // `performAccessibilityAudit` lancia già; l'handler ha raccolto i dettagli.
+            // Coi rilievi già nel resoconto lo dice lui; se è vuoto l'audit non è stato eseguito: nessuno ha guardato la schermata.
+            if report.isEmpty { XCTFail("Audit su «\(screen)» non eseguito: \(error)") }
         }
         XCTAssertTrue(
             report.isEmpty,
