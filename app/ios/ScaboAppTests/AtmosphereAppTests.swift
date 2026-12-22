@@ -26,10 +26,18 @@ final class AtmosphereAppTests: XCTestCase {
         try await super.tearDown()
     }
 
-    private func window(_ size: CGSize = CGSize(width: 834, height: 1194), prefs: KeyValueStore, root: UIViewController? = nil) -> UIWindow {
+    /// `contrast`: come se nel sistema fosse acceso Aumenta contrasto. L'app lo chiede al sistema, che nelle prove non si può cambiare: qui si
+    /// mette sulla finestra l'aspetto che ne risulta, coi tratti che il sistema darebbe.
+    private func window(_ size: CGSize = CGSize(width: 834, height: 1194), prefs: KeyValueStore, contrast: Bool = false,
+                        root: UIViewController? = nil) -> UIWindow {
         let w = UIWindow(frame: CGRect(origin: .zero, size: size))
         w.traitOverrides.preferredContentSizeCategory = .large   // qualunque cosa abbia il simulatore
         ReadingAppearance.applyToWindow(w, prefs: prefs)
+        if contrast {
+            w.traitOverrides.accessibilityContrast = .high
+            w.traitOverrides[ScaboAppearanceTrait.self] = resolvedAppearance(
+                prefs, traits: SystemAppearanceTraits(isDark: w.traitCollection.userInterfaceStyle == .dark, increaseContrast: true))
+        }
         w.rootViewController = root ?? UIViewController()
         w.isHidden = false
         w.layoutIfNeeded()
@@ -83,12 +91,16 @@ final class AtmosphereAppTests: XCTestCase {
 
     // MARK: - I pulsanti
 
-    /// Le scelte dell'aspetto, una per una: «Segui il sistema» e i quattro temi, in ogni atmosfera e coi due stili dei pulsanti.
-    private func everyLook() -> [(name: String, prefs: KeyValueStore)] {
+    /// Le scelte dell'aspetto, una per una: «Segui il sistema» e i quattro temi, in ogni atmosfera e coi due stili dei pulsanti, senza e con
+    /// Aumenta contrasto. Col contrasto i toni sono altri: il difetto della barra d'avanzamento, curato il 22 dicembre 2026, c'era solo lì.
+    private func everyLook() -> [(name: String, prefs: KeyValueStore, contrast: Bool)] {
         Atmosphere.allCases.flatMap { atmosphere in
             ([nil] + ReadingPreset.allCases.map(Optional.some)).flatMap { preset in
-                ButtonFill.allCases.map { fill in
-                    (name: "\(atmosphere) \(preset.map { "\($0)" } ?? "sistema") \(fill)", prefs: store(preset, nil, fill, atmosphere: atmosphere))
+                ButtonFill.allCases.flatMap { fill in
+                    [false, true].map { contrast in
+                        (name: "\(atmosphere) \(preset.map { "\($0)" } ?? "sistema") \(fill)\(contrast ? ", contrasto" : "")",
+                         prefs: store(preset, nil, fill, atmosphere: atmosphere), contrast: contrast)
+                    }
                 }
             }
         }
@@ -119,9 +131,10 @@ final class AtmosphereAppTests: XCTestCase {
     /// colore dell'atmosfera. La scritta è quella chiesta anche mentre si preme e da spento, quando UIKit la cambierebbe, e chi preme vede
     /// cambiare il fondo.
     func test_buttons_haveAShape_inEveryTheme() throws {
-        for (label, prefs) in everyLook() {
-            let w = window(prefs: prefs)
+        for (label, prefs, contrast) in everyLook() {
+            let w = window(prefs: prefs, contrast: contrast)
             let a = w.rootViewController!.view.traitCollection.scaboAppearance, p = a.palette
+            XCTAssertEqual(a.isReinforced, contrast, label)
             for quiet in [false, true] {
                 let button = UIButton(configuration: .plain())
                 button.configuration?.title = "Prova"
@@ -169,8 +182,8 @@ final class AtmosphereAppTests: XCTestCase {
 
     /// Una riga dei libri, mentre la si preme, cambia fondo come le altre righe: il suo pulsante, che prende il tocco, da solo non mostra niente.
     func test_libraryRow_showsThePress() throws {
-        for (label, prefs) in everyLook() {
-            let w = window(prefs: prefs)
+        for (label, prefs, contrast) in everyLook() {
+            let w = window(prefs: prefs, contrast: contrast)
             let cell = LibraryRowCell(style: .default, reuseIdentifier: nil)
             cell.configure(title: "Libro", detail: "Dettaglio", accessibilityText: "Libro", openHint: "Apre", symbolName: "doc", optionsHint: "Opzioni")
             cell.frame = CGRect(x: 0, y: 60, width: 400, height: 80)
@@ -195,8 +208,8 @@ final class AtmosphereAppTests: XCTestCase {
 
     /// La barra d'avanzamento: il fatto stacca dal da fare, e la fine della barra si vede, in ogni aspetto (il rapporto minimo delle forme).
     func test_progressBar_showsHowFarItGot() throws {
-        for (label, prefs) in everyLook() {
-            let w = window(prefs: prefs)
+        for (label, prefs, contrast) in everyLook() {
+            let w = window(prefs: prefs, contrast: contrast)
             let bar = ScaboProgressView(frame: CGRect(x: 20, y: 60, width: 200, height: 8))
             w.rootViewController!.view.addSubview(bar)
             bar.layoutIfNeeded()
@@ -213,8 +226,8 @@ final class AtmosphereAppTests: XCTestCase {
     /// Coi pulsanti pieni e col solo contorno, la voce scelta ha una forma diversa dalle altre, e l'azione secondaria dalla principale.
     func test_chosenAndSecondary_standOut_inBothStyles() throws {
         for preset in [ReadingPreset.standard, .comfort, .ipovisione, .calma] {
-            for fill in ButtonFill.allCases {
-                let w = window(prefs: store(preset, nil, fill))
+            for (fill, contrast) in ButtonFill.allCases.flatMap({ [($0, false), ($0, true)] }) {
+                let w = window(prefs: store(preset, nil, fill), contrast: contrast)
                 let p = w.rootViewController!.view.traitCollection.scaboAppearance.palette
                 func background(_ look: ScaboButtonLook, selected: Bool = false) throws -> (filled: Bool, stroke: UIColor?, width: CGFloat, ink: UIColor?) {
                     let button = UIButton(configuration: .plain())
@@ -227,7 +240,7 @@ final class AtmosphereAppTests: XCTestCase {
                     let c = try XCTUnwrap(button.configuration)
                     return (c.background.customView is ScaboPlateView, c.background.strokeColor, c.background.strokeWidth, c.baseForegroundColor)
                 }
-                let label = "\(preset) \(fill)"
+                let label = "\(preset) \(fill)\(contrast ? ", contrasto" : "")"
                 for chosen in [try background(ScaboButtonLook(selectable: true), selected: true), try background(ScaboButtonLook(selectable: true, chosen: true))] {
                     XCTAssertTrue(chosen.filled, "\(label): lo scelto è pieno")
                     XCTAssertEqual(chosen.ink, UIColor.fromHex(p.onFill), label)
