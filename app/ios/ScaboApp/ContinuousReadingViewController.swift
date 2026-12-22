@@ -362,6 +362,18 @@ final class ContinuousReadingViewController: UIViewController {
                   index > 0 else { return }
             self.stickyReadingPosition = index
         }
+        // Chi legge con gli occhi non ha un fuoco: la posizione da ricordare (§ 2.5) è dove si ferma. Prima si ricordava solo il
+        // fuoco, e il suo libro si riapriva all'inizio (giro «verifiche e rifiniture», 22 dicembre 2026). Con VoiceOver acceso la
+        // posizione è quella del suo cursore, e qui non si tocca.
+        readingView.onReadingPointReached = { [weak self] index in
+            guard let self else { return }
+            self.updatePageIndicator()
+            guard !UIAccessibility.isVoiceOverRunning, !self.isProtectingReadingPosition,
+                  self.currentLayout == .continuous else { return }
+            self.continuousPosition = index
+            if index > 0 { self.stickyReadingPosition = index }   // come qui sopra
+            self.onPositionChanged?(index)
+        }
         // Ricalcolo dell'impaginazione visiva (rotazione, Dynamic Type) → aggiorna il totale pagine.
         readingView.onPaginationChanged = { [weak self] in self?.updatePageIndicator() }
         // Selettore di Layout (§ 3.4): Dottrina Inline disponibile solo se il documento ha note

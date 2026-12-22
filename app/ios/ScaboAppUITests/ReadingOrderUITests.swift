@@ -15,6 +15,7 @@
 //  crea tre libri, due workspace (il primo con una cartella) e un segnalibro con un tag: nomi inventati.
 //
 
+import Vision
 import XCTest
 
 final class ReadingOrderUITests: XCTestCase {
@@ -189,6 +190,79 @@ final class ReadingOrderUITests: XCTestCase {
         case .textField: return "textField"
         default: return "type\(t.rawValue)"
         }
+    }
+
+    // MARK: - Il numero di pagina segue lo scorrimento (giro «verifiche e rifiniture», 22 dicembre 2026)
+
+    /// Scorrendo col dito, avanti e indietro, la pagina scritta in alto è a ogni passo quella del primo paragrafo sullo schermo; e il libro
+    /// chiuso e riaperto riparte dal punto a cui si era arrivati. Nel libro di prova ogni paragrafo comincia dicendo la sua pagina.
+    func testThePageNumberFollowsTheScroll_andTheBookReopensThere() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedPagedBook", XCUIApplication.reportsKeysArgument]
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
+        let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Libro di molte pagine")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 15), "il libro è nella Home")
+        book.tap()
+        XCTAssertEqual(try settledTopPage(app), 1, "il libro si apre all'inizio")
+        XCTAssertEqual(try writtenPage(app), 1, "e in alto c'è scritto che si è a pagina 1")
+
+        var last = 1
+        for step in 1...8 {
+            let forward = step != 5 && step != 6   // due passi indietro in mezzo
+            if forward { app.swipeUp() } else { app.swipeDown() }
+            let top = try settledTopPage(app), written = try writtenPage(app)
+            print("passo \(step): in alto \(written), primo paragrafo sullo schermo a pagina \(top)")
+            XCTAssertEqual(written, top, "passo \(step): la pagina scritta è quella del primo paragrafo sullo schermo")
+            last = top
+        }
+        XCTAssertGreaterThan(last, 5, "si è andati avanti nel libro")
+
+        // Chiuso e riaperto: la lettura riparte da lì (il paragrafo in cima può essere il seguente, se il primo era tagliato).
+        app.pressEscape()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 15), "si torna alla Home")
+        book.tap()
+        let reopened = try settledTopPage(app)
+        print("riaperto: primo paragrafo sullo schermo a pagina \(reopened); prima era \(last)")
+        XCTAssertTrue((last...(last + 1)).contains(reopened), "riaperto a pagina \(reopened), si era a pagina \(last)")
+    }
+
+    /// La pagina scritta in alto, letta dalla fotografia dello schermo: mentre si legge, la barra dei comandi non è fra gli elementi
+    /// d'accessibilità (i due contenitori separati, LAYER2 § 2.3), quindi il suo testo non si può cercare.
+    private func writtenPage(_ app: XCUIApplication) throws -> Int {
+        let photo = try XCTUnwrap(app.screenshot().image.cgImage, "la fotografia dello schermo")
+        let scale = CGFloat(photo.width) / app.frame.width
+        let height = app.collectionViews.firstMatch.frame.minY * scale
+        var words: [String] = []
+        // Il numero sta a destra: prima quel pezzo da solo, che si riconosce meglio, poi tutta la barra (sull'iPhone va a capo).
+        for x in [0.8, 0.5, 0] {
+            let part = CGRect(x: CGFloat(photo.width) * x, y: 0, width: CGFloat(photo.width) * (1 - x), height: height)
+            let request = VNRecognizeTextRequest()
+            request.usesLanguageCorrection = false
+            try VNImageRequestHandler(cgImage: XCTUnwrap(photo.cropping(to: part))).perform([request])
+            let found = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+            if let page = found.lazy.compactMap({ $0.firstMatch(of: /([0-9]+) di 60/).flatMap { Int($0.1) } }).first { return page }
+            words += found
+        }
+        return try XCTUnwrap(nil, "in alto non c'è «N di 60»: \(words)")
+    }
+
+    /// La pagina del primo paragrafo sullo schermo (sotto la barra), quando lo scorrimento si è fermato.
+    private func settledTopPage(_ app: XCUIApplication) throws -> Int {
+        let text = app.collectionViews.firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 30), "il testo del libro")
+        var before: (page: Int, y: CGFloat)?
+        for _ in 0..<20 {
+            let rows = try text.snapshot().children.compactMap { row -> (page: Int, y: CGFloat)? in
+                guard row.label.hasPrefix("Pagina "), row.frame.maxY > text.frame.minY + 2 else { return nil }
+                return Int(row.label.split(separator: " ")[1].dropLast()).map { ($0, row.frame.minY) }
+            }
+            let now = rows.min { $0.y < $1.y }
+            if let now, let before, now == before { return now.page }
+            before = now
+            usleep(200_000)
+        }
+        return try XCTUnwrap(before?.page, "nessun paragrafo sullo schermo")
     }
 
     // MARK: - Il testo dentro lo schermo (giro «la guida, chiusura e test esterno», 19 dicembre 2026)

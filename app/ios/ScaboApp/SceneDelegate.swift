@@ -48,6 +48,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             || CommandLine.arguments.contains("-uiTestSeedHomeOrder")
             || CommandLine.arguments.contains("-uiTestSeedKeyboardBooks")
             || CommandLine.arguments.contains("-uiTestSeedLongParagraphs")
+            || CommandLine.arguments.contains("-uiTestSeedPagedBook")
             || UITestSeeding.macReadingSeeds.contains(where: CommandLine.arguments.contains) {
             setStoredFirstOpenCompleted(prefs, true)
             resetAppearanceAxes(prefs)                  // decorazioni, pulsanti e luminosità di partenza

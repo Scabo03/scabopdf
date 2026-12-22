@@ -164,6 +164,8 @@ final class SegmentCell: UICollectionViewCell {
     /// Inset orizzontali dello stack, mutabili per cappare la misura (preset Comfort, design § 4.3).
     private var stackLeading: NSLayoutConstraint!
     private var stackTrailing: NSLayoutConstraint!
+    /// Il margine sopra e sotto il testo.
+    static let verticalPadding: CGFloat = 8
     /// Barra d'accento del ruolo apparato: il secondo segnale NON cromatico
     /// («mai-solo-colore», design § 3.1). Conta la sua PRESENZA/posizione (una barra a
     /// contrasto di luminanza al lato del testo), non solo la tinta.
@@ -195,8 +197,8 @@ final class SegmentCell: UICollectionViewCell {
         stackLeading = stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20)
         stackTrailing = stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
-            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
+            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: Self.verticalPadding),
+            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -Self.verticalPadding),
             stackLeading, stackTrailing,
         ])
 
@@ -476,6 +478,9 @@ final class ContinuousReadingView: UIView {
     /// Paging GUIDATO DALL'UTENTE (scroll manuale): indice del primo elemento visibile raggiunto.
     var onUserScroll: ((Int) -> Void)?
 
+    /// Lo scorrimento di chi legge si è fermato (dito, spazio, tocco in cima allo schermo): indice del primo elemento sullo schermo.
+    var onReadingPointReached: ((Int) -> Void)?
+
     /// Fornitore della pagina del file originale per id-segmento (= `sourcePage` del controller). Guida
     /// gli stacchi visivi di pagina (Opzione A). `nil` → nessuno stacco (test / documenti senza pagine).
     var pageProvider: ((String) -> Int?)?
@@ -658,26 +663,42 @@ final class ContinuousReadingView: UIView {
         updateReadingGuide()
     }
 
+    // MARK: Che cosa si vede, e da dove si riparte
+
+    /// Il primo elemento di cui si vede il testo. Decide la cornice, non `indexPathsForVisibleItems` da sola: nell'app che gira UIKit ci
+    /// tiene per un po' anche le celle già uscite dallo schermo, e il «primo visibile» restava indietro di pagine. Chi scorreva col dito
+    /// vedeva in alto un numero di pagina vecchio, ritrovava il libro più indietro di dove l'aveva lasciato, e cambiando la dimensione del
+    /// testo tornava indietro (giro «verifiche e rifiniture», 22 dicembre 2026).
+    private var firstElementOnScreen: Int? {
+        collectionView.indexPathsForVisibleItems.map(\.item).filter(isTextOnScreen).min()
+    }
+
+    /// Vero se si vede il testo dell'elemento: il solo margine non conta.
+    private func isTextOnScreen(_ index: Int) -> Bool {
+        guard collectionView.bounds.height > 0, let frame = collectionView.collectionViewLayout
+            .layoutAttributesForItem(at: IndexPath(item: index, section: 0))?.frame else { return false }
+        return frame.insetBy(dx: 0, dy: SegmentCell.verticalPadding).intersects(collectionView.bounds)
+    }
+
+    /// L'elemento in lettura, finché vale: con VoiceOver sempre (il suo cursore c'è sempre, anche mentre la pagina scorre per raggiungere
+    /// l'elemento dopo); senza, finché se ne vede il testo, perché chi scorre col dito lo lascia indietro.
+    private var elementInReading: Int? {
+        guard let i = lastFocusedIndex, i < segments.count, UIAccessibility.isVoiceOverRunning || isTextOnScreen(i) else { return nil }
+        return i
+    }
+
     // MARK: Guida di lettura
 
     /// Come la guida di lettura rende un elemento: com'è di solito, quello in lettura (evidenziato), o uno degli altri (attenuato).
     enum ReadingGuideMark { case none, current, other }
 
-    /// L'elemento che la guida evidenzia adesso: quello in lettura, finché è in vista. `nil` = niente si evidenzia e niente si attenua.
-    /// È la regola del Mac (`VistaLettura.attenua`): chi legge con gli occhi, senza VoiceOver, all'apertura non ha ancora un elemento in
-    /// lettura, e scorrendo col dito lo lascia indietro; lì il testo è pieno. Prima la guida attenuava tutto (giro «verifiche e rifiniture»,
-    /// 22 dicembre 2026).
+    /// L'elemento che la guida evidenzia adesso: quello in lettura, finché vale (`elementInReading`). `nil` = niente si evidenzia e niente
+    /// si attenua. È la regola del Mac (`VistaLettura.attenua`): chi legge con gli occhi, senza VoiceOver, all'apertura non ha ancora un
+    /// elemento in lettura, e scorrendo col dito lo lascia indietro; lì il testo è pieno. Prima la guida attenuava tutto (giro «verifiche
+    /// e rifiniture», 22 dicembre 2026).
     private(set) var guidedIndex: Int?
 
-    private func currentGuidedIndex() -> Int? {
-        guard readingStyle?.readingGuide == true, let i = lastFocusedIndex, i < segments.count else { return nil }
-        // Con VoiceOver il cursore c'è sempre: la pagina che scorre per raggiungere l'elemento dopo non deve far balenare il testo.
-        if UIAccessibility.isVoiceOverRunning { return i }
-        guard collectionView.bounds.height > 0,
-              let frame = collectionView.collectionViewLayout.layoutAttributesForItem(at: IndexPath(item: i, section: 0))?.frame,
-              frame.insetBy(dx: 0, dy: 1).intersects(collectionView.bounds) else { return nil }
-        return i
-    }
+    private func currentGuidedIndex() -> Int? { readingStyle?.readingGuide == true ? elementInReading : nil }
 
     /// Da chiamare quando può essere cambiato l'elemento in lettura o ciò che è in vista. Rifà le celle visibili solo se serve.
     private func updateReadingGuide() {
@@ -1075,7 +1096,7 @@ final class ContinuousReadingView: UIView {
     @discardableResult
     func goToAdjacentSearchResult(forward: Bool) -> Int? {
         guard let r = searchResult else { return nil }
-        let current = lastFocusedIndex ?? ((collectionView.indexPathsForVisibleItems.map(\.item).min() ?? 0) - 1)
+        let current = lastFocusedIndex ?? ((firstElementOnScreen ?? 0) - 1)
         guard let target = r.adjacentStop(from: current, forward: forward, lastStop: lastSearchStop) else { return nil }
         lastSearchStop = target
         onSearchStop?()
@@ -1090,7 +1111,7 @@ final class ContinuousReadingView: UIView {
             let current: Int
             if let cell = predicate.currentItem.targetElement as? SegmentCell { current = cell.readingIndex }
             else if let idx = self.lastFocusedIndex { current = idx }
-            else { current = (self.collectionView.indexPathsForVisibleItems.map(\.item).min() ?? 0) - 1 }
+            else { current = (self.firstElementOnScreen ?? 0) - 1 }
             guard let t = r.adjacentStop(from: current, forward: predicate.searchDirection == .next,
                                          lastStop: self.lastSearchStop) else { return nil }
             self.lastSearchStop = t
@@ -1131,7 +1152,7 @@ final class ContinuousReadingView: UIView {
             let current: Int
             if let cell = predicate.currentItem.targetElement as? SegmentCell { current = cell.readingIndex }
             else if let idx = self.lastFocusedIndex { current = idx }
-            else { current = (self.collectionView.indexPathsForVisibleItems.map(\.item).min() ?? 0) - 1 }
+            else { current = (self.firstElementOnScreen ?? 0) - 1 }
             guard let t = self.nextVisualIndex(from: current, kind: kind, forward: predicate.searchDirection == .next) else { return nil }
             let ip = IndexPath(item: t, section: 0)
             self.collectionView.scrollToItem(at: ip, at: .top, animated: false)
@@ -1175,7 +1196,7 @@ final class ContinuousReadingView: UIView {
         } else if let idx = lastFocusedIndex {
             current = idx
         } else {
-            current = (collectionView.indexPathsForVisibleItems.map(\.item).min() ?? 0) - 1
+            current = (firstElementOnScreen ?? 0) - 1
         }
 
         let forward = predicate.searchDirection == .next
@@ -1215,17 +1236,16 @@ final class ContinuousReadingView: UIView {
             + collectionView.adjustedContentInset.bottom)
         let y = min(max(minY, collectionView.contentOffset.y + delta), maxY)
         collectionView.setContentOffset(CGPoint(x: 0, y: y), animated: false)
-        if let top = collectionView.indexPathsForVisibleItems.map(\.item).min() {
-            presetReadingPosition(toIndex: top)
-        }
+        collectionView.layoutIfNeeded()   // le celle della nuova schermata
+        if let top = firstElementOnScreen { presetReadingPosition(toIndex: top) }
+        readingPointReached()
     }
 
     /// Salta all'intestazione successiva/precedente (equivalente da tastiera del rotore Intestazioni).
     /// Ritorna `true` se un titolo è stato trovato e raggiunto.
     @discardableResult
     func goToAdjacentHeading(forward: Bool) -> Bool {
-        let current = lastFocusedIndex ?? (collectionView.indexPathsForVisibleItems.map(\.item).min() ?? 0)
-        guard let target = nextHeadingIndex(from: current, level: nil, forward: forward) else { return false }
+        guard let target = nextHeadingIndex(from: currentOrTopIndex, level: nil, forward: forward) else { return false }
         goToElement(atIndex: target, focus: UIAccessibility.isVoiceOverRunning)
         return true
     }
@@ -1233,25 +1253,15 @@ final class ContinuousReadingView: UIView {
     /// L'indice dell'elemento che ORIENTA l'utente in questo istante — quello di cui l'indicatore
     /// deve dichiarare la pagina.
     ///
-    /// È l'elemento a FUOCO quando il fuoco è ancora IN VISTA — con VoiceOver è il segmento che si
-    /// sta ascoltando, e dopo un salto (segnalibro, intestazione, ripristino) è il punto raggiunto.
-    /// Altrimenti è il PRIMO VISIBILE in cima alla finestra: è il caso di chi scorre col dito, dove
-    /// il vecchio fuoco è uscito dallo schermo (senza VoiceOver non si muove affatto) e seguirlo
+    /// È l'elemento in lettura, finché vale: con VoiceOver il segmento che si sta ascoltando; senza, il punto raggiunto con
+    /// un salto (segnalibro, intestazione, ripristino), finché si vede. Altrimenti è il PRIMO SULLO SCHERMO: è il caso di
+    /// chi scorre col dito, dove il vecchio fuoco è uscito di vista (senza VoiceOver non si muove affatto) e seguirlo
     /// terrebbe il contatore congelato sulla pagina d'apertura.
-    ///
-    /// La discriminante è la VISIBILITÀ, non lo stato di VoiceOver: così la regola è la stessa per
-    /// chi ascolta e per chi guarda, e non dipende da un flag che i test non possono muovere.
-    var orientationElementIndex: Int? {
-        let visible = collectionView.indexPathsForVisibleItems.map(\.item)
-        if let focused = lastFocusedIndex, visible.contains(focused) { return focused }
-        if let top = visible.min() { return top }
-        return lastFocusedIndex
-    }
+    var orientationElementIndex: Int? { elementInReading ?? firstElementOnScreen ?? lastFocusedIndex }
 
-    /// L'indice dell'elemento "corrente" per le azioni da tastiera: l'ultimo a fuoco, o il primo visibile.
-    var currentOrTopIndex: Int {
-        lastFocusedIndex ?? (collectionView.indexPathsForVisibleItems.map(\.item).min() ?? 0)
-    }
+    /// L'elemento da cui partono i comandi da tastiera (titoli, segnalibro, strumenti) e a cui si torna cambiando la dimensione del testo:
+    /// lo stesso che orienta. Senza un documento sullo schermo, l'inizio.
+    var currentOrTopIndex: Int { orientationElementIndex ?? 0 }
 
     /// Testo del segmento all'indice dato (per costruire azioni segnalibro/strumenti da tastiera).
     func segmentText(atIndex index: Int) -> String? {
@@ -1384,8 +1394,7 @@ final class ContinuousReadingView: UIView {
 
     /// La "pagina" attualmente in vista (dal primo elemento visibile).
     var currentVisualPage: Int {
-        let top = collectionView.indexPathsForVisibleItems.map(\.item).min() ?? 0
-        return visualPageIndex(ofElementAt: top) ?? 0
+        visualPageIndex(ofElementAt: firstElementOnScreen ?? 0) ?? 0
     }
 
     /// Vero se il contenuto si estende oltre un viewport (scroll necessario).
@@ -1399,9 +1408,7 @@ final class ContinuousReadingView: UIView {
 
     /// Indice dell'elemento in cima alla porzione visibile (proxy dello SCROLL per i test di
     /// ripristino posizione: 0 = inizio file, N = scrollato alla posizione). Richiede una finestra.
-    var topVisibleElementIndexForTesting: Int? {
-        collectionView.indexPathsForVisibleItems.map(\.item).min()
-    }
+    var topVisibleElementIndexForTesting: Int? { firstElementOnScreen }
 
     /// I rotori di sistema installati sul container del testo (per i test).
     var systemRotorTypesForTesting: [UIAccessibilityCustomRotor.SystemRotorType] {
@@ -1487,7 +1494,7 @@ final class ContinuousReadingView: UIView {
             if cachedMarkerHeight <= 0 { cachedMarkerHeight = computeMarkerHeight() }
             markerH = cachedMarkerHeight
         }
-        let h = 16 + markerH + labelH  // stack top 8 + bottom 8
+        let h = 2 * SegmentCell.verticalPadding + markerH + labelH
         if index < heightCache.count { heightCache[index] = h }
         return h
     }
@@ -1573,9 +1580,7 @@ final class ContinuousReadingView: UIView {
     /// sull'elemento dov'era (posizione di lettura conservata: l'utente non è sbalzato altrove né a
     /// inizio file). L'offset di scroll è esatto perché le altezze sono MISURATE, non stimate.
     private func remeasurePreservingPosition() {
-        let anchor = lastFocusedIndex
-            ?? collectionView.indexPathsForVisibleItems.map(\.item).min()
-            ?? 0
+        let anchor = currentOrTopIndex
         cachedMarkerHeight = 0
         resetHeightCache()
         reconfigureVisibleCells()
@@ -1773,7 +1778,19 @@ extension ContinuousReadingView: UIScrollViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         updateReadingGuide()   // l'elemento in lettura è uscito di vista, o ci è tornato
         guard scrollView.isDragging || scrollView.isDecelerating else { return }
-        let top = collectionView.indexPathsForVisibleItems.map(\.item).min() ?? 0
-        onUserScroll?(top)
+        onUserScroll?(firstElementOnScreen ?? 0)
+    }
+
+    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        if !decelerate { readingPointReached() }
+    }
+
+    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { readingPointReached() }
+
+    func scrollViewDidScrollToTop(_ scrollView: UIScrollView) { readingPointReached() }
+
+    /// Chi legge con gli occhi non ha un fuoco: dove lo scorrimento si ferma è il punto di lettura.
+    fileprivate func readingPointReached() {
+        if let top = firstElementOnScreen { onReadingPointReached?(top) }
     }
 }

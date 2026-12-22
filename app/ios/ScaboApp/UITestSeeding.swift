@@ -72,6 +72,7 @@ enum UITestSeeding {
         if args.contains("-uiTestSeedHomeOrder") { seedHomeOrder(); return }
         if args.contains("-uiTestSeedKeyboardBooks") { seedKeyboardBooks(); return }
         if args.contains("-uiTestSeedLongParagraphs") { seedLongParagraphs(); return }
+        if args.contains("-uiTestSeedPagedBook") { seedPagedBook(); return }
         guard args.contains("-uiTestSeedReprocess") else { return }
         let service = LibraryService.shared
         // Libreria pulita per un test deterministico.
@@ -206,6 +207,32 @@ enum UITestSeeding {
         service.writeCache(PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count),
                            pageMap: [:], doctrineContent: nil, quickConsultTree: nil,
                            contentTarget: DEFAULT_GRANULARITY_TARGET, forDocumentId: doc.id)
+        service.store.recordProcessed(id: doc.id, systemVersion: SystemGeneration.current, appBuild: SystemGeneration.appBuild)
+        service.store.recordOpened(id: doc.id)
+    }
+
+    /// Un libro di molte pagine, con la pagina di ogni paragrafo (giro «verifiche e rifiniture», 22 dicembre 2026): la prova che il numero
+    /// di pagina in alto segue lo scorrimento. Ogni paragrafo comincia dicendo la sua pagina; testo inventato e meccanico.
+    private static func seedPagedBook() {
+        let service = LibraryService.shared
+        for d in service.store.allDocuments() {
+            service.store.deleteDocumentFromArchive(id: d.id)
+            service.deleteFiles(forDocumentId: d.id)
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("libro-di-prova.pdf")
+        try? syntheticPdf().write(to: url)
+        let doc = service.store.addDocument(title: "Libro di molte pagine", sourceFileName: "libro-di-prova.pdf", sourcePageCount: 60)
+        try? service.storePDF(from: url, forDocumentId: doc.id)
+        let segments = (1...60).flatMap { (page: Int) -> [ContentSegment] in
+            (1...4).map { k in
+                ContentSegment(id: "node_\(page)_\(k)", role: "BODY",
+                               text: "Pagina \(page), paragrafo \(k): la barca risale il fiume fino al mulino, scarica la farina e torna al porto.",
+                               lengthCategory: "", acousticIntro: "", memoryRefresh: "", sourcePage: page)
+            }
+        }
+        service.writeCache(PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count),
+                           pageMap: Dictionary(uniqueKeysWithValues: segments.map { ($0.id, $0.sourcePage ?? 1) }),
+                           doctrineContent: nil, quickConsultTree: nil, contentTarget: DEFAULT_GRANULARITY_TARGET, forDocumentId: doc.id)
         service.store.recordProcessed(id: doc.id, systemVersion: SystemGeneration.current, appBuild: SystemGeneration.appBuild)
         service.store.recordOpened(id: doc.id)
     }
