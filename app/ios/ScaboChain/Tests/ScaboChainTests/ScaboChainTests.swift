@@ -206,6 +206,21 @@ final class CatenaTests: XCTestCase {
         guard case .cancelled = out else { return XCTFail("atteso annullamento, ottenuto \(out)") }
     }
 
+    /// Annullato a lavoro avviato, dopo l'estrazione: la catena si ferma nella fase in corso e non dà nessun libro.
+    func test_annullamento_dopoLEstrazione_siFermaNellaFaseInCorso() throws {
+        let url = SyntheticPDF.smallBook(pages: 4)
+        defer { try? FileManager.default.removeItem(at: url) }
+        for fase in [ChainPhase.classification, .pagination] {
+            var fasi: [ChainPhase] = []
+            let out = ProcessingChain.run(fileURL: url, sourceName: "prova.pdf", extractor: PdfKitExtractor(),
+                                          options: ChainOptions(detectVisualResources: false),
+                                          onProgress: { fasi.append($0.phase) }, isCancelled: { fasi.contains(fase) })
+            if case .cancelled = out {} else { XCTFail("\(fase): il lavoro è arrivato in fondo") }
+            XCTAssertEqual(fasi.last, fase)
+            XCTAssertEqual(fasi.filter { $0 == fase }.count, 1, "\(fase): si ferma al primo avanzamento")
+        }
+    }
+
     func test_pdfIllegibile_prosaNonSoloErrore() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("non-un-pdf-\(UUID().uuidString).pdf")
         try Data("non è un PDF".utf8).write(to: url)
