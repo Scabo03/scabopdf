@@ -224,7 +224,7 @@ final class SchermataScansione: NSWindowController {
         spiegazione.setAccessibilityIdentifier("scansione.spiegazione")
         let domanda = NSTextField(labelWithString: ParoleScansioni.sceltaLettore)
         domanda.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
-        domanda.setAccessibilityElement(false)
+        domanda.muta()   // è già il nome del gruppo di pulsanti: si sentiva due volte (misurato, 22 dicembre 2026)
         let gruppo = NSStackView()
         gruppo.orientation = .vertical
         gruppo.alignment = .leading
@@ -236,8 +236,9 @@ final class SchermataScansione: NSWindowController {
         for l in lettori {
             let nomeVisto = l.nome.prefix(1).uppercased() + l.nome.dropFirst()
             // Decisione 40 (28 novembre 2026): con ogni lettore, la stima del tempo per le pagine da leggere di questo libro.
-            // La riga diventa più lunga: il nome sul pulsante, la descrizione con la stima sotto, a capo; VoiceOver li dice insieme sul
-            // pulsante, come prima.
+            // La riga diventa più lunga: il nome sul pulsante, la descrizione con la stima sotto, a capo. VoiceOver dice il nome sul pulsante
+            // (il titolo vince sull'etichetta) e la descrizione al passo dopo, dalla scritta, una volta sola: misurato con VoiceOver vero
+            // il 22 dicembre 2026, dalla durata delle frasi. Per questo la scritta non è muta: ammutolita, la descrizione non si sentirebbe più.
             let stima = l.secondiAPagina.map { " " + ParoleScansioni.stimaLibro(pagine: senzaTesto, secondiAPagina: $0) } ?? ""
             let descrizione = l.descrizione.prefix(1).uppercased() + l.descrizione.dropFirst() + "." + stima
             let b = NSButton(radioButtonWithTitle: nomeVisto, target: nil, action: #selector(sceltaCambiata(_:)))
