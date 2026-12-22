@@ -439,6 +439,84 @@ final class ContinuousReadingViewTests: XCTestCase {
         XCTAssertEqual(dark.colors.background, AtmospherePalettes.interface(.elettrico, .night, brightness: .balanced).page)
     }
 
+    // MARK: - 8ter. Guida di lettura: l'elemento in lettura in evidenza, gli altri attenuati
+
+    private func calmStyle(guide: Bool = true) -> ResolvedReadingStyle {
+        resolveReadingStyle(source: .appTheme, preset: .calma, spacing: .standard, accent: .standard, readingGuide: guide,
+                            traits: SystemAppearanceTraits(isDark: true))
+    }
+
+    /// Una vista in una finestra vera, con la guida accesa e abbastanza testo da scorrere.
+    private func guidedView(_ style: ResolvedReadingStyle) -> (view: ContinuousReadingView, collection: UICollectionView) {
+        let view = makeView()
+        view.setInitialReadingStyle(style)
+        view.render(manyBodySegments(80))
+        window(view, width: 393, height: 852)
+        view.layoutIfNeeded()
+        return (view, view.subviews.compactMap { $0 as? UICollectionView }[0])
+    }
+
+    /// Le celle in vista: l'opacità del testo e se il fondo è quello dell'evidenza, per indice.
+    private func look(_ view: ContinuousReadingView) -> [Int: (alpha: CGFloat, lit: Bool)] {
+        view.layoutIfNeeded()
+        let cells = view.exposedAccessibilityElements.compactMap { $0 as? SegmentCell }
+        return Dictionary(uniqueKeysWithValues: cells.map { ($0.readingIndex, ($0.textLabel.alpha, $0.contentView.backgroundColor != nil)) })
+    }
+
+    /// Chi apre un libro dall'inizio e legge con gli occhi non ha ancora un elemento in lettura: niente si attenua. Prima si attenuava tutto.
+    func test_readingGuide_withoutAnElementBeingRead_dimsNothing() {
+        let (view, _) = guidedView(calmStyle())
+        let cells = look(view)
+        XCTAssertGreaterThan(cells.count, 3)
+        for (i, c) in cells {
+            XCTAssertEqual(c.alpha, 1, "l'elemento \(i) è pieno: nessuno è in lettura")
+            XCTAssertFalse(c.lit)
+        }
+    }
+
+    /// L'evidenza segue il fuoco e i salti; chi scorre lontano trova il testo pieno, e tornando ritrova l'evidenza.
+    func test_readingGuide_followsTheElementBeingRead_whileItIsInView() {
+        let style = calmStyle()
+        let (view, collection) = guidedView(style)
+        let dim = CGFloat(style.guideDimming)
+        XCTAssertLessThan(dim, 0.95, "gli altri si vedono attenuati")
+
+        func check(_ current: Int, _ message: String, line: UInt = #line) {
+            let cells = look(view)
+            XCTAssertGreaterThan(cells.count, 3, line: line)
+            XCTAssertNotNil(cells[current], message, line: line)
+            for (i, c) in cells {
+                XCTAssertEqual(c.alpha, i == current ? 1 : dim, accuracy: 0.001, "\(message): elemento \(i)", line: line)
+                XCTAssertEqual(c.lit, i == current, "\(message): elemento \(i)", line: line)
+            }
+        }
+        view.cellDidBecomeFocused(index: 1, segment: view.currentSegments[1])
+        check(1, "il fuoco")
+        view.cellDidBecomeFocused(index: 2, segment: view.currentSegments[2])
+        check(2, "il fuoco dopo")
+        view.goToElement(atIndex: 40, focus: false)
+        check(40, "un salto")
+
+        collection.setContentOffset(CGPoint(x: 0, y: -collection.adjustedContentInset.top), animated: false)
+        for (i, c) in look(view) { XCTAssertEqual(c.alpha, 1, "chi scorre lontano legge altrove: elemento \(i) pieno") }
+        view.goToElement(atIndex: 40, focus: false)
+        check(40, "tornando")
+    }
+
+    /// Accendere e spegnere la guida dalle Impostazioni, con un elemento già in lettura.
+    func test_readingGuide_turningItOnAndOff_updatesTheVisibleCells() {
+        let off = calmStyle(guide: false), on = calmStyle()
+        let (view, _) = guidedView(off)
+        view.cellDidBecomeFocused(index: 1, segment: view.currentSegments[1])
+        XCTAssertTrue(look(view).values.allSatisfy { $0.alpha == 1 && !$0.lit }, "guida spenta")
+        view.applyReadingStyle(on)
+        let lit = look(view)
+        XCTAssertEqual(lit.filter(\.value.lit).keys.sorted(), [1], "guida accesa")
+        XCTAssertEqual(lit.filter { $0.value.alpha < 1 }.count, lit.count - 1)
+        view.applyReadingStyle(off)
+        XCTAssertTrue(look(view).values.allSatisfy { $0.alpha == 1 && !$0.lit }, "di nuovo spenta")
+    }
+
     // MARK: - 9. End-to-end da PDF sintetico: corpo E note (lette), in ordine
 
     func test_endToEnd_syntheticPdf_rendersBodyIncludingNotesInOrder() throws {

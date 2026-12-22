@@ -140,13 +140,13 @@ final class MotorAccessibilityTests: XCTestCase {
         let styleOff = resolveReadingStyle(source: .appTheme, preset: .standard, spacing: .standard,
             accent: .standard, readingGuide: false, noteVisualBox: false, traits: traits)
         ContinuousReadingView.applyRoleBoxAndGuide(bar: bar, contentView: content, textLabel: label,
-            segment: seg, style: styleOff, isReadingFocus: false)
+            segment: seg, style: styleOff, guide: .none)
         XCTAssertTrue(bar.isHidden, "senza l'opzione, la nota NON ha box")
 
         let styleOn = resolveReadingStyle(source: .appTheme, preset: .standard, spacing: .standard,
             accent: .standard, readingGuide: false, noteVisualBox: true, traits: traits)
         ContinuousReadingView.applyRoleBoxAndGuide(bar: bar, contentView: content, textLabel: label,
-            segment: seg, style: styleOn, isReadingFocus: false)
+            segment: seg, style: styleOn, guide: .none)
         XCTAssertFalse(bar.isHidden, "con l'opzione, la nota ha il box visivo")
     }
 
@@ -160,14 +160,14 @@ final class MotorAccessibilityTests: XCTestCase {
         let styleOn = resolveReadingStyle(source: .appTheme, preset: .standard, spacing: .standard,
             accent: .standard, readingGuide: false, noteVisualBox: true, traits: traits)
         ContinuousReadingView.applyRoleBoxAndGuide(bar: bar, contentView: content, textLabel: label,
-            segment: piece, style: styleOn, isReadingFocus: false)
+            segment: piece, style: styleOn, guide: .none)
         XCTAssertFalse(bar.isHidden, "con l'opzione, anche il pezzo di seguito ha il riquadro")
         XCTAssertEqual(bar.backgroundColor, ContinuousReadingView.roleBarColor(for: "NOTE", style: styleOn),
                        "stesso colore della barra del primo pezzo")
         let styleOff = resolveReadingStyle(source: .appTheme, preset: .standard, spacing: .standard,
             accent: .standard, readingGuide: false, noteVisualBox: false, traits: traits)
         ContinuousReadingView.applyRoleBoxAndGuide(bar: bar, contentView: content, textLabel: label,
-            segment: piece, style: styleOff, isReadingFocus: false)
+            segment: piece, style: styleOff, guide: .none)
         XCTAssertTrue(bar.isHidden, "senza l'opzione, nessun riquadro")
     }
 

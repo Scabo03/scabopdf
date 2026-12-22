@@ -238,7 +238,7 @@ final class SegmentCell: UICollectionViewCell {
         sizingTraits: UITraitCollection,
         style: ResolvedReadingStyle? = nil,
         horizontalInset: CGFloat = 20,
-        isReadingFocus: Bool = false
+        guide: ContinuousReadingView.ReadingGuideMark = .none
     ) {
         self.segment = segment
         self.readingIndex = index
@@ -260,7 +260,7 @@ final class SegmentCell: UICollectionViewCell {
                 for: segment, style: style, sizingTraits: sizingTraits, underlineIntervals: underlineIntervals)
             ContinuousReadingView.applyRoleBoxAndGuide(
                 bar: roleBar, contentView: contentView, textLabel: textLabel,
-                segment: segment, style: style, isReadingFocus: isReadingFocus)
+                segment: segment, style: style, guide: guide)
         } else {
             // Percorso STORICO (test senza stile applicato): resa byte-identica a prima.
             textLabel.textColor = .label
@@ -595,6 +595,7 @@ final class ContinuousReadingView: UIView {
         idToIndex = [:]
         for (i, s) in segments.enumerated() where idToIndex[s.id] == nil { idToIndex[s.id] = i }
         lastFocusedIndex = nil
+        guidedIndex = nil
         lastFocusedRole = nil
         // Le fermate della ricerca sono indici del flusso di prima: il controller le reimposta se il flusso è lo stesso.
         searchResult = nil
@@ -654,7 +655,43 @@ final class ContinuousReadingView: UIView {
     func presetReadingPosition(toIndex index: Int) {
         guard index > 0, index < segments.count else { return }
         lastFocusedIndex = index
+        updateReadingGuide()
     }
+
+    // MARK: Guida di lettura
+
+    /// Come la guida di lettura rende un elemento: com'è di solito, quello in lettura (evidenziato), o uno degli altri (attenuato).
+    enum ReadingGuideMark { case none, current, other }
+
+    /// L'elemento che la guida evidenzia adesso: quello in lettura, finché è in vista. `nil` = niente si evidenzia e niente si attenua.
+    /// È la regola del Mac (`VistaLettura.attenua`): chi legge con gli occhi, senza VoiceOver, all'apertura non ha ancora un elemento in
+    /// lettura, e scorrendo col dito lo lascia indietro; lì il testo è pieno. Prima la guida attenuava tutto (giro «verifiche e rifiniture»,
+    /// 22 dicembre 2026).
+    private(set) var guidedIndex: Int?
+
+    private func currentGuidedIndex() -> Int? {
+        guard readingStyle?.readingGuide == true, let i = lastFocusedIndex, i < segments.count else { return nil }
+        // Con VoiceOver il cursore c'è sempre: la pagina che scorre per raggiungere l'elemento dopo non deve far balenare il testo.
+        if UIAccessibility.isVoiceOverRunning { return i }
+        guard collectionView.bounds.height > 0,
+              let frame = collectionView.collectionViewLayout.layoutAttributesForItem(at: IndexPath(item: i, section: 0))?.frame,
+              frame.insetBy(dx: 0, dy: 1).intersects(collectionView.bounds) else { return nil }
+        return i
+    }
+
+    /// Da chiamare quando può essere cambiato l'elemento in lettura o ciò che è in vista. Rifà le celle visibili solo se serve.
+    private func updateReadingGuide() {
+        let now = currentGuidedIndex()
+        guard now != guidedIndex else { return }
+        guidedIndex = now
+        reconfigureVisibleCells()
+    }
+
+    private func guideMark(at index: Int) -> ReadingGuideMark {
+        guidedIndex.map { $0 == index ? .current : .other } ?? .none
+    }
+
+    // MARK: -
 
     /// Chiamata dalla cella al fuoco: aggiorna la posizione e fa scattare gli earcon (§ 10.4/§ 10.5).
     func cellDidBecomeFocused(index: Int, segment: ContentSegment) {
@@ -669,9 +706,7 @@ final class ContinuousReadingView: UIView {
         onReadingPositionChanged?(index)
         // Guida di lettura: sposta l'evidenziazione sul nuovo elemento (attenua gli altri).
         // Solo-visiva, economica (celle visibili), inerte all'ordine di lettura VoiceOver.
-        if readingStyle?.readingGuide == true, previous != index {
-            reconfigureVisibleCells()
-        }
+        updateReadingGuide()
         // I segnali li sceglie la fonte unica del parlato (ScaboCore, `ReadingSpeech.focusSignals`): l'earcon della nota
         // (taciuto con «note annunciate a voce», § 10.4) e quello d'ingresso nel blocco bibliografico, una volta sola. La
         // vista tiene lo stato del fuoco e il riproduttore.
@@ -742,6 +777,7 @@ final class ContinuousReadingView: UIView {
         // Un salto è una posizione di lettura vera, anche il primo elemento (`presetReadingPosition` salta lo 0: senza
         // VoiceOver, dopo un salto al primo elemento ⌘G ripartiva dalla posizione di prima).
         lastFocusedIndex = index
+        updateReadingGuide()   // l'evidenziazione arriva col salto: il fuoco di VoiceOver, dopo, trova già questo elemento
         if focus, UIAccessibility.isVoiceOverRunning {
             let target: Any = collectionView.cellForItem(at: ip) ?? self
             UIAccessibility.post(notification: .screenChanged, argument: target)
@@ -1258,8 +1294,10 @@ final class ContinuousReadingView: UIView {
         let bg = UIColor.fromHex(style.colors.background, fallback: .systemBackground)
         backgroundColor = bg
         collectionView.backgroundColor = bg
+        guidedIndex = currentGuidedIndex()   // la guida può essersi accesa o spenta: le celle si rifanno comunque
         if Self.geometryChanged(from: old, to: style) {
             remeasurePreservingPosition()
+            updateReadingGuide()
         } else {
             reconfigureVisibleCells()
         }
@@ -1395,7 +1433,7 @@ final class ContinuousReadingView: UIView {
             underlineIntervals: intervals, pageStart: pageStart, pageNumber: pageNumber, width: width,
             sizingTraits: textSizeTraitCollection,
             style: readingStyle, horizontalInset: horizontalInset(forWidth: width),
-            isReadingFocus: index == lastFocusedIndex)
+            guide: guideMark(at: index))
         if let highlighter = searchHighlighter {
             let ranges = highlighter(index, segment.text)
             if !ranges.isEmpty {
@@ -1486,6 +1524,7 @@ final class ContinuousReadingView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         columnWidthMayHaveChanged()
+        updateReadingGuide()   // una posizione ripresa prima che la vista avesse una misura, o una rotazione
     }
 
     /// Se la colonna ha cambiato larghezza (rotazione, split, margini della zona sicura che arrivano dopo l'apertura): nuove altezze, nuovo
@@ -1618,7 +1657,7 @@ final class ContinuousReadingView: UIView {
     /// nessun cambio d'altezza: la barra vive nell'inset, la tinta è di fondo.
     static func applyRoleBoxAndGuide(
         bar: UIView, contentView: UIView, textLabel: UILabel,
-        segment: ContentSegment, style: ResolvedReadingStyle, isReadingFocus: Bool
+        segment: ContentSegment, style: ResolvedReadingStyle, guide: ReadingGuideMark
     ) {
         let role = segment.role
         // Le NOTE ottengono un box visivo SOLO se l'utente ha scelto l'opzione «riquadro visivo per
@@ -1637,15 +1676,14 @@ final class ContinuousReadingView: UIView {
             contentView.backgroundColor = nil
         }
         // Guida di lettura: evidenzia il fuoco, attenua gli altri (NON lampeggiante, WCAG 2.2.2).
-        if style.readingGuide {
-            if isReadingFocus {
-                contentView.backgroundColor = UIColor.fromHex(style.colors.backgroundSecondary, fallback: .clear)
-                textLabel.alpha = 1.0
-            } else {
-                textLabel.alpha = CGFloat(style.guideDimming)   // la metà, o quanto basta per il contrasto minimo
-            }
-        } else {
+        switch guide {
+        case .none:
             textLabel.alpha = 1.0
+        case .current:
+            contentView.backgroundColor = UIColor.fromHex(style.colors.backgroundSecondary, fallback: .clear)
+            textLabel.alpha = 1.0
+        case .other:
+            textLabel.alpha = CGFloat(style.guideDimming)   // la metà, o quanto basta per il contrasto minimo
         }
     }
 
@@ -1733,6 +1771,7 @@ extension ContinuousReadingView: UIScrollViewDelegate {
     /// Aggiorna la posizione reale SOLO su scroll guidato dall'utente (i reset programmatici non sono
     /// `isDragging` e non falsano la posizione tracciata).
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        updateReadingGuide()   // l'elemento in lettura è uscito di vista, o ci è tornato
         guard scrollView.isDragging || scrollView.isDecelerating else { return }
         let top = collectionView.indexPathsForVisibleItems.map(\.item).min() ?? 0
         onUserScroll?(top)
