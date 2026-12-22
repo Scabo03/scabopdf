@@ -604,6 +604,67 @@ final class AtmosphereAppTests: XCTestCase {
         }
     }
 
+    /// Il fondo sobrio sotto un titolo grande (come al primo avvio) sta fermo: la zona calma in cima resta quella della barra a riposo, col
+    /// titolo aperto, quando la lista scorre e il titolo si richiude, e quando la lista si tira giù oltre la cima e la barra si stira (terza e
+    /// quarta passata di revisione). A ogni rotazione si rimisura.
+    func test_soberBackdrop_underALargeTitle_staysStill() throws {
+        final class Screen: UIViewController, UITableViewDataSource {
+            let table = ScaboTableView(frame: .zero, style: .insetGrouped)
+            var backdrop: ScreenBackdrop!
+            override func viewDidLoad() {
+                super.viewDidLoad()
+                title = "Scegli il tema"
+                table.dataSource = self
+                table.register(UITableViewCell.self, forCellReuseIdentifier: "riga")
+                table.translatesAutoresizingMaskIntoConstraints = false
+                view.addSubview(table)
+                NSLayoutConstraint.activate([
+                    table.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+                    table.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                    table.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                    table.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                ])
+                backdrop = ScreenBackdrop(owner: self, behind: table, sober: true)
+            }
+            func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { 60 }
+            func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+                let cell = tableView.dequeueReusableCell(withIdentifier: "riga", for: indexPath)
+                cell.textLabel?.text = "Riga \(indexPath.row)"
+                return cell
+            }
+        }
+        let screen = Screen()
+        let navigation = UINavigationController(rootViewController: screen)
+        navigation.navigationBar.prefersLargeTitles = true
+        let w = window(prefs: store(.standard, .full, atmosphere: .acido), root: navigation)
+        w.layoutIfNeeded()
+        func top() -> CGFloat { screen.backdrop.calmZones().first?.maxY ?? -1 }
+        func barBottom() -> CGFloat { navigation.navigationBar.convert(navigation.navigationBar.bounds, to: screen.view).maxY }
+        let atRest = top()
+        XCTAssertEqual(atRest, barBottom(), accuracy: 0.5, "a riposo la zona è la barra")
+        let rest = screen.table.contentOffset
+        func move(to y: CGFloat) {
+            screen.table.setContentOffset(CGPoint(x: 0, y: y), animated: false)
+            navigation.view.setNeedsLayout()
+            w.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        }
+        move(to: rest.y + 600)
+        XCTContext.runActivity(named: "barra dopo lo scorrimento: \(barBottom()), a riposo: \(atRest)") { _ in }
+        XCTAssertEqual(top(), atRest, accuracy: 0.5, "la lista scorre, il titolo si richiude: la zona resta")
+        move(to: rest.y - 200)
+        XCTContext.runActivity(named: "barra stirata: \(barBottom())") { _ in }
+        XCTAssertEqual(top(), atRest, accuracy: 0.5, "la lista si tira giù: la zona non si stira")
+        move(to: rest.y)
+        XCTAssertEqual(top(), atRest, accuracy: 0.5, "di nuovo a riposo: la zona di prima")
+        // La rotazione: la zona torna quella della barra nella misura nuova.
+        w.frame = CGRect(x: 0, y: 0, width: 1194, height: 834)
+        w.layoutIfNeeded()
+        move(to: screen.table.contentOffset.y)
+        XCTAssertEqual(top(), barBottom(), accuracy: 0.5, "dopo la rotazione si rimisura")
+        w.isHidden = true
+    }
+
     /// I nomi delle opzioni stanno nell'ordine dei casi di ScaboCore. (Le frasi intere, uguali a quelle di prima: `AppearanceWordingTests`.)
     func test_wording_matchesTheCases() {
         let prefs = InMemoryKeyValueStore()

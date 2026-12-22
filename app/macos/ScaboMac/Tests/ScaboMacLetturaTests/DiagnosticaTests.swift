@@ -323,12 +323,19 @@ final class DiagnosticaTests: XCTestCase {
     /// Dalla terza tappa dell'overhaul i tre comandi del pannello sono i pulsanti dell'app: per VoiceOver sono gli stessi pulsanti di sistema
     /// di prima (ruolo, descrizione del ruolo, titolo, etichetta, attivo, il modo di prendere il fuoco), con e senza le preferenze.
     func test_pannello_iPulsantiDellApp_siPresentanoComePrima() {
+        // Il pulsante di confronto sta in una finestra di comodo, mai mostrata, come i tre nella loro: `canBecomeKeyView` dipende anche dalla
+        // finestra (quarta passata di revisione). Con la navigazione da tastiera spenta sul Mac delle prove è falso per tutti e due.
+        let comodo = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 200), styleMask: [.titled], backing: .buffered, defer: true)
+        comodo.isReleasedWhenClosed = false
+        defer { comodo.close() }
         for prefs in [nil, InMemoryKeyValueStore() as KeyValueStore?] {
             let d = Diagnostica(prefs: InMemoryKeyValueStore(), cartella: cartella)
             let w = FinestraDiagnostica(diagnostica: d, prefs: prefs)
             for (b, nome) in [(w.mostraCartella, Parole.diagnosticaMostraCartella), (w.esporta, Parole.diagnosticaEsporta),
                               (w.apriLibro, Parole.diagnosticaApriLibroDiProva)] {
                 let prima = NSButton(title: nome, target: nil, action: nil)
+                comodo.contentView?.addSubview(prima)
+                defer { prima.removeFromSuperview() }
                 XCTAssertTrue(b is PulsanteScabo, nome)
                 XCTAssertEqual(b.accessibilityRole(), prima.accessibilityRole(), nome)
                 XCTAssertEqual(b.accessibilityRoleDescription(), prima.accessibilityRoleDescription(), nome)
@@ -336,8 +343,9 @@ final class DiagnosticaTests: XCTestCase {
                 XCTAssertEqual(b.accessibilityLabel() ?? "", prima.accessibilityLabel() ?? "", nome)
                 XCTAssertEqual(b.isEnabled, prima.isEnabled, nome)
                 XCTAssertEqual(b.title, nome)
-                // Il fuoco: lo stesso modo di prenderlo. (`canBecomeKeyView` no: dipende dalla finestra, che il pulsante di confronto non ha,
-                // e dalla navigazione da tastiera del Mac che fa girare le prove; terza passata di revisione.)
+                // Il fuoco: lo stesso modo di prenderlo, e Tab ci arriva come al pulsante di sistema.
+                XCTAssertNotNil(b.window, "\(nome): è nella sua finestra")
+                XCTAssertEqual(b.canBecomeKeyView, prima.canBecomeKeyView, "\(nome): Tab ci arriva come prima")
                 XCTAssertEqual(b.acceptsFirstResponder, prima.acceptsFirstResponder, nome)
                 XCTAssertEqual(b.refusesFirstResponder, prima.refusesFirstResponder, nome)
                 XCTAssertEqual(b.keyEquivalent, "", "\(nome): nessuno dei tre risponde a Invio")

@@ -44,8 +44,9 @@ final class ScreenBackdrop {
     private var isVisible = false
     /// Vero mentre il disegno è stato lasciato andare: si rifà quando la schermata ricompare.
     private var released = false
-    /// Il punto più basso raggiunto dalla barra in alto (col titolo grande aperto), per il fondo sobrio.
-    private var tallestBar: CGFloat = 0
+    /// Il punto più basso raggiunto dalla barra in alto a riposo (col titolo grande aperto), per il fondo sobrio, con la larghezza in cui è
+    /// stato misurato.
+    private var tallestBar: (width: CGFloat, bottom: CGFloat) = (0, 0)
     /// Le schermate che non sono la Home (terza tappa dell'overhaul, 22 dicembre 2026): il fondo è al più discreto, fermo e sobrio, anche
     /// quando la persona ha scelto le decorazioni piene; con «Nessuna» resta nessuna.
     private let sober: Bool
@@ -138,12 +139,15 @@ final class ScreenBackdrop {
         if let navigation = owner.navigationController {
             let bar = navigation.navigationBar
             var bottom = bar.isHidden ? space.safeAreaInsets.top : bar.convert(bar.bounds, to: space).maxY
-            // Sul fondo sobrio la zona della barra resta la più alta vista (col titolo grande aperto): scorrendo, il titolo si richiude e la barra
-            // si abbassa, e il disegno, che deve stare fermo, salterebbe in su (terza passata di revisione). Una barra più bassa per una
-            // rotazione lascia solo un po' più di zona calma.
-            if sober {
-                tallestBar = max(tallestBar, bottom)
-                bottom = tallestBar
+            // Sul fondo sobrio, dove il titolo grande c'è davvero (il primo avvio; nelle pile delle schede è spento), la zona della barra resta
+            // la più alta vista a riposo: scorrendo il titolo si richiude e la barra si abbassa, e il disegno, che deve stare fermo, salterebbe
+            // in su (terza passata di revisione). Non conta la barra stirata quando la lista si tira giù oltre la cima, e a ogni rotazione si
+            // rimisura (quarta passata).
+            if sober, !bar.isHidden, bar.prefersLargeTitles, owner.navigationItem.largeTitleDisplayMode != .never {
+                if tallestBar.width != space.bounds.width { tallestBar = (space.bounds.width, 0) }
+                let atRest = scroll.map { $0.contentOffset.y >= -$0.adjustedContentInset.top - 0.5 } ?? true
+                if atRest { tallestBar.bottom = max(tallestBar.bottom, bottom) }
+                if tallestBar.bottom > 0 { bottom = tallestBar.bottom }
             }
             zones.append(CGRect(x: 0, y: 0, width: space.bounds.width, height: max(0, bottom)))
             if let band = (navigation as? TabStackNavigationController)?.titleBand, !band.isHidden {
