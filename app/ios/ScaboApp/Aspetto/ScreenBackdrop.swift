@@ -44,9 +44,11 @@ final class ScreenBackdrop {
     private var isVisible = false
     /// Vero mentre il disegno è stato lasciato andare: si rifà quando la schermata ricompare.
     private var released = false
-    /// Il punto più basso raggiunto dalla barra in alto a riposo (col titolo grande aperto), per il fondo sobrio, con la larghezza in cui è
-    /// stato misurato.
-    private var tallestBar: (width: CGFloat, bottom: CGFloat) = (0, 0)
+    /// Il punto più basso raggiunto dalla barra in alto con la lista in cima (col titolo grande aperto), per il fondo sobrio, con la larghezza in
+    /// cui è stato misurato; `stale` dopo un cambio di larghezza, finché la lista non torna in cima.
+    private var tallestBar: (width: CGFloat, bottom: CGFloat, stale: Bool) = (0, 0, false)
+    /// Segue la lista tirata giù oltre la cima, sotto un titolo grande.
+    private var pullObservation: NSKeyValueObservation?
     /// Le schermate che non sono la Home (terza tappa dell'overhaul, 22 dicembre 2026): il fondo è al più discreto, fermo e sobrio, anche
     /// quando la persona ha scelto le decorazioni piene; con «Nessuna» resta nessuna.
     private let sober: Bool
@@ -83,6 +85,38 @@ final class ScreenBackdrop {
             if backdrop.view.isScreenVisible { backdrop.takeBack() }
         }
         observe(UIApplication.didReceiveMemoryWarningNotification) { $0.releaseIfHidden() }
+        if sober {
+            pullObservation = scroll.observe(\.contentOffset) { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.followPull() }
+            }
+        }
+    }
+
+    /// Quando la lista si tira giù oltre la cima, il titolo grande scende con la barra stirata, sotto la zona calma misurata a riposo. Il
+    /// disegno resta fermo, senza rifarsi: una maschera ne nasconde la parte sopra il titolo spostato, con lo stesso margine sfumato, e se
+    /// ne va quando la lista torna (quinta passata di revisione). Solo dove la barra si misura col titolo grande.
+    private func followPull() {
+        let pull = scroll.map { -($0.contentOffset.y + $0.adjustedContentInset.top) } ?? 0
+        guard tallestBar.bottom > 0, pull > 0.5, view.bounds.height > 0 else {
+            if view.layer.mask != nil { view.layer.mask = nil }
+            return
+        }
+        let mask = (view.layer.mask as? CAGradientLayer) ?? CAGradientLayer()
+        // Sotto la barra spostata, il margine delle zone calme e poi la sfumatura.
+        let edge = tallestBar.bottom + pull + DecorationRequest.calmMargin, fade: CGFloat = 24, height = view.bounds.height
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        mask.frame = view.bounds
+        mask.colors = [UIColor.clear.cgColor, UIColor.clear.cgColor, UIColor.black.cgColor]
+        mask.locations = [0, NSNumber(value: Double(min(1, edge / height))), NSNumber(value: Double(min(1, (edge + fade) / height)))]
+        view.layer.mask = mask
+        CATransaction.commit()
+    }
+
+    /// Dove comincia il disegno mentre la lista è tirata giù (nessuna maschera: dall'alto). Per le prove.
+    var visibleFromY: CGFloat {
+        guard let mask = view.layer.mask as? CAGradientLayer, let start = mask.locations?[1] else { return 0 }
+        return CGFloat(truncating: start) * view.bounds.height
     }
 
     deinit { observers.forEach(NotificationCenter.default.removeObserver(_:)) }
@@ -143,10 +177,15 @@ final class ScreenBackdrop {
             // la più alta vista a riposo: scorrendo il titolo si richiude e la barra si abbassa, e il disegno, che deve stare fermo, salterebbe
             // in su (terza passata di revisione). Non conta la barra stirata quando la lista si tira giù oltre la cima, e a ogni rotazione si
             // rimisura (quarta passata).
+            // La misura si prende solo con la lista in cima, dove il titolo è aperto; dopo un cambio di larghezza (rotazione, Split View) si
+            // tiene la misura vecchia finché la lista non torna in cima (quinta passata).
             if sober, !bar.isHidden, bar.prefersLargeTitles, owner.navigationItem.largeTitleDisplayMode != .never {
-                if tallestBar.width != space.bounds.width { tallestBar = (space.bounds.width, 0) }
-                let atRest = scroll.map { $0.contentOffset.y >= -$0.adjustedContentInset.top - 0.5 } ?? true
-                if atRest { tallestBar.bottom = max(tallestBar.bottom, bottom) }
+                if tallestBar.width != space.bounds.width { tallestBar.width = space.bounds.width; tallestBar.stale = true }
+                let atTop = scroll.map { abs($0.contentOffset.y + $0.adjustedContentInset.top) <= 0.5 } ?? true
+                if atTop {
+                    tallestBar.bottom = tallestBar.stale ? bottom : max(tallestBar.bottom, bottom)
+                    tallestBar.stale = false
+                }
                 if tallestBar.bottom > 0 { bottom = tallestBar.bottom }
             }
             zones.append(CGRect(x: 0, y: 0, width: space.bounds.width, height: max(0, bottom)))
