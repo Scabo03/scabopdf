@@ -650,3 +650,44 @@ d'interfaccia (`test_barraDellaHome_ogniModoHaUnNome`).
 La barra non ridà spazio da sola a un pulsante che cresce: cambiando tema a finestra aperta tagliava la scritta. Il pulsante chiede di non essere
 compresso, e se il posto manca va intero nel menu in fondo alla barra. Una prova sulla misura che il pulsante chiede non se ne accorge: serve quella
 che ha avuto (`test_barra_pulsantiInteriAlCambioDiTema`).
+
+### 9.8 L'Acido e le altre schermate (decisione 51, 22 dicembre 2026)
+
+**La tavolozza** (`AcidPalette.swift`) segue le regole dell'Ambra contro l'abbaglio, provate per tutte e due (`test_ambraEAcido_nonAbbagliano`):
+sugli scuri il tasto è una giada piena non più luminosa del tasto dell'Elettrico, il lime solo nell'angolo che sfuma; sui chiari verde bosco
+scuro, almeno 5,5 a 1 sulla pagina. I colori dei ruoli vengono da un banco (`strumenti/ruoli_acido.py` del laboratorio): la distanza minima fra
+due ruoli è almeno 10,7 con le tre dicromie. Sui chiari il colore dei titoli sta sotto 6,9 a 1 su pagina e riquadro: appena sopra 7 su una
+superficie sola, con Aumenta contrasto (soglia 7) la guida di lettura non potrebbe quasi attenuarlo.
+
+**La scena** (`AcidScene.swift`) usa gli attrezzi dell'Ambra (la linea morbida coi suoi campioni, la dissolvenza della luce ai capi): lame a
+mezzaluna dipinte a fasce dal petrolio del taglio al lime del dorso, col riflesso che passa da una all'altra; una lama lunga che passa sotto;
+fasci di fili che si avvicinano e si allontanano, e se cominciano dentro la schermata si accendono nei primi 140 punti; archi d'angolo che
+sfumano verso i capi, corti a destra; tre o quattro segni piccoli dove non c'è niente (né zone calme, né lame): la luna e il segno
+dell'acqua, solo curve, perché un triangolo somiglia a un indicatore d'apertura o a una freccia d'ordinamento, una croce a un pulsante per
+chiudere (prima passata di revisione; una prova vuole i segni senza lati dritti). Raggi e fumo si appoggiano sopra la barra delle schede, e
+il «pavimento» della scena è solo una zona che tocca il bordo in basso. Discreta: un fascio e il profilo di una lama, a filo, fermi.
+
+**I raggi sono colonne che pendono.** `AuroraColumn.lean` sposta la cima di lato, per ogni punto d'altezza: il contorno è un parallelogramma, la
+sfumatura resta dall'alto in basso, e i bordi si ammorbidiscono come quelli delle colonne dritte (tagliati netti, i raggi sembravano
+tratteggiati). La prova del contrasto sotto aloni e veli misura ogni punto dove la colonna sta davvero (`depth(of:)`), e conta un punto sul
+confine fra due colonne in una sola, come `CGRect.contains`: chiuso da tutti e due i lati, lo contava due volte e dava l'Ambra a 3,3 a 1
+invece dei suoi 4,6.
+
+**Le altre schermate dell'iPhone e dell'iPad.** `ScreenBackdrop(…, sober: true)` chiede al più il livello discreto; zone calme in più che
+conosce solo la schermata (`extraCalm`: la barra di ricerca, il filtro dei tag, la scritta della lista vuota), e quelle delle scritte di una
+tabella vuota. Con un fondo sobrio la tabella (`ScaboTableView.calmsSectionTexts`) mette dietro le scritte e i comandi di ogni intestazione e
+piè di sezione una `CalmBandView`, rifatta se l'intestazione viene riusata con scritte diverse; quella dei piè sfuma verso l'alto, dove
+stanno le righe. Sotto un titolo grande (il primo avvio; nelle pile delle schede è spento) la zona della barra in alto si misura solo con
+la lista in cima, col titolo aperto, e resta quella: scorrendo il titolo si richiude, e il disegno, che deve stare fermo, salterebbe; dopo un
+cambio di larghezza resta la misura vecchia finché la lista non torna in cima. Mentre la lista si tira giù oltre la cima il titolo scende
+con la barra stirata: il disegno resta fermo, e una maschera sfumata (`CAGradientLayer` sulla `DecorationView`, senza rifare il disegno) ne
+nasconde la parte fin sotto il titolo spostato più il margine delle zone calme. Il fondo diventa la prima sottovista, dove UIKit cerca la vista che scorre sotto le barre: dove
+prima c'era la tabella, `setContentScrollView` gliela indica, e il comportamento delle barre resta quello di prima. Le finestre sopra il
+libro non hanno fondo decorato: `screenIsVisible(true)` direbbe che la lettura è finita mentre il libro è ancora sotto.
+
+**Sul Mac.** La Diagnostica si veste come le Impostazioni (`AspettoMac.vesti`, `OsservatoreAspetto`); i suoi tre comandi sono `PulsanteScabo`, e una
+prova controlla che per VoiceOver e per la tastiera siano uguali al pulsante di sistema di prima. «Modelli e officina» riceve la tavolozza
+nell'ambiente di SwiftUI (`tavolozzeScabo`, la chiara e la scura, scelte dalla vista col suo `colorScheme`, insieme alle scritte; il fondo
+della finestra è un colore dinamico calcolato prima): fondo della pagina e dei riquadri; scritte e pulsanti restano di sistema, che seguono
+già il chiaro e lo scuro del tema. L'audit delle prove d'interfaccia di quella finestra rimisura sulla fotografia i rilievi di contrasto,
+come quello della finestra principale.

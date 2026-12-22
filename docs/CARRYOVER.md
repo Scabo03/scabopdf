@@ -1,6 +1,7 @@
-# ScaboPDF — CARRYOVER 3.7
+# ScaboPDF — CARRYOVER 3.8
 
-> Versione **3.7**, 22 dicembre 2026: l'overhaul grafico, seconda tappa, l'atmosfera Ambra e i temi sul Mac (la 3.6, del 21 dicembre, è la
+> Versione **3.8**, 22 dicembre 2026: l'overhaul grafico, terza tappa, l'atmosfera Acido e le altre schermate (la 3.7, della stessa notte, è
+> la seconda tappa, l'atmosfera Ambra e i temi sul Mac; la 3.6, del 21 dicembre, è la
 > prima tappa, l'atmosfera Elettrico; la 3.5, del 20 dicembre, sono le decisioni sulle
 > domande dei due giri del 19-20 dicembre e la regola «Chi decide che cosa»; la 3.4 è della manutenzione dello stesso giorno; la 3.3 del 19-20 dicembre, giro «la guida, chiusura e test esterno»; la 3.2 del 16
 > dicembre, giro «la guida ha la precedenza su VoiceOver»). Il documento dice **lo stato vero di oggi**:
@@ -43,7 +44,7 @@
 ## 2. Le decisioni del maintainer
 
 Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, le decisioni numerate della lettura e dei giri dal 20
-ottobre 2026 nel **§ 12.16** (da 1 a **50**, l'ultima del 21 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
+ottobre 2026 nel **§ 12.16** (da 1 a **51**, l'ultima del 21 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
 
 - 33-41 (28 novembre): un difetto nuovo solo su testo che prima non si sentiva non è un peggioramento, ma va elencato per un giro
   futuro; nella ricerca nella libreria
@@ -76,6 +77,8 @@ ottobre 2026 nel **§ 12.16** (da 1 a **50**, l'ultima del 21 dicembre). Le più
   niente quarta scelta «Piene, ma ferme» fra le decorazioni: chi non vuole il movimento ha «Discrete», «Nessuna» e Riduci movimento.
 - 50 (21 dicembre): su iPhone e iPad «Testo grande, contrasto massimo» fa partire più grande il testo dei libri, regolabile coi tasti A e senza
   toccare chi l'ha già scelto; sul Mac il testo dei libri va a capo invece di tagliarsi. Due giri futuri.
+- 51 (21 dicembre): la terza tappa dell'overhaul nella stessa notte, l'Acido in ogni tema e le schermate non ancora toccate (sul Mac
+  «Modelli e officina» e «Diagnostica»); fuori l'audio della guida e l'icona.
 
 ## 3. Domande aperte per il maintainer
 
@@ -85,6 +88,12 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
   classe di colore (dal 9 dicembre).
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
+- Se aggiornare la frase della voce «Decorazioni» nelle Impostazioni (dal 22 dicembre, revisione della terza tappa). Dice «Le decorazioni
+  stanno nella schermata iniziale, mai sotto le scritte e mai nel testo dei libri…»: resta vera, ma dalla terza tappa su iPhone e iPad ci
+  sono, sobrie e ferme, anche nelle altre schermate. Cambiarla cambia ciò che VoiceOver dice su una voce che esisteva, contro la regola
+  dell'overhaul: per questo è rimasta. Proposta, comune a iPad e Mac: «Le decorazioni stanno soprattutto nella schermata iniziale; altrove,
+  se ci sono, sono poche e ferme. Mai sotto le scritte e mai nel testo dei libri; …» (il resto uguale). Raccomandazione: sì, alla prossima
+  occasione, perché chi ascolta sappia che cosa trova.
 - **Chiuse il 21 dicembre** (decisione 50): «Testo grande» su iPhone e iPad farà partire più grande il testo dei libri; sul Mac il testo dei
   libri andrà a capo. Tutt'e due in giri futuri (sezione 4).
 - **Chiuse il 20 dicembre.** Il maintainer ha affidato a chi lavora le nove domande dei due giri del 19-20 dicembre, decise come
@@ -161,17 +170,15 @@ decisioni sulle domande dei due giri al 20):
   prova sorella a quattro altezze con le riaperture); i tre `contentEdgeInsets`, coi pulsanti rifatti con `UIButton.Configuration` e lo
   stesso aspetto, salvo quattro piccole differenze (la voce dei pulsanti, sotto); i residui della decisione 42 (gli ultimi, decisi il 20
   dicembre, sono una voce sopra).
-- **L'overhaul grafico, le tappe che restano** (decisioni 48 e 49; le due già fatte: sezione 8). *Terza tappa*, l'atmosfera
-  **Acido** (linee, curve, sagome fumose, segni alchemici), che entra nella voce «Atmosfera» come terza scelta: servono la sua tavolozza
-  nelle cinque famiglie (`ScaboCore`), la sua scena e i suoi tempi (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`). Le prove
-  dei pacchetti e quella che confronta il parlato della schermata iniziale girano da sole su ogni atmosfera; nelle prove d'interfaccia i nomi sono
-  scritti a mano, e lì si aggiungono: `AtmosphereUITests` su iPad (l'audit in ogni tema e il confronto dell'albero d'accessibilità),
-  `ScaboPDFUITests.test_temi_auditDellaHomeEDelLibro` sul Mac. *Nella stessa terza tappa*, per richiesta del maintainer del 21 dicembre
-  (era la quarta), le altre schermate (Tag, workspace e cartelle, Ricerca, Impostazioni, le finestre dei segnalibri e della ricerca nel
-  libro, il primo avvio): decorazioni più sobrie che nella schermata iniziale, stesse regole; sul Mac la tavolozza anche a «Modelli e
-  officina» e «Diagnostica», che oggi seguono solo il chiaro e lo scuro del tema. Restano fuori l'audio della guida e l'icona; un'icona
-  nella tavolozza delle atmosfere resta da proporre al maintainer, perché è una funzione nuova. Contano le risposte dei tester sulle
-  build precedenti.
+- **L'overhaul grafico: l'arco è chiuso** con la terza tappa (decisioni 48, 49 e 51; le tre tappe: sezione 8). Le tre atmosfere ci sono, e
+  le schermate dell'app hanno tutte la tavolozza. Restano, fuori dall'arco: un'icona nella tavolozza delle atmosfere (da proporre al
+  maintainer, perché è una funzione nuova); l'audio della guida (crediti zero); i due giri della decisione 50 (sotto); la frase della voce
+  «Decorazioni» (sezione 3); le risposte dei tester sulle build 74-76 e 10-12. Per aggiungere un'atmosfera: la sua tavolozza nelle cinque
+  famiglie (`ScaboCore`), la sua scena e i suoi tempi (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`); nelle prove
+  d'interfaccia i nomi sono scritti a mano (`AtmosphereUITests` sull'iPad, `ScaboPDFUITests.test_temi_auditDellaHomeEDelLibro_*` sul Mac,
+  una prova per atmosfera). Residuo trovato dalla revisione della terza tappa, fuori dal suo perimetro: «Modelli e officina» ricorda la sua
+  misura anche con la libreria di prova (dal commit `d78d9f30`; le prove d'interfaccia la rimettono alla fine), contro la regola della
+  libreria di prova.
 - **I pulsanti rifatti con `UIButton.Configuration`** e **il bordo delle etichette spente**: chiusi dall'overhaul del 20 dicembre. I
   pulsanti hanno una forma nuova in ogni stato, premuto compreso; il ritaglio ai bordi vale solo per i pulsanti della barra della vista
   divisa; il bordo delle etichette segue i cambi di tema.
@@ -658,3 +665,24 @@ video, misure, referto).
   tester interni alle 23:54 col «Cosa testare» del file, VALID, ultima del Mac invariata (10); **Mac 11** validata alle 23:56, caricata alle
   23:59, data ai tester interni alle 00:03 del 22, VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (75). Agli esterni
   niente.
+
+### Giro «overhaul grafico, terza tappa: l'Acido e le altre schermate» — 22 dicembre 2026
+
+Ramo `feat/overhaul-acido` da main `6f284e4`, nella stessa notte della seconda tappa (decisione 51 in LAYER2 § 12.16; SPECS § A; la tecnica in
+`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 9.8). Laboratorio: `giro_acido_20261222_6f284e4` (diario, revisioni, fotografie prima e dopo, video,
+misure, referto).
+
+- **Che cosa c'è.** L'atmosfera **Acido** in ogni tema di iPhone, iPad e Mac: verde petrolio, giada, verde acqua, verde acido e lime; lame lucide
+  a mezzaluna col riflesso che passa dall'una all'altra, una lama lunga che le attraversa, fasci di fili, raggi di sbieco, un fumo, archi agli
+  angoli in basso, pochi segni (la luna e il segno dell'acqua). La voce «Atmosfera» ha tre scelte. Le **altre schermate** dell'iPhone e
+  dell'iPad (Tag, workspace e cartelle, Ricerca, Impostazioni, segnalibri per tag, primo avvio) hanno un fondo sobrio, al più discreto e
+  fermo; le finestre sopra il libro no. Sul Mac la **Diagnostica** è vestita con la tavolozza e i pulsanti dell'app, **«Modelli e officina»**
+  ha i fondi della tavolozza.
+- **Misure** (STORICO_MISURE § 21): schermata iniziale ferma senza processore dell'app, memoria come prima; zero lampi in quattro video
+  dell'Acido; disegno pieno 19,6 MB, discreto 0,6 MB; il testo sotto aloni e veli dell'Acido almeno 5,70 a 1.
+- **Revisioni**: cinque passate, il massimo, nessun bloccante; importanti 6, 2, 1, 0, 0; tutto curato, salvo la frase di «Decorazioni»
+  (sezione 3). Le cure della quinta, tutte sulla barra del titolo grande del primo avvio, non hanno avuto una revisione: le provano
+  `AtmosphereAppTests` e le reti. Il fondo sobrio sotto un titolo grande misura la barra solo con la lista in cima e, mentre la lista si tira
+  giù, nasconde con una maschera la parte del disegno sopra il titolo spostato. Una tirata fatta da programma, all'impaginazione, UIKit la
+  trasforma nella barra aperta con la lista in cima: le prove guardano il momento della tirata. Con la navigazione da tastiera spenta nessuna
+  prova percorre il giro di Tab della Diagnostica; `PulsanteScabo` non cambia il modo di prendere il fuoco.

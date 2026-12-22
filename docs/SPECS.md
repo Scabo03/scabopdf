@@ -26,11 +26,13 @@
 ## A. Identità Visiva e Design System
 
 > **Riscritto il 20 dicembre 2026** (decisione 48, `docs/LAYER2_PRODUCT_DECISIONS.md` § 12.16; giro «overhaul grafico, prima tappa») e
-> aggiornato il 21 con l'Ambra, i blu nuovi dell'Elettrico e i temi sul Mac (decisione 49).
+> aggiornato il 21 con l'Ambra, i blu nuovi dell'Elettrico e i temi sul Mac (decisione 49), e il 22 con l'Acido e le altre schermate
+> (decisione 51).
 > Fino alla build 73 dell'iPad e alla 9 del Mac valeva un'identità austera: un tema scuro su nero, accenti fissi, decorazioni quasi
 > nulle, divieto di ombre, di raggi oltre gli 8 punti, di trame, di sfondi non uniformi, di giallo e di animazioni. Quel testo è nella
 > storia di git. La tecnica (assi, precedenze, vetro) sta in `docs/DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 9; i valori dei colori
-> stanno nel codice (`ScaboCore/Atmosphere.swift` e, per l'Ambra, `AmberPalette.swift`), verificati uno per uno dalle prove.
+> stanno nel codice (`ScaboCore/Atmosphere.swift` e, per l'Ambra e l'Acido, `AmberPalette.swift` e `AcidPalette.swift`), verificati uno per
+> uno dalle prove.
 
 ### A.1 Filosofia visiva
 
@@ -49,14 +51,13 @@ Tre principi vengono prima della bellezza:
 
 ### A.2 Le atmosfere e la palette
 
-L'aspetto è un'**atmosfera**: una tavolozza e un linguaggio decorativo. Sono tre; nell'app ci sono le prime due, la terza arriva con la
-prossima tappa dell'overhaul.
+L'aspetto è un'**atmosfera**: una tavolozza e un linguaggio decorativo. Sono tre, e dalla terza tappa dell'overhaul ci sono tutte nell'app.
 
 | Atmosfera | Linguaggio decorativo | Stato |
 |---|---|---|
 | **Elettrico** | Tantissimi frammenti piccolissimi e intrecciati, come scintille elettrostatiche, con piccole scariche e fulmini a catena. I blu vanno dall'indaco al ciano, per zone | nell'app dalla prima tappa; è quella di serie |
 | **Ambra** | Aurora e nebbie, nastri di blu, oro e arancio che si intrecciano, reticoli sottili, eliche come il DNA | nell'app dalla seconda tappa |
-| **Acido** | Linee, curve, sagome gassose e fumose, filamenti e segni alchemici | tappa successiva |
+| **Acido** | Linee, curve, sagome gassose e fumose, filamenti e segni alchemici: lame lucide a mezzaluna, fasci di fili, raggi di sbieco, un fumo, archi agli angoli in basso, pochi segni fatti di curve (la luna, il segno dell'acqua). I verdi del petrolio, dell'acqua, dell'acido e del lime | nell'app dalla terza tappa |
 
 L'atmosfera si sceglie nelle Impostazioni, subito dopo il tema, e **il tema non la cambia**: il tema dice quanto è chiaro lo sfondo,
 l'atmosfera di che colori è fatta l'app. Ogni atmosfera ha una tavolozza per ciascuna delle **cinque famiglie di sfondo**. I temi restano
@@ -70,9 +71,18 @@ così riconoscibili da un'atmosfera all'altra: la crema di Comfort resta crema, 
 | Crema | «Chiaro e caldo, lettura riposante» | `#F5F2EB`, `#FBF9F4`, `#191C2B`, `#1746CC` | `#F5F2EB`, `#FBF9F4`, `#231B12`, `#8C450B` |
 | Calma | «Calma, poche distrazioni» | `#10131D`, `#191E2C`, `#D6DAE6`, `#84BDE8` | `#15151B`, `#1F1F27`, `#E0D9CD`, `#D2B07A` |
 
+L'Acido, sulle stesse famiglie (fondo, riquadro, testo, tasto pieno): Notte `#06151A`, `#0E2228`, `#E4F2EA`, `#22B887`; Nero `#000000`,
+`#0A1614`, `#E9F5EE`, `#36CB98`; Bruma `#F2F7F4`, `#FCFEFD`, `#0E1F19`, `#0A6642`; Crema `#F5F2EB`, `#FBF9F4`, `#1A2018`, `#2F6420`; Calma
+`#11171A`, `#1A2226`, `#D8E2DC`, `#84BB9D`.
+
 **Oro e arancio senza abbaglio.** Sulle pagine scure i tasti dell'Ambra sono d'ambra piena, mai gialli: la loro luminanza non supera quella
 dei tasti dell'Elettrico e sta sotto la metà di quella del bianco, con la scritta quasi nera; il testo è avorio. Sulle pagine chiare tasti e accenti
 sono d'ambra bruciata con la scritta bianca, perché un oro chiaro sparirebbe. L'oro chiaro vive solo nelle decorazioni.
+
+**Il verde acido senza abbaglio**, con la stessa regola. Sulle pagine scure i tasti dell'Acido sono d'una giada piena, mai verde acido o
+lime, e la loro luminanza non supera quella dei tasti dell'Elettrico; il lime colora solo l'angolo che sfuma del tasto; il testo è un bianco
+appena verde. Sulle pagine chiare tasti e accenti sono d'un verde bosco scuro con la scritta bianca. Il verde acido e il lime vivono nelle
+decorazioni.
 
 Il testo ha tre luminosità (attenuata, equilibrata, massima): per il testo il bianco e il nero puri sono ammessi solo come luminosità
 massima, che è una scelta della persona, di Ipovisione o di Aumenta contrasto. (Il nero puro è anche la pagina della famiglia Nero, il
@@ -111,8 +121,12 @@ Uso esclusivo di font di sistema Apple per garantire la massima compatibilità c
 **Le decorazioni.**
 
 - Tre quantità: **piene** (marcate e decise), **discrete** (pochi segni sottili e fermi), **nessuna**.
-- Vivono nella schermata iniziale (per ora solo lì): ai bordi, fra le sezioni e anche al centro. Nella vista di lettura c'è solo un filo
-  fermo sotto la barra degli strumenti, fuori dal contenitore del testo.
+- Vivono nella schermata iniziale: ai bordi, fra le sezioni e anche al centro. Le altre schermate dell'iPhone e dell'iPad (Tag, workspace
+  e cartelle, Ricerca, Impostazioni, segnalibri per tag, primo avvio) hanno dalla terza tappa un fondo più sobrio: al più discreto, quindi
+  fermo, anche con le decorazioni piene; le scritte delle intestazioni e dei piè di sezione hanno la loro zona calma. Le finestre che si
+  aprono sopra un libro non ne hanno. Sul Mac le decorazioni stanno nella finestra principale; Impostazioni, primo avvio, Diagnostica e
+  «Modelli e officina» hanno la tavolozza, senza decorazioni. Nella vista di lettura c'è solo un filo fermo sotto la barra degli
+  strumenti, fuori dal contenitore del testo.
 - Non passano mai sotto una scritta, e lasciano una **zona calma** intorno a ogni scritta e a ogni comando.
 - Non somigliano mai a un comando, e non portano mai un'informazione.
 - Sono una cosa sola, disegnata con un seme fisso: la schermata di oggi è uguale a quella di domani.
@@ -141,7 +155,8 @@ Uso esclusivo di font di sistema Apple per garantire la massima compatibilità c
 - È lento e graduale. Elettrico: ogni fulmine si accende e si attenua in undici secondi, uno dopo l'altro, così la luce percorre la catena
   in una dozzina di secondi; le scintille respirano in diciassette, gli aloni in ventitré. Ambra, più lenta: un riflesso percorre i nastri,
   sedici secondi per ciascun tratto; i veli dell'aurora si accendono uno dopo l'altro in ventuno, i reticoli respirano in diciannove, le
-  nebbie in ventisette. Nessun lampo (WCAG 2.3.1): la luminosità di un
+  nebbie in ventisette. Acido, la più lenta e la più delicata: un riflesso passa da una lama all'altra, venti secondi per lama; raggi e
+  fumo si accendono in ventisei, fili e segni respirano appena in ventitré, i vapori in trentuno. Nessun lampo (WCAG 2.3.1): la luminosità di un
   punto cambia in secondi, non in frazioni di secondo.
 - Si può sempre fermare o togliere (WCAG 2.2.2): con «Decorazioni» nelle Impostazioni, e con le impostazioni di sistema qui sotto.
 - Si ferma con Riduci movimento, con Attenua luci lampeggianti, col risparmio energetico, col dispositivo caldo, quando l'app non è in

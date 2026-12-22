@@ -678,3 +678,42 @@ corse da sole, `uscite/costo_decorazione_ff405d3.txt`): Ambra 16,6 MB e 53 ms, E
 
 **I lampi** (WCAG 2.3.1): zero in cinque video, quattro da un minuto per l'Ambra e uno di 35 secondi per l'Elettrico. Il cambio di luminanza più
 grande in un secondo è 0,016 con l'Elettrico (iPad scuro) e 0,018-0,029 con l'Ambra; per un lampo ne servono due opposti di 0,10.
+
+## 21. L'overhaul grafico, terza tappa: l'Acido e le altre schermate (22 dicembre 2026, verso la build 76 dell'iPad e la 12 del Mac)
+
+Prima: l'app del codice della build 75 (`47f9b23`, lo stesso codice dell'app di `6942453`). Dopo: `430750e` più la prova nuova di `80e251e`,
+prima delle cure della prima revisione (che non cambiano niente di ciò che si misura qui, salvo i segni dell'Acido e il colore dell'accento).
+Xcode 27.3, iOS 26.5 sui simulatori iPad e iPhone, Debug, corse alternate prima e dopo sullo stesso simulatore. **Il Mac era carico**: insieme
+giravano altri due simulatori e le prove d'interfaccia del Mac (alle 00:36 il processore libero era al 33,5 per cento); i confronti prima e
+dopo restano validi, perché alternati nelle stesse condizioni, i valori assoluti meno. La lettura non è misurata: il giro non tocca il suo
+codice, e l'atmosfera cambia solo i valori dei colori. Dati grezzi nel laboratorio `giro_acido_20261222_6f284e4` (`uscite/misure_home.txt`,
+`uscite/lampi.txt`, `prove/video/`).
+
+**La schermata iniziale, ferma, decorazioni piene, scura** (30 secondi; processore dell'app, memoria dell'app):
+
+| Schermata | Prima (build 75) | Dopo |
+|---|---|---|
+| iPad, Elettrico | 0,02 s, 29 MB | 0,02 s, 30 MB |
+| iPhone, Elettrico | 0,01 s, 27 MB | 0,02 s, 28 MB |
+| iPad, Ambra | 0,02 s, 27 MB | 0,01 s, 27 MB |
+| iPhone, Ambra | 0,01 s, 26 MB | 0,01 s, 26 MB |
+| iPad, Acido | — | 0,02 s, 26 MB (chiaro: 0,02 s, 26 MB) |
+| iPhone, Acido | — | 0,01 s, 25 MB |
+
+**Il disegno della decorazione** (una volta per schermata, fuori dal filo principale; iPad da 1180 per 820 punti; `swift test` sul Mac di
+sviluppo, una corsa, col Mac carico): pieno, Acido 19,6 MB e 69 ms, Ambra 16,6 MB e 56 ms, Elettrico 19,8 MB e 114 ms; discreto, il fondo
+delle altre schermate, Acido 0,6 MB e 1 ms, Ambra 0,7 MB e 2 ms, Elettrico 4,9 MB e 20 ms.
+
+**I lampi** (WCAG 2.3.1): zero in quattro video da un minuto dell'Acido (iPad e iPhone, scuro e chiaro). Il cambio di luminanza più grande in un
+secondo è 0,008 sull'iPad scuro; sull'iPhone scuro 0,069 in una casella sola e fra due fotogrammi soli: è la barra di stato, a 22,3 secondi,
+quando l'ora cambia minuto (fuori dalla barra il cambio più grande fra due fotogrammi è 0,02 livelli di grigio su 255). Per un lampo servono
+due cambi opposti di 0,10.
+
+**Il contrasto sotto aloni e veli** (aloni e veli composti tutti insieme punto per punto al massimo del respiro, senza zona calma; `DecorationTests`):
+il testo dell'Acido tiene almeno 5,70 a 1 (Notte, iPad in verticale), l'Ambra 4,61 e l'Elettrico 7,18 come prima.
+
+**I contrasti della tavolozza** (il valore più basso in tutte le combinazioni di famiglia, luminosità e «Senza colore»; il tasto nel caso peggiore,
+col vetro trasparente e dietro il nero, il bianco, il fondo, il riquadro o un tono delle decorazioni; `AtmosphereTests`, tabella
+`uscite/contrasti_v4.tsv`, codice `54706dc`): Acido, testo 7,3, testo secondario 6,4, accento 5,4, ruoli della lettura 5,3, bordo dei comandi 4,3,
+scritta sul tasto 4,5, forma del tasto 4,1; con Aumenta contrasto testo 13,0 e scritta sul tasto 7,0. Nella stessa tabella, per confronto,
+l'Elettrico 7,3, 6,0, 6,3, 5,3, 4,2, 4,5 e 4,0, l'Ambra 7,2, 5,8, 6,2, 5,1, 3,9, 4,5 e 4,0 (il bordo dei comandi è una forma: soglia 3).

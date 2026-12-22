@@ -2111,6 +2111,24 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     - **sul Mac il testo dei libri va a capo invece di tagliarsi.** Si fa in un giro dedicato, perché tocca la lettura, con tutte le reti della
       lettura e della vista del Mac.
     Nessuna delle due entra nella seconda tappa né nella terza. *[Da attuare: CARRYOVER § 4.]*
+51. **L'overhaul, terza tappa, nella stessa notte: l'Acido e le schermate che restano.** *21 dicembre 2026*, messaggio del maintainer durante
+    le suite della seconda tappa. Le decisioni:
+    - **l'Acido**, completo in ogni tema e preset, chiari compresi, su iPhone, iPad e Mac, con la sua tavolozza e il linguaggio della
+      decisione 48 (linee, curve, sagome gassose e fumose, filamenti e segni alchemici); al livello pieno animazioni quasi solo di luminosità,
+      lente e delicate. Il verde acido e il lime sono molto luminosi: bagliore e contrasto si sorvegliano come per l'Ambra. La voce «Atmosfera»
+      passa a tre scelte;
+    - **le schermate dell'app non ancora toccate e, sul Mac, «Modelli e officina» e «Diagnostica»**, per chiudere l'arco (era la quarta tappa);
+    - restano fuori l'audio della guida (crediti zero) e l'icona.
+    *[Attuazione (22 dicembre 2026), laboratorio `giro_acido_20261222_6f284e4`. L'Acido segue le regole dell'Ambra contro l'abbaglio: sulle
+    pagine scure il tasto è una giada piena, mai più luminosa del tasto dell'Elettrico, e il lime colora solo l'angolo che sfuma e le
+    decorazioni; sulle chiare tasti e accenti sono un verde bosco scuro con la scritta bianca. La scena: lame lucide a mezzaluna col dorso lime,
+    una lama lunga che le attraversa, fasci di fili, raggi che salgono di sbieco, un fumo, archi di cornice agli angoli in basso (mai un
+    rettangolo intorno a qualcosa) e pochi segni alchemici tenui, solo la luna e il segno dell'acqua, fatti di curve: niente croci, cerchi col
+    punto o triangoli, che sembrerebbero comandi. Il respiro è il più lento dei tre. Le altre schermate dell'iPhone e dell'iPad (Tag,
+    workspace e cartelle, Ricerca, Impostazioni, segnalibri per tag, primo avvio) hanno un fondo sobrio: al più discreto, quindi fermo, anche
+    con le decorazioni piene; le scritte delle intestazioni e dei piè di sezione hanno la loro zona calma. Le finestre sopra il libro
+    (segnalibri, ricerca nel libro) restano senza decorazioni, come la lettura. Sul Mac la Diagnostica è vestita come le Impostazioni, coi
+    pulsanti dell'app; «Modelli e officina» prende i fondi della tavolozza, mentre scritte e pulsanti restano di sistema.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta
