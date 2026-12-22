@@ -153,7 +153,12 @@ sbagliate**; le orfane si contano. Emette anche la tabella dei volumi la cui seq
 da allegare al referto di ogni build. Dal giro «prova 4, segnalibri e sigle» (2026-11-11): quando i due flussi hanno lo stesso
 testo (un cambio di granularità della stessa catena) il giudizio dei segnalibri si fa per POSIZIONE NEL FLUSSO, esatta (il segmento
 dove il passo comincia; a cavallo, se comincia dentro un segmento, quello con la parte maggiore); negli altri confronti la distanza
-di più di 2 pagine si misura dalle pagine che il segmento ritrovato copre, non dalla sola prima.
+di più di 2 pagine si misura dalle pagine che il segmento ritrovato copre, non dalla sola prima. Dal giro «verifiche e rifiniture»
+(2026-12-22) la rete guarda anche le annotazioni **appena nate**: (a) il **conio**, cioè che ce ne siano quante se ne aspettano, e che
+ogni citazione scartata lo meriti (davvero ambigua, le stesse parole con lo stesso contesto due volte nel segmento, oppure con la prima
+o l'ultima parola senza lettere): il giudice lo ricontrolla sul testo; (b) l'**identità**, cioè che ognuna si ritrovi nella lettura che
+l'ha coniata, dove un'orfana è un errore. Prima una citazione che l'app non sapeva più ritrovare si scartava come ambigua, contata e mai
+giudicata: un guasto voluto (fra testi identici, sempre il primo invece di quello annotato) dava verde.
 
 **Esito sulla catena finale (fotografia `ancore`)** (1, `reti/annotazioni_ancore_ios27.md` e `_ios265.md`): 312 righe su 312
 verdi per generazione. iOS 27: catena attuale 2.771/2.846 segnalibri ricollocati, 75 orfani, **0 sbagliati**, citazioni

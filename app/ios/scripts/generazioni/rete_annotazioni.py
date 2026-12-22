@@ -6,9 +6,14 @@ Uso:
       modo = orfana   : il testo dei segmenti campionati pari è SOSTITUITO da testo neutro → devono diventare orfani;
              scambio  : i testi (e le pagine) dei segmenti campionati sono scambiati a coppie → l'ancora deve seguire il testo;
              scorri   : un segmento sintetico è inserito in testa → tutti scalano di uno, nessuno deve perdersi.
-  rete_annotazioni.py giudica <A.reading.json> <anchors.json> <B.reading.json> <results.json> <etichetta> [--atteso orfana|scambio|scorri] [--out riga.json]
-      stampa il verdetto per il volume; exit 1 se c'è anche una sola RICOLLOCAZIONE SBAGLIATA (o, nelle prove
-      al contrario, un esito diverso dall'atteso). Le orfane sono contate, mai un errore.
+  rete_annotazioni.py conio <A.reading.json> <anchors.json> <etichetta> <segnalibri per ruolo> <citazioni>
+      le annotazioni sintetiche sono nate tutte? exit 1 se ne manca anche una sola senza un motivo giusto. Una citazione si può
+      scartare solo se è davvero ambigua (il segmento contiene un altro passo uguale, con le stesse 16 lettere di contesto ai due
+      lati) o se la prima o l'ultima parola non ha né lettere né cifre: qui lo si ricontrolla sul testo.
+  rete_annotazioni.py giudica <A.reading.json> <anchors.json> <B.reading.json> <results.json> <etichetta> [--atteso identita|orfana|scambio|scorri] [--out riga.json]
+      stampa il verdetto per il volume; exit 1 se c'è anche una sola RICOLLOCAZIONE SBAGLIATA (o, nella prova d'identità e nelle
+      prove al contrario, un esito diverso dall'atteso). Le orfane sono contate, mai un errore; nella prova d'identità (B è A, la
+      lettura stessa che ha coniato le annotazioni) lo sono: un'ancora appena nata deve ritrovarsi.
 
 Il giudizio NON ripete il meccanismo dell'ancora: dice che una ricollocazione è SBAGLIATA quando il passo ritrovato
 non condivide con l'originale nemmeno una finestra di 32 lettere normalizzate (oppure la citazione non ha le stesse
@@ -20,6 +25,9 @@ import bisect, json, sys, re
 
 EDGE = 32
 VR = "VISUAL_RESOURCE"
+# Il conio (programma `ultrafocus-runner anchors`): i ruoli dove nasce una citazione, e le lettere di contesto di `ContentAnchor`.
+QUOTABLE = {"BODY", "NOTE", "ARTICLE_BODY", "NOTE_CONTINUATION", "LIST_ITEM"}
+CONTEXT = 16
 
 
 def crosses(sa_seg, sb_seg) -> bool:
@@ -50,6 +58,55 @@ def shares_window(a: str, b: str) -> bool:
 
 def load(path):
     return json.load(open(path))
+
+
+def repeats(ws, start: int, end: int) -> int:
+    """Quante volte le parole da start a end stanno in ws, a confini di parola e con lo stesso contesto (almeno una: loro stesse)."""
+    letters = [ns(w) for w in ws]
+    whole = "".join(letters)
+    first, last, o = set(), set(), 0
+    for t in letters:
+        if t:
+            first.add(o); last.add(o + len(t))
+        o += len(t)
+    p0 = sum(len(t) for t in letters[:start])
+    size = sum(len(t) for t in letters[start:end + 1])
+
+    def key(p):
+        return whole[max(0, p - CONTEXT):p], whole[p:p + size], whole[p + size:p + size + CONTEXT]
+    return sum(1 for p in first if p + size in last and key(p) == key(p0))
+
+
+def conio(a_path, anchors_path, label, per_role, quotes):
+    A, S = load(a_path), load(anchors_path)
+    segs, errors = A["segments"], []
+    by_role = {}
+    for s in segs:
+        if ns(s["text"]):
+            by_role[s["role"]] = by_role.get(s["role"], 0) + 1
+    expected = sum(min(per_role, n) for n in by_role.values())
+    if len(S["bookmarks"]) != expected:
+        errors.append(f"{len(S['bookmarks'])} segnalibri, attesi {expected}")
+    discarded = S.get("discarded")
+    if discarded is None:
+        errors.append("gli scarti non sono scritti: il programma che conia è quello di prima del 22 dicembre 2026")
+        discarded = []
+    tried = min(quotes, sum(1 for s in segs if s["role"] in QUOTABLE and len(words(s["text"])) >= 6))
+    if len(S["quotes"]) + len(discarded) != tried:
+        errors.append(f"{len(S['quotes'])} citazioni e {len(discarded)} scarti, attesi in tutto {tried}")
+    for q in discarded:
+        ws, a, b = words(segs[q["index"]]["text"]), q["startWord"], q["endWord"]
+        where = f"segmento {q['index']}, parole {a}-{b}"
+        if not q["minted"]:
+            if ns(ws[a]) and ns(ws[b]):
+                errors.append(f"citazione mai nata ({where})")
+        elif repeats(ws, a, b) < 2:
+            errors.append(f"citazione che non si ritrova nella sua stessa lettura, e non è ambigua ({where})")
+    print(f"{label[:34]:34} [conio  ] segnalibri {len(S['bookmarks'])}/{expected}, citazioni {len(S['quotes'])} + {len(discarded)} scartate "
+          f"su {tried} | {'ROSSO' if errors else 'VERDE'}")
+    for e in errors[:5]:
+        print("    CONIO SBAGLIATO:", e)
+    return not errors
 
 
 def perturba(a_path, anchors_path, modo, out_path):
@@ -157,6 +214,8 @@ def giudica(a_path, anchors_path, b_path, results_path, label, atteso=None, out_
             expected = swap_target.get(b["index"], b["index"])
         elif atteso == "scorri":
             expected = b["index"] + 1
+        elif atteso == "identita":
+            expected = b["index"]
         if r.get("index") is None:
             orphans.append((b["id"], role, r.get("reason", "")))
             by_role_orphan[role] = by_role_orphan.get(role, 0) + 1
@@ -167,8 +226,8 @@ def giudica(a_path, anchors_path, b_path, results_path, label, atteso=None, out_
                     prudent += 1
                 else:
                     wrong.append((b["id"], role, "orfana ma il testo era intatto (prova al contrario)"))
-            elif atteso in ("scambio", "scorri"):
-                wrong.append((b["id"], role, f"orfana ma attesa a {expected} (prova al contrario)"))
+            elif expected is not None:
+                wrong.append((b["id"], role, f"orfana ma attesa a {expected} ({atteso})"))
             elif atteso is None and len(exact_b.get(a_text, [])) == 1:
                 avoidable += 1
             continue
@@ -182,7 +241,7 @@ def giudica(a_path, anchors_path, b_path, results_path, label, atteso=None, out_
         if expected is not None and bi != expected:
             # Due testi scambiati ma IDENTICI (etichette ripetute): l'uno vale l'altro per contenuto.
             if not (atteso == "scambio" and ns(sa[expected]["text"]) == ns(sa[b["index"]]["text"]) and ns(sb[bi]["text"]) == a_text):
-                wrong.append((b["id"], role, f"ricollocata a {bi}, attesa a {expected} (prova al contrario)"))
+                wrong.append((b["id"], role, f"ricollocata a {bi}, attesa a {expected} ({atteso})"))
                 continue
         if crosses(sa[b["index"]], sb[bi]):
             wrong.append((b["id"], role, f"ricollocata a {bi}: attraversa il confine testo / risorsa visiva"))
@@ -212,6 +271,8 @@ def giudica(a_path, anchors_path, b_path, results_path, label, atteso=None, out_
             expected = swap_target.get(q["index"], q["index"])
         elif atteso == "scorri":
             expected = q["index"] + 1
+        elif atteso == "identita":
+            expected = q["index"]
         if r.get("segmentIndex") is None:
             q_orph += 1
             if atteso == "orfana" and q["index"] not in orphan_expected:
@@ -221,7 +282,7 @@ def giudica(a_path, anchors_path, b_path, results_path, label, atteso=None, out_
                     q_prudent += 1
                 else:
                     q_wrong.append((q["id"], "orfana ma il testo era intatto"))
-            elif atteso in ("scambio", "scorri"):
+            elif expected is not None:
                 q_wrong.append((q["id"], f"orfana ma attesa a {expected}"))
             continue
         if atteso == "orfana" and q["index"] in orphan_expected:
@@ -272,6 +333,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "perturba":
         perturba(*sys.argv[2:6])
+    elif cmd == "conio":
+        sys.exit(0 if conio(*sys.argv[2:5], int(sys.argv[5]), int(sys.argv[6])) else 1)
     elif cmd == "giudica":
         args = sys.argv[2:7]
         atteso = out = None

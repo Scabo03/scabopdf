@@ -3,7 +3,9 @@
 #
 # Per ogni generazione (26.5 e 27, come la doppia rete) e per ogni volume della lista:
 #   1. conia annotazioni SINTETICHE (segnalibri su ogni ruolo + citazioni) sulla lettura A = linea di base
-#      della generazione (letture/base_<gen>);
+#      della generazione (letture/base_<gen>), controlla che siano nate tutte (`conio`) e che si ritrovino in A stessa
+#      (`identita`). Dal giro «verifiche e rifiniture» (2026-12-22): prima una citazione che l'app non sapeva più ritrovare
+#      nella sua stessa lettura si scartava in silenzio, e un guasto voluto delle ancore dava verde;
 #   2. le riancora su: la lettura della CATENA ATTUALE (letture/<tag>_<gen>), la lettura dell'ALTRA
 #      generazione (letture/<tag>_<altra>), una CATENA DIVERSA (letture/<SCABO_ALTRA_CATENA>_<gen>, default b44);
 #   3. prova al contrario: tre perturbazioni della lettura A (orfana / scambio / scorri) con l'esito atteso;
@@ -68,6 +70,9 @@ say "[1] runner compilato a HEAD $(cd "$REPO_ROOT" && git rev-parse --short HEAD
 chiudi_passo "runner" "$rc" "$R" || { esito_rete "rete_annotazioni" "$TAG"; exit 1; }
 N_ATTESI=$("$PY" -c "import json,sys; print(len(json.load(open(sys.argv[1]))))" "$LISTA")
 
+# I campioni per volume: li conia il runner e li ricontrolla il giudice (`conio`), con gli stessi numeri.
+PER_ROLE=12; QUOTES=40
+
 volumes() { "$PY" -c 'import json,sys,re; [print(re.sub(r"\.pdf$","",v if isinstance(v,str) else v["stem"])) for v in json.load(open(sys.argv[1]))]' "$LISTA"; }
 
 for GEN in "${GENS[@]}"; do
@@ -77,7 +82,7 @@ for GEN in "${GENS[@]}"; do
   {
     echo "# Rete sulle annotazioni — fotografia $TAG, generazione $GEN"
     echo
-    echo "A = letture/${ABASE}_$GEN (annotazioni sintetiche coniate qui). Confronti: catena attuale (\`$TAG\`), altra generazione (\`$OTHER\`), catena diversa (\`$ALTRA\`), prove al contrario (orfana/scambio/scorri)."
+    echo "A = letture/${ABASE}_$GEN (annotazioni sintetiche coniate qui). Confronti: A stessa (identità), catena attuale (\`$TAG\`), altra generazione (\`$OTHER\`), catena diversa (\`$ALTRA\`), prove al contrario (orfana/scambio/scorri)."
     echo
     echo "| volume | confronto | seg A/B | segnalibri ricollocati | orfani (evitabili) | SBAGLIATI | citazioni ok+incollate/orfane/SBAGLIATE | livelli | indice ms | verdetto |"
     echo "|---|---|---|---|---|---|---|---|---|---|"
@@ -90,9 +95,10 @@ for GEN in "${GENS[@]}"; do
     [ -f "$A" ] || { say "    MANCA la lettura A ${ABASE}_$GEN per $stem"; mancanti=$((mancanti+1)); continue; }
     base="$(basename "$stem")"; W="$OUT/$base"; mkdir -p "$W"
     n=$((n+1))
-    "$R" anchors --reading "$A" --per-role 12 --quotes 40 --seed 7 --out "$W/anchors.json" >> "$LOG" 2>&1 || { say "    ERR anchors $GEN $stem"; RC=1; continue; }
+    "$R" anchors --reading "$A" --per-role "$PER_ROLE" --quotes "$QUOTES" --seed 7 --out "$W/anchors.json" >> "$LOG" 2>&1 || { say "    ERR anchors $GEN $stem"; RC=1; continue; }
+    "$PY" "$JUDGE" conio "$A" "$W/anchors.json" "$base" "$PER_ROLE" "$QUOTES" >> "$LOG" 2>&1 || { say "    ROSSO: annotazioni non nate o che non si ritrovano, $GEN $stem (vedi $LOG)"; rosso=$((rosso+1)); RC=1; }
     # confronti
-    CONFRONTI=("catena:$LAB/letture/${TAG}_$GEN/$stem$RVS.reading.json")
+    CONFRONTI=("identita:$A" "catena:$LAB/letture/${TAG}_$GEN/$stem$RVS.reading.json")
     [ -n "$OTHER" ] && CONFRONTI+=("altra_gen:$LAB/letture/${TAG}_$OTHER/$stem$RVS.reading.json")
     [ "$ALTRA" != no ] && CONFRONTI+=("catena_$ALTRA:$LAB/letture/${ALTRA}_$GEN/$stem.reading.json")
     for cmp in "${CONFRONTI[@]}"; do
@@ -101,7 +107,8 @@ for GEN in "${GENS[@]}"; do
       [ -f "$B" ] || { say "    MANCA la lettura B «${name}» per $stem: ROSSO"; rosso=$((rosso+1)); echo "| $(basename "$stem") | $name | — | — | — | — | — | — | — | MANCA B |" >> "$MD"; continue; }
       rm -f "$W/row_$name.json"
       esegui_passo "confronti $GEN" "$R" reanchor --anchors "$W/anchors.json" --reading "$B" --out "$W/res_$name.json" >> "$LOG" 2>&1 || { say "    ERR reanchor $name $stem"; rosso=$((rosso+1)); continue; }
-      "$PY" "$JUDGE" giudica "$A" "$W/anchors.json" "$B" "$W/res_$name.json" "$base" --out "$W/row_$name.json" >> "$LOG" 2>&1 || { rosso=$((rosso+1)); RC=1; }
+      ATTESO=(); [ "$name" = identita ] && ATTESO=(--atteso identita)
+      "$PY" "$JUDGE" giudica "$A" "$W/anchors.json" "$B" "$W/res_$name.json" "$base" ${ATTESO[@]+"${ATTESO[@]}"} --out "$W/row_$name.json" >> "$LOG" 2>&1 || { rosso=$((rosso+1)); RC=1; }
       [ -f "$W/row_$name.json" ] || { say "    ERR giudizio $name $stem (riga mancante)"; rosso=$((rosso+1)); echo "| $base | $name | — | — | — | — | — | — | — | ERRORE |" >> "$MD"; continue; }
       "$PY" - "$W/row_$name.json" "$name" >> "$MD" <<'PYEOF'
 import json,sys
@@ -116,15 +123,17 @@ PYEOF
     fi
     if [ -n "$RVS" ] && [ -f "$LAB/letture/${TAG}_$GEN/$stem.rv.reading.json" ]; then
       A2="$LAB/letture/${TAG}_$GEN/$stem.rv.reading.json"
-      "$R" anchors --reading "$A2" --per-role 12 --quotes 40 --seed 7 --out "$W/anchors_rv.json" >> "$LOG" 2>&1 || { say "    ERR anchors rv $GEN $stem"; RC=1; }
-      CONFRONTI_RV=("rv_senza_risorse:$LAB/letture/${TAG}_$GEN/$stem.reading.json")
+      "$R" anchors --reading "$A2" --per-role "$PER_ROLE" --quotes "$QUOTES" --seed 7 --out "$W/anchors_rv.json" >> "$LOG" 2>&1 || { say "    ERR anchors rv $GEN $stem"; RC=1; }
+      "$PY" "$JUDGE" conio "$A2" "$W/anchors_rv.json" "$base" "$PER_ROLE" "$QUOTES" >> "$LOG" 2>&1 || { say "    ROSSO: annotazioni con le risorse non nate o che non si ritrovano, $GEN $stem (vedi $LOG)"; rosso=$((rosso+1)); RC=1; }
+      CONFRONTI_RV=("rv_identita:$A2" "rv_senza_risorse:$LAB/letture/${TAG}_$GEN/$stem.reading.json")
       [ -n "$OTHER" ] && CONFRONTI_RV=("rv_altra_gen:$LAB/letture/${TAG}_$OTHER/$stem.rv.reading.json" "${CONFRONTI_RV[@]}")
       for cmp in "${CONFRONTI_RV[@]}"; do
         name="${cmp%%:*}"; B="${cmp#*:}"
         [ -f "$B" ] && [ -f "$W/anchors_rv.json" ] || { say "    MANCA «${name}» per $stem: ROSSO"; rosso=$((rosso+1)); continue; }
         rm -f "$W/row_$name.json"   # la riga di una corsa precedente non vale (rilievo R4 della revisione, 2026-11-10)
         "$R" reanchor --anchors "$W/anchors_rv.json" --reading "$B" --out "$W/res_$name.json" >> "$LOG" 2>&1 || { say "    ERR reanchor $name $stem"; rosso=$((rosso+1)); RC=1; continue; }
-        "$PY" "$JUDGE" giudica "$A2" "$W/anchors_rv.json" "$B" "$W/res_$name.json" "$base" --out "$W/row_$name.json" >> "$LOG" 2>&1 || { rosso=$((rosso+1)); RC=1; }
+        ATTESO=(); [ "$name" = rv_identita ] && ATTESO=(--atteso identita)
+        "$PY" "$JUDGE" giudica "$A2" "$W/anchors_rv.json" "$B" "$W/res_$name.json" "$base" ${ATTESO[@]+"${ATTESO[@]}"} --out "$W/row_$name.json" >> "$LOG" 2>&1 || { rosso=$((rosso+1)); RC=1; }
         [ -f "$W/row_$name.json" ] || { say "    ERR giudizio $name $stem (riga mancante)"; rosso=$((rosso+1)); echo "| $base | $name | — | — | — | — | — | — | — | ERRORE |" >> "$MD"; continue; }
         "$PY" - "$W/row_$name.json" "$name" >> "$MD" <<'PYEOF'
 import json,sys
