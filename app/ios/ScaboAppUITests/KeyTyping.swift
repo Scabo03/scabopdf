@@ -41,11 +41,19 @@ extension XCUIApplication {
         press(".", .command, arrivingAs: [], file: file, line: line)
     }
 
-    /// A capo («\n»: `XCUIKeyboardKey.return` e «\r» non arrivano all'app). In un campo, alla prima comparsa della tastiera di un iPhone, può
-    /// perdersi: si ribatte una volta, e solo se l'app non l'ha visto. Se l'ha visto e non è successo niente, la prova deve cadere.
+    /// A capo («\n»: `XCUIKeyboardKey.return` e «\r» non arrivano all'app). In un campo si usa `typeAndPressReturn`.
     @discardableResult
     func pressReturn(file: StaticString = #filePath, line: UInt = #line) -> Bool {
-        press("\n", [], attempts: 2, file: file, line: line)
+        press("\n", [], file: file, line: line)
+    }
+
+    /// Scrive nel campo che ha la tastiera e dà A capo. Sull'iPhone A capo va insieme al testo: battuto come tasto, con la prima tastiera
+    /// che compare dopo l'accensione del simulatore, la finestra dell'app lo riceve e qualche volta il campo no (iPhone iOS 27, due volte in
+    /// una decina di suite, sempre nella stessa prova). Un tasto non si ribatte, e la prova cade solo se la ricerca non parte.
+    func typeAndPressReturn(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return typeText(text + "\n") }
+        typeText(text)
+        pressReturn(file: file, line: line)
     }
 
     /// Un tasto che ha un nome, come le frecce.
@@ -67,12 +75,12 @@ extension XCUIApplication {
     /// dopo il lancio si ribatte, al più cinque volte.
     @discardableResult
     func press(_ key: String, _ modifiers: XCUIElement.KeyModifierFlags, arrivingAs arrived: XCUIElement.KeyModifierFlags? = nil,
-               attempts: Int = 1, file: StaticString = #filePath, line: UInt = #line) -> Bool {
+               file: StaticString = #filePath, line: UInt = #line) -> Bool {
         let isFirst = (keyReport?.combinations ?? 0) == 0
         if isFirst { warmUpKeyboard(file: file, line: line) }
         // I modificatori di XCTest e quelli di UIKit sono gli stessi, sedici posti più in là.
         let expected = Int((arrived ?? modifiers).rawValue) << 16
-        for attempt in 1...(isFirst ? 5 : attempts) {
+        for attempt in 1...(isFirst ? 5 : 1) {
             let before = keyReport?.received ?? 0
             typeKey(key, modifierFlags: modifiers)
             if waitForKeys({ $0.received > before && $0.modifiers == expected }) { return true }

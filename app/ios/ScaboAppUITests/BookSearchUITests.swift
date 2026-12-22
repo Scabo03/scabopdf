@@ -100,14 +100,10 @@ final class BookSearchUITests: XCTestCase {
         sleep(1)
     }
 
-    /// Scrive la ricerca e la esegue (A capo); aspetta la frase del conteggio che contiene `countText`. Sull'iPhone iOS 27,
-    /// alla prima comparsa della tastiera dopo l'avvio, l'A capo sintetico dei test può non arrivare (la frase resta quella
-    /// d'aiuto, nessuna ricerca parte: suite del 2026-10-19): `pressReturn` lo ribatte una volta, e solo se l'app non l'ha
-    /// ricevuto. Un A capo ricevuto che non fa partire la ricerca, o una ricerca sbagliata, resta rosso.
+    /// Scrive la ricerca e la esegue (A capo); aspetta la frase del conteggio che contiene `countText`.
     @discardableResult
     private func search(_ app: XCUIApplication, _ text: String, expect countText: String) -> XCUIElement {
-        app.typeText(text)
-        app.pressReturn()
+        app.typeAndPressReturn(text)
         let count = app.staticTexts["ricerca.conteggio"]
         let predicate = NSPredicate(format: "label CONTAINS %@", countText)
         let ok = expectation(for: predicate, evaluatedWith: count)
@@ -385,8 +381,7 @@ final class LibrarySearchUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "il campo di ricerca")
         field.tap()
         sleep(1)
-        app.typeText(text)
-        app.pressReturn()
+        app.typeAndPressReturn(text)
         let summary = item(app, "libreria.riassunto")
         let ok = XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "label CONTAINS %@", expect), evaluatedWith: summary)],
                                 timeout: 15)

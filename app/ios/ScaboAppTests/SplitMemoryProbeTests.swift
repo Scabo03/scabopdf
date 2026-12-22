@@ -13,8 +13,10 @@
 //  visibile. Il rapporto due-vs-una e il footprint per-vista sono l'informazione che decide se lo
 //  split è sano o va mitigato; il picco esatto sul device reale resta collaudo device.
 //
-//  Non è un test di correttezza (nessuna assert stringente): è una SONDA che stampa numeri. Girala
-//  esplicitamente sull'iPad simulatore.
+//  È soprattutto una SONDA che stampa numeri, ma con un tetto largo (dal 22 dicembre 2026; prima non
+//  poteva fallire): il 22 dicembre due viste da 47.000 elementi costavano da 29 a 43 MB, e la
+//  ri-misura dal vivo nessuno. Se la vista tornasse a tenere viva una cella per elemento, il tetto si
+//  supererebbe di molto.
 //
 
 import UIKit
@@ -79,13 +81,13 @@ final class SplitMemoryProbeTests: XCTestCase {
                     format: "PROBE count=%d | baseline=%.0f MB | 1 view=+%.0f MB (%.0f) | 2 views=+%.0f MB (%.0f) | seconda vista=+%.0f MB | rapporto 2/1=%.2f",
                     count, base, one - base, one, two - base, two, two - one,
                     (one - base) > 0 ? (two - base) / (one - base) : 0))
+                XCTAssertGreaterThan(base, 0, "la memoria del processo si misura")
+                XCTAssertLessThan(two - base, 150, "due viste da \(count) elementi, in MB oltre la base")
 
                 a.removeFromSuperview()
                 b.removeFromSuperview()
             }
         }
-        // Nessuna assert: la sonda serve a leggere i numeri.
-        XCTAssertTrue(true)
     }
 
     /// SONDA del gate accessibilità (Fase 0): quanto costa una RI-MISURA LIVE della dimensione del
@@ -137,7 +139,8 @@ final class SplitMemoryProbeTests: XCTestCase {
                 format: "REMEASURE count=%d | prima=%.0f MB | +2 passi=%.0f ms, -2 passi=%.0f ms | PICCO=%.0f MB (transitorio %+.0f) | SETTLED=%.0f MB (permanente %+.0f) | pos=%d/%d",
                 count, footBefore, msUp, msDown, footPeak, footPeak - footBefore,
                 footSettled, footSettled - footBefore, pos, count / 2))
+            XCTAssertGreaterThan(footBefore, 0, "la memoria del processo si misura")
+            XCTAssertLessThan(footPeak - footBefore, 60, "la ri-misura di \(count) elementi, in MB al picco")
         }
-        XCTAssertTrue(true)
     }
 }

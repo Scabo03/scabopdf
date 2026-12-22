@@ -206,6 +206,27 @@ final class AtmosphereAppTests: XCTestCase {
         }
     }
 
+    /// Lasciata, la riga si ferma. Il suo pulsante fa rifare la cella, e la cella rimette la tinta che il pulsante eredita: se i due si
+    /// chiamassero a vicenda non si vedrebbe niente, ma il processore non avrebbe più pace.
+    func test_libraryRow_atRest_isStill() throws {
+        let w = window(prefs: store(.standard))
+        let cell = LibraryRowCell(style: .default, reuseIdentifier: nil)
+        cell.configure(title: "Libro", detail: "Dettaglio", accessibilityText: "Libro", openHint: "Apre", symbolName: "doc", optionsHint: "Opzioni")
+        cell.frame = CGRect(x: 0, y: 60, width: 400, height: 80)
+        let open = try XCTUnwrap(cell.accessibilityElements?.first as? UIButton), update = try XCTUnwrap(open.configurationUpdateHandler)
+        var updates = 0
+        open.configurationUpdateHandler = { updates += 1; update($0) }
+        w.rootViewController!.view.addSubview(cell)
+        open.isHighlighted = true
+        wait(0.3) { false }
+        open.isHighlighted = false
+        wait(0.3) { false }
+        XCTAssertGreaterThan(updates, 0, "la pressione è arrivata")
+        updates = 0
+        wait(1) { false }
+        XCTAssertEqual(updates, 0, "in un secondo di riga ferma")
+    }
+
     /// La barra d'avanzamento: il fatto stacca dal da fare, e la fine della barra si vede, in ogni aspetto (il rapporto minimo delle forme).
     func test_progressBar_showsHowFarItGot() throws {
         for (label, prefs, contrast) in everyLook() {

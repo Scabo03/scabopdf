@@ -261,30 +261,40 @@ final class VoiceOverOrderUITests: XCTestCase {
         }
         XCTAssertTrue(back.last?.contains("Capitolo dei paragrafi") == true, "indietro fino al titolo — \(back)")
         // E cambiando verso proprio su un paragrafo più alto dello schermo (§ 2.2: nessun suono di bordo, salvo al primo e all'ultimo
-        // elemento): avanti, avanti, indietro, avanti, avanti, indietro. È il limite noto (vedi
-        // `ContinuousReadingView.revealTheNextElementBeyondATallOne`): l'attesa resta scritta come la vuole il § 2.2, segnata come errore
-        // previsto. Non rigoroso, perché col VoiceOver vero i tempi variano fra una corsa e l'altra: una cura non farà cadere la prova, e
-        // lo mostrerà la riga «Expected failure» sparita dal registro; allora l'attesa va tolta (terza revisione, m-A).
-        XCTExpectFailure("limite noto del § 2.2: cambiando verso su un paragrafo più alto dello schermo VoiceOver dà il suono di bordo",
-                         strict: false)
-        let moves: [(forward: Bool, expected: String)] = [(true, "numero 1."), (true, "numero 2."), (false, "numero 1."),
-                                                          (true, "numero 2."), (true, "numero 3."), (false, "numero 2.")]
+        // elemento): avanti, avanti, indietro, avanti, avanti, indietro. Ogni passo si giudica da dove sta il cursore. «Avanti» va sempre
+        // al paragrafo dopo. «Indietro» è il limite noto (vedi `ContinuousReadingView.revealTheNextElementBeyondATallOne`): l'attesa resta
+        // scritta come la vuole il § 2.2, segnata come errore previsto, e il cursore può solo restare dov'è. Non rigoroso, perché col
+        // VoiceOver vero i tempi variano fra una corsa e l'altra: una cura non farà cadere la prova, e lo mostrerà la riga dei passi
+        // riusciti; allora l'attesa va tolta (terza revisione, m-A). Fino al 22 dicembre 2026 l'errore previsto copriva tutti e sei i passi:
+        // la prova restava verde anche se «avanti» avesse smesso di andare avanti.
+        var at = 0, done = 0   // 0: il titolo
         var turned: [String] = []
-        for m in moves {
-            let u = ((m.forward ? try? vo.moveForward() : try? vo.moveBackward())?.utterance ?? "")
-            turned.append(u)
+        for (i, forward) in [true, true, false, true, true, false].enumerated() {
+            let u = (forward ? try? vo.moveForward() : try? vo.moveBackward())?.utterance ?? ""
+            turned.append(String(u.prefix(60)))
             if diagnosis {
                 sleep(1)
                 let frames = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Paragrafo lungo")).allElementsBoundByIndex
                     .prefix(3).map { "\($0.label.prefix(26)) y=\(Int($0.frame.minY)) h=\(Int($0.frame.height))" }
-                print("VERSO|\(m.forward ? "avanti" : "indietro")|\(u.prefix(40))|\(frames.joined(separator: " ; "))")
+                print("VERSO|\(forward ? "avanti" : "indietro")|\(u.prefix(40))|\(frames.joined(separator: " ; "))")
             }
+            let number = (0...9).first { u.contains("Paragrafo lungo numero \($0).") }
+            let wanted = at + (forward ? 1 : -1)
+            let step = "cambio di verso, passo \(i + 1) (\(forward ? "avanti" : "indietro") dal paragrafo \(at)) — \(turned)"
+            if number == wanted { done += 1 }
+            if forward {
+                XCTAssertEqual(number, wanted, step)
+            } else {
+                XCTAssertTrue(number == wanted || number == at, "o al precedente, o fermo: \(step)")
+                XCTExpectFailure("limite noto del § 2.2: cambiando verso su un paragrafo più alto dello schermo VoiceOver dà il suono di bordo",
+                                 strict: false) {
+                    XCTAssertEqual(number, wanted, step)
+                }
+            }
+            at = number ?? at
         }
-        print(turned.map { "VOCE|cambio-di-verso|\($0.prefix(60))" }.joined(separator: "\n"))
-        for (i, m) in moves.enumerated() {
-            XCTAssertTrue(turned[i].contains("Paragrafo lungo \(m.expected)"),
-                          "cambio di verso, passo \(i + 1) (\(m.forward ? "avanti" : "indietro")): «\(turned[i].prefix(60))» — \(turned)")
-        }
+        print(turned.map { "VOCE|cambio-di-verso|\($0)" }.joined(separator: "\n"))
+        print("VOCE|cambio-di-verso|riusciti \(done) passi su \(turned.count)")
     }
 
     // MARK: - Il cursore dopo Annulla nella finestra del segnalibro (giro «la guida, chiusura e test esterno», 19 dicembre 2026)

@@ -7,9 +7,10 @@
 //  Scopo: FOTOGRAFARE cosa l'estrattore on-device `PdfKitExtractor` (PDFKit)
 //  cattura davvero, a livello di segnale grezzo, su tre documenti reali del
 //  corpus privato (v27, v24,
-//  v19). Non è un test con verdetto: non asserisce nulla
-//  oltre "l'estrazione non lancia". Produce dump leggibili in
-//  /tmp/scabo_pdfkit_exploration/ che la sessione legge per redigere il report.
+//  v19). Produce dump leggibili in /tmp/scabo_pdfkit_exploration/ che la sessione
+//  legge per redigere il report. Dal 22 dicembre 2026 ha anche un verdetto (prima
+//  restava verde anche senza campione e senza testo): il campione si costruisce,
+//  se ne estraggono tutte le pagine, e ogni pezzo di testo ha il suo rettangolo.
 //
 //  Due strumenti per documento:
 //    (A) Censimento whole-doc sull'ORIGINALE INTATTO (apertura PDFDocument +
@@ -285,8 +286,12 @@ final class PdfKitExplorationTests: XCTestCase {
             NSLog("[esplorazione] \(slug) campione: \(ex.pages.count) pagine, "
                   + "\(extractionDump["totalSpansSample"] ?? "?") span, "
                   + "bbox risolti \(extractionDump["resolvedBBoxSpans"] ?? "?")/\(extractionDump["totalSpansSample"] ?? "?")")
+            let spans = extractionDump["totalSpansSample"] as? Int ?? 0
+            XCTAssertEqual(ex.pages.count, window.count, "\(slug): tutte le pagine del campione")
+            XCTAssertGreaterThan(spans, window.count, "\(slug): il campione ha testo")
+            XCTAssertEqual(extractionDump["resolvedBBoxSpans"] as? Int, spans, "\(slug): ogni pezzo di testo ha il suo rettangolo")
         } else {
-            NSLog("[esplorazione] \(slug) ATTENZIONE: campione non costruito")
+            XCTFail("\(slug): il campione non si costruisce")
         }
 
         let report: [String: Any] = [
