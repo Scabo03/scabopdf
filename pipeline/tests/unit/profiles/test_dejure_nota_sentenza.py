@@ -385,8 +385,8 @@ def test_is_title_rejects_regular_font() -> None:
 def test_is_metadata_block_accepts_full_metadata() -> None:
     view = _make_view(
         [
-            _make_span("Fonte: Diritto & Giustizia, fasc.107, 2024", size=BANNER_SIZE),
-            _make_span("Nota a: Cass. pen. n.22587", size=BANNER_SIZE),
+            _make_span("Fonte: Rivista & Esempio, fasc.12, 2000", size=BANNER_SIZE),
+            _make_span("Nota a: Cass. pen. n.1234", size=BANNER_SIZE),
             _make_span("Autori: Mario Rossi", size=BANNER_SIZE),
         ]
     )
@@ -439,13 +439,13 @@ def test_is_sommario_block_rejects_wrong_size() -> None:
 
 
 def test_is_subtitle_matches_quotidiano() -> None:
-    view = _make_view([_make_span("Quotidiano del 6 giugno 2024", size=BODY_SIZE)])
+    view = _make_view([_make_span("Quotidiano del 1 gennaio 2000", size=BODY_SIZE)])
     assert DejureNotaSentenzaProfile._is_subtitle(view)
 
 
 def test_is_subtitle_rejects_bold() -> None:
     view = _make_view(
-        [_make_span("Quotidiano del 6 giugno 2024", font="Arial-BoldMT", size=BODY_SIZE)]
+        [_make_span("Quotidiano del 1 gennaio 2000", font="Arial-BoldMT", size=BODY_SIZE)]
     )
     assert not DejureNotaSentenzaProfile._is_subtitle(view)
 
@@ -741,8 +741,8 @@ def test_decompose_metadata_preserves_aspose_artefacts() -> None:
         page_index=0,
         block_indices=(2,),
         text=(
-            "Fonte: Responsabilita' Civile e Previdenza, fasc.4, 2024, pag. 1276"
-            "Nota a: Cassazione penale , 18 aprile 2024, n.22587, sez. IV"
+            "Fonte: Rivista dell'Esempio, fasc.12, 2000, pag. 34"
+            "Nota a: Cassazione penale , 1 gennaio 2000, n.1234, sez. I"
             "Autori: Mario Rossi"
         ),
     )
@@ -1234,7 +1234,7 @@ def test_end_to_end_short_narrative_archetype() -> None:
                 block_index=2,
             ),
             _make_span(
-                "Quotidiano del 6 giugno 2024",
+                "Quotidiano del 1 gennaio 2000",
                 font="ArialMT",
                 size=BODY_SIZE,
                 block_index=3,

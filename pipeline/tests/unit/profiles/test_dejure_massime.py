@@ -518,7 +518,7 @@ def test_is_body_rejects_wrong_size() -> None:
 
 
 def test_is_fonte_value_matches_arial_9pt_regular() -> None:
-    view = _make_view([_make_span("Guida al diritto 2025, 42", font="ArialMT", size=LABEL_SIZE)])
+    view = _make_view([_make_span("Rivista di Prova 2000, 12", font="ArialMT", size=LABEL_SIZE)])
     assert DejureMassimeProfile._is_fonte_value(view)
 
 
@@ -731,7 +731,7 @@ def test_refine_classification_classifies_body() -> None:
 
 
 def test_refine_classification_classifies_fonte_value() -> None:
-    span = _make_span("Guida al diritto 2025, 42", font="ArialMT", size=LABEL_SIZE)
+    span = _make_span("Rivista di Prova 2000, 12", font="ArialMT", size=LABEL_SIZE)
     block = _make_block(span_range=(0, 1), block_index=0)
     extraction = _make_extraction([span], [block])
     plugin = DejureMassimeProfile()
@@ -949,7 +949,7 @@ def test_multi_fonte_value_after_label_collected_as_siblings() -> None:
             block_index=1,
         ),
         _make_span(
-            "Responsabilita' Civile e Previdenza 2020, 4, 1292",
+            "Rivista di Prova 2000, 12, 345",
             font="ArialMT",
             size=LABEL_SIZE,
             block_index=2,
@@ -983,7 +983,7 @@ def test_full_massima_sequence_classification() -> None:
         ),
         _make_span("Body of the massima.", font="ArialMT", size=BODY_SIZE, block_index=3),
         _make_span("Fonte:", font="Arial-BoldMT", size=LABEL_SIZE, flags=BOLD_FLAG, block_index=4),
-        _make_span("Guida al diritto 2025, 42", font="ArialMT", size=LABEL_SIZE, block_index=5),
+        _make_span("Rivista di Prova 2000, 12", font="ArialMT", size=LABEL_SIZE, block_index=5),
     ]
     blocks = [_make_block(span_range=(i, i + 1), block_index=i) for i in range(6)]
     extraction = _make_extraction(spans, blocks)

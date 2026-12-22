@@ -2314,7 +2314,7 @@ func reclassifyCleanFamilies(_ nodes: inout [NodeDict]) -> (summary: Int, headin
 /// corrente. In v13 la testatina cap. II ricorre 83 volte, niente fra 2 e 82, e nessuna
 /// nota vera ricorre identica → la soglia 5 isola le testatine con ampio margine.
 let ESTRATTO_RUNNING_HEADER_MIN_RECUR = 5
-/// Numero di pagina del libro in coda alla testatina ("… e processo 55") da ignorare nel
+/// Numero di pagina del libro in coda alla testatina ("… di prova 55") da ignorare nel
 /// confronto di ricorrenza (cambia pagina per pagina; il resto della testatina è identico).
 private let ESTRATTO_TRAILING_PAGENO_RE = try! NSRegularExpression(pattern: "\\s+\\d+$")
 func estrattoHeaderNormalize(_ text: String) -> String {

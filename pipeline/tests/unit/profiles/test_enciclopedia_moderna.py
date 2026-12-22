@@ -551,7 +551,7 @@ def test_is_drop_cap_rejects_empty_spans() -> None:
 def test_is_footer_ente_recognises_canonical() -> None:
     spans = [
         _make_span(
-            "Enciclopedia del Diritto — Aggiornamento II — 1998",
+            "Enciclopedia del Diritto — Aggiornamento IX — 2000",
             font=TIMES_NEW_ROMAN_FAMILY,
             size=12.0,
         )
@@ -899,7 +899,7 @@ def test_refine_classification_promotes_drop_cap_to_letter_initial() -> None:
 def test_refine_classification_promotes_footer_ente() -> None:
     spans = [
         _make_span(
-            "Enciclopedia del Diritto — Aggiornamento II — 1998",
+            "Enciclopedia del Diritto — Aggiornamento IX — 2000",
             font=TIMES_NEW_ROMAN_FAMILY,
             size=12.0,
         )

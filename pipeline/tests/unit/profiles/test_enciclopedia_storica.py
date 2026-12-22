@@ -388,7 +388,7 @@ def test_matches_credits_geometry() -> None:
     assert EnciclopediaStoricaProfile.matches(in_env) > EnciclopediaStoricaProfile.matches(out_env)
 
 
-def test_matches_accepts_481_697_vol_xxxi_geometry() -> None:
+def test_matches_accepts_481_697_geometry() -> None:
     """Pagamento (1981) geometry inside envelope."""
     signals = _storica_signals(width_pt=481.89, height_pt=697.32)
     score = EnciclopediaStoricaProfile.matches(signals)
@@ -427,7 +427,7 @@ def test_matches_zero_on_empty_signature() -> None:
 
 
 def test_is_footer_ente_recognises_canonical() -> None:
-    spans = [_make_span("Enciclopedia del Diritto - Volume XIV - 1965")]
+    spans = [_make_span("Enciclopedia del Diritto - Volume XCIX - 2000")]
     view = _make_view(spans)
     assert EnciclopediaStoricaProfile._is_footer_ente(view)
 
@@ -646,7 +646,7 @@ def test_detect_variant_returns_none_on_single_letter() -> None:
 
 
 def test_refine_classification_promotes_footer_ente() -> None:
-    spans = [_make_span("Enciclopedia del Diritto - Volume XIV - 1965")]
+    spans = [_make_span("Enciclopedia del Diritto - Volume XCIX - 2000")]
     blocks = [_make_block(span_range=(0, 1), block_index=0)]
     extraction = _make_extraction(spans, blocks)
     plugin = EnciclopediaStoricaProfile()
@@ -1053,11 +1053,11 @@ def test_iter_nodes_pre_order() -> None:
 @pytest.mark.parametrize(
     "text,expected_match",
     [
-        ("Volume XIV - 1965", True),
-        ("Volume XXIII - 1973", True),
-        ("Volume XXXI - 1981", True),
-        ("Volume IV - 1959", True),
-        ("Aggiornamento II - 1998", False),
+        ("Volume XCIX - 2000", True),
+        ("Volume LXXXVIII - 2001", True),
+        ("Volume LIV - 2002", True),
+        ("Volume C - 2003", True),
+        ("Aggiornamento IX - 2000", False),
         ("not a volume", False),
     ],
 )

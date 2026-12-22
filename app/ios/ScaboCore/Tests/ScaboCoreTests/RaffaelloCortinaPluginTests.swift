@@ -50,7 +50,7 @@ final class RaffaelloCortinaPluginTests: XCTestCase {
 
     /// Una pagina-saggio Cortina: 5 righe di corpo, un sotto-titolo maiuscolo piccolo a metà
     /// pagina, altre 3 righe di corpo. Geometria 453×694, nero #231f20.
-    private func cortinaBodyPage(_ index: Int, head: String = "TERZO E QUARTO POTERE",
+    private func cortinaBodyPage(_ index: Int, head: String = "QUARTA E QUINTA PROVA",
                                  headSize: Double = 9.3) -> PdfPageExtraction {
         var lines: [PdfTextLine] = []
         var y = 600.0
@@ -94,19 +94,19 @@ final class RaffaelloCortinaPluginTests: XCTestCase {
     // MARK: - Promozione + Rete A (testo preservato)
 
     func test_build_promotesCapsSectionToHeading4_textPreserved() {
-        let doc = raffaelloCortinaPlugin.build(extraction([cortinaBodyPage(0)]), sourceName: "delitti.pdf")
+        let doc = raffaelloCortinaPlugin.build(extraction([cortinaBodyPage(0)]), sourceName: "v34.pdf")
         let heads = doc.structure.filter { $0.type == .HEADING_4 }
         XCTAssertEqual(heads.count, 1)
-        XCTAssertEqual(heads.first?.text, "TERZO E QUARTO POTERE")   // rete A: testo verbatim
+        XCTAssertEqual(heads.first?.text, "QUARTA E QUINTA PROVA")   // rete A: testo verbatim
         XCTAssertEqual(heads.first?.level, 4)
-        XCTAssertFalse(doc.structure.contains { $0.type == .NOTE && $0.text == "TERZO E QUARTO POTERE" })
+        XCTAssertFalse(doc.structure.contains { $0.type == .NOTE && $0.text == "QUARTA E QUINTA PROVA" })
     }
 
     func test_build_promotesNumberedCapsSection() {
         // Il maiuscoletto numerato di v40 ("6. QUARZI…", testo di prova) va promosso.
         let doc = raffaelloCortinaPlugin.build(
             extraction([cortinaBodyPage(0, head: "6. QUARZI BLU DEL BANCO DI PROVA")]),
-            sourceName: "pm.pdf")
+            sourceName: "v40.pdf")
         // Promosso a titolo. Il livello è relativo (livelli dei manuali, D.10): da solo nel documento, sta al primo.
         XCTAssertTrue(doc.structure.contains { $0.type.rawValue.hasPrefix("HEADING_") && $0.text == "6. QUARZI BLU DEL BANCO DI PROVA" })
     }
@@ -162,7 +162,7 @@ final class RaffaelloCortinaPluginTests: XCTestCase {
                                     marker: "1", size: 11.5, yTop: 600, x0: 85, x1: 385))
         for i in 0..<4 { lines.append(ln("Riga di corpo \(i) che riempie la colonna fino al margine destro.", size: 11.5, yTop: 586 - Double(i) * 14, x0: 85, x1: 385)) }
         // sotto-titolo di sezione (prossimo HEADING dopo il richiamo)
-        lines.append(ln("TERZO E QUARTO POTERE", size: 9.3, yTop: 470, x0: 85, x1: 205))
+        lines.append(ln("QUARTA E QUINTA PROVA", size: 9.3, yTop: 470, x0: 85, x1: 205))
         lines.append(ln("Inizio della sezione successiva, riga di corpo piena.", size: 11.5, yTop: 452, x0: 85, x1: 385))
         // nota lunga a piè di pagina (MEDIUM/LONG → differita)
         let longNote = "1. Una nota lunga che discute a fondo la questione, con riferimenti dottrinali e giurisprudenziali estesi che superano la soglia delle note brevi lette a fine frase."
@@ -170,7 +170,7 @@ final class RaffaelloCortinaPluginTests: XCTestCase {
         let page = PdfPageExtraction(pageIndex: 0, width: pageW, height: pageH, lines: lines)
         let ext = extraction([page])
 
-        let raw = raffaelloCortinaPlugin.build(ext, sourceName: "delitti.pdf")
+        let raw = raffaelloCortinaPlugin.build(ext, sourceName: "v34.pdf")
         let (placed, stats) = bindAndPlaceNotes(raw, ext)
 
         // la nota è stata agganciata e differita (non breve)

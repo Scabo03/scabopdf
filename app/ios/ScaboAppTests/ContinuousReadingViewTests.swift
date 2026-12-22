@@ -711,11 +711,11 @@ final class ContinuousReadingViewTests: XCTestCase {
         view.signalPlayer = spy
         view.render([
             bodySegment("b0", "Corpo prima della bibliografia."),
-            letteratura("l1", "BENVENUTI, Giustizia amministrativa, 1970."),
-            letteratura("l2", "GIANNINI, Diritto amministrativo, 1993."),
-            letteratura("l3", "SORDI, Giustizia e amministrazione, 1985."),
+            letteratura("l1", "UNOVICI, Pesca nei laghi inventati, 1970."),
+            letteratura("l2", "DUEROLI, Reti da prova, 1993."),
+            letteratura("l3", "TRESPIGHE, Barche di carta, 1985."),
             bodySegment("b1", "Corpo dopo la bibliografia."),
-            letteratura("l4", "FALCON, Lezioni, cit., 59."),
+            letteratura("l4", "QUATTRINI, Reti, cit., 59."),
         ])
         focusAll(view)
         XCTAssertEqual(spy.played, [.bibliography, .bibliography], "un earcon per blocco (ingresso), non per voce")
@@ -725,7 +725,7 @@ final class ContinuousReadingViewTests: XCTestCase {
         let view = makeView()
         let spy = SignalPlayerSpy()
         view.signalPlayer = spy
-        view.render([letteratura("l1", "BENVENUTI, 1970."), letteratura("l2", "GIANNINI, 1993."), bodySegment("b", "Corpo.")])
+        view.render([letteratura("l1", "UNOVICI, 1970."), letteratura("l2", "DUEROLI, 1993."), bodySegment("b", "Corpo.")])
         let segs = view.currentSegments
         view.cellDidBecomeFocused(index: 0, segment: segs[0])   // ingresso → suona
         view.cellDidBecomeFocused(index: 1, segment: segs[1])   // voce adiacente → NO
@@ -737,8 +737,8 @@ final class ContinuousReadingViewTests: XCTestCase {
 
     func test_bibliography_spokenIsTextOnly_noVerbalAnnounce() {
         let view = makeView()
-        view.render([letteratura("l1", "BENVENUTI, Giustizia amministrativa, 1970.")])
-        XCTAssertEqual(cell(view, 0).accessibilityLabel, "BENVENUTI, Giustizia amministrativa, 1970.")
+        view.render([letteratura("l1", "UNOVICI, Pesca nei laghi inventati, 1970.")])
+        XCTAssertEqual(cell(view, 0).accessibilityLabel, "UNOVICI, Pesca nei laghi inventati, 1970.")
     }
 
     func test_bibliography_bodyAndNoteDoNotPlayBibliographyEarcon() {
