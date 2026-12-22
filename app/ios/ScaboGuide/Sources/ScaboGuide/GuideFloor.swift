@@ -26,6 +26,7 @@
 //    frase la guida non la zittisce a ogni passo, e parla quando si ferma.
 //
 //  Sul Mac la parola si dà a turni: con VoiceOver la guida parla solo dopo «Ascolta», nella sua finestra; senza, da sé. La cortesia non serve.
+//  «Ascolta» chiede tutto il turno, non solo la sua prima frase (decisione del maintainer, 22 dicembre 2026).
 //
 //  ── Le frasi che non valgono più (tutte le piattaforme) ────────────────────────────────────────────────────────────────
 //
@@ -40,6 +41,7 @@
 //  - a traguardo passato (la persona ha superato la nota, la finestra si è chiusa) la sua frase non si dice: «Questa è una nota» su un
 //    paragrafo è falso. Se la persona la chiede, o se la frase torna, si dice l'istruzione del passo, salvo che un errore spiegato la aspetti
 //    già; se torna sulla nota, la frase. Nella barra dei comandi, con la lettura ferma sulla nota, la si ridice solo a chi preme «Ripeti»;
+//    sul Mac, con la lettura ferma lì da un'altra finestra, a chi ha premuto «Ascolta», in qualunque punto del turno;
 //  - l'istruzione del segnalibro comincia con «torna al testo»: chi c'è già, e l'ha sentita cominciare, sente il promemoria, che parte da lì.
 //
 //  E le frasi che dicono dove si è (giro del 19 dicembre 2026; solo iPhone e iPad con VoiceOver, dove c'è il loro audio): la dimensione del
@@ -177,6 +179,9 @@ public struct GuideFloor {
     public private(set) var isReturning = false
     /// Con VoiceOver spento i contenitori non ci sono, e nessuna frase parla di scrub.
     public var isWithVoiceOver = true
+    /// Sul Mac con VoiceOver la guida parla a turni, e un turno lo apre solo «Ascolta»: la persona ha chiesto tutte le sue frasi, non solo la
+    /// prima (decisione del maintainer, 22 dicembre 2026: «Questa è una nota», dietro «Riprendiamo», si saltava).
+    private var isByTurns: Bool { platform == .mac && isWithVoiceOver }
 
     public init(platform: GuidePlatform) {
         self.platform = platform
@@ -269,7 +274,7 @@ public struct GuideFloor {
         let owedBefore = owesAnAnswer
         owesAnAnswer = said == nil && (wasAsked || owesAnAnswer)
         if !owesAnAnswer || !owedBefore { hasMovedSinceItOwes = false }
-        wasAsked = false
+        wasAsked = isByTurns        // a turni la richiesta vale per tutto il turno
         isRequested = false
         inVain = []
     }
@@ -355,10 +360,11 @@ public struct GuideFloor {
         }
         if explained.contains(where: { $0.mistakes.contains(clip) }) { return errors.contains(clip) ? clip : nil }
         guard let p else { return placed(clip, in: state) }
-        // La persona è nella barra dei comandi, e la lettura l'aspetta sulla nota.
+        // La persona è nella barra dei comandi, o in un'altra finestra, e la lettura l'aspetta sulla nota.
         let isWaitingThere = p.isReached(state)
         switch clip {
         case p.laterReminder: return isWaitingThere ? clip : p.reminders.first
+        case p.sentence where isWaitingThere && isByTurns: return wasAsked ? clip : nil     // anche dietro l'istruzione, nello stesso turno
         case p.sentence:
             // La prima volta la persona ci è solo passata, e sa già che cosa cercare; dopo, la frase è l'istruzione che chiede o che torna.
             guard instructions.contains(clip) else { return nil }

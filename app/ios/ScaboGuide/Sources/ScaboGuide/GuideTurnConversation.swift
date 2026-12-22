@@ -11,7 +11,8 @@
 //  - con VoiceOver la guida parla solo dopo «Ascolta», nella sua finestra: la frase si decide quando viene il turno, con lo stato vero
 //    della lettura dietro (la finestra del documento resta la principale, e la lettura è ferma dove la persona l'ha lasciata). «Ascolta» è
 //    una richiesta: la frase di un traguardo che aspetta in coda diventa l'istruzione, e se il traguardo non vale più si dice l'istruzione
-//    del passo;
+//    del passo. E vale per tutto il turno, non solo per la sua prima frase (decisione del maintainer, 22 dicembre 2026): con la lettura
+//    ferma sulla nota da un'altra finestra «Questa è una nota» si sente anche dietro «Riprendiamo»;
 //  - il riquadro mostra ciò che si sentirà premendo «Ascolta» (`caption(for:)`): VoiceOver legge quello, prima;
 //  - senza VoiceOver la guida parla da sé, come su iPhone e iPad;
 //  - le forme per il posto (`.fra_i_comandi`, `.altrove`) e la precedenza sulla coda di VoiceOver sono di iPhone e iPad: qui non servono

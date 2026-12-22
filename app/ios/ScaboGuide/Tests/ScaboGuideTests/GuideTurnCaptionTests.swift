@@ -4,8 +4,11 @@
 //  la voce dice davvero (giro «la guida, chiusura e test esterno», 19 dicembre 2026; scene della quarta revisione indipendente). A guida in
 //  corso l'ospite chiede `caption(for:)` alla guida a turni, e se la risposta è `nil` lascia il testo di prima; a guida in chiusura scrive
 //  la frase com'è. Le scene prendono i guasti che le prove di `GuideTurnConversationTests` lasciavano vivi: il riquadro «come se si
-//  chiedesse» anche dentro il turno (nel collegamento o nel motore), la copia del riquadro senza la richiesta, il turno non annotato nella
-//  regola.
+//  chiedesse» anche dentro il turno, nel collegamento o nel motore.
+//
+//  Dal 22 dicembre 2026 tutto il turno conta come chiesto, e le scene lo provano: la richiesta che vale per la prima frase soltanto le fa
+//  cadere. Togliere la richiesta di «Ascolta», o quella sulla copia del riquadro, con VoiceOver non cambia più niente: dopo il primo turno
+//  ogni frase è chiesta per regola, e prima nessuna ne dipende.
 //
 
 import XCTest
@@ -139,11 +142,26 @@ final class GuideTurnCaptionTests: XCTestCase {
         drain()
     }
 
-    /// Dentro il turno il riquadro è la voce. La persona arriva sulla nota: «Questa è una nota» aspetta «Ascolta». Passa alla finestra della
-    /// libreria (la lettura resta ferma sulla nota), esce dall'app e ci torna: davanti c'è «Riprendiamo». Preme «Ascolta»: sente
-    /// «Riprendiamo»; la frase della nota, seconda del turno, la regola la salta (la lettura è ferma lì da un'altra finestra, e la richiesta è
-    /// già andata alla prima frase). Il riquadro resta su ciò che si è sentito.
-    func testTheCaptionInsideTheTurn_isWhatTheVoiceSays_whenTheSecondSentenceIsSkipped() throws {
+    /// Un turno intero, da una coda che aspetta «Ascolta»: prima di premerlo il riquadro dice la frase che si sentirà, e durante il turno quella
+    /// che si sente. Torna le frasi sentite.
+    private func listenToTheWholeTurn() -> [String] {
+        let heardBefore = speaker.played.count, shown = host.caption
+        listen()
+        XCTAssertEqual(speaker.currentId, shown, "prima di «Ascolta» il riquadro diceva un'altra frase; storia: \(host.history)")
+        var n = 0
+        while let said = speaker.currentId, n < 10 {
+            XCTAssertEqual(host.caption, said, "durante il turno il riquadro non è la voce; storia: \(host.history)")
+            speaker.finishCurrent()
+            n += 1
+        }
+        return Array(speaker.played.dropFirst(heardBefore))
+    }
+
+    /// Tutto il turno conta come chiesto (decisione del maintainer, 22 dicembre 2026). La persona arriva sulla nota: «Questa è una nota» aspetta
+    /// «Ascolta». Passa alla finestra della libreria (la lettura resta ferma sulla nota), esce dall'app e ci torna: davanti c'è «Riprendiamo».
+    /// Preme «Ascolta»: sente «Riprendiamo», e poi «Questa è una nota», che vale solo per chi l'ha chiesta. Prima si saltava, perché la
+    /// richiesta andava alla prima frase soltanto.
+    func testListen_asksTheWholeTurn_notJustItsFirstSentence() throws {
         try goToTheNoteStep()
         move(onNote: true)
         XCTAssertEqual(engine.queuedClipIds, ["lettore.nota.trovata"])
@@ -152,13 +170,86 @@ final class GuideTurnCaptionTests: XCTestCase {
         conversation.interruption(began: true)
         conversation.interruption(began: false)
         XCTAssertEqual(engine.queuedClipIds, [GuideFlows.Clips.resume, "lettore.nota.trovata"])
+        XCTAssertEqual(listenToTheWholeTurn(), [GuideFlows.Clips.resume, "lettore.nota.trovata"])
+    }
+
+    /// Lo stesso quando davanti c'è l'istruzione delle note: fermata da VoiceOver è tornata in coda, la persona ha raggiunto la nota ed è
+    /// passata alla libreria. Preme «Ascolta»: sente l'istruzione, e poi la frase della nota dove la lettura è ferma.
+    func testListen_asksTheWholeTurn_alsoBehindTheInstruction() throws {
+        try goToTheNoteStep()
         listen()
-        XCTAssertEqual(speaker.currentId, GuideFlows.Clips.resume, "giocate: \(speaker.played)")
-        XCTAssertEqual(host.caption, GuideFlows.Clips.resume)
+        XCTAssertEqual(speaker.currentId, "lettore.nota.istruzione")
+        move(onNote: false)
+        move(onNote: true)
+        change { $0.screen = .home }
+        XCTAssertEqual(engine.queuedClipIds, ["lettore.nota.istruzione", "lettore.nota.trovata"])
+        XCTAssertEqual(listenToTheWholeTurn(), ["lettore.nota.istruzione", "lettore.nota.trovata"])
+    }
+
+    /// Ma chiedere tutto il turno non fa ridire la stessa cosa: se intanto la nota è passata, al posto della sua frase si dice l'istruzione
+    /// una volta sola, che sia dietro «Riprendiamo» o dietro l'istruzione stessa.
+    func testAWholeTurn_withTheNotePassed_saysTheInstructionOnce() throws {
+        try goToTheNoteStep()
+        move(onNote: true)
+        move(onNote: false)
+        conversation.interruption(began: true)
+        conversation.interruption(began: false)
+        XCTAssertEqual(engine.queuedClipIds, [GuideFlows.Clips.resume, "lettore.nota.trovata"])
+        XCTAssertEqual(listenToTheWholeTurn(), [GuideFlows.Clips.resume, "lettore.nota.istruzione"])
+
+        try goToTheNoteStep()
+        listen()
+        move(onNote: false)
+        move(onNote: true)
+        move(onNote: false)
+        XCTAssertEqual(engine.queuedClipIds, ["lettore.nota.istruzione", "lettore.nota.trovata"])
+        XCTAssertEqual(listenToTheWholeTurn(), ["lettore.nota.istruzione"])
+    }
+
+    /// E se la persona esce dall'app proprio mentre sente quell'istruzione, al ritorno la risente, dietro «Riprendiamo». Prima, se VoiceOver
+    /// l'aveva già fermata una volta, dopo «Riprendiamo» non si sentiva più niente.
+    func testLeavingTheApp_duringTheInstructionSaidInsteadOfTheNote_saysItAgain() throws {
+        try goToTheNoteStep()
+        listen()
+        move(onNote: false)
+        listen()
+        move(onNote: true)
+        move(onNote: false)
+        XCTAssertEqual(engine.queuedClipIds, ["lettore.nota.trovata"])
+        conversation.interruption(began: true)
+        conversation.interruption(began: false)
+        listen()
         speaker.finishCurrent()
+        XCTAssertEqual(speaker.currentId, "lettore.nota.istruzione", "giocate: \(speaker.played)")
+        conversation.interruption(began: true)
+        conversation.interruption(began: false)
+        XCTAssertEqual(speaker.currentId, GuideFlows.Clips.resume, "giocate: \(speaker.played)")
+        speaker.finishCurrent()
+        XCTAssertEqual(speaker.currentId, "lettore.nota.istruzione", "giocate: \(speaker.played)")
+        XCTAssertEqual(host.caption, "lettore.nota.istruzione", "storia: \(host.history)")
+    }
+
+    /// Durante il turno il riquadro non corre avanti. Dopo «Riprendiamo» toccherebbe all'istruzione delle note, ma la persona l'ha già sentita
+    /// per intero ed è sulla nota: si salta. Finché la voce non dice «Questa è una nota», il riquadro resta sulla frase appena sentita.
+    func testTheCaptionInsideTheTurn_whenASentenceIsSkipped_waitsForTheVoice() throws {
+        try goToTheNoteStep()
+        listen()
+        move(onNote: false)                                 // VoiceOver ferma l'istruzione: torna in coda
+        move(onNote: true)
+        conversation.interruption(began: true)
+        conversation.interruption(began: false)
+        XCTAssertEqual(engine.queuedClipIds, [GuideFlows.Clips.resume, "lettore.nota.istruzione", "lettore.nota.trovata"])
+        gate.automatic = false
+        conversation.listen(activity: {})
+        gate.open()
+        XCTAssertEqual(speaker.currentId, GuideFlows.Clips.resume)
+        speaker.finishCurrent()
+        gate.open()                                         // il turno dell'istruzione, che si salta
         XCTAssertNil(speaker.currentId, "giocate: \(speaker.played)")
-        XCTAssertFalse(speaker.played.contains("lettore.nota.trovata"), "giocate: \(speaker.played)")
-        XCTAssertEqual(host.caption, speaker.played.last, "il riquadro mostra una frase che la voce non dice; storia: \(host.history)")
+        XCTAssertEqual(host.caption, GuideFlows.Clips.resume, "storia: \(host.history)")
+        gate.open()
+        XCTAssertEqual(speaker.currentId, "lettore.nota.trovata", "giocate: \(speaker.played)")
+        XCTAssertEqual(host.caption, "lettore.nota.trovata", "storia: \(host.history)")
     }
 
     /// Mentre si aspetta «Ascolta», dopo un'istruzione tornata. L'istruzione delle note, fermata da VoiceOver, torna come seconda frase di un

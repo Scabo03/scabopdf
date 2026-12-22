@@ -50,6 +50,27 @@ final class GuideFloorMacTests: XCTestCase {
         XCTAssertEqual(fresh.sentence(for: "lettore.nota.istruzione", before: [], now: { onNote }), "lettore.nota.istruzione")
     }
 
+    /// A turni la richiesta vale per tutto il turno (decisione del maintainer, 22 dicembre 2026): con la lettura ferma sulla nota da un'altra
+    /// finestra, «Questa è una nota» si dice anche dietro «Riprendiamo». «Ripeti», su iPhone e iPad, chiede la prossima frase e basta: a chi
+    /// è fra i comandi, con la lettura ferma sulla nota, la seconda non si dice. Lo stesso sul Mac senza VoiceOver, dove i turni non ci sono.
+    func testTheRequest_holdsForTheWholeTurn_onlyWhereThereAreTurns() {
+        func theNoteSentence_afterResume(on platform: GuidePlatform, voiceOver: Bool = true) -> String? {
+            var floor = GuideFloor(platform: platform)
+            floor.isWithVoiceOver = voiceOver
+            heardInFull("lettore.nota.istruzione", &floor)
+            floor.personAsked()
+            floor.instructionIsDue(queue: [GuideFlows.Clips.resume, "lettore.nota.trovata"])
+            heardInFull(GuideFlows.Clips.resume, &floor)
+            var elsewhere = reading(onNote: true)
+            if platform == .mac { elsewhere.screen = .home } else { elsewhere.readerContainer = .interface }
+            return floor.sentence(for: "lettore.nota.trovata", before: [], now: { elsewhere })
+        }
+        XCTAssertEqual(theNoteSentence_afterResume(on: .mac), "lettore.nota.trovata")
+        XCTAssertNil(theNoteSentence_afterResume(on: .mac, voiceOver: false))
+        XCTAssertNil(theNoteSentence_afterResume(on: .iphone))
+        XCTAssertNil(theNoteSentence_afterResume(on: .ipad))
+    }
+
     /// Le forme per il posto sono di iPhone e iPad con VoiceOver: sul Mac la conferma del salto al richiamo resta quella di sempre.
     func testThePlaceForms_areNotUsedOnTheMac() {
         let somewhere = reading(onNote: false)

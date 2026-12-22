@@ -205,5 +205,10 @@ final class GuideTurnConversationTests: XCTestCase {
         XCTAssertEqual(host.performed.last, .showFinalChoices)
         conversation.finalChoicesMade(GuideFinalChoices(keepDocument: false, keepTextSize: true))
         XCTAssertEqual(speaker.currentId, GuideFlows.Clips.goodbye, "giocate: \(speaker.played)")
+        // Detta, non è più chiesta: chi esce dall'app mentre la sente non la ritrova al ritorno, e la guida finisce.
+        conversation.interruption(began: true)
+        conversation.interruption(began: false)
+        XCTAssertNil(speaker.currentId, "giocate: \(speaker.played)")
+        XCTAssertEqual(engine.state, .finished)
     }
 }
