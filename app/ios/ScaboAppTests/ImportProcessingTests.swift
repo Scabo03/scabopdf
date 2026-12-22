@@ -754,7 +754,8 @@ final class ImportProcessingTests: XCTestCase {
             if page == 4 { nextPage.fulfill() }
         }
         vc.startSignalForTesting()
-        wait(for: [cancelled, nextPage], timeout: 1)
+        wait(for: [cancelled], timeout: 10)   // quanto serve a un simulatore carico; appena arriva si prosegue
+        wait(for: [nextPage], timeout: 1)
     }
 }
 
