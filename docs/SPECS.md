@@ -129,7 +129,8 @@ Uso esclusivo di font di sistema Apple per garantire la massima compatibilità c
 
 - Tre quantità: **piene** (marcate e decise), **discrete** (pochi segni sottili e fermi), **nessuna**.
 - Vivono nella schermata iniziale: ai bordi, fra le sezioni e anche al centro. Le altre schermate dell'iPhone e dell'iPad (Tag, workspace
-  e cartelle, Ricerca, Impostazioni, segnalibri per tag, primo avvio) hanno dalla terza tappa un fondo più sobrio: al più discreto, quindi
+  e cartelle, Ricerca, Impostazioni, segnalibri per tag, primo avvio, e dal 22 dicembre «Lettura migliore» e «Letture dal Mac») hanno dalla
+  terza tappa un fondo più sobrio: al più discreto, quindi
   fermo, anche con le decorazioni piene; le scritte delle intestazioni e dei piè di sezione hanno la loro zona calma. Le finestre che si
   aprono sopra un libro non ne hanno. Sul Mac le decorazioni stanno nella finestra principale; libri, Impostazioni, primo avvio, guida,
   Diagnostica e «Modelli e officina» hanno la tavolozza, senza decorazioni; i fogli e gli avvisi restano di sistema. Nella vista di lettura di

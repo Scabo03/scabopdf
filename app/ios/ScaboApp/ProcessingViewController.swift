@@ -92,11 +92,9 @@ final class ProcessingViewController: UIViewController {
         return label
     }()
 
-    private let progressView: UIProgressView = {
-        let view = UIProgressView(progressViewStyle: .default)
+    private let progressView: ScaboProgressView = {
+        let view = ScaboProgressView(frame: .zero)
         view.progress = 0
-        view.progressTintColor = .scaboAccent
-        view.trackTintColor = .scaboSeparator
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()

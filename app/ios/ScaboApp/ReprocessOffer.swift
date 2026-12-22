@@ -657,20 +657,16 @@ final class ReprocessResultViewController: ReprocessTextViewController {
 
 // MARK: - L'elenco dei libri (dalla Home)
 
-final class ReprocessListViewController: UITableViewController {
+final class ReprocessListViewController: SoberListViewController, UITableViewDataSource, UITableViewDelegate {
     private var eligible: [ArchivedDocument] = []
     private var pending: [ArchivedDocument] = []
-
-    override func loadView() {
-        let table = ScaboTableView(frame: .zero, style: .insetGrouped)
-        table.dataSource = self
-        table.delegate = self
-        tableView = table
-    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Lettura migliore"
+        tableView.preservesSuperviewLayoutMargins = true   // i margini della pagina: il riquadro comincia sotto il titolo
+        tableView.dataSource = self
+        tableView.delegate = self
         tableView.register(ScaboCell.self, forCellReuseIdentifier: "cell")
         reload()
     }
@@ -682,23 +678,23 @@ final class ReprocessListViewController: UITableViewController {
         tableView.reloadData()
     }
 
-    override func numberOfSections(in tableView: UITableView) -> Int { 2 }
+    func numberOfSections(in tableView: UITableView) -> Int { 2 }
 
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         section == 0 ? max(eligible.count, 1) : pending.count
     }
 
-    override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         section == 0 ? "Libri che si possono rielaborare" : (pending.isEmpty ? nil : "Rielaborati, in attesa di conferma")
     }
 
-    override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
+    func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         section == 0
             ? "Ogni libro si rielabora solo se lo scegli tu, uno alla volta. Tocca un libro per sapere cosa cambia."
             : nil
     }
 
-    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath)
         var config = cell.defaultContentConfiguration()
         config.textProperties.numberOfLines = 0
@@ -725,7 +721,7 @@ final class ReprocessListViewController: UITableViewController {
         return cell
     }
 
-    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: false)
         if indexPath.section == 0 {
             guard !eligible.isEmpty else { return }

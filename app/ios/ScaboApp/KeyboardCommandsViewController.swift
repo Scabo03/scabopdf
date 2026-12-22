@@ -18,9 +18,8 @@
 
 import UIKit
 
-final class KeyboardCommandsViewController: UIViewController, UITableViewDataSource {
+final class KeyboardCommandsViewController: SoberListViewController, UITableViewDataSource {
 
-    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
     /// Le sezioni: lettura e, sull'iPad, lo split screen (§ 11.1: solo iPad).
     private let sections: [(title: String, commands: [KeyboardCommandSpec])] =
         [("Durante la lettura, con una tastiera esterna", KeyboardCommandsCatalog.reading)]
@@ -30,17 +29,8 @@ final class KeyboardCommandsViewController: UIViewController, UITableViewDataSou
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Comandi da tastiera"
-        view.backgroundColor = .scaboPage
         tableView.dataSource = self
         tableView.register(ScaboCell.self, forCellReuseIdentifier: "cmd")
-        tableView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(tableView)
-        NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
     }
 
     func numberOfSections(in tableView: UITableView) -> Int { sections.count }

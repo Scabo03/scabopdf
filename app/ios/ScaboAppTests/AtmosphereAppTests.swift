@@ -83,37 +83,130 @@ final class AtmosphereAppTests: XCTestCase {
 
     // MARK: - I pulsanti
 
-    /// In ogni tema un pulsante ha una forma: pieno, un fondo colorato; col contorno, un bordo di almeno due punti.
+    /// Le scelte dell'aspetto, una per una: «Segui il sistema» e i quattro temi, in ogni atmosfera e coi due stili dei pulsanti.
+    private func everyLook() -> [(name: String, prefs: KeyValueStore)] {
+        Atmosphere.allCases.flatMap { atmosphere in
+            ([nil] + ReadingPreset.allCases.map(Optional.some)).flatMap { preset in
+                ButtonFill.allCases.map { fill in
+                    (name: "\(atmosphere) \(preset.map { "\($0)" } ?? "sistema") \(fill)", prefs: store(preset, nil, fill, atmosphere: atmosphere))
+                }
+            }
+        }
+    }
+
+    /// Il colore che un pulsante prende davvero per la sua scritta, dopo che UIKit ci ha messo del suo (premuto, spento).
+    private func inkOnScreen(_ button: UIButton) throws -> UIColor {
+        let label = try XCTUnwrap(button.titleLabel)
+        let written = label.attributedText.flatMap { $0.length > 0 ? $0.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor : nil }
+        return try XCTUnwrap(written ?? label.textColor).resolvedColor(with: button.traitCollection)
+    }
+
+    /// I due colori con cui è dipinta la lastra di un pulsante pieno: l'angolo chiaro e il colore pieno.
+    private func plateColors(_ button: UIButton) throws -> (corner: UIColor, fill: UIColor) {
+        let plate = try XCTUnwrap(button.configuration?.background.customView as? ScaboPlateView)
+        let gradient = try XCTUnwrap(layers(of: plate.layer).compactMap { $0 as? PlateLayer }.first)
+        let colors = try XCTUnwrap(gradient.colors as? [CGColor])
+        return (UIColor(cgColor: try XCTUnwrap(colors.first)), UIColor(cgColor: try XCTUnwrap(colors.last)))
+    }
+
+    private func hex(_ color: UIColor) -> String {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+        color.getRed(&r, green: &g, blue: &b, alpha: nil)
+        return String(format: "#%02X%02X%02X", Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded()))
+    }
+
+    /// In ogni aspetto un pulsante ha una forma: pieno, un fondo dipinto del colore dei tasti; col contorno, un bordo di almeno due punti nel
+    /// colore dell'atmosfera. La scritta è quella chiesta anche mentre si preme e da spento, quando UIKit la cambierebbe, e chi preme vede
+    /// cambiare il fondo.
     func test_buttons_haveAShape_inEveryTheme() throws {
-        for preset in [ReadingPreset.standard, .comfort, .ipovisione, .calma] {
-            for fill in ButtonFill.allCases {
-                let s = store(preset, nil, fill)
-                let w = window(prefs: s)
+        for (label, prefs) in everyLook() {
+            let w = window(prefs: prefs)
+            let a = w.rootViewController!.view.traitCollection.scaboAppearance, p = a.palette
+            for quiet in [false, true] {
                 let button = UIButton(configuration: .plain())
                 button.configuration?.title = "Prova"
-                button.applyScaboLook(ScaboButtonLook(overDecorations: true))
+                button.applyScaboLook(ScaboButtonLook(overDecorations: true, quiet: quiet))
                 button.frame = CGRect(x: 20, y: 60, width: 120, height: 44)
                 w.rootViewController!.view.addSubview(button)
                 /// UIKit riunisce gli aggiornamenti e li fa alla disposizione seguente.
-                func settle() { button.setNeedsUpdateConfiguration(); button.layoutIfNeeded(); wait(0.05) { false } }
-                settle()
-                let c = try XCTUnwrap(button.configuration), a = w.rootViewController!.view.traitCollection.scaboAppearance
-                let label = "\(preset) \(fill)"
-                switch fill {
-                case .filled:
-                    XCTAssertTrue(c.background.customView is ScaboPlateView, label)
-                    XCTAssertEqual(c.baseForegroundColor, UIColor.fromHex(a.palette.onFill), label)
-                case .outlined:
-                    XCTAssertNil(c.background.customView, label)
-                    XCTAssertGreaterThanOrEqual(c.background.strokeWidth, 2, label)
-                    XCTAssertEqual(c.baseForegroundColor, UIColor.fromHex(a.palette.text), label)
+                func settle() { button.setNeedsUpdateConfiguration(); button.layoutIfNeeded(); wait(0.02) { false } }
+                func ground() throws -> String {
+                    if button.configuration?.background.customView != nil { return hex(try plateColors(button).fill) }
+                    return hex(try XCTUnwrap(button.configuration?.background.backgroundColor))
                 }
-                // Spento si vede ancora dov'è.
+                let name = "\(label)\(quiet ? ", secondario" : "")", filled = a.buttons == .filled && !quiet
+                settle()
+                let c = try XCTUnwrap(button.configuration)
+                XCTAssertEqual(c.background.customView is ScaboPlateView, filled, name)
+                if filled {
+                    XCTAssertEqual(try ground(), p.fill.uppercased(), "\(name): la lastra è dipinta")
+                } else {
+                    let stroke = quiet ? p.controlBorder : p.accent
+                    XCTAssertEqual(c.background.strokeColor, UIColor.fromHex(stroke), "\(name): il bordo")
+                    XCTAssertGreaterThanOrEqual(c.background.strokeWidth, quiet ? 1.5 : 2, name)
+                }
+                let ink = filled ? p.onFill : p.text, atRest = try ground()
+                XCTAssertEqual(hex(try inkOnScreen(button)), ink.uppercased(), "\(name): la scritta")
+                // Premuto: la scritta è la stessa, il fondo no, e la scritta ci si legge.
+                button.isHighlighted = true
+                settle()
+                XCTAssertEqual(hex(try inkOnScreen(button)), ink.uppercased(), "\(name): la scritta mentre si preme")
+                let pressed = try ground()
+                XCTAssertNotEqual(pressed, atRest, "\(name): premuto, il fondo cambia")
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(ink, pressed), 4.5, "\(name): la scritta sul fondo premuto")
+                button.isHighlighted = false
+                // Spento si vede ancora dov'è, coi toni della tavolozza e non con quelli del sistema.
                 button.isEnabled = false
                 settle()
-                XCTAssertEqual(button.configuration?.background.strokeWidth, 1, label)
-                XCTAssertEqual(button.configuration?.background.strokeColor, UIColor.fromHex(a.palette.separator), label)
+                XCTAssertEqual(button.configuration?.background.strokeWidth, 1, name)
+                XCTAssertEqual(button.configuration?.background.strokeColor, UIColor.fromHex(p.separator), name)
+                XCTAssertEqual(hex(try inkOnScreen(button)), p.textSecondary.uppercased(), "\(name): la scritta da spento")
+                button.removeFromSuperview()
             }
+            w.isHidden = true
+        }
+    }
+
+    /// Una riga dei libri, mentre la si preme, cambia fondo come le altre righe: il suo pulsante, che prende il tocco, da solo non mostra niente.
+    func test_libraryRow_showsThePress() throws {
+        for (label, prefs) in everyLook() {
+            let w = window(prefs: prefs)
+            let cell = LibraryRowCell(style: .default, reuseIdentifier: nil)
+            cell.configure(title: "Libro", detail: "Dettaglio", accessibilityText: "Libro", openHint: "Apre", symbolName: "doc", optionsHint: "Opzioni")
+            cell.frame = CGRect(x: 0, y: 60, width: 400, height: 80)
+            w.rootViewController!.view.addSubview(cell)
+            let p = w.rootViewController!.view.traitCollection.scaboAppearance.palette
+            let open = try XCTUnwrap(cell.accessibilityElements?.first as? UIButton)
+            func ground() throws -> String {
+                cell.setNeedsUpdateConfiguration()
+                cell.layoutIfNeeded()
+                return hex(try XCTUnwrap(cell.backgroundConfiguration?.backgroundColor).resolvedColor(with: cell.traitCollection))
+            }
+            XCTAssertEqual(try ground(), p.card.uppercased(), label)
+            open.isHighlighted = true
+            open.updateConfiguration()   // ciò che UIKit fa al tocco
+            XCTAssertEqual(try ground(), p.raised.uppercased(), "\(label): premuta")
+            open.isHighlighted = false
+            open.updateConfiguration()
+            XCTAssertEqual(try ground(), p.card.uppercased(), "\(label): lasciata")
+            w.isHidden = true
+        }
+    }
+
+    /// La barra d'avanzamento: il fatto stacca dal da fare, e la fine della barra si vede, in ogni aspetto (il rapporto minimo delle forme).
+    func test_progressBar_showsHowFarItGot() throws {
+        for (label, prefs) in everyLook() {
+            let w = window(prefs: prefs)
+            let bar = ScaboProgressView(frame: CGRect(x: 20, y: 60, width: 200, height: 8))
+            w.rootViewController!.view.addSubview(bar)
+            bar.layoutIfNeeded()
+            let t = bar.traitCollection, p = t.scaboAppearance.palette
+            let done = hex(try XCTUnwrap(bar.progressTintColor).resolvedColor(with: t)), toDo = hex(try XCTUnwrap(bar.trackTintColor).resolvedColor(with: t))
+            XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(done, toDo), 3, "\(label): il fatto contro il da fare")
+            let border = hex(UIColor(cgColor: try XCTUnwrap(bar.layer.borderColor)))
+            XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(border, p.card), 3, "\(label): il contorno sul riquadro")
+            XCTAssertGreaterThan(bar.layer.borderWidth, 0, label)
+            w.isHidden = true
         }
     }
 
@@ -182,10 +275,18 @@ final class AtmosphereAppTests: XCTestCase {
             XCTAssertFalse(vc.backdrop.view.isUserInteractionEnabled)
             let band = try XCTUnwrap((vc.navigationController as? TabStackNavigationController)?.titleBand)
             let title = band.convert(band.textFrame, to: vc.view)
-            XCTAssertTrue(vc.backdrop.calmZones().contains { $0.insetBy(dx: -0.5, dy: -0.5).contains(title) }, "la scritta del titolo è in una zona calma: \(size)")
+            XCTAssertGreaterThan(title.width, 40, "\(size)")
+            // Si guarda il disegno che c'è davvero sullo schermo, non le zone calcolate: potrebbero non arrivargli.
+            func titleIsCalm() -> Bool {
+                vc.backdrop.view.decoration.artwork?.request.calm.contains { $0.insetBy(dx: -0.5, dy: -0.5).contains(title) } ?? false
+            }
+            wait { titleIsCalm() }   // il primo disegno può precedere l'ultima disposizione
+            XCTAssertTrue(titleIsCalm(), "la scritta del titolo è in una zona calma: \(size)")
+            let request = try XCTUnwrap(vc.backdrop.view.decoration.artwork?.request)
+            XCTAssertEqual(request.size, vc.view.bounds.size, "\(size)")
             let bar = try XCTUnwrap(vc.navigationController?.navigationBar)
             let commands = bar.convert(bar.bounds, to: vc.view)
-            XCTAssertTrue(vc.backdrop.calmZones().contains { $0.maxY >= commands.maxY - 0.5 && $0.minY <= commands.minY }, "i comandi in alto sono in una zona calma: \(size)")
+            XCTAssertTrue(request.calm.contains { $0.maxY >= commands.maxY - 0.5 && $0.minY <= commands.minY }, "i comandi in alto sono in una zona calma: \(size)")
             w.isHidden = true
         }
     }
@@ -228,6 +329,11 @@ final class AtmosphereAppTests: XCTestCase {
         func spoken(_ level: DecorationLevel, _ atmosphere: Atmosphere = .elettrico) throws -> [String] {
             let (w, vc) = try home(store(.standard, level, atmosphere: atmosphere), size: CGSize(width: 834, height: 1194))
             if level != .none { wait { vc.backdrop.view.decoration.artwork != nil } } else { wait(0.4) { false } }
+            // La vista delle decorazioni c'è anche con «Nessuna»: il confronto fra i livelli non la vedrebbe, se diventasse un elemento.
+            for drawn in [vc.backdrop.view, vc.sectionDivider] {
+                XCTAssertFalse(drawn.isAccessibilityElement, "\(level)")
+                XCTAssertTrue(drawn.accessibilityElementsHidden, "\(level)")
+            }
             var found: [String] = []
             func walk(_ element: NSObject) {
                 if let view = element as? UIView, view.isHidden || view.accessibilityElementsHidden { return }
@@ -293,23 +399,62 @@ final class AtmosphereAppTests: XCTestCase {
         XCTAssertNotNil(vc.backdrop.view.decoration.artwork)
     }
 
-    /// Lo stesso con una presentazione vera, dalla Home: in quale ordine il sistema avvisi il libro che arriva e la Home che sparisce non
-    /// conta. Alla chiusura il disegno torna.
-    func test_home_givesItsMemoryBack_whenABookCoversItForReal() throws {
-        final class Book: UIViewController {
-            override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); DecorationsCover.readingDidAppear() }
+    private func reader(embedded: Bool = false) -> ContinuousReadingViewController {
+        let segments = (0..<12).map {
+            ContentSegment(id: "node_\($0)", role: $0 == 0 ? "HEADING_1" : "BODY", text: "Paragrafo di prova \($0).", lengthCategory: "", acousticIntro: "")
         }
+        let content = PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count)
+        return ContinuousReadingViewController(content: content, documentId: "", embedded: embedded, signalPlayer: SignalPlayerSpy())
+    }
+
+    /// Lo stesso con una presentazione vera, dalla Home, di un libro vero e di due libri affiancati: in quale ordine il sistema avvisi chi
+    /// arriva e la Home che sparisce non conta. Alla chiusura il disegno torna.
+    func test_home_givesItsMemoryBack_whenABookCoversItForReal() throws {
         let (w, vc) = try home(store(.standard), size: CGSize(width: 834, height: 1194))
-        wait { vc.backdrop.view.decoration.artwork != nil }
-        let book = Book()
-        book.modalPresentationStyle = .fullScreen
-        w.rootViewController?.present(book, animated: false)
-        wait { vc.backdrop.view.decoration.artwork == nil }
-        XCTAssertNil(vc.backdrop.view.decoration.artwork, "la memoria torna alla lettura")
-        book.dismiss(animated: false)
-        wait { vc.backdrop.view.decoration.artwork != nil }
-        XCTAssertNotNil(vc.backdrop.view.decoration.artwork)
-        XCTAssertTrue(vc.sectionDivider.isScreenVisible)
+        let books: [(String, UIViewController)] = [
+            ("un libro", reader()),
+            ("due libri affiancati", SplitScreenViewController.makeForTesting(
+                left: reader(embedded: true), right: reader(embedded: true), split: SplitState(leftDocumentId: "a", rightDocumentId: "b"))),
+        ]
+        for (name, book) in books {
+            wait { vc.backdrop.view.decoration.artwork != nil }
+            XCTAssertNotNil(vc.backdrop.view.decoration.artwork, name)
+            book.modalPresentationStyle = .fullScreen
+            w.rootViewController?.present(book, animated: false)
+            wait { vc.backdrop.view.decoration.artwork == nil }
+            XCTAssertNil(vc.backdrop.view.decoration.artwork, "\(name): la memoria torna alla lettura")
+            book.dismiss(animated: false)
+            wait { vc.backdrop.view.decoration.artwork != nil }
+            XCTAssertNotNil(vc.backdrop.view.decoration.artwork, name)
+            XCTAssertTrue(vc.sectionDivider.isScreenVisible, name)
+        }
+    }
+
+    /// Sotto un foglio che la lascia vedere intorno (un modulo, una pagina, un avviso) la Home resta disegnata e sta ferma; alla chiusura
+    /// riparte. Il sistema non dice alla Home che è coperta: la decorazione lo capisce dalla tinta, che UIKit spegne sotto i fogli.
+    func test_home_staysStill_underASheet() throws {
+        let service = LibraryService.shared
+        let doc = service.store.addDocument(title: "Libro di prova dei fogli", sourceFileName: "prova.pdf", sourcePageCount: 3)
+        service.store.recordOpened(id: doc.id)   // con un libro fra i recenti c'è anche la riga fra le due sezioni
+        defer { service.store.deleteDocumentFromArchive(id: doc.id) }
+        let (w, vc) = try home(store(.standard), size: UIDevice.current.userInterfaceIdiom == .pad ? CGSize(width: 834, height: 1194) : CGSize(width: 393, height: 852))
+        wait { vc.backdrop.view.decoration.artwork != nil && vc.sectionDivider.window != nil }
+        let form = UIViewController(), page = UIViewController()
+        form.modalPresentationStyle = .formSheet
+        page.modalPresentationStyle = .pageSheet
+        func visible() -> [Bool] { [vc.backdrop.view, vc.sectionDivider].map(\.motionState.screenVisible) }
+        for (name, sheet) in [("modulo", form), ("pagina", page), ("avviso", UIAlertController(title: "Prova", message: nil, preferredStyle: .alert))] {
+            wait { visible() == [true, true] }
+            XCTAssertEqual(visible(), [true, true], "\(name): prima si muove")
+            w.rootViewController?.present(sheet, animated: false)
+            wait { visible() == [false, false] }
+            XCTAssertEqual(visible(), [false, false], "\(name): sotto sta ferma")
+            XCTAssertFalse(vc.backdrop.view.decoration.isBreathing, name)
+            XCTAssertNotNil(vc.backdrop.view.decoration.artwork, "\(name): il disegno resta")
+            sheet.dismiss(animated: false)
+        }
+        wait { visible() == [true, true] }
+        XCTAssertEqual(visible(), [true, true], "chiuso l'ultimo foglio riparte")
     }
 
     /// I comandi in alto si toccano in un'area di almeno 44 punti, dentro una barra vera.
@@ -413,17 +558,26 @@ final class AtmosphereAppTests: XCTestCase {
         }
     }
 
-    /// Durante un'elaborazione la Home sta sotto un velo: il disegno resta, ma niente si muove.
+    /// Durante un'elaborazione la Home sta sotto un velo: il disegno resta, ma niente si muove. Il velo lo stende e lo toglie la schermata
+    /// vera dell'elaborazione.
     func test_home_staysStill_underTheProcessingVeil() throws {
-        let (_, vc) = try home(store(.standard), size: CGSize(width: 834, height: 1194))
+        final class Idle: DocumentProcessing {
+            func process(fileURL: URL, sourceName: String, granularityTarget: Int, buildDoctrine: Bool,
+                         onProgress: @escaping (DocumentProcessor.Progress) -> Void, completion: @escaping (DocumentProcessor.Outcome) -> Void) {}
+            func cancel() {}
+        }
+        let (w, vc) = try home(store(.standard), size: CGSize(width: 834, height: 1194))
         wait { vc.backdrop.view.decoration.artwork != nil }
         XCTAssertTrue(vc.backdrop.view.isScreenVisible)
-        DecorationsCover.setVeiled(true)
+        let processing = ProcessingViewController(fileURL: URL(fileURLWithPath: "/prova.pdf"), sourceName: "prova.pdf", processor: Idle(), signalPlayer: SignalPlayerSpy())
+        w.rootViewController?.present(processing, animated: false)
+        wait { !vc.backdrop.view.isScreenVisible }
         XCTAssertFalse(vc.backdrop.view.isScreenVisible)
         XCTAssertFalse(vc.sectionDivider.isScreenVisible, "anche la decorazione fra le sezioni")
         XCTAssertFalse(vc.backdrop.view.decoration.isBreathing)
         XCTAssertNotNil(vc.backdrop.view.decoration.artwork)
-        DecorationsCover.setVeiled(false)
+        processing.dismiss(animated: false)
+        wait { vc.backdrop.view.isScreenVisible }
         XCTAssertTrue(vc.backdrop.view.isScreenVisible)
         XCTAssertTrue(vc.sectionDivider.isScreenVisible)
     }
@@ -432,12 +586,7 @@ final class AtmosphereAppTests: XCTestCase {
 
     /// Nel lettore non ci sono decorazioni e non si muove niente, nemmeno al livello pieno.
     func test_reading_hasNoDecorations_andNothingMoves() {
-        let segments = (0..<12).map {
-            ContentSegment(id: "node_\($0)", role: $0 == 0 ? "HEADING_1" : "BODY", text: "Paragrafo di prova \($0).", lengthCategory: "", acousticIntro: "")
-        }
-        let content = PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count)
-        let vc = ContinuousReadingViewController(content: content, documentId: "")
-        let w = window(prefs: store(.standard, .full), root: vc)
+        let w = window(prefs: store(.standard, .full), root: reader())
         wait(0.5) { false }
         XCTAssertTrue(descendants(of: w).allSatisfy { !($0 is DecorationView) })
         let moving = layers(of: w.layer).filter { layer in
@@ -647,6 +796,7 @@ final class AtmosphereAppTests: XCTestCase {
             XCTAssertTrue(headers.allSatisfy { $0.backgroundConfiguration?.customView is CalmBandView }, "\(decorations)")
             // Dove stanno le zone: intorno a ogni scritta, e sfumano dalla parte delle righe (sotto per le intestazioni, sopra per i piè).
             func checkZones(_ note: String) {
+                var looked = 0
                 for section in 0..<table.numberOfSections {
                     for (view, isFooter) in [(table.headerView(forSection: section), false), (table.footerView(forSection: section), true)] {
                         guard let h = view, let band = h.backgroundConfiguration?.customView as? CalmBandView else { continue }
@@ -654,21 +804,100 @@ final class AtmosphereAppTests: XCTestCase {
                         XCTAssertEqual(band.rowsAbove, isFooter, "\(note): sezione \(section)")
                         XCTAssertEqual(band.zones.count, band.around.count)
                         for (zone, part) in zip(band.zones, band.around) {
+                            looked += 1
                             let text = (part as? UILabel).map { $0.textRect(forBounds: $0.bounds, limitedToNumberOfLines: 0) } ?? part.bounds
                             XCTAssertTrue(zone.insetBy(dx: -0.5, dy: -0.5).contains(band.convert(text, from: part)), "\(note): sezione \(section)")
                         }
                     }
                 }
+                XCTAssertGreaterThanOrEqual(looked, 3, "\(note): intestazioni e piè guardati")
             }
             checkZones("\(decorations)")
             // Un'intestazione riusata con un titolo più lungo: la zona si rifà della misura nuova.
-            if let header = table.headerView(forSection: 1), let label = descendants(of: header).compactMap({ $0 as? UILabel }).first(where: { !($0.text ?? "").isEmpty }) {
-                label.text = (label.text ?? "") + " con un titolo molto più lungo di prima"
-                header.setNeedsLayout()
-                table.setNeedsLayout()
-                table.layoutIfNeeded()
-                checkZones("\(decorations), titolo cambiato")
+            let header = try XCTUnwrap(table.headerView(forSection: 1))
+            let label = try XCTUnwrap(descendants(of: header).compactMap { $0 as? UILabel }.first { !($0.text ?? "").isEmpty })
+            label.text = (label.text ?? "") + " con un titolo molto più lungo di prima"
+            header.setNeedsLayout()
+            table.setNeedsLayout()
+            table.layoutIfNeeded()
+            checkZones("\(decorations), titolo cambiato")
+            w.isHidden = true
+        }
+    }
+
+    /// Tutte le schermate col fondo sobrio, una per una e dentro una barra di navigazione, come nell'app: il fondo c'è, sta fermo, e ogni
+    /// scritta o comando che sta sulla pagina, fuori dalle righe, è in una zona calma (delle intestazioni, dei piè o della schermata).
+    func test_everySoberScreen_hasTheBackdrop_andCalmAroundWhatIsOnThePage() throws {
+        let service = LibraryService.shared, prefs = store(.standard, .full, atmosphere: .acido)
+        let workspace = service.store.createWorkspace(name: "Prova delle schermate")
+        defer { service.store.deleteWorkspace(id: workspace.id) }
+        let tagged = LibraryStore(persistence: InMemoryLibraryPersistence()), empty = LibraryStore(persistence: InMemoryLibraryPersistence())
+        let tag = try XCTUnwrap(tagged.createTag(name: "Prova delle schermate"))
+        for t in empty.tags() { empty.deleteTag(id: t.id) }   // una libreria nuova nasce coi tag predefiniti
+        let screens: [(name: String, make: () -> UIViewController)] = [
+            ("Impostazioni", { SettingsViewController() }),
+            ("Ricerca", { SearchViewController() }),
+            ("Segnalibri per tag", { GlobalBookmarksViewController(store: tagged, initialTagIds: [tag.id]) }),
+            ("Tag, senza tag", { TagsScreenViewController(store: empty) }),   // la scritta in mezzo alla pagina; coi tag ci sono solo righe
+            ("Contenitore", { ContainerViewController(ref: .workspace(workspace.id)) }),
+            ("Primo avvio", { FirstOpenThemeChooserViewController(prefs: prefs, onComplete: {}) }),
+            ("Comandi da tastiera", { KeyboardCommandsViewController() }),
+            ("Ricerca nel libro", { SearchSettingsViewController(store: prefs) }),
+            ("Lettura migliore", { ReprocessListViewController() }),
+            ("Letture dal Mac", { ReceivedListViewController() }),
+        ]
+        for (name, make) in screens {
+            let screen = make()
+            let navigation = UINavigationController(rootViewController: screen)
+            let w = window(prefs: prefs, root: navigation)
+            let backdrop = try XCTUnwrap(screen.view.subviews.first as? DecorationView, "\(name): il fondo, dietro a tutto")
+            let table = try XCTUnwrap(descendants(of: screen.view).compactMap { $0 as? ScaboTableView }.first, name)
+            XCTAssertTrue(table.calmsSectionTexts, name)
+            if ["Lettura migliore", "Letture dal Mac"].contains(name) {
+                XCTAssertEqual(table.layoutMargins.left, screen.view.layoutMargins.left, "\(name): i margini di sempre, quelli della pagina")
             }
+            func onThePage(_ view: UIView) -> [UIView] {
+                if view is UITableViewCell || view is DecorationView || view.isHidden || view.alpha == 0 { return [] }
+                if let label = view as? UILabel { return (label.text ?? "").isEmpty ? [] : [label] }
+                return view is UIControl ? [view] : view.subviews.flatMap(onThePage)
+            }
+            /// Quanto c'è da guardare, e che cosa sta sulla pagina senza zona calma.
+            func look() -> (words: Int, uncalm: [String]) {
+                w.layoutIfNeeded()
+                let calm = backdrop.decoration.artwork?.request.calm ?? []
+                var words = 0, uncalm: [String] = []
+                for word in onThePage(screen.view) {
+                    let used = (word as? UILabel).map { $0.textRect(forBounds: $0.bounds, limitedToNumberOfLines: 0) } ?? word.bounds
+                    let place = word.convert(used, to: screen.view)
+                    guard screen.view.bounds.intersects(place) else { continue }
+                    words += 1
+                    var section = word.superview
+                    while let s = section, !(s is UITableViewHeaderFooterView) { section = s.superview }
+                    let isCalm: Bool
+                    if let band = (section as? UITableViewHeaderFooterView)?.backgroundConfiguration?.customView as? CalmBandView {
+                        isCalm = band.zones.contains { $0.insetBy(dx: -0.5, dy: -0.5).contains(band.convert(used, from: word)) }
+                    } else {
+                        isCalm = calm.contains { $0.insetBy(dx: -0.5, dy: -0.5).contains(place) }
+                    }
+                    if !isCalm { uncalm.append("\((word as? UILabel)?.text ?? word.accessibilityLabel ?? "\(type(of: word))") \(place)") }
+                }
+                return (words, uncalm)
+            }
+            wait { backdrop.decoration.artwork != nil && look().uncalm.isEmpty }
+            let artwork = try XCTUnwrap(backdrop.decoration.artwork, "\(name): il disegno")
+            XCTAssertEqual(artwork.request.level, .discrete, name)
+            XCTAssertEqual(artwork.request.atmosphere, .acido, name)
+            XCTAssertFalse(artwork.isEmpty, name)
+            let (words, uncalm) = look()
+            XCTAssertGreaterThan(words, 0, "\(name): qualcosa sulla pagina c'è")
+            XCTAssertEqual(uncalm, [], name)
+            let bar = navigation.navigationBar.convert(navigation.navigationBar.bounds, to: screen.view)
+            XCTAssertTrue(artwork.request.calm.contains { $0.minY <= max(0, bar.minY) && $0.maxY >= bar.maxY - 0.5 && $0.width >= bar.width - 0.5 }, "\(name): sotto la barra")
+            XCTAssertTrue(backdrop.isScreenVisible, "\(name): sa di vedersi")
+            XCTAssertFalse(backdrop.motionState.moves, "\(name): sta fermo")
+            XCTAssertFalse(backdrop.isUserInteractionEnabled, name)
+            XCTAssertFalse(backdrop.isAccessibilityElement, name)
+            XCTAssertTrue(backdrop.accessibilityElementsHidden, name)
             w.isHidden = true
         }
     }

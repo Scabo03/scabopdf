@@ -373,15 +373,18 @@ public func resolveReadingStyle(
 /// L'opacità del testo fuori dal fuoco con la guida di lettura: la metà, come sempre, oppure quanto basta perché il testo
 /// attenuato (corpo e titoli) tenga il minimo sul fondo della pagina e su quello dei riquadri: 4,5 a 1, e 7 a 1 dove il contrasto è
 /// quello massimo (Ipovisione, Aumenta contrasto). Con la luminosità «Attenuata» la metà non bastava. Un titolo colorato che intero non
-/// arriva a 7 (sui fondi chiari) tiene 4,5.
+/// arriva a 7 (sui fondi chiari) tiene 4,5. Vale anche per la parola trovata dalla ricerca, che è a colori invertiti: lì si attenuano la
+/// scritta e il suo fondo, e in un riquadro la metà non bastava per poco (revisione fresca dell'overhaul, 22 dicembre 2026).
 func dimmedTextOpacity(_ colors: ReadingColors, floor: Double = 4.5) -> Double {
     let surfaces = [colors.background, colors.backgroundSecondary]
     for step in 50...100 {
         let a = Double(step) / 100
         let holds = [colors.textPrimary, colors.accentHeading].allSatisfy { ink in
             surfaces.allSatisfy { surface in
-                let least = WCAGContrast.ratio(ink, surface) >= floor ? floor : 4.5
-                return WCAGContrast.ratio(WCAGContrast.mix(surface, ink, a), surface) >= least
+                func least(_ whole: String) -> Double { WCAGContrast.ratio(ink, whole) >= floor ? floor : 4.5 }
+                let seen = WCAGContrast.mix(surface, ink, a)
+                return WCAGContrast.ratio(seen, surface) >= least(surface)
+                    && WCAGContrast.ratio(WCAGContrast.mix(surface, colors.background, a), seen) >= least(colors.background)
             }
         }
         if holds { return a }

@@ -204,6 +204,43 @@ final class ScreenBackdrop {
     }
 }
 
+/// Una schermata fatta di un elenco solo, col fondo sobrio dietro. Un `UITableViewController` non può averlo: la sua vista è la tabella stessa,
+/// e quello che le si mette dentro scorre con le righe. Chi la eredita riempie l'elenco.
+class SoberListViewController: UIViewController {
+    let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
+    /// Visibile alle prove, come quello della Home.
+    private(set) var backdrop: ScreenBackdrop!
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .scaboPage
+        tableView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(tableView)
+        NSLayoutConstraint.activate([
+            tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+        backdrop = ScreenBackdrop(owner: self, behind: tableView, sober: true)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        backdrop.update()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        backdrop.screenIsVisible(true)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        backdrop.screenIsVisible(false)
+    }
+}
+
 /// La zona calma delle scritte e dei comandi che scorrono sopra le decorazioni: il colore della pagina, coi bordi che sfumano. Sta solo
 /// intorno a ciascuno, non su tutta la riga. Non sembra un comando: non ha bordo né angoli netti.
 final class CalmBandView: UIView {

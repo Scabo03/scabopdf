@@ -50,6 +50,8 @@ final class LibraryRowCell: ScaboCell {
         openConfig.imagePadding = 12
         openConfig.baseForegroundColor = .scaboAccent   // il simbolo; titolo e sommario hanno il loro colore in `configure`
         openButton.configuration = openConfig
+        // Mentre si preme cambia il fondo di tutta la riga (`updateConfiguration`): il pulsante da solo non mostrerebbe niente.
+        openButton.configurationUpdateHandler = { [weak self] _ in self?.setNeedsUpdateConfiguration() }
         openButton.contentHorizontalAlignment = .leading
         openButton.titleLabel?.adjustsFontForContentSizeCategory = true
         openButton.translatesAutoresizingMaskIntoConstraints = false
@@ -115,6 +117,11 @@ final class LibraryRowCell: ScaboCell {
         openButton.accessibilityLabel = accessibilityText
         openButton.accessibilityHint = openHint
         optionsButton.accessibilityHint = optionsHint
+    }
+
+    override func updateConfiguration(using state: UICellConfigurationState) {
+        super.updateConfiguration(using: state)
+        if openButton.isHighlighted { backgroundConfiguration?.backgroundColor = .scaboRaised }
     }
 
     @objc private func openTapped() { onOpen?() }

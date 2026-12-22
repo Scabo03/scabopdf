@@ -89,6 +89,11 @@ final class AtmosphereTests: XCTestCase {
             for surface in [r.background, r.backgroundSecondary] {
                 XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(WCAGContrast.mix(surface, r.textPrimary, a), surface), textFloor(c), "\(c.name): corpo")
                 XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(WCAGContrast.mix(surface, r.accentHeading, a), surface), c.family == .black ? 7 : 4.5, "\(c.name): titoli")
+                // La parola trovata dalla ricerca: il colore della pagina sul colore del testo, attenuati tutti e due.
+                let found = WCAGContrast.mix(surface, r.background, a)
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(found, WCAGContrast.mix(surface, r.textPrimary, a)), textFloor(c), "\(c.name): parola trovata")
+                XCTAssertGreaterThanOrEqual(WCAGContrast.ratio(found, WCAGContrast.mix(surface, r.accentHeading, a)), c.family == .black ? 7 : 4.5,
+                                            "\(c.name): parola trovata in un titolo")
             }
         }
     }

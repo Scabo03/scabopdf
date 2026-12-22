@@ -13,10 +13,9 @@ import UIKit
 import ScaboChain
 import ScaboCore
 
-final class SearchSettingsViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
+final class SearchSettingsViewController: SoberListViewController, UITableViewDataSource, UITableViewDelegate {
 
     private let store: KeyValueStore
-    private let tableView: UITableView = ScaboTableView(frame: .zero, style: .insetGrouped)
     private let questions = SearchSettingsWording.questions
 
     init(store: KeyValueStore = LibraryService.shared.prefs) {
@@ -30,18 +29,9 @@ final class SearchSettingsViewController: UIViewController, UITableViewDataSourc
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .scaboPage
         tableView.dataSource = self
         tableView.delegate = self
         tableView.register(ScaboCell.self, forCellReuseIdentifier: "riga")
-        tableView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(tableView)
-        NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
     }
 
     // MARK: Struttura: la frase in cima (sezione 0), poi una sezione per domanda.

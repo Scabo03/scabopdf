@@ -368,9 +368,9 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
         tableView.deselectRow(at: indexPath, animated: false)
         switch Section(rawValue: indexPath.section) {
         case .fromMac:
-            navigationController?.pushViewController(ReceivedListViewController(style: .insetGrouped), animated: true)
+            navigationController?.pushViewController(ReceivedListViewController(), animated: true)
         case .offer:
-            navigationController?.pushViewController(ReprocessListViewController(style: .insetGrouped), animated: true)
+            navigationController?.pushViewController(ReprocessListViewController(), animated: true)
         default:
             return
         }

@@ -229,7 +229,14 @@ public final class DecorationView: PlatformView {
 
     #if canImport(UIKit)
     private var isAppActive: Bool { appIsActive && (window?.windowScene?.activationState ?? .foregroundActive) == .foregroundActive }
-    private var isOnScreen: Bool { window != nil }
+    /// Sotto un foglio che non copre tutto lo schermo la schermata non sa di essere coperta (`viewDidDisappear` non arriva), ma UIKit spegne le
+    /// tinte di tutto ciò che ci sta sotto: è il segno che si ascolta qui.
+    private var isOnScreen: Bool { window != nil && tintAdjustmentMode != .dimmed }
+
+    public override func tintColorDidChange() {
+        super.tintColorDidChange()
+        updateMotion()
+    }
 
     public override func didMoveToWindow() {
         super.didMoveToWindow()

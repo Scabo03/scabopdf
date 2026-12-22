@@ -610,7 +610,8 @@ schede, frasi senza riquadro); le intestazioni che scorrono si portano dietro la
 **Il movimento** è un'animazione della sola opacità dei livelli, affidata al motore grafico del sistema, a 8-30 fotogrammi al secondo: il
 filo principale non lavora. Si ferma con Riduci movimento, Attenua luci lampeggianti, risparmio energetico, stato termico alto, app non in
 primo piano, schermata coperta o sotto il velo di un'elaborazione; sul Mac anche quando la finestra principale è un'altra, per esempio un
-libro aperto accanto. Il tempo dei livelli si ferma dov'è e riparte da lì, e continua anche se il disegno cambia: la luminosità non salta.
+libro aperto accanto. Su iPhone e iPad un foglio che non copre tutto lo schermo non dice alla schermata sotto che è coperta: l'app se ne accorge
+perché il sistema spegne le tinte (`tintAdjustmentMode`), e ferma le decorazioni anche lì (dal 22 dicembre). Il tempo dei livelli si ferma dov'è e riparte da lì, e continua anche se il disegno cambia: la luminosità non salta.
 
 **Il ridimensionamento.** Una finestra che cambia misura chiede un disegno a ogni passo: le richieste superate non si disegnano. Sul Mac si
 ridisegna alla fine del trascinamento.
@@ -727,7 +728,7 @@ tratteggiati). La prova del contrasto sotto aloni e veli misura ogni punto dove 
 confine fra due colonne in una sola, come `CGRect.contains`: chiuso da tutti e due i lati, lo contava due volte e dava l'Ambra a 3,3 a 1
 invece dei suoi 4,6.
 
-**Le altre schermate dell'iPhone e dell'iPad.** `ScreenBackdrop(…, sober: true)` chiede al più il livello discreto; zone calme in più che
+**Le altre schermate dell'iPhone e dell'iPad**, comprese dal 22 dicembre «Lettura migliore» e «Letture dal Mac». `ScreenBackdrop(…, sober: true)` chiede al più il livello discreto; zone calme in più che
 conosce solo la schermata (`extraCalm`: la barra di ricerca, il filtro dei tag, la scritta della lista vuota), e quelle delle scritte di una
 tabella vuota. Con un fondo sobrio la tabella (`ScaboTableView.calmsSectionTexts`) mette dietro le scritte e i comandi di ogni intestazione e
 piè di sezione una `CalmBandView`, rifatta se l'intestazione viene riusata con scritte diverse; quella dei piè sfuma verso l'alto, dove
@@ -744,7 +745,10 @@ al suo posto nella vista, `backdrop = ScreenBackdrop(owner: self, behind: tableV
 `backdrop.update()`; in `viewIsAppearing`, `backdrop.screenIsVisible(true)`; in `viewDidDisappear`, `backdrop.screenIsVisible(false)`. La tabella è
 una `ScaboTableView`, con le righe opache. Ciò che sta sulla pagina fuori dalla tabella si dichiara in `extraCalm`. Se il fondo si crea prima che
 la tabella sia nella vista, `setContentScrollView` non parte e il fondo della barra in alto non la segue più. Se si dimentica `viewIsAppearing`,
-il disegno liberato da un libro non torna.
+il disegno liberato da un libro non torna. Se la schermata è un elenco solo, basta ereditare da `SoberListViewController`, che fa tutti e quattro i
+passi. Un `UITableViewController` non può avere il fondo, perché la sua vista è la tabella stessa. Chi converte una schermata nata così rimette
+anche i margini della pagina (`tableView.preservesSuperviewLayoutMargins = true`): senza, le righe si spostano di quattro punti e il riquadro non
+comincia più sotto il titolo.
 
 **Sul Mac.** La Diagnostica si veste come le Impostazioni (`AspettoMac.vesti`, `OsservatoreAspetto`); i suoi tre comandi sono `PulsanteScabo`, e una
 prova controlla che per VoiceOver e per la tastiera siano uguali al pulsante di sistema di prima. «Modelli e officina» riceve la tavolozza

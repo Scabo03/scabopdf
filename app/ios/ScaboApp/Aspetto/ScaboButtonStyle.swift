@@ -115,10 +115,13 @@ extension UIButton {
             c.background.visualEffect = nil
             c.background.backgroundColorTransformer = nil
             c.background.strokeColorTransformer = nil
-            // Solo i toni della tavolozza: il sistema non schiarisce né spegne la scritta da sé.
+            // Solo i toni della tavolozza. Il colore di base non basta: UIKit lo attenua al 75 per cento mentre si preme e, da spento, lo
+            // cambia con uno suo. Scritto anche dentro la scritta, resta quello chiesto (revisione fresca dell'overhaul, 22 dicembre 2026).
             func ink(_ hex: String) {
                 let color = UIColor.fromHex(hex)
                 c.baseForegroundColor = color
+                c.attributedTitle?.foregroundColor = color
+                c.attributedSubtitle?.foregroundColor = color
                 // La barra in alto ricolora da sé le immagini dei suoi comandi: col colore già dentro, l'immagine resta la nostra.
                 c.image = c.image?.withTintColor(color, renderingMode: .alwaysOriginal)
             }
@@ -142,9 +145,10 @@ extension UIButton {
                 ink(p.onFill)
             } else {
                 // Col contorno: il colore dell'atmosfera sul bordo, la scritta nel colore del testo. Sopra le decorazioni il fondo è
-                // quello della pagina, mai trasparente: la scritta ha sempre il suo contrasto.
+                // quello della pagina, mai trasparente: la scritta ha sempre il suo contrasto. Mentre si preme il fondo cambia sempre tono:
+                // chi ha già il rialzo prende quello del riquadro, come sul Mac.
                 let base = filled ? p.raised : (look.overDecorations ? p.page : p.card)
-                c.background.backgroundColor = UIColor.fromHex(button.isHighlighted ? p.raised : base)
+                c.background.backgroundColor = UIColor.fromHex(button.isHighlighted ? (filled ? p.card : p.raised) : base)
                     .withAlphaComponent(filled || look.overDecorations || button.isHighlighted ? 1 : 0)
                 // Il bordo nel colore dei comandi, e più sottile, per un'azione secondaria o una cosa non scelta: accanto a lei l'azione
                 // principale resta riconoscibile anche col solo contorno.

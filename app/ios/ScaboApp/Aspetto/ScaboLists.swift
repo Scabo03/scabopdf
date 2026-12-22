@@ -1,6 +1,6 @@
 //
 //  ScaboLists.swift
-//  ScaboApp — gli elenchi dell'app nella tavolozza (decisione 48): la tabella, la riga, l'interruttore.
+//  ScaboApp — gli elenchi dell'app nella tavolozza (decisione 48): la tabella, la riga, l'interruttore, la barra d'avanzamento.
 //
 //  Le schermate continuano a riempire le righe con le configurazioni di sistema; qui i colori di sistema (`.label`,
 //  `.secondaryLabel`, `.link`) diventano quelli dell'app in un punto solo. Testi, etichette e tratti d'accessibilità non si toccano.
@@ -170,6 +170,42 @@ final class ScaboSwitch: UISwitch {
 
     private func paint() {
         layer.borderWidth = 2
+        layer.borderColor = UIColor.scaboControlBorder.resolvedColor(with: traitCollection).cgColor
+        layer.cornerCurve = .continuous
+    }
+}
+
+/// La barra d'avanzamento nei colori dell'atmosfera: il tratto fatto nell'accento, quello da fare nel tono del rialzo, con un contorno che ne
+/// mostra la fine. Il separatore, che faceva da fondo fino al 22 dicembre 2026, con Aumenta contrasto diventa un bordo forte, quasi uguale
+/// all'accento: la barra sembrava una riga sola.
+final class ScaboProgressView: UIProgressView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        progressTintColor = .scaboAccent
+        trackTintColor = .scaboRaised
+        clipsToBounds = true
+        registerForTraitChanges([ScaboAppearanceTrait.self]) { (view: ScaboProgressView, _: UITraitCollection) in view.paint() }
+        paint()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) non supportato.") }
+
+    /// Alta abbastanza perché dentro il contorno resti una striscia che si vede.
+    override var intrinsicContentSize: CGSize { CGSize(width: super.intrinsicContentSize.width, height: 8) }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.cornerRadius = bounds.height / 2
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        paint()
+    }
+
+    private func paint() {
+        layer.borderWidth = 1
         layer.borderColor = UIColor.scaboControlBorder.resolvedColor(with: traitCollection).cgColor
         layer.cornerCurve = .continuous
     }

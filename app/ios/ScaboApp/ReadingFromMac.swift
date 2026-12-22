@@ -729,19 +729,15 @@ final class ReceiveResultViewController: ReprocessTextViewController {
 }
 
 /// L'elenco delle letture arrivate (dalla Home).
-final class ReceivedListViewController: UITableViewController {
+final class ReceivedListViewController: SoberListViewController, UITableViewDataSource, UITableViewDelegate {
     private var files: [(url: URL, header: ReadingPackageHeader?)] = []
-
-    override func loadView() {
-        let table = ScaboTableView(frame: .zero, style: .insetGrouped)
-        table.dataSource = self
-        table.delegate = self
-        tableView = table
-    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Letture dal Mac"
+        tableView.preservesSuperviewLayoutMargins = true   // i margini della pagina: il riquadro comincia sotto il titolo
+        tableView.dataSource = self
+        tableView.delegate = self
         tableView.register(ScaboCell.self, forCellReuseIdentifier: "cell")
         tableView.estimatedSectionFooterHeight = 60
         reload()
@@ -753,11 +749,11 @@ final class ReceivedListViewController: UITableViewController {
         tableView.reloadData()
     }
 
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { max(files.count, 1) }
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { max(files.count, 1) }
 
     /// Il piè dell'elenco con un'etichetta che segue la dimensione del testo scelta dall'utente (l'etichetta di sistema dei
     /// piè di sezione, sull'iPad, non la segue: l'audit d'accessibilità lo segnala).
-    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+    func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
         let footer = ScaboFooterView(reuseIdentifier: nil)
         let label = UILabel()
         label.text = "Le letture preparate sul Mac arrivano con AirDrop o col cavo. Tocca una lettura per sapere a quale libro va e cosa cambia: niente si applica senza la tua conferma."
@@ -777,11 +773,11 @@ final class ReceivedListViewController: UITableViewController {
         return footer
     }
 
-    override func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+    func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
         UITableView.automaticDimension
     }
 
-    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath)
         var config = cell.defaultContentConfiguration()
         config.textProperties.numberOfLines = 0
@@ -807,7 +803,7 @@ final class ReceivedListViewController: UITableViewController {
         return cell
     }
 
-    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: false)
         guard !files.isEmpty else { return }
         ReadingFromMac.start(fileURL: files[indexPath.row].url, from: self) { [weak self] in self?.reload() }
