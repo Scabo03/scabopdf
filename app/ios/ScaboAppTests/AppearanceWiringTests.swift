@@ -32,7 +32,7 @@ final class AppearanceWiringTests: XCTestCase {
         let other = expected == "iPad" ? "iPhone" : "iPad"
         XCTAssertEqual(SystemGeneration.deviceName, expected)
         let followSystem = AppearanceOptions.all.first { $0.preset == nil }!
-        XCTAssertTrue(followSystem.subtitle.contains("del tuo \(expected)"), followSystem.subtitle)
+        XCTAssertTrue(followSystem.subtitle.contains("come il tuo \(expected)"), followSystem.subtitle)
         XCTAssertFalse(followSystem.subtitle.contains(other), followSystem.subtitle)
     }
 

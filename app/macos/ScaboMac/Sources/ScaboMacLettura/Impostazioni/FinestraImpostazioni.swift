@@ -62,51 +62,59 @@ public final class FinestraImpostazioni: NSWindowController {
             livelli.append(b)
             viste.append(b)
         }
-        let spiegazione = NSTextField(wrappingLabelWithString: ReadingSettingsWording.granularityFooter + " " + Parole.granularitaQuandoVale)
-        spiegazione.preferredMaxLayoutWidth = Self.larghezzaTesti
+        func nota(_ parole: String) -> NSTextField {
+            let t = NSTextField(wrappingLabelWithString: parole)
+            t.preferredMaxLayoutWidth = Self.larghezzaTesti
+            return t
+        }
+        let spiegazione = nota(Parole.granularitaSpiegazione)
         viste.append(spiegazione)
         note.target = self
         note.action = #selector(cambiaNote(_:))
         note.state = PreferenzeLettura.noteAVoce(prefs) ? .on : .off
         note.setAccessibilityIdentifier("impostazioni.noteAVoce")
-        let spiegazioneNote = NSTextField(wrappingLabelWithString: Parole.noteAVoceSpiegazione)
-        spiegazioneNote.preferredMaxLayoutWidth = Self.larghezzaTesti
+        let spiegazioneNote = nota(Parole.noteAVoceSpiegazione)
         viste += [note, spiegazioneNote]
         // L'aspetto (decisioni 48 e 49): menu, così la finestra resta entro lo schermo di un portatile. Ogni voce del menu ha sotto la
-        // sua spiegazione, che VoiceOver dice; il nome della domanda sta sul menu, e la scritta accanto non si ripete.
+        // sua spiegazione, che VoiceOver dice; il nome della domanda sta sul menu, e la scritta accanto non si ripete. La nota del tema sta
+        // sotto il tema, quella delle altre scelte sotto le altre.
         let titoloAspetto = NSTextField(labelWithString: Parole.impostazioniAspetto)
         titoloAspetto.font = .boldSystemFont(ofSize: 13)
         titoloAspetto.setAccessibilityRole(.staticText)
+        var scritte: [NSTextField] = []
         func riga(_ nome: String, _ menu: NSPopUpButton, _ azione: Selector, _ identificatore: String) -> [NSView] {
             let scritta = NSTextField(labelWithString: nome)
             scritta.muta()
+            scritte.append(scritta)
             menu.target = self
             menu.action = azione
             menu.setAccessibilityLabel(nome)
             menu.setAccessibilityIdentifier("impostazioni.\(identificatore)")
             return [scritta, menu]
         }
+        func griglia(_ righe: [[NSView]]) -> NSGridView {
+            let g = NSGridView(views: righe)
+            g.rowSpacing = 8
+            g.columnSpacing = 12
+            g.column(at: 1).xPlacement = .fill
+            g.rowAlignment = .firstBaseline
+            // Larga quanto serve: con lo spazio della finestra fra il nome e il suo menu, chi ingrandisce lo schermo non li vedrebbe insieme.
+            g.setContentHuggingPriority(.required, for: .horizontal)
+            return g
+        }
         for t in temi {
             tema.addItem(withTitle: t.title)
             tema.lastItem?.subtitle = t.subtitle
         }
-        var righe = [riga(Parole.impostazioniTema, tema, #selector(cambiaTema(_:)), "tema")]
-        for domanda in AppearanceWording.questions(in: prefs) {
+        let grigliaTema = griglia([riga(Parole.impostazioniTema, tema, #selector(cambiaTema(_:)), "tema")])
+        let grigliaAspetto = griglia(AppearanceWording.questions(in: prefs).map { domanda in
             let menu = NSPopUpButton(frame: .zero, pullsDown: false)
             for scelta in domanda.options { menu.addItem(withTitle: scelta.name) }
             aspetto.append(menu)
-            righe.append(riga(domanda.title, menu, #selector(cambiaAspetto(_:)), "aspetto.\(domanda.axis.rawValue)"))
-        }
-        let griglia = NSGridView(views: righe)
-        griglia.rowSpacing = 8
-        griglia.columnSpacing = 12
-        griglia.column(at: 1).xPlacement = .fill
-        griglia.rowAlignment = .firstBaseline
-        // Larga quanto serve: con lo spazio della finestra fra il nome e il suo menu, chi ingrandisce lo schermo non li vedrebbe insieme.
-        griglia.setContentHuggingPriority(.required, for: .horizontal)
-        let spiegazioneAspetto = NSTextField(wrappingLabelWithString: Parole.impostazioniAspettoSpiegazione)
-        spiegazioneAspetto.preferredMaxLayoutWidth = Self.larghezzaTesti
-        viste += [titoloAspetto, griglia, spiegazioneAspetto]
+            return riga(domanda.title, menu, #selector(cambiaAspetto(_:)), "aspetto.\(domanda.axis.rawValue)")
+        })
+        let spiegazioneTema = nota(Parole.impostazioniTemaSpiegazione), spiegazioneAspetto = nota(Parole.impostazioniAspettoSpiegazione)
+        viste += [titoloAspetto, grigliaTema, spiegazioneTema, grigliaAspetto, spiegazioneAspetto]
         // La guida con la voce (decisione 47): si riapre da qui o dal menu «Aiuto».
         let titoloGuida = NSTextField(labelWithString: Parole.impostazioniGuida)
         titoloGuida.font = .boldSystemFont(ofSize: 13)
@@ -114,8 +122,7 @@ public final class FinestraImpostazioni: NSWindowController {
         guida.target = self
         guida.action = #selector(apriGuida(_:))
         guida.setAccessibilityIdentifier("impostazioni.guida")
-        let spiegazioneGuida = NSTextField(wrappingLabelWithString: Parole.impostazioniGuidaSpiegazione)
-        spiegazioneGuida.preferredMaxLayoutWidth = Self.larghezzaTesti
+        let spiegazioneGuida = nota(Parole.impostazioniGuidaSpiegazione)
         viste += [titoloGuida, guida, spiegazioneGuida]
         let titoloSviluppo = NSTextField(labelWithString: Parole.impostazioniSviluppo)
         titoloSviluppo.font = .boldSystemFont(ofSize: 13)
@@ -124,15 +131,16 @@ public final class FinestraImpostazioni: NSWindowController {
         diagnostica.action = #selector(cambiaDiagnostica(_:))
         diagnostica.state = PreferenzeDiagnostica.mostrata(prefs) ? .on : .off
         diagnostica.setAccessibilityIdentifier("impostazioni.diagnostica")
-        let spiegazioneDiagnostica = NSTextField(wrappingLabelWithString: Parole.impostazioniMostraDiagnosticaSpiegazione)
-        spiegazioneDiagnostica.preferredMaxLayoutWidth = Self.larghezzaTesti
-        viste += [titoloSviluppo, diagnostica, spiegazioneDiagnostica]
+        viste += [titoloSviluppo, diagnostica, nota(Parole.impostazioniMostraDiagnosticaSpiegazione)]
         let pila = NSStackView(views: viste)
         pila.orientation = .vertical
         pila.alignment = .leading
         pila.spacing = 7
-        for fine in [spiegazione, spiegazioneNote, spiegazioneAspetto, spiegazioneGuida] { pila.setCustomSpacing(13, after: fine) }
+        for fine in [spiegazione, spiegazioneNote, spiegazioneAspetto, spiegazioneGuida] { pila.setCustomSpacing(12, after: fine) }
         pila.edgeInsets = NSEdgeInsets(top: 12, left: 22, bottom: 12, right: 22)
+        // I menu in colonna, larghi uguali, anche se sono in due parti con una nota in mezzo.
+        NSLayoutConstraint.activate(scritte.dropFirst().map { $0.widthAnchor.constraint(equalTo: scritte[0].widthAnchor) }
+            + aspetto.map { $0.widthAnchor.constraint(equalTo: tema.widthAnchor) })
         misura = FinestraCheCiSta(finestra: w, pila: pila, larghezza: Self.larghezza, minima: 360, massima: altezzaMassima)
         rileggiAspetto()
         osservatore = OsservatoreAspetto(finestra: w) { [weak self] in self?.rileggiAspetto() }

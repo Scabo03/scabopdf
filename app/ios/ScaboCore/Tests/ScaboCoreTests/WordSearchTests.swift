@@ -367,4 +367,23 @@ final class WordSearchTests: XCTestCase {
             }
         }
     }
+
+    /// Due precisazioni delle spiegazioni (giro «verifiche e rifiniture», 22 dicembre 2026), legate a ciò che la ricerca fa: la scelta dei
+    /// libri con più codici vale col salto diretto attivo, e con l'annuncio breve i passi pertinenti si annunciano solo sul primo (il
+    /// segnale: `test_firstPassagesSignal_…`).
+    func test_settingsWording_saysWhenAChoiceCounts() throws {
+        func question(_ id: SearchSettingsQuestion.Id) throws -> SearchSettingsQuestion {
+            try XCTUnwrap(SearchSettingsWording.questions.first { $0.id == id })
+        }
+        XCTAssertEqual(try question(.codeChoice).footer, "Vale col salto diretto attivo, quando nella ricerca non scrivi quale codice intendi.")
+        let corpus = BookSearchCorpus(segments: twoCodes().segs)
+        var s = SearchSettings.standard
+        s.codeChoice = .mainCode
+        XCTAssertTrue(corpus.search("articolo 7", settings: s).focusesMainCode)
+        XCTAssertFalse(corpus.search("art. 7 c.p.c.", settings: s).focusesMainCode, "il codice è scritto nella ricerca")
+        s.numberJump = false
+        XCTAssertFalse(corpus.search("articolo 7", settings: s).focusesMainCode, "col salto spento la scelta non conta")
+        XCTAssertEqual(try question(.announcement).options[0].explanation, "Senti subito il testo del risultato; per un articolo, prima il "
+            + "nome del suo codice. I passi pertinenti si annunciano una volta sola, sul primo.")
+    }
 }

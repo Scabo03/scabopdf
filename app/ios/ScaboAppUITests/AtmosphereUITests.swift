@@ -90,6 +90,54 @@ final class AtmosphereUITests: XCTestCase {
         }
     }
 
+    /// «Apri le impostazioni di iOS» le apre davvero, e il cammino scritto nella spiegazione esiste, coi nomi che la spiegazione gli dà:
+    /// dall'elenco principale, Accessibilità, «Schermo e dimensioni testo», «Filtri colore». Non accende niente. In quale pagina si aprono le
+    /// Impostazioni lo decide il sistema: se non è l'elenco principale si torna indietro, come dice la spiegazione.
+    func testSettings_systemSettingsRow_leadsToTheColourFilters() throws {
+        let app = launch()
+        XCTAssertTrue(app.tapTab("Impostazioni"))
+        XCTAssertTrue(app.waitForScreen("Impostazioni"))
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Apri le impostazioni di iOS")).firstMatch
+        reveal(app, row)
+        row.tap()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        defer { system.terminate() }
+        XCTAssertTrue(system.wait(for: .runningForeground, timeout: 20), "si aprono le Impostazioni di iOS")
+        sleep(3)   // il salto alla pagina scelta dal sistema arriva dopo l'elenco, e porterebbe via la pagina aperta nel frattempo
+        print("IMPOSTAZIONI DI iOS|si aprono a «\(system.navigationBars.allElementsBoundByIndex.map(\.identifier).joined(separator: "», «"))»")
+        // Fino a iOS 26 la stessa voce si legge anche «Schermo e dimensioni del testo».
+        let textSize = "Schermo e dimensioni testo"
+        func named(_ name: String) -> XCUIElement {
+            let names = name == textSize ? [name, "Schermo e dimensioni del testo"] : [name]
+            return system.buttons.matching(NSPredicate(format: "label IN %@ OR label BEGINSWITH %@", names, name + ",")).firstMatch
+        }
+        var steps = 0
+        while !named("Accessibilità").waitForExistence(timeout: 5), steps < 3 {
+            system.navigationBars.buttons.firstMatch.tap()
+            steps += 1
+        }
+        for (name, next) in [("Accessibilità", textSize), (textSize, "Filtri colore")] {
+            let row = named(name)
+            var swipes = 0
+            while !row.isHittable, swipes < 8 { system.swipeUp(velocity: .slow); swipes += 1 }
+            row.tap()
+            swipes = 0
+            // Su iPad l'elenco principale resta di fianco: si scorre la pagina, non l'elenco.
+            let page = system.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.7))
+            while !named(next).waitForExistence(timeout: 3), swipes < 8 {
+                page.press(forDuration: 0.05, thenDragTo: page.withOffset(CGVector(dx: 0, dy: -250)))
+                swipes += 1
+            }
+            let found = named(next).exists
+            print("IMPOSTAZIONI DI iOS|da «\(name)» a «\(found ? named(next).label : "niente")»")
+            if !found { print("GERARCHIA delle Impostazioni di iOS dopo «\(name)»:\n\(system.debugDescription)") }
+            XCTAssertTrue(found, "da «\(name)» si arriva a «\(next)»")
+            if ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27, found {
+                XCTAssertEqual(named(next).label.components(separatedBy: ",")[0], next, "col nome che la spiegazione gli dà")
+            }
+        }
+    }
+
     /// L'audit di sistema (contrasto, aree da toccare, testo tagliato, elementi senza nome) sulla Home decorata, tema per tema.
     func testHome_passesTheSystemAudit_inEveryTheme() throws { try auditEveryTheme("elettrico") }
 

@@ -222,7 +222,8 @@ public enum SearchSettingsWording {
                 + "risultato ti porta direttamente lì."),
             O(name: "Salto diretto spento", explanation: "Il numero si cerca come una parola qualsiasi, insieme alle altre."),
         ]),
-        Q(id: .codeChoice, title: "Libri con più codici", footer: "Vale quando nella ricerca non scrivi quale codice intendi.", options: [
+        Q(id: .codeChoice, title: "Libri con più codici",
+          footer: "Vale col salto diretto attivo, quando nella ricerca non scrivi quale codice intendi.", options: [
             O(name: "Mostra tutti gli articoli con quel numero",
               explanation: "Senti uno dopo l'altro tutti gli articoli con quel numero, ciascuno con il nome del suo codice, e scegli tu."),
             O(name: "Vai al codice principale",
@@ -242,7 +243,9 @@ public enum SearchSettingsWording {
                 + "risultati; il numero «risultato N di M» li conta tutti."),
         ]),
         Q(id: .announcement, title: "Annuncio dei risultati", footer: nil, options: [
-            O(name: "Annuncio breve", explanation: "Senti subito il testo del risultato; per un articolo, prima il nome del suo codice."),
+            O(name: "Annuncio breve",
+              explanation: "Senti subito il testo del risultato; per un articolo, prima il nome del suo codice. I passi pertinenti si "
+                + "annunciano una volta sola, sul primo."),
             O(name: "Annuncio completo",
               explanation: "Prima del testo senti che tipo di risultato è: articolo o paragrafo, corrispondenza esatta o passo pertinente."),
         ]),

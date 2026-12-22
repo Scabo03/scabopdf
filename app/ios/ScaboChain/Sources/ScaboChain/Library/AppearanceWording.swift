@@ -3,8 +3,11 @@
 //  ScaboChain
 //
 //  Le PAROLE e le scelte dell'aspetto (decisioni 48 e 49): i temi, l'atmosfera, le decorazioni, i pulsanti, la luminosità del testo. I nomi
-//  e le spiegazioni sono gli stessi su iPhone, iPad e Mac, da un posto solo; ogni app li mostra coi suoi controlli. Le frasi in fondo a
-//  ciascuna parte sono dell'iPad; il Mac, che le raccoglie in una sola, ha la sua (`Parole`).
+//  e le spiegazioni vengono da qui su iPhone, iPad e Mac; ogni app li mostra coi suoi controlli.
+//
+//  Le spiegazioni sono state riscritte nel giro «verifiche e rifiniture» (22 dicembre 2026), su richiesta del maintainer: dicono che cosa fa
+//  oggi ogni scelta e per chi è pensata, in frasi intere e senza gergo, brevi da ascoltare. Dove l'iPad e il Mac fanno la stessa cosa la
+//  frase è una sola; dove fanno cose diverse (`device`), ciascuno dice la sua. Chi cambia ciò che fa una scelta cambia anche la frase.
 //
 
 import Foundation
@@ -30,25 +33,36 @@ public enum AppearanceThemes {
     public static let chooserIntro = "Scegli come preferisci leggere. Ogni opzione è descritta: scegli quella che ti somiglia."
     public static let neverColourAlone = "L'app non affida mai un'informazione al solo colore."
 
+    /// Che cosa succede quando si sceglie un tema, nelle Impostazioni. La spaziatura e la guida di lettura, che hanno solo l'iPhone e l'iPad,
+    /// lo dicono da sé (`ReadingSettingsWording`).
+    public static let footer = "Il tema vale in tutta l'app, libri compresi. Quando ne scegli uno, le decorazioni, i pulsanti e la luminosità "
+        + "del testo tornano come li vuole quel tema; poi puoi cambiarli uno per uno. L'atmosfera resta quella che hai scelto."
+
     /// I cinque temi, nell'ordine. `device`: il nome dell'apparecchio («iPad», «iPhone», «Mac»).
     public static func all(device: String) -> [Theme] {
         [
             Theme(
                 preset: nil, title: "Segui il sistema",
-                subtitle: "L'app segue le impostazioni del tuo \(device): chiaro o scuro, aumento del contrasto."),
+                subtitle: "L'app è chiara o scura come il tuo \(device) e cambia insieme a lui: per chi ha già scelto l'aspetto nelle "
+                    + "impostazioni del sistema."),
             Theme(
                 preset: .standard, title: "Scuro ad alto contrasto",
-                // Sul Mac la domanda si apre con «Segui il sistema» già scelto: dire «predefinito» di un altro tema confonderebbe.
-                subtitle: "Sfondo scuro, testo chiaro ben leggibile." + (device == "Mac" ? "" : " L'equilibrio predefinito.")),
+                subtitle: "Sfondo scuro e testo chiaro, anche quando il sistema è chiaro: per chi legge meglio su fondo scuro."),
             Theme(
                 preset: .comfort, title: "Chiaro e caldo, lettura riposante",
-                subtitle: "Sfondo color crema non bianco, testo più spaziato: per chi fatica a leggere o si stanca col contrasto forte."),
+                subtitle: "Sfondo color crema e più spazio fra le righe: per chi fatica a leggere o si stanca col contrasto forte."),
             Theme(
                 preset: .ipovisione, title: "Testo grande, contrasto massimo",
-                subtitle: "Testo molto grande e contrasto massimo, elementi ben distinti: per chi ha bisogno di ingrandire."),
+                // Sul Mac il tema ingrandisce le scritte; su iPhone e iPad oggi no (lo farà: decisione 50, e allora questa frase cambia).
+                subtitle: device == "Mac"
+                    ? "Sfondo nero e testo bianco, più grande nei libri, nell'elenco dei libri e nei pulsanti, con una riga sottile fra un "
+                        + "elemento e l'altro: per chi vede poco."
+                    : "Sfondo nero, testo bianco e più spazio fra le righe: per chi vede poco. Quanto è grande il testo lo scegli mentre "
+                        + "leggi, con «Testo più grande» e «Testo più piccolo»."),
             Theme(
                 preset: .calma, title: "Calma, poche distrazioni",
-                subtitle: "Aspetto sobrio, accenti attenuati, un elemento alla volta: per concentrarsi sulla lettura."),
+                subtitle: "Sfondo scuro, colori smorzati e nessuna decorazione. Nei libri risalta l'elemento che stai leggendo e gli altri "
+                    + "sono attenuati: per chi vuole concentrarsi."),
         ]
     }
 
@@ -106,8 +120,11 @@ public enum AppearanceWording {
     }
 
     /// Le domande, nell'ordine, come sono adesso: ciò che si dice delle decorazioni piene dipende dall'atmosfera scelta. Le opzioni di
-    /// ciascuna seguono l'ordine dei casi in ScaboCore (una prova lo controlla).
-    public static func questions(in store: KeyValueStore) -> [Question] { Axis.allCases.map { question($0, in: store) } }
+    /// ciascuna seguono l'ordine dei casi in ScaboCore (una prova lo controlla). La nota di ogni domanda (`footer`) è di iPhone e iPad; il
+    /// Mac ne ha una sola per tutte (`macFooter`).
+    public static func questions(in store: KeyValueStore) -> [Question] {
+        Axis.allCases.map { question($0, in: store) }
+    }
 
     public static func question(_ axis: Axis, in store: KeyValueStore) -> Question {
         switch axis {
@@ -118,50 +135,58 @@ public enum AppearanceWording {
         }
     }
 
+    /// La nota del Mac sotto le quattro domande. È una sola, e corta, perché la finestra delle Impostazioni deve stare per intero sullo
+    /// schermo di un portatile: se scorresse, il giro di VoiceOver cambierebbe. Dove il Mac fa come l'iPad, dice la stessa cosa.
+    public static let macFooter = "Le decorazioni stanno solo nella finestra principale, e VoiceOver non le incontra. Se nel sistema è acceso "
+        + "Aumenta contrasto, lo stacco del testo è sempre il massimo e i pulsanti pieni hanno un colore solo, senza sfumature."
+
     private static let atmosphere = Question(
         axis: .atmosphere, title: "Atmosfera",
-        footer: "L'atmosfera dà i colori all'app, libri compresi, e il disegno alle decorazioni. Ogni tema ha la sua versione: chiaro resta "
-            + "chiaro, scuro resta scuro. Quando cambi tema, l'atmosfera resta quella che hai scelto.",
+        footer: "L'atmosfera dà i colori a tutta l'app, libri compresi, e il disegno alle decorazioni. È una questione di gusto: le scritte si "
+            + "leggono bene con tutte. Il chiaro e lo scuro li decide il tema.",
         options: [
-            Option(name: "Elettrico", explanation: "Blu e ciano, con scintille e fulmini sottili."),
-            Option(name: "Ambra", explanation: "Blu, oro e arancio, con aurore e nastri intrecciati."),
-            Option(name: "Acido", explanation: "Verde petrolio, verde acido e lime, con lame lucide, fili sottili e fumi."),
+            Option(name: "Elettrico", explanation: "I colori sono il blu e il ciano; le decorazioni sono scintille e fulmini sottili."),
+            Option(name: "Ambra", explanation: "I colori sono il blu, l'oro e l'arancio; le decorazioni sono aurore e nastri intrecciati."),
+            Option(name: "Acido", explanation: "I colori sono il verde petrolio, il verde acido e il lime; le decorazioni sono lame lucide, "
+                + "fili sottili e fumi."),
         ])
 
     private static func decorations(_ atmosphere: Atmosphere) -> Question {
-        let full: String
+        let shapes: String
         switch atmosphere {
-        case .elettrico: full = "Scintille e fulmini ben visibili, con una luce che cambia molto lentamente."
-        case .ambra: full = "Aurore e nastri intrecciati ben visibili, con una luce che cambia molto lentamente."
-        case .acido: full = "Lame, fili e fumi ben visibili, con una luce che cambia molto lentamente."
+        case .elettrico: shapes = "Scintille e fulmini"
+        case .ambra: shapes = "Aurore e nastri intrecciati"
+        case .acido: shapes = "Lame, fili e fumi"
         }
         return Question(
             axis: .decorations, title: "Decorazioni",
-            footer: "Le decorazioni stanno nella schermata iniziale, mai sotto le scritte e mai nel testo dei libri; mentre leggi c'è solo "
-                + "un filo sotto la barra dei comandi. VoiceOver non le incontra. Restano ferme con Riduci movimento, con Attenua luci "
-                + "lampeggianti e col risparmio energetico.",
+            footer: "Le decorazioni stanno soprattutto nella schermata iniziale, mai sotto le scritte né nel testo dei libri, e VoiceOver non le "
+                + "incontra. Nelle altre schermate sono poche e ferme; mentre leggi c'è solo un filo sotto la barra dei comandi. Con Riduci "
+                + "movimento, con Attenua luci lampeggianti e col risparmio energetico restano ferme anche quelle piene.",
             options: [
-                Option(name: "Piene", explanation: full),
-                Option(name: "Discrete", explanation: "Pochi segni sottili e fermi."),
-                Option(name: "Nessuna", explanation: "Solo lo sfondo, le scritte e i comandi."),
+                Option(name: "Piene", explanation: "\(shapes) si vedono bene e la loro luce cambia molto lentamente: per chi ama un aspetto ricco."),
+                Option(name: "Discrete", explanation: "Pochi segni sottili e fermi: per chi preferisce un aspetto tranquillo."),
+                Option(name: "Nessuna", explanation: "Solo lo sfondo, le scritte e i comandi: per chi si distrae facilmente."),
             ])
     }
 
     private static let buttons = Question(
         axis: .buttons, title: "Pulsanti",
-        footer: "La scelta vale in tutta l'app, anche nella barra della lettura. Con Riduci trasparenza e con Aumenta contrasto i "
-            + "pulsanti pieni hanno un colore solo, senza sfumature.",
+        footer: "La scelta vale in tutta l'app, anche nella barra della lettura. Con Riduci trasparenza e con Aumenta contrasto i pulsanti pieni "
+            + "hanno un colore solo, senza sfumature.",
         options: [
-            Option(name: "Pieni", explanation: "Fondo colorato: la forma si trova a colpo d'occhio."),
-            Option(name: "Solo contorno", explanation: "Un bordo colorato intorno al comando, senza fondo."),
+            Option(name: "Pieni", explanation: "I pulsanti hanno un fondo colorato: per chi vuole trovare i comandi a colpo d'occhio."),
+            Option(name: "Solo contorno", explanation: "I pulsanti hanno solo un bordo colorato, senza fondo: per chi preferisce meno colore sullo "
+                + "schermo."),
         ])
 
     private static let brightness = Question(
         axis: .brightness, title: "Luminosità del testo",
-        footer: "Vale nei libri e in tutta l'app. Se nel sistema è attivo Aumenta contrasto, lo stacco è sempre il massimo.",
+        footer: "È quanto le scritte staccano dallo sfondo, nei libri e in tutta l'app. Se nel sistema è acceso Aumenta contrasto, lo stacco è "
+            + "sempre il massimo.",
         options: [
             Option(name: "Attenuata", explanation: "Il testo stacca meno dallo sfondo: per chi viene abbagliato."),
-            Option(name: "Equilibrata", explanation: "Ben leggibile, senza eccessi."),
-            Option(name: "Massima", explanation: "Il massimo stacco fra testo e sfondo."),
+            Option(name: "Equilibrata", explanation: "Il testo si legge bene senza abbagliare: per chi non ha esigenze particolari."),
+            Option(name: "Massima", explanation: "Il testo stacca il più possibile dallo sfondo: per chi vede poco."),
         ])
 }

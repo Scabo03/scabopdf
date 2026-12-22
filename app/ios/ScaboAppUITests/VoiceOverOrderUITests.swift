@@ -77,7 +77,8 @@ final class VoiceOverOrderUITests: XCTestCase {
     /// Le righe delle Impostazioni hanno il loro ruolo anche dopo lo scorrimento (le righe si riusano): «Comandi da tastiera»
     /// e «Apri le impostazioni di iOS» sono pulsanti, «Interruttore» si sente solo sulle quattro righe con l'interruttore, e
     /// nessuna riga porta il suggerimento di un'altra (revisione indipendente del giro: prima VoiceOver diceva «Comandi da
-    /// tastiera, interruttore non attivo» e «Fine — 400 caratteri … Apre Impostazioni iOS»).
+    /// tastiera, interruttore non attivo» e «Fine — 400 caratteri … Apre Impostazioni iOS»). E le scelte con una spiegazione la dicono
+    /// insieme al nome.
     private func assertSettingsRoles(_ spoken: [String], file: StaticString = #filePath, line: UInt = #line) {
         let switches = ["Guida di lettura", "Annuncia le note a voce", "Riquadro visivo per le note",
                         "Mostra numero pagine file originale"]
@@ -93,8 +94,16 @@ final class VoiceOverOrderUITests: XCTestCase {
             XCTAssertTrue(switches.contains { u.hasPrefix($0) }, "«Interruttore» solo sulle righe con l'interruttore: «\(u)»",
                           file: file, line: line)
         }
-        for u in spoken where u.contains("Apre Impostazioni iOS") {
+        // Il servizio dà solo i primi 64 caratteri di ciò che VoiceOver dice: si cerca l'inizio del suggerimento.
+        let hinted = spoken.filter { $0.contains("Apre le Impostazioni") }
+        XCTAssertFalse(hinted.isEmpty, "il suggerimento della riga di iOS si sente", file: file, line: line)
+        for u in hinted {
             XCTAssertTrue(u.hasPrefix("Apri le impostazioni di iOS"), "suggerimento di un'altra riga: «\(u)»", file: file, line: line)
+        }
+        for (name, explanation) in [("Compatta", "Le righe sono più vicine"), ("Generosa", "Molto spazio fra le righe"),
+                                    ("Senza colore", "I titoli, i pulsanti, i segni accanto al testo"), ("Piene", "Scintille e fulmini")] {
+            XCTAssertTrue(spoken.contains { $0.hasPrefix("\(name). \(explanation)") || $0.contains("\(name). \(explanation)") },
+                          "«\(name)» si sente con la sua spiegazione", file: file, line: line)
         }
     }
 

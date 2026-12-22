@@ -10,6 +10,7 @@
 import ScaboAtmosphere
 import ScaboChain
 import ScaboCore
+import ScaboGuide
 import UIKit
 import XCTest
 @testable import ScaboApp
@@ -543,6 +544,74 @@ final class AtmosphereAppTests: XCTestCase {
             let standard = try XCTUnwrap(AppearanceOptions.all.firstIndex { $0.preset == .standard })
             vc.tableView(table, didSelectRowAt: IndexPath(row: standard, section: 0))
             XCTAssertEqual(chosenNow(), [1, 0, 0, 1])
+        }
+    }
+
+    /// Ogni parte delle Impostazioni ha la sua nota, e le scelte con una spiegazione la mostrano per intero e la dicono: le frasi sono quelle
+    /// di ScaboChain (`AppearanceWordingTests` le fissa), qui si guarda che ciascuna stia sotto la sua voce. Anche dopo che le righe si sono
+    /// riusate.
+    func test_settings_everyExplanation_isUnderItsOwnItem() throws {
+        typealias W = ReadingSettingsWording
+        try withRestoredPreferences { prefs in
+            applyReadingPreset(prefs, .comfort)
+            setStoredAccentMode(prefs, .monochrome)
+            defer { setStoredAccentMode(prefs, .standard) }
+            let vc = SettingsViewController()
+            let w = window(prefs: prefs, root: vc)
+            let table = try XCTUnwrap(descendants(of: vc.view).compactMap { $0 as? UITableView }.first)
+            let themes = AppearanceThemes.all(device: SystemGeneration.deviceName)
+            var expected: [(title: String, footer: String, rows: [String: String]?)] = [
+                ("Aspetto della lettura", AppearanceThemes.footer, Dictionary(uniqueKeysWithValues: themes.map { ($0.title, $0.subtitle) })),
+            ]
+            for q in AppearanceWording.questions(in: prefs) {
+                expected.append((q.title, q.footer, Dictionary(uniqueKeysWithValues: q.options.map { ($0.name, $0.explanation) })))
+            }
+            func rows(_ options: [W.Option]) -> [String: String] { Dictionary(uniqueKeysWithValues: options.map { ($0.name, $0.explanation) }) }
+            expected += [
+                ("Spaziatura del testo", W.spacingFooter, rows(W.spacingOptions.map(\.1))),
+                ("Colore e segnali", W.accentFooter, rows(W.accentOptions.map(\.1))),
+                ("Guida di lettura", W.readingGuideFooter, nil),
+                ("Note (per chi non sente)", W.noteSpokenFooter + " " + W.noteBoxFooter, nil),
+                ("Filtri colore di sistema", W.systemFiltersFooter, nil),
+                ("Tastiera", W.keyboardFooter, nil),
+                (SearchSettingsWording.title, W.searchFooter, nil),
+                (W.granularityTitle, W.granularityFooter + " " + W.granularityWhenItApplies + " " + W.granularityFromTheMac, nil),
+                ("Pagine del file originale", W.pagesFooter, nil),
+                (GuideWording.settingsSection, GuideWording.settingsFooter, nil),
+            ]
+            let titles = (0..<vc.numberOfSections(in: table)).map { vc.tableView(table, titleForHeaderInSection: $0) ?? "" }
+            XCTAssertEqual(Set(titles), Set(expected.map(\.title)))
+            XCTAssertEqual(titles.count, expected.count)
+            for pass in ["righe nuove", "righe riusate"] {
+                for (section, title) in titles.enumerated() {
+                    let (_, footer, rows) = try XCTUnwrap(expected.first { $0.title == title })
+                    XCTAssertEqual(vc.tableView(table, titleForFooterInSection: section), footer, title)
+                    let paths = (0..<vc.tableView(table, numberOfRowsInSection: section)).map { IndexPath(row: $0, section: section) }
+                    var chosen = 0
+                    for path in paths {
+                        table.scrollToRow(at: path, at: .middle, animated: false)
+                        table.layoutIfNeeded()
+                        let cell = try XCTUnwrap(table.cellForRow(at: path)), config = try XCTUnwrap(cell.contentConfiguration as? UIListContentConfiguration)
+                        let name = try XCTUnwrap(config.text)
+                        guard let rows else { XCTAssertNil(config.secondaryText, "\(pass), \(title), \(name)"); continue }
+                        XCTAssertEqual(config.secondaryText, rows[name], "\(pass), \(title), \(name)")
+                        XCTAssertEqual(config.secondaryTextProperties.numberOfLines, 0, "intera, senza puntini")
+                        XCTAssertEqual(cell.accessibilityLabel, "\(name). \(rows[name] ?? "?")", "\(pass), \(title)")
+                        XCTAssertTrue(cell.accessibilityTraits.contains(.button))
+                        XCTAssertNil(cell.accessoryView, "nessun interruttore")
+                        XCTAssertEqual(cell.accessoryType == .checkmark, cell.accessibilityTraits.contains(.selected), "\(pass), \(title), \(name)")
+                        chosen += cell.accessibilityTraits.contains(.selected) ? 1 : 0
+                    }
+                    if rows != nil { XCTAssertEqual(chosen, 1, "\(pass), \(title): una scelta sola") }
+                }
+            }
+            // Le due voci che adesso hanno la spiegazione si scelgono come prima.
+            let spacing = try XCTUnwrap(titles.firstIndex(of: "Spaziatura del testo")), colour = try XCTUnwrap(titles.firstIndex(of: "Colore e segnali"))
+            vc.tableView(table, didSelectRowAt: IndexPath(row: 3, section: spacing))
+            XCTAssertEqual(getStoredSpacingProfile(prefs), .generous)
+            vc.tableView(table, didSelectRowAt: IndexPath(row: 0, section: colour))
+            XCTAssertEqual(getStoredAccentMode(prefs), .standard)
+            w.isHidden = true
         }
     }
 

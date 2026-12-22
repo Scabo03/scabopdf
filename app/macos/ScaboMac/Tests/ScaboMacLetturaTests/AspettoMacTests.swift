@@ -345,7 +345,7 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertEqual(w.tema.itemTitles, temi.map(\.title))
         XCTAssertEqual(w.tema.itemArray.map(\.subtitle), temi.map(\.subtitle))
         XCTAssertEqual(w.tema.accessibilityLabel(), "Tema")
-        XCTAssertTrue(temi[0].subtitle.contains("del tuo Mac"), temi[0].subtitle)
+        XCTAssertTrue(temi[0].subtitle.contains("come il tuo Mac"), temi[0].subtitle)
         XCTAssertEqual(w.tema.indexOfSelectedItem, 0, "chi ha già l'app segue il sistema, come prima")
         XCTAssertNil(p.getItem(PreferenceKeys.appearanceSource), "aprire le Impostazioni non scrive niente")
         let piene = w.aspetto[1].item(at: 0)?.subtitle
@@ -374,15 +374,17 @@ final class AspettoMacTests: XCTestCase {
         let v = try XCTUnwrap(w.window?.contentView)
         v.layoutSubtreeIfNeeded()
         let scritte = discendenti(v).compactMap { $0 as? NSTextField }
-        var sinistre: Set<CGFloat> = []
+        var sinistre: Set<CGFloat> = [], larghezze: Set<CGFloat> = []
         for menu in [w.tema] + w.aspetto {
             let nome = try XCTUnwrap(scritte.first { $0.stringValue == menu.accessibilityLabel() })
             let a = nome.convert(nome.bounds, to: v), b = menu.convert(menu.bounds, to: v)
             // La colonna è larga quanto il nome più lungo, «Luminosità del testo»: di più non serve.
             XCTAssertLessThan(b.minX - (a.minX + nome.intrinsicContentSize.width), 130, nome.stringValue)
             sinistre.insert(b.minX.rounded())
+            larghezze.insert(b.width.rounded())
         }
         XCTAssertEqual(sinistre.count, 1, "i menu in colonna")
+        XCTAssertEqual(larghezze.count, 1, "e larghi uguali")
         w.close()
     }
 
@@ -393,18 +395,46 @@ final class AspettoMacTests: XCTestCase {
         return mia + (a.accessibilityChildren() ?? []).flatMap(scritteDiVoiceOver)
     }
 
-    /// Il nome di ogni scelta dell'aspetto si sente una volta sola, dal suo menu: la scritta accanto è muta.
+    /// Il nome di ogni scelta dell'aspetto si sente una volta sola, dal suo menu: la scritta accanto è muta. Le altre scritte sono i titoli
+    /// delle parti e le spiegazioni, una volta ciascuna, nell'ordine; la nota del tema sta fra il tema e le altre scelte.
     func test_impostazioni_iNomiDelleScelte_unaVoltaSola() throws {
         let w = FinestraImpostazioni(prefs: InMemoryKeyValueStore(), altezzaMassima: 2000)
-        let scritte = scritteDiVoiceOver(try XCTUnwrap(w.window?.contentView))
+        let v = try XCTUnwrap(w.window?.contentView)
+        let scritte = scritteDiVoiceOver(v)
         for menu in [w.tema] + w.aspetto {
             let nome = try XCTUnwrap(menu.accessibilityLabel())
             XCTAssertFalse(nome.isEmpty)
             XCTAssertFalse(scritte.contains(nome), nome)
         }
-        XCTAssertTrue(scritte.contains("Aspetto"), "i titoli delle parti restano")
-        XCTAssertTrue(scritte.contains(Parole.impostazioniAspettoSpiegazione))
+        XCTAssertEqual(scritte, [ReadingSettingsWording.granularityTitle, Parole.granularitaSpiegazione, Parole.noteAVoceSpiegazione,
+                                 Parole.impostazioniAspetto, Parole.impostazioniTemaSpiegazione, Parole.impostazioniAspettoSpiegazione,
+                                 Parole.impostazioniGuida, Parole.impostazioniGuidaSpiegazione,
+                                 Parole.impostazioniSviluppo, Parole.impostazioniMostraDiagnosticaSpiegazione])
+        v.layoutSubtreeIfNeeded()
+        func alto(_ x: NSView) -> CGFloat { v.isFlipped ? x.convert(x.bounds, to: v).minY : -x.convert(x.bounds, to: v).maxY }
+        let nota = try XCTUnwrap(discendenti(v).compactMap { $0 as? NSTextField }.first { $0.stringValue == Parole.impostazioniTemaSpiegazione })
+        XCTAssertGreaterThan(alto(nota), alto(w.tema))
+        XCTAssertLessThan(alto(nota), alto(w.aspetto[0]))
         w.close()
+    }
+
+    /// La schermata delle scansioni, misurata con VoiceOver vero il 22 dicembre 2026. La domanda è il nome del gruppo di pulsanti, e la sua
+    /// scritta è muta: prima si sentiva due volte. La descrizione di ogni lettore invece si sente dalla sua scritta, e solo da lì: del
+    /// pulsante VoiceOver dice il titolo, cioè il nome. Ammutolita, sparirebbe.
+    func test_scansioni_laDomandaUnaVolta_eLeDescrizioniRestano() throws {
+        let lettori = [LettoreDisponibile(id: "apple", nome: "lettore di prova uno", descrizione: "veloce", installato: true, secondiAPagina: 0.4),
+                       LettoreDisponibile(id: "glm", nome: "lettore di prova due", descrizione: "più preciso", installato: true, secondiAPagina: 12)]
+        let s = SchermataScansione(nome: "Libro di prova", senzaTesto: 3, totale: 3, lettori: lettori, predefinito: "apple") {}
+        let v = try XCTUnwrap(s.window?.contentView)
+        let scritte = scritteDiVoiceOver(v)
+        XCTAssertEqual(scritte, [ParoleScansioni.titolo, ParoleScansioni.spiegazione(nome: "Libro di prova", senzaTesto: 3, totale: 3),
+                                 "Veloce. " + ParoleScansioni.stimaLibro(pagine: 3, secondiAPagina: 0.4),
+                                 "Più preciso. " + ParoleScansioni.stimaLibro(pagine: 3, secondiAPagina: 12)])
+        XCTAssertTrue(discendenti(v).contains { ($0 as? NSTextField)?.stringValue == ParoleScansioni.sceltaLettore }, "la domanda si vede")
+        let gruppo = try XCTUnwrap(discendenti(v).first { $0.accessibilityRole() == .radioGroup })
+        XCTAssertEqual(gruppo.accessibilityLabel(), ParoleScansioni.sceltaLettore)
+        XCTAssertEqual(discendenti(gruppo).compactMap { ($0 as? NSButton)?.title }, ["Lettore di prova uno", "Lettore di prova due"])
+        s.close()
     }
 
     // MARK: I temi (decisione 49)

@@ -5,7 +5,7 @@
 //  libreria, dell'importazione, della schermata d'elaborazione e delle impostazioni di lettura sono quelle dell'iPad
 //  (ScaboChain `LibraryWording`, `DuplicateImport`, `ProcessingWording`, `LibraryFormatting`, `ReadingSettingsWording`).
 //  Qui restano i nomi dei menu e delle finestre del Mac e le poche frasi che sull'iPad non esistono (la libreria vuota, la
-//  granularità che vale dalla prossima apertura). Niente gergo tecnico: lo prova il test «anti-gergo».
+//  diagnostica). Niente gergo tecnico: lo prova il test «anti-gergo».
 //
 import Foundation
 import ScaboChain
@@ -43,18 +43,14 @@ public enum Parole {
     // Le Impostazioni
     public static let impostazioni = "Impostazioni"
     public static let impostazioniConPuntini = "Impostazioni…"
-    /// La granularità si applica sul Mac e, dal 2026-11-10, anche sull'iPad (DISEGNO § 6.7): la frase è una sola.
-    public static let granularitaQuandoVale = ReadingSettingsWording.granularityWhenItApplies   // la stessa frase dell'iPad
-    public static let noteAVoceSpiegazione = "Se è acceso, VoiceOver dice «Nota» prima del testo di ogni nota, al posto del "
-        + "segnale acustico della nota."
-    // L'aspetto (decisioni 48 e 49): i temi, le domande e le scelte sono quelli dell'iPad (ScaboChain `AppearanceThemes` e
-    // `AppearanceWording`); qui il titolo e la frase che dice dove valgono sul Mac.
+    // Le spiegazioni della granularità, delle note e dell'aspetto sono quelle dell'iPad (ScaboChain `ReadingSettingsWording`,
+    // `AppearanceThemes` e `AppearanceWording`): qui stanno solo i titoli del Mac, e come le mette insieme.
+    public static let granularitaSpiegazione = ReadingSettingsWording.granularityFooter + " " + ReadingSettingsWording.granularityWhenItApplies
+    public static let noteAVoceSpiegazione = ReadingSettingsWording.noteSpokenFooter
     public static let impostazioniAspetto = "Aspetto"
     public static let impostazioniTema = "Tema"
-    public static let impostazioniAspettoSpiegazione = "Il tema vale in tutta l'app, libri compresi, e riporta ai suoi valori iniziali le "
-        + "decorazioni, i pulsanti e la luminosità del testo; l'atmosfera resta quella che hai scelto. Le decorazioni stanno solo nella "
-        + "finestra principale, e VoiceOver non le incontra. I pulsanti sono quelli di quella finestra, di questa e della guida. La "
-        + "luminosità vale anche nei libri; con Aumenta contrasto è sempre la massima."
+    public static let impostazioniTemaSpiegazione = AppearanceThemes.footer
+    public static let impostazioniAspettoSpiegazione = AppearanceWording.macFooter
     /// La scelta del tema al primo avvio: le parole dell'iPad, tranne dove si cambia dopo.
     public static let primoAvvioDopo = "Potrai cambiare in ogni momento dalle Impostazioni, nella parte «Aspetto». " + AppearanceThemes.neverColourAlone
     public static let primoAvvioContinua = "Continua"
@@ -65,8 +61,8 @@ public enum Parole {
     public static let diagnosticaConPuntini = "Diagnostica…"
     public static let impostazioniSviluppo = "Per chi sviluppa ScaboPDF"
     public static let impostazioniMostraDiagnostica = "Mostra la diagnostica nel menu Finestra"
-    public static let impostazioniMostraDiagnosticaSpiegazione = "Aggiunge al menu Finestra la voce «Diagnostica», con il diario "
-        + "per le prove e le prove guidate. Se non ti serve, lascia spento."
+    public static let impostazioniMostraDiagnosticaSpiegazione = "Aggiunge al menu Finestra «Diagnostica»: un diario tecnico e alcune prove "
+        + "guidate. La lettura non cambia."
     public static let diagnosticaSpiegazione = "Strumenti per chi sviluppa ScaboPDF. Nulla di quello che c'è qui cambia la lettura."
     public static func diagnosticaVersione(_ versione: String, _ build: String) -> String {
         "ScaboPDF per Mac, versione \(versione), build \(build)"
@@ -118,8 +114,9 @@ public enum Parole {
     public static var tutteLeFrasiFisse: [String] {
         [gruppoTesto, menuLettura, vaiNotaRichiamo, titoloSuccessivo, titoloPrecedente, saltaRisorsa, elencoLibri,
          libreriaVuota, menuArchivio, importaConPuntini, menuLibro, apri, eliminaConPuntini, modelliEOfficina,
-         schedaModelli, schedaOfficina, menuFinestra, home, impostazioni, impostazioniConPuntini, granularitaQuandoVale,
-         noteAVoceSpiegazione, impostazioniAspetto, impostazioniTema, impostazioniAspettoSpiegazione, primoAvvioDopo, primoAvvioContinua, nomeApp, esci, informazioni, chiudiFinestra, riduci,
+         schedaModelli, schedaOfficina, menuFinestra, home, impostazioni, impostazioniConPuntini, granularitaSpiegazione,
+         noteAVoceSpiegazione, impostazioniAspetto, impostazioniTema, impostazioniTemaSpiegazione, impostazioniAspettoSpiegazione,
+         primoAvvioDopo, primoAvvioContinua, nomeApp, esci, informazioni, chiudiFinestra, riduci,
          diagnostica, diagnosticaConPuntini, impostazioniSviluppo, impostazioniMostraDiagnostica,
          impostazioniMostraDiagnosticaSpiegazione, diagnosticaSpiegazione, diagnosticaVersione("1.0", "1"), diagnosticaDiarioTitolo,
          diagnosticaDiarioInterruttore, diagnosticaDiarioSpiegazione, diagnosticaDiarioSpento,

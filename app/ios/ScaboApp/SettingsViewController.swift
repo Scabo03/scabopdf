@@ -11,6 +11,8 @@
 //  ogni riga annuncia il proprio stato; niente menù numerati; l'anello descrizione→
 //  scelta è portato dai footer in prosa. Dalle decisioni 48 e 49, subito dopo il tema, le domande dell'aspetto nuovo
 //  (atmosfera, decorazioni, pulsanti, luminosità del testo), con le parole comuni al Mac (ScaboChain `AppearanceWording`).
+//  Dal 22 dicembre 2026 anche i nomi e le spiegazioni delle altre voci stanno in ScaboChain (`ReadingSettingsWording`): qui non c'è
+//  nessuna frase da riscrivere.
 //
 
 import UIKit
@@ -26,17 +28,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
     /// La lista ESCLUSIVA di tema (Fonte dell'aspetto + preset fusi), condivisa col chooser
     /// di prima apertura: `AppearanceOptions.all`.
 
-    private let spacingRows: [(SpacingProfile, String)] = [
-        (.compact, "Compatta"),
-        (.standard, "Standard"),
-        (.comfortable, "Comoda — più spazio fra righe e parole"),
-        (.generous, "Generosa — massimo spazio"),
-    ]
-
-    private let accentRows: [(AccentMode, String)] = [
-        (.standard, "Colori distinti (consigliato)"),
-        (.monochrome, "Senza colore — solo forma e contrasto"),
-    ]
+    private typealias Wording = ReadingSettingsWording
 
     /// I quattro livelli con le loro parole: le stesse del Mac (ScaboChain `ReadingSettingsWording`, dal 2026-11-08).
     private let granularities: [(GranularityLevel, String)] = ReadingSettingsWording.granularityLevels
@@ -113,8 +105,8 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
         switch Section(rawValue: section)! {
         case .appearance: return AppearanceOptions.all.count
         case .atmosphere, .decorations, .buttons, .brightness: return question(section).options.count
-        case .spacing: return spacingRows.count
-        case .colorSignals: return accentRows.count
+        case .spacing: return Wording.spacingOptions.count
+        case .colorSignals: return Wording.accentOptions.count
         case .readingGuide: return 1
         case .notes: return 2
         case .systemFilters: return 1
@@ -130,52 +122,34 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
         switch Section(rawValue: section)! {
         case .appearance: return "Aspetto della lettura"
         case .atmosphere, .decorations, .buttons, .brightness: return question(section).title
-        case .spacing: return "Spaziatura del testo"
-        case .colorSignals: return "Colore e segnali"
-        case .readingGuide: return "Guida di lettura"
-        case .notes: return "Note (per chi non sente)"
-        case .systemFilters: return "Filtri colore di sistema"
-        case .keyboard: return "Tastiera"
+        case .spacing: return Wording.spacingTitle
+        case .colorSignals: return Wording.accentTitle
+        case .readingGuide: return Wording.readingGuideSwitch
+        case .notes: return Wording.notesTitle
+        case .systemFilters: return Wording.systemFiltersTitle
+        case .keyboard: return Wording.keyboardTitle
         case .search: return SearchSettingsWording.title
-        case .granularity: return ReadingSettingsWording.granularityTitle
-        case .pages: return "Pagine del file originale"
+        case .granularity: return Wording.granularityTitle
+        case .pages: return Wording.pagesTitle
         case .guide: return GuideWording.settingsSection
         }
     }
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         switch Section(rawValue: section)! {
-        case .appearance:
-            return "Scegli come vuoi leggere. Ogni tema cambia insieme lo sfondo, il contrasto e la spaziatura, e riporta ai suoi valori "
-                + "iniziali le decorazioni, i pulsanti e la luminosità del testo. Poi puoi cambiarli uno per uno qui sotto."
-        case .atmosphere, .decorations, .buttons, .brightness:
-            return question(section).footer
-        case .spacing:
-            return "Più spazio fra righe e parole aiuta chi fatica a leggere; meno spazio mostra più testo a schermata."
-        case .colorSignals:
-            return "L'app non affida mai un'informazione al solo colore: sottolineature, box delle modifiche e "
-                + "indicatori hanno sempre anche una forma o un'etichetta. «Senza colore» rinuncia del tutto alla tinta."
-        case .readingGuide:
-            return "Evidenzia l'elemento in lettura e attenua gli altri. È un aiuto alla concentrazione, non una cura."
-        case .notes:
-            return "Di norma l'identità di una nota è affidata a un suono (earcon). Chi non sente può "
-                + "farla annunciare a voce (torna l'intro «Nota.», utile anche col display braille) e/o "
-                + "darle un riquadro visivo. Chi preferisce i suoni può lasciare tutto spento: nulla cambia."
-        case .keyboard:
-            return "Con una tastiera esterna puoi leggere e navigare senza gesti. L'elenco dei comandi "
-                + "è qui perché i tasti sono altrimenti invisibili."
-        case .search:
-            return "Qui scegli come la ricerca ordina i risultati nel libro e nella libreria, quanti passi pertinenti ti mostra, "
-                + "come salta ad articoli e paragrafi, come si comportano il rotore e Comando G e che cosa senti di ogni risultato."
-        case .systemFilters:
-            return "I filtri per il daltonismo (rosso/verde, verde/rosso, blu/giallo) si impostano da Impostazioni "
-                + "iOS. L'app non può rilevarli né controllarli, ma garantisce che nulla dipenda dal solo colore. "
-                + "Tocca qui per aprire le impostazioni di iOS."
+        case .appearance: return AppearanceThemes.footer
+        case .atmosphere, .decorations, .buttons, .brightness: return question(section).footer
+        case .spacing: return Wording.spacingFooter
+        case .colorSignals: return Wording.accentFooter
+        case .readingGuide: return Wording.readingGuideFooter
+        case .notes: return Wording.noteSpokenFooter + " " + Wording.noteBoxFooter
+        case .keyboard: return Wording.keyboardFooter
+        case .search: return Wording.searchFooter
+        case .systemFilters: return Wording.systemFiltersFooter
         case .granularity:
             // Dal 2026-11-10 la scelta entra nell'elaborazione anche sull'iPad: la frase del Mac dice quando vale.
-            return ReadingSettingsWording.granularityFooter + " " + ReadingSettingsWording.granularityWhenItApplies
-        case .pages:
-            return "Quando attivo, gli indicatori di pagina mostrano anche la pagina del PDF di origine."
+            return [Wording.granularityFooter, Wording.granularityWhenItApplies, Wording.granularityFromTheMac].joined(separator: " ")
+        case .pages: return Wording.pagesFooter
         case .guide:
             return GuideWording.settingsFooter
         }
@@ -184,83 +158,61 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         switch Section(rawValue: indexPath.section)! {
         case .appearance:
-            let cell = tableView.dequeueReusableCell(withIdentifier: "subtitle", for: indexPath)
-            var config = UIListContentConfiguration.subtitleCell()
             let row = AppearanceOptions.all[indexPath.row]
-            config.text = row.title
-            config.secondaryText = row.subtitle
-            config.textProperties.numberOfLines = 0
-            config.secondaryTextProperties.numberOfLines = 0
-            config.secondaryTextProperties.color = .secondaryLabel
-            cell.contentConfiguration = config
-            let selected = isAppearanceRowSelected(indexPath.row)
-            cell.accessoryType = selected ? .checkmark : .none
-            cell.accessibilityTraits = selected ? [.button, .selected] : .button
-            // L'etichetta VoiceOver è titolo + descrizione: comprensibile senza vedere i colori.
-            cell.accessibilityLabel = row.spoken
-            cell.accessibilityIdentifier = nil   // le righe delle domande nuove hanno il loro, e le celle si riusano
-            return cell
+            return explainedCell(row.title, row.subtitle, spoken: row.spoken, selected: isAppearanceRowSelected(indexPath.row), at: indexPath)
 
         case .atmosphere, .decorations, .buttons, .brightness:
             let question = question(indexPath.section)
             let option = question.options[indexPath.row]
-            let cell = tableView.dequeueReusableCell(withIdentifier: "subtitle", for: indexPath)
-            var config = UIListContentConfiguration.subtitleCell()
-            config.text = option.name
-            config.secondaryText = option.explanation
-            config.textProperties.numberOfLines = 0
-            config.secondaryTextProperties.numberOfLines = 0
-            config.secondaryTextProperties.color = .secondaryLabel
-            cell.contentConfiguration = config
-            let selected = question.selectedIndex(in: prefs) == indexPath.row
-            cell.accessoryType = selected ? .checkmark : .none
-            cell.accessibilityTraits = selected ? [.button, .selected] : .button
-            cell.accessibilityLabel = option.spoken
+            let cell = explainedCell(option.name, option.explanation, spoken: option.spoken,
+                                     selected: question.selectedIndex(in: prefs) == indexPath.row, at: indexPath)
             cell.accessibilityIdentifier = "aspetto.\(question.axis.rawValue).\(indexPath.row)"
             return cell
 
         case .spacing:
-            let (level, label) = spacingRows[indexPath.row]
-            return checkmarkCell(label, selected: getStoredSpacingProfile(prefs) == level)
+            let (level, option) = Wording.spacingOptions[indexPath.row]
+            return explainedCell(option.name, option.explanation, spoken: option.spoken,
+                                 selected: getStoredSpacingProfile(prefs) == level, at: indexPath)
 
         case .colorSignals:
-            let (mode, label) = accentRows[indexPath.row]
-            return checkmarkCell(label, selected: getStoredAccentMode(prefs) == mode)
+            let (mode, option) = Wording.accentOptions[indexPath.row]
+            return explainedCell(option.name, option.explanation, spoken: option.spoken,
+                                 selected: getStoredAccentMode(prefs) == mode, at: indexPath)
 
         case .readingGuide:
             return switchCell(
-                "Guida di lettura", isOn: getStoredReadingGuide(prefs),
+                Wording.readingGuideSwitch, isOn: getStoredReadingGuide(prefs),
                 action: #selector(toggleReadingGuide(_:)))
 
         case .notes:
             if indexPath.row == 0 {
                 return switchCell(
-                    ReadingSettingsWording.noteSpokenSwitch, isOn: getStoredNoteSpokenLabels(prefs),
+                    Wording.noteSpokenSwitch, isOn: getStoredNoteSpokenLabels(prefs),
                     action: #selector(toggleNoteSpoken(_:)))
             }
             return switchCell(
-                "Riquadro visivo per le note", isOn: getStoredNoteVisualBox(prefs),
+                Wording.noteBoxSwitch, isOn: getStoredNoteVisualBox(prefs),
                 action: #selector(toggleNoteBox(_:)))
 
         case .systemFilters:
             let cell = freshCell()
             var config = cell.defaultContentConfiguration()
-            config.text = "Apri le impostazioni di iOS"
+            config.text = Wording.systemFiltersOpen
             config.textProperties.color = .link
             cell.contentConfiguration = config
             cell.accessoryType = .none
             cell.accessibilityTraits = .button
-            cell.accessibilityHint = "Apre Impostazioni iOS per i filtri colore"
+            cell.accessibilityHint = Wording.systemFiltersHint
             return cell
 
         case .keyboard:
             let cell = freshCell()
             var config = cell.defaultContentConfiguration()
-            config.text = "Comandi da tastiera"
+            config.text = Wording.keyboardOpen
             cell.contentConfiguration = config
             cell.accessoryType = .disclosureIndicator
             cell.accessibilityTraits = .button
-            cell.accessibilityHint = "Apre l'elenco dei comandi da tastiera"
+            cell.accessibilityHint = Wording.keyboardHint
             return cell
 
         case .search:
@@ -279,7 +231,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
 
         case .pages:
             return switchCell(
-                "Mostra numero pagine file originale", isOn: getStoredShowOriginalPageNumbers(prefs),
+                Wording.pagesSwitch, isOn: getStoredShowOriginalPageNumbers(prefs),
                 action: #selector(togglePages(_:)))
 
         case .guide:
@@ -310,10 +262,10 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             let changed = indexPath.section == Section.atmosphere.rawValue ? [indexPath.section, Section.decorations.rawValue] : [indexPath.section]
             tableView.reloadSections(IndexSet(changed), with: .none)
         case .spacing:
-            setStoredSpacingProfile(prefs, spacingRows[indexPath.row].0)
+            setStoredSpacingProfile(prefs, Wording.spacingOptions[indexPath.row].0)
             tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
         case .colorSignals:
-            setStoredAccentMode(prefs, accentRows[indexPath.row].0)
+            setStoredAccentMode(prefs, Wording.accentOptions[indexPath.row].0)
             ReadingAppearance.applyToWindow(view.window, prefs: prefs)   // «Senza colore» vale anche per pulsanti e decorazioni
             tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
         case .systemFilters:
@@ -344,11 +296,28 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
         AppearanceOptions.isSelected(AppearanceOptions.all[row], prefs: prefs)
     }
 
+    /// Una scelta con la sua spiegazione sotto. VoiceOver dice il nome e la spiegazione insieme: si capisce senza vedere i colori.
+    private func explainedCell(_ name: String, _ explanation: String, spoken: String, selected: Bool, at indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "subtitle", for: indexPath)
+        var config = UIListContentConfiguration.subtitleCell()
+        config.text = name
+        config.secondaryText = explanation
+        config.textProperties.numberOfLines = 0
+        config.secondaryTextProperties.numberOfLines = 0
+        config.secondaryTextProperties.color = .secondaryLabel
+        cell.contentConfiguration = config
+        cell.accessoryType = selected ? .checkmark : .none
+        cell.accessibilityTraits = selected ? [.button, .selected] : .button
+        cell.accessibilityLabel = spoken
+        cell.accessibilityIdentifier = nil   // le righe delle domande dell'aspetto hanno il loro, e le celle si riusano
+        return cell
+    }
+
     /// Le proprietà di una riga nuova, prese una volta sola da una cella appena creata.
     private static let freshCellTraits = UITableViewCell().accessibilityTraits
 
     /// Una riga «cell» ripresa dal riuso e riportata com'è una riga nuova: tutte le righe delle Impostazioni (tranne quelle
-    /// dell'aspetto) condividono l'identificatore, e una riga riusata teneva l'interruttore, il suggerimento, i tratti e lo
+    /// con la spiegazione sotto) condividono l'identificatore, e una riga riusata teneva l'interruttore, il suggerimento, i tratti e lo
     /// stile di selezione della riga di prima (VoiceOver annunciava «Comandi da tastiera» e «Apri le impostazioni di iOS» come
     /// interruttori, e l'interruttore riusato restava collegato all'impostazione dell'altra riga; giro «accessibilità e
     /// completamento», 2026-10-18, revisione indipendente). Ogni ramo configura poi solo ciò che è suo.
