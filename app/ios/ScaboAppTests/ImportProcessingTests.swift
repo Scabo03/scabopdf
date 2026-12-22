@@ -325,26 +325,25 @@ final class ImportProcessingTests: XCTestCase {
 
     func test_reader_returningToText_preservesReadingPosition() {
         // Correzione del reset di posizione: il rientro nel testo dall'interfaccia torna DOVE
-        // l'utente era, non al primissimo elemento.
-        let content = sampleContent(6)
-        let vc = makeLoadedReader(content)
+        // l'utente era, non al primissimo elemento. Il libro è molto più alto dello schermo: se il
+        // rientro non ci porta davvero la vista, la cella di quell'elemento non esiste.
+        let vc = makeLoadedReader(sampleContent(200))
         let rv = vc.textContainerForTesting
-        XCTAssertGreaterThan(rv.currentSegments.count, 3)
 
-        // L'utente legge fino a un elemento centrale: VoiceOver lo mette a fuoco (per INDICE nel
+        // L'utente legge fino a un elemento lontano: VoiceOver lo mette a fuoco (per INDICE nel
         // modello riciclante — niente più etichetta persistente da confrontare per identità).
-        rv.cellDidBecomeFocused(index: 3, segment: rv.currentSegments[3])
-        XCTAssertEqual(vc.currentReadingPositionForTesting, 3, "la posizione di lettura è ricordata")
+        rv.cellDidBecomeFocused(index: 120, segment: rv.currentSegments[120])
+        XCTAssertEqual(vc.currentReadingPositionForTesting, 120, "la posizione di lettura è ricordata")
 
         // Va all'interfaccia (scrub) e torna al testo (scrub).
         XCTAssertTrue(rv.accessibilityPerformEscape())                              // testo → interfaccia
+        XCTAssertNil(rv.element(atIndex: 120), "la vista è rimasta in cima: a portarcela dev'essere il rientro")
         XCTAssertTrue(vc.interfaceContainerForTesting.accessibilityPerformEscape()) // interfaccia → testo
 
-        // Il rientro NON resetta: la posizione ripristinata è ancora l'elemento centrale.
-        XCTAssertEqual(vc.currentReadingPositionForTesting, 3,
-                       "il rientro nel testo riporta dove l'utente era, non al primissimo elemento")
-        XCTAssertNotEqual(vc.currentReadingPositionForTesting, 0,
-                          "non si torna al primo elemento")
+        // Il rientro NON resetta: la vista è sull'elemento, che è ancora quello ricordato.
+        XCTAssertNotNil(rv.element(atIndex: 120),
+                        "il rientro nel testo riporta dove l'utente era, non al primissimo elemento")
+        XCTAssertEqual(vc.currentReadingPositionForTesting, 120)
     }
 
     // MARK: - Posizione di lettura: ripristino all'apertura e notifica del cambio (§ 2.5)
@@ -734,6 +733,28 @@ final class ImportProcessingTests: XCTestCase {
         guard case .cancelled = outcomes.first else {
             return XCTFail("atteso .cancelled")
         }
+    }
+
+    /// Il pulsante vero, a metà di un lavoro vero: l'esito arriva subito, e il lavoro si ferma. Senza la seconda metà il libro continuava a
+    /// elaborarsi di nascosto, e nessuna prova se ne accorgeva.
+    func test_processingWindow_cancelButton_stopsTheWorkInProgress() throws {
+        let fake = FakeProgressExtractor(pages: 50)
+        let vc = ProcessingViewController(
+            fileURL: URL(fileURLWithPath: "/x.pdf"), sourceName: "x.pdf",
+            processor: DocumentProcessor(extractor: fake), signalPlayer: SignalPlayerSpy())
+        vc.loadViewIfNeeded()
+        let cancelButton = try XCTUnwrap(vc.view.accessibilityElements?.last as? UIButton)
+
+        let cancelled = expectation(description: "l'esito è «annullato»")
+        let nextPage = expectation(description: "una pagina estratta dopo «Annulla»")
+        nextPage.isInverted = true
+        vc.onOutcome = { if case .cancelled = $0 { cancelled.fulfill() } }
+        fake.onEachPage = { page in
+            if page == 3 { DispatchQueue.main.sync { cancelButton.sendActions(for: .touchUpInside) } }
+            if page == 4 { nextPage.fulfill() }
+        }
+        vc.startSignalForTesting()
+        wait(for: [cancelled, nextPage], timeout: 1)
     }
 }
 
