@@ -69,23 +69,38 @@ final class SplitScreenWiringTests: XCTestCase {
 
     // MARK: Chi legge con gli occhi (giro «verifiche e rifiniture», 22 dicembre 2026)
 
-    /// Due metà di ottanta paragrafi, aperte ai punti dati, in una finestra dell'app e già comparse.
-    private func showSplit(at places: [Int]) -> [ContinuousReadingViewController] {
+    /// Due metà di ottanta elementi (pagine da dieci, ciascuna con un titolo in testa), aperte ai punti dati, in una finestra dell'app e già
+    /// comparse. `saved` riceve il punto che ciascuna metà ricorda.
+    private func showSplit(at places: [Int], subRegime: LinkSubRegime = .followPage,
+                           saved: @escaping (_ half: Int, _ index: Int) -> Void = { _, _ in }) -> [ContinuousReadingViewController] {
         let segments = (0..<80).map {
-            ContentSegment(id: "s\($0)", role: "BODY", text: "Paragrafo \($0): la barca risale il fiume fino al mulino, scarica la farina "
+            ContentSegment(id: "s\($0)", role: $0 % 10 == 0 ? "HEADING_1" : "BODY",
+                           text: "Paragrafo \($0): la barca risale il fiume fino al mulino, scarica la farina "
                                + "e torna al porto; poi riparte, e la sera è di nuovo al mulino.", lengthCategory: "", acousticIntro: "")
         }
         let content = PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count)
-        let halves = places.map {
-            ContinuousReadingViewController(content: content, initialReadingPosition: $0, doctrineContent: content, embedded: true)
+        let halves = places.enumerated().map { half, place in
+            ContinuousReadingViewController(
+                content: content, initialReadingPosition: place, onPositionChanged: { saved(half, $0) }, sourcePageCount: 8,
+                sourcePage: { Int($0.dropFirst()).map { $0 / 10 + 1 } }, doctrineContent: content, embedded: true)
         }
         let window = sceneWindow(width: 1194, height: 834)
         window.rootViewController = SplitScreenViewController.makeForTesting(
-            left: halves[0], right: halves[1], split: SplitState(leftDocumentId: "a", rightDocumentId: "b"))
+            left: halves[0], right: halves[1], split: SplitState(leftDocumentId: "a", rightDocumentId: "b", subRegime: subRegime))
         window.makeKeyAndVisible()
         window.layoutIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))   // le comparse arrivano nel giro seguente
         return halves
+    }
+
+    /// Una scorsa col dito, finché l'elemento dato è in cima.
+    private func scroll(_ half: ContinuousReadingViewController, to index: Int) throws {
+        let text = half.textContainer, collection = text.subviews.compactMap { $0 as? UICollectionView }[0]
+        let frame = try XCTUnwrap(collection.layoutAttributesForItem(at: IndexPath(item: index, section: 0))).frame
+        collection.delegate?.scrollViewWillBeginDragging?(collection)
+        collection.contentOffset.y = frame.minY - collection.adjustedContentInset.top
+        text.layoutIfNeeded()
+        collection.delegate?.scrollViewDidEndDecelerating?(collection)
     }
 
     /// Lo split si apre con ogni libro al suo punto (§ 11.9). Prima si vedeva l'inizio, e la prima scorsa l'avrebbe salvato al posto del
@@ -112,6 +127,55 @@ final class SplitScreenWiringTests: XCTestCase {
         NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
         RunLoop.main.run(until: Date().addingTimeInterval(0.6))   // la ripresa richiama il contenitore attivo dopo 0,4 secondi
         XCTAssertEqual(collections.map(\.contentOffset.y), [1234, 777], "le due metà sono dov'erano")
+    }
+
+    /// Con le metà collegate l'altra segue anche chi scorre col dito (§§ 11.4 e 11.5), e ricorda dove è arrivata (§ 11.9). Prima seguiva solo
+    /// il cursore di VoiceOver.
+    func test_linkedHalf_followsTheFinger_withoutVoiceOver() throws {
+        let links: [(regime: ParallelizationRegime, sub: LinkSubRegime, follower: Int)] = [
+            (.absolute, .followPage, 40),   // lo stesso elemento
+            (.partial, .followPage, 40),    // la stessa pagina, la quinta
+            (.partial, .followLevel, 60),   // quattro titoli più avanti, da dove si trovava: dal terzo al settimo
+        ]
+        for link in links {
+            var saved = [Int: Int]()
+            let halves = showSplit(at: [5, 5], subRegime: link.sub) { saved[$0] = $1 }
+            try scroll(halves[1], to: 25)
+            let split = try XCTUnwrap(halves[0].parent as? SplitScreenViewController)
+            split.selectRegimeForTesting(link.regime)
+            try scroll(halves[0], to: 40)
+            XCTAssertEqual(halves.map(\.textContainer.topVisibleElementIndexForTesting), [40, link.follower], "\(link)")
+            XCTAssertEqual(saved, [0: 40, 1: link.follower], "\(link)")
+        }
+    }
+
+    /// Con VoiceOver comanda il suo cursore, com'è sempre stato: una scorsa con tre dita non porta con sé l'altra metà e non salva.
+    func test_linkedHalf_followsTheCursor_withVoiceOver() throws {
+        assumeVoiceOverIsOn()
+        var saved = [Int: Int]()
+        let halves = showSplit(at: [5, 5]) { saved[$0] = $1 }, texts = halves.map(\.textContainer)
+        try XCTUnwrap(halves[0].parent as? SplitScreenViewController).selectRegimeForTesting(.absolute)
+        try scroll(halves[0], to: 25)
+        XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [25, 0])
+        XCTAssertEqual(saved, [:])
+        texts[0].cellDidBecomeFocused(index: 40, segment: texts[0].currentSegments[40])
+        texts[1].layoutIfNeeded()
+        XCTAssertEqual(texts[1].topVisibleElementIndexForTesting, 40)
+        XCTAssertEqual(saved, [0: 40])
+    }
+
+    /// Spento VoiceOver, ogni metà mostra il suo punto di lettura. Con VoiceOver lo split non scorre fino al punto salvato della metà
+    /// ancora mai toccata: chi passava alla lettura con gli occhi l'avrebbe trovata all'inizio, e la prima scorsa l'avrebbe salvato.
+    func test_voiceOverTurnedOff_bothHalvesShowTheirPlace() {
+        let texts = showSplit(at: [30, 45]).map(\.textContainer)
+        for text in texts {
+            text.subviews.compactMap { $0 as? UICollectionView }[0].contentOffset.y = 0   // com'è con VoiceOver acceso
+            text.layoutIfNeeded()
+        }
+        XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [0, 0])
+        NotificationCenter.default.post(name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [30, 45])
     }
 
     func test_moveDivider_updatesFraction() {

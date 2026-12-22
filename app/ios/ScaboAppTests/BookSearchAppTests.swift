@@ -149,6 +149,34 @@ final class BookSearchAppTests: XCTestCase {
         XCTAssertNil(plain.textLabel.attributedText?.attribute(.backgroundColor, at: first.location, effectiveRange: nil))
     }
 
+    /// La collezione prepara qualche cella prima che si veda: arrivati i risultati, quando compare li porta anche lei.
+    func test_readingView_cellsPreparedAhead_carryTheResults() {
+        let view = ContinuousReadingView(frame: .zero)
+        view.signalPlayer = SilentSearchSignals()
+        let w = window(with: view)
+        defer { w.isHidden = true }
+        let segs = (0..<80).map { seg("b\($0)", "BODY", "Il faro si accende la sera, e il paese guarda il mare calmo.") }
+        view.render(segs)
+        let collection = view.subviews.compactMap { $0 as? UICollectionView }[0]
+        func scroll(steps: Int) {
+            for _ in 0..<steps {
+                collection.contentOffset.y += 9
+                RunLoop.main.run(until: Date().addingTimeInterval(0.01))   // qui la collezione prepara le celle che verranno
+            }
+        }
+        scroll(steps: 30)
+        let r = BookSearchCorpus(segments: segs).search("faro")
+        view.setSearchResult(r, highlighter: nil)
+        let last = collection.indexPathsForVisibleItems.map(\.item).max() ?? 0
+        scroll(steps: 40)
+        let new = collection.indexPathsForVisibleItems.filter { $0.item > last }
+        XCTAssertGreaterThan(new.count, 2, "se ne sono viste di nuove")
+        for path in new {
+            let cell = collection.cellForItem(at: path) as? SegmentCell
+            XCTAssertEqual(cell?.accessibilityValue, view.searchValue(forIndex: path.item), "l'elemento \(path.item)")
+        }
+    }
+
     func test_readingView_newContent_dropsTheSearch() {
         let view = ContinuousReadingView(frame: .zero)
         view.signalPlayer = SilentSearchSignals()
@@ -592,6 +620,51 @@ final class BookSearchAppTests: XCTestCase {
         view.goToElement(atIndex: 0, focus: false)
         XCTAssertEqual(view.currentReadingElementIndex, 0)
         XCTAssertEqual(view.goToAdjacentSearchResult(forward: true), 6, "dal primo elemento, il risultato dopo")
+    }
+
+    /// Un libro di sessanta elementi coi risultati al 3, al 10 e al 25, e la scorsa che ne porta uno in cima, più `extra` punti.
+    private func searchedView() -> (view: ContinuousReadingView, scroll: (_ index: Int, _ extra: CGFloat) throws -> Void) {
+        let view = ContinuousReadingView(frame: .zero)
+        view.signalPlayer = SilentSearchSignals()
+        _ = window(with: view)
+        let segs = (0..<60).map { i in
+            seg("b\(i)", "BODY", ([3, 10, 25].contains(i) ? "Il faro si accende" : "Le barche rientrano") + " la sera, e il paese guarda il mare calmo.")
+        }
+        view.render(segs)
+        view.layoutIfNeeded()
+        view.setSearchResult(BookSearchCorpus(segments: segs).search("faro"), highlighter: nil)
+        let collection = view.subviews.compactMap { $0 as? UICollectionView }[0]
+        return (view, { index, extra in
+            let frame = try XCTUnwrap(collection.layoutAttributesForItem(at: IndexPath(item: index, section: 0))).frame
+            collection.delegate?.scrollViewWillBeginDragging?(collection)
+            collection.contentOffset.y = frame.minY + extra
+            view.layoutIfNeeded()
+            XCTAssertEqual(view.topVisibleElementIndexForTesting, index)
+        })
+    }
+
+    /// Senza VoiceOver, scorso via dall'ultimo risultato, ⌘G parte da ciò che si vede: avanti il primo da qui in giù, indietro l'ultimo prima
+    /// di qui. Prima partiva dal risultato lasciato lontano (revisione del giro «verifiche e rifiniture», 22 dicembre 2026).
+    func test_readingView_adjacentResult_afterScrolling_startsFromWhatIsOnScreen() throws {
+        let (view, scroll) = searchedView()
+        XCTAssertEqual(view.goToAdjacentSearchResult(forward: true), 3)
+        try scroll(12, 0)
+        XCTAssertEqual(view.goToAdjacentSearchResult(forward: true), 25, "non il 10, che è già passato")
+        try scroll(40, 0)
+        XCTAssertEqual(view.goToAdjacentSearchResult(forward: false), 25, "quello appena sopra, non il 10")
+        try scroll(25, 30)
+        XCTAssertEqual(view.goToAdjacentSearchResult(forward: false), 10, "scorso di poco, il risultato è ancora lì: si va a quello prima")
+    }
+
+    /// Con VoiceOver ⌘G parte sempre dal suo cursore, anche se la pagina è scorsa altrove.
+    func test_readingView_adjacentResult_startsFromTheCursor_withVoiceOver() throws {
+        assumeVoiceOverIsOn()
+        let (view, scroll) = searchedView()
+        view.cellDidBecomeFocused(index: 5, segment: view.currentSegments[5])
+        try scroll(40, 0)
+        XCTAssertEqual(view.goToAdjacentSearchResult(forward: true), 10)
+        try scroll(40, 0)
+        XCTAssertEqual(view.goToAdjacentSearchResult(forward: false), 3)
     }
 
     /// In Consultazione Rapida «Annulla» riporta il fuoco alla riga di prima: l'albero dà l'elemento di ogni riga, anche

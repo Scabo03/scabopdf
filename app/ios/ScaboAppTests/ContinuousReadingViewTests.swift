@@ -318,6 +318,8 @@ final class ContinuousReadingViewTests: XCTestCase {
         XCTAssertEqual(collection.adjustedContentInset.left, 80, "i margini sono arrivati")
         XCTAssertEqual(try place(collection).index, 30)
         XCTAssertEqual(try place(collection).passed, 0.4, accuracy: 0.02)
+        view.scrollByViewport(forward: true)
+        XCTAssertEqual(collection.contentOffset.x, -80, "scorrendo con la barra spaziatrice il testo resta fra i margini")
 
         collection.contentInset.left += 20   // un margine è appena cambiato e la vista non si è ancora disposta: è lì che si salta
         view.goToElement(atIndex: 50, focus: false)
@@ -325,11 +327,32 @@ final class ContinuousReadingViewTests: XCTestCase {
         XCTAssertEqual(try place(collection).index, 50, "il salto vince sul passo di prima")
     }
 
-    /// Cambiando la dimensione del testo si resta su ciò che si vede, non si torna all'elemento rimasto indietro.
+    /// Cambiando la dimensione del testo si resta su ciò che si vede: non si torna all'elemento rimasto indietro, e nemmeno all'inizio del
+    /// paragrafo che si stava leggendo (in uno più alto dello schermo erano schermate intere).
     func test_textSize_changeLive_afterScrollingAway_keepsWhatIsOnScreen() throws {
         let (view, collection, _) = try scrolledView()
+        let start = collection.contentOffset.y
         view.changeTextSize(by: +2)
         XCTAssertEqual(try place(collection).index, 30)
+        XCTAssertEqual(try place(collection).passed, 0.4, accuracy: 0.02)
+        view.changeTextSize(by: -2)
+        XCTAssertEqual(collection.contentOffset.y, start, accuracy: 1, "tornata la dimensione di prima, torna anche il punto")
+    }
+
+    /// Dopo un salto il punto è l'elemento del salto, anche se non arriva in cima (le ultime righe del libro). Dalla prima scorsa è quello
+    /// che si vede: prima l'elemento del salto comandava finché se ne vedeva una riga.
+    func test_afterAJump_theFirstScrollHandsOverToWhatIsOnScreen() throws {
+        let (view, collection, _) = try scrolledView()
+        view.goToElement(atIndex: 79, focus: false)
+        let top = try place(collection).index
+        XCTAssertLessThan(top, 79, "l'ultimo elemento non arriva in cima")
+        XCTAssertEqual(view.currentOrTopIndex, 79)
+        let frame = try XCTUnwrap(collection.layoutAttributesForItem(at: IndexPath(item: top, section: 0))).frame
+        collection.delegate?.scrollViewWillBeginDragging?(collection)
+        collection.contentOffset.y = frame.minY + 0.4 * frame.height
+        view.layoutIfNeeded()
+        XCTAssertTrue(collection.indexPathsForVisibleItems.contains(IndexPath(item: 79, section: 0)), "l'ultimo elemento si vede ancora")
+        XCTAssertEqual(view.currentOrTopIndex, top)
     }
 
     /// La leva si ferma agli estremi della scala Dynamic Type (min standard `.extraSmall`, max AX5).
@@ -571,6 +594,56 @@ final class ContinuousReadingViewTests: XCTestCase {
         for (i, c) in look(view) { XCTAssertEqual(c.alpha, 1, "chi scorre lontano legge altrove: elemento \(i) pieno") }
         view.goToElement(atIndex: 40, focus: false)
         check(40, "tornando")
+    }
+
+    /// Scorrendo piano, ciò che compare quando l'elemento in lettura è già passato è pieno, anche se la collezione l'aveva preparato prima.
+    func test_readingGuide_cellsPreparedAhead_areNotLeftDimmed() {
+        let (view, collection) = guidedView(calmStyle())
+        view.goToElement(atIndex: 20, focus: false)
+        XCTAssertEqual(view.guidedIndex, 20)
+        var seen = 0
+        for _ in 0..<150 {
+            collection.contentOffset.y += 9
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))   // qui la collezione prepara le celle che verranno
+            guard view.guidedIndex == nil else { continue }
+            for (i, c) in look(view) { XCTAssertEqual(c.alpha, 1, "l'elemento \(i)"); seen += 1 }
+        }
+        XCTAssertGreaterThan(seen, 500, "l'elemento in lettura è passato, e se ne sono visti altri")
+    }
+
+    /// Girando l'iPhone, e rigirandolo, l'elemento in lettura resta in evidenza e il passo resta in cima. Mentre la larghezza cambia la
+    /// disposizione dà cornici vuote, e la guida guarda se dell'elemento si vede il testo. La rotazione è vera: una larghezza cambiata a mano
+    /// non passa da lì.
+    func test_readingGuide_survivesTurningTheScreen() throws {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { throw XCTSkip("sull'iPad la finestra di prova non segue lo schermo") }
+        let view = makeView(), host = UIViewController(), window = sceneWindow()
+        window.rootViewController = host
+        view.frame = host.view.bounds
+        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        host.view.addSubview(view)
+        window.makeKeyAndVisible()
+        view.setInitialReadingStyle(calmStyle())
+        view.render(manyBodySegments(80))
+        window.layoutIfNeeded()
+        view.goToElement(atIndex: 40, focus: false)
+        XCTAssertEqual(view.guidedIndex, 40)
+        let collection = view.subviews.compactMap { $0 as? UICollectionView }[0]
+        func turn(_ orientation: UIInterfaceOrientationMask) {
+            window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: orientation)) { XCTFail("lo schermo non si gira: \($0)") }
+            let deadline = Date().addingTimeInterval(5)
+            while (view.bounds.width > view.bounds.height) != (orientation == .landscapeRight), Date() < deadline {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            }
+            RunLoop.main.run(until: Date().addingTimeInterval(0.8))   // la rotazione finisce
+        }
+        addTeardownBlock { turn(.portrait) }
+        for (name, orientation) in [("girato", UIInterfaceOrientationMask.landscapeRight), ("rigirato", .portrait)] {
+            turn(orientation)
+            XCTAssertEqual(view.bounds.width > view.bounds.height, orientation == .landscapeRight, name)
+            XCTAssertEqual(try place(collection).index, 40, name)
+            XCTAssertEqual(view.guidedIndex, 40, name)
+            XCTAssertEqual(look(view).filter(\.value.lit).keys.sorted(), [40], name)
+        }
     }
 
     /// Accendere e spegnere la guida dalle Impostazioni, con un elemento già in lettura.

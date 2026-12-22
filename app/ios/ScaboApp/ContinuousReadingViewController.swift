@@ -362,17 +362,19 @@ final class ContinuousReadingViewController: UIViewController {
                   index > 0 else { return }
             self.stickyReadingPosition = index
         }
-        // Chi legge con gli occhi non ha un fuoco: la posizione da ricordare (§ 2.5) è dove si ferma. Prima si ricordava solo il
-        // fuoco, e il suo libro si riapriva all'inizio (giro «verifiche e rifiniture», 22 dicembre 2026). Con VoiceOver acceso la
-        // posizione è quella del suo cursore, e qui non si tocca.
+        // Chi legge con gli occhi non ha un fuoco: la posizione da ricordare (§ 2.5) è dove si ferma, o dove salta. Prima si ricordava
+        // solo il fuoco, e il suo libro si riapriva all'inizio (giro «verifiche e rifiniture», 22 dicembre 2026). Con VoiceOver acceso
+        // la posizione è quella del suo cursore, e questo avviso non arriva.
         readingView.onReadingPointReached = { [weak self] index in
             guard let self else { return }
             self.updatePageIndicator()
-            guard !UIAccessibility.isVoiceOverRunning, !self.isProtectingReadingPosition,
-                  self.currentLayout == .continuous else { return }
-            self.continuousPosition = index
-            if index > 0 { self.stickyReadingPosition = index }   // come qui sopra
-            self.onPositionChanged?(index)
+            guard !self.isProtectingReadingPosition else { return }
+            if self.currentLayout == .continuous {
+                self.continuousPosition = index
+                if index > 0 { self.stickyReadingPosition = index }   // come qui sopra
+                self.onPositionChanged?(index)
+            }
+            self.onEmbeddedReadingPositionChanged?(index)   // nello split, la metà collegata segue (§ 11.4)
         }
         // Ricalcolo dell'impaginazione visiva (rotazione, Dynamic Type) → aggiorna il totale pagine.
         readingView.onPaginationChanged = { [weak self] in self?.updatePageIndicator() }
@@ -588,11 +590,17 @@ final class ContinuousReadingViewController: UIViewController {
             signalPlayer.play(.mode1)
             restoreReadingPositionIfNeeded()
             openPendingLibrarySearchIfAny()
-        } else if !UIAccessibility.isVoiceOverRunning {
+        } else if !VoiceOver.isRunning {
             // Chi legge con gli occhi vedeva la metà all'inizio del libro, e scorrendo da lì perdeva il punto (22 dicembre 2026).
             restoreReadingPositionIfNeeded()
         }
         updatePageIndicator()
+    }
+
+    /// Il libro si chiude, o una schermata lo copre, e il testo può correre ancora.
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        readingView.settleReadingPoint()
     }
 
     // MARK: - Selettore di Layout (§ 3.4 / § 10)
@@ -654,10 +662,11 @@ final class ContinuousReadingViewController: UIViewController {
         // Embedded (§ 11): il fuoco lo governa il padre split (fuoco unico sui 6 container); non
         // rubarlo qui al cambio Layout della singola metà. Ripristino per INDICE (celle riciclanti):
         // `goToElement` scrolla e materializza la cella prima di posarvi il fuoco. Senza VoiceOver non c'è fuoco: si scorre soltanto,
-        // anche nella metà.
-        if !embedded || !UIAccessibility.isVoiceOverRunning {
-            readingView.goToElement(atIndex: focusIndex, focus: true)
+        // anche nella metà, e il numero di pagina (che con VoiceOver aggiorna il fuoco) si aggiorna qui.
+        if !embedded || !VoiceOver.isRunning {
+            readingView.goToElement(atIndex: focusIndex, focus: true, moved: false)
         }
+        if !VoiceOver.isRunning { updatePageIndicator() }
     }
 
     // MARK: - Consultazione Rapida (§ 8): vista ad albero collassabile
@@ -765,7 +774,7 @@ final class ContinuousReadingViewController: UIViewController {
     /// transizione (vedi `beginReadingPositionProtection`): si congela la posizione reale, si sopprime
     /// il salvataggio dello 0 spurio e si contrasta il reset in modo EVENT-HOOKED (non a cronometro).
     @objc private func voiceOverStatusChanged() {
-        guard isViewLoaded, view.window != nil, UIAccessibility.isVoiceOverRunning else { return }
+        guard isViewLoaded, view.window != nil, VoiceOver.isRunning else { return }
         // DIAGNOSI: sul device la pagina letta ORA può essere già 0 (reset avvenuto prima della
         // notifica); l'ancora reale `sticky` invece regge. Si ripristina QUEST'ULTIMA.
         flog("VO reactivation | live currentVisualPage=\(self.readingView.currentVisualPage) "
@@ -841,8 +850,13 @@ final class ContinuousReadingViewController: UIViewController {
     /// Continua (l'unica posizione persistita, § 2.5).
     private func snapshotPositionForInterruption() {
         guard currentLayout == .continuous, view.window != nil else { return }
-        // Senza VoiceOver il punto è quello che si vede, anche all'inizio del libro.
-        guard UIAccessibility.isVoiceOverRunning else { positionBeforeInterruption = readingView.orientationElementIndex; return }
+        // Senza VoiceOver il punto è quello che si vede, anche all'inizio del libro e anche se il testo corre ancora: si salva subito,
+        // perché il sistema può chiudere l'app mentre non la si usa.
+        guard VoiceOver.isRunning else {
+            readingView.settleReadingPoint()
+            positionBeforeInterruption = readingView.elementToReturnTo
+            return
+        }
         // L'ancora reale (immune ai reset) è la fonte più affidabile; ripiega sull'indice a fuoco.
         let index = stickyReadingPosition > 0 ? stickyReadingPosition : (readingView.currentReadingElementIndex ?? 0)
         if index > 0 { positionBeforeInterruption = index }
@@ -854,6 +868,8 @@ final class ContinuousReadingViewController: UIViewController {
     private func restoreAfterInterruption() {
         guard isViewLoaded, view.window != nil, currentLayout == .continuous else { return }
         guard let index = positionBeforeInterruption, index > 0, readingView.mustReturn(toElement: index) else { return }
+        // La protezione serve contro il fuoco di VoiceOver: senza, terrebbe fermi per un secondo e mezzo i salvataggi di chi scorre.
+        guard VoiceOver.isRunning else { return readingView.goToElement(atIndex: index, focus: false) }
         beginReadingPositionProtection(target: index)
     }
 
@@ -892,7 +908,7 @@ final class ContinuousReadingViewController: UIViewController {
         guard initialReadingPosition > 0 else { return }
         // Meccanismo sano: SCROLL visivo (onora la posizione ANCHE a VoiceOver spento — prima con il
         // solo `screenChanged` la riapertura senza VoiceOver restava a inizio file) + fuoco VoiceOver.
-        readingView.goToElement(atIndex: initialReadingPosition, focus: true)
+        readingView.goToElement(atIndex: initialReadingPosition, focus: true, moved: false)
     }
 
     private func embedContainers() {
@@ -984,8 +1000,8 @@ final class ContinuousReadingViewController: UIViewController {
             // Ripristino per INDICE (le celle si riciclano: un riferimento a cella sarebbe stale):
             // `goToElement` scrolla alla posizione ricordata e vi materializza+posa il fuoco. Se nessuna
             // posizione è nota, si ripiega sul container del testo (→ primo elemento).
-            if let idx = readingView.currentReadingElementIndex {
-                readingView.goToElement(atIndex: idx, focus: true)
+            if let idx = readingView.elementToReturnTo {
+                if readingView.mustReturn(toElement: idx) { readingView.goToElement(atIndex: idx, focus: true) }
             } else {
                 UIAccessibility.post(notification: .screenChanged, argument: readingView)
             }
@@ -1179,7 +1195,7 @@ final class ContinuousReadingViewController: UIViewController {
     /// un'interfaccia di sistema, che altrimenti rispedisce il fuoco al primo elemento (inizio file).
     private func restoreReadingFocus(toIndex index: Int, raceRobust: Bool) {
         readingView.goToElement(atIndex: index, focus: true)
-        guard raceRobust, UIAccessibility.isVoiceOverRunning else { return }
+        guard raceRobust, VoiceOver.isRunning else { return }
         // Nello stesso Layout di partenza (Lettura Continua o Dottrina Inline: la stessa vista): se nel frattempo il
         // Layout è cambiato, l'indice non vale più.
         let layout = currentLayout
@@ -1251,7 +1267,7 @@ final class ContinuousReadingViewController: UIViewController {
     /// `runImmediately`: la ricerca proposta (dal tab Ricerca) si esegue appena la finestra compare.
     func openSearch(runImmediately: Bool = false) {
         guard presentedViewController == nil else { return }
-        let readingIndex = readingView.currentReadingElementIndex
+        let readingIndex = readingView.elementToReturnTo
         // In Consultazione Rapida: la riga dell'albero che ha il fuoco, per riportarlo lì dopo «Annulla».
         let quickRow = currentLayout == .quick ? quickConsultView?.focusedRowForRestore : nil
         searchWindow = BookSearchViewController.present(
@@ -1335,7 +1351,7 @@ final class ContinuousReadingViewController: UIViewController {
     private func endSearch() {
         searchSession.end()
         applySearchToReadingView()
-        restoreFocusAfterSearchWindow(readingView.currentReadingElementIndex)
+        restoreFocusAfterSearchWindow(readingView.elementToReturnTo)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             UIAccessibility.post(notification: .announcement, argument: "Ricerca chiusa.")
         }
@@ -1358,7 +1374,7 @@ final class ContinuousReadingViewController: UIViewController {
             guard let tree = quickConsultView else { return }
             let target: () -> NSObject = { quickRow.flatMap { tree.rowElement($0) } ?? tree.firstRowElement ?? tree }
             UIAccessibility.post(notification: .screenChanged, argument: target())
-            guard UIAccessibility.isVoiceOverRunning else { return }
+            guard VoiceOver.isRunning else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
                 guard let self, self.view.window != nil, self.currentLayout == .quick else { return }
                 UIAccessibility.post(notification: .screenChanged, argument: target())
@@ -1366,7 +1382,7 @@ final class ContinuousReadingViewController: UIViewController {
             return
         }
         if let index {
-            restoreReadingFocus(toIndex: index, raceRobust: true)
+            if readingView.mustReturn(toElement: index) { restoreReadingFocus(toIndex: index, raceRobust: true) }
         } else {
             UIAccessibility.post(notification: .screenChanged, argument: readingView)
         }

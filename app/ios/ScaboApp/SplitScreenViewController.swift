@@ -76,6 +76,7 @@ final class SplitScreenViewController: UIViewController {
     /// sospensione (il reset di VoiceOver la azzera nel mezzo). Osservatori rimossi in deinit.
     private var willResignObserver: NSObjectProtocol?
     private var didBecomeActiveObserver: NSObjectProtocol?
+    private var voiceOverObserver: NSObjectProtocol?
     private var snapshotBySide: [SplitSide: Int] = [:]
 
     private static let barHeight: CGFloat = 44
@@ -164,24 +165,42 @@ final class SplitScreenViewController: UIViewController {
         didBecomeActiveObserver = NotificationCenter.default.addObserver(
             forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
         ) { [weak self] _ in self?.reassertAfterInterruption() }
+        voiceOverObserver = NotificationCenter.default.addObserver(
+            forName: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.showPlacesWithoutVoiceOver() }
 
         // All'ingresso comanda la metà sinistra: il suo testo è il container attivo.
         setActive(0)
     }
 
     deinit {
-        for token in [willResignObserver, didBecomeActiveObserver] {
+        for token in [willResignObserver, didBecomeActiveObserver, voiceOverObserver] {
             if let token { NotificationCenter.default.removeObserver(token) }
+        }
+    }
+
+    /// Con VoiceOver una metà arriva al suo punto quando ci arriva il cursore. Spento VoiceOver, chi guarda lo schermo la deve trovare lì:
+    /// altrimenti vedeva l'inizio del libro, e scorrendo da lì perdeva il punto.
+    private func showPlacesWithoutVoiceOver() {
+        guard view.window != nil, !VoiceOver.isRunning else { return }
+        for text in [leftVC.textContainer, rightVC.textContainer] {
+            guard let place = text.currentReadingElementIndex, text.mustReturn(toElement: place) else { continue }
+            text.goToElement(atIndex: place, focus: false, moved: false)
         }
     }
 
     /// Fotografa la posizione di lettura di ENTRAMBE le metà prima di un'interruzione.
     private func snapshotForInterruption() {
         guard view.window != nil else { return }
-        for side in [SplitSide.left, .right] {
-            // Senza VoiceOver il punto è quello che si vede, non l'ultimo fuoco.
-            if !UIAccessibility.isVoiceOverRunning { snapshotBySide[side] = childVC(side).textContainer.orientationElementIndex }
-            else if let idx = childVC(side).currentReadingIndex, idx > 0 { snapshotBySide[side] = idx }
+        let sides = [SplitSide.left, .right]
+        guard VoiceOver.isRunning else {
+            // Il punto è quello che si vede, non l'ultimo fuoco. Prima si fermano tutte e due: se sono collegate, l'altra segue.
+            sides.forEach { childVC($0).textContainer.settleReadingPoint() }
+            sides.forEach { snapshotBySide[$0] = childVC($0).textContainer.elementToReturnTo }
+            return
+        }
+        for side in sides {
+            if let idx = childVC(side).currentReadingIndex, idx > 0 { snapshotBySide[side] = idx }
         }
     }
 
@@ -362,6 +381,10 @@ final class SplitScreenViewController: UIViewController {
 
     private func selectRegime(_ regime: ParallelizationRegime) {
         split.regime = regime
+        if !VoiceOver.isRunning {
+            // I collegamenti parziali seguono gli spostamenti: il primo si conta da ciò che si vede adesso.
+            for side in [SplitSide.left, .right] { lastLeaderIndex[side] = childVC(side).textContainer.orientationElementIndex }
+        }
         splitBar.configure(regime: split.regime, subRegime: split.subRegime)
         store.setSplitState(split)
     }
@@ -404,7 +427,7 @@ final class SplitScreenViewController: UIViewController {
             case .followLevel:
                 let uBefore = leader.structuralUnitIndex(ofElementAt: before)
                 let uAfter = leader.structuralUnitIndex(ofElementAt: index)
-                let fCur = follower.currentReadingElementIndex
+                let fCur = follower.elementToReturnTo
                     .map { follower.structuralUnitIndex(ofElementAt: $0) } ?? 0
                 if let targetUnit = SplitSync.followerUnitFollowLevel(
                     leaderUnitBefore: uBefore, leaderUnitAfter: uAfter,

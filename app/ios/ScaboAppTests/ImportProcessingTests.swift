@@ -327,6 +327,7 @@ final class ImportProcessingTests: XCTestCase {
         // Correzione del reset di posizione: il rientro nel testo dall'interfaccia torna DOVE
         // l'utente era, non al primissimo elemento. Il libro è molto più alto dello schermo: se il
         // rientro non ci porta davvero la vista, la cella di quell'elemento non esiste.
+        assumeVoiceOverIsOn()   // fra testo e barra si passa solo col suo gesto
         let vc = makeLoadedReader(sampleContent(200))
         let rv = vc.textContainerForTesting
 

@@ -49,6 +49,13 @@
 import UIKit
 import ScaboCore
 
+/// Se VoiceOver è acceso, per le regole della lettura (dove si è, dove si torna, che cosa si salva). Le prove d'unità girano sempre con
+/// VoiceOver spento: qui possono dire che è acceso, e controllare che per chi lo usa quelle regole restino quelle di sempre.
+enum VoiceOver {
+    static var isRunning: Bool { assumedByTests ?? UIAccessibility.isVoiceOverRunning }
+    static var assumedByTests: Bool?
+}
+
 /// Il coordinatore degli strumenti sull'elemento di testo (§ 5 segnalibri, § 6 sottolineature): la
 /// reading view gli chiede lo stato (segnalibro esistente) e gli instrada le azioni. Lo implementa
 /// il view controller, che ha lo store e le finestre modali. `weak` per rompere il ciclo di retain.
@@ -154,6 +161,8 @@ final class SegmentCell: UICollectionViewCell {
     /// Il segmento e l'indice di lettura correnti (aggiornati a ogni `configure`).
     private(set) var segment: ContentSegment?
     private(set) var readingIndex: Int = 0
+    /// La versione (`ContinuousReadingView.cellVersion`) con cui è stata configurata.
+    fileprivate var version = 0
 
     /// Vincolo di larghezza a PIENA pagina: senza di esso l'auto-dimensionamento del flow layout
     /// dimensiona la cella alla larghezza del suo CONTENUTO (un segmento corto → cella stretta), e più
@@ -383,7 +392,7 @@ final class ContinuousReadingView: UIView {
     var noteJumpOptions = NoteJumpOptions()
 
     /// Indice dell'ultimo elemento messo a fuoco (o preimpostato), o `nil`. La posizione di lettura.
-    private var lastFocusedIndex: Int?
+    private var lastFocusedIndex: Int? { didSet { scrolledSinceJump = false } }
 
     /// Ruolo dell'ultimo segmento a fuoco, per l'earcon di blocco bibliografico (una volta all'ingresso).
     private var lastFocusedRole: String?
@@ -665,14 +674,22 @@ final class ContinuousReadingView: UIView {
     }
 
     // MARK: Che cosa si vede, e da dove si riparte
+    //
+    // Con VoiceOver il punto è il suo cursore, e qui ogni regola è quella di sempre. Senza, il punto è ciò che si vede: l'elemento
+    // dell'ultimo salto (o quello a cui il libro si è riaperto), e dalla prima scorsa il primo sullo schermo.
 
     /// Il primo elemento di cui si vede il testo. Decide la cornice, non `indexPathsForVisibleItems` da sola: nell'app che gira UIKit ci
     /// tiene per un po' anche le celle già uscite dallo schermo, e il «primo visibile» restava indietro di pagine. Chi scorreva col dito
     /// vedeva in alto un numero di pagina vecchio, ritrovava il libro più indietro di dove l'aveva lasciato, e cambiando la dimensione del
     /// testo tornava indietro (giro «verifiche e rifiniture», 22 dicembre 2026).
     private var firstElementOnScreen: Int? {
-        collectionView.indexPathsForVisibleItems.map(\.item).filter(isTextOnScreen).min()
+        let visible = collectionView.indexPathsForVisibleItems.map(\.item)
+        return (VoiceOver.isRunning ? visible : visible.filter(isTextOnScreen)).min()
     }
+
+    /// Vero dalla prima scorsa dopo l'ultimo salto: l'elemento del salto non è più il punto, anche se se ne vede ancora una riga. Si spegne da
+    /// solo quando cambia l'elemento in lettura (`lastFocusedIndex`).
+    private var scrolledSinceJump = false
 
     /// Vero se si vede il testo dell'elemento: il solo margine non conta.
     private func isTextOnScreen(_ index: Int) -> Bool {
@@ -681,14 +698,18 @@ final class ContinuousReadingView: UIView {
         return frame.insetBy(dx: 0, dy: SegmentCell.verticalPadding).intersects(collectionView.bounds)
     }
 
-    /// Dopo un'interruzione (una telefonata, un'altra app) il punto di prima va rimesso: con VoiceOver sempre, perché al ritorno manda il
-    /// fuoco all'inizio; senza, solo se non si è più lì. Rimetterlo comunque spostava il testo a chi legge con gli occhi.
-    func mustReturn(toElement index: Int) -> Bool { UIAccessibility.isVoiceOverRunning || !isTextOnScreen(index) }
+    /// Dopo un'interruzione (una telefonata, un'altra app, la finestra della ricerca) il punto di prima va rimesso: con VoiceOver sempre,
+    /// perché al ritorno manda il fuoco all'inizio; senza, solo se non si è più lì. Rimetterlo comunque spostava il testo a chi legge con gli
+    /// occhi.
+    func mustReturn(toElement index: Int) -> Bool { VoiceOver.isRunning || !isTextOnScreen(index) }
+
+    /// Il punto da ritrovare dopo: con VoiceOver il suo cursore, senza ciò che si vede.
+    var elementToReturnTo: Int? { VoiceOver.isRunning ? lastFocusedIndex : orientationElementIndex }
 
     /// L'elemento in lettura, finché vale: con VoiceOver sempre (il suo cursore c'è sempre, anche mentre la pagina scorre per raggiungere
     /// l'elemento dopo); senza, finché se ne vede il testo, perché chi scorre col dito lo lascia indietro.
     private var elementInReading: Int? {
-        guard let i = lastFocusedIndex, i < segments.count, UIAccessibility.isVoiceOverRunning || isTextOnScreen(i) else { return nil }
+        guard let i = lastFocusedIndex, i < segments.count, VoiceOver.isRunning || isTextOnScreen(i) else { return nil }
         return i
     }
 
@@ -728,12 +749,17 @@ final class ContinuousReadingView: UIView {
 
     private func currentGuidedIndex() -> Int? { readingStyle?.readingGuide == true ? elementInReading : nil }
 
-    /// Da chiamare quando può essere cambiato l'elemento in lettura o ciò che è in vista. Rifà le celle visibili solo se serve.
+    /// Da chiamare quando può essere cambiato l'elemento in lettura o ciò che è in vista. Rifà le celle visibili solo se serve, e una per una:
+    /// chiederlo alla collezione (`reconfigureItems`) rimette anche lo scorrimento di prima, e a metà d'una rotazione, con iOS 26, si perdeva
+    /// il punto (dal paragrafo 40 al 60; giro «verifiche e rifiniture», 23 dicembre 2026).
     private func updateReadingGuide() {
         let now = currentGuidedIndex()
         guard now != guidedIndex else { return }
         guidedIndex = now
-        reconfigureVisibleCells()
+        cellVersion += 1
+        for path in collectionView.indexPathsForVisibleItems where path.item < segments.count {
+            if let cell = collectionView.cellForItem(at: path) as? SegmentCell { configure(cell, at: path.item) }
+        }
     }
 
     private func guideMark(at index: Int) -> ReadingGuideMark {
@@ -783,7 +809,7 @@ final class ContinuousReadingView: UIView {
     /// cambia mentre la vista scorre gli fa perdere il filo, e «avanti» salta e torna indietro); `accessibilityScroll` della collezione
     /// (VoiceOver non lo chiama). Una cura che regga va pensata da capo, con un elenco stabile.
     private func revealTheNextElementBeyondATallOne(_ index: Int, movingBackward: Bool) {
-        guard UIAccessibility.isVoiceOverRunning else { return }
+        guard VoiceOver.isRunning else { return }
         let neighbor = movingBackward ? index - 1 : index + 1
         guard neighbor >= 0, neighbor < segments.count else { return }
         let top = collectionView.adjustedContentInset.top
@@ -808,9 +834,10 @@ final class ContinuousReadingView: UIView {
     private var tallElementMove: (index: Int, backward: Bool)?
 
     /// Porta in vista (scroll VISIVO) l'elemento SENZA spostare il fuoco: sincronizzazione del follower
-    /// nello split (§ 11.4). Ricorda anche la posizione.
+    /// nello split (§ 11.4). Ricorda anche la posizione. Senza VoiceOver è un salto come gli altri.
     func revealElement(atIndex index: Int) {
         guard index >= 0, index < segments.count else { return }
+        guard VoiceOver.isRunning else { return goToElement(atIndex: index, focus: false) }
         placeToKeep = nil
         collectionView.scrollToItem(at: IndexPath(item: index, section: 0), at: .top, animated: false)
         presetReadingPosition(toIndex: index)
@@ -819,7 +846,9 @@ final class ContinuousReadingView: UIView {
     /// Porta la reading view all'elemento `index` col meccanismo SANO: SCROLL visivo (onora la
     /// posizione anche a VoiceOver spento) e, se `focus` e VoiceOver è attivo, vi posta il fuoco su una
     /// cella CONCRETA (materializzata dallo scroll). È il pattern validato nel prototipo Fase 0.
-    func goToElement(atIndex index: Int, focus: Bool) {
+    /// Un salto è anche un punto da ricordare: con VoiceOver lo dice il fuoco che arriva, senza lo si dice qui. `moved` falso quando nessuno
+    /// si è mosso: il libro si riapre dov'era, o cambia Layout.
+    func goToElement(atIndex index: Int, focus: Bool, moved: Bool = true) {
         guard index >= 0, index < segments.count else { return }
         placeToKeep = nil
         let ip = IndexPath(item: index, section: 0)
@@ -829,10 +858,11 @@ final class ContinuousReadingView: UIView {
         // VoiceOver, dopo un salto al primo elemento ⌘G ripartiva dalla posizione di prima).
         lastFocusedIndex = index
         updateReadingGuide()   // l'evidenziazione arriva col salto: il fuoco di VoiceOver, dopo, trova già questo elemento
-        if focus, UIAccessibility.isVoiceOverRunning {
+        if focus, VoiceOver.isRunning {
             let target: Any = collectionView.cellForItem(at: ip) ?? self
             UIAccessibility.post(notification: .screenChanged, argument: target)
         }
+        if moved, !VoiceOver.isRunning { onReadingPointReached?(index) }
     }
 
     /// Risolve l'ancora di un segnalibro (§ 5.6): id esatto, poi id-nodo base (senza `#k`), infine il
@@ -867,7 +897,7 @@ final class ContinuousReadingView: UIView {
         let coordinator = elementCoordinator
         let bookmark = coordinator?.existingBookmark(forSegmentId: segment.id)
         let state: ReadingBookmarkState = coordinator == nil ? .unavailable : (bookmark == nil ? .absent : .present)
-        let settings = ReadingSpeechSettings(voiceOverRunning: UIAccessibility.isVoiceOverRunning)
+        let settings = ReadingSpeechSettings(voiceOverRunning: VoiceOver.isRunning)
         return speech.actions(forIndex: index, bookmark: state, settings: settings).map {
             uiAction($0, index: index, segment: segment, coordinator: coordinator, bookmark: bookmark,
                      sourceRect: sourceRect, toolsSourcePoint: toolsSourcePoint)
@@ -993,7 +1023,7 @@ final class ContinuousReadingView: UIView {
     /// Long press (accesso non-VoiceOver): individua la cella sotto il dito e apre il menù d'azione.
     @objc private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
         guard gesture.state == .began else { return }
-        guard !UIAccessibility.isVoiceOverRunning else { return }
+        guard !VoiceOver.isRunning else { return }
         guard elementCoordinator != nil else { return }
         let point = gesture.location(in: collectionView)
         guard let ip = collectionView.indexPathForItem(at: point) else { return }
@@ -1126,7 +1156,10 @@ final class ContinuousReadingView: UIView {
     @discardableResult
     func goToAdjacentSearchResult(forward: Bool) -> Int? {
         guard let r = searchResult else { return nil }
-        let current = lastFocusedIndex ?? ((firstElementOnScreen ?? 0) - 1)
+        // Perso di vista l'ultimo risultato (senza VoiceOver) si parte da ciò che si vede: avanti il primo da qui in giù, indietro l'ultimo
+        // prima di qui.
+        let top = firstElementOnScreen ?? 0
+        let current = elementInReading ?? (forward || VoiceOver.isRunning ? top - 1 : top)
         guard let target = r.adjacentStop(from: current, forward: forward, lastStop: lastSearchStop) else { return nil }
         lastSearchStop = target
         onSearchStop?()
@@ -1265,9 +1298,10 @@ final class ContinuousReadingView: UIView {
         let maxY = max(minY, collectionView.contentSize.height - collectionView.bounds.height
             + collectionView.adjustedContentInset.bottom)
         let y = min(max(minY, collectionView.contentOffset.y + delta), maxY)
-        collectionView.setContentOffset(CGPoint(x: 0, y: y), animated: false)
-        collectionView.layoutIfNeeded()   // le celle della nuova schermata
+        collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: y), animated: false)
+        if !VoiceOver.isRunning { collectionView.layoutIfNeeded() }   // le celle della nuova schermata
         if let top = firstElementOnScreen { presetReadingPosition(toIndex: top) }
+        scrolledSinceJump = true   // tornati all'inizio, il punto è l'inizio (`presetReadingPosition` lo salta)
         readingPointReached()
     }
 
@@ -1276,22 +1310,26 @@ final class ContinuousReadingView: UIView {
     @discardableResult
     func goToAdjacentHeading(forward: Bool) -> Bool {
         guard let target = nextHeadingIndex(from: currentOrTopIndex, level: nil, forward: forward) else { return false }
-        goToElement(atIndex: target, focus: UIAccessibility.isVoiceOverRunning)
+        goToElement(atIndex: target, focus: VoiceOver.isRunning)
         return true
     }
 
     /// L'indice dell'elemento che ORIENTA l'utente in questo istante — quello di cui l'indicatore
     /// deve dichiarare la pagina.
     ///
-    /// È l'elemento in lettura, finché vale: con VoiceOver il segmento che si sta ascoltando; senza, il punto raggiunto con
-    /// un salto (segnalibro, intestazione, ripristino), finché si vede. Altrimenti è il PRIMO SULLO SCHERMO: è il caso di
-    /// chi scorre col dito, dove il vecchio fuoco è uscito di vista (senza VoiceOver non si muove affatto) e seguirlo
-    /// terrebbe il contatore congelato sulla pagina d'apertura.
-    var orientationElementIndex: Int? { elementInReading ?? firstElementOnScreen ?? lastFocusedIndex }
+    /// Con VoiceOver è il segmento che si sta ascoltando, se la sua cella c'è. Senza, è il punto raggiunto con un salto (segnalibro,
+    /// intestazione, ripristino) finché non si scorre. Altrimenti è il PRIMO SULLO SCHERMO, come per chi scorre col dito: lì
+    /// il vecchio fuoco è uscito di vista (senza VoiceOver non si muove affatto) e seguirlo terrebbe il contatore congelato
+    /// sulla pagina d'apertura.
+    var orientationElementIndex: Int? {
+        let listening = lastFocusedIndex.flatMap { collectionView.indexPathsForVisibleItems.contains(IndexPath(item: $0, section: 0)) ? $0 : nil }
+        let point = VoiceOver.isRunning ? listening : (scrolledSinceJump ? nil : elementInReading)
+        return point ?? firstElementOnScreen ?? lastFocusedIndex
+    }
 
     /// L'elemento da cui partono i comandi da tastiera (titoli, segnalibro, strumenti) e a cui si torna cambiando la dimensione del testo:
-    /// lo stesso che orienta. Senza un documento sullo schermo, l'inizio.
-    var currentOrTopIndex: Int { orientationElementIndex ?? 0 }
+    /// con VoiceOver il suo cursore, senza lo stesso che orienta. Senza un documento sullo schermo, l'inizio.
+    var currentOrTopIndex: Int { elementToReturnTo ?? firstElementOnScreen ?? 0 }
 
     /// Testo del segmento all'indice dato (per costruire azioni segnalibro/strumenti da tastiera).
     func segmentText(atIndex index: Int) -> String? {
@@ -1314,8 +1352,13 @@ final class ContinuousReadingView: UIView {
         reconfigureVisibleCells()
     }
 
+    /// Cresce quando cambia ciò che le celle mostrano (guida di lettura, risultati della ricerca, sottolineature, stile): ogni cella ricorda
+    /// con quale è stata fatta, e una preparata prima del cambio si riconosce quando compare (`willDisplay`).
+    private var cellVersion = 0
+
     /// Riconfigura le celle attualmente visibili senza ricrearle (riapplica underline / stacchi / font).
     private func reconfigureVisibleCells() {
+        cellVersion += 1
         let visible = collectionView.indexPathsForVisibleItems
         guard !visible.isEmpty else { return }
         collectionView.reconfigureItems(at: visible)
@@ -1437,8 +1480,9 @@ final class ContinuousReadingView: UIView {
     var longPressGestureForTesting: UILongPressGestureRecognizer? { longPressRecognizer }
 
     /// Indice dell'elemento in cima alla porzione visibile (proxy dello SCROLL per i test di
-    /// ripristino posizione: 0 = inizio file, N = scrollato alla posizione). Richiede una finestra.
-    var topVisibleElementIndexForTesting: Int? { firstElementOnScreen }
+    /// ripristino posizione: 0 = inizio file, N = scrollato alla posizione). Richiede una finestra. È ciò che si vede davvero, anche quando la
+    /// prova fa conto che VoiceOver sia acceso.
+    var topVisibleElementIndexForTesting: Int? { collectionView.indexPathsForVisibleItems.map(\.item).filter(isTextOnScreen).min() }
 
     /// I rotori di sistema installati sul container del testo (per i test).
     var systemRotorTypesForTesting: [UIAccessibilityCustomRotor.SystemRotorType] {
@@ -1458,6 +1502,7 @@ final class ContinuousReadingView: UIView {
     // MARK: - Configurazione della cella (unico punto di verità di resa)
 
     private func configure(_ cell: SegmentCell, at index: Int) {
+        cell.version = cellVersion
         let segment = segments[index]
         let intervals = underlineRangesBySegmentId[segment.id]
         let pageStart = isPageStart(index)
@@ -1561,7 +1606,11 @@ final class ContinuousReadingView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         columnWidthMayHaveChanged()
-        if let place = placeToKeep { placeToKeep = nil; bringBack(place) }   // adesso misura e margini sono quelli nuovi
+        if let place = placeToKeep {   // adesso misura e margini sono quelli nuovi
+            placeToKeep = nil
+            bringBack(place)
+            collectionView.layoutIfNeeded()   // la guida guarda le cornici: vuote, spegneva l'evidenza finché non si scorreva
+        }
         updateReadingGuide()   // una posizione ripresa prima che la vista avesse una misura, o una rotazione
     }
 
@@ -1572,7 +1621,7 @@ final class ContinuousReadingView: UIView {
     fileprivate func columnWidthMayHaveChanged() {
         let width = columnWidth
         guard width > 0, width != lastMeasuredWidth else { return }
-        if !UIAccessibility.isVoiceOverRunning, placeToKeep == nil, let place = placeOnScreen { placeToKeep = place; setNeedsLayout() }
+        if !VoiceOver.isRunning, placeToKeep == nil, let place = placeOnScreen { placeToKeep = place; setNeedsLayout() }
         lastMeasuredWidth = width
         cachedMarkerHeight = 0
         resetHeightCache()
@@ -1615,11 +1664,15 @@ final class ContinuousReadingView: UIView {
     /// inizio file). L'offset di scroll è esatto perché le altezze sono MISURATE, non stimate.
     private func remeasurePreservingPosition() {
         let anchor = currentOrTopIndex
+        let place = VoiceOver.isRunning ? nil : placeToKeep ?? placeOnScreen
         cachedMarkerHeight = 0
         resetHeightCache()
         reconfigureVisibleCells()
         collectionView.collectionViewLayout.invalidateLayout()
         collectionView.layoutIfNeeded()
+        // Chi legge con gli occhi ritrova la riga che aveva in cima, anche a metà di un paragrafo: tornare al suo inizio, in uno più alto
+        // dello schermo, erano schermate intere. Un salto che non è arrivato in cima (le ultime righe del libro) torna come un salto.
+        if let place, place.index == anchor { return bringBack(place) }
         guard anchor >= 0, anchor < segments.count else { return }
         let ip = IndexPath(item: anchor, section: 0)
         collectionView.scrollToItem(at: ip, at: .top, animated: false)
@@ -1627,7 +1680,7 @@ final class ContinuousReadingView: UIView {
         lastFocusedIndex = anchor
         // Rientro del fuoco VoiceOver sullo STESSO elemento: non è un cambio di schermo, quindi
         // `.layoutChanged` (riposiziona il fuoco senza semantica di nuova schermata), non `.screenChanged`.
-        if UIAccessibility.isVoiceOverRunning {
+        if VoiceOver.isRunning {
             let target: Any = collectionView.cellForItem(at: ip) ?? collectionView
             UIAccessibility.post(notification: .layoutChanged, argument: target)
         }
@@ -1791,6 +1844,14 @@ extension ContinuousReadingView: UICollectionViewDataSource, UICollectionViewDel
         return cell
     }
 
+    /// La collezione prepara qualche cella prima che si veda (sull'iPad fino a cinque): una nata prima di un cambio si rifà quando compare.
+    /// Con VoiceOver no: dopo una ricerca cambierebbe ciò che dice (il numero del risultato, che oggi in quelle celle manca), e lo decide il
+    /// maintainer (CARRYOVER, sezione 4).
+    func collectionView(_ cv: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
+        guard !VoiceOver.isRunning, let cell = cell as? SegmentCell, cell.version != cellVersion, indexPath.item < segments.count else { return }
+        configure(cell, at: indexPath.item)
+    }
+
     func collectionView(
         _ cv: UICollectionView, layout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath
     ) -> CGSize {
@@ -1815,16 +1876,35 @@ extension ContinuousReadingView: UIScrollViewDelegate {
         onUserScroll?(firstElementOnScreen ?? 0)
     }
 
+    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) { scrolledSinceJump = true }
+
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         if !decelerate { readingPointReached() }
     }
 
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { readingPointReached() }
 
-    func scrollViewDidScrollToTop(_ scrollView: UIScrollView) { readingPointReached() }
+    func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
+        scrolledSinceJump = true
+        readingPointReached()
+    }
 
-    /// Chi legge con gli occhi non ha un fuoco: dove lo scorrimento si ferma è il punto di lettura.
+    /// Uno scorrimento animato non è mai dell'app: è di chi scorre senza toccare il testo, coi comandi di sistema (Controllo interruttori,
+    /// Controllo vocale, Accesso completo da tastiera).
+    func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        scrolledSinceJump = true
+        readingPointReached()
+    }
+
+    /// Chi legge con gli occhi non ha un fuoco: dove lo scorrimento si ferma è il punto di lettura. Con VoiceOver è il suo cursore.
     fileprivate func readingPointReached() {
-        if let top = firstElementOnScreen { onReadingPointReached?(top) }
+        guard !VoiceOver.isRunning, let top = firstElementOnScreen else { return }
+        onReadingPointReached?(top)
+    }
+
+    /// La lettura si chiude, o l'app si lascia, e il testo può correre ancora: il punto è dov'è adesso. Senza una scorsa resta quello di prima
+    /// (in fondo al libro l'ultimo elemento non arriva in cima, e il punto arretrerebbe da sé a ogni apertura).
+    func settleReadingPoint() {
+        if scrolledSinceJump { readingPointReached() }
     }
 }

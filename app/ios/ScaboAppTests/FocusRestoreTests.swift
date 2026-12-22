@@ -142,6 +142,155 @@ final class FocusRestoreTests: XCTestCase {
         XCTAssertEqual(collection.contentOffset.y, 0, accuracy: 1, "all'inizio del libro")
     }
 
+    // MARK: - Chi legge con gli occhi: il punto è quello che vede (revisione delle cure del giro «verifiche e rifiniture», 22 dicembre 2026)
+
+    /// Un libro di quattro pagine da dieci paragrafi, aperto al punto dato, e chi lo legge scorrendo col dito.
+    private struct SightedReader {
+        let vc: ContinuousReadingViewController
+        let saved: () -> [Int]
+        var text: ContinuousReadingView { vc.textContainerForTesting }
+        var collection: UICollectionView { text.subviews.compactMap { $0 as? UICollectionView }[0] }
+        var page: String? { vc.interfaceContainerForTesting.originalPageLabel.text }
+
+        /// Una scorsa fino a trenta punti dentro l'elemento dato, che finisce come dice `stop` (di solito la spinta che si esaurisce).
+        func scroll(into index: Int, stop: (UIScrollViewDelegate, UIScrollView) -> Void = { $0.scrollViewDidEndDecelerating?($1) }) {
+            guard let delegate = collection.delegate,
+                  let frame = collection.layoutAttributesForItem(at: IndexPath(item: index, section: 0))?.frame
+            else { return XCTFail("l'elemento \(index) non c'è") }
+            delegate.scrollViewWillBeginDragging?(collection)
+            collection.setContentOffset(CGPoint(x: 0, y: frame.minY + 30), animated: false)
+            text.layoutIfNeeded()
+            stop(delegate, collection)
+        }
+    }
+
+    private func sightedReader(initial: Int) -> SightedReader {
+        var saved: [Int] = []
+        let content = PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: manySegments(40))], totalSegments: 40)
+        let vc = ContinuousReadingViewController(
+            content: content, initialReadingPosition: initial, onPositionChanged: { saved.append($0) }, sourcePageCount: 4,
+            showOriginalPages: true, sourcePage: { Int($0.dropFirst()).map { $0 / 10 + 1 } }, doctrineContent: content,
+            signalPlayer: SilentSignals())
+        let window = sceneWindow(width: 320, height: 300)
+        window.rootViewController = vc
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))   // la comparsa arriva nel giro seguente
+        return SightedReader(vc: vc, saved: { saved })
+    }
+
+    /// «Chiudi la ricerca» e «Annulla» lasciano la lettura dov'è. Prima riportavano al punto in cui il libro si era aperto, e la scorsa dopo
+    /// salvava quello.
+    func test_leavingTheSearch_leavesTheScreenAsItWas_withoutVoiceOver() throws {
+        let reader = sightedReader(initial: 30)
+        reader.scroll(into: 12)
+        let here = reader.collection.contentOffset.y
+        reader.vc.endSearchForTesting()
+        XCTAssertEqual(reader.collection.contentOffset.y, here, accuracy: 1, "«Chiudi la ricerca»")
+
+        reader.scroll(into: 12)
+        reader.vc.openSearch()
+        RunLoop.main.run(until: Date().addingTimeInterval(1))
+        let search = try XCTUnwrap((reader.vc.presentedViewController as? UINavigationController)?.topViewController as? BookSearchViewController)
+        search.cancelFromKeyboard()
+        RunLoop.main.run(until: Date().addingTimeInterval(1))
+        XCTAssertNil(reader.vc.presentedViewController, "la finestra è chiusa")
+        XCTAssertEqual(reader.collection.contentOffset.y, here, accuracy: 1, "«Annulla»")
+    }
+
+    /// Un salto (qui a un risultato della ricerca) porta con sé il numero di pagina e il punto da ricordare. Prima restavano quelli di
+    /// partenza fino alla prima scorsa. Riaprire il libro al suo punto, invece, non salva niente: nessuno si è ancora mosso.
+    func test_aJump_movesThePageNumberAndTheSavedPlace_withoutVoiceOver() throws {
+        let reader = sightedReader(initial: 30)
+        XCTAssertEqual(reader.page, "4 di 4")
+        XCTAssertEqual(reader.saved(), [], "riaprire non salva")
+        let hit = try XCTUnwrap(reader.vc.searchSessionForTesting.searchNow("Paragrafo 7", wholeWord: true).hits.first)
+        reader.vc.jumpToSearchHitForTesting(hit)
+        XCTAssertEqual(reader.page, "1 di 4")
+        XCTAssertEqual(reader.saved().last, 7)
+    }
+
+    /// Cambiando Layout il numero di pagina è quello di ciò che si vede, e il punto da ricordare resta.
+    func test_changingLayout_movesThePageNumber_notTheSavedPlace_withoutVoiceOver() {
+        let reader = sightedReader(initial: 30)
+        reader.vc.switchLayoutForTesting(to: .doctrine)
+        XCTAssertEqual(reader.page, "1 di 4", "la Dottrina inline comincia dall'inizio")
+        reader.vc.switchLayoutForTesting(to: .continuous)
+        XCTAssertEqual(reader.page, "4 di 4", "la Lettura continua riprende dov'era")
+        XCTAssertEqual(reader.saved(), [])
+    }
+
+    /// Tornati nell'app si può scorrere subito, e il punto nuovo si salva. Prima, quando il testo era finito altrove, per un secondo e mezzo i
+    /// salvataggi erano sospesi.
+    func test_returningToTheApp_doesNotHoldTheSavedPlace_withoutVoiceOver() {
+        let reader = sightedReader(initial: 30)
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        spinMainLoop()
+        reader.collection.contentOffset = .zero
+        reader.text.layoutIfNeeded()
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        spinMainLoop()
+        XCTAssertEqual(reader.text.topVisibleElementIndexForTesting, 30, "il testo torna dov'era")
+        reader.scroll(into: 12)
+        XCTAssertEqual(reader.saved().last, 12)
+    }
+
+    /// Comunque finisca una scorsa, il punto è dove ci si ferma. Chiudere un libro senza averlo scorso non salva niente.
+    func test_howeverAScrollEnds_thePlaceIsWhereItStops_withoutVoiceOver() {
+        let reader = sightedReader(initial: 30), vc = reader.vc
+        vc.viewWillDisappear(false)
+        XCTAssertEqual(reader.saved(), [], "chiuso senza scorrere")
+        let ends: [(name: String, stop: (UIScrollViewDelegate, UIScrollView) -> Void)] = [
+            ("il dito si stacca da fermo", { $0.scrollViewDidEndDragging?($1, willDecelerate: false) }),
+            ("la spinta si esaurisce", { $0.scrollViewDidEndDecelerating?($1) }),
+            ("il tocco in cima allo schermo", { $0.scrollViewDidScrollToTop?($1) }),
+            ("lo scorrimento animato degli altri aiuti di sistema", { $0.scrollViewDidEndScrollingAnimation?($1) }),
+            ("il libro chiuso mentre la spinta corre ancora", { _, _ in vc.viewWillDisappear(false) }),
+            ("l'app lasciata mentre la spinta corre ancora", { [self] _, _ in
+                NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+                spinMainLoop()
+            }),
+        ]
+        for (i, end) in ends.enumerated() {
+            let index = 5 + 6 * i   // 5, 11, 17, 23, 29, 35
+            reader.scroll(into: index, stop: end.stop)
+            XCTAssertEqual(reader.saved().last, index, end.name)
+            XCTAssertEqual(reader.page, "\(index / 10 + 1) di 4", end.name)
+        }
+    }
+
+    /// Con VoiceOver acceso niente di tutto questo: il punto è il suo cursore, com'è sempre stato. Una scorsa con tre dita e un salto non
+    /// salvano (salva il fuoco, quando arriva), e si torna al cursore anche se sullo schermo c'è altro.
+    func test_thePlaceIsTheCursor_withVoiceOver() {
+        assumeVoiceOverIsOn()
+        let reader = sightedReader(initial: 30), vc = reader.vc, text = reader.text
+        text.goToElement(atIndex: 7, focus: false)
+        XCTAssertEqual(reader.saved(), [], "un salto aspetta il fuoco")
+        text.cellDidBecomeFocused(index: 20, segment: text.currentSegments[20])
+        let returns: [(name: String, act: () -> Void)] = [
+            ("«Chiudi la ricerca»", { vc.endSearchForTesting() }),
+            ("dal testo alla barra e ritorno", {
+                _ = text.accessibilityPerformEscape()
+                _ = vc.interfaceContainerForTesting.accessibilityPerformEscape()
+            }),
+            ("testo più grande", { text.changeTextSize(by: 1) }),
+            ("lasciata l'app e tornati", { [self] in
+                NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+                spinMainLoop()
+                NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+                spinMainLoop()
+            }),
+        ]
+        for back in returns {
+            reader.scroll(into: 5)
+            XCTAssertEqual(text.currentOrTopIndex, 20, "da qui partono i comandi, prima di: \(back.name)")
+            back.act()
+            text.layoutIfNeeded()
+            XCTAssertEqual(text.topVisibleElementIndexForTesting, 20, back.name)
+        }
+        XCTAssertEqual(reader.saved(), [20])
+    }
+
     // MARK: - Bug aperto: spegnere/riaccendere VoiceOver a metà lettura non torna a inizio file
 
     func test_voiceOverReactivation_protectsPosition_notPersistZero_andRestoresScroll() {
