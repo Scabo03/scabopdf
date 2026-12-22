@@ -965,17 +965,13 @@ final class AnnotationStabilityProbeTests: XCTestCase {
         XCTAssertFalse(out.readingPositionIsApproximate)
     }
 
-    func test_reprocessing_readingPositionIsASegmentIndex_itShiftsWithEveryNodeRemovedBefore() {
+    func test_reprocessing_readingPositionIsASegmentIndex_itShiftsWithEveryNodeRemovedBefore() throws {
         let before = buildDocumentFromPdf(extraction(withExtraLine: true), sourceName: "libro.pdf")
         let after = buildDocumentFromPdf(extraction(withExtraLine: false), sourceName: "libro.pdf")
-        // Posizione = indice: il passo letto per ultimo nella versione «prima»…
-        let position = before.structure.firstIndex(where: { ($0.text ?? "").contains("isola") })!
-        // …nella versione «dopo» quell'indice indica un passo diverso, o non esiste più (qui: oltre la fine).
-        if position < after.structure.count {
-            XCTAssertNotEqual(after.structure[position].text, before.structure[position].text)
-        } else {
-            XCTAssertLessThan(after.structure.count, position + 1, "l'indice ricordato cade oltre la fine del documento rielaborato")
-        }
+        // Posizione = indice: tolto un nodo prima, lo stesso passo sta un posto più su. L'indice ricordato non lo ritrova più.
+        let position = try XCTUnwrap(before.structure.firstIndex { ($0.text ?? "").contains("isola") })
+        let moved = try XCTUnwrap(after.structure.firstIndex { ($0.text ?? "").contains("isola") }, "il passo c'è ancora")
+        XCTAssertEqual(moved, position - 1)
     }
 }
 
