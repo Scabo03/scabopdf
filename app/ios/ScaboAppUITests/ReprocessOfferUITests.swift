@@ -200,7 +200,7 @@ final class GranularityUITests: XCTestCase {
 
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-uiTestSeedKeyboardBooks"]
+        app.launchArguments += ["-uiTestSeedKeyboardBooks", XCUIApplication.reportsKeysArgument]
         app.launch()
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
         return app
@@ -228,11 +228,7 @@ final class GranularityUITests: XCTestCase {
         XCTAssertTrue(aperto, "il libro è aperto e la lettura mostra «\(testo)»")
         let blocco = lettura.label
         sleep(1)   // il lettore diventa destinatario dei tasti quando è comparso
-        // Esc (Comando-punto, KeyboardUITests) chiude la lettura; un tasto innocuo prima, perché nel simulatore il primo tasto
-        // a volte non arriva, e un secondo Esc se la Home non torna.
-        app.typeKey(XCUIKeyboardKey.shift, modifierFlags: [])
-        app.typeKey(".", modifierFlags: .command)
-        if !libro.waitForExistence(timeout: 5) { app.typeKey(".", modifierFlags: .command) }
+        app.pressEscape()   // chiude la lettura; un tasto perso si ribatte, un Esc arrivato e senza effetto no (`KeyTyping.swift`)
         XCTAssertTrue(libro.waitForExistence(timeout: 15), "di nuovo sulla Home")
         return blocco
     }

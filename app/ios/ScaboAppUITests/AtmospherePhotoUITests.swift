@@ -47,7 +47,7 @@ final class AtmospherePhotoUITests: XCTestCase {
 
     private func launch(_ look: Look, seed: String) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = [seed, "-scabo.guida.proposta", "1"] + atmosphere + look.arguments
+        app.launchArguments = [seed, "-scabo.guida.proposta", "1", XCUIApplication.reportsKeysArgument] + atmosphere + look.arguments
         app.launch()
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
         return app
@@ -162,12 +162,12 @@ final class AtmospherePhotoUITests: XCTestCase {
             // La barra del lettore è un contenitore chiuso e le prove non la vedono: le finestre si aprono da tastiera. Comando F la
             // ricerca, Comando B il segnalibro, Comando E la sottolineatura.
             for (key, name) in [("f", "cerca"), ("b", "segnalibro"), ("e", "sottolinea")] {
-                book.typeKey(key, modifierFlags: .command)
+                book.press(key, .command)
                 sleep(2)
                 let field = book.textFields["ricerca.campo"]
                 if key == "f", field.exists { field.tap(); field.typeText("mulino\n"); sleep(2) }
                 shot("giro_\(name)_\(theme)")
-                if key != "e" { book.typeKey(".", modifierFlags: .command); sleep(1) }
+                if key != "e" { book.pressEscape(); sleep(1) }
             }
             book.terminate()
 

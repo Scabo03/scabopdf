@@ -90,7 +90,7 @@ final class BookSearchUITests: XCTestCase {
 
     /// ⌘F nel lettore apre la finestra «Cerca nel libro», col campo pronto per scrivere.
     private func openSearch(_ app: XCUIApplication) {
-        app.typeKey("f", modifierFlags: .command)
+        app.press("f", .command)
         let shown = searchBar(app).waitForExistence(timeout: 8)
         if !shown { print("GERARCHIA dopo ⌘F:\n\(app.debugDescription)") }
         XCTAssertTrue(shown, "⌘F apre «Cerca nel libro»")
@@ -101,19 +101,14 @@ final class BookSearchUITests: XCTestCase {
     }
 
     /// Scrive la ricerca e la esegue (A capo); aspetta la frase del conteggio che contiene `countText`. Sull'iPhone iOS 27,
-    /// alla prima comparsa della tastiera dopo l'avvio, l'A capo sintetico dei test può non arrivare al campo (la frase
-    /// resta quella d'aiuto, nessuna ricerca parte: suite del 2026-10-19): in quel caso lo si ripete UNA volta, e lo si
-    /// scrive nel registro della prova. Una ricerca partita e sbagliata resta rossa.
+    /// alla prima comparsa della tastiera dopo l'avvio, l'A capo sintetico dei test può non arrivare (la frase resta quella
+    /// d'aiuto, nessuna ricerca parte: suite del 2026-10-19): `pressReturn` lo ribatte una volta, e solo se l'app non l'ha
+    /// ricevuto. Un A capo ricevuto che non fa partire la ricerca, o una ricerca sbagliata, resta rosso.
     @discardableResult
     private func search(_ app: XCUIApplication, _ text: String, expect countText: String) -> XCUIElement {
         app.typeText(text)
-        app.typeKey("\n", modifierFlags: [])
+        app.pressReturn()
         let count = app.staticTexts["ricerca.conteggio"]
-        let started = NSPredicate(format: "NOT (label BEGINSWITH %@)", "Scrivi una parola")
-        if XCTWaiter.wait(for: [expectation(for: started, evaluatedWith: count)], timeout: 4) != .completed {
-            print("A CAPO NON ARRIVATO al campo: ripetuto una volta")
-            app.typeKey("\n", modifierFlags: [])
-        }
         let predicate = NSPredicate(format: "label CONTAINS %@", countText)
         let ok = expectation(for: predicate, evaluatedWith: count)
         let result = XCTWaiter.wait(for: [ok], timeout: 10)
@@ -159,7 +154,7 @@ final class BookSearchUITests: XCTestCase {
         XCTAssertTrue(isNearTheTop(app, note), "si riapre sulla nota")
         openSearch(app)
         search(app, "faro", expect: "Un risultato per «faro».")
-        app.typeKey(".", modifierFlags: .command)   // Esc
+        app.pressEscape()   // Esc
         XCTAssertTrue(searchBar(app).waitForNonExistence(timeout: 8), "Esc chiude la finestra")
         sleep(1)
         XCTAssertTrue(isNearTheTop(app, reading(app, "Una nota di prova lunga")), "la lettura non si è mossa")
@@ -171,19 +166,19 @@ final class BookSearchUITests: XCTestCase {
         open(app, "Libro tastiera due", showing: "Capitolo primo del libro due")
         openSearch(app)
         search(app, "sezione", expect: "3 risultati per «sezione».")
-        app.typeKey(".", modifierFlags: .command)   // Esc: la ricerca resta, la lettura non si muove
+        app.pressEscape()   // Esc: la ricerca resta, la lettura non si muove
         XCTAssertTrue(searchBar(app).waitForNonExistence(timeout: 8))
         sleep(1)
         let stops = ["Una nota di prova lunga", "Sezione seconda del libro due", "Sezione terza del libro due"]
         for stop in stops {
-            app.typeKey("g", modifierFlags: .command)
+            app.press("g", .command)
             sleep(1)
             XCTAssertTrue(isNearTheTop(app, reading(app, stop)), "⌘G porta a «\(stop)»")
         }
-        app.typeKey("g", modifierFlags: .command)   // oltre l'ultimo
+        app.press("g", .command)   // oltre l'ultimo
         sleep(1)
         XCTAssertTrue(isNearTheTop(app, reading(app, stops[2])), "dopo l'ultimo la lettura resta")
-        app.typeKey("g", modifierFlags: [.command, .shift])
+        app.press("g", [.command, .shift])
         sleep(1)
         XCTAssertTrue(isNearTheTop(app, reading(app, stops[1])), "Maiuscole ⌘G torna al precedente")
     }
@@ -230,24 +225,24 @@ final class BookSearchUITests: XCTestCase {
         for title in ["Libro tastiera uno", "Libro tastiera due"] { choose(app, title) }
         XCTAssertTrue(reading(app, "del libro uno").waitForExistence(timeout: 20), "lo split è aperto")
         sleep(1)
-        app.typeKey(XCUIKeyboardKey.rightArrow, modifierFlags: [.command, .alternate])   // comanda la destra
+        app.press(.rightArrow, [.command, .alternate])   // comanda la destra
         XCTAssertTrue(reading(app, "Capitolo primo del libro due").waitForExistence(timeout: 5), "la metà destra comanda")
         sleep(1)
         openSearch(app)
         search(app, "sezione", expect: "3 risultati per «sezione».")
-        app.typeKey(".", modifierFlags: .command)   // Esc
+        app.pressEscape()   // Esc
         XCTAssertTrue(searchBar(app).waitForNonExistence(timeout: 8), "Esc chiude la finestra")
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "Esc non chiede di chiudere la metà")
         sleep(1)
-        app.typeKey("g", modifierFlags: .command)
+        app.press("g", .command)
         XCTAssertTrue(isNearTheTop(app, reading(app, "sezione del libro due")), "⌘G vale per la metà che comanda")
         // Riaperta sull'ultima ricerca, la finestra riceve i tasti: Esc la chiude, sempre senza la domanda (revisione).
         sleep(1)
-        app.typeKey("f", modifierFlags: .command)
+        app.press("f", .command)
         XCTAssertTrue(searchBar(app).waitForExistence(timeout: 8), "⌘F la riapre")
         XCTAssertTrue(app.staticTexts["ricerca.conteggio"].waitForExistence(timeout: 5), "sull'ultima ricerca")
         sleep(1)
-        app.typeKey(".", modifierFlags: .command)   // Esc
+        app.pressEscape()   // Esc
         XCTAssertTrue(searchBar(app).waitForNonExistence(timeout: 8), "Esc chiude la finestra riaperta")
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "Esc non chiede di chiudere la metà")
     }
@@ -259,18 +254,18 @@ final class BookSearchUITests: XCTestCase {
         open(app, "Libro tastiera due", showing: "Capitolo primo del libro due")
         openSearch(app)
         search(app, "faro", expect: "per «faro»")
-        app.typeKey(".", modifierFlags: .command)   // Esc
+        app.pressEscape()   // Esc
         XCTAssertTrue(searchBar(app).waitForNonExistence(timeout: 8), "Annulla")
         sleep(1)
-        app.typeKey("f", modifierFlags: .command)
+        app.press("f", .command)
         XCTAssertTrue(searchBar(app).waitForExistence(timeout: 8), "⌘F la riapre")
         XCTAssertTrue(app.staticTexts["ricerca.conteggio"].waitForExistence(timeout: 5), "sull'ultima ricerca")
         sleep(1)
-        app.typeKey("f", modifierFlags: .command)
+        app.press("f", .command)
         let field = app.textFields["ricerca.campo"]
         let focused = expectation(for: NSPredicate(format: "hasKeyboardFocus == true"), evaluatedWith: field)
         XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 5), .completed, "⌘F nella finestra riaperta porta al campo")
-        app.typeKey(".", modifierFlags: .command)   // Esc dal campo
+        app.pressEscape()   // Esc dal campo
         XCTAssertTrue(searchBar(app).waitForNonExistence(timeout: 8), "Esc chiude la finestra")
     }
 
@@ -391,12 +386,8 @@ final class LibrarySearchUITests: XCTestCase {
         field.tap()
         sleep(1)
         app.typeText(text)
-        app.typeKey("\n", modifierFlags: [])
+        app.pressReturn()
         let summary = item(app, "libreria.riassunto")
-        if !summary.waitForExistence(timeout: 6) {
-            print("A CAPO NON ARRIVATO al campo: ripetuto una volta")
-            app.typeKey("\n", modifierFlags: [])
-        }
         let ok = XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "label CONTAINS %@", expect), evaluatedWith: summary)],
                                 timeout: 15)
         if ok != .completed { print("RIASSUNTO: «\(summary.exists ? summary.label : "assente")»\n\(app.debugDescription)") }
@@ -435,7 +426,7 @@ final class LibrarySearchUITests: XCTestCase {
                                    timeout: 8)
         XCTAssertEqual(value, .completed, "la ricerca è attiva nella lettura: «\(hit.value as? String ?? "-")»")
         sleep(1)
-        app.typeKey(".", modifierFlags: .command)   // Esc nel lettore: «Indietro»
+        app.pressEscape()   // Esc nel lettore: «Indietro»
         XCTAssertTrue(app.waitForScreen("Ricerca", timeout: 10), "si torna alla Ricerca")
         XCTAssertTrue(item(app, "libreria.riassunto").label.contains("2 libri, 2 risultati"), "con i risultati di prima")
     }
@@ -483,14 +474,14 @@ final class LibrarySearchUITests: XCTestCase {
         sleep(1)
         app.warmUpKeyboard()
         for action in ["Aggiungi segnalibro", "Aggiungi sottolineatura"] {
-            app.typeKey("e", modifierFlags: .command)
+            app.press("e", .command)
             let choice = app.buttons[action]
             XCTAssertTrue(choice.waitForExistence(timeout: 8), "gli strumenti dell'elemento offrono «\(action)»")
             choice.tap()
             let cancel = app.navigationBars.buttons["Annulla"]
             XCTAssertTrue(cancel.waitForExistence(timeout: 8), "«\(action)»: la finestra con «Annulla»")
             sleep(1)
-            app.typeKey(".", modifierFlags: .command)   // Esc
+            app.pressEscape()   // Esc
             XCTAssertTrue(cancel.waitForNonExistence(timeout: 8), "«\(action)»: Esc fa «Annulla»")
             sleep(1)
             XCTAssertTrue(reading(app, "Capitolo primo del libro due").exists, "«\(action)»: il libro sotto è ancora aperto")
@@ -510,7 +501,7 @@ final class LibrarySearchUITests: XCTestCase {
         let reportAction = app.buttons["Referto di elaborazione"]
         XCTAssertTrue(reportAction.waitForExistence(timeout: 5), "il menù Opzioni")
         sleep(1)
-        app.typeKey(".", modifierFlags: .command)   // Esc sul menù: lo chiude, nessuna scelta
+        app.pressEscape()   // Esc sul menù: lo chiude, nessuna scelta
         XCTAssertTrue(reportAction.waitForNonExistence(timeout: 5), "Esc chiude il menù")
         XCTAssertTrue(app.waitForScreen("Ricerca", timeout: 5), "la Ricerca resta")
         options.tap()
@@ -519,7 +510,7 @@ final class LibrarySearchUITests: XCTestCase {
         let report = app.navigationBars["Referto di elaborazione"]
         XCTAssertTrue(report.waitForExistence(timeout: 8), "il Referto")
         sleep(1)
-        app.typeKey(".", modifierFlags: .command)   // Esc
+        app.pressEscape()   // Esc
         XCTAssertTrue(report.waitForNonExistence(timeout: 8), "Esc fa «Chiudi»")
         XCTAssertTrue(app.waitForScreen("Ricerca", timeout: 5), "la Ricerca resta")
     }

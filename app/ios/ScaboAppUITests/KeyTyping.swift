@@ -18,6 +18,10 @@
 //  prova: un difetto vero dell'app non si nasconde dietro una ribattuta. Esc non conta come combinazione: arriva anche a comandi non
 //  registrati, quindi non dice niente di loro. Se il tasto arriva e il comando non parte, cade la prova.
 //
+//  Dal giro «verifiche e rifiniture» (22 dicembre 2026) battono così tutte le prove con la tastiera, non solo quelle della guida. La prova
+//  di ⌘+ e ⌘- (`KeyboardUITests`) era caduta una volta su 36 con la tastiera italiana: il primo ⌘+ dopo il lancio si era perso, la prova ne
+//  aveva dedotto una tastiera americana, e i due tasti battuti dopo lì non sono comandi.
+//
 
 import XCTest
 
@@ -32,16 +36,38 @@ extension XCUIApplication {
         press(".", .command, arrivingAs: [], file: file, line: line)
     }
 
+    /// A capo («\n»: `XCUIKeyboardKey.return` e «\r» non arrivano all'app). In un campo, alla prima comparsa della tastiera di un iPhone, può
+    /// perdersi: si ribatte una volta, e solo se l'app non l'ha visto. Se l'ha visto e non è successo niente, la prova deve cadere.
+    @discardableResult
+    func pressReturn(file: StaticString = #filePath, line: UInt = #line) -> Bool {
+        press("\n", [], attempts: 2, file: file, line: line)
+    }
+
+    /// Un tasto che ha un nome, come le frecce.
+    @discardableResult
+    func press(_ key: XCUIKeyboardKey, _ modifiers: XCUIElement.KeyModifierFlags, file: StaticString = #filePath, line: UInt = #line) -> Bool {
+        press(key.rawValue, modifiers, file: file, line: line)
+    }
+
+    /// Più tasti di seguito, senza pause, come chi batte svelto; alla fine l'app deve averli ricevuti tutti. Si chiama dopo una combinazione
+    /// arrivata (`press`): da lì il sistema le consegna tutte all'app.
+    func pressInARow(_ keys: [(key: String, modifiers: XCUIElement.KeyModifierFlags)], file: StaticString = #filePath, line: UInt = #line) {
+        let before = keyReport?.received ?? 0
+        for k in keys { typeKey(k.key, modifierFlags: k.modifiers) }
+        XCTAssertTrue(waitForKeys { $0.received >= before + keys.count },
+                      "dei \(keys.count) tasti di seguito l'app ne ha ricevuti \((keyReport?.received ?? before) - before)", file: file, line: line)
+    }
+
     /// Batte una combinazione e aspetta che l'app l'abbia ricevuta coi suoi modificatori. Solo finché l'app non ne ha ricevuta nessuna
     /// dopo il lancio si ribatte, al più cinque volte.
     @discardableResult
     func press(_ key: String, _ modifiers: XCUIElement.KeyModifierFlags, arrivingAs arrived: XCUIElement.KeyModifierFlags? = nil,
-               file: StaticString = #filePath, line: UInt = #line) -> Bool {
+               attempts: Int = 1, file: StaticString = #filePath, line: UInt = #line) -> Bool {
         let isFirst = (keyReport?.combinations ?? 0) == 0
         if isFirst { warmUpKeyboard(file: file, line: line) }
         // I modificatori di XCTest e quelli di UIKit sono gli stessi, sedici posti più in là.
         let expected = Int((arrived ?? modifiers).rawValue) << 16
-        for attempt in 1...(isFirst ? 5 : 1) {
+        for attempt in 1...(isFirst ? 5 : attempts) {
             let before = keyReport?.received ?? 0
             typeKey(key, modifierFlags: modifiers)
             if waitForKeys({ $0.received > before && $0.modifiers == expected }) { return true }

@@ -59,15 +59,7 @@ final class KeyboardUITests: XCTestCase {
     /// Esc. XCTest nel simulatore non fa arrivare all'app il tasto Esc (`XCUIKeyboardKey.escape` sintetizzato, nessuna
     /// pressione nel registro dell'app; nemmeno il carattere di escape); Comando-punto sì, e il sistema lo consegna come
     /// `UIKeyInputEscape`, lo stesso ingresso del tasto Esc (campo, registro dell'app, iPad iOS 27): si prova con quello.
-    private func escape(_ app: XCUIApplication) {
-        app.typeKey(".", modifierFlags: .command)
-    }
-
-    /// A capo. Come per Esc: `XCUIKeyboardKey.return` e «\r» non arrivano all'app, «\n» sì, come A capo (campo, registro
-    /// dell'app, iPad iOS 27).
-    private func enter(_ app: XCUIApplication) {
-        app.typeKey("\n", modifierFlags: [])
-    }
+    private func escape(_ app: XCUIApplication, line: UInt = #line) { app.pressEscape(line: line) }
 
     /// Un elemento di lettura che contiene `text`.
     private func reading(_ app: XCUIApplication, _ text: String) -> XCUIElement {
@@ -120,7 +112,7 @@ final class KeyboardUITests: XCTestCase {
     func testReader_commandE_opensTheTools_andEscapeCancels() throws {
         let app = launch()
         open(app, "Libro tastiera due", showing: "Capitolo primo del libro due")
-        app.typeKey("e", modifierFlags: .command)
+        app.press("e", .command)
         let tools = app.alerts["Strumenti elemento"]
         let shown = tools.waitForExistence(timeout: 5)
         if !shown { print("GERARCHIA dopo ⌘E:\n\(app.debugDescription)") }
@@ -138,12 +130,17 @@ final class KeyboardUITests: XCTestCase {
 
     /// Esc dato subito dopo ⌘E, prima che la finestra degli strumenti prenda i tasti, chiude solo la finestra: la lettura
     /// resta. Prima della cura, sull'iPad iOS 26.5, quell'Esc arrivava al lettore come «Indietro» (campo, 2 corse su 3).
+    /// Prima un giro con calma: da lì ogni tasto arriva, e se ne manca uno la prova lo dice invece di passare a vuoto.
     func testReader_escapeRightAfterCommandE_closesOnlyTheTools() throws {
         let app = launch()
         open(app, "Libro tastiera due", showing: "Capitolo primo del libro due")
-        app.typeKey("e", modifierFlags: .command)
-        escape(app)
         let tools = app.alerts["Strumenti elemento"]
+        app.press("e", .command)
+        XCTAssertTrue(tools.waitForExistence(timeout: 5), "⌘E apre gli strumenti")
+        escape(app)
+        XCTAssertTrue(tools.waitForNonExistence(timeout: 5) && reading(app, "Capitolo primo del libro due").waitForExistence(timeout: 5))
+        sleep(1)
+        app.pressInARow([("e", .command), (".", .command)])
         XCTAssertTrue(tools.waitForNonExistence(timeout: 5), "la finestra degli strumenti è chiusa")
         let stayed = reading(app, "Capitolo primo del libro due").waitForExistence(timeout: 5)
         if !stayed { print("GERARCHIA dopo ⌘E ed Esc di seguito:\n\(app.debugDescription)") }
@@ -160,10 +157,10 @@ final class KeyboardUITests: XCTestCase {
         print("TASTI|apertura: nota \(note.exists ? "\(note.frame)" : "assente"), richiamo \(call.exists ? "\(call.frame)" : "assente"), schermo \(app.frame)")
         XCTAssertTrue(isNearTheTop(app, note), "la lettura si riapre sulla nota")
         XCTAssertFalse(isNearTheTop(app, call), "il richiamo è lontano dalla nota")
-        app.typeKey("j", modifierFlags: .command)
+        app.press("j", .command)
         XCTAssertTrue(call.waitForExistence(timeout: 5) && isNearTheTop(app, call), "⌘J porta al testo del richiamo")
         XCTAssertFalse(isNearTheTop(app, note), "la nota non è più in cima")
-        app.typeKey("j", modifierFlags: .command)
+        app.press("j", .command)
         XCTAssertTrue(note.waitForExistence(timeout: 5) && isNearTheTop(app, note), "⌘J dal richiamo torna alla nota")
     }
 
@@ -173,23 +170,24 @@ final class KeyboardUITests: XCTestCase {
     /// quella americana anche in italiano e con le stesse impostazioni degli altri simulatori (campo, giro «accessibilità e
     /// completamento»: il tasto alla posizione americana «]» arriva come «]» e non come «+»). La si riconosce dal tasto che
     /// funziona: con la disposizione italiana il tasto «=» americano scrive «ì» e non è un comando, così un alias «+» rotto
-    /// fa comunque cadere la prova.
+    /// fa comunque cadere la prova. Vale solo se il primo tasto è arrivato: `press` lo garantisce (un tasto perso, prima, faceva
+    /// credere americana una tastiera italiana, e la prova cadeva: `KeyTyping.swift`).
     func testReader_textSizeKeys_workOnTheSimulatorLayout() throws {
         let app = launch()
         open(app, "Libro tastiera due", showing: "Capitolo primo del libro due")
         let heading = reading(app, "Capitolo primo del libro due")
         let before = heading.frame.height
-        app.typeKey("]", modifierFlags: .command)     // il «+» della tastiera italiana
+        app.press("]", .command)     // il «+» della tastiera italiana
         sleep(2)
         var larger = heading.frame.height
         var layout = "italiana"
         if larger <= before {
-            app.typeKey("=", modifierFlags: .command) // l'«=» della tastiera americana
+            app.press("=", .command) // l'«=» della tastiera americana
             sleep(2)
             larger = heading.frame.height
             layout = "americana"
         }
-        app.typeKey(layout == "italiana" ? "/" : "-", modifierFlags: .command)   // il «-» delle due disposizioni
+        app.press(layout == "italiana" ? "/" : "-", .command)   // il «-» delle due disposizioni
         sleep(2)
         let back = heading.frame.height
         print("TASTI|disposizione \(layout); altezza del titolo \(before), dopo ⌘+ \(larger), dopo ⌘- \(back)")
@@ -211,17 +209,17 @@ final class KeyboardUITests: XCTestCase {
         XCTAssertTrue(opened, "lo split è aperto, con la metà sinistra")
         sleep(1)
         // ⌥⌘←: comanda la sinistra; ⌥↓: il titolo seguente della metà sinistra va in cima
-        app.typeKey(XCUIKeyboardKey.leftArrow, modifierFlags: [.command, .alternate])
+        app.press(.leftArrow, [.command, .alternate])
         sleep(1)
-        app.typeKey(XCUIKeyboardKey.downArrow, modifierFlags: .alternate)
+        app.press(.downArrow, .alternate)
         let left = reading(app, "Sezione seconda del libro uno")
         XCTAssertTrue(left.waitForExistence(timeout: 5) && isNearTheTop(app, left),
                       "il comando di lettura vale per la metà sinistra")
         // ⌥⌘→: comanda la destra (ora è esposto il suo testo); ⌥↓ vale per lei
-        app.typeKey(XCUIKeyboardKey.rightArrow, modifierFlags: [.command, .alternate])
+        app.press(.rightArrow, [.command, .alternate])
         XCTAssertTrue(reading(app, "Capitolo primo del libro due").waitForExistence(timeout: 5),
                       "⌥⌘→ porta alla metà destra")
-        app.typeKey(XCUIKeyboardKey.downArrow, modifierFlags: .alternate)
+        app.press(.downArrow, .alternate)
         let right = reading(app, "Sezione seconda del libro due")
         XCTAssertTrue(right.waitForExistence(timeout: 5) && isNearTheTop(app, right),
                       "dopo ⌥⌘→ il comando di lettura vale per la metà destra")
@@ -238,7 +236,7 @@ final class KeyboardUITests: XCTestCase {
         escape(app)
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5), "dopo «Annulla» lo split riceve di nuovo i tasti")
         sleep(1)   // la finestra della domanda finisce di comparire e riceve i tasti
-        enter(app)
+        app.pressReturn()
         XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5), "A capo chiude la metà")
         XCTAssertTrue(reading(app, "libro uno").waitForExistence(timeout: 20), "la metà che resta torna a schermo intero")
         sleep(2)
