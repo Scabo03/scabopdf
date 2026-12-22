@@ -19,8 +19,8 @@
 #
 # Verde (exit 0) solo se ogni passo è verde (schema comune `generazioni/esiti_passi.sh`):
 #   «banco»               il banco esce pulito e scrive gli esiti;
-#   «libri»               l'esito ha tutti i libri attesi (almeno uno) e nessuno è «non misurato» (corpus o PDF assente, impronta
-#                         diversa, errore d'importazione);
+#   «libri»               l'esito ha tutti i libri attesi (almeno uno; senza --solo, tutti quelli delle letture congelate) e nessuno è
+#                         «non misurato» (corpus o PDF assente, impronta diversa, errore d'importazione);
 #   «vista»               la vista è identica su tutti i libri;
 #   «letture dell'app»    ogni lettura fatta dall'app del Mac è identica al byte a quella congelata.
 # Le differenze dell'estrattore fra Mac e iPad si elencano sempre, con la loro quota. Prova al contrario: SCABO_RETE_GUASTO.
@@ -28,8 +28,8 @@
 # Uso: app/ios/scripts/rete_vista_mac.sh <etichetta> [--solo STEM] [--misure STEM] [--congela-app]
 #   --solo          un libro solo, per fine del nome
 #   --misure        il libro su cui misurare anche tempi e memoria (apertura, primo elemento, scorrimento)
-#   --congela-app   questa corsa diventa il riferimento delle letture dell'app del Mac: solo per un cambio voluto e già giudicato
-#                   della catena o dell'estrattore. Il riferimento di prima resta accanto, con la data.
+#   --congela-app   questa corsa diventa il riferimento delle letture dell'app del Mac, se «libri» e «vista» sono verdi: solo per un
+#                   cambio voluto e già giudicato della catena o dell'estrattore. Il riferimento di prima resta accanto, con la data.
 # Variabili (con default): SCABO_GEN_LAB (~/Developer/scabopdf-gen-lab), SCABO_PARLATO (<lab>/parlato), SCABO_CORPUS
 # (~/Developer/scabopdf-triple-take), SCABO_MAC_LAB (~/Developer/scabopdf-mac-lab/lettura_mac/app_unica: le uscite).
 # Le uscite CONTENGONO TESTO dei volumi: solo nel laboratorio. Codici d'uscita: 0 verde, 1 rosso, 2 prerequisito mancante.
@@ -81,9 +81,9 @@ esegui_passo "banco" banco > "$OUT/banco.log" 2>&1
 rc=$?
 echo "[1] banco della vista del Mac a HEAD $HEADINFO: exit=$rc"
 chiudi_passo "banco" "$rc" "$OUT/esiti.json" || { esito_rete "rete_vista_mac" "$TAG"; exit 1; }
-/usr/bin/python3 -I - "$OUT" "$(cat "$OUT/attesi.txt")" "$PAR/libri.json" "$RIF_APP" "$CONGELA" "$TAG" "$COMMIT" <<'PYEOF'
+/usr/bin/python3 -I - "$OUT" "$(cat "$OUT/attesi.txt")" "$PAR/libri.json" "$RIF_APP" "$CONGELA" "$SOLO" "$TAG" "$HEADINFO" <<'PYEOF'
 import datetime, hashlib, json, os, sys
-out, attesi, libri_json, rif, congela, tag, commit = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5] == "1", sys.argv[6], sys.argv[7]
+out, attesi, libri_json, rif, congela, solo, tag, commit = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5] == "1", sys.argv[6], sys.argv[7], sys.argv[8]
 d = json.load(open(f"{out}/esiti.json"))["libri"]
 def ok(x): return isinstance(x, dict) and x.get("identiche") is True
 v = sum(1 for b in d if all(ok(b.get("vista", {}).get(k)) for k in ("n0", "n1", "n0_vo", "n1_vo")))
@@ -115,12 +115,18 @@ for b in d:
     p = f"{out}/letture_mac/{b['libro']}.lettura.json"
     if os.path.exists(p):
         fatte[b["libro"]] = {"impronta": hashlib.sha256(open(p, "rb").read()).hexdigest(), "segmenti": b["app"].get("segmentiMac") if isinstance(b.get("app"), dict) else None}
-if congela and n == attesi and len(fatte) == n:
+libri_a_posto, vista_a_posto = n > 0 and n == attesi and not nm, n > 0 and v == n and f == n
+if congela and libri_a_posto and vista_a_posto and len(fatte) == n:
     if os.path.exists(rif):
         os.rename(rif, rif[:-len(".json")] + datetime.datetime.now().strftime("_fino_al_%Y%m%d_%H%M%S.json"))
     json.dump({"corsa": tag, "commit": commit, "data": datetime.date.today().isoformat(), "libri": fatte}, open(rif, "w"), ensure_ascii=False, indent=1, sort_keys=True)
     print(f"    CONGELATE: le letture dell'app del Mac di questa corsa sono il nuovo riferimento ({len(fatte)} libri)")
+elif congela:
+    print("    NON CONGELATE: il riferimento cambia solo con «libri» e «vista» verdi e con tutte le letture")
 R = json.load(open(rif)) if os.path.exists(rif) else {"libri": {}}
+# Se l'elenco dei libri ne perdesse uno, attesi e trovati calerebbero insieme: lo dice il riferimento.
+persi = 0 if solo else len(set(R["libri"]) - {b["libro"] for b in d})
+if persi: print(f"    MANCANO {persi} libri che il riferimento ha")
 uguali = 0; diverse = []
 for b in d:
     x, y = fatte.get(b["libro"]), R["libri"].get(b["libro"])
@@ -129,7 +135,7 @@ for b in d:
 print(f"[4] letture dell'app del Mac ↔ quelle congelate (corsa {R.get('corsa', '—')}, commit {R.get('commit', '—')}), al byte: {uguali}/{n} identiche")
 for r in diverse[:12]: print(f"    cambiata: {r}")
 if len(diverse) > 12: print(f"    … e altre {len(diverse) - 12}")
-json.dump({"libri": 0 if n > 0 and n == attesi and not nm else 1, "vista": 0 if n > 0 and v == n and f == n else 1,
+json.dump({"libri": 0 if libri_a_posto and not persi else 1, "vista": 0 if vista_a_posto else 1,
            "letture": 0 if n > 0 and uguali == n else 1}, open(f"{out}/verdetto.json", "w"))
 PYEOF
 pyrc=$?

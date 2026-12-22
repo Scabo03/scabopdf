@@ -12,8 +12,8 @@ Uso:
       lati) o se la prima o l'ultima parola non ha né lettere né cifre: qui lo si ricontrolla sul testo.
   rete_annotazioni.py giudica <A.reading.json> <anchors.json> <B.reading.json> <results.json> <etichetta> [--atteso identita|orfana|scambio|scorri] [--out riga.json]
       stampa il verdetto per il volume; exit 1 se c'è anche una sola RICOLLOCAZIONE SBAGLIATA (o, nella prova d'identità e nelle
-      prove al contrario, un esito diverso dall'atteso). Le orfane sono contate, mai un errore; nella prova d'identità (B è A, la
-      lettura stessa che ha coniato le annotazioni) lo sono: un'ancora appena nata deve ritrovarsi.
+      prove al contrario, un esito diverso dall'atteso), o se mancano campioni o risposte. Le orfane sono contate, mai un errore; nella
+      prova d'identità (B è A, la lettura stessa che ha coniato le annotazioni) lo sono: un'ancora appena nata deve ritrovarsi.
 
 Il giudizio NON ripete il meccanismo dell'ancora: dice che una ricollocazione è SBAGLIATA quando il passo ritrovato
 non condivide con l'originale nemmeno una finestra di 32 lettere normalizzate (oppure la citazione non ha le stesse
@@ -92,6 +92,8 @@ def conio(a_path, anchors_path, label, per_role, quotes):
         errors.append("gli scarti non sono scritti: il programma che conia è quello di prima del 22 dicembre 2026")
         discarded = []
     tried = min(quotes, sum(1 for s in segs if s["role"] in QUOTABLE and len(words(s["text"])) >= 6))
+    if not expected or not tried:
+        errors.append(f"la lettura non ha di che coniare ({len(segs)} segmenti): zero su zero non è una prova")
     if len(S["quotes"]) + len(discarded) != tried:
         errors.append(f"{len(S['quotes'])} citazioni e {len(discarded)} scarti, attesi in tutto {tried}")
     for q in discarded:
@@ -307,7 +309,11 @@ def giudica(a_path, anchors_path, b_path, results_path, label, atteso=None, out_
             q_wrong.append((q["id"], "parole diverse"))
 
     nb, nq = len(S["bookmarks"]), len(S["quotes"])
-    verdict = "VERDE" if not wrong and not q_wrong else "ROSSO"
+    # Un verde senza campioni, o con meno risposte che domande, non dice niente: `zip` qui sopra si ferma al più corto dei due.
+    complete = nb > 0 and nq > 0 and len(R["bookmarks"]) == nb and len(R["quotes"]) == nq
+    if not complete:
+        print(f"    INCOMPLETA: segnalibri {len(R['bookmarks'])} su {nb}, citazioni {len(R['quotes'])} su {nq}")
+    verdict = "VERDE" if complete and not wrong and not q_wrong else "ROSSO"
     row = {
         "volume": label, "atteso": atteso or "catena", "segmenti_A": len(sa), "segmenti_B": len(sb),
         "indice_ms": R.get("indexBuildMs"),
