@@ -3,8 +3,9 @@
 // ScaboAtmosphere — il DISEGNO delle atmosfere di ScaboPDF (decisione 48 del maintainer, LAYER2 § 12.16; SPECS § A), condiviso fra
 // l'app per iPhone e iPad (ScaboApp) e l'app per Mac (app/macos/ScaboMac).
 //
-//   * la SCENA (`ElectricScene`): dove stanno le scintille, le scariche e i fulmini, calcolata da una misura, da un seme e dalle
-//     zone calme (le scritte e i comandi), senza disegnare niente; si prova sull'host;
+//   * la SCENA (`DecorationScene.swift`; una per atmosfera: `ElectricScene`, `AmberScene`, `AcidScene`): dove stanno i segni, i veli e
+//     gli aloni, calcolata dalla misura e dalle zone calme (le scritte e i comandi), sempre la stessa a parità di quelle, senza
+//     disegnare niente; si prova sull'host;
 //   * la RESA (`DecorationArtwork`): la scena diventa poche immagini piccole, disegnate una volta fuori dal filo principale;
 //   * il RESPIRO (`DecorationLayer`): cambia solo la luminosità di ciò che c'è già, lento e graduale, sul motore grafico del
 //     sistema; si ferma da sé quando una condizione lo chiede;

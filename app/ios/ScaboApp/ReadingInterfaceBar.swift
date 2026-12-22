@@ -600,11 +600,11 @@ final class ReadingInterfaceBar: UIView {
         layoutSelectorButton.accessibilityHint = "Doppio tap per scegliere il layout di lettura"
     }
 
-    /// Imposta l'indicatore di pagina (§ 4.3) come due box separati. `visualizationTotal == 0`
-    /// nasconde entrambi (nessuna impaginazione). Con `showOriginal` vero e dato disponibile si
-    /// mostrano DUE box distinti — originale e visualizzazione — ciascuno elemento accessibile a sé
-    /// con la propria etichetta qualificata (bi-modale, § 2.1); altrimenti il solo box di
-    /// visualizzazione.
+    /// Imposta l'indicatore di pagina (§ 4.3): due box indipendenti, ciascuno elemento accessibile a
+    /// sé con la propria etichetta qualificata (bi-modale, § 2.1). Quello della pagina di
+    /// visualizzazione si nasconde con `visualizationTotal == 0`: il lettore passa sempre 0, perché
+    /// il flusso verticale non ha pagine di impaginazione. Quello della pagina del file originale si
+    /// mostra con `showOriginal` vero e dato disponibile: oggi è l'unico che si vede.
     func setPageIndicator(
         visualizationCurrent: Int,
         visualizationTotal: Int,

@@ -131,7 +131,7 @@ public enum DifferentiationLevel: String, Equatable, Sendable {
 public struct SystemAppearanceTraits: Equatable, Sendable {
     public var isDark: Bool                     // userInterfaceStyle == .dark
     public var increaseContrast: Bool           // isDarkerSystemColorsEnabled
-    public var differentiateWithoutColor: Bool  // isDifferentiateWithoutColorEnabled
+    public var differentiateWithoutColor: Bool  // shouldDifferentiateWithoutColor
     public var grayscale: Bool                  // isGrayscaleEnabled (unico filtro leggibile)
     public var reduceTransparency: Bool         // isReduceTransparencyEnabled (pulsanti e decorazioni, decisione 48)
     public var buttonShapes: Bool               // «Forme pulsanti» (buttonShapesEnabled)
@@ -234,8 +234,9 @@ public struct ResolvedReadingStyle: Equatable, Sendable {
     public var readingGuide: Bool
     /// Se rendere i box visivi dei ruoli apparato (AMENDMENT/QUOTED_TEXT_*/UPDATE_BLOCK
     /// /SECTION_DIVIDER). SEMPRE `true`: il box è un segnale di correttezza
-    /// «mai-solo-colore» (design § 3.1), non decorazione; è la sua PROMINENZA a
-    /// variare con `differentiation`.
+    /// «mai-solo-colore» (design § 3.1), non decorazione. La sua forma è la stessa in
+    /// ogni tema: `differentiation` oggi non la legge nessuna vista, e solo Calma
+    /// (`mutedAccents`) toglie il fondo al riquadro.
     public var showRoleBoxes: Bool
     /// Se annunciare a voce l'identità delle NOTE (ripristina l'intro «Nota.»/«Nota lunga.» nel
     /// `accessibilityLabel`, al posto del solo earcon): opzione per chi non sente / display braille.
@@ -321,8 +322,10 @@ extension ReadingPreset {
 ///     palette scelta (generalizzazione di dark→highContrast). Per la crema mantiene
 ///     lo sfondo e spinge il testo (design § 2.3).
 ///  3. `grayscale` / `AccentMode.monochrome` → accenti collassati sul testo.
-///  4. `differentiateWithoutColor` → differenziazione rafforzata (più segnali non
-///     cromatici), senza cambiare le tinte.
+///  4. `differentiateWithoutColor` → il grado di differenziazione sale da `.sober` a
+///     `.full`. Oggi non cambia niente di ciò che si vede, perché nessuna vista legge
+///     quel grado: i segnali che non sono colore (barra, riquadro, misura dei titoli)
+///     ci sono sempre.
 public func resolveReadingStyle(
     source: AppearanceSource,
     preset: ReadingPreset,
@@ -348,10 +351,10 @@ public func resolveReadingStyle(
         colors = colors.monochromed(reinforced: reinforce)
     }
 
-    // 4. Differenziazione: dal preset, rafforzata se «Differentiate Without Color».
+    // 4. Differenziazione: dal preset, alzata se «Differentiate Without Color» (nessuna vista la legge, vedi sopra).
     var differentiation = (source == .followSystem) ? DifferentiationLevel.full : preset.differentiation
     if traits.differentiateWithoutColor, differentiation == .sober {
-        differentiation = .full  // più segnali non-cromatici quando il sistema lo chiede
+        differentiation = .full  // il grado da usare quando il sistema lo chiede
     }
 
     let s = spacing.values

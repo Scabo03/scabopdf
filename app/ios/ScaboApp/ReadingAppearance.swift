@@ -15,8 +15,8 @@ import ScaboCore
 
 extension UIColor {
     /// `UIColor` da un hex `#RRGGBB` (o `RRGGBB`). Ritorna `nil` su formato non valido.
-    /// È l'unico ponte hex→colore dell'app (prima non esisteva: le palette dei
-    /// `Tokens` non erano cablate).
+    /// È l'unico ponte hex→`UIColor` dell'app: le tavolozze stanno in ScaboCore, che non
+    /// conosce UIKit, come stringhe hex (`InterfacePalette`, `ReadingColors`).
     convenience init?(hex: String) {
         let s = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
         guard s.count == 6, let v = UInt32(s, radix: 16) else { return nil }

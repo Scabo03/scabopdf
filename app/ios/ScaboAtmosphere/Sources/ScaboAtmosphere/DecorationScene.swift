@@ -1,7 +1,7 @@
 //
 //  DecorationScene.swift
 //  ScaboAtmosphere — la scena di una decorazione: tratti, veli, aloni e pezzi, descritti e non ancora disegnati. Ogni atmosfera ha la sua
-//  (`ElectricScene`, `AmberScene`); la resa e il motore del respiro sono comuni.
+//  (`ElectricScene`, `AmberScene`, `AcidScene`); la resa e il motore del respiro sono comuni.
 //
 
 import CoreGraphics

@@ -101,7 +101,7 @@ public enum PreferenceKeys {
     public static let noteSpokenLabels = "@scabopdf/reading/noteSpokenLabels"
     /// Note: riquadro visivo per le note (sordi vedenti).
     public static let noteVisualBox = "@scabopdf/reading/noteVisualBox"
-    /// L'atmosfera (elettrico/ambra), decisione 49. Assente o vuota: quella di serie.
+    /// L'atmosfera (elettrico/ambra/acido), decisioni 49 e 51. Assente o vuota: quella di serie.
     public static let atmosphere = "@scabopdf/appearance/atmosphere"
     /// Quante decorazioni (full/discrete/none), decisione 48. Assente o vuota: come parte il tema.
     public static let decorationLevel = "@scabopdf/appearance/decorations"

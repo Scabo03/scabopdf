@@ -9,12 +9,13 @@
 //
 //  ── I temi dell'iPad sul Mac (decisione 49, 21 dicembre 2026) ────────────────────────────────────────────────────────────
 //
-//  Gli stessi cinque, con le stesse parole. Il tema decide il chiaro e lo scuro di TUTTA l'app (`NSApp.appearance`): così lo seguono
-//  anche le finestre che non hanno ancora la tavolozza, i menu, i fogli e i pannelli di sistema. Ciò che un tema promette, sul Mac è:
+//  Gli stessi cinque, con gli stessi nomi. Il tema decide il chiaro e lo scuro di TUTTA l'app (`NSApp.appearance`): così lo segue anche
+//  ciò che non ha la tavolozza (i menu, i fogli, gli avvisi, i pannelli di sistema, le scritte e i pulsanti di «Modelli e officina»).
+//  Ciò che un tema promette, sul Mac è:
 //   - «Testo grande, contrasto massimo»: caratteri più grandi nel libro, nell'elenco dei libri e nei pulsanti, e una riga sottile fra un
-//     elemento e l'altro del libro («elementi ben distinti»);
+//     elemento e l'altro del libro;
 //   - «Chiaro e caldo»: fondo crema e più spazio fra le righe;
-//   - «Calma»: accenti spenti, e nel libro gli elementi fuori dal fuoco attenuati («un elemento alla volta»), sempre sopra i contrasti.
+//   - «Calma»: accenti spenti, e nel libro gli elementi fuori dal fuoco attenuati, sempre sopra i contrasti.
 //  Cambiano solo il disegno e le misure: ciò che VoiceOver dice e l'ordine sono gli stessi in ogni tema.
 //
 import AppKit

@@ -411,9 +411,10 @@ final class ContinuousReadingViewController: UIViewController {
             searchApplyPending = false
             applySearchToReadingView()
         }
-        // Rientrando (es. dalle Impostazioni) le preferenze possono essere cambiate: ri-risolve e
-        // riapplica lo stile di lettura dal vivo (posizione conservata; ri-misura solo se la geometria
-        // è cambiata, altrimenti solo colore).
+        // Alla comparsa, la prima e quelle dopo una schermata che copriva tutto, ri-risolve e riapplica
+        // lo stile di lettura dal vivo (posizione conservata; ri-misura solo se la geometria è cambiata,
+        // altrimenti solo colore). Di diverso può esserci solo lo stato del sistema: dal libro non si
+        // arriva alle Impostazioni dell'app.
         applyReadingAppearance(live: true)
         // Comandi da tastiera (WCAG 2.1.1): il controller diventa first responder così i suoi
         // `keyCommands` sono attivi (anche al rientro da un push). Full-screen soltanto: nello split
