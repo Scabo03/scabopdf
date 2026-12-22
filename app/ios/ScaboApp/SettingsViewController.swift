@@ -2,7 +2,7 @@
 //  SettingsViewController.swift
 //  ScaboApp
 //
-//  Le impostazioni GLOBALI dell'app (§ 2.5). Il blocco «Aspetto della lettura» è il
+//  Le impostazioni GLOBALI dell'app (§ 2.5). Il blocco che comincia col tema è il
 //  pannello del sistema di accessibilità visiva (design DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md
 //  § 6): un'unica scelta esclusiva di tema (Fonte dell'aspetto + preset fusi in una
 //  lista), più gli assi (spaziatura, colore/segnali, guida di lettura), e una riga
@@ -120,7 +120,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch Section(rawValue: section)! {
-        case .appearance: return "Aspetto della lettura"
+        case .appearance: return AppearanceThemes.name
         case .atmosphere, .decorations, .buttons, .brightness: return question(section).title
         case .spacing: return Wording.spacingTitle
         case .colorSignals: return Wording.accentTitle

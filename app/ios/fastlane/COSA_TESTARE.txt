@@ -1,12 +1,12 @@
 Build 77 — verifiche e rifiniture
 
 Che cosa cambia
-Le spiegazioni delle Impostazioni sono riscritte: dicono che cosa fa oggi ogni scelta e per chi è pensata, in frasi brevi. I nomi delle voci sono quelli di prima. Solo «Comoda», «Generosa» e «Senza colore» avevano la spiegazione dentro il nome: ora il nome è corto e la spiegazione viene dopo.
+Le spiegazioni delle Impostazioni sono riscritte: dicono che cosa fa oggi ogni scelta e per chi è pensata, in frasi brevi. I nomi delle voci sono quelli di prima, salvo quattro. La prima sezione si chiama «Tema», e non più «Aspetto della lettura», perché il tema vale in tutta l'app. «Comoda», «Generosa» e «Senza colore» avevano la spiegazione dentro il nome: ora il nome è corto e la spiegazione viene dopo.
 
 Per chi legge con gli occhi, senza VoiceOver
 - Quando scorri col dito, il numero di pagina nella barra è quello della pagina che vedi, e quando riapri il libro ti ritrovi lì.
 - Se giri lo schermo, o lasci l'app e ci torni, resti sullo stesso passo.
-- Con due libri affiancati, ognuno si apre al punto dove l'avevi lasciato.
+- Con due libri affiancati, ognuno si apre al punto dove l'avevi lasciato. Se li hai collegati, il secondo ti segue anche quando scorri col dito.
 
 Altre correzioni
 - Nella Ricerca, VoiceOver dice quanti risultati ci sono anche se nel frattempo l'elenco si aggiorna da solo: a volte l'annuncio si perdeva.
@@ -22,5 +22,5 @@ Da provare
 
 Limiti noti
 - Con VoiceOver, se giri lo schermo mentre leggi, il cursore può finire su un altro paragrafo, anche lontano.
-- Con VoiceOver, due libri affiancati si aprono dall'inizio, e il punto dove eri arrivato si perde appena ti muovi nel testo. Se ti serve ritrovarlo, metti prima un segnalibro.
+- Con VoiceOver, due libri affiancati si aprono dall'inizio, e il punto dove eri arrivato si perde appena il cursore entra nel testo. Se ti serve ritrovarlo, metti prima un segnalibro.
 - Se fai «indietro» subito dopo «avanti» su un paragrafo più alto dello schermo, VoiceOver può fermarsi lì: un passo avanti e poi due indietro lo sbloccano.

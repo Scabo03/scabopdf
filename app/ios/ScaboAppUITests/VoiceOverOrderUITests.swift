@@ -44,7 +44,7 @@ final class VoiceOverOrderUITests: XCTestCase {
         XCTAssertTrue(app.waitForScreen("Impostazioni"))
         let settings = try speakScreen("Impostazioni")
         assertOrder(settings, screen: "Impostazioni", title: "Impostazioni", selected: "Impostazioni",
-                    commands: [], content: ["Aspetto della lettura"])
+                    commands: [], content: ["Tema"])
         assertSettingsRoles(settings)
         XCTAssertTrue(app.tapTab("Home"))
         XCTAssertTrue(app.waitForScreen("ScaboPDF"))

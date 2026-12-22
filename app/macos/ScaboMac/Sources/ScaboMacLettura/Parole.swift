@@ -48,7 +48,7 @@ public enum Parole {
     public static let granularitaSpiegazione = ReadingSettingsWording.granularityFooter + " " + ReadingSettingsWording.granularityWhenItApplies
     public static let noteAVoceSpiegazione = ReadingSettingsWording.noteSpokenFooter
     public static let impostazioniAspetto = "Aspetto"
-    public static let impostazioniTema = "Tema"
+    public static let impostazioniTema = AppearanceThemes.name
     public static let impostazioniTemaSpiegazione = AppearanceThemes.footer
     public static let impostazioniAspettoSpiegazione = AppearanceWording.macFooter
     /// La scelta del tema al primo avvio: le parole dell'iPad, tranne dove si cambia dopo.

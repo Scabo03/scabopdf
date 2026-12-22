@@ -93,7 +93,7 @@ final class FirstOpenThemeChooserViewController: UIViewController,
     }
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        "Potrai cambiare in ogni momento dalle Impostazioni, alla voce «Aspetto della lettura». "
+        "Potrai cambiare in ogni momento dalle Impostazioni, alla voce «\(AppearanceThemes.name)». "
             + AppearanceThemes.neverColourAlone
     }
 

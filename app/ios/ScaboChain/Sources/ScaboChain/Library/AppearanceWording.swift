@@ -28,6 +28,10 @@ public enum AppearanceThemes {
         public var spoken: String { "\(title). \(subtitle)" }
     }
 
+    /// Il nome della voce nelle Impostazioni. Su iPhone e iPad era «Aspetto della lettura», e non diceva il vero: il tema vale in tutta l'app
+    /// (cambiato il 22 dicembre 2026; sul Mac era già così).
+    public static let name = "Tema"
+
     // La scelta alla prima apertura: il titolo della schermata, la frase che la spiega, e la promessa che chiude quella in fondo.
     public static let chooserTitle = "Come vuoi leggere?"
     public static let chooserIntro = "Scegli come preferisci leggere. Ogni opzione è descritta: scegli quella che ti somiglia."
@@ -61,8 +65,9 @@ public enum AppearanceThemes {
                         + "leggi, con «Testo più grande» e «Testo più piccolo»."),
             Theme(
                 preset: .calma, title: "Calma, poche distrazioni",
-                subtitle: "Sfondo scuro, colori smorzati e nessuna decorazione. Nei libri risalta l'elemento che stai leggendo e gli altri "
-                    + "sono attenuati: per chi vuole concentrarsi."),
+                // «L'elemento in lettura»: il cursore di VoiceOver o, per chi legge con gli occhi, il punto a cui si è arrivati con un salto.
+                subtitle: "Sfondo scuro, colori smorzati e nessuna decorazione. Nei libri l'elemento in lettura risalta finché resta sullo "
+                    + "schermo, e gli altri sono attenuati: per chi vuole concentrarsi."),
         ]
     }
 
@@ -138,7 +143,7 @@ public enum AppearanceWording {
     /// La nota del Mac sotto le quattro domande. È una sola, e corta, perché la finestra delle Impostazioni deve stare per intero sullo
     /// schermo di un portatile: se scorresse, il giro di VoiceOver cambierebbe. Dove il Mac fa come l'iPad, dice la stessa cosa.
     public static let macFooter = "Le decorazioni stanno solo nella finestra principale, e VoiceOver non le incontra. Se nel sistema è acceso "
-        + "Aumenta contrasto, lo stacco del testo è sempre il massimo e i pulsanti pieni hanno un colore solo, senza sfumature."
+        + "Aumenta contrasto, lo stacco del testo è sempre il massimo e i pulsanti pieni sono in tinta unita, come con Riduci trasparenza."
 
     private static let atmosphere = Question(
         axis: .atmosphere, title: "Atmosfera",

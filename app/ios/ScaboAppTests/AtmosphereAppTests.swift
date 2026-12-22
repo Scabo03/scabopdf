@@ -675,7 +675,7 @@ final class AtmosphereAppTests: XCTestCase {
             let vc = SettingsViewController()
             let w = window(prefs: prefs, root: vc)
             let table = try XCTUnwrap(descendants(of: vc.view).compactMap { $0 as? UITableView }.first)
-            XCTAssertEqual(vc.tableView(table, titleForHeaderInSection: 0), "Aspetto della lettura")
+            XCTAssertEqual(vc.tableView(table, titleForHeaderInSection: 0), "Tema")
             for (n, question) in AppearanceWording.questions(in: prefs).enumerated() {
                 let section = n + 1
                 XCTAssertEqual(vc.tableView(table, titleForHeaderInSection: section), question.title)
@@ -723,7 +723,7 @@ final class AtmosphereAppTests: XCTestCase {
             let table = try XCTUnwrap(descendants(of: vc.view).compactMap { $0 as? UITableView }.first)
             let themes = AppearanceThemes.all(device: SystemGeneration.deviceName)
             var expected: [(title: String, footer: String, rows: [String: String]?)] = [
-                ("Aspetto della lettura", AppearanceThemes.footer, Dictionary(uniqueKeysWithValues: themes.map { ($0.title, $0.subtitle) })),
+                ("Tema", AppearanceThemes.footer, Dictionary(uniqueKeysWithValues: themes.map { ($0.title, $0.subtitle) })),
             ]
             for q in AppearanceWording.questions(in: prefs) {
                 expected.append((q.title, q.footer, Dictionary(uniqueKeysWithValues: q.options.map { ($0.name, $0.explanation) })))

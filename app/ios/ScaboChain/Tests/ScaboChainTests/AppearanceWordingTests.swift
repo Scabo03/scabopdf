@@ -26,9 +26,10 @@ final class AppearanceWordingTests: XCTestCase {
                 + "forte.",
             "Testo grande, contrasto massimo. Sfondo nero, testo bianco e più spazio fra le righe: per chi vede poco. Quanto è grande il testo lo "
                 + "scegli mentre leggi, con «Testo più grande» e «Testo più piccolo».",
-            "Calma, poche distrazioni. Sfondo scuro, colori smorzati e nessuna decorazione. Nei libri risalta l'elemento che stai leggendo e gli "
-                + "altri sono attenuati: per chi vuole concentrarsi.",
+            "Calma, poche distrazioni. Sfondo scuro, colori smorzati e nessuna decorazione. Nei libri l'elemento in lettura risalta finché resta "
+                + "sullo schermo, e gli altri sono attenuati: per chi vuole concentrarsi.",
         ])
+        XCTAssertEqual(AppearanceThemes.name, "Tema")
         XCTAssertEqual(AppearanceThemes.footer,
                        "Il tema vale in tutta l'app, libri compresi. Quando ne scegli uno, le decorazioni, i pulsanti e la luminosità del testo "
                         + "tornano come li vuole quel tema; poi puoi cambiarli uno per uno. L'atmosfera resta quella che hai scelto.")
@@ -91,11 +92,11 @@ final class AppearanceWordingTests: XCTestCase {
     func test_laNotaDelMac() {
         XCTAssertEqual(AppearanceWording.macFooter,
                        "Le decorazioni stanno solo nella finestra principale, e VoiceOver non le incontra. Se nel sistema è acceso Aumenta contrasto, "
-                        + "lo stacco del testo è sempre il massimo e i pulsanti pieni hanno un colore solo, senza sfumature.")
+                        + "lo stacco del testo è sempre il massimo e i pulsanti pieni sono in tinta unita, come con Riduci trasparenza.")
         let prefs = InMemoryKeyValueStore()
         for (axis, common) in [(AppearanceWording.Axis.decorations, "e VoiceOver non le incontra."), (.brightness, "è sempre il massimo"),
                                (.brightness, "Se nel sistema è acceso Aumenta contrasto, lo stacco"),
-                               (.buttons, "i pulsanti pieni hanno un colore solo, senza sfumature.")] {
+                               (.buttons, "i pulsanti pieni"), (.buttons, "Riduci trasparenza"), (.buttons, "Aumenta contrasto")] {
             XCTAssertTrue(AppearanceWording.macFooter.contains(common), common)
             XCTAssertTrue(AppearanceWording.question(axis, in: prefs).footer.contains(common), common)
         }
@@ -237,7 +238,7 @@ final class AppearanceWordingTests: XCTestCase {
         for preset in [ReadingPreset.comfort, .ipovisione] {
             XCTAssertGreaterThan(style(preset).lineHeightMultiple, style(.standard).lineHeightMultiple, "«più spazio fra le righe»")
         }
-        XCTAssertTrue(style(.calma).readingGuide, "«risalta l'elemento che stai leggendo»")
+        XCTAssertTrue(style(.calma).readingGuide, "«l'elemento in lettura risalta»")
         XCTAssertFalse(style(.standard).readingGuide)
         XCTAssertEqual(AppearanceAxes.startingPoint(source: .appTheme, preset: .calma).decorations, .none, "«nessuna decorazione»")
     }
