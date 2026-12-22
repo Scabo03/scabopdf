@@ -70,7 +70,7 @@ let RIVISTA_DPC_TRIM_TOLERANCE = 12.0
 /// `isGiappichelliPhotoshop`). Il producer è la chiave portante: "Adobe Photoshop …
 /// Image Conversion" è unico nel corpus a questa filiera e separa la famiglia dai
 /// volumi che condividono la sola geometria 482×680 (v30/v12 = PDFsharp,
-/// v27 = producer vuoto, v01-v02 = itext) e dall'Estratto (Acrobat). Il
+/// v27 = producer vuoto, v01-v02 = itext) e da v13 (Acrobat). Il
 /// frammento "Adobe Photoshop" copre sia la variante "for Windows" sia "for Macintosh".
 let GIAPPICHELLI_PS_PRODUCER_FRAGMENT = "Adobe Photoshop"
 /// Geometria della famiglia (pt): corroborazione della firma producer.
@@ -115,7 +115,7 @@ let BARE_NUMBER_NORM = "#"
 // La testatina che ripete il titolo del capitolo (recto) o del libro (verso) ricorre
 // solo DENTRO il suo capitolo (9–21 pagine su un volume tipico), quindi resta sotto il
 // pavimento globale del 15% (`minPages`) e finisce LETTA — su molti libri accademici è
-// la fetta più grossa del rumore (Delitti: 9 testatine, 136 occorrenze). Il canale
+// la fetta più grossa del rumore (v34: 9 testatine, 136 occorrenze). Il canale
 // generale per-norma non la prende perché è per-capitolo, non globale.
 //
 // Il segnale che la distingue da una riga di corpo che si ripete (coda di tabella, voce
@@ -206,7 +206,7 @@ let ANCHORED_FURNITURE_MAX_CHARS = 120
 // occorrenze (≥ RATIO), si rimuovono SOLO le occorrenze in banda alta (le testatine);
 // la rara occorrenza fuori-banda (il titolo vero) resta LETTA. Net-A sicuro per
 // costruzione: il contenuto unico (titolo) è preservato, la furniture ricorrente tolta.
-// GATED su isRivistaDpc → altrove no-op (l'Estratto e i manuali non la sfiorano).
+// GATED su isRivistaDpc → altrove no-op (v13 e i manuali non la sfiorano).
 /// Pagine distinte in banda-alta su cui una testatina corrente deve ricorrere.
 let RIVISTA_HEADER_MIN_PAGES = 3
 /// Frazione minima di occorrenze in banda-alta (TOP_BAND) perché un testo ricorrente
@@ -233,8 +233,8 @@ enum Kind: Equatable {
 struct Profile {
     let bodySize: Double
     let bodyColor: String
-    /// Gate della foglia titoli-Estratto (taglia+struttura): vero SOLO sui volumi che
-    /// presentano la firma dell'Estratto — un "CAPITOLO N" seguito da un titolo TUTTO
+    /// Gate della foglia titoli di v13 (taglia+struttura): vero SOLO sui volumi che
+    /// presentano la firma di v13 — un "CAPITOLO N" seguito da un titolo TUTTO
     /// MAIUSCOLO a taglia DISTINTAMENTE > corpo (≈ corpo×1.04). Confina la foglia a quel
     /// volume/famiglia: dove è falso, `recognizeEstrattoTitles` è un no-op (byte-identico).
     var isEstrattoChrome: Bool = false
@@ -251,11 +251,11 @@ struct Profile {
     /// prodotti dalla filiera "Adobe Photoshop -- Image Conversion" a geometria ~482×680
     /// (v16, v17-v20, v14/v25,
     /// v35/v36, v38, v39). La firma producer
-    /// esclude per costruzione l'Estratto (Acrobat) e i volumi PDFsharp/itext/empty che
+    /// esclude per costruzione v13 (Acrobat) e i volumi PDFsharp/itext/empty che
     /// condividono la sola geometria 482×680 (v30, v12, v27, v01-v02).
     /// Quando vero, `pageItems` promuove i titoli di paragrafo "§ N. Titolo" a HEADING_4 e
     /// `assembleDocument` toglie dal parlato le testatine correnti "§ N. Titolo <pagina>".
-    /// Le regole sono keyed sul marcatore § (presente solo su Lezioni nella famiglia) →
+    /// Le regole sono keyed sul marcatore § (presente solo su v16 nella famiglia) →
     /// gli altri volumi della filiera restano byte-identici per assenza di occorrenze.
     /// Dove è falso → no-op, byte-identico ovunque.
     var isGiappichelliPhotoshop: Bool = false
@@ -387,7 +387,7 @@ public final class GenericPlugin: ExtractionPlugin {
         // Non nei documenti monotipografici (il loro canale ha già le sue parole-chiave).
         let sections = profile.mono == nil ? promoteSectionLabels(&nodes) : 0
         // Livelli dei manuali (D.10): classi d'unità, livello relativo dei titoli numerati, compattazione, tetto a 4.
-        // Non nei monotipografici, nell'Estratto (struttura blindata) né nei DeJure (costruiti col Generic).
+        // Non nei monotipografici, in v13 (struttura blindata) né nei DeJure (costruiti col Generic).
         let manualLevels = profile.mono == nil && !profile.isEstrattoChrome && !profile.isDejure
             ? normalizeManualLevels(&nodes) : 0
         // CURE MIRATE (TargetedCures.swift, LAYER2 § 0-ter), in posizione (nessun nodo aggiunto o tolto): solo sui documenti
@@ -397,7 +397,7 @@ public final class GenericPlugin: ExtractionPlugin {
         if !profile.targeted.isEmpty { applyTargetedDocumentRules(&nodes, profile) }
         // Testatina corrente ricorrente (titolo capitolo recto, lunga, ripetuta) sfuggita al
         // cap-caratteri della furniture e finita come NOTE → ARTIFACT_RUNNING_HEADER (non-letta).
-        // GATED Estratto: no-op (e nodi invariati) sugli altri volumi.
+        // GATED v13: no-op (e nodi invariati) sugli altri volumi.
         let runningHeaders = reclassifyEstrattoRunningHeaders(&nodes, profile)
         // Testatina corrente "§ N. Titolo <pagina>" della famiglia Giappichelli/Photoshop
         // (ripetuta in cima a ogni pagina, size-only la colloca in NOTE → falso-"Nota.").
@@ -523,9 +523,9 @@ func estimateProfile(_ extraction: PdfExtraction) -> Profile {
         }
     }
 
-    // Gate foglia titoli-Estratto: firma "CAPITOLO N" seguito (entro poche righe) da un
+    // Gate foglia titoli di v13: firma "CAPITOLO N" seguito (entro poche righe) da un
     // titolo TUTTO MAIUSCOLO a taglia distintamente > corpo (≈ corpo×1.04). È la co-occorrenza
-    // specifica dell'Estratto: v17-v20 ha CAPITOLO N ma il titolo è a corpo×1.0 (e già
+    // specifica di v13: v17-v20 ha CAPITOLO N ma il titolo è a corpo×1.0 (e già
     // HEADING_3); gli altri non hanno il titolo-maiuscolo-più-grande. Co-occorrenza, non la
     // sola taglia: confina la foglia a quel volume/famiglia.
     var isEstratto = false
@@ -564,7 +564,7 @@ func estimateProfile(_ extraction: PdfExtraction) -> Profile {
             && bodySize >= 9.0 && bodySize <= 11.0
 
     // Gate del ramo Codici: geometria tascabile 357×547 + producer PDFsharp + corpo
-    // ≈7.5pt — firma univoca nel corpus, lontanissima dall'Estratto (Acrobat/Times).
+    // ≈7.5pt — firma univoca nel corpus, lontanissima da v13 (Acrobat/Times).
     let isCodici =
         abs(pageW - CODICI_TRIM_WIDTH) <= CODICI_TRIM_TOLERANCE
             && abs(pageH - CODICI_TRIM_HEIGHT) <= CODICI_TRIM_TOLERANCE
@@ -575,7 +575,7 @@ func estimateProfile(_ extraction: PdfExtraction) -> Profile {
     // "Adobe Photoshop … Image Conversion" (unico nel corpus a questa filiera) +
     // geometria ~482×680. Il producer è portante: da solo separa la famiglia dai
     // volumi che condividono la sola geometria (v30/v12 = PDFsharp,
-    // v27 = empty, v01-v02 = itext) e dall'Estratto (Acrobat). La geometria è
+    // v27 = empty, v01-v02 = itext) e da v13 (Acrobat). La geometria è
     // corroborazione. Il font (SimonciniGaramondStd) NON è usabile: on-device PDFKit
     // ripiega su "Helvetica" per ogni span (vedi debt-lowlevel-font-extraction).
     let isGiappichelliPhotoshop =
@@ -966,7 +966,7 @@ func detectFurniture(_ extraction: PdfExtraction) -> Set<String> {
         }
     }
     // Ramo Riviste (porta DPC): testatine correnti separate per posizione (additivo).
-    // Gated → no-op altrove, byte-identico (Estratto/manuali non sfiorati).
+    // Gated → no-op altrove, byte-identico (v13/manuali non sfiorati).
     if profileForFurniture.isRivistaDpc {
         furniture.formUnion(rivistaRunningHeaderFurniture(extraction))
     }
@@ -1643,9 +1643,9 @@ enum GenItem {
     case apparatus(SemanticCategory, [LineSummary])
 }
 
-// ── Foglia titoli-Estratto: taglia + struttura, GATED su isEstrattoChrome ─────────
+// ── Foglia titoli di v13: taglia + struttura, GATED su isEstrattoChrome ───────────
 //
-// Sui PDF dove PDFKit non risolve i font (Estratto: tutto "Helvetica", niente bold/italic —
+// Sui PDF dove PDFKit non risolve i font (v13: tutto "Helvetica", niente bold/italic —
 // vedi [[debt-lowlevel-font-extraction]]), il discriminatore dei titoli NON può essere il
 // font. Resta taglia+struttura, e SOLO in combinazione (la taglia da sola è vicina al corpo).
 // Due livelli, robustezza diversa:
@@ -1658,10 +1658,10 @@ enum GenItem {
 //    le righe-continuazione (stessa taglia-stretta, senza nuovo numero) si uniscono. La banda
 //    stretta + il prefisso-numero+Maiuscola è il discriminatore (taglia sola NON basta).
 // GATED: opera solo se `profile.isEstrattoChrome` (firma CAPITOLO+titolo-maiuscolo->corpo).
-// Dove falso → no-op → volumi non-Estratto byte-identici. Gira in `pageItems` (sorgente
+// Dove falso → no-op → volumi non-v13 byte-identici. Gira in `pageItems` (sorgente
 // condivisa con NoteBinding e build) così la struttura è coerente per entrambi.
 
-// Banda capitolo STRETTA attorno alla firma esatta dell'Estratto (12.48/12.0 = 1.040). Stretta
+// Banda capitolo STRETTA attorno alla firma esatta di v13 (12.48/12.0 = 1.040). Stretta
 // per ESCLUDERE i Giappichelli con CAPITOLO N ma titolo ad altra taglia: v17-v20 ha i titoli a
 // 13.02/10.98 = 1.186 e sotto-titoli a 1.093 — entrambi fuori da [1.03, 1.06]. La co-occorrenza
 // CAPITOLO + titolo-maiuscolo-IN-QUESTA-BANDA è la firma confinante (gate isEstrattoChrome).
@@ -1716,8 +1716,8 @@ func estrattoIsCapitoloMarker(_ text: String) -> Bool {
         in: t, range: NSRange(t.startIndex..<t.endIndex, in: t)) != nil
 }
 
-/// Pre-passo GATED (foglia titoli-Estratto): converte i titoli di capitolo/paragrafo
-/// nascosti nei run di corpo in `.heading`. No-op se non è un volume Estratto.
+/// Pre-passo GATED (foglia titoli di v13): converte i titoli di capitolo/paragrafo
+/// nascosti nei run di corpo in `.heading`. No-op se il volume non ha la firma di v13.
 /// Il titolo di capitolo è promosso SOLO se il blocco precedente è "CAPITOLO N" (spec:
 /// "il blocco MAIUSCOLO subito dopo il nodo CAPITOLO N"): esclude mezzotitoli/occhielli di
 /// front-matter (es. il titolo del libro in copertina) che non seguono un CAPITOLO.
@@ -1771,7 +1771,7 @@ func recognizeEstrattoTitles(_ items: [GenItem], _ profile: Profile) -> [GenItem
     return out
 }
 
-/// Spezza un run di corpo dell'Estratto nei suoi titoli (capitolo / paragrafo) + corpo.
+/// Spezza un run di corpo di v13 nei suoi titoli (capitolo / paragrafo) + corpo.
 /// La promozione a titolo di CAPITOLO richiede `afterCapitolo` (blocco precedente = "CAPITOLO N");
 /// i titoli di PARAGRAFO (taglia-stretta + prefisso-numero) non hanno tale vincolo.
 func splitEstrattoBodyRun(_ lines: [LineSummary], _ body: Double, afterCapitolo: Bool) -> [GenItem] {
@@ -1978,8 +1978,8 @@ func pageItems(
         }
     }
     flushRun()
-    // Foglia titoli-Estratto (gated): converte i titoli capitolo/paragrafo nascosti nei run
-    // di corpo in heading. No-op (byte-identico) sui volumi non-Estratto.
+    // Foglia titoli di v13 (gated): converte i titoli capitolo/paragrafo nascosti nei run
+    // di corpo in heading. No-op (byte-identico) sui volumi non-v13.
     let withEstratto = recognizeEstrattoTitles(items, profile)
     // Foglia paragrafi-Giappichelli (gated famiglia Photoshop): promuove i titoli di
     // paragrafo "§ N. Titolo" nascosti nei run di corpo a HEADING_4 navigabili. No-op
@@ -2002,7 +2002,7 @@ func pageItems(
     // fonde (un titolo distinto inghiottito = punto di navigazione perso, danno peggiore del
     // difetto). Sta DENTRO pageItems → `appendPageNodes` e `bindAndPlaceNotes` la vedono → zip 1:1.
     // Unità «etichetta + titolo» dei manuali (D.10): un titolo solo, livello fissato poi da `normalizeManualLevels`.
-    // No-op nei codici, nella DPC, nei monotipografici, nell'Estratto e nei DeJure.
+    // No-op nei codici, nella DPC, nei monotipografici, in v13 e nei DeJure.
     // Titoli in grassetto a taglia di corpo degli export DeJure (DejureTitles.swift); no-op fuori da DeJure.
     let withDejure = recognizeIsolatedSectionTitles(recognizeDejureBoldTitles(withMono, profile), profile)
     let fused = fuseStructureUnits(consolidateAdjacentHeadings(withDejure, profile), pageWidth: page.width, profile)
@@ -2204,7 +2204,7 @@ private func headingCategory(_ level: Int) -> SemanticCategory {
 // SOMMARIO di capitolo, tre forme della stessa autodichiarazione:
 //  • col due punti  → "SOMMARIO:" (eventualmente + elenco inline) — rischio quasi nullo;
 //  • secco isolato  → il nodo è ESATTAMENTE "SOMMARIO" (apre l'elenco in nodi fratelli);
-//  • elenco inline SENZA due punti → "SOMMARIO 1. Premessa. – 2. …" (il caso dell'Estratto:
+//  • elenco inline SENZA due punti → "SOMMARIO 1. Premessa. – 2. …" (è il caso di v13:
 //    l'etichetta e l'elenco numerato stanno nello stesso nodo, separati da spazio, non da ":").
 // La variante senza colon alza il rischio (la parola potrebbe comparire in corpo/riferimenti),
 // perciò la guardia è strutturale: dopo "SOMMARIO" deve esserci due punti, fine-stringa, o uno
@@ -2311,7 +2311,7 @@ func reclassifyCleanFamilies(_ nodes: inout [NodeDict]) -> (summary: Int, headin
 }
 
 /// Numero minimo di ricorrenze (testo normalizzato) perché una NOTE lunga sia una testatina
-/// corrente. L'Estratto ha 83 ricorrenze della testatina cap. II, niente fra 2 e 82, e nessuna
+/// corrente. In v13 la testatina cap. II ricorre 83 volte, niente fra 2 e 82, e nessuna
 /// nota vera ricorre identica → la soglia 5 isola le testatine con ampio margine.
 let ESTRATTO_RUNNING_HEADER_MIN_RECUR = 5
 /// Numero di pagina del libro in coda alla testatina ("… e processo 55") da ignorare nel
@@ -2326,7 +2326,7 @@ func estrattoHeaderNormalize(_ text: String) -> String {
 /// Reclassifica le testatine correnti ricorrenti (titolo di capitolo recto, lungo, ripetuto su
 /// molte pagine) che il cap-caratteri della furniture (`FURNITURE_MAX_CHARS`) lascia passare e
 /// che il classificatore size-only colloca in NOTE → falso-"Nota.". Le porta a
-/// `ARTIFACT_RUNNING_HEADER` (non-letto, vedi `NON_READ_ROLES`). GATED Estratto: altrove no-op,
+/// `ARTIFACT_RUNNING_HEADER` (non-letto, vedi `NON_READ_ROLES`). GATED v13: altrove no-op,
 /// nodi invariati. Conserva il nodo (cambia solo il TIPO → conteggio invariato → zip
 /// `NoteBinding`↔`pageItems` intatto). Guardia anti-perdita-contenuto: solo NOTE LUNGHE (oltre il
 /// cap furniture) che ricorrono IDENTICHE (numero pagina a parte) ≥ soglia; una nota vera non

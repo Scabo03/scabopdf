@@ -4,10 +4,10 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
 > le formule editoriali riconosciute dal codice.
-> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
-> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
-> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
-> anno e pagine.
+> **Decisione 42 (12, 20 e 22 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; dell'identificazione restano editore, rivista, edizione, anno e pagine. Gli altri documenti usati
+> (le voci EdD e i campioni DeJure fuori dal banco) hanno il nome della loro fixture o una descrizione, senza nomi d'autore né titoli;
+> della loro collocazione restano solo il tipo e l'anno (per esempio «la rivista del 2024», «il volume del 1977»).
 
 > Fonte: Giuffrè DeJure, sezione Massime, export PDF
 > Generatore: Aspose.PDF for .NET 18.4
@@ -111,13 +111,13 @@ def is_continuation_page(first_block_of_page):
 
 ## 6. Varianti del Campo "Fonte"
 
-Il campo Fonte contiene la pubblicazione su cui è apparsa la massima. Varianti osservate nel campione:
+Il campo Fonte contiene la pubblicazione su cui è apparsa la massima. Varianti osservate nel campione (qui e più avanti i nomi delle riviste restano, perché sono il vocabolario delle fonti che il parser incontra; numero, giorno, mese, fascicolo e pagina sono segnaposto):
 
 | Pattern | Esempio |
 |---------|---------|
-| Rivista + anno + numero | `Guida al diritto 2025, 42` |
-| Rivista + anno + data | `Diritto & Giustizia 2025, 17 ottobre` |
-| Rivista + anno + data + nota | `Diritto & Giustizia 2025, 6 ottobre (nota di: [nome e cognome dell'autrice della nota])` |
+| Rivista + anno + numero | `Guida al diritto 2025, [numero]` |
+| Rivista + anno + data | `Diritto & Giustizia 2025, [giorno] [mese]` |
+| Rivista + anno + data + nota | `Diritto & Giustizia 2025, [giorno] [mese] (nota di: [nome e cognome dell'autrice della nota])` |
 | Massimario ufficiale | `Giustizia Civile Massimario 2025` |
 | Fonte AI | `Sapient-IA testo creato da A.I. generativa e validato da GFL 2025` |
 
@@ -282,18 +282,18 @@ Il primo campione (Procedura civile) mostra il logo DeJure in versione bianco/ne
 
 ### 14.2 Fonte multipla (più righe) per la stessa massima
 
-Nel primo campione ogni Fonte aveva sempre una sola riga. Nel secondo campione compaiono massime con **due fonti su righe separate**:
+Nel primo campione ogni Fonte aveva sempre una sola riga. Nel secondo campione compaiono massime con **due fonti su righe separate** (fascicolo e pagina sono segnaposto):
 
 ```
 [B]  "Fonte:"
 [r]  "Giustizia Civile Massimario 2020"
-[r]  "Responsabilita' Civile e Previdenza 2020, 4, 1292"
+[r]  "Responsabilita' Civile e Previdenza 2020, [fascicolo], [pagina]"
 ```
 
 ```
 [B]  "Fonte:"
 [r]  "Giustizia Civile Massimario 2019"
-[r]  "Rivista Giuridica dell'Edilizia 2019, 3, I, 590"
+[r]  "Rivista Giuridica dell'Edilizia 2019, [fascicolo], I, [pagina]"
 ```
 
 Il parser deve raccogliere **tutti i blocchi ArialMT 9pt che seguono "Fonte:"** fino al prossimo MASSIMA_LABEL o fine pagina, non solo il primo. La rappresentazione interna diventa:
@@ -302,7 +302,7 @@ Il parser deve raccogliere **tutti i blocchi ArialMT 9pt che seguono "Fonte:"** 
 "fonte": {
   "values": [
     "Giustizia Civile Massimario 2020",
-    "Responsabilita' Civile e Previdenza 2020, 4, 1292"
+    "Responsabilita' Civile e Previdenza 2020, [fascicolo], [pagina]"
   ]
 }
 ```
@@ -470,11 +470,11 @@ Tipi suggeriti per `value.tipo`: `MASSIMARIO_UFFICIALE` (Giustizia Civile Massim
 Pattern nuovo nelle pubblicazioni accademiche:
 
 ```
-"Diritto di Famiglia e delle Persone (Il) 2025, 2, I, 510"
-"Responsabilita' Civile e Previdenza 2025, 2, 613"
-"Rivista dei Dottori Commercialisti 2025, 2, 303"
-"Responsabilita' Civile e Previdenza 2025, 3, 860"
+"[nome della rivista] (Il) 2025, [fascicolo], I, [pagina]"
+"[nome della rivista] 2025, [fascicolo], [pagina]"
 ```
+
+(quattro righe osservate, di tre riviste dell'elenco nella sezione 16.3, qui senza il nome; nella prima forma l'articolo del nome è spostato in fondo, fra parentesi)
 
 Pattern semantico: `Rivista ANNO, fascicolo[, sezione_romana], pagina`. È una variante più dettagliata del pattern `Rivista ANNO, numero` già documentato. Il parser raccoglie tutto come stringa `raw` senza tokenizzare. Una eventuale tokenizzazione a livello prodotto (rivista/anno/fascicolo/sezione/pagina) è un raffinamento successivo non urgente e va fatta a valle dell'estrazione.
 
@@ -509,13 +509,13 @@ Per i Layout 1, 2, 3 questa informazione può essere ignorata (rendering testo c
 
 **Disambiguazione importante:** il TITLE è sempre un blocco autonomo Bold 12pt che apre il body subito dopo (o cross-page). Il bold inline è uno span Bold dentro un blocco che ha anche span non-bold. La distinzione si fa a livello di blocco PDFsharp, non di span: se il blocco contiene SOLO span Bold 12pt → TITLE. Se il blocco è misto Bold+Roman → BODY con enfasi.
 
-### 16.6 Sigla del massimatore "(M. Fin.)"
+### 16.6 Sigla del massimatore "(A. Ese.)"
 
-Diverse massime nel massivo terminano con `(M. Fin.)` dopo il punto fermo finale del body. Esempi: pp. 50 (n. 2635), 51 (n. 2641), 53 (n. 2562), 57 (n. 38). Il pattern compare solo per le fonti `Guida al diritto`. Si tratta della sigla del massimatore che ha redatto la massima per Guida al diritto.
+Diverse massime nel massivo terminano con `(A. Ese.)` dopo il punto fermo finale del body (sigla inventata, della stessa forma di quella osservata: un'iniziale e un cognome abbreviato fra parentesi). Esempi: pp. 50 (n. 2635), 51 (n. 2641), 53 (n. 2562), 57 (n. 38). Il pattern compare solo per le fonti `Guida al diritto`. Si tratta della sigla del massimatore che ha redatto la massima per Guida al diritto.
 
-Strutturalmente è parte del body, separato dal punto fermo finale: `... [chiusa del corpo della massima, 10 parole] all'art. 2729 c.c.. (M. Fin.)`.
+Strutturalmente è parte del body, separato dal punto fermo finale: `... [chiusa del corpo della massima, 10 parole] all'art. [numero] c.c.. (A. Ese.)`.
 
-**Implicazione per il parser:** nessuna azione obbligatoria, ma è utile riconoscere il pattern `\([A-Z]\.\s*[A-Z][a-z]*\.\)$` come *opzionale metadato bibliografico* che può essere estratto e portato fuori dal body se si vuole (`body_attribution: "M. Fin."`). Decisione di rendering, non di pipeline.
+**Implicazione per il parser:** nessuna azione obbligatoria, ma è utile riconoscere il pattern `\([A-Z]\.\s*[A-Z][a-z]*\.\)$` come *opzionale metadato bibliografico* che può essere estratto e portato fuori dal body se si vuole (`body_attribution: "A. Ese."`). Decisione di rendering, non di pipeline.
 
 ### 16.7 Anomalie tipografiche confermate
 

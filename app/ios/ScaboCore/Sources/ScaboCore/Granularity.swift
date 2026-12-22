@@ -113,7 +113,7 @@ public let GRANULARIZABLE_ROLES: Set<String> = [SemanticCategory.BODY.rawValue]
 // Un paragrafo che scavalca il salto pagina diventa due nodi BODY distinti; in mezzo,
 // nell'ordine di lettura per posizione, finisce l'apparato (nota a piè) — letto DENTRO
 // la frase. E le due metà restano spezzate, spesso a metà parola col trattino
-// ("giu-"/"stizia" sull'Iliade di Delitti). Qui le ricuciamo, in modo deterministico:
+// ("giu-"/"stizia" sull'Iliade di v34). Qui le ricuciamo, in modo deterministico:
 //  • la giunzione del run DE-SILLABA (trattino di fine riga assorbito) quando la metà
 //    seguente inizia in minuscolo (caso sicuro);
 //  • un'APPARATO (NOTE/EDITORIAL_NOTE) incontrato mentre il run di corpo è APERTO (la
@@ -210,7 +210,7 @@ func bodyContinues(_ text: String) -> Bool {
 // ── Mattone 3 — coda di parola spezzata classificata NOTE ────────────────────────
 
 /// Lunghezza massima della "coda spezzata + numero" perché valga come troncone di
-/// parola e non come prosa vera. Gli 8 casi reali su Delitti stanno in 7–18 caratteri;
+/// parola e non come prosa vera. Gli 8 casi reali su v34 stanno in 7–18 caratteri;
 /// il cap a 40 lascia margine ma resta ben sotto la nota vera più corta del corpus che
 /// inizierebbe minuscola (≥ ~100 char), così nessuna nota vera vi cade dentro.
 let FRAGMENT_TAIL_MAX_LEN = 40
@@ -341,10 +341,10 @@ func noteContinuation(_ s: String) -> Bool {
 /// 2001, n. 13196"; "C. Cost." → "26 maggio 2020 n. 145"). A differenza delle
 /// abbreviazioni di `NOTE_CONT_NUMBER_ABBR` (che attendono un numero e le cui code sono
 /// sempre cifre di pagina/volume), queste aprono SOLO se la coda è una data — la
-/// restrizione neutralizza per costruzione la sentinella "39 van den Aardweg" (una nota
-/// NUOVA non inizia mai con una data nuda) e confina la fusione ai richiami spezzati dal
-/// salto pagina delle note dei manuali (misurato: 16 casi, tutti su v19-v20; zero
-/// sugli altri 39 volumi, Estratto e codici compresi).
+/// restrizione neutralizza per costruzione la sentinella "39 van der Esempio" (esempio
+/// inventato: una nota NUOVA non inizia mai con una data nuda) e confina la fusione ai
+/// richiami spezzati dal salto pagina delle note dei manuali (misurato: 16 casi, tutti su
+/// v19-v20; zero sugli altri 39 volumi, v13 e codici compresi).
 let NOTE_CONT_COURT_ABBR: Set<String> = ["cass", "cost"]
 
 /// Vero se `s` finisce con una citazione di giurisprudenza ("… Cass." / "… C. Cost.").
@@ -535,7 +535,7 @@ private let BIBLIO_DISCURSIVE_PROSE = try! NSRegularExpression(
 /// SOTTOTITOLI dei libri — es. inventato "L'acqua pubblica. Storia e teoria" — e resta perciò confinata al
 /// solo ramo particella). Empiricamente, sul corpus di 40 volumi, colpisce SOLO le note-contenuto
 /// di v19 con rinvio interno; ZERO su ogni altro volume, incluse le 97 voci
-/// genuine di bibliografia di Lezioni.
+/// genuine di bibliografia di v16.
 private let BIBLIO_INTERNAL_XREF = try! NSRegularExpression(
     pattern: "(?:\\bv\\.|\\bcfr\\.|\\bvedi|\\bsi\\s+veda)\\s+(?:anche\\s+)?(?:oltre|retro|supra|infra)\\b"
         + "|(?:oltre|retro|supra|infra),?\\s+(?:al|alla|il|la)\\s+(?:nota|§|par\\.|cap\\.|capitolo|sezione)\\b"
@@ -667,7 +667,7 @@ public func granularizeBody(
     // delle note spezzate, così una bibliografia cross-pagina già unita è riconosciuta intera.
     let withLetteratura = reclassifyBibliographyEntries(out)
     // Trattenimento della bibliografia di sezione fino a fine sezione — abilitato solo per la
-    // famiglia Giappichelli/Photoshop (Lezioni), no-op altrove. Permutazione pura (rete A).
+    // famiglia Giappichelli/Photoshop (v16), no-op altrove. Permutazione pura (rete A).
     return holdSectionBibliography
         ? holdGiappichelliSectionBibliography(withLetteratura)
         : withLetteratura

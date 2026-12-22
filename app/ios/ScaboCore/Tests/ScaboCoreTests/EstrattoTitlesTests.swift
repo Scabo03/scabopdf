@@ -2,7 +2,7 @@
 //  EstrattoTitlesTests.swift
 //  ScaboCoreTests
 //
-//  Foglia titoli-Estratto (taglia+struttura, gated isEstrattoChrome). Capitolo: run
+//  Foglia titoli di v13 (taglia+struttura, gated isEstrattoChrome). Capitolo: run
 //  MAIUSCOLO a ~corpo×1.04 → heading capitolo. Paragrafo: riga ~corpo×0.96 (banda stretta)
 //  con prefisso numero+Maiuscola/"Segue" → heading paragrafo. Gated: no-op altrove.
 //
@@ -50,7 +50,7 @@ final class EstrattoTitlesTests: XCTestCase {
     func test_gatedOff_isNoOp() {
         let items: [GenItem] = [.run(.body, [ln("LA NOZIONE DI RACCOLTO", 12.48),
                                              ln("1 Premessa critica", 11.52)])]
-        let out = recognizeEstrattoTitles(items, prof(false))   // non-Estratto → identità
+        let out = recognizeEstrattoTitles(items, prof(false))   // non-v13 → identità
         guard case .run(.body, let lines) = out[0] else { return XCTFail("atteso run invariato") }
         XCTAssertEqual(out.count, 1); XCTAssertEqual(lines.count, 2)
     }

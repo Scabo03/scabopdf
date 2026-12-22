@@ -4,10 +4,10 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
 > le formule editoriali riconosciute dal codice.
-> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
-> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
-> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
-> anno e pagine.
+> **Decisione 42 (12, 20 e 22 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; dell'identificazione restano editore, rivista, edizione, anno e pagine. Gli altri documenti usati
+> (le voci EdD e i campioni DeJure fuori dal banco) hanno il nome della loro fixture o una descrizione, senza nomi d'autore né titoli;
+> della loro collocazione restano solo il tipo e l'anno (per esempio «la rivista del 2024», «il volume del 1977»).
 
 > Editore: Giuffrè (Francis Lefebvre dal 2017) | Provenienza canale: sito EdD Giuffrè
 > Stato: in costruzione, tre campioni iniziali analizzati con PyMuPDF
@@ -21,9 +21,9 @@ I tre campioni caricati appartengono a **tre profili tecnologici totalmente dive
 
 | Campione | Voce | Anno | Pagine | Tecnologia | Estrazione affidabile |
 |---|---|---|---|---|---|
-| voce del 1997 | [titolo della voce, 3 parole] (dir. proc. pen.) | 1997 (Aggiornamento I) | 28 | PDF nativo Giuffrè | **Sì** |
-| voce del 1964 | [titolo della voce, 2 parole] | 1964 (Vol. XIII) | 27 | Scansione + OCR Adobe Paper Capture | Parziale (rumore OCR) |
-| v31 | (autore non visibile in copertina) | n.d. (Vol. ~XX, basato su pp. 515–549) | 112 | Trascrizione in Google Docs → PDF | Parziale (errori OCR fossilizzati) |
+| voce del 1997 | [titolo della voce, 3 parole] (dir. proc. pen.) | 1997 (volume di Aggiornamento) | 28 | PDF nativo Giuffrè | **Sì** |
+| voce del 1964 | [titolo della voce, 2 parole] | 1964 (volume base) | 27 | Scansione + OCR Adobe Paper Capture | Parziale (rumore OCR) |
+| v31 | (autore non visibile in copertina) | n.d. (volume base, ricavato dai numeri di pagina rimasti nel testo) | 112 | Trascrizione in Google Docs → PDF | Parziale (errori OCR fossilizzati) |
 
 Il file v31 non è prodotto da Giuffrè: è una trascrizione testuale di terza mano. Va trattato come categoria a parte rispetto agli altri due.
 
@@ -83,7 +83,7 @@ Se il sito EdD Giuffrè distribuisce voci di anni e pipeline diverse, ScaboPDF d
 | SimonciniGaramond | 6.5 | 4 | SOMMARIO (testo) | 32 |
 | SimonciniGaramond-Italic | 6.5 | 6 | SOMMARIO (corsivo) | 10 |
 | SimonciniGaramond | 12.0 | 4 | NUMERO PAGINA (footer alternato) | 28 |
-| TimesNewRoman | 12.0 | 4 | FOOTER "Enciclopedia del Diritto - Aggiornamento I - 1997" | 28 |
+| TimesNewRoman | 12.0 | 4 | FOOTER "Enciclopedia del Diritto - Aggiornamento <ROMANO> - 1997" | 28 |
 | Helvetica-Bold | 6.0 | 16 | FOOTER copyright "Copyright Giuffrè ... RIPRODUZIONE RISERVATA" | 28 |
 | SimonciniGaramond | 6.0 | 4 | RUNNING HEADER "[titolo della voce, 6 parole]" | piccolo |
 
@@ -191,7 +191,7 @@ La voce del 1997 ha la struttura semantica **più ricca** di tutti i profili vis
 - 1 image full-page per pagina (la scansione del cartaceo originale)
 - Layer di testo OCR generato da Adobe Paper Capture Plug-in
 - 136 firme tipografiche distinte, tutte Times-Roman/Italic con size frazionari (7.1, 7.2, ..., 9.5) — sintomo classico di baseline detection del motore OCR
-- Footer di pagina conserva `Enciclopedia del Diritto - Volume XIII - 1964` in TimesNewRoman 12pt → questo footer è probabilmente **stato sovrastampato in fase di download** dal sito EdD (come per la voce del 1997), e quindi è l'unico elemento "puro" del PDF; tutto il resto è OCR
+- Footer di pagina conserva `Enciclopedia del Diritto - Volume <ROMANO> - 1964` in TimesNewRoman 12pt → questo footer è probabilmente **stato sovrastampato in fase di download** dal sito EdD (come per la voce del 1997), e quindi è l'unico elemento "puro" del PDF; tutto il resto è OCR
 
 ### 3.2 Qualità OCR
 
@@ -338,7 +338,7 @@ Da decidere con l'utente. Vedi sezione 7.
 
 2. **Range di anni "transitional"**. Tra la voce del 1964 e quella del 1997 ci sono trent'anni di volumi EdD. È plausibile che ci siano profili intermedi (anni '70–'80) con caratteristiche miste. Verificarlo solo se l'utente li userà.
 
-3. **Verificare un'ipotesi**: il footer "Enciclopedia del Diritto - Volume XIII - 1964" con TimesNewRoman 12pt appare identico nelle voci del 1997 e del 1964. Se è davvero lo **stesso footer aggiunto in fase di download** dal sito EdD, è un marker affidabile per identificare la fonte canale e potrebbe essere usato per autenticare il documento.
+3. **Verificare un'ipotesi**: il footer "Enciclopedia del Diritto - Volume <ROMANO> - 1964" con TimesNewRoman 12pt appare identico nelle voci del 1997 e del 1964. Se è davvero lo **stesso footer aggiunto in fase di download** dal sito EdD, è un marker affidabile per identificare la fonte canale e potrebbe essere usato per autenticare il documento.
 
 4. **Decisione utente sui regimi acustici Layout 4**. Sulla voce del 1997 la distribuzione delle note conferma il pattern Dottrina DeJure ma più moderato. La proposta del carryover (A < 100, B 100–500, C > 500) sembra coprire bene anche la voce enciclopedica moderna. Da confermare con l'utente.
 
@@ -422,11 +422,11 @@ Questa fase è analoga al rilevamento penale/civile via banner BD700x300 dei Cod
 
 | Campione | Voce | Anno | Pagine | Producer dichiarato |
 |---|---|---|---|---|
-| voce del 1962 | [titolo della voce, 1 parola] | 1962 (Volume XI) | 4 | `Adobe Acrobat 10.1.16 Paper Capture Plug-in` (creator: PDF24 Creator) |
-| voce del 2025 | [titolo della voce, 3 parole] | 2025 (I Tematici X) | 15 | `PDFsharp 1.31.1789-g` (creator id.) |
-| voce del 2014 | [titolo della voce, 2 parole] | 2014 (Annali VII) | 35 | `PDFsharp 1.31.1789-g` (creator id.) |
+| voce del 1962 | [titolo della voce, 1 parola] | 1962 (volume base) | 4 | `Adobe Acrobat 10.1.16 Paper Capture Plug-in` (creator: PDF24 Creator) |
+| voce del 2025 | [titolo della voce, 3 parole] | 2025 (I Tematici) | 15 | `PDFsharp 1.31.1789-g` (creator id.) |
+| voce del 2014 | [titolo della voce, 2 parole] | 2014 (Annali) | 35 | `PDFsharp 1.31.1789-g` (creator id.) |
 
-Footer dell'ente impresso identicamente in tutti e tre come "Enciclopedia del Diritto - Volume XI - 1962" / "I Tematici X - 2025" / "Annali VII - 2014" — confermato impresso dal sito EdD in fase di download (timbro identico alle voci del 1997 e del 1964 della prima ondata).
+Footer dell'ente impresso identicamente in tutti e tre come "Enciclopedia del Diritto - Volume <ROMANO> - 1962" / "I Tematici <ROMANO> - 2025" / "Annali <ROMANO> - 2014" — confermato impresso dal sito EdD in fase di download (timbro identico alle voci del 1997 e del 1964 della prima ondata).
 
 Nessuno di questi tre file è una trascrizione personale (escluso quindi il rischio del sotto-profilo `personal_transcription` di v31).
 
@@ -445,9 +445,9 @@ Nessuno di questi tre file è una trascrizione personale (escluso quindi il risc
 Questa è una variante strutturale finora **non osservata** in nessun campione precedente (né la voce del 1997 né quella del 1964 erano voci-contenitore). Implica due cose:
 
 1. La pipeline deve riconoscere il **livello di voce-contenitore vs sotto-voce**: alcune voci EdD (specialmente storiche, ma probabilmente anche moderne in casi tematicamente densi tipo "Contratto", "Famiglia") sono in realtà raccolte di saggi distinti, ognuno con autonomia bibliografica (LETTERATURA propria, autore proprio, talvolta anche SOMMARIO proprio).
-2. La pagina-sommario iniziale di una voce-contenitore ha una struttura completamente diversa da una pagina di body: prevalentemente puntini di guida (`. . . . . .`), riferimenti pagine (`p. 562`, `564`, `579-`), markers di sotto-voce in maiuscoletto. È una pagina-indice, non una pagina-saggio.
+2. La pagina-sommario iniziale di una voce-contenitore ha una struttura completamente diversa da una pagina di body: prevalentemente puntini di guida (`. . . . . .`), riferimenti pagine (`p. NNN`, `NNN`, `NNN-`), markers di sotto-voce in maiuscoletto. È una pagina-indice, non una pagina-saggio.
 
-**Contenuto narrativo della sotto-voce**: 4 pagine, di cui la prima è il sommario di livello voce-contenitore, l'ultima è interamente LETTERATURA, il body effettivo è 2 pagine (pp. 562-563). Il body è in **doppia colonna** (top x0 starts: 263 e 55-63, gap centrato). LETTERATURA al 67% del documento (anticipata rispetto al 87% della voce del 1964), per via della brevità del campione.
+**Contenuto narrativo della sotto-voce**: 4 pagine, di cui la prima è il sommario di livello voce-contenitore, l'ultima è interamente LETTERATURA, il body effettivo è 2 pagine. Il body è in **doppia colonna** (top x0 starts: 263 e 55-63, gap centrato). LETTERATURA al 67% del documento (anticipata rispetto al 87% della voce del 1964), per via della brevità del campione.
 
 **Apparato bibliografico**: ricco, denso, principalmente in tedesco, francese, italiano. Conta circa 50 referenze per 1 sotto-voce di 2 pagine effettive di body = densità bibliografica caratteristica della Pandettistica e del diritto romano accademico anni '60.
 
@@ -499,7 +499,7 @@ Nessun riferimento di nota inline `(N)` nel body (zero occorrenze): le citazioni
 - **417 riferimenti `(N)` totali**, di cui 219 nel body
 - 126 note individuali estratte: lunghezza min 7, **max 1571** (note molto lunghe, simili a quelle della voce del 1997), media 258, mediana 169. 69% > 100 char, **16% > 500 char**, 1% > 1500 char
 - LETTERATURA al 96,1%, FONTI al 95,7% (presenti entrambe come sezioni distinte in fondo)
-- Cross-references intra-EdD: 0 esplicite (la voce del 2014 è negli Annali VII, prima della collana Tematici 2021; non usa ancora il pattern `v. VOCE, anno`)
+- Cross-references intra-EdD: 0 esplicite (la voce del 2014 è negli Annali, prima della collana Tematici 2021; non usa ancora il pattern `v. VOCE, anno`)
 
 **Caratteristica della voce lunga**: la distribuzione delle note della voce del 2014 è **bimodale**: molte note brevi (mediana 169) ma una coda di note ultra-lunghe (max 1571, una nota >1500 char). È il pattern dei saggi enciclopedici "ricchi", dove l'autore approfondisce alcuni snodi argomentativi attraverso note saggio. Il regime acustico C (>500 caratteri) si applica al 16% delle note, valore intermedio tra la voce del 1997 (24%) e quella del 2025 (12%). Il regime D (>1500) è marginale (1%) ma presente: la pipeline deve gestirlo.
 
@@ -507,14 +507,14 @@ Nessun riferimento di nota inline `(N)` nel body (zero occorrenze): le citazioni
 
 | Campione | Anno | Pp | Producer | Firme | Note ind. | Mediana note | %>500 | %>1500 |
 |---|---|---|---|---|---|---|---|---|
-| Aggiornamento I | 1997 | 28 | (vuoto) | 18 | 110 | 295 | 24% | 2% |
-| Annali VII | 2014 | 35 | PDFsharp | 17 | 126 | 169 | 16% | 1% |
-| I Tematici X | 2025 | 15 | PDFsharp | 13 | 48 | 217 | 12% | 0% |
+| Aggiornamento | 1997 | 28 | (vuoto) | 18 | 110 | 295 | 24% | 2% |
+| Annali | 2014 | 35 | PDFsharp | 17 | 126 | 169 | 16% | 1% |
+| I Tematici | 2025 | 15 | PDFsharp | 13 | 48 | 217 | 12% | 0% |
 
 **Constatazioni**:
 
 1. **Il sistema tipografico SimonciniGaramond 9.0/7.5/5.0/bold-9.0 è stabile dal 1997 al 2025** — 28 anni di continuità tipografica. La firma `(SimonciniGaramond, 9.0, flags 4)` è un identificatore quasi infallibile per `enciclopedia_moderna`.
-2. **Il producer PDF cambia tra la voce del 1997 (vuoto, presumibilmente DTP InDesign con esportazione diretta) e i Tematici/Annali 2014-2025 (PDFsharp 1.31.1789-g)**. Il salto produttore corrisponde probabilmente alla riorganizzazione della pipeline editoriale Giuffrè per la collana Tematici, ma i Tematici 2014 (gli Annali VII della voce del 2014) usano già PDFsharp prima del lancio ufficiale dei Tematici nel 2021. Quindi PDFsharp è già in uso per gli Annali, e poi continua per i Tematici.
+2. **Il producer PDF cambia tra la voce del 1997 (vuoto, presumibilmente DTP InDesign con esportazione diretta) e i Tematici/Annali 2014-2025 (PDFsharp 1.31.1789-g)**. Il salto produttore corrisponde probabilmente alla riorganizzazione della pipeline editoriale Giuffrè per la collana Tematici, ma i Tematici 2014 (gli Annali della voce del 2014) usano già PDFsharp prima del lancio ufficiale dei Tematici nel 2021. Quindi PDFsharp è già in uso per gli Annali, e poi continua per i Tematici.
 3. **La struttura geometrica (doppia colonna, body 9pt + note 7.5pt sotto, footer ente in TimesNewRoman 12pt, header con titolo voce alternato sx/dx) è invariata dal 1997 al 2025**. La pipeline può quindi assumere questi parametri come stabili per tutto il sotto-profilo.
 4. **La distribuzione delle lunghezze note varia per autore/argomento, non per epoca**. La voce penalistica del 1997 e quella civilistica del 2014 hanno entrambe note molto lunghe e ricche; quella commercialistica/contrattualistica del 2025, voce concisa, ha note brevi. La pipeline non può prevedere a priori il regime acustico dominante: deve calcolarlo sul singolo documento dopo l'estrazione delle note.
 
@@ -528,7 +528,7 @@ Il campione del 1962 ha rivelato la prima istanza di **voce-contenitore con sott
 
 **Conseguenze per ScaboPDF**:
 
-1. La fase di profilazione preliminare (vedi § 9) deve riconoscere se un PDF è una voce intera, una sotto-voce, o un estratto di voce-contenitore. Il marker tipico è la **pagina-sommario iniziale con puntini di guida e numeri di pagina** (`I. - [NOME DELLA VOCE] (DIRITTO ROMANO) . . . . p. 562`). Se questa pagina è presente come prima pagina e **i numeri di pagina indicati nel sommario non sono contigui al primo numero di pagina effettivo del body**, è probabile che il PDF contenga solo una sottoselezione delle sotto-voci (caso della voce del 1962: il sommario dichiara pp. 562, 564, 575, 579, 587, 593, 595 ma il PDF caricato finisce a pagina 564 — dunque contiene solo la sotto-voce I).
+1. La fase di profilazione preliminare (vedi § 9) deve riconoscere se un PDF è una voce intera, una sotto-voce, o un estratto di voce-contenitore. Il marker tipico è la **pagina-sommario iniziale con puntini di guida e numeri di pagina** (`I. - [NOME DELLA VOCE] (DIRITTO ROMANO) . . . . p. NNN`). Se questa pagina è presente come prima pagina e **i numeri di pagina indicati nel sommario non sono contigui al primo numero di pagina effettivo del body**, è probabile che il PDF contenga solo una sottoselezione delle sotto-voci (caso della voce del 1962: il sommario dichiara sette pagine d'inizio, sparse su 34 pagine, ma il PDF caricato finisce alla seconda di quelle — dunque contiene solo la sotto-voce I).
 2. Il modello di output deve poter rappresentare la **gerarchia voce → sotto-voce → paragrafi numerati** quando applicabile, oppure semplicemente paragrafi numerati per le voci-saggio non gerarchiche (le voci del 2025, del 2014, del 1997 e del 1964).
 3. È prevedibile che le voci dei volumi tematici recenti su tematiche tradizionali (Famiglia 2021, Contratto 2021, Società 2025) **non siano voci-contenitore** ma voci-saggio singole, perché i Tematici lavorano già con un livello di scomposizione tematica fine (49 voci per Società, 69 voci per Singoli Contratti, ecc.). Il pattern voce-contenitore è probabilmente residuale dei volumi base (1958-1995) per concetti larghi e polisemici come quello della voce del 1962, che oggi i Tematici frammenterebbero in voci separate. Da verificare con un secondo campione storico tematicamente largo.
 
@@ -556,7 +556,7 @@ Due nuovi campioni dell'EdD storica caricati per chiudere le lacune 1 (secondo v
 
 ### 11.1 La voce del 1977 — diagnosi tecnologica
 
-**File**: [nome del file d'origine, col titolo della voce], 18 pp, 6.5 MB. Sotto-voce "II. Diritto privato: a) [titolo della sotto-voce, 5 parole]" di [autore della sotto-voce], in una voce-contenitore del Vol. XXVII 1977. Numeri di pagina EdD: 932-949.
+**File**: [nome del file d'origine, col titolo della voce], 18 pp, 6.5 MB. Sotto-voce "II. Diritto privato: a) [titolo della sotto-voce, 5 parole]" di [autore della sotto-voce], in una voce-contenitore di un volume base del 1977. Numeri di pagina EdD: continui su tutte le 18 pagine.
 
 - PDF 1.7, **Producer "Acrobat 11.0.23 Paper Capture Plug-in"**, Creator "PDF24 Creator", Author/Title vuoti
 - Created 2019-10-09, Modified 2021-01-19 (la scansione è recente, il documento originale è del 1977)
@@ -588,9 +588,9 @@ Due nuovi campioni dell'EdD storica caricati per chiudere le lacune 1 (secondo v
 
 **Cross-references intra-EdD**: 14 voci richiamate distinte con pattern `v. NOMEVOCE` (es. [17 rinvii in elenco, nome della voce in maiuscolo: 4 di 1 parola, 8 di 2, 3 di 3, 2 di 4; in due casi il nome è seguito da due punti e da una specificazione in minuscolo di 2 parole, `v. NOMEVOCE: [specificazione di 2 parole]`]). **Pattern senza anno**, intermedio fra la voce del 1964 (zero cross-references) e Tematici post-2021 (`v. VOCE, anno`). Conferma che il pattern `v. VOCE` è stabile dagli anni '60 al 2014; l'aggiunta dell'anno è introduzione recente del 2021+.
 
-**Footer ente**: `Enciclopedia del Diritto - Volume XXVII - 1977` su tutte le 18 pagine, riga sotto il numero di pagina, in font ridotto. Pattern uniforme: come nelle voci del 1964 e del 1962.
+**Footer ente**: `Enciclopedia del Diritto - Volume <ROMANO> - 1977` su tutte le 18 pagine, riga sotto il numero di pagina, in font ridotto. Pattern uniforme: come nelle voci del 1964 e del 1962.
 
-**Conclusione sulla voce del 1977**: è una **sotto-voce** di voce-contenitore moderna (Vol. XXVII 1977), strutturalmente analoga alla voce del 1962 ma di un'epoca successiva e con cross-references intra-EdD che in quella mancano. Profilo strutturale:
+**Conclusione sulla voce del 1977**: è una **sotto-voce** di voce-contenitore moderna (volume base del 1977), strutturalmente analoga alla voce del 1962 ma di un'epoca successiva e con cross-references intra-EdD che in quella mancano. Profilo strutturale:
 
 | Caratteristica | Voce del 1977 |
 |---|---|
@@ -599,13 +599,13 @@ Due nuovi campioni dell'EdD storica caricati per chiudere le lacune 1 (secondo v
 | Note | 62, mediana 145 char, max 889 |
 | LETTERATURA finale | presente (con OCR rovinato sul titolo) |
 | Cross-ref intra-EdD | 14+ voci, pattern `v. NOMEVOCE` senza anno |
-| Footer ente | uniforme, "Enciclopedia del Diritto - Volume XXVII - 1977" |
+| Footer ente | uniforme, "Enciclopedia del Diritto - Volume <ROMANO> - 1977" |
 
 ### 11.3 La voce del 1966 — analisi consolidata
 
 > Aggiornamento maggio 2026 — il PDF è stato ricaricato e rianalizzato con PyMuPDF in sessione: i numeri qui sotto sono ora **misurati direttamente**, non più provvisori. Le differenze rispetto alla prima analisi pre-autocompact sono indicate dove rilevanti.
 
-**File**: [nome del file d'origine, col titolo della voce], 66 pp, 9.2 MB. Sotto-voce "c) [TITOLO DELLA SOTTO-VOCE, 1 PAROLA] ([una legge del 1865])" di [autore della sotto-voce], in una voce-contenitore del Vol. XV 1966. Numeri pagina EdD: 834-899.
+**File**: [nome del file d'origine, col titolo della voce], 66 pp, 9.2 MB. Sotto-voce "c) [TITOLO DELLA SOTTO-VOCE, 1 PAROLA] ([una legge del 1865])" di [autore della sotto-voce], in una voce-contenitore di un volume base del 1966. Numeri pagina EdD: continui su tutte le 66 pagine.
 
 **Diagnosi tecnologica**:
 - PDF 1.7, **Producer "Acrobat 11.0.23 Paper Capture Plug-in"**, Creator "RICOH Pro 8200S" (scanner), Created 2019-11-08, Modified 2020-07-29
@@ -623,9 +623,9 @@ Due nuovi campioni dell'EdD storica caricati per chiudere le lacune 1 (secondo v
 - **FONTI** ed **LETTERATURA** entrambe presenti a fine documento, separate (offset 99.2% e 99.3%). Pattern di chiusura: `BODY → firma autore → FONTI → LETTERATURA`. Questo è il pattern voce-saggio storica con apparato bibliografico esplicito e diviso in due sezioni autonome.
 - **Firma autore rilevata**: nome e cognome dell'autore, in posizione di chiusura, prima dell'apparato bibliografico.
 - **Cross-references intra-EdD**: **4 voci distinte richiamate, 8 occorrenze totali** (`v. [NOMEVOCE DI 4 PAROLE]` con 6 occorrenze in vari modi spezzati dall'OCR — la voce è la stessa, la rottura è artefatto OCR; `v. [NOMEVOCE DI 1 PAROLA]` 1; `v. [NOMEVOCE DI 3 PAROLE]` 1; `v. [NOMEVOCE DI 1 PAROLA]` 1, OCR-spezzata a metà parola `[6 lettere]-/[5 lettere]`). Pattern `v. NOMEVOCE` senza anno, identico alla voce del 1977. **Correzione rispetto al provvisorio**: nella sessione precedente erano stati contati "8 voci distinte" perché le rotture OCR della prima voce (quella di 4 parole) in più forme erano state contate come voci diverse — il numero corretto di voci distinte è 4.
-- Footer ente: `Enciclopedia del Diritto - Volume XV - 1966` su tutte 66/66 pagine, uniformemente.
+- Footer ente: `Enciclopedia del Diritto - Volume <ROMANO> - 1966` su tutte 66/66 pagine, uniformemente.
 
-**Conclusione sulla voce del 1966**: è una **sotto-voce LUNGA** (66 pp, 96 §§ in 5 sezioni interne, 108 numeri di nota, 154 note individuali estratte) di voce-contenitore degli anni '60. Per studiare le **transizioni inter-sotto-voce** (numerazione paragrafi che riparte? sommari interni separati per ogni sotto-voce? salti di pagina tra autori?) servirebbero le altre sotto-voci a/b/d/e che non sono nel PDF. Aspettativa: la voce-contenitore intera Vol. XV 1966 ha numerazione di paragrafi che riparte da 1 per ogni sotto-voce (quella analizzata ha §§ 1-96 propri, partendo da 1).
+**Conclusione sulla voce del 1966**: è una **sotto-voce LUNGA** (66 pp, 96 §§ in 5 sezioni interne, 108 numeri di nota, 154 note individuali estratte) di voce-contenitore degli anni '60. Per studiare le **transizioni inter-sotto-voce** (numerazione paragrafi che riparte? sommari interni separati per ogni sotto-voce? salti di pagina tra autori?) servirebbero le altre sotto-voci a/b/d/e che non sono nel PDF. Aspettativa: la voce-contenitore intera del 1966 ha numerazione di paragrafi che riparte da 1 per ogni sotto-voce (quella analizzata ha §§ 1-96 propri, partendo da 1).
 
 | Caratteristica | Voce del 1966 |
 |---|---|
@@ -692,7 +692,7 @@ I cinque campioni storici disponibili (voce del 1962, voce del 1966, voce del 19
 **Stato lacune** (aggiornato maggio 2026 dopo verifica utente sul sito EdD):
 | Lacuna | Stato | Note |
 |---|---|---|
-| 1: secondo voce-saggio singola storica | ⚠️ parzialmente chiusa | La voce del 1977 è sotto-voce, non voce-saggio; aggiunta variante C anni '70. Famiglia 16 pp e una voce di 11 pp con lo stesso titolo della voce del 1985 (entrate da alfabetico) sono candidate da verificare. |
+| 1: secondo voce-saggio singola storica | ⚠️ parzialmente chiusa | La voce del 1977 è sotto-voce, non voce-saggio; aggiunta variante C anni '70. Una voce di 16 pp su un altro tema e una di 11 pp con lo stesso titolo della voce del 1985 (entrate da alfabetico) sono candidate da verificare. |
 | 2: voce-contenitore intera | ❌ **chiusa per impossibilità tecnica** | Il sito EdD permette di consultare la voce intera a video ma **non di esportarla in PDF**: l'export è disponibile solo a livello di sotto-voce singola. La pipeline ScaboPDF non vedrà mai una voce-contenitore intera come singolo PDF di input. Vedi § 11.7 per la conseguenza architetturale. |
 | 3: voce di Aggiornamento V/VI o Annali pre-2014 | ❌ aperta | Per localizzare salto producer (vuoto)→PDFsharp. Volumi target: Aggiornamento V (1995-2001), VI (2001-2002), Annali I (2007), II (2008), III (2009). |
 
@@ -732,7 +732,7 @@ Il regime D è **necessario** per gestire correttamente la voce del 1966 (6.5% d
 - L'utente che vuole leggere una voce-contenitore intera dovrà caricare le sotto-voci una per una come documenti separati. ScaboPDF può eventualmente offrire una funzione di "raggruppamento" a livello di interfaccia (carica le 4-5 sotto-voci della voce del 1966 e l'app le presenta come un raccoglitore navigabile), ma a livello di pipeline di estrazione ogni sotto-voce è un documento autonomo.
 
 **Distinzione operativa scoperta sul sito EdD** (utile per documentare il comportamento all'utente finale):
-- Ingresso da **elenco alfabetico** restituisce una voce-saggio singola (es. Famiglia 16 pp e una voce di 11 pp con lo stesso titolo della voce del 1985).
+- Ingresso da **elenco alfabetico** restituisce una voce-saggio singola (es. una voce di 16 pp su un altro tema e una di 11 pp con lo stesso titolo della voce del 1985).
 - Ingresso da **risultato di ricerca specifica** può restituire sotto-voci o voci diverse della stessa parola-chiave (es. la ricerca del nome della voce e della sotto-voce → la sotto-voce c) del 1966, 66 pp).
 - L'utente che vuole una voce-contenitore intera dovrà identificare e scaricare separatamente ciascuna sotto-voce dalla ricerca specifica.
 
@@ -741,9 +741,9 @@ Questa decisione semplifica la modellazione JSON: lo schema del `document` non d
 
 ---
 
-## 12. Quarta ondata — le voci del 1998 (Aggiornamento II), del 2022 (Tematici IV) e del 1985 (Vol. XXXIV)
+## 12. Quarta ondata — le voci del 1998 (Aggiornamento), del 2022 (Tematici) e del 1985 (volume base)
 
-> Sessione maggio 2026. Tre PDF caricati e analizzati direttamente con PyMuPDF in chat. La sessione era stata aperta con l'obiettivo prioritario di chiudere la **lacuna 3** (un volume Aggiornamenti V/VI 2001-2002 o Annali I-III 2007-2009 per localizzare il salto producer da `(vuoto)` a `PDFsharp`). L'utente ha caricato un Aggiornamento II (1998), che è temporalmente ancora più indietro di quanto richiesto e dunque copre il periodo 1997-2014 dal lato sinistro. Risultato: la lacuna 3 si rivela **mal posta** e il quadro del producer va riformulato completamente. Inoltre la quarta ondata aggiunge un Tematico recente con tema giuridico largo (la voce del 2022) e un volume base molto tardo (la voce del 1985, Vol. XXXIV) che sposta in avanti il limite cronologico di `enciclopedia_storica`.
+> Sessione maggio 2026. Tre PDF caricati e analizzati direttamente con PyMuPDF in chat. La sessione era stata aperta con l'obiettivo prioritario di chiudere la **lacuna 3** (un volume Aggiornamenti V/VI 2001-2002 o Annali I-III 2007-2009 per localizzare il salto producer da `(vuoto)` a `PDFsharp`). L'utente ha caricato un Aggiornamento del 1998, che è temporalmente ancora più indietro di quanto richiesto e dunque copre il periodo 1997-2014 dal lato sinistro. Risultato: la lacuna 3 si rivela **mal posta** e il quadro del producer va riformulato completamente. Inoltre la quarta ondata aggiunge un Tematico recente con tema giuridico largo (la voce del 2022) e un volume base molto tardo (la voce del 1985) che sposta in avanti il limite cronologico di `enciclopedia_storica`.
 
 ### 12.1 Riformulazione del problema dei producer
 
@@ -753,14 +753,14 @@ Le tre pipeline di esportazione del sito EdD oggi note:
 
 | Pipeline | Producer | Tipologia volumi | Esempi |
 |---|---|---|---|
-| **Native rilavorate** | `PDFlib+PDI 9.x (Win64)` con creator `Adobe Acrobat Pro` | Aggiornamenti (1989-2003) | voce del 1998 (Agg. II) |
-| **Native dirette** | `PDFsharp 1.31.1789-g` (creator `PDFsharp` o vuoto) | Annali (2007-2014) e Tematici (2021+) | voci del 2014 (Annali VII), del 2025 (Tematici X) e del 2022 (Tematici IV) |
-| **OCR scansione** | `Acrobat 11.0.23 Paper Capture Plug-in` | Volumi base storici (1958-1985) e prime ristampe | voci del 1962 (Vol. XI), del 1964 (Vol. XIII), del 1966 (Vol. XV), del 1977 (Vol. XXVII) e del 1985 (Vol. XXXIV) |
+| **Native rilavorate** | `PDFlib+PDI 9.x (Win64)` con creator `Adobe Acrobat Pro` | Aggiornamenti (1989-2003) | voce del 1998 |
+| **Native dirette** | `PDFsharp 1.31.1789-g` (creator `PDFsharp` o vuoto) | Annali (2007-2014) e Tematici (2021+) | voci del 2014 (Annali), del 2025 e del 2022 (Tematici) |
+| **OCR scansione** | `Acrobat 11.0.23 Paper Capture Plug-in` | Volumi base storici (1958-1985) e prime ristampe | voci del 1962, del 1964, del 1966, del 1977 e del 1985 |
 
 Casi particolari:
-- **La voce del 1997 (Aggiornamento I)** è l'unico caso noto con producer `(vuoto)` e creator `(vuoto)`. Probabilmente è stato esportato da una pipeline ancora più anteriore o con metadati cancellati. Non si applica più la lettura "DTP InDesign con esportazione diretta" (sez. 10.5 punto 2): è un caso speciale dell'unico Aggiornamento ottenuto fino ad ora dall'utente con producer mancante. Per chiudere completamente il problema servirebbero altri Aggiornamenti I-V (1989-2001) per verificare se il producer `PDFlib+PDI` copre stabilmente tutti gli Aggiornamenti dal II in poi o se invece il caso "vuoto" è ricorrente.
+- **La voce del 1997 (Aggiornamento)** è l'unico caso noto con producer `(vuoto)` e creator `(vuoto)`. Probabilmente è stato esportato da una pipeline ancora più anteriore o con metadati cancellati. Non si applica più la lettura "DTP InDesign con esportazione diretta" (sez. 10.5 punto 2): è un caso speciale dell'unico Aggiornamento ottenuto fino ad ora dall'utente con producer mancante. Per chiudere completamente il problema servirebbero altri Aggiornamenti (1989-2001) per verificare se il producer `PDFlib+PDI` copre stabilmente tutti gli Aggiornamenti dal 1998 in poi o se invece il caso "vuoto" è ricorrente.
 
-**La lacuna 3 originaria è chiusa per riformulazione**: non c'è un "salto produttore storico-editoriale" da localizzare nei volumi 2001-2009, perché il producer non riflette quella storia. Viene aperta in sostituzione una nuova **lacuna 4 minore**: verificare se altri Aggiornamenti (I, III, IV, V, VI) hanno producer `PDFlib+PDI` come la voce del 1998 o `(vuoto)` come quella del 1997. Questa lacuna è di scarsa rilevanza pratica per ScaboPDF: la firma diagnostica del sotto-profilo `enciclopedia_moderna` resta robustamente identificabile dal sistema tipografico SimonciniGaramond 9.0/7.5/5.0 + bold-9.0 + footer ente in TimesNewRoman 12.0pt, indipendentemente dal producer.
+**La lacuna 3 originaria è chiusa per riformulazione**: non c'è un "salto produttore storico-editoriale" da localizzare nei volumi 2001-2009, perché il producer non riflette quella storia. Viene aperta in sostituzione una nuova **lacuna 4 minore**: verificare se gli altri Aggiornamenti hanno producer `PDFlib+PDI` come la voce del 1998 o `(vuoto)` come quella del 1997. Questa lacuna è di scarsa rilevanza pratica per ScaboPDF: la firma diagnostica del sotto-profilo `enciclopedia_moderna` resta robustamente identificabile dal sistema tipografico SimonciniGaramond 9.0/7.5/5.0 + bold-9.0 + footer ente in TimesNewRoman 12.0pt, indipendentemente dal producer.
 
 **Conseguenza per la fase di profilazione preliminare** (vedi § 9.3): il producer **non** è da solo affidabile per scegliere il sotto-profilo. La firma robusta è la combinazione di:
 1. Sistema tipografico (SimonciniGaramond → moderna; Times-Roman OCR → storica; ArialMT 1-firma → personal_transcription)
@@ -770,7 +770,7 @@ Casi particolari:
 
 Il producer è **corroborante** ma non determinante.
 
-### 12.2 La voce del 1998 (Aggiornamento II) — diagnosi e analisi
+### 12.2 La voce del 1998 (Aggiornamento) — diagnosi e analisi
 
 **File**: [nome del file d'origine, col titolo della voce], 17 pp, 0,95 MB.
 
@@ -792,12 +792,12 @@ Il producer è **corroborante** ma non determinante.
 - **57 note individuali estratte** (48 con marker `(N)` + 9 continuazioni cross-page)
 - Lunghezze note: min 27, max **2.474**, media 395, mediana 266 caratteri. Distribuzione: A<100 24.6%, B 100-500 43.9%, C 500-1500 29.8%, **D ≥ 1500 1.8% (1 nota)** — profilo simile alla voce del 1997 (24% C, 2% D).
 - FONTI a 93,9%, LETTERATURA a 95,7% — entrambe presenti come sezioni esplicite finali (pattern voce-saggio moderna con apparato bibliografico ricco articolato in due sezioni)
-- Cross-references intra-EdD: 14 occorrenze, 12 voci distinte, pattern `v. NOMEVOCE` **senza anno** (es. `v. [NOMEVOCE DI 2 PAROLE]` 3×, `v. [NOMEVOCE DI 2 PAROLE]`, `v. [NOMEVOCE DI 3 PAROLE]`, `v. [NOMEVOCE DI 3 PAROLE]`). Alcune sono auto-rinvii con qualificazione `In questa Enciclopedia` o `In questo Aggiornamento II`.
-- Footer ente: `Enciclopedia del Diritto - Aggiornamento II - 1998` su tutte 17/17 pagine, uniformemente.
+- Cross-references intra-EdD: 14 occorrenze, 12 voci distinte, pattern `v. NOMEVOCE` **senza anno** (es. `v. [NOMEVOCE DI 2 PAROLE]` 3×, `v. [NOMEVOCE DI 2 PAROLE]`, `v. [NOMEVOCE DI 3 PAROLE]`, `v. [NOMEVOCE DI 3 PAROLE]`). Alcune sono auto-rinvii con qualificazione `In questa Enciclopedia` o `In questo Aggiornamento <ROMANO>`.
+- Footer ente: `Enciclopedia del Diritto - Aggiornamento <ROMANO> - 1998` su tutte 17/17 pagine, uniformemente.
 
 **Conferma profilo `enciclopedia_moderna`**: la voce del 1998 è una voce-saggio singola monografica (firma dell'autrice in chiusura) di un Aggiornamento, strutturalmente analoga alla voce del 1997. La distribuzione dei regimi acustici somiglia a quella della voce del 1997 (basso A, B alta, C ~30%, D marginale).
 
-### 12.3 La voce del 2022 (Tematici IV) — diagnosi e analisi
+### 12.3 La voce del 2022 (Tematici) — diagnosi e analisi
 
 **File**: [nome del file d'origine, col titolo della voce], 25 pp, 0,99 MB.
 
@@ -820,7 +820,7 @@ Il producer è **corroborante** ma non determinante.
 - Lunghezze note: min 16, max **2.465**, media 567, **mediana 392** caratteri. Distribuzione: A<100 18,3%, B 100-500 42,1%, **C 500-1500 34,1%**, **D ≥ 1500 5,6% (7 note)** — profilo decisamente denso, paragonabile alla voce del 1966 (19% C, 6,5% D) e alla Dottrina DeJure più ricca. La mediana 392 è la più alta tra tutti i campioni `enciclopedia_moderna` analizzati finora.
 - FONTI a 96,9%, LETTERATURA a 97,5%, entrambe esplicite
 - **Cross-references intra-EdD: ZERO** sia nella forma `v. VOCE` sia `v. VOCE, anno`. Scoperta importante che modifica una conclusione precedente (sez. 10.5 punto 4 e 11.4): il pattern `v. VOCE, anno` non è caratteristica costitutiva dei Tematici, è opzionale e dipende da autore/argomento. Una voce dei Tematici può legittimamente non avere alcuna cross-reference intra-EdD.
-- Footer ente: `Enciclopedia del Diritto - I Tematici IV - 2022` su tutte 25/25 pagine.
+- Footer ente: `Enciclopedia del Diritto - I Tematici <ROMANO> - 2022` su tutte 25/25 pagine.
 
 **Implicazioni operative**:
 
@@ -830,7 +830,7 @@ Il producer è **corroborante** ma non determinante.
 
 3. La voce è una **voce-saggio singola monografica** (firma dell'autore in chiusura), non una sotto-voce di voce-contenitore. Conferma che i Tematici post-2021 lavorano per voci-saggio singole, non per voci-contenitore (in linea con l'ipotesi di sez. 10.6 punto 3).
 
-### 12.4 La voce del 1985 (Volume XXXIV) — diagnosi e analisi
+### 12.4 La voce del 1985 (volume base) — diagnosi e analisi
 
 **File**: [nome del file d'origine, col titolo della voce], 16 pp, 6,6 MB.
 
@@ -849,18 +849,18 @@ Il PDF si apre con il **sommario di voce-contenitore** (il nome della voce come 
 ```
 [NOME DELLA VOCE]
 I. - [NOME DELLA VOCE] (IN GENERALE):
-  a) Diritto romano . . . . . . p. 452
-  b) [titolo di 2 parole] . . . . p. 467
-  c) [titolo di 2 parole] . . . . . p. 491
-  d) [titolo di 2 parole] . . . . . . p. 520
-  e) [titolo di 2 parole] . . . . . p. 534
-II. - [NOME DELLA VOCE] [specificazione di 2 parole] . . . p. 539
-III. - [NOME DELLA VOCE] [specificazione di 2 parole] . . . . p. 550
+  a) Diritto romano . . . . . . p. N
+  b) [titolo di 2 parole] . . . . p. N+15
+  c) [titolo di 2 parole] . . . . . p. N+39
+  d) [titolo di 2 parole] . . . . . . p. N+68
+  e) [titolo di 2 parole] . . . . . p. N+82
+II. - [NOME DELLA VOCE] [specificazione di 2 parole] . . . p. N+87
+III. - [NOME DELLA VOCE] [specificazione di 2 parole] . . . . p. N+98
 ```
 
-I numeri di pagina indicati nel sommario coprono pp. 452-550 (= 98 pp totali della voce-contenitore intera). Il PDF caricato ha 16 pp, copre pp. 452-467, **contiene solo la sotto-voce a) Diritto romano**. Pattern identico alla voce del 1962 e alla sotto-voce c) del 1966.
+I numeri di pagina indicati nel sommario (qui scritti come scarti dal primo, N) coprono 98 pp totali della voce-contenitore intera. Il PDF caricato ha 16 pp, copre le pagine da N a N+15, **contiene solo la sotto-voce a) Diritto romano**. Pattern identico alla voce del 1962 e alla sotto-voce c) del 1966.
 
-**Implicazione cruciale**: la **voce-contenitore con sotto-voci eterogenee** non è un fenomeno residuale anni '60-'70 come ipotizzato in sez. 10.6 punto 3 e 11.5. Sopravvive **almeno fino al 1985** (Vol. XXXIV) per concetti larghi e polisemici come quello della voce del 1985, che si articolano per discipline (romano/intermedio/privato/penale/canonico) e sotto-temi (di diritti, di stato). Questo sposta in avanti di 8 anni il limite cronologico noto della struttura voce-contenitore in `enciclopedia_storica`.
+**Implicazione cruciale**: la **voce-contenitore con sotto-voci eterogenee** non è un fenomeno residuale anni '60-'70 come ipotizzato in sez. 10.6 punto 3 e 11.5. Sopravvive **almeno fino al 1985** per concetti larghi e polisemici come quello della voce del 1985, che si articolano per discipline (romano/intermedio/privato/penale/canonico) e sotto-temi (di diritti, di stato). Questo sposta in avanti di 8 anni il limite cronologico noto della struttura voce-contenitore in `enciclopedia_storica`.
 
 **Struttura testuale della sotto-voce**:
 - 12 paragrafi numerati propri della sotto-voce (§§ 1-12, range coerente con sommario interno alla sotto-voce)
@@ -868,7 +868,7 @@ I numeri di pagina indicati nel sommario coprono pp. 452-550 (= 98 pp totali del
 - **LETTERATURA esplicita finale** (rilevata con pattern tollerante, OCR rovinato il titolo con varianti grafiche)
 - **FONTI assente** come sezione separata
 - **Cross-references**: solo 1 (`v. [NOMEVOCE DI 1 PAROLA]`) — densità bassissima, coerente con sotto-voce di diritto romano focalizzata
-- Footer ente: `Enciclopedia del Diritto - Volume XXXIV - 1985` su tutte 16/16 pagine
+- Footer ente: `Enciclopedia del Diritto - Volume <ROMANO> - 1985` su tutte 16/16 pagine
 
 **Conferma definitiva variante B `enciclopedia_storica`** (sotto-voce di voce-contenitore anni '60-'80) con limite cronologico esteso al 1985.
 
@@ -876,11 +876,11 @@ I numeri di pagina indicati nel sommario coprono pp. 452-550 (= 98 pp totali del
 
 | Campione | Anno | Pp | Producer | Firme | Note ind. | Mediana | %>500 | %>1500 | Profilo |
 |---|---|---|---|---|---|---|---|---|---|
-| Voce del 1998 | 1998 | 17 | PDFlib+PDI | 17 | 57 | 266 | 31.6% | 1.8% | moderna, voce-saggio singola, Aggiornamento II |
-| Voce del 2022 | 2022 | 25 | PDFsharp | 13 | 126 | 392 | **39.7%** | **5.6%** | moderna, voce-saggio singola, Tematici IV |
-| Voce del 1985 | 1985 | 16 | Acrobat OCR | 228 | n/a (no note inline) | n/a | n/a | n/a | storica, sotto-voce variante B, Vol XXXIV |
+| Voce del 1998 | 1998 | 17 | PDFlib+PDI | 17 | 57 | 266 | 31.6% | 1.8% | moderna, voce-saggio singola, Aggiornamento |
+| Voce del 2022 | 2022 | 25 | PDFsharp | 13 | 126 | 392 | **39.7%** | **5.6%** | moderna, voce-saggio singola, Tematici |
+| Voce del 1985 | 1985 | 16 | Acrobat OCR | 228 | n/a (no note inline) | n/a | n/a | n/a | storica, sotto-voce variante B, volume base |
 
-**Aggiornamento tassonomia `enciclopedia_storica`** (sostituisce 11.4): la variante B (sotto-voce di voce-contenitore anni '60-'70) è ora **anni '60-'80**. Il limite cronologico inferiore di `enciclopedia_storica` è **1985** confermato. Il limite superiore di `enciclopedia_moderna` è **1997** (la voce del 1997, Aggiornamento I). Gap residuo 1986-1996 (11 anni) non coperto da campioni: la transizione da pipeline OCR scansione a pipeline nativa SimonciniGaramond avviene presumibilmente con il passaggio dai Volumi base agli Aggiornamenti, intorno al 1989 (anno di inizio degli Aggiornamenti). Il volume base XLVI 1993 dovrebbe essere ancora `enciclopedia_storica` OCR; il volume Aggiornamento I 1997 è già `enciclopedia_moderna`. Lacuna minore aperta: cercare un Volume base post-1985 (XXXV-XLVI, 1986-1995) per chiudere il limite superiore di `enciclopedia_storica`.
+**Aggiornamento tassonomia `enciclopedia_storica`** (sostituisce 11.4): la variante B (sotto-voce di voce-contenitore anni '60-'70) è ora **anni '60-'80**. Il limite cronologico inferiore di `enciclopedia_storica` è **1985** confermato. Il limite superiore di `enciclopedia_moderna` è **1997** (la voce del 1997, un Aggiornamento). Gap residuo 1986-1996 (11 anni) non coperto da campioni: la transizione da pipeline OCR scansione a pipeline nativa SimonciniGaramond avviene presumibilmente con il passaggio dai Volumi base agli Aggiornamenti, intorno al 1989 (anno di inizio degli Aggiornamenti). Il volume base XLVI 1993 dovrebbe essere ancora `enciclopedia_storica` OCR; il volume di Aggiornamento del 1997 è già `enciclopedia_moderna`. Lacuna minore aperta: cercare un Volume base post-1985 (XXXV-XLVI, 1986-1995) per chiudere il limite superiore di `enciclopedia_storica`.
 
 **Tre evidenze cruciali della quarta ondata**:
 
@@ -899,14 +899,14 @@ Nuova feature documentata dalle voci del 1998 e del 2022 (presumibilmente presen
 - Esempio della voce del 2022: `A` 35.9pt + newline + `[TITOLO DELLA VOCE, 6 PAROLE IN MAIUSCOLO]`.
 - Pattern di rilevamento: span size > 30 contenente una sola lettera maiuscola in posizione di prima cella significativa di pagina 1.
 - Classificazione semantica: `HEADING_LETTER_INITIAL` (un nuovo tag) o assorbibile in `HEADING_1` come decorazione tipografica del titolo voce. Per il rendering accessibile, va trattato come **decorazione** e non letto separatamente da VoiceOver, altrimenti l'utente sentirebbe "M," e poi il titolo che comincia con la stessa lettera, anziché direttamente il titolo. Marcare quindi come `accessibilityElementsHidden = true` e includere la lettera nel testo accessibile del titolo voce solo come parte del titolo stesso.
-- Non tutte le voci `enciclopedia_moderna` hanno questa feature: solo le voci che aprono una sezione alfabetica del proprio volume. Le voci del 1997 (lettera P), del 2014 (lettera T) e del 2025 (lettera R) probabilmente non l'hanno (da verificare retrospettivamente sui PDF se ancora caricabili). Le voci del 1998 e del 2022 sì perché sono rispettivamente la prima voce della lettera M dell'Aggiornamento II e la prima voce della lettera A dei Tematici IV.
+- Non tutte le voci `enciclopedia_moderna` hanno questa feature: solo le voci che aprono una sezione alfabetica del proprio volume. Le voci del 1997 (lettera P), del 2014 (lettera T) e del 2025 (lettera R) probabilmente non l'hanno (da verificare retrospettivamente sui PDF se ancora caricabili). Le voci del 1998 e del 2022 sì perché ciascuna è la prima voce della propria lettera (M e A) nel volume di provenienza.
 
 ### 12.7 Aggiornamento punti aperti dopo quarta ondata (sostituisce 11.5)
 
-- **Lacuna 1 — secondo voce-saggio singola storica**: parzialmente chiusa. La voce del 1964 è l'unico esempio puro. Famiglia 16 pp e la voce di 11 pp scaricate da alfabetico EdD restano candidate (ma la voce del 1985 caricata in questa ondata, con lo stesso titolo della voce di 11 pp, si è rivelata sotto-voce a) di voce-contenitore, non voce-saggio singola — invalida la candidatura della voce di 11 pp). Resta da verificare Famiglia.
+- **Lacuna 1 — secondo voce-saggio singola storica**: parzialmente chiusa. La voce del 1964 è l'unico esempio puro. La voce di 16 pp e quella di 11 pp scaricate da alfabetico EdD restano candidate (ma la voce del 1985 caricata in questa ondata, con lo stesso titolo della voce di 11 pp, si è rivelata sotto-voce a) di voce-contenitore, non voce-saggio singola — invalida la candidatura della voce di 11 pp). Resta da verificare quella di 16 pp.
 - **Lacuna 2 — voce-contenitore intera**: chiusa per impossibilità tecnica (sez. 11.5 e 11.7).
 - **Lacuna 3 — vecchia formulazione**: **chiusa per riformulazione** del problema. Il producer non riflette pipeline editoriale storica ma pipeline di export del sito EdD. La firma diagnostica del sotto-profilo `enciclopedia_moderna` è la combinazione tipografica SimonciniGaramond, indipendente dal producer.
-- **Lacuna 4 — nuova, minore**: verificare se altri Aggiornamenti (I, III, IV, V, VI = 1989-2002) hanno producer `PDFlib+PDI` come la voce del 1998 (Agg. II) o se la voce del 1997 (Agg. I) con producer `(vuoto)` rappresenta uno stato persistente per gli Aggiornamenti più antichi prima di un cambio di pipeline di export sul sito EdD. Bassa priorità.
+- **Lacuna 4 — nuova, minore**: verificare se gli altri Aggiornamenti (1989-2002) hanno producer `PDFlib+PDI` come la voce del 1998 o se la voce del 1997 con producer `(vuoto)` rappresenta uno stato persistente per gli Aggiornamenti più antichi prima di un cambio di pipeline di export sul sito EdD. Bassa priorità.
 - **Lacuna 5 — nuova**: verificare un Volume base post-1985 (es. Vol. XXXV 1987, Vol. XLVI 1993) per chiudere il limite superiore cronologico di `enciclopedia_storica` e capire quando nei Volumi base si interrompe la pipeline OCR scansione (presumibilmente con la migrazione progressiva agli Aggiornamenti dal 1989). Bassa priorità per ScaboPDF (la firma OCR è comunque identificabile dal sistema Times-Roman + image-blocks full-page).
 - **Lacuna 6 — nuova**: verificare retrospettivamente sui campioni `enciclopedia_moderna` precedenti (le voci del 1997, del 2014 e del 2025) la presenza/assenza dell'iniziale tipografica gigante 35.9pt. Da fare se i PDF sono ancora caricabili in chat futura.
 
@@ -914,10 +914,10 @@ Nuova feature documentata dalle voci del 1998 e del 2022 (presumibilmente presen
 
 | Lacuna | Stato | Note |
 |---|---|---|
-| 1: secondo voce-saggio singola storica | ⚠️ parzialmente chiusa | La voce del 1964 unico esempio puro; la voce del 1985 rivelatasi sotto-voce; Famiglia 16 pp ancora candidata |
+| 1: secondo voce-saggio singola storica | ⚠️ parzialmente chiusa | La voce del 1964 unico esempio puro; la voce del 1985 rivelatasi sotto-voce; la voce di 16 pp ancora candidata |
 | 2: voce-contenitore intera | ❌ chiusa per impossibilità tecnica | Vedi § 11.7 |
 | 3 (vecchia): salto producer storico-editoriale 2001-2009 | ❌ chiusa per riformulazione | Il producer riflette pipeline export EdD, non pipeline editoriale storica |
-| 4 (nuova): producer Aggiornamenti I/III/IV/V/VI | ⚪ aperta, bassa priorità | Verificare se PDFlib+PDI copre tutti gli Aggiornamenti dal II o se ci sono altri "vuoti" come Agg. I |
+| 4 (nuova): producer degli altri Aggiornamenti | ⚪ aperta, bassa priorità | Verificare se PDFlib+PDI copre tutti gli Aggiornamenti dal 1998 in poi o se ci sono altri "vuoti" come quello della voce del 1997 |
 | 5 (nuova): Volume base post-1985 | ⚪ aperta, bassa priorità | Per chiudere limite superiore enciclopedia_storica |
 | 6 (nuova): iniziale gigante 35.9pt nei vecchi campioni moderni | ⚪ aperta | Verifica retrospettiva sulle voci del 1997, del 2014 e del 2025 |
 
@@ -927,11 +927,11 @@ Distribuzione regimi acustici aggiornata con quarta ondata:
 
 | Campione | %A | %B | %C | %D | Profilo |
 |---|---|---|---|---|---|
-| Voce del 1997 (Agg. I) | bassa | media | alta (24%) | bassa (2%) | voce-saggio densa moderna |
-| **Voce del 1998 (Agg. II)** | **media (24,6%)** | **alta (43,9%)** | **alta (29,8%)** | **bassa (1,8%)** | **voce-saggio Aggiornamento densa** |
-| Voce del 2014 (Annali VII) | bassa | alta | media (16%) | marginale (1%) | annali ricchi |
-| Voce del 2025 (Tematici X) | media | alta | bassa (12%) | zero | tematici concisi |
-| **Voce del 2022 (Tematici IV)** | **bassa (18,3%)** | **alta (42,1%)** | **alta (34,1%)** | **rilevante (5,6%)** | **tematici densi** |
+| Voce del 1997 (Aggiornamento) | bassa | media | alta (24%) | bassa (2%) | voce-saggio densa moderna |
+| **Voce del 1998 (Aggiornamento)** | **media (24,6%)** | **alta (43,9%)** | **alta (29,8%)** | **bassa (1,8%)** | **voce-saggio Aggiornamento densa** |
+| Voce del 2014 (Annali) | bassa | alta | media (16%) | marginale (1%) | annali ricchi |
+| Voce del 2025 (Tematici) | media | alta | bassa (12%) | zero | tematici concisi |
+| **Voce del 2022 (Tematici)** | **bassa (18,3%)** | **alta (42,1%)** | **alta (34,1%)** | **rilevante (5,6%)** | **tematici densi** |
 | Voce del 1966 (storica) | alta (49%) | media (26%) | alta (19%) | rilevante (6,5%) | sotto-voce storica densa |
 
 L'evidenza per i quattro regimi (dalla A alla D) ora è **definitivamente schiacciante**: il regime D è presente in modo non marginale in 2 campioni `enciclopedia_moderna` (due voci d'autore, 2% e 5,6%) e in 1 campione `enciclopedia_storica` (una voce d'autore, 6,5%), oltre a essere centrale nella Dottrina DeJure (v07 ~10%). Senza il regime D la pipeline degraderebbe sistematicamente note di 2.000-4.000 caratteri allo stesso trattamento di una nota di 600 caratteri, perdendo la distinzione percettiva fondamentale tra commento lungo e mini-saggio. **Decisione utente formale sull'adozione di quattro regimi: ancora pendente ma evidenza ora ridondante.**

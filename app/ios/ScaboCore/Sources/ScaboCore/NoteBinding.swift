@@ -94,9 +94,9 @@ public struct NotePlacementStats: Codable, Equatable, Sendable {
     public var unboundNotes = 0
     public var placedShort = 0
     public var placedLong = 0
-    /// Footnote-continuazione cross-pagina ricucite nella testa (GATED Estratto).
+    /// Footnote-continuazione cross-pagina ricucite nella testa (GATED v13).
     public var stitchedCrossPage = 0
-    /// Note ricucite fra pagine CONTIGUE fuori dall'Estratto (giro «cura delle note», 2026-10-16): la prima nota della
+    /// Note ricucite fra pagine CONTIGUE fuori da v13 (giro «cura delle note», 2026-10-16): la prima nota della
     /// pagina B fusa nell'ultima della pagina A. Vedi `stitchAdjacentPageFootnotes`.
     public var stitchedAdjacentPage = 0
     /// Il vaglio di ogni coppia candidata alla ricucitura fra pagine contigue, PRIVO DI TESTO (pagine, identificativi,
@@ -313,7 +313,7 @@ public func bindAndPlaceNotes(
     // L'elenco delle note individuali PRIMA delle ricuciture dell'aggancio: serve all'ordine d'origine (2c).
     let originalFootnotesInNoteOrder = footnotesInNoteOrder
 
-    // ── 2b. RICUCITURA cross-pagina per identità (GATED Estratto) ─────────────────
+    // ── 2b. RICUCITURA cross-pagina per identità (GATED v13) ──────────────────────
     // Una nota spezzata dal salto pagina riaffiora come due footnote: la testa (ultima di
     // pag N, col suo numero, finisce "aperta") e la coda (prima di N+1, SENZA numero
     // d'apertura → non agganciabile → falso-"Nota."). Qui, PRIMA del piazzamento, si fonde
@@ -331,15 +331,15 @@ public func bindAndPlaceNotes(
         // riferimento di pagina «cit., p. | 137 sgg.», il rinvio normativo
         // «…dall'art. | 11 lett. c) l. …» delle note di aggiornamento dei codici)
         // produce una falsa nota numerata annunciata «Nota.». Il rimedio è la
-        // stessa ricucitura-per-identità dell'Estratto, RISTRETTA alla stessa
+        // stessa ricucitura-per-identità di v13, RISTRETTA alla stessa
         // pagina (niente cross-pagina: resta materia del capitolo NOTE/ultrafocus)
         // e con la GUARDIA DI SUCCESSIONE in più: una coda il cui numero "torna"
         // nella successione delle note (testa+1, o seguita dal proprio successore)
-        // è una nota VERA che apre con numero+minuscola («39 van den Aardweg…» su
-        // Rivista DPC) e non si fonde MAI. Il gate storico all'Estratto era
+        // è una nota VERA che apre con numero+minuscola («39 van der Esempio…» su
+        // Rivista DPC, esempio inventato) e non si fonde MAI. Il gate storico a v13 era
         // confinamento prudenziale senza misura (commit 2bd48b1: «altrove no-op»);
         // la misura è la rete di delta a 40 volumi di questo giro.
-        // DUE restrizioni in più rispetto all'Estratto, entrambe nate dalla rete
+        // DUE restrizioni in più rispetto a v13, entrambe nate dalla rete
         // di delta a 40 volumi: (a) si ricuce SOLO DENTRO LO STESSO nodo-run —
         // l'over-split è un artefatto di `splitFootnotes` dentro un run, e il
         // flatten cross-nodo accoppia colonne interfogliate fabbricando frasi
@@ -354,7 +354,7 @@ public func bindAndPlaceNotes(
                 allowCrossPage: false, withinNodeOnly: true)
             // ── 2b-ter. Ricucitura fra pagine CONTIGUE (giro «cura delle note», 2026-10-16) ───────────────
             // Dopo il salvataggio same-page, che resta identico: l'ultima nota della pagina A e la prima della
-            // pagina A + 1, con le guardie di `stitchAdjacentPageFootnotes`. Codici esclusi (sopra), Estratto col
+            // pagina A + 1, con le guardie di `stitchAdjacentPageFootnotes`. Codici esclusi (sopra), v13 col
             // suo percorso storico (sopra, invariato).
             var contentBottomByPage: [Int: Double] = [:]
             var bodyLeftByPage: [Int: Double] = [:]
@@ -560,7 +560,7 @@ func annotateNoteOriginPrevious(
 }
 
 /// Ricucitura-per-identità delle note spezzate dal salto pagina, a livello FOOTNOTE e
-/// PRIMA del piazzamento (chiamata gated da `bindAndPlaceNotes` solo per l'Estratto).
+/// PRIMA del piazzamento (chiamata gated da `bindAndPlaceNotes` solo per v13).
 /// Appiattisce le footnote in ordine di lettura (le NOTE di `structure` saltano il corpo,
 /// quindi la testa di pag N e la coda di pag N+1 sono ADIACENTI nel flatten) e fonde la
 /// coda nella testa quando: pagine consecutive (N → N+1), la testa APRE
@@ -585,10 +585,10 @@ func stitchCrossPageFootnotes(
     allowCrossPage: Bool = true,
     withinNodeOnly: Bool = false
 ) -> Int {
-    // `withinNodeOnly` (salvataggio same-page non-Estratto): la catena di
+    // `withinNodeOnly` (salvataggio same-page non-v13): la catena di
     // fusione non attraversa mai il confine fra nodi-run — un marcatore vuoto
     // separa i gruppi nel flatten, così testa e coda di nodi diversi non sono
-    // mai adiacenti. L'Estratto (false) conserva il flatten storico integrale.
+    // mai adiacenti. Per v13 (false) resta il flatten storico integrale.
     var flat: [String] = []
     for node in structure where node.type == .NOTE || node.type == .EDITORIAL_NOTE {
         let ids = footnotesInNoteOrder[node.id] ?? []
@@ -623,10 +623,10 @@ func stitchCrossPageFootnotes(
         // NUOVA apre col suo numero → `noteContinuation` la esclude → mai fuse due note distinte).
         let pageOk = cur.page_index == tailPage
             || (allowCrossPage && cur.page_index == tailPage + 1)
-        // Guardia di successione (solo percorso non-Estratto, `allowCrossPage`
+        // Guardia di successione (solo percorso non-v13, `allowCrossPage`
         // false): se il numero in testa alla coda combacia con testa+1, o il
         // footnote SEGUENTE combacia con coda+1, la coda è una nota vera in
-        // successione → mai fusa. (L'Estratto conserva il comportamento
+        // successione → mai fusa. (v13 conserva il comportamento
         // calibrato e verificato del commit 2bd48b1, byte-identico.)
         var successionSaysNewNote = false
         if !allowCrossPage, let codaN = leadingInt(b) {
@@ -695,8 +695,8 @@ func noteLineMaxSpanSize(_ line: LineSummary) -> Double {
         .map { $0.fontSize }.max() ?? 0
 }
 
-/// Ricucitura delle note spezzate fra pagine CONTIGUE, fuori dall'Estratto e fuori dai codici (decisione del
-/// maintainer del 2026-10-16, LAYER2 § 12.12). Lavora come la ricucitura per identità dell'Estratto — livello FOOTNOTE,
+/// Ricucitura delle note spezzate fra pagine CONTIGUE, fuori da v13 e fuori dai codici (decisione del
+/// maintainer del 2026-10-16, LAYER2 § 12.12). Lavora come la ricucitura per identità di v13 — livello FOOTNOTE,
 /// PRIMA del piazzamento, sul flatten delle note in ordine di lettura (il corpo è saltato: lo zip nodi↔pageItems dello
 /// step 1 non è toccato) — ma solo sull'ULTIMA nota della pagina A e sulla PRIMA della pagina A + 1, e con guardie in
 /// più, ciascuna contro una famiglia di falsi misurata dal conteggio del giro precedente
@@ -843,7 +843,7 @@ func stitchAdjacentPageFootnotes(
         // numerata dopo la coda porta il numero della testa più uno) il predicato non serve più: fra testa e coda non può
         // esserci un'altra nota numerata, e le guardie che seguono (geometria, corpo tipografico) fermano ciò che nota non è.
         // La conferma deve venire da una nota che si APRE come una nota: un numero seguito da una minuscola è un numero
-        // spurio o il marcatore staccato e spostato dal testo della coda stessa (Compendio p. 1170), non la nota seguente.
+        // spurio o il marcatore staccato e spostato dal testo della coda stessa (v06 p. 1170), non la nota seguente.
         else if !predicate, !(succession == "confermata" && nextOpensLikeNote) { reason = "predicato" }
         else if succession == "testa senza numero" { reason = "successione testa senza numero" }
         else if succession == "non confermata", let h = headNumber, nextNumber == h + 2 {
@@ -1165,7 +1165,7 @@ func detectInlineMarkers(_ lines: [LineSummary], body: Double) -> [InlineMarker]
         if start < 0 { continue }
         // La riga deve portare CONTENUTO di corpo perché vi si cerchi un richiamo.
         // Guardia allargata dalla taglia-corpo stretta (`== corpo ± 0.6`) a "almeno
-        // uno span ≥ NOTE_RATIO·corpo": include le CITAZIONI A BLOCCO (Delitti: Genesi
+        // uno span ≥ NOTE_RATIO·corpo": include le CITAZIONI A BLOCCO (v34: Genesi
         // a 10.3pt contro corpo 11.5pt), il cui span resta sopra la soglia-nota ma
         // sotto la taglia-corpo stretta. Senza questo, il richiamo posto in coda a una
         // citazione (il "2" apice della Genesi) non veniva mai trovato e la nota breve

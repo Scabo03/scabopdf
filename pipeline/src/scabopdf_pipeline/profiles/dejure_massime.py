@@ -31,8 +31,8 @@ calibrated on three fixtures that cover the continuum of the genre:
   (24 cases out of ~104), IUS Responsabilità Civile rivista (3
   cases), Sapient-IA AI-validated source (8 cases), traditional+AI
   simultaneous Fonte (1 case on p. 53), inline bold body
-  (3 lines on p. 52), ``(M. Fin.)`` massimatore signature
-  (4 occurrences) and classificatory title (1 occurrence).
+  (3 lines on p. 52), massimatore signature shaped like the invented
+  ``(A. Ese.)`` (4 occurrences) and classificatory title (1 occurrence).
 
 The plugin extends the ScaboPDF profile vocabulary along three new
 dimensions that no prior plugin exercised:

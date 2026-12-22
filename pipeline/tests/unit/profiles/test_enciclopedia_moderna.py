@@ -503,7 +503,7 @@ def test_matches_pdflib_aggiornamenti_pipeline_clears_threshold() -> None:
 
 
 def test_matches_empty_producer_1997_sample_clears() -> None:
-    """The 1997 sample (Agg. I) has empty producer — must still clear."""
+    """The 1997 sample (an Aggiornamento) has empty producer — must still clear."""
     signals = _moderna_signals(producer="", creator="")
     score = EnciclopediaModernaProfile.matches(signals)
     assert score >= 0.6

@@ -31,7 +31,7 @@
 //  482×680, le monografie 595×842), il nero "ricco" #231f20 (non #000000), e la
 //  presenza di sotto-titoli in maiuscoletto piccolo nel flusso del corpo. La porta
 //  è GATED sul formato (necessario): nessun volume non-Cortina supera la soglia 0.6,
-//  con ampio margine (Delitti/PM = 1.00; tutti gli altri = 0.00). Se la geometria
+//  con ampio margine (v34/v40 = 1.00; tutti gli altri = 0.00). Se la geometria
 //  on-device differisse oltre la tolleranza, la porta fallisce in sicurezza (→
 //  Generic, nessuna regressione, nessun fix — mai un falso positivo altrove).
 //

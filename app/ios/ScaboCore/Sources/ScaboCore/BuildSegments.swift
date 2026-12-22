@@ -63,7 +63,7 @@ private let NON_READ_ROLES: Set<String> = [
     SemanticCategory.INDEX_ENTRY.rawValue,
     // Testatina corrente: cromo editoriale, non letto. Il Generic di norma SOPPRIME le
     // testatine via furniture (mai emesse come nodi); l'unico produttore di nodi
-    // ARTIFACT_RUNNING_HEADER è il reclassify gated-Estratto delle testatine lunghe ricorrenti
+    // ARTIFACT_RUNNING_HEADER è il reclassify gated-v13 delle testatine lunghe ricorrenti
     // che sfuggono al cap-caratteri della furniture. Nessun altro volume emette questo tipo
     // (verificato sul corpus) → aggiungerlo qui non cambia la lettura di alcun volume esistente.
     SemanticCategory.ARTIFACT_RUNNING_HEADER.rawValue,
@@ -105,9 +105,9 @@ private func segmentFor(_ node: NodeDict, _ text: String) -> ContentSegment {
 /// (testatine, titoli in maiuscoletto, didascalie di figura, tabelle a corpo
 /// ridotto); i backend strutturati (AKN, EPUB) emettono note semanticamente vere
 /// e non vanno toccati. Esteso il 2026-08-10 (arco ultrafocus, giudizio contro
-/// PDF sul banco Delitti) da `generic` solo a `generic` + `raffaello_cortina`:
+/// PDF sul banco di v34) da `generic` solo a `generic` + `raffaello_cortina`:
 /// il ramo Cortina usa la stessa macchina size-only e le sue false-«Nota.»
-/// (didascalie p.34/p.255, tabella p.169 di Delitti) sono lo stesso fenomeno.
+/// (didascalie p.34/p.255, tabella p.169 di v34) sono lo stesso fenomeno.
 /// L'estensione agli altri rami di famiglia va misurata con la propria rete di
 /// delta prima di essere decisa (registrata in ULTRAFOCUS_INBOX).
 /// Esteso il 2026-08-12 (terzo giro ultrafocus) a `codici` e `rivista_dpc`,

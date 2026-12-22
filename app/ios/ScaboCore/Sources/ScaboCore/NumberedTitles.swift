@@ -58,7 +58,7 @@
 //  ── Dove vive ───────────────────────────────────────────────────────────────────
 //
 //  Dentro `pageItems` (sorgente unica di «quali righe diventano quale nodo»), dopo le foglie
-//  gated (Estratto, Giappichelli §, codici) e prima della fusione titoli: build e aggancio
+//  gated (v13, Giappichelli §, codici) e prima della fusione titoli: build e aggancio
 //  note (`bindAndPlaceNotes`, zip nodi↔item per pagina) vedono la stessa scomposizione. Il
 //  titolo SPEZZA il run di corpo (corpo-prima | titolo | corpo-dopo): il confine c'è davvero.
 //

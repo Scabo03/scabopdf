@@ -1034,7 +1034,7 @@ final class RealPdfBenchTests: XCTestCase {
     // colophon, cifre di richiamo) e NON è un errore: lo si riporta solo per visibilità.
     //
     // NB: questa rete non può — e non deve — cogliere un ERRATA DELLA FONTE (una parola che il PDF
-    // stesso non contiene, come "danni" a p. 424 di Lezioni): quella parola non è nell'estrazione
+    // stesso non contiene, come "danni" a p. 424 di v16): quella parola non è nell'estrazione
     // perché non è nel PDF, e riprodurre fedelmente la fonte è il principio fondativo del progetto.
     // La fedeltà dell'ESTRAZIONE rispetto al PDF vero (PDFKit vs ground-truth) è un CONTROLLO
     // OFFLINE separato (parità-lettere vs PyMuPDF), verificato letter-perfect su 8 volumi.

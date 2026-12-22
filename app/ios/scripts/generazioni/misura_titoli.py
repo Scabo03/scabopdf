@@ -156,7 +156,7 @@ def toc_like(rows):
 def truth_typeset(pages, body):
     """Titoli per tipografia vera. Ritorna lista di dict(page, text, size, bold)."""
     allbold = sum(1 for rows in pages for r in rows if r["bold"] >= 0.8) / max(1, sum(len(rows) for rows in pages))
-    # famiglia del corpo e famiglie rare (font di titolo: ≤ 3 % dei caratteri, es. FuturaHvBT sull'Estratto)
+    # famiglia del corpo e famiglie rare (font di titolo: ≤ 3 % dei caratteri, es. FuturaHvBT su v13)
     famc = Counter(); tot = 0
     for rows in pages:
         for r in rows:

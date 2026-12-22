@@ -34,7 +34,7 @@ final class BibliographyReclassifyTests: XCTestCase {
         XCTAssertTrue(looksLikeBibliographyEntry("VERHOEVEN, Le droit des digues, in «Tijdschrift», 1979, 9 ss."))
     }
 
-    // MARK: - predicato (positivi con PARTICELLA staccata — i 3 casi reali di Lezioni)
+    // MARK: - predicato (positivi con PARTICELLA staccata — i 3 casi reali di v16)
 
     func test_biblio_positives_particleSurnames() {
         // "DE"/"DI"/"DELLA"… + cognome: la particella corta (2 lettere) faceva fallire il
@@ -131,7 +131,7 @@ final class BibliographyReclassifyTests: XCTestCase {
 
     func test_biblio_internalXref_pureLists_stillBibliography() {
         // Una LISTA di bibliografia pura, anche lunga e con sottotitoli, NON rinvia mai a "la nota N"
-        // interna → resta bibliografia (le 97 voci di Lezioni non sono toccate dalla guardia xref).
+        // interna → resta bibliografia (le 97 voci di v16 non sono toccate dalla guardia xref).
         XCTAssertTrue(looksLikeBibliographyEntry(
             "AA.VV., Coltivare e custodire. Trasformazioni dei paesaggi, a cura di Galbiati, Napoli 2021; ROVERETI, Consorzi, in Enc. dir., vol. IV, Milano 1961, p. 529 ss."))
         XCTAssertTrue(looksLikeBibliographyEntry(

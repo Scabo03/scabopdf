@@ -175,13 +175,13 @@ final class ContinuousReadingViewController: UIViewController {
     /// Mappa id-nodo → testo per il contenuto delle foglie (costruita dal flusso Lettura Continua).
     private lazy var quickNodeText: [String: String] = buildQuickNodeText()
 
-    /// Layout attualmente reso. Default `.continuous` per ogni documento (l'Estratto e tutti gli
+    /// Layout attualmente reso. Default `.continuous` per ogni documento (v13 e tutti gli
     /// altri partono identici a prima); Dottrina Inline è una scelta esplicita dal selettore.
     private var currentLayout: LayoutId = .continuous
 
     /// Ultima posizione di lettura nota IN LETTURA CONTINUA (l'unica persistita, § 2.5). In Dottrina
     /// Inline gli indici sono di un altro flusso e NON sovrascrivono questa: così la riapertura al
-    /// punto giusto in Lettura Continua resta intatta e l'Estratto è al sicuro.
+    /// punto giusto in Lettura Continua resta intatta e v13 è al sicuro.
     private var continuousPosition: Int
 
     /// Osservatore del cambio di stato di VoiceOver (riaggancio in lettura). Rimosso in deinit.

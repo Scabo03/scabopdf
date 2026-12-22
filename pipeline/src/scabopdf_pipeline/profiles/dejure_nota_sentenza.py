@@ -13,15 +13,15 @@ plugin is built against. The plugin is calibrated on two fixtures that
 cover the bimodal continuum of the genre:
 
 - ``pipeline/tests/fixtures/private/dejure_ns_recisione_nesso_causale.pdf``
-  — 3-page short narrative note from ``Diritto & Giustizia``,
-  commenting ``Cassazione penale 18 aprile 2024 n. 22587``. No
+  — 3-page short narrative note from a legal daily of 2024,
+  commenting a 2024 Cassation judgment in criminal matters. No
   sections, no footnotes, opens with an editorial subtitle
-  ``"Quotidiano del 6 giugno 2024"`` between the metadata block and
+  ``"Quotidiano del <date>"`` between the metadata block and
   the body prose.
 
 - ``pipeline/tests/fixtures/private/dejure_ns_giudizio_universale.pdf``
-  — 22-page academic long note from ``Responsabilità Civile e
-  Previdenza``, commenting ``Tribunale Roma 6 marzo 2024 n. 3552``.
+  — 22-page academic long note from a law journal of 2024,
+  commenting a 2024 first-instance judgment.
   Five numbered uppercase sections, opening prose sommario, dense
   inline ``(N)`` cross-references to a closing block of 54 numbered
   bibliographic notes introduced by the ``Note:`` marker.
@@ -507,7 +507,7 @@ _CROSSREF_MAX_MARKER_VALUE = 99
 The DeJure NS corpus has at most 54 notes per document in the
 fixtures inspected; the 99 cap leaves a comfortable buffer while
 filtering out year references (``(2024)``, ``(1962)``), sentence
-numbers (``(3552)``) and large-integer citations the corpus does not
+numbers (``(1234)``) and large-integer citations the corpus does not
 use for inline note markers.
 """
 

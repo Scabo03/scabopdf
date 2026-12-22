@@ -33,7 +33,7 @@
 //  4. tetto a quattro livelli (schema). Il quinto livello vero è raro nel corpus: decisione del manutentore, schema
 //     invariato (misura in `docs/TITOLI_MONOTIPOGRAFICI.md`).
 //
-//  Gate: non nei codici, nella DPC, nei documenti monotipografici, nell'Estratto (struttura blindata dalla sua
+//  Gate: non nei codici, nella DPC, nei documenti monotipografici, in v13 (struttura blindata dalla sua
 //  foglia), né nei DeJure (titoli e livelli dalla loro foglia, DejureTitles.swift).
 //
 

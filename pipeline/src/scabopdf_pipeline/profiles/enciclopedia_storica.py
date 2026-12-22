@@ -14,24 +14,24 @@ Calibrated on four private fixtures spanning the genre's three
 structural variants (analysis § 11.4):
 
 - ``pipeline/tests/fixtures/private/edd_eccesso_potere.pdf`` (12 pp,
-  Vol. XIV 1965) — variante B (sotto-voce romana ``II. -``), no
+  base volume of 1965) — variante B (sotto-voce romana ``II. -``), no
   apparato note inline, no FONTI/LETTERATURA recoverable; OCR has
   fossilised ``SOMMARIO`` as ``SolUlAJUO`` and numbered paragraphs as
   ``•·``, ``s.``, ``-a.``; only ``v. NOMEVOCE`` cross-reference
   recoverable.
-- ``pipeline/tests/fixtures/private/edd_lavoro.pdf`` (13 pp, Vol. XXIII
-  1973) — variante B (voce-contenitore with TOC of sotto-voci I-XI+);
+- ``pipeline/tests/fixtures/private/edd_lavoro.pdf`` (13 pp, base
+  volume of 1973) — variante B (voce-contenitore with TOC of sotto-voci I-XI+);
   49 ``(N)`` inline note markers preserved by OCR, 23 note chunks
   with bimodal length distribution (max 6585 chars).
-- ``pipeline/tests/fixtures/private/edd_pagamento.pdf`` (23 pp, Vol.
-  XXXI 1981) — variante C (sotto-voce a lettera minuscola ``c)
+- ``pipeline/tests/fixtures/private/edd_pagamento.pdf`` (23 pp, base
+  volume of 1981) — variante C (sotto-voce a lettera minuscola ``c)
   DIRITTO PRIVATO``); 502 ``(N)`` inline markers, 125 note chunks
   with mega-notes up to 11 429 chars; FONTI + LETTERATURA both
   present and cleanly recoverable; 16 paragrafi numerati 1-16; 2
   Sez. romane internal divisions; firma autore (the author's name) at
   the close of the voce.
-- ``pipeline/tests/fixtures/private/edd_azienda.pdf`` (62 pp, Vol. IV
-  1959) — variante B (voce-contenitore with TOC of three
+- ``pipeline/tests/fixtures/private/edd_azienda.pdf`` (62 pp, base
+  volume of 1959) — variante B (voce-contenitore with TOC of three
   sotto-voci I/II/III with sub-lettere a)/b)); 502 ``(N)`` markers,
   344 note chunks, max 22 342 chars (mega-saggio in nota); FONTI +
   LETTERATURA both present and cleanly recoverable; 51 paragrafi

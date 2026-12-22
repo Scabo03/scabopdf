@@ -2,13 +2,13 @@
 //  AdjacentPageStitchTests.swift
 //  ScaboCoreTests
 //
-//  Ricucitura delle note spezzate fra pagine CONTIGUE fuori dall'Estratto e dai codici (giro «cura delle note»,
+//  Ricucitura delle note spezzate fra pagine CONTIGUE fuori da v13 e dai codici (giro «cura delle note»,
 //  2026-10-16, `stitchAdjacentPageFootnotes`): estrazioni sintetiche CON GEOMETRIA (corpo in alto, apparato di note
 //  in basso) fatte passare per la pipeline reale (`buildDocumentFromPdf` → `bindAndPlaceNotes`), più le guardie che la
 //  pipeline sintetica non raggiunge provate direttamente su `stitchAdjacentPageFootnotes`. Ogni guardia ha la sua prova
 //  al contrario: successione, nota seguente mancante, richiamo senza nota, testa senza numero, coda fra le righe del
 //  corpo, testa fra le righe del corpo, nodo che non è una nota, corpo tipografico diverso, coda col numero della nota
-//  seguente, testa chiusa, pagine non contigue, codici, Estratto; e la catena vera su tre pagine. Testi neutri, inventati.
+//  seguente, testa chiusa, pagine non contigue, codici, v13; e la catena vera su tre pagine. Testi neutri, inventati.
 //
 
 import XCTest
@@ -315,17 +315,17 @@ final class AdjacentPageStitchTests: XCTestCase {
     }
 
     func test_estratto_keepsItsOwnPath() {
-        // firma dell'Estratto: «CAPITOLO I» seguito da un titolo tutto maiuscolo a taglia ≈ corpo × 1,04
+        // firma di v13: «CAPITOLO I» seguito da un titolo tutto maiuscolo a taglia ≈ corpo × 1,04
         let opening = [line("CAPITOLO I", size: 10, y: 800), line("TITOLO DEL CAPITOLO IN MAIUSCOLO", size: 10.4, y: 785)]
         let pageA = opening + bodyLines("a") + noteLines(["12 Prima nota completa della pagina.",
                                                           "13 Seconda nota che resta aperta e"])
         let pageB = bodyLines("b") + noteLines(["continua sulla pagina seguente.", "14 Nota nuova."])
         let ex = extraction([pageA, pageB])
-        XCTAssertTrue(estimateProfile(ex).isEstrattoChrome, "la fixture ha la firma dell'Estratto")
+        XCTAssertTrue(estimateProfile(ex).isEstrattoChrome, "la fixture ha la firma di v13")
         let (doc, stats) = placed(ex)
-        XCTAssertEqual(stats.stitchedAdjacentPage, 0, "nell'Estratto la ricucitura nuova non gira")
+        XCTAssertEqual(stats.stitchedAdjacentPage, 0, "in v13 la ricucitura nuova non gira")
         XCTAssertTrue(stats.adjacentPageCandidates.isEmpty)
-        XCTAssertEqual(stats.stitchedCrossPage, 1, "ricuce il percorso storico dell'Estratto, invariato")
+        XCTAssertEqual(stats.stitchedCrossPage, 1, "ricuce il percorso storico di v13, invariato")
         XCTAssertTrue(noteTexts(doc).contains("13 Seconda nota che resta aperta e continua sulla pagina seguente."))
     }
 

@@ -38,7 +38,7 @@ final class GenericReclassifyCleanFamiliesTests: XCTestCase {
         XCTAssertEqual(out[0].type, .CHAPTER_SUMMARY)
     }
 
-    // MARK: - variante SENZA due punti ("SOMMARIO" secco, isolato): Estratto/v27
+    // MARK: - variante SENZA due punti ("SOMMARIO" secco, isolato): v13/v27
 
     func test_sommario_noColon_uppercase_isolated_becomesChapterSummary() {
         let out = reclass([note("SOMMARIO")])
@@ -52,7 +52,7 @@ final class GenericReclassifyCleanFamiliesTests: XCTestCase {
         let out = reclass([note("  SOMMARIO  ")])
         XCTAssertEqual(out[0].type, .CHAPTER_SUMMARY)
     }
-    // Estratto: l'etichetta e l'elenco numerato stanno nello STESSO nodo, separati da spazio
+    // v13: l'etichetta e l'elenco numerato stanno nello STESSO nodo, separati da spazio
     // (non da ":"): "SOMMARIO 1. … – 2. …". La cifra dopo lo spazio apre l'elenco → promosso.
     func test_sommario_inlineElenco_noColon_becomesChapterSummary() {
         let out = reclass([note("SOMMARIO 1. Premessa generale. – 2. Caratteri essenziali del mulino.")])

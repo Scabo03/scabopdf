@@ -21,8 +21,8 @@ not anticipated by the analysis:
 
 - ``pipeline/tests/fixtures/private/dejure_dt_bundle_procedura_civile.pdf`` —
   56-page export packaging **three** independent articles back-to-back
-  in a single PDF (three different authors, all from the Rivista
-  Trimestrale di Diritto e Procedura Civile fasc. 2/2025, on civil
+  in a single PDF (three different authors, all from one and the same
+  issue of a law journal, published in 2025, on civil
   procedure reform topics), each delimited by its own ``DOTTRINA``
   banner and ``Note:`` section. The articles are short-to-medium narrative pieces
   whose section headings are typeset **inline at body weight**

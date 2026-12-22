@@ -378,7 +378,7 @@ code che riprendono dopo una citazione di giurisprudenza («(Cass. | 25 ottobre
 2001, n. 13196)») ora aprono la testa, ma **solo se la coda è una DATA** —
 predicato condiviso `noteTailContinuesHead`, set `NOTE_CONT_COURT_ABBR =
 {cass, cost}`. La restrizione alla data neutralizza per costruzione la
-sentinella «39 van den Aardweg» (una nota nuova non inizia mai con una data
+sentinella «39 van der Esempio» (esempio inventato della forma: una nota nuova non inizia mai con una data
 nuda). Misura (rete di delta a 40 volumi): **16 fusioni, tutte su v19
 (9) e v20 (7)** — materiale di studio del maintainer — più 4
 continuazioni bibliografiche datate su EdD; 37/40 byte-identici (v13 e

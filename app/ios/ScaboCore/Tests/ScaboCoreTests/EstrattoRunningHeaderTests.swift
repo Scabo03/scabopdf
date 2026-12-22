@@ -2,7 +2,7 @@
 //  EstrattoRunningHeaderTests.swift
 //  ScaboCoreTests
 //
-//  Reclassify gated-Estratto delle testatine correnti ricorrenti (titolo capitolo recto,
+//  Reclassify gated-v13 delle testatine correnti ricorrenti (titolo capitolo recto,
 //  lungo, ripetuto) sfuggite al cap-caratteri della furniture e finite in NOTE → falso-"Nota.".
 //  Le porta a ARTIFACT_RUNNING_HEADER (non-letto). Conserva il nodo (solo cambio tipo).
 //
@@ -65,6 +65,6 @@ final class EstrattoRunningHeaderTests: XCTestCase {
         let nodes = (0..<6).map { note("\(HEADER) \(50 + $0)", "h\($0)", page: 10 + $0) }
         let (out, c) = run(nodes, estratto: false)
         XCTAssertEqual(c, 0)
-        XCTAssertTrue(out.allSatisfy { $0.type == .NOTE }, "non-Estratto: invariato")
+        XCTAssertTrue(out.allSatisfy { $0.type == .NOTE }, "non-v13: invariato")
     }
 }

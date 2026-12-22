@@ -14,7 +14,7 @@
 //     usa il grassetto per mettere in rilievo parole dentro le frasi non accende la cura);
 //   • le righe intere in grassetto sono poche (almeno 5, al più il 10 % delle righe di corpo): titoli, non testo;
 //   • il documento non è monotipografico (quelli hanno il loro canale, MonoTitles.swift) e non appartiene a un ramo che ha
-//     le sue regole (rivista DPC, codici, DeJure, Estratto, famiglia Giappichelli/Photoshop).
+//     le sue regole (rivista DPC, codici, DeJure, v13, famiglia Giappichelli/Photoshop).
 //  Sui 52 volumi del banco la firma non si accende su nessuno (misurato): la lettura di tutti resta identica al byte.
 //
 //  Il riconoscimento (`recognizeWordBoldTitles`) e i livelli (`flatNumberedParagraphLevels`) sono quelli della cura mirata,

@@ -4,10 +4,10 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
 > le formule editoriali riconosciute dal codice.
-> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
-> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
-> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
-> anno e pagine.
+> **Decisione 42 (12, 20 e 22 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; dell'identificazione restano editore, rivista, edizione, anno e pagine. Gli altri documenti usati
+> (le voci EdD e i campioni DeJure fuori dal banco) hanno il nome della loro fixture o una descrizione, senza nomi d'autore né titoli;
+> della loro collocazione restano solo il tipo e l'anno (per esempio «la rivista del 2024», «il volume del 1977»).
 
 > Editore: Giuffrè Francis Lefebvre · Pipeline: Aspose.PDF (presunto, ereditato da Massime e Note a Sentenza, da verificare con PyMuPDF)
 > Versione: PRIMA — basata su due campioni
@@ -34,7 +34,7 @@ Questa caratterizzazione utente è coerente con quanto emerso dall'analisi: il p
 
 | # | Titolo | Autore | Rivista | Pagine | Note | Densità note |
 |---|--------|--------|---------|--------|------|-------------|
-| 1 | [titolo di 14 parole, con due punti] | [autrice del campione 1] | Cassazione Penale, fasc. 3, 1 marzo 2024, pag. 813 | 22 | 15 | ~0,7/pp. |
+| 1 | [titolo di 14 parole, con due punti] | [autrice del campione 1] | [una rivista del 2024] | 22 | 15 | ~0,7/pp. |
 | 2 | [titolo di 18 parole, con due punti] | [autore di v07] | [rivista, fascicolo, data e pagina] | 59 | 96 | ~1,6/pp. |
 
 I due campioni coprono ampiamente il range dichiarato dall'utente ("una quarantina di pagine in media, con escursioni significative") e il secondo rappresenta espressamente il caso più impegnativo. Il pattern strutturale è identico in entrambi: ciò consente di considerare il profilo tipologico **stabile per il genere**.
@@ -320,5 +320,5 @@ DA VERIFICARE: nei due campioni di Dottrina il banner è realmente "DOTTRINA" e 
 1. **Verifica PyMuPDF** dei font size effettivi e del contenuto preciso del banner di genere ("DOTTRINA" vs "NOTE E DOTTRINA"). I valori in sezione 3 sono stimati visivamente.
 2. **Conteggio automatico delle 96 note** del campione 2 per consolidare la distribuzione di sezione 5.2.
 3. **Caso multi-autore**: non osservato. Da verificare il separatore (presumibilmente " - " come nelle Massime, da confermare).
-4. **Subtitle editoriale**: non osservato in Dottrina ma presente in Note a Sentenza ("Quotidiano del 6 giugno 2024"). Potrebbe comparire anche qui in casi particolari, da considerare.
+4. **Subtitle editoriale**: non osservato in Dottrina ma presente in Note a Sentenza ("Quotidiano del <giorno> <mese> 2024"). Potrebbe comparire anche qui in casi particolari, da considerare.
 5. **Decisione finale Layout 4 sui regimi A/B/C** alla luce dell'eventuale verifica utente sull'esperienza acustica simulata.

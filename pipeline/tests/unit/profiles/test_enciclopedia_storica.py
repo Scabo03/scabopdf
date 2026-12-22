@@ -389,7 +389,7 @@ def test_matches_credits_geometry() -> None:
 
 
 def test_matches_accepts_481_697_vol_xxxi_geometry() -> None:
-    """Pagamento Vol XXXI 1981 geometry inside envelope."""
+    """Pagamento (1981) geometry inside envelope."""
     signals = _storica_signals(width_pt=481.89, height_pt=697.32)
     score = EnciclopediaStoricaProfile.matches(signals)
     assert score >= 0.6

@@ -35,7 +35,7 @@ enum DocumentOpener {
     /// Soglia di "volume ENORME" (pagine del PDF): oltre questa, l'apertura è alleggerita per
     /// stare nel budget di memoria del dispositivo. Empirica: il Codice civile (2697 pp, ~7900
     /// articoli, ~47k segmenti di lettura → ~47k UILabel = picco ~865 MB) è l'unico del corpus
-    /// sopra soglia; ogni manuale sta sotto 900 pp, l'Estratto 465. Vedi il profiling di memoria.
+    /// sopra soglia; ogni manuale sta sotto 900 pp, v13 ne ha 465. Vedi il profiling di memoria.
     static let LARGE_DOCUMENT_PAGE_THRESHOLD = ReadingAssembly.largeDocumentPageThreshold
     /// Granularità di lettura grossa per i volumi enormi (§ 7.6, valore ammesso): meno segmenti
     /// → meno etichette → meno memoria (e meno elementi d'accessibilità per VoiceOver). Rete-A
@@ -216,7 +216,7 @@ enum DocumentOpener {
 
     /// Presenta il lettore al punto di lettura ricordato, cablando la persistenza della posizione,
     /// l'indicatore di pagina (§ 4.3), il flusso Dottrina Inline (§ 10) per il selettore, e la
-    /// chiusura. Apre SEMPRE in Lettura Continua (default, § 3.4): l'Estratto e ogni documento
+    /// chiusura. Apre SEMPRE in Lettura Continua (default, § 3.4): v13 e ogni altro documento
     /// partono identici a prima; Dottrina Inline è una scelta esplicita dal selettore.
     private static func presentReader(
         content: PaginatedContent,

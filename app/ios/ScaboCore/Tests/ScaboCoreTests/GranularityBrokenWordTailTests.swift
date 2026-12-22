@@ -25,7 +25,7 @@ final class GranularityBrokenWordTailTests: XCTestCase {
         out.filter { $0.role == BODY }.map { $0.text }.joined(separator: " ")
     }
 
-    // MARK: - Caso canonico (riproduce gli 8 casi reali di Delitti)
+    // MARK: - Caso canonico (riproduce gli 8 casi reali di v34)
 
     func test_brokenWordTail_fusedAndMarkerRemoved() {
         let out = granularizeBody([

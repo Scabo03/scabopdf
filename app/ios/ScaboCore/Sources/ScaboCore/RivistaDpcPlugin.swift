@@ -33,7 +33,7 @@
 //  esattamente il flag `Profile.isRivistaDpc` calcolato da `estimateProfile`, così
 //  porta e recupero hanno un'UNICA sorgente di verità (impossibile che divergano).
 //  Fail-safe come ogni ramo: dove la porta è falsa → Generic, byte-identico, nessuna
-//  regressione (l'Estratto — Acrobat/Times — e i manuali non la sfiorano per
+//  regressione (v13 — Acrobat/Times — e i manuali non la sfiorano per
 //  costruzione). On-device il nome-font non è affidabile (PDFKit→Helvetica): per questo
 //  la firma è geometrica, non tipografica — come la porta Cortina.
 //
@@ -51,7 +51,7 @@
 //  Rete A (PROVA REGINA, è una perdita di contenuto): le note prima in `MARGINAL_GLOSS`
 //  (non lette) diventano `NOTE` (lette, in posizione o piazzate al richiamo); nessun
 //  token sparisce. Rete B: ogni volume non-DPC ha `isRivistaDpc == false` → `pageItems`
-//  byte-identico → Generic, Cortina, DeJure, user_notes e l'Estratto invariati per
+//  byte-identico → Generic, Cortina, DeJure, user_notes e v13 invariati per
 //  costruzione.
 //
 

@@ -70,7 +70,7 @@ public enum ContinuousBodyBuilder {
     ) -> [ContentSegment] {
         // Trattenimento della bibliografia di sezione fino a fine sezione: abilitato solo per la
         // famiglia Giappichelli/Photoshop (via `editorial_family`), e internamente ristretto a
-        // Lezioni dalla presenza dei titoli § (no-op sui volumi-famiglia a note numerate).
+        // v16 dalla presenza dei titoli § (no-op sui volumi-famiglia a note numerate).
         granularizeBody(
             buildLayout(document, .continuous),
             target: target,

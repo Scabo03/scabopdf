@@ -12,7 +12,7 @@
 //  del ramo, presente SOLO qui nel corpus di 38 volumi: producer `Aspose.PDF for .NET` + geometria
 //  Letter 612×792 + piè di pagina "Pagina N di M" su ogni pagina. Si richiedono TUTTI E TRE (gate
 //  congiunto): è la lezione anti-Cortina — non un singolo segnale che crolla, ma tre corroboranti.
-//  Il marker "DOTTRINA" è RUMORE confermato (compare nelle riviste, nell'Estratto, nei manuali come
+//  Il marker "DOTTRINA" è RUMORE confermato (compare nelle riviste, in v13, nei manuali come
 //  citazione "in dottrina") e NON è usato come segnale di porta. Le riviste (DPC InDesign, v01-v02
 //  itext) NON sono DeJure: producer/geometria/font diversi, nessun piè "Pagina N di M" → restano un
 //  ramo a sé, fuori da questa porta.

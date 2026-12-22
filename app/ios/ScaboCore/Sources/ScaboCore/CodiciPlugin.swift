@@ -37,15 +37,15 @@
 //
 //  Gate sul flag `Profile.isCodici` = geometria 357×547 + producer PDFsharp + corpo
 //  ≈7.5pt, firma UNIVOCA nel corpus (nessun altro volume è 357×547 PDFsharp). È la
-//  firma tecnica più lontana possibile dall'Estratto (Acrobat/TimesNewRoman/483×684):
-//  un ramo Codici gated **non può sfiorare l'Estratto né i manuali per costruzione**.
+//  firma tecnica più lontana possibile da v13 (Acrobat/TimesNewRoman/483×684):
+//  un ramo Codici gated **non può sfiorare v13 né i manuali per costruzione**.
 //  On-device il nome-font è perso → firma geometrica, come Cortina/DPC.
 //
 //  ── Le reti ──────────────────────────────────────────────────────────────────────
 //
 //  Rete A (nessuna perdita): l'articolo era già letto nel BODY; ora è HEADING_4
 //  (numero+rubrica) + BODY (corpo); nessun token sparisce. Rete B: ogni volume
-//  non-codice ha `isCodici == false` → `pageItems` byte-identico (Estratto, manuali,
+//  non-codice ha `isCodici == false` → `pageItems` byte-identico (v13, manuali,
 //  riviste, DeJure invariati per costruzione).
 //
 
@@ -675,7 +675,7 @@ public final class CodiciPlugin: ExtractionPlugin {
     ) -> ScabopdfDocument {
         var nodes = nodes
         let reclass = reclassifyCleanFamilies(&nodes)
-        _ = reclassifyEstrattoRunningHeaders(&nodes, profile)   // no-op sui codici (gated Estratto)
+        _ = reclassifyEstrattoRunningHeaders(&nodes, profile)   // no-op sui codici (gated v13)
         // Radice dell'albero: stacca i divisori-LIBRO a parole incollati in coda ai BODY → H1.
         let libroRecovered = recoverCodiciLibroDividers(&nodes)
         // Normalizza i 5 livelli pieni: LIBRO=H1, TITOLO=H2 (sottotitolo fuso), CAPO=H3,

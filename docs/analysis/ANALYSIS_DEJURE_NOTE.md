@@ -4,10 +4,10 @@
 > da descrizioni prive di testo (posizione, numero di parole, tipo, forma) o da esempi inventati della stessa forma,
 > dichiarati; numeri, misure, pagine e conclusioni sono invariati. Restano i testi di legge, i riferimenti ufficiali e
 > le formule editoriali riconosciute dal codice.
-> **Decisione 42 (12 e 20 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
-> ISBN né nomi dei file d'origine; gli altri documenti usati (le voci EdD e i campioni DeJure fuori dal banco) col nome della
-> loro fixture o con una descrizione, senza nomi d'autore né titoli. Dell'identificazione restano editore, rivista, edizione,
-> anno e pagine.
+> **Decisione 42 (12, 20 e 22 dicembre 2026).** I volumi del banco sono indicati con le sigle v01-v52, senza nomi d'autore, titoli,
+> ISBN né nomi dei file d'origine; dell'identificazione restano editore, rivista, edizione, anno e pagine. Gli altri documenti usati
+> (le voci EdD e i campioni DeJure fuori dal banco) hanno il nome della loro fixture o una descrizione, senza nomi d'autore né titoli;
+> della loro collocazione restano solo il tipo e l'anno (per esempio «la rivista del 2024», «il volume del 1977»).
 
 > Fonte: Giuffrè DeJure, sezione Note e Dottrina, export PDF
 > Generatore: Aspose.PDF for .NET (stesso stack delle Massime)
@@ -77,7 +77,7 @@ Identico a quello delle Massime DeJure (Aspose, Arial), con i seguenti ruoli:
 
 Nota: le dimensioni esatte vanno verificate con PyMuPDF sui file reali. I valori sopra sono stimati dal layout visivo.
 
-**Differenza con le Massime sui metadati:** in Massime "Fonte:" è label bold 9pt e il valore è regular 9pt. Nelle Note il valore segue immediatamente il label sulla stessa riga ed è anch'esso BOLD. Pattern: `Fonte: <bold>Diritto & Giustizia, fasc.107, 2024, pag. 5</bold>`. Il label include il `:` finale.
+**Differenza con le Massime sui metadati:** in Massime "Fonte:" è label bold 9pt e il valore è regular 9pt. Nelle Note il valore segue immediatamente il label sulla stessa riga ed è anch'esso BOLD. Pattern: `Fonte: <bold>Rivista & Esempio, fasc.12, 2024, pag. 3</bold>` (esempio inventato). Il label include il `:` finale.
 
 ---
 
@@ -101,22 +101,22 @@ Autori: <NOME COGNOME[, NOME COGNOME, ...]>
 
 ### 5.1 Pattern Fonte (rivista contenitore della nota)
 
-Esempi osservati:
-- `Diritto & Giustizia, fasc.107, 2024, pag. 5`
-- `Responsabilita' Civile e Previdenza, fasc.4, 2024, pag. 1276`
+Esempi inventati della stessa forma (i due campioni vengono da due riviste del 2024):
+- `Rivista & Esempio, fasc.12, 2024, pag. 3`
+- `Attualita' di Esempio, fasc.3, 2024, pag. 1234`
 
 Pattern: `<rivista>, fasc.<numero>, <anno>, pag. <numero>`
 
 Note:
 - Differente dalle Fonti delle Massime (che usano formati `<rivista> <anno>, <numero>` o `<rivista> <anno>, <giorno mese>`). Qui c'è sempre `fasc.` e `pag.`, sempre la virgola tra ogni campo.
-- La rivista usa lo stesso encoding bacato delle Massime: `Responsabilita' Civile e Previdenza` (apostrofo dritto al posto di `à`). Conservare grezzo.
+- La rivista usa lo stesso encoding bacato delle Massime, come in `Attualita'` (apostrofo dritto al posto di `à`). Conservare grezzo.
 - Una sola fonte per nota (non multi-riga come nelle Massime).
 
 ### 5.2 Pattern Nota a (sentenza commentata)
 
-Esempi osservati:
-- `Cassazione penale , 18 aprile 2024, n.22587, sez. IV` (notare lo spazio prima della virgola dopo "penale")
-- `Tribunale Roma, 06 marzo 2024, n.3552, sez. II`
+Esempi inventati della stessa forma (i due campioni commentano due decisioni del 2024, una della Cassazione penale e una di un tribunale):
+- `Cassazione penale , 1 gennaio 2024, n.12345, sez. II` (notare lo spazio prima della virgola dopo "penale")
+- `Tribunale Milano, 01 gennaio 2024, n.1234, sez. I`
 
 Pattern proposto:
 ```
@@ -124,7 +124,7 @@ Pattern proposto:
 ```
 
 Osservazioni:
-- La data qui è in formato testuale (`18 aprile 2024`), diversa dal formato `GG/MM/AAAA` usato nelle Massime. Il parser deve accettare entrambi i formati per il referral DeJure.
+- La data qui è in formato testuale (`1 gennaio 2024`), diversa dal formato `GG/MM/AAAA` usato nelle Massime. Il parser deve accettare entrambi i formati per il referral DeJure.
 - L'organo include il *tipo di Cassazione* (penale, civile) come parte del nome. La sezione è separata dal `, sez.` finale.
 - Lo spazio extra prima della virgola (`Cassazione penale ,`) è un difetto dell'export Aspose, non un errore. Il parser deve essere tollerante a `\s*,\s*`.
 
@@ -153,15 +153,15 @@ I due documenti rappresentano due tipi di nota molto diversi. La pipeline deve g
 
 ### 6.1 Campione 1 — Nota breve narrativa (3 pagine)
 
-Struttura: dopo i metadati, una riga di contesto temporale (`Quotidiano del 6 giugno 2024`) e poi BODY in prosa continua, senza sezioni, senza note bibliografiche, senza sommario.
+Struttura: dopo i metadati, una riga di contesto temporale (`Quotidiano del <giorno> <mese> 2024`) e poi BODY in prosa continua, senza sezioni, senza note bibliografiche, senza sommario.
 
 ```
 [META BLOCK]
-"Quotidiano del 6 giugno 2024"     → SUBTITLE (ArialMT, contesto editoriale)
+"Quotidiano del <giorno> <mese> 2024"     → SUBTITLE (ArialMT, contesto editoriale)
 [BODY paragrafi prosa]
 ```
 
-Il rigo `Quotidiano del 6 giugno 2024` è una sorta di "sottotitolo editoriale" che indica la sede/data di pubblicazione originale (probabilmente una rubrica online quotidiana del periodico). Strutturalmente è ArialMT regolare (non bold) e segue immediatamente il blocco AUTHORS. Il parser deve riconoscerlo come blocco autonomo SUBTITLE, opzionale.
+Il rigo `Quotidiano del <giorno> <mese> 2024` è una sorta di "sottotitolo editoriale" che indica la sede/data di pubblicazione originale (probabilmente una rubrica online quotidiana del periodico). Strutturalmente è ArialMT regolare (non bold) e segue immediatamente il blocco AUTHORS. Il parser deve riconoscerlo come blocco autonomo SUBTITLE, opzionale.
 
 Nessun riferimento bibliografico. Il BODY si chiude direttamente prima del footer copyright dell'ultima pagina.
 
@@ -274,7 +274,7 @@ I rimandi `(N)` nel body del campione 2 sono numerosi e densi. Esempi:
 
 ## 10. Rappresentazione interna proposta
 
-### 10.1 Schema JSON
+### 10.1 Schema JSON (fonte e sentenza d'esempio inventate)
 
 ```json
 {
@@ -282,22 +282,22 @@ I rimandi `(N)` nel body del campione 2 sono numerosi e densi. Esempi:
   "id": "uuid",
   "metadata": {
     "fonte": {
-      "raw": "Diritto & Giustizia, fasc.107, 2024, pag. 5",
-      "rivista": "Diritto & Giustizia",
-      "fascicolo": 107,
+      "raw": "Rivista & Esempio, fasc.12, 2024, pag. 3",
+      "rivista": "Rivista & Esempio",
+      "fascicolo": 12,
       "anno": 2024,
-      "pagina": 5
+      "pagina": 3
     },
     "sentenza_commentata": {
-      "raw": "Cassazione penale , 18 aprile 2024, n.22587, sez. IV",
+      "raw": "Cassazione penale , 1 gennaio 2024, n.12345, sez. II",
       "organo": "Cassazione penale",
-      "data": "2024-04-18",
-      "data_raw": "18 aprile 2024",
-      "numero": "22587",
-      "sezione": "IV"
+      "data": "2024-01-01",
+      "data_raw": "1 gennaio 2024",
+      "numero": "12345",
+      "sezione": "II"
     },
     "authors": ["[autore del campione 1]"],
-    "subtitle": "Quotidiano del 6 giugno 2024",
+    "subtitle": "Quotidiano del <giorno> <mese> 2024",
     "export_date": "2025-03-12"
   },
   "title": "[titolo della nota, 18 parole]",
@@ -334,7 +334,7 @@ I rimandi `(N)` nel body del campione 2 sono numerosi e densi. Esempi:
         {
           "type": "PARAGRAPH",
           "spans": [
-            {"text": "Con sentenza n. 3552/2024 del 26 febbraio 2024 ...", "italic": false, "footnote_ref": null},
+            {"text": "Con sentenza n. [numero]/2024 del [giorno] [mese] 2024 ...", "italic": false, "footnote_ref": null},
             ...
             {"text": "Urgenda", "italic": true, "footnote_ref": null},
             {"text": "", "italic": false, "footnote_ref": 1},
@@ -456,7 +456,7 @@ Il banner `NOTE E DOTTRINA` è condiviso tra Note a Sentenza e Dottrina pura (il
 2. **Liste di autori ≥ 2:** entrambi i campioni hanno autore singolo. Verificare formato separatore (virgola? `-`? ` e `?).
 3. **Note nelle note brevi (campione 1 style) ma con qualche rimando:** caso intermedio non osservato. Plausibile: nota di poche pagine con 5-10 riferimenti bibliografici. Il parser deve gestirlo come degenerazione del campione 2 con `toc=null` ma `footnotes!=[]`.
 4. **Note bibliografiche con sotto-numerazione:** non osservato, ma la (44) del campione 2 ha enumerazione interna `1) ... 2) ... 3) ...` per i sub-riferimenti. Da gestire come testo libero, non come lista strutturata.
-5. **Riviste contenitore:** raccogliere il dizionario delle riviste che pubblicano Note a Sentenza (`Diritto & Giustizia`, `Responsabilità Civile e Previdenza`, e altre). Probabilmente sovrapposto in parte con quello delle Massime.
+5. **Riviste contenitore:** raccogliere il dizionario delle riviste che pubblicano Note a Sentenza (le due dei campioni e altre). Probabilmente sovrapposto in parte con quello delle Massime.
 6. **Verifica con PyMuPDF dei font size esatti** sui due file reali — tutti i valori di sez. 3 vanno confermati estraendo `page.get_text("dict")` su entrambi.
 
 ---

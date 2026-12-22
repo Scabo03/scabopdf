@@ -80,7 +80,7 @@ final class DeJurePluginTests: XCTestCase {
     }
 
     func test_dispatch_dejureLosesOnNonDejure() {
-        // Estrazione tipo-Estratto (Acrobat, geometria diversa): NON deve scegliere DeJure.
+        // Estrazione del tipo di v13 (Acrobat, geometria diversa): NON deve scegliere DeJure.
         let page = PdfPageExtraction(pageIndex: 0, width: 482.6, height: 684.2,
                                      lines: [line("CAPITOLO IV", size: 13)])
         let e = PdfExtraction(version: 2, pageCount: 1, pages: [page],
