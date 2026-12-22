@@ -304,12 +304,15 @@ final class AspettoMacTests: XCTestCase {
         }
     }
 
-    /// Il colore che prevale nel mezzo del lato destro, lontano dalla scritta e dall'angolo chiaro.
-    private func fondo(_ b: NSView) throws -> String {
+    /// Il colore disegnato in un punto, dall'alto.
+    private func disegnato(_ b: NSView, x: CGFloat, y: CGFloat) throws -> String {
         let r = try immagine(b), k = CGFloat(r.pixelsWide) / b.bounds.width
-        let c = try XCTUnwrap(r.colorAt(x: Int(140 * k), y: Int(b.bounds.midY * k))?.usingColorSpace(.sRGB))
+        let c = try XCTUnwrap(r.colorAt(x: Int(x * k), y: Int(y * k))?.usingColorSpace(.sRGB))
         return String(format: "#%02X%02X%02X", Int(round(c.redComponent * 255)), Int(round(c.greenComponent * 255)), Int(round(c.blueComponent * 255)))
     }
+
+    /// Il colore che prevale nel mezzo del lato destro, lontano dalla scritta e dall'angolo chiaro.
+    private func fondo(_ b: NSView) throws -> String { try disegnato(b, x: 140, y: b.bounds.midY) }
 
     /// Premuto si vede, e chiede di essere ridisegnato: durante il clic AppKit cambia la cella, non il pulsante.
     func test_pulsante_premuto_siVede() throws {
@@ -353,12 +356,20 @@ final class AspettoMacTests: XCTestCase {
         }
         tratti()
         setStoredButtonFill(libreria.prefs, .outlined)
-        func disegno(_ secondario: Bool) throws -> Data {
-            let b = PulsanteScabo(titolo: "Prova", prefs: libreria.prefs, secondario: secondario)
-            b.frame = NSRect(x: 0, y: 0, width: 160, height: 34)
-            return try XCTUnwrap(try immagine(b).representation(using: .png, properties: [:]))
+        for scuro in [true, false] {
+            let aspetto = try XCTUnwrap(NSAppearance(named: scuro ? .darkAqua : .aqua))
+            let p = AspettoMac.risolto(libreria.prefs, per: aspetto).palette
+            // Il bordo del principale è della tinta, e a due punti dall'orlo c'è ancora; quello del secondario è dei comandi, e lì è già finito.
+            for (secondario, orlo, dentro) in [(false, p.accent, p.accent), (true, p.controlBorder, p.page)] {
+                let b = PulsanteScabo(titolo: "Prova", prefs: libreria.prefs, secondario: secondario)
+                b.appearance = aspetto
+                b.frame = NSRect(x: 0, y: 0, width: 160, height: 34)
+                for (y, atteso) in [(CGFloat(0.6), orlo), (2.3, dentro)] {
+                    let c = try disegnato(b, x: 80, y: y)
+                    XCTAssertLessThan(WCAGContrast.ratio(c, atteso), 1.06, "secondario \(secondario), scuro \(scuro), a \(y): \(c), atteso \(atteso)")
+                }
+            }
         }
-        XCTAssertNotEqual(try disegno(false), try disegno(true))
     }
 
     // MARK: La lettura
@@ -831,7 +842,9 @@ final class AspettoMacTests: XCTestCase {
                                 let risolto = AspettoMac.risolto(p, per: w.effectiveAppearance)
                                 let soglia = risolto.family == .black || contrasto ? 7.0 : 4.5
                                 let nome = "\(atmosfera) \(tema.title) scuro \(scuro) contrasto \(contrasto)"
-                                for t in discendenti(w.contentView!).compactMap({ $0 as? NSTextField }) {
+                                let scritte = discendenti(w.contentView!).compactMap { $0 as? NSTextField }
+                                XCTAssertFalse(scritte.isEmpty, "\(nome): nessuna scritta in «\(w.title)»")
+                                for t in scritte {
                                     let c = WCAGContrast.ratio(esa(try XCTUnwrap(t.textColor)), esa(w.backgroundColor))
                                     XCTAssertGreaterThanOrEqual(c, soglia, "\(nome): \(t.stringValue.prefix(30))")
                                 }
@@ -920,6 +933,7 @@ final class AspettoMacTests: XCTestCase {
         let altezza = try XCTUnwrap(alta.window?.contentView).fittingSize.height
         XCTAssertEqual(try XCTUnwrap(area.documentView).frame.height, altezza, accuracy: 2)
         XCTAssertEqual(area.contentView.bounds.minY, 0, "si comincia dall'alto")
+        XCTAssertEqual(comandi(alta).last, "impostazioni.diagnostica")
         XCTAssertEqual(comandi(alta), comandi(bassa))
         // L'ultimo comando, raggiunto con la tastiera, viene in vista.
         XCTAssertTrue(bassa.window!.makeFirstResponder(bassa.diagnostica))
