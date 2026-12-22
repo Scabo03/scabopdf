@@ -442,7 +442,7 @@ final class ReadingInterfaceBar: UIView {
 
     // MARK: - Una, due o tre righe
 
-    enum Rows: Equatable { case one, two, three }
+    nonisolated enum Rows: Equatable { case one, two, three }
     private lazy var selectorMinWidth = layoutSelectorButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 0)
     private var oneRowConstraints: [NSLayoutConstraint] = []
     private var twoRowConstraints: [NSLayoutConstraint] = []

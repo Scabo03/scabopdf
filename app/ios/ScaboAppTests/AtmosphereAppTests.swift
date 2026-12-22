@@ -30,7 +30,7 @@ final class AtmosphereAppTests: XCTestCase {
     /// mette sulla finestra l'aspetto che ne risulta, coi tratti che il sistema darebbe.
     private func window(_ size: CGSize = CGSize(width: 834, height: 1194), prefs: KeyValueStore, contrast: Bool = false,
                         root: UIViewController? = nil) -> UIWindow {
-        let w = UIWindow(frame: CGRect(origin: .zero, size: size))
+        let w = sceneWindow(CGRect(origin: .zero, size: size))
         w.traitOverrides.preferredContentSizeCategory = .large   // qualunque cosa abbia il simulatore
         ReadingAppearance.applyToWindow(w, prefs: prefs)
         if contrast {

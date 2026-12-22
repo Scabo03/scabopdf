@@ -28,6 +28,12 @@
 #   non_previsto "<nome>" "<motivo>"
 #   esito_rete "<rete>" "<etichetta>"; exit $?
 # `chiudi_passo*` ritornano 0 se il passo è verde, 1 se è rosso (lo script decide se può proseguire).
+
+# L'ambiente delle compilazioni. Il python di sistema (/usr/bin/python3), con cui si staccano le code lunghe, lascia a ciò che
+# lancia la radice di sistema del Mac e i percorsi di /usr/local: con quelle, compilando per il simulatore, il compilatore C dava
+# una nota per ogni pacchetto (`-Wincompatible-sysroot`; giro «verifiche e rifiniture», 2026-12-22). Ogni compilazione sceglie da sé.
+unset SDKROOT CPATH LIBRARY_PATH
+
 RETE_ROSSI=()
 RETE_VERDI=()
 RETE_NON_PREVISTI=()

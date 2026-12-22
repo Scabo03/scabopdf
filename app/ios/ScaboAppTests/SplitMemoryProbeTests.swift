@@ -58,7 +58,7 @@ final class SplitMemoryProbeTests: XCTestCase {
 
     /// Stampa footprint baseline → una vista → due viste, per una scala di conteggi segmenti.
     func test_probe_oneVsTwoLiveReadingViews_memory() {
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1194, height: 834))
+        let window = sceneWindow(width: 1194, height: 834)
         window.makeKeyAndVisible()
         let halfWidth = window.bounds.width / 2
 
@@ -95,7 +95,7 @@ final class SplitMemoryProbeTests: XCTestCase {
     /// passato dal maintainer); questa sonda conferma che l'operazione è LIMITATA (non secondi) e che
     /// la memoria NON risale per la ri-misura.
     func test_probe_liveTextSizeRemeasure_timing_and_memory() {
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        let window = sceneWindow(width: 393, height: 852)
         window.makeKeyAndVisible()
 
         // Scala: coarse (8k), medio (25k), fine/Codice-civile-worst (47k).

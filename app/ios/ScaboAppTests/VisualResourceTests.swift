@@ -153,7 +153,7 @@ final class VisualResourceTests: XCTestCase {
         // Un documento con identità (senza, i segnalibri non si agganciano per costruzione) e senza segnalibri salvati.
         let docId = "vr-test-\(UUID().uuidString)"
         let vc = ContinuousReadingViewController(content: content(flow()), documentId: docId, signalPlayer: SilentSignalsForVisual())
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        let window = sceneWindow(width: 393, height: 852)
         window.rootViewController = vc; window.makeKeyAndVisible(); vc.loadViewIfNeeded(); vc.view.layoutIfNeeded()
         let names = (vc.textContainerForTesting.makeConfiguredCellForTesting(at: 2)?.accessibilityCustomActions ?? []).map { $0.name }
         XCTAssertTrue(names.contains("Estrai come immagine"))
@@ -172,7 +172,7 @@ final class VisualResourceTests: XCTestCase {
         XCTAssertEqual(items.before["n2"]?.map { $0.label }, ["Tabella: Il raccolto per stagione"])
         XCTAssertEqual(items.before["n5"]?.map { $0.label }, ["Figura"])
         XCTAssertEqual(items.placedCount, 2)
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        let window = sceneWindow(width: 393, height: 852)
         window.rootViewController = vc; window.makeKeyAndVisible(); vc.loadViewIfNeeded(); vc.view.layoutIfNeeded()
         vc.switchLayoutForTesting(to: .quick)
         let tree = try? XCTUnwrap(vc.quickConsultViewForTesting)
@@ -327,7 +327,7 @@ final class VisualResourceTests: XCTestCase {
         try syntheticPDF().write(to: archived)
         defer { try? FileManager.default.removeItem(at: archived); VisualResourceExport.cleanUp() }
         let vc = ContinuousReadingViewController(content: content(flow()), documentId: docId, signalPlayer: SilentSignalsForVisual())
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        let window = sceneWindow(width: 393, height: 852)
         window.rootViewController = vc; window.makeKeyAndVisible(); vc.loadViewIfNeeded(); vc.view.layoutIfNeeded()
         let shared = expectation(description: "foglio di condivisione")
         var file: URL?

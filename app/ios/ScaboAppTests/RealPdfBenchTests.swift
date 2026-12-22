@@ -543,7 +543,7 @@ final class RealPdfBenchTests: XCTestCase {
             }
             let links = noteCallLinks(segs)
             let size = CGSize(width: 820, height: 1180)
-            let window = UIWindow(frame: CGRect(origin: .zero, size: size))
+            let window = sceneWindow(CGRect(origin: .zero, size: size))
             let view = ContinuousReadingView(frame: window.bounds)
             window.addSubview(view)
             window.makeKeyAndVisible()
@@ -612,7 +612,7 @@ final class RealPdfBenchTests: XCTestCase {
     /// (elemento e i tre seguenti): CONTIENE TESTO del volume, quindi solo nel laboratorio, mai nel repo.
     private func snapshotVisualElements(_ content: PaginatedContent, elements: [Int], stem: String, dir: String) {
         let size = CGSize(width: 834, height: 1194)
-        let window = UIWindow(frame: CGRect(origin: .zero, size: size))
+        let window = sceneWindow(CGRect(origin: .zero, size: size))
         let view = ContinuousReadingView(frame: window.bounds)
         window.addSubview(view)
         window.makeKeyAndVisible()

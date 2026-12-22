@@ -41,7 +41,7 @@ final class FocusRestoreTests: XCTestCase {
     /// perché `topVisibleElementIndexForTesting` sia significativo) con contenuto multi-schermata.
     private func multiPageView() -> (ContinuousReadingView, UIWindow) {
         let view = ContinuousReadingView(frame: CGRect(x: 0, y: 0, width: 320, height: 200))
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 200))
+        let window = sceneWindow(width: 320, height: 200)
         window.addSubview(view)
         window.makeKeyAndVisible()
         view.render(manySegments(40))
@@ -71,7 +71,7 @@ final class FocusRestoreTests: XCTestCase {
                                        totalSegments: 40)
         let vc = ContinuousReadingViewController(
             content: content, documentId: "", initialReadingPosition: initial, signalPlayer: SilentSignals())
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 300))
+        let window = sceneWindow(width: 320, height: 300)
         window.rootViewController = vc
         window.makeKeyAndVisible()
         vc.loadViewIfNeeded()
@@ -123,7 +123,7 @@ final class FocusRestoreTests: XCTestCase {
         let vc = ContinuousReadingViewController(
             content: content, documentId: "", initialReadingPosition: 30,
             onPositionChanged: { persisted.append($0) }, signalPlayer: SilentSignals())
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 300))
+        let window = sceneWindow(width: 320, height: 300)
         window.rootViewController = vc
         window.makeKeyAndVisible()
         vc.loadViewIfNeeded()
@@ -155,7 +155,7 @@ final class FocusRestoreTests: XCTestCase {
                                        totalSegments: 40)
         let vc = ContinuousReadingViewController(
             content: content, documentId: "", initialReadingPosition: 30, signalPlayer: SilentSignals())
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 300))
+        let window = sceneWindow(width: 320, height: 300)
         window.rootViewController = vc
         window.makeKeyAndVisible()
         vc.loadViewIfNeeded()

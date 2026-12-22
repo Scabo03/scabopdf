@@ -87,7 +87,7 @@ final class ContinuousReadingViewTests: XCTestCase {
         let segs = manyBodySegments(60)
         view.render(segs)
         // Serve una finestra reale perché la collection materializzi celle.
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let window = sceneWindow(width: 320, height: 480)
         window.addSubview(view)
         window.makeKeyAndVisible()
         view.layoutIfNeeded()
@@ -122,7 +122,7 @@ final class ContinuousReadingViewTests: XCTestCase {
             bodySegment("b1", "Altro corpo lungo, con testo sufficiente a occupare più righe di seguito nella colonna."),
             bodySegment("n3", "cfr.", role: "NOTE"),
         ]
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 600))
+        let window = sceneWindow(width: 320, height: 600)
         window.addSubview(view)
         window.makeKeyAndVisible()
         view.render(segs)
@@ -210,7 +210,7 @@ final class ContinuousReadingViewTests: XCTestCase {
     }
 
     private func window(_ view: UIView, width: CGFloat, height: CGFloat) {
-        let w = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: height))
+        let w = sceneWindow(width: width, height: height)
         w.addSubview(view)
         view.frame = w.bounds
         w.makeKeyAndVisible()

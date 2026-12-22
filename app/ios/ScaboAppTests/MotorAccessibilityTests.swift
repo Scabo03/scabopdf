@@ -74,7 +74,7 @@ final class MotorAccessibilityTests: XCTestCase {
         bar.setTextSizeControls(available: true)
         bar.setBookmarksAvailable(true)
         bar.setPageIndicator(visualizationCurrent: 0, visualizationTotal: 0, originalCurrent: 412, originalTotal: 1559, showOriginal: true)
-        let window = UIWindow(frame: host.frame)
+        let window = sceneWindow(host.frame)
         window.addSubview(host)
         window.isHidden = false
         for _ in 0..<3 { host.setNeedsLayout(); host.layoutIfNeeded() }
