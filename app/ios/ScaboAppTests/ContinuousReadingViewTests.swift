@@ -319,7 +319,7 @@ final class ContinuousReadingViewTests: XCTestCase {
         XCTAssertEqual(try place(collection).index, 30)
         XCTAssertEqual(try place(collection).passed, 0.4, accuracy: 0.02)
 
-        host.additionalSafeAreaInsets = .zero
+        collection.contentInset.left += 20   // un margine è appena cambiato e la vista non si è ancora disposta: è lì che si salta
         view.goToElement(atIndex: 50, focus: false)
         host.view.layoutIfNeeded()
         XCTAssertEqual(try place(collection).index, 50, "il salto vince sul passo di prima")
