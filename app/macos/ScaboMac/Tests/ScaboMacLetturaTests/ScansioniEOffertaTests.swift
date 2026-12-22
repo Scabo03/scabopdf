@@ -62,6 +62,19 @@ final class ScansioniDiProva: FornitoreScansioni {
     }
 }
 
+/// Chi prepara la lettura migliore, finto: tiene le richieste, e finisce quando lo dice la prova.
+@MainActor
+final class PreparatoreFinto: FornitoreLetturaMigliore {
+    typealias Esito = Result<(lettura: PackagedReading, righe: [String], provenienza: ProvenienzaScansione?), Error>
+    private(set) var richieste: [(scelte: [String: String], fine: (Esito) -> Void)] = []
+    func ruoli(pdf: URL) -> [RuoloModello] {
+        [RuoloModello(ruolo: "Struttura della pagina", scelte: [("uno", "Modello uno"), ("due", "Modello due")], predefinito: "due")]
+    }
+    func prepara(pdf: URL, scelte: [String: String], granularita: Int, completion: @escaping (Esito) -> Void) {
+        richieste.append((scelte, completion))
+    }
+}
+
 @MainActor
 final class ScansioniEOffertaTests: XCTestCase {
     private var radice: URL!
@@ -302,6 +315,44 @@ final class ScansioniEOffertaTests: XCTestCase {
         XCTAssertNil(libreria.offerte.inAttesa(doc.id))
         XCTAssertEqual(annunci.last, ParoleLetturaMigliore.nonOffertaPagineNonLette(doc.title, pagine: [1]))
         XCTAssertNotEqual(try letturaInUso(doc.id).content, nuova.content)
+    }
+
+    /// Dal foglio coi modelli alla fine. «Annulla» non comincia niente; «Prepara» comincia una volta sola, col modello predefinito di ogni
+    /// ruolo; finché lavora la riga del libro lo dice, e alla fine il segno se ne va e l'esito si sente, anche quando va male. Da fuori
+    /// quel momento non si vede: sul libro di prova dura meno di tre decimi di secondo (giro «verifiche e rifiniture», 22 dicembre 2026).
+    func test_prepara_laRigaLoDiceFinoAllaFine_eLEsitoSiSente() async throws {
+        let doc = try await libroImportato()
+        let preparatore = PreparatoreFinto(), offerta = OffertaMac(libreria: libreria)
+        offerta.fornitore = preparatore
+        var annunci: [String] = [], scelta = 1
+        offerta.annunciPerProva = { annunci.append($0) }
+        offerta.scelteDiProva = { id in XCTAssertEqual(id, "prepara"); return scelta }
+        // La riga si riscrive solo quando la libreria avvisa: quello che vale è ciò che diceva all'ultimo avviso.
+        var riga = libreria.rigaDelLibro(doc)
+        libreria.quandoCambia.append { [libreria = libreria!] in riga = libreria.rigaDelLibro(doc) }
+        let segno = ParoleLetturaMigliore.segnoPreparazione
+
+        offerta.chiediPreparazione(doc)   // «Annulla»
+        XCTAssertTrue(preparatore.richieste.isEmpty, "«Annulla» non comincia niente")
+        XCTAssertFalse(riga.contains(segno), riga)
+
+        scelta = 0
+        offerta.chiediPreparazione(doc)   // «Prepara»
+        XCTAssertTrue(riga.hasSuffix(segno), riga)
+        offerta.chiediPreparazione(doc)   // e di nuovo, mentre lavora
+        XCTAssertEqual(preparatore.richieste.count, 1, "una preparazione sola per libro")
+        XCTAssertEqual(preparatore.richieste.first?.scelte, ["Struttura della pagina": "due"])
+        XCTAssertEqual(annunci, [])
+        preparatore.richieste[0].fine(.success((try letturaInUso(doc.id), [], nil)))
+        XCTAssertFalse(riga.contains(segno), riga)
+        XCTAssertEqual(annunci, [ParoleLetturaMigliore.nienteDaCambiare(doc.title)])
+
+        offerta.chiediPreparazione(doc)
+        XCTAssertTrue(riga.hasSuffix(segno), "finita la prima si può rifare: \(riga)")
+        struct NonParte: LocalizedError { var errorDescription: String? { "Il modello non è partito." } }
+        preparatore.richieste[1].fine(.failure(NonParte()))
+        XCTAssertFalse(riga.contains(segno), riga)
+        XCTAssertEqual(annunci.last, ParoleLetturaMigliore.nonRiuscita(doc.title, "Il modello non è partito."))
     }
 
     func test_offerta_confermaConAnnullaPreferito_nienteCambia() async throws {

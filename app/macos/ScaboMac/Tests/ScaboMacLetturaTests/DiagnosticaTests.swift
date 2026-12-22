@@ -354,6 +354,33 @@ final class DiagnosticaTests: XCTestCase {
         }
     }
 
+    /// Il giro di Tab del pannello, da cima a fondo e all'indietro. Con la navigazione da tastiera di sistema spenta, com'è sul Mac di chi
+    /// sviluppa, Tab va solo fra i campi di testo; e non c'è modo di accenderla per un'app sola: né l'argomento `-AppleKeyboardUIMode 3`
+    /// né le preferenze dell'app bastano (misurato il 22 dicembre 2026). Qui, per la durata della prova e solo in questo processo, ogni
+    /// comando risponde a `canBecomeKeyView` come con la navigazione accesa, e il giro si percorre col comando che la finestra usa quando
+    /// si preme Tab: a una finestra non mostrata AppKit non consegna i tasti.
+    func test_pannello_giroDiTab_avantiEIndietro() throws {
+        let w = FinestraDiagnostica(diagnostica: Diagnostica(prefs: InMemoryKeyValueStore(), cartella: cartella), prefs: InMemoryKeyValueStore())
+        defer { w.close() }
+        let finestra = try XCTUnwrap(w.window)
+        let comandi = [w.interruttoreDiario, w.mostraCartella, w.esporta, w.finestraPiccola, w.apriLibro]
+
+        let comeAccesa: @convention(block) (NSView) -> Bool = { $0.acceptsFirstResponder && !$0.isHiddenOrHasHiddenAncestor }
+        let metodi = Set(comandi.compactMap { class_getInstanceMethod(type(of: $0), #selector(getter: NSView.canBecomeKeyView)) })
+        let diPrima = metodi.map { ($0, method_setImplementation($0, imp_implementationWithBlock(comeAccesa))) }
+        defer { for (metodo, corpo) in diPrima { method_setImplementation(metodo, corpo) } }
+        finestra.recalculateKeyViewLoop()   // come fa la finestra da sé quando si mostra
+
+        func colFuoco() -> String { comandi.first { $0 === finestra.firstResponder }?.title ?? "nessuno dei comandi" }
+        let nomi = comandi.map(\.title)
+        XCTAssertTrue(finestra.makeFirstResponder(comandi[0]))
+        var avanti: [String] = [], indietro: [String] = []
+        for _ in comandi { finestra.selectNextKeyView(nil); avanti.append(colFuoco()) }
+        XCTAssertEqual(avanti, Array(nomi.dropFirst()) + [nomi[0]], "Tab: dall'alto in basso, poi di nuovo il primo")
+        for _ in comandi { finestra.selectPreviousKeyView(nil); indietro.append(colFuoco()) }
+        XCTAssertEqual(indietro, nomi.reversed(), "Maiuscole e Tab: lo stesso giro all'indietro")
+    }
+
     // MARK: L'eccezione del confronto: solo i titoli, solo due campi
 
     func test_eccezioneTitoli_soloTitoli_soloRuoloETestoDetto() async throws {

@@ -145,7 +145,10 @@ final class ScaboMacUITests: XCTestCase {
     /// Il percorso solo tastiera con Tab vale solo con la «navigazione da tastiera» di sistema accesa (Impostazioni di Sistema,
     /// Tastiera): spenta, Tab non porta ai pulsanti in nessuna app del Mac. Misurato l'8 novembre 2026: su questo Mac è
     /// spenta, e i due test falliscono allo stesso modo anche sull'officina di prima (codice `358617b`): si saltano col motivo.
-    /// Code non cambia mai le impostazioni di sistema del maintainer.
+    /// Code non cambia mai le impostazioni di sistema del maintainer, e per un'app sola non si può accenderla: l'argomento
+    /// `-AppleKeyboardUIMode 3` arriva alle preferenze dell'app, ma AppKit continua a dire che è spenta (misurato il 22 dicembre 2026).
+    /// Per una finestra AppKit si prova dentro il processo (`DiagnosticaTests.test_pannello_giroDiTab_…`); questa è SwiftUI, e resta il
+    /// limite.
     private func richiedeNavigazioneDaTastiera() throws {
         if UserDefaults.standard.integer(forKey: "AppleKeyboardUIMode") & 2 == 0 {
             throw XCTSkip("la navigazione da tastiera di sistema è spenta: Tab non porta ai pulsanti (vale con l'impostazione accesa)")
@@ -310,9 +313,11 @@ enum AuditContrasto {
     /// non c'era e l'audit passava (stessa prova, stessa finestra, cambiati solo i colori: `registri/mac_audit_5_*`, `mac_audit_9_*`
     /// nel laboratorio del giro). Come si misura: le tinte che distano al più 3 per canale si contano insieme; il fondo è il gruppo
     /// più grande; per la scritta si prende il gruppo più distante dal fondo, purché abbia un centesimo dei pixel o più; il
-    /// rapporto è quello delle WCAG. Un testo poco contrastato resta rosso: la sua tinta è un gruppo grande vicino al fondo. Il
-    /// limite: dentro la cornice di un elemento ci sono solo la sua scritta e il suo fondo (le decorazioni non vanno mai sotto il
-    /// testo), altrimenti una forma molto contrastata accanto a una scritta debole la coprirebbe.
+    /// rapporto è quello delle WCAG. Un testo poco contrastato resta rosso: la sua tinta è un gruppo grande vicino al fondo. Si conta
+    /// solo dove sta la scritta (`interno`): una forma molto contrastata dentro la cornice, come il contorno di un pulsante o la barra
+    /// della riga scelta, altrimenti copre una scritta debole (giro «verifiche e rifiniture», 22 dicembre 2026: con la scritta messa
+    /// apposta nel colore del rialzo la riga misurava lo stesso 18,91, e l'audit diventava rosso solo perché il sistema segnalava anche la
+    /// scritta da sola; ora la riga misura 1,19).
     static func misura(_ el: XCUIElement) -> Double? {
         guard let cg = el.screenshot().image.cgImage(forProposedRect: nil, context: nil, hints: nil),
               let spazio = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
@@ -326,9 +331,16 @@ enum AuditContrasto {
             return true
         }
         guard disegnato else { return nil }
+        let dentro = interno(el), scala = CGFloat(w) / max(el.frame.width, 1)
+        let colonne = Int(dentro.minX * scala)..<max(Int(dentro.minX * scala) + 1, min(w, Int(dentro.maxX * scala)))
+        let righe = Int(dentro.minY * scala)..<max(Int(dentro.minY * scala) + 1, min(h, Int(dentro.maxY * scala)))
+        guard colonne.upperBound <= w, righe.upperBound <= h else { return nil }
         var conta: [UInt32: Int] = [:]
-        for i in 0..<(w * h) {
-            conta[UInt32(px[i * 4]) << 16 | UInt32(px[i * 4 + 1]) << 8 | UInt32(px[i * 4 + 2]), default: 0] += 1
+        for y in righe {
+            for x in colonne {
+                let i = (y * w + x) * 4
+                conta[UInt32(px[i]) << 16 | UInt32(px[i + 1]) << 8 | UInt32(px[i + 2]), default: 0] += 1
+            }
         }
         func canali(_ k: UInt32) -> (Int, Int, Int) { (Int(k >> 16 & 0xFF), Int(k >> 8 & 0xFF), Int(k & 0xFF)) }
         func vicine(_ a: UInt32, _ b: UInt32) -> Bool {
@@ -350,10 +362,27 @@ enum AuditContrasto {
             let la = lum(a), lb = lum(b)
             return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
         }
-        let minimo = max(1, w * h / 100)
+        let minimo = max(1, colonne.count * righe.count / 100)
         let scritte = gruppi.filter { $0.capo != fondo.capo && $0.n >= minimo }
         guard let scritta = scritte.max(by: { rapporto($0.capo, fondo.capo) < rapporto($1.capo, fondo.capo) }) else { return nil }
         return rapporto(scritta.capo, fondo.capo)
+    }
+
+    /// La parte della cornice dove sta la scritta, in punti dall'angolo in alto a sinistra. Restano fuori le forme che contrastano per
+    /// mestiere: di un pulsante il contorno e gli angoli, di una casella o di un'opzione il segno, di un menu le frecce, della riga di un
+    /// libro il bordo e la barra della scelta. Di un testo si prende tutta la cornice.
+    static func interno(_ el: XCUIElement) -> CGRect {
+        let m = el.frame.size
+        func senza(_ sinistra: CGFloat, _ destra: CGFloat, _ sopraESotto: CGFloat) -> CGRect {
+            let s = min(sinistra, m.width / 4), d = min(destra, m.width / 4), v = min(sopraESotto, m.height / 4)
+            return CGRect(x: s, y: v, width: m.width - s - d, height: m.height - v * 2)
+        }
+        switch el.elementType {
+        case .button: return senza(12, 12, 6)
+        case .radioButton, .checkBox: return senza(24, 0, 0)
+        case .popUpButton, .menuButton: return senza(6, 28, 4)
+        default: return el.identifier.hasPrefix("home.libro.") ? senza(12, 8, 5) : CGRect(origin: .zero, size: m)
+        }
     }
 
     /// Un rilievo di contrasto dell'audit di sistema su un elemento in vista: si rimisura sulla fotografia (vedi `misura`); vero se
@@ -365,13 +394,26 @@ enum AuditContrasto {
         return (m ?? 0) >= sogliaTesto
     }
 
+    /// Le finestre che un audit misura anche quando sono davanti: ciò che un'altra finestra copre lì si misura quando tocca a loro (ogni
+    /// tema e ogni atmosfera nelle prove `test_temi_auditDellaHomeEDelLibro_…`).
+    static let misurateDavanti: Set<String> = ["home.finestra"]
+
     /// Un elemento d'una finestra dell'app coperta da un'altra finestra dell'app (per esempio il titolo della Home dietro la
-    /// lettura): l'audit fotografa la finestra che lo copre. Si misura nelle prove in cui la sua finestra è davanti.
-    static func coperto(_ el: XCUIElement, _ app: XCUIApplication) -> Bool {
+    /// lettura): l'audit, e la fotografia dell'elemento, mostrano la finestra che lo copre. Torna l'identificatore della sua finestra,
+    /// che si misura quando è davanti; `nil` se niente lo copre.
+    static func coperto(_ el: XCUIElement, _ app: XCUIApplication) -> String? {
         // Le finestre dell'app dalla più avanti: l'elemento sta in una, e una di quelle davanti a lei gli passa sopra.
         let finestre = app.windows.allElementsBoundByIndex
-        guard let sua = finestre.firstIndex(where: { contiene($0, el) }), sua > 0 else { return false }
-        return finestre[..<sua].contains { $0.frame.intersects(el.frame) }
+        guard let sua = finestre.firstIndex(where: { contiene($0, el) }), sua > 0,
+              finestre[..<sua].contains(where: { $0.frame.intersects(el.frame) }) else { return nil }
+        return finestre[sua].identifier
+    }
+
+    /// Un elemento coperto si scrive sul registro e si conta; rosso se la sua finestra non è fra quelle misurate davanti, perché allora
+    /// resterebbe senza misura.
+    static func annotaCoperto(_ el: XCUIElement, _ finestra: String, _ nome: String) {
+        print("RISULTATO audit_\(nome)_coperto {\"finestra\": \"\(finestra)\", \"id\": \"\(el.identifier)\", \"valore\": \"\(String(describing: el.value ?? "").prefix(60))\", \"cornice\": \"\(el.frame)\"}")
+        XCTAssertTrue(misurateDavanti.contains(finestra), "coperto da un'altra finestra e mai misurato: \(el.elementType.rawValue) \(el.frame), finestra «\(finestra)»")
     }
 
     /// Prepara lo schermo per un audit: il puntatore fuori dalla finestra, poi la finestra ferma. Lanciata da xcodebuild con
@@ -534,9 +576,20 @@ extension XCTestCase {
     /// del contrasto per ciascuno appena è in vista e la finestra è ferma: lo scorrimento per un elemento può portarne fuori un altro,
     /// e gli elementi non hanno un nome unico per riconoscerli da un audit all'altro (più voci dicono «voce provvisoria»). Rosso se un
     /// elemento non è in vista quando parte il suo audit (rilievo R2 della revisione) o se, in vista, il contrasto non basta. Gli
-    /// elementi che l'audit non vede perché stanno fuori dalla finestra non sono fra questi (limite che resta).
-    func rimisuraContrastoInVista(_ app: XCUIApplication, _ nome: String, _ tagliati: [XCUIElement]) throws {
+    /// elementi che l'audit non vede perché stanno fuori dalla finestra non sono fra questi (limite che resta). Torna quanti elementi
+    /// sono rimasti coperti da un'altra finestra dell'app, senza misura in questo audit (fino al 22 dicembre 2026 il registro diceva
+    /// sempre zero, anche coi coperti saltati).
+    @discardableResult
+    func rimisuraContrastoInVista(_ app: XCUIApplication, _ nome: String, _ tagliati: [XCUIElement]) throws -> Int {
+        var coperti = 0
         for (n, el) in tagliati.enumerated() {
+            // Coperto da un'altra finestra dell'app (giro dell'overhaul, 21 dicembre 2026: il titolo della Home dietro la lettura): nessuno
+            // scorrimento lo porta in vista. Prima si guarda questo: i dodici scorrimenti a vuoto erano metà del tempo di ogni tema.
+            if let sua = AuditContrasto.coperto(el, app) {
+                AuditContrasto.annotaCoperto(el, sua, nome)
+                coperti += 1
+                continue
+            }
             if !AuditContrasto.inVista(el, app) {
                 // L'area di scorrimento dell'elemento: nella finestra in primo piano (quella dell'audit; le finestre dell'app si
                 // sovrappongono sullo schermo), la più vicina fra quelle che lo contengono in orizzontale (in verticale ne esce).
@@ -556,18 +609,16 @@ extension XCTestCase {
             AuditContrasto.preparaSchermo(app)
             let portato = AuditContrasto.inVista(el, app)
             print("RISULTATO audit_rimisura_scorrimento {\"in_vista\": \(portato), \"cornice\": \"\(el.frame)\"}")
-            if !portato && AuditContrasto.coperto(el, app) {
-                // Coperto da un'altra finestra dell'app: si misura nelle prove in cui la sua finestra è davanti (giro dell'overhaul,
-                // 21 dicembre 2026: il titolo della Home dietro la lettura).
-                print("RISULTATO audit_rimisura_coperto {\"id\": \"\(el.identifier)\", \"valore\": \"\(String(describing: el.value ?? "").prefix(60))\", \"cornice\": \"\(el.frame)\"}")
-                continue
-            }
             XCTAssertTrue(portato, "elemento rimasto senza misura del contrasto: \(el.elementType.rawValue) \(el.frame)")
             guard portato else { continue }
             let aree = app.scrollViews.allElementsBoundByIndex.map { "\($0.frame)" }.joined(separator: "; ")
             try app.performAccessibilityAudit(for: .contrast) { issue in
                 if let e = issue.element, !AuditContrasto.inVista(e, app) {
                     print("RISULTATO audit_\(nome)_tagliato_dopo {\"descrizione\": \"\(issue.detailedDescription)\", \"cornice\": \"\(e.frame)\", \"aree\": \"\(aree)\"}")
+                    return true
+                }
+                if let e = issue.element, let sua = AuditContrasto.coperto(e, app) {
+                    AuditContrasto.annotaCoperto(e, sua, nome)
                     return true
                 }
                 if let e = issue.element, AuditContrasto.smentito(e, nome) { return true }
@@ -580,7 +631,8 @@ extension XCTestCase {
             }
         }
         if !tagliati.isEmpty {
-            print("RISULTATO audit_\(nome)_rimisurati {\"tagliati\": \(tagliati.count), \"senza_misura\": 0}")
+            print("RISULTATO audit_\(nome)_rimisurati {\"tagliati\": \(tagliati.count), \"coperti\": \(coperti)}")
         }
+        return coperti
     }
 }

@@ -30,10 +30,12 @@ final class ScaboPDFUITests: XCTestCase {
     /// L'audit d'accessibilità del sistema, con ogni rilievo scritto sul registro (elemento e motivo) prima di fallire.
     /// `conFoglio`: mentre un foglio è aperto, macOS scurisce la finestra sotto (misurato l'8 novembre 2026: il testo delle righe
     /// della Home vi risulta grigio): il contrasto si misura allora sulla stessa finestra senza foglio, in un audit a parte, e
-    /// qui si fanno tutti gli altri controlli.
-    private func audit(_ app: XCUIApplication, _ nome: String, conFoglio: Bool = false) throws {
+    /// qui si fanno tutti gli altri controlli. Torna quanti elementi sono rimasti coperti da un'altra finestra dell'app, senza misura del
+    /// contrasto in questo audit.
+    @discardableResult
+    private func audit(_ app: XCUIApplication, _ nome: String, conFoglio: Bool = false) throws -> Int {
         let tipi: XCUIAccessibilityAuditType = conFoglio ? XCUIAccessibilityAuditType.all.subtracting(.contrast) : .all
-        var tagliati: [XCUIElement] = []
+        var tagliati: [XCUIElement] = [], coperti = 0
         // Il puntatore fuori dalla finestra e la finestra ferma prima dell'audit, e la regola dell'elemento in vista e la rimisura
         // comuni a `ScaboMacUITests` (`AuditContrasto`, manutenzione del 20 dicembre 2026: qui c'era una copia rimasta indietro).
         AuditContrasto.preparaSchermo(app)
@@ -53,6 +55,13 @@ final class ScaboPDFUITests: XCTestCase {
                 print("RISULTATO audit_\(nome)_tagliato {\"descrizione\": \"\(issue.compactDescription)\", \"cornice\": \"\(el.frame)\"}")
                 return true
             }
+            // Coperto: la fotografia mostra la finestra che sta davanti (la riga della Home dietro un libro misurava 21:1, il bianco e nero
+            // della pagina). Si misura quando la sua finestra è davanti.
+            if issue.auditType == .contrast, let el = e, let sua = AuditContrasto.coperto(el, app) {
+                AuditContrasto.annotaCoperto(el, sua, nome)
+                coperti += 1
+                return true
+            }
             // In vista: la grana della fotografia sui fondi scuri può ingannare l'audit; si rimisura (`AuditContrasto.misura`).
             if issue.auditType == .contrast, let el = e, AuditContrasto.smentito(el, nome) { return true }
             print("RISULTATO audit_\(nome) {\"tipo\": \"\(issue.auditType.rawValue)\", \"descrizione\": \"\(issue.compactDescription)\", \"elemento\": \"\(e.map { "\($0.elementType.rawValue) id=\($0.identifier) label=\($0.label.prefix(40)) valore=\(String(describing: $0.value ?? "").prefix(40)) cornice=\($0.frame)" } ?? "-")\"}")
@@ -66,7 +75,8 @@ final class ScaboPDFUITests: XCTestCase {
             }
             return false
         }
-        try rimisuraContrastoInVista(app, nome, tagliati)
+        coperti += try rimisuraContrastoInVista(app, nome, tagliati)
+        return coperti
     }
 
     /// Diagnostica a richiesta (SCABOMAC_ALBERI=1): gli alberi della Home e della finestra «Modelli e officina» sul registro.
@@ -391,8 +401,10 @@ final class ScaboPDFUITests: XCTestCase {
     }
 
     /// Ogni tema passa l'audit di sistema nella finestra principale e in un libro, in ogni atmosfera; e non cambia ciò che VoiceOver trova.
-    /// Una prova per atmosfera: tutte e tre in una sola, quindici temi con un audit e un albero ciascuno, l'esecutore delle prove si è chiuso
-    /// a metà della terza (22 dicembre 2026).
+    /// Prima col libro davanti, che copre una parte della libreria; poi, chiuso il libro, con la libreria sola, dove niente resta coperto
+    /// (dal giro «verifiche e rifiniture», 22 dicembre 2026: prima, nei cinque temi, titolo e righe della libreria restavano sempre senza
+    /// misura). Una prova per atmosfera: tutte e tre in una sola, quindici temi con un audit e un albero ciascuno, l'esecutore delle prove si
+    /// è chiuso a metà della terza (22 dicembre 2026).
     func test_temi_auditDellaHomeEDelLibro_acido() throws { try temiAudit("Acido") }
     func test_temi_auditDellaHomeEDelLibro_ambra() throws { try temiAudit("Ambra") }
     func test_temi_auditDellaHomeEDelLibro_elettrico() throws { try temiAudit("Elettrico") }
@@ -421,15 +433,27 @@ final class ScaboPDFUITests: XCTestCase {
             impostazioni.typeKey("w", modifierFlags: [.command])
         }
         scegli("impostazioni.aspetto.atmosphere", atmosfera)
-        for tema in ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"] {
+        let temi = ["Scuro ad alto contrasto", "Chiaro e caldo", "Testo grande", "Calma", "Segui il sistema"]
+        func scegliTema(_ tema: String) {
             let intero = ["Chiaro e caldo": "Chiaro e caldo, lettura riposante", "Testo grande": "Testo grande, contrasto massimo", "Calma": "Calma, poche distrazioni"][tema] ?? tema
             scegli("impostazioni.tema", intero)
+        }
+        for tema in temi {
+            scegliTema(tema)
             XCTAssertEqual(elementi().count, prima.count, tema)
             XCTAssertEqual(elementi().map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") },
                            prima.map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") }, "\(tema): le stesse parole")
             try audit(app, "tema_\(atmosfera)_\(tema)")
         }
         XCTAssertTrue(home.exists)
+        lettura.typeKey("w", modifierFlags: [.command])
+        XCTAssertTrue(lettura.waitForNonExistence(timeout: 10), "il libro si chiude e resta la libreria")
+        let riga = home.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "home.libro.")).firstMatch
+        for tema in temi {
+            scegliTema(tema)
+            XCTAssertTrue(riga.isHittable, "\(tema): la riga del libro è in vista")
+            XCTAssertEqual(try audit(app, "libreria_\(atmosfera)_\(tema)"), 0, "\(tema): con la libreria sola niente resta coperto")
+        }
     }
 
     /// Le scelte dell'aspetto (decisioni 48 e 49): si trovano, si scelgono da menu, valgono subito e non aggiungono né tolgono niente a
@@ -547,23 +571,53 @@ final class ScaboPDFUITests: XCTestCase {
         XCTAssertTrue(home.waitForExistence(timeout: 10))
         XCTAssertEqual(home.tables["home.libri"].tableRows.count, 1, "un libro solo: nessuna copia")
         try audit(app, "home_con_libro")   // il contrasto delle righe, senza fogli
-        // Eliminazione definitiva dal menu «Libro», con la conferma in prosa.
-        // Il clic sulla scritta della riga, dove clicca chi guarda: dal riquadro della decisione 48 XCTest dà la riga intera per
-        // «non colpibile» nello stesso punto in cui la sua scritta lo è (misurato il 21 dicembre 2026), e la riga si sceglie uguale.
-        let scritta = home.tables["home.libri"].descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "home.libro.")).firstMatch
-        XCTAssertTrue(scritta.isHittable)
-        scritta.click()
-        app.menuBars.menuBarItems["Libro"].click()
-        let elimina = app.menuBars.menuBarItems["Libro"].menuItems["Elimina definitivamente…"]
-        XCTAssertTrue(elimina.waitForExistence(timeout: 5))
-        let attiva = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: elimina)
-        wait(for: [attiva], timeout: 10)
-        elimina.click()
-        XCTAssertTrue(app.staticTexts["Eliminare definitivamente?"].waitForExistence(timeout: 10))
-        try audit(app, "elimina", conFoglio: true)
-        app.buttons["Elimina definitivamente"].click()
-        XCTAssertTrue(home.staticTexts["home.vuota"].waitForExistence(timeout: 10), "la libreria è di nuovo vuota")
+        app.terminate()
+
+        // Terzo lancio: lo stesso file importato come copia a parte. Le due righe dicono le stesse parole, e all'apertura è scelta la prima:
+        // cliccando la seconda deve andarsene lei (con un libro solo la prova passava anche se il clic non sceglieva niente, giro
+        // «verifiche e rifiniture», 22 dicembre 2026).
+        let due = self.app(["--libreria-di-prova-continua", "--libro-di-prova"])
+        due.launch()
+        defer { due.terminate() }
+        let copia = due.buttons["Importa come copia a parte"]
+        XCTAssertTrue(copia.waitForExistence(timeout: 30))
+        copia.click()
+        XCTAssertTrue(due.windows["lettura.finestra"].waitForExistence(timeout: 60), "la copia si apre")
+        due.windows["lettura.finestra"].typeKey("w", modifierFlags: [.command])
+        let libreria = due.windows["home.finestra"]
+        XCTAssertTrue(libreria.waitForExistence(timeout: 10))
+        let scritte = libreria.tables["home.libri"].descendants(matching: .any)
+        func libri() -> [String] {
+            scritte.matching(NSPredicate(format: "identifier BEGINSWITH %@", "home.libro.")).allElementsBoundByIndex.map(\.identifier)
+        }
+        let prima = libri()
+        XCTAssertEqual(Set(prima).count, 2, "il libro e la sua copia: \(prima)")
+
+        /// Sceglie la riga, apre la domanda dal menu «Libro» (l'eliminazione definitiva, con la conferma in prosa) e risponde.
+        func elimina(_ libro: String, poi risposta: String) throws {
+            // Il clic sulla scritta della riga, dove clicca chi guarda: dal riquadro della decisione 48 XCTest dà la riga intera per
+            // «non colpibile» nello stesso punto in cui la sua scritta lo è (misurato il 21 dicembre 2026), e la riga si sceglie uguale.
+            let scritta = scritte.matching(identifier: libro).firstMatch
+            XCTAssertTrue(scritta.isHittable)
+            scritta.click()
+            due.menuBars.menuBarItems["Libro"].click()
+            let voce = due.menuBars.menuBarItems["Libro"].menuItems["Elimina definitivamente…"]
+            XCTAssertTrue(voce.waitForExistence(timeout: 5))
+            let attiva = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: voce)
+            wait(for: [attiva], timeout: 10)
+            voce.click()
+            let domanda = due.staticTexts["Eliminare definitivamente?"]
+            XCTAssertTrue(domanda.waitForExistence(timeout: 10))
+            if risposta == "Annulla" { try audit(due, "elimina", conFoglio: true) }
+            due.buttons[risposta].click()
+            XCTAssertTrue(domanda.waitForNonExistence(timeout: 10))
+        }
+        try elimina(prima[1], poi: "Annulla")
+        XCTAssertEqual(libri(), prima, "«Annulla» non toglie niente")
+        try elimina(prima[1], poi: "Elimina definitivamente")
+        XCTAssertEqual(libri(), [prima[0]], "se ne va il libro cliccato, e solo lui")
+        try elimina(prima[0], poi: "Elimina definitivamente")
+        XCTAssertTrue(libreria.staticTexts["home.vuota"].waitForExistence(timeout: 10), "la libreria è di nuovo vuota")
     }
 
     func test_tastiera_titoloSuccessivoEFuoco() throws {
@@ -792,6 +846,11 @@ final class ScaboPDFUITests: XCTestCase {
         XCTAssertTrue(app.popUpButtons["Struttura della pagina"].exists, "la scelta del ruolo, già fatta")
         try audit(app, "prepara", conFoglio: true)
         app.buttons["Prepara"].click()
+        XCTAssertTrue(foglio.waitForNonExistence(timeout: 10), "«Prepara» chiude il foglio")
+        // Qui si aspetta la fine e basta. Sul libro di prova la preparazione dura meno di tre decimi di secondo: leggendo la riga di
+        // continuo, da fuori «in preparazione» non si vede mai (misurato il 22 dicembre 2026), e questa attesa passerebbe anche se
+        // «Prepara» non facesse niente. Che cominci, che la riga lo dica e che la fine si senta lo prova, dentro il processo,
+        // `ScansioniEOffertaTests.test_prepara_laRigaLoDiceFinoAllaFine_eLEsitoSiSente`.
         let finita = NSPredicate(format: "NOT (value CONTAINS %@)", "in preparazione")
         expectation(for: finita, evaluatedWith: riga)
         waitForExpectations(timeout: 300)
