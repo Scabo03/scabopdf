@@ -118,12 +118,41 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertNil(h.pila.decorazione.decoration.artwork)
     }
 
-    /// Accanto a un libro aperto la Home sta ferma: si muove solo da finestra principale.
-    func test_home_fermaSeNonEPrincipale() throws {
+    /// La Home si muove solo da finestra principale, in vista e senza un foglio sopra: accanto a un libro aperto sta ferma. Una finestra
+    /// delle prove non va mai sullo schermo, e lì tutto sta fermo comunque: qui al suo posto ce n'è una che risponde come vuole la prova.
+    func test_home_siMuoveSoloDaPrincipale_inVista_senzaFogli() throws {
         let h = home()
-        XCTAssertFalse(try XCTUnwrap(h.window).isMainWindow)
-        h.aggiornaAspetto()
-        XCTAssertFalse(h.pila.decorazione.isScreenVisible)
+        let vera = try XCTUnwrap(h.window)
+        XCTAssertTrue(vera.delegate === h, "è la Home a sentire quando la sua finestra cambia stato")
+        let finta = FinestraFinta(contentRect: vera.frame, styleMask: [.titled], backing: .buffered, defer: true)
+        finta.isReleasedWhenClosed = false
+        h.window = finta
+        let foglio = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
+        foglio.isReleasedWhenClosed = false
+        for stato in 0..<8 {
+            finta.inVista = stato & 1 != 0
+            finta.principale = stato & 2 != 0
+            finta.foglio = stato & 4 != 0 ? foglio : nil
+            h.aggiornaAspetto()
+            XCTAssertEqual(h.pila.decorazione.isScreenVisible, stato == 3,
+                           "in vista \(finta.isVisible), principale \(finta.isMainWindow), foglio \(finta.attachedSheet != nil)")
+        }
+        // E cambia appena la finestra lo dice: si apre un libro accanto, e si torna alla Home.
+        finta.foglio = nil
+        for principale in [true, false, true] {
+            finta.principale = principale
+            let avviso = Notification(name: principale ? NSWindow.didBecomeMainNotification : NSWindow.didResignMainNotification, object: finta)
+            if principale { h.windowDidBecomeMain(avviso) } else { h.windowDidResignMain(avviso) }
+            XCTAssertEqual(h.pila.decorazione.isScreenVisible, principale)
+        }
+        withExtendedLifetime(vera) {}   // la pila con le decorazioni resta la sua
+    }
+
+    private final class FinestraFinta: NSWindow {
+        var inVista = false, principale = false, foglio: NSWindow?
+        override var isVisible: Bool { inVista }
+        override var isMainWindow: Bool { principale }
+        override var attachedSheet: NSWindow? { foglio }
     }
 
     /// A richiesta (`SCABO_FINESTRE_VERE=1`), perché apre finestre e prende il fuoco: la Home si muove da finestra principale, si ferma
@@ -196,9 +225,60 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertEqual(nellaBarra, [LibraryWording.importDocument, Parole.modelliEOfficina])
     }
 
+    // MARK: Le scritte
+
+    /// Il contrasto di una scritta com'è disegnata. A quattro pixel per punto il mezzo dei tratti ha il suo colore pieno: la scritta è il
+    /// colore della zona che stacca di più, e si confronta con ogni colore del fondo che le sta intorno (il bordo della zona).
+    private func contrastoDellaScritta(_ v: NSView, zona: NSRect) throws -> Double {
+        let scala: CGFloat = 4
+        let r = try XCTUnwrap(NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(v.bounds.width * scala), pixelsHigh: Int(v.bounds.height * scala), bitsPerSample: 8,
+            samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 32)?.retagging(with: .sRGB))
+        r.size = v.bounds.size
+        v.cacheDisplay(in: v.bounds, to: r)
+        let dati = try XCTUnwrap(r.bitmapData)
+        let x0 = Int(zona.minX * scala), x1 = Int(zona.maxX * scala) - 1, y0 = Int(zona.minY * scala), y1 = Int(zona.maxY * scala) - 1
+        var dentro: Set<String> = [], intorno: Set<String> = []
+        for y in y0...y1 {
+            for x in x0...x1 {
+                let p = dati + y * r.bytesPerRow + x * 4
+                let c = String(format: "#%02X%02X%02X", p[0], p[1], p[2])
+                dentro.insert(c)
+                if x == x0 || x == x1 || y == y0 || y == y1 { intorno.insert(c) }
+            }
+        }
+        let uno = try XCTUnwrap(intorno.first)
+        let scritta = try XCTUnwrap(dentro.max { WCAGContrast.ratio($0, uno) < WCAGContrast.ratio($1, uno) })
+        return try XCTUnwrap(intorno.map { WCAGContrast.ratio(scritta, $0) }.min())
+    }
+
+    /// Le scritte si leggono come sono disegnate, non solo come dice la tavolozza: i pulsanti di ogni forma e i titoli dei libri, in ogni
+    /// atmosfera, con lo scuro e col chiaro.
+    func test_scritte_siLeggonoComeSonoDisegnate() throws {
+        for atmosfera in Atmosphere.allCases {
+            setStoredAtmosphere(libreria.prefs, atmosfera)
+            for scuro in [true, false] {
+                let nome = "\(atmosfera), \(scuro ? "scuro" : "chiaro")"
+                for (forma, riempimento, secondario) in [("pieno", ButtonFill.filled, false), ("contorno", .outlined, false), ("secondario", .filled, true)] {
+                    setStoredButtonFill(libreria.prefs, riempimento)
+                    let b = PulsanteScabo(titolo: "Prova", prefs: libreria.prefs, secondario: secondario)
+                    b.appearance = NSAppearance(named: scuro ? .darkAqua : .aqua)
+                    b.frame = NSRect(x: 0, y: 0, width: 160, height: 34)
+                    XCTAssertGreaterThanOrEqual(try contrastoDellaScritta(b, zona: NSRect(x: 50, y: 7, width: 60, height: 20)), 4.5, "\(forma): \(nome)")
+                }
+                let h = home(libri: libreria.libri().isEmpty ? ["Libro di prova"] : [], scuro: scuro)
+                let elenco = try XCTUnwrap(discendenti(h.pila).compactMap { $0 as? TabellaLibri }.first)
+                let riga = try XCTUnwrap(elenco.rowView(atRow: 0, makeIfNecessary: true))
+                riga.layoutSubtreeIfNeeded()
+                let titolo = try XCTUnwrap(discendenti(riga).compactMap { $0 as? NSTextField }.first)
+                XCTAssertGreaterThanOrEqual(try contrastoDellaScritta(riga, zona: riga.convert(titolo.bounds, from: titolo)), 4.5, "libro: \(nome)")
+            }
+        }
+    }
+
     // MARK: Il pulsante
 
-    /// Il fondo, la scritta e il bordo di ogni forma, misurati sull'immagine disegnata.
+    /// Il fondo e il bordo di ogni forma, misurati sull'immagine disegnata.
     func test_pulsante_coloriDisegnati() throws {
         for scuro in [true, false] {
             for (scelta, fill) in [(ButtonFill.filled, true), (.outlined, false)] {
@@ -315,6 +395,12 @@ final class AspettoMacTests: XCTestCase {
 
     // MARK: Le Impostazioni
 
+    /// Sceglie una voce come fa chi la prende dal menu aperto: è il menu a mandare la sua azione, se ce l'ha.
+    private func scegli(_ voce: Int, in menu: NSPopUpButton) {
+        menu.selectItem(at: voce)
+        menu.sendAction(menu.action, to: menu.target)
+    }
+
     func test_impostazioni_leScelte_conLeParoleDelliPad() throws {
         let p = InMemoryKeyValueStore()
         let w = FinestraImpostazioni(prefs: p)
@@ -329,8 +415,7 @@ final class AspettoMacTests: XCTestCase {
         var avvisi = 0
         let o = NotificationCenter.default.addObserver(forName: AspettoMac.cambiato, object: nil, queue: nil) { _ in avvisi += 1 }
         defer { NotificationCenter.default.removeObserver(o) }
-        w.aspetto[1].selectItem(at: 2)
-        w.cambiaAspetto(w.aspetto[1])
+        scegli(2, in: w.aspetto[1])
         XCTAssertEqual(getStoredAppearanceAxes(p).decorations, .none)
         XCTAssertEqual(avvisi, 1)
         w.close()
@@ -349,20 +434,17 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertEqual(w.tema.indexOfSelectedItem, 0, "chi ha già l'app segue il sistema, come prima")
         XCTAssertNil(p.getItem(PreferenceKeys.appearanceSource), "aprire le Impostazioni non scrive niente")
         let piene = w.aspetto[1].item(at: 0)?.subtitle
-        w.aspetto[0].selectItem(at: 1)
-        w.cambiaAspetto(w.aspetto[0])
+        scegli(1, in: w.aspetto[0])
         XCTAssertEqual(getStoredAtmosphere(p), .ambra)
         XCTAssertNotEqual(w.aspetto[1].item(at: 0)?.subtitle, piene)
         let calma = try XCTUnwrap(temi.firstIndex { $0.preset == .calma })
-        w.tema.selectItem(at: calma)
-        w.cambiaTema(w.tema)
+        scegli(calma, in: w.tema)
         XCTAssertEqual(getStoredAppearanceSource(p), .appTheme)
         XCTAssertEqual(getStoredReadingPreset(p), .calma)
         XCTAssertEqual(w.aspetto.map(\.indexOfSelectedItem), [1, 2, 1, 0], "Ambra resta; nessuna decorazione, solo contorno, attenuata")
         // Richiudere il menu sul tema che c'è già non azzera le scelte fatte dopo.
-        w.aspetto[3].selectItem(at: 2)
-        w.cambiaAspetto(w.aspetto[3])
-        w.cambiaTema(w.tema)
+        scegli(2, in: w.aspetto[3])
+        scegli(calma, in: w.tema)
         XCTAssertEqual(getStoredAppearanceAxes(p).brightness, .maximum)
         XCTAssertEqual(w.aspetto.map(\.indexOfSelectedItem), [1, 2, 1, 2])
         w.close()
