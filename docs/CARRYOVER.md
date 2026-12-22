@@ -253,7 +253,9 @@ Queste sono le regole di lavoro venute dai giri, com'erano nel CARRYOVER 2.84 (l
 - **Rete sul parlato in ogni giro che tocca la lettura (2026-11-07)**: `app/ios/scripts/rete_parlato.sh <etichetta>`, con `--vista` se
   tocca la vista dell'iPad; ciò che VoiceOver dice viene da una fonte sola, ScaboCore `ReadingSpeech`.
 - **Rete della vista del Mac in ogni giro che tocca la lettura del Mac, il parlato o la catena (2026-11-08)**:
-  `app/ios/scripts/rete_vista_mac.sh <etichetta>` (verde solo con tutti i libri, vista identica e nessun esito non misurato);
+  `app/ios/scripts/rete_vista_mac.sh <etichetta>` (verde solo con tutti i libri, vista identica, nessun esito non misurato e, dal 22
+  dicembre, le letture fatte dall'app del Mac identiche al byte a quelle congelate: prima le differenze dell'estrattore si elencavano e
+  basta. Dopo un cambio voluto e giudicato della catena o dell'estrattore il riferimento si rifà con `--congela-app`);
   `confronto_letture_ipad_mac.sh` resta la prova a livello di catena.
 - **Le reti non dicono verde senza aver controllato (2026-11-10).** Lo schema comune `app/ios/scripts/generazioni/esiti_passi.sh`: un
   passo è verde solo se esce con 0 e le sue uscite attese ci sono; un passo escluso è «non previsto», col motivo. Prova al contrario

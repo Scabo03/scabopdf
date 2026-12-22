@@ -13,22 +13,33 @@
 # È la misura della vista del Mac che il passo 3 di `confronto_letture_ipad_mac.sh` aspettava; quello script resta la prova a
 # livello di catena (catena dell'iPad, vista vera dell'iPad, catena del Mac).
 #
-# Verde (exit 0) solo se: il banco esce pulito, l'esito ha tutti i libri attesi (almeno uno), la vista è identica su tutti,
-# e nessun esito dell'app è «non misurato» (corpus o PDF assente, impronta diversa, errore d'importazione). Le differenze
-# dell'estrattore misurate non fanno rosso: si elencano, con la loro quota (revisione del giro della tappa A, rilievo R4).
+# Dal giro «verifiche e rifiniture» (2026-12-22) anche ciò che l'app del Mac legge da sé ha un riferimento: le impronte delle sue
+# letture, congelate in `<parlato>/riferimento_app_mac.json`. Prima le differenze dell'estrattore fra Mac e iPad si elencavano e basta
+# (quota documentata), e la rete restava verde anche se crescevano: un guasto voluto nell'elaborazione del Mac non la accendeva.
 #
-# Uso: app/ios/scripts/rete_vista_mac.sh <etichetta> [--solo STEM] [--misure STEM]
-#   --solo     un libro solo, per fine del nome
-#   --misure   il libro su cui misurare anche tempi e memoria (apertura, primo elemento, scorrimento)
+# Verde (exit 0) solo se ogni passo è verde (schema comune `generazioni/esiti_passi.sh`):
+#   «banco»               il banco esce pulito e scrive gli esiti;
+#   «libri»               l'esito ha tutti i libri attesi (almeno uno) e nessuno è «non misurato» (corpus o PDF assente, impronta
+#                         diversa, errore d'importazione);
+#   «vista»               la vista è identica su tutti i libri;
+#   «letture dell'app»    ogni lettura fatta dall'app del Mac è identica al byte a quella congelata.
+# Le differenze dell'estrattore fra Mac e iPad si elencano sempre, con la loro quota. Prova al contrario: SCABO_RETE_GUASTO.
+#
+# Uso: app/ios/scripts/rete_vista_mac.sh <etichetta> [--solo STEM] [--misure STEM] [--congela-app]
+#   --solo          un libro solo, per fine del nome
+#   --misure        il libro su cui misurare anche tempi e memoria (apertura, primo elemento, scorrimento)
+#   --congela-app   questa corsa diventa il riferimento delle letture dell'app del Mac: solo per un cambio voluto e già giudicato
+#                   della catena o dell'estrattore. Il riferimento di prima resta accanto, con la data.
 # Variabili (con default): SCABO_GEN_LAB (~/Developer/scabopdf-gen-lab), SCABO_PARLATO (<lab>/parlato), SCABO_CORPUS
 # (~/Developer/scabopdf-triple-take), SCABO_MAC_LAB (~/Developer/scabopdf-mac-lab/lettura_mac/app_unica: le uscite).
 # Le uscite CONTENGONO TESTO dei volumi: solo nel laboratorio. Codici d'uscita: 0 verde, 1 rosso, 2 prerequisito mancante.
 set -uo pipefail
 export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
-TAG="${1:-}"; [ -n "$TAG" ] || { echo "uso: $0 <etichetta> [--solo STEM] [--misure STEM]"; exit 2; }
+TAG="${1:-}"; [ -n "$TAG" ] || { echo "uso: $0 <etichetta> [--solo STEM] [--misure STEM] [--congela-app]"; exit 2; }
 shift
-SOLO=""; MISURE=""
-while [ $# -gt 0 ]; do case "$1" in --solo) SOLO="$2"; shift 2;; --misure) MISURE="$2"; shift 2;; *) echo "opzione sconosciuta: $1"; exit 2;; esac; done
+SOLO=""; MISURE=""; CONGELA=0
+while [ $# -gt 0 ]; do case "$1" in --solo) SOLO="$2"; shift 2;; --misure) MISURE="$2"; shift 2;; --congela-app) CONGELA=1; shift;; *) echo "opzione sconosciuta: $1"; exit 2;; esac; done
+[ "$CONGELA" = 1 ] && [ -n "$SOLO" ] && { echo "--congela-app vuole tutti i libri: non si usa con --solo"; exit 2; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 LAB="${SCABO_GEN_LAB:-$HOME/Developer/scabopdf-gen-lab}"
@@ -37,8 +48,12 @@ CORPUS="${SCABO_CORPUS:-$HOME/Developer/scabopdf-triple-take}"
 MACLAB="${SCABO_MAC_LAB:-$HOME/Developer/scabopdf-mac-lab/lettura_mac/app_unica}"
 MAC="$REPO_ROOT/app/macos/ScaboMac"
 OUT="$MACLAB/rete_vista/$TAG"
+RIF_APP="$PAR/riferimento_app_mac.json"
+# shellcheck source=generazioni/esiti_passi.sh
+source "$SCRIPT_DIR/generazioni/esiti_passi.sh"
 [ -e "$OUT" ] && { echo "etichetta già usata: $OUT"; exit 2; }
 [ -f "$PAR/libri.json" ] && [ -d "$PAR/riferimento" ] && [ -d "$PAR/riferimento_vo" ] && [ -d "$CORPUS" ] || { echo "prerequisiti del laboratorio assenti"; exit 2; }
+[ "$CONGELA" = 1 ] || [ -f "$RIF_APP" ] || { echo "manca il riferimento delle letture dell'app del Mac: $RIF_APP (si fa con --congela-app)"; exit 2; }
 [ -d "$MAC/Vendor/llama.xcframework" ] || { echo "manca Vendor/llama.xcframework: app/macos/ScaboMac/scripts/prepara_llama.sh"; exit 2; }
 mkdir -p "$OUT"
 /usr/bin/python3 -I - "$OUT" "$PAR" "$CORPUS" "$LAB" "$SOLO" "$MISURE" <<'PYEOF' || exit 2
@@ -57,16 +72,19 @@ voci = (libri.get("letture") or libri.get("libri") or []) if isinstance(libri, d
 attesi = [v for v in voci if not solo or (v["libro"] if isinstance(v, dict) else v).endswith(solo)]
 open(f"{out}/attesi.txt", "w").write(str(len(attesi)))
 PYEOF
-HEADINFO="$(cd "$REPO_ROOT" && git rev-parse --short HEAD)$(cd "$REPO_ROOT" && git diff --quiet HEAD -- app || echo " con modifiche non committate")"
-( cd "$MAC" && SCABO_BANCO_MAC_RICHIESTA="$OUT/richiesta.json" swift test -c release -Xswiftc -enable-testing \
-    --filter BancoIdentitaTests ) > "$OUT/banco.log" 2>&1
+COMMIT="$(cd "$REPO_ROOT" && git rev-parse --short HEAD)"
+HEADINFO="$COMMIT$(cd "$REPO_ROOT" && git diff --quiet HEAD -- app || echo " con modifiche non committate")"
+banco() (
+  cd "$MAC" && SCABO_BANCO_MAC_RICHIESTA="$OUT/richiesta.json" swift test -c release -Xswiftc -enable-testing --filter BancoIdentitaTests
+)
+esegui_passo "banco" banco > "$OUT/banco.log" 2>&1
 rc=$?
 echo "[1] banco della vista del Mac a HEAD $HEADINFO: exit=$rc"
-[ -f "$OUT/esiti.json" ] || { echo "esiti assenti"; exit 1; }
-/usr/bin/python3 -I - "$OUT/esiti.json" "$(cat "$OUT/attesi.txt")" "$rc" <<'PYEOF'
-import json, sys
-d = json.load(open(sys.argv[1]))["libri"]
-attesi, rc = int(sys.argv[2]), int(sys.argv[3])
+chiudi_passo "banco" "$rc" "$OUT/esiti.json" || { esito_rete "rete_vista_mac" "$TAG"; exit 1; }
+/usr/bin/python3 -I - "$OUT" "$(cat "$OUT/attesi.txt")" "$PAR/libri.json" "$RIF_APP" "$CONGELA" "$TAG" "$COMMIT" <<'PYEOF'
+import datetime, hashlib, json, os, sys
+out, attesi, libri_json, rif, congela, tag, commit = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5] == "1", sys.argv[6], sys.argv[7]
+d = json.load(open(f"{out}/esiti.json"))["libri"]
 def ok(x): return isinstance(x, dict) and x.get("identiche") is True
 v = sum(1 for b in d if all(ok(b.get("vista", {}).get(k)) for k in ("n0", "n1", "n0_vo", "n1_vo")))
 f = sum(1 for b in d if all(b.get("vista", {}).get(k) is True for k in ("n0_moduloMac_rifFiltrato", "n1_moduloMac_rifFiltrato", "n0_vistaUgualeModulo_byte", "n1_vistaUgualeModulo_byte")))
@@ -79,7 +97,7 @@ print(f"[2] vista del Mac sulla lettura dell'iPad ↔ vista dell'iPad (4 descriz
 print(f"    modulo con le impostazioni del Mac ↔ riferimento filtrato, vista ↔ modulo al byte: {f}/{n}")
 print(f"[3] app Mac (importa da sé) ↔ vista dell'iPad (2 descrizioni per libro): {a}/{n} libri identici")
 print(f"    lettura del Mac ↔ lettura congelata dell'iPad, segmento per segmento: {s}/{n} identiche")
-print(f"    libri nell'esito {n} su {attesi} attesi; esiti dell'app non misurati {len(nm)}; codice d'uscita del banco {rc}")
+print(f"    libri nell'esito {n} su {attesi} attesi; esiti dell'app non misurati {len(nm)}")
 for b in d:
     app = b.get("app")
     if not (isinstance(app, dict) and ok(app.get("n0")) and ok(app.get("n1"))):
@@ -88,11 +106,37 @@ for b in d:
         else:
             quota = "vista" if not all(ok(b.get("vista", {}).get(k)) for k in ("n0", "n1")) else "estrattore"
         print(f"    diverso: {b['libro'].split('/')[0]}/… quota={quota} app={json.dumps(app, ensure_ascii=False)[:400] if isinstance(app, dict) else app}")
-# Verde solo se il banco è uscito pulito, ha misurato tutti i libri attesi (almeno uno), la vista è identica su tutti e
-# nessun esito dell'app manca: le differenze dell'ESTRATTORE misurate si elencano (quota documentata), non fanno rosso.
-verde = rc == 0 and n > 0 and n == attesi and v == n and f == n and not nm
-sys.exit(0 if verde else 1)
+# Le letture dell'app del Mac contro quelle congelate, al byte. I libri si dicono col posto nell'elenco, mai per nome.
+L = json.load(open(libri_json))
+voci = (L.get("letture") or L.get("libri") or []) if isinstance(L, dict) else L
+posto = {(x["libro"] if isinstance(x, dict) else x): i + 1 for i, x in enumerate(voci)}
+fatte = {}
+for b in d:
+    p = f"{out}/letture_mac/{b['libro']}.lettura.json"
+    if os.path.exists(p):
+        fatte[b["libro"]] = {"impronta": hashlib.sha256(open(p, "rb").read()).hexdigest(), "segmenti": b["app"].get("segmentiMac") if isinstance(b.get("app"), dict) else None}
+if congela and n == attesi and len(fatte) == n:
+    if os.path.exists(rif):
+        os.rename(rif, rif[:-len(".json")] + datetime.datetime.now().strftime("_fino_al_%Y%m%d_%H%M%S.json"))
+    json.dump({"corsa": tag, "commit": commit, "data": datetime.date.today().isoformat(), "libri": fatte}, open(rif, "w"), ensure_ascii=False, indent=1, sort_keys=True)
+    print(f"    CONGELATE: le letture dell'app del Mac di questa corsa sono il nuovo riferimento ({len(fatte)} libri)")
+R = json.load(open(rif)) if os.path.exists(rif) else {"libri": {}}
+uguali = 0; diverse = []
+for b in d:
+    x, y = fatte.get(b["libro"]), R["libri"].get(b["libro"])
+    if x and y and x["impronta"] == y["impronta"]: uguali += 1
+    else: diverse.append(f"libro {posto.get(b['libro'], '?')} dell'elenco: " + ("lettura assente" if not x else "assente dal riferimento" if not y else f"segmenti {x['segmenti']}, nel riferimento {y['segmenti']}"))
+print(f"[4] letture dell'app del Mac ↔ quelle congelate (corsa {R.get('corsa', '—')}, commit {R.get('commit', '—')}), al byte: {uguali}/{n} identiche")
+for r in diverse[:12]: print(f"    cambiata: {r}")
+if len(diverse) > 12: print(f"    … e altre {len(diverse) - 12}")
+json.dump({"libri": 0 if n > 0 and n == attesi and not nm else 1, "vista": 0 if n > 0 and v == n and f == n else 1,
+           "letture": 0 if n > 0 and uguali == n else 1}, open(f"{out}/verdetto.json", "w"))
 PYEOF
-r2=$?
-echo ""; echo "rete_vista_mac $TAG: exit=$r2 (verde: banco pulito, tutti i libri attesi, vista identica, nessun esito dell'app non misurato; le differenze dell'estrattore sono elencate sopra con la loro quota)"
-exit $r2
+pyrc=$?
+esito() { [ "$pyrc" = 0 ] && /usr/bin/python3 -I -c "import json, sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])" "$OUT/verdetto.json" "$1" || echo 1; }
+chiudi_passo "libri" "$(esito libri)"
+chiudi_passo "vista" "$(esito vista)"
+chiudi_passo "letture dell'app" "$(esito letture)"
+echo ""
+esito_rete "rete_vista_mac" "$TAG"
+exit $?

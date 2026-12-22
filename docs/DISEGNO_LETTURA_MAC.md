@@ -436,7 +436,8 @@ sono stati esercitati solo sui 30 elementi del capitolo):
    le impostazioni del Mac tolgono; la descrizione dalla vista dev'essere identica al byte a quella del modulo. La Dottrina
    Inline (le descrizioni delle 41 letture che la hanno, nelle 192 della rete sul parlato) entra con la sua tappa. Accanto,
    la quota dell'estrattore: il PDF importato dall'app col percorso vero, descritto dalla vista, contro la vista dell'iPad,
-   con le differenze elencate (non fanno rosso; un esito non misurato sì). È il banco `BancoIdentitaTests`, lanciato da
+   con le differenze elencate (non fanno rosso; un esito non misurato sì; e dal 22 dicembre fa rosso una lettura dell'app del
+   Mac diversa da quella congelata, `riferimento_app_mac.json`). È il banco `BancoIdentitaTests`, lanciato da
    `app/ios/scripts/rete_vista_mac.sh`: il «passo 3» che `confronto_letture_ipad_mac.sh` aspettava (riscritto l'8 novembre,
    alla tappa A, perché dica ciò che il banco misura: rilievo della revisione del giro).
 2. **Da fuori (XCUITest, modalità automazione)**: aprire l'app assemblata su una lettura e misurare l'albero: contenitori e

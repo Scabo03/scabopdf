@@ -36,8 +36,9 @@ locale; dal 12 novembre 2026 va su TestFlight, nello stesso record dell'app dell
   (Cmd+Shift+M): un selettore «Modelli» / «Officina»; nell'officina «Prepara la lettura di un PDF…» (Cmd+Shift+O), poi
   «Invia all'iPad con AirDrop…» o «Salva il file per il cavo…».
 - Rete d'identità con l'iPad: `app/ios/scripts/rete_vista_mac.sh <etichetta> [--solo STEM] [--misure STEM]` (la vista del
-  Mac contro la vista dell'iPad sui 55 libri della rete sul parlato, con la quota dell'estrattore separata; uscite solo nel
-  laboratorio).
+  Mac contro la vista dell'iPad sui 55 libri della rete sul parlato, con la quota dell'estrattore separata, e le letture
+  fatte dall'app del Mac contro quelle congelate; uscite solo nel laboratorio). Dopo un cambio voluto e giudicato della
+  catena o dell'estrattore, `--congela-app` ne fa il riferimento nuovo.
 - Prova di laboratorio del pannello (mai per l'utente): avviare l'eseguibile con `-ScaboMacProvaPannello` scarica davvero
   GLM-OCR, lo verifica sulla pagina di prova, lo rimuove, scrive un referto senza testo nel contenitore
   (`Application Support/ScaboPDF per Mac/prova_pannello.json`) e chiude l'app.
