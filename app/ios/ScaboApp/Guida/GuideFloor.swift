@@ -56,10 +56,11 @@ final class GuideConversation {
             return self.floor.courtesy(queue: engine.queuedClipIds, isReadingPanel: isReadingPanel(), now: self.now)
         }
         gate.mustWait = { [weak self] in isTyping() && self?.floor.isRequested == false }
+        engine.onMistake = { [weak self] in self?.floor.mistakeHappened($0) }
         speaker.turn = { [weak self] clip in
             guard let self else { return .say(clip) }
             let id = Self.queueId(of: clip.clipId), said = self.said(for: clip.clipId)
-            if said == nil, self.floor.isAnUnexplainedMistake(id) { self.engine?.mistakeNotExplained(id) }
+            if said == nil, self.floor.isAnUnexplainedMistake(id) { self.engine?.mistakeNotExplained(id, timesSaid: self.floor.timesSaid[id] ?? 0) }
             self.floor.tookItsTurn(id, saying: said.map { Self.queueId(of: $0.clipId) })
             // Il motore dia per detta la frase di un traguardo passato, se no la rimette in coda; le altre no: possono nominare lo scrub.
             return said.map { .say($0) } ?? .skip(countsAsSaid: self.floor.isOfAMilestone(id))

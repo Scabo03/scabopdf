@@ -2020,7 +2020,7 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
       di un elemento col rotore, e una frase può cominciare sopra quelle parole, o zittirle; nella scelta dei file, che è di un altro
       processo, la guida non zittisce mai VoiceOver, ma un gesto fatto proprio mentre comincia a parlare non le arriva. Sul Mac, dove
       nessuna notifica dice quando VoiceOver ha finito, con VoiceOver la guida parla **a turni**: quando la persona preme «Ascolta» nella
-      finestra della guida. **Tutto il turno conta come chiesto**, non solo la sua prima frase (decisione del maintainer, 22 dicembre 2026).
+      finestra della guida. **Tutto il turno conta come chiesto**, non solo la sua prima frase (deciso il 20 dicembre 2026, nell'app dal 22).
       Per esempio: la persona è arrivata su una nota, è passata alla finestra della libreria, è uscita dall'app e ci è tornata; preme
       «Ascolta» e sente «Riprendiamo da dove eravamo», poi «Questa è una nota», perché la lettura è ancora ferma lì (prima sentiva solo
       «Riprendiamo»). Su iPhone e iPad «Ripeti» chiede la prossima frase, com'era. A fatto compiuto in un'altra finestra l'avviso lo dice
@@ -2056,7 +2056,10 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
       ElevenLabs né alla rete per la guida;
     - **gli imprevisti** (azione sbagliata, nessuna azione, gesti nel momento sbagliato, uscita a metà, app chiusa e riaperta, rotazione,
       dimensione cambiata mentre la guida parla, interruzioni dell'audio, VoiceOver spento o acceso a metà) ricevono una risposta calma e la
-      guida riprende il filo: al più due richiami per chi non agisce, al più due spiegazioni per errore.
+      guida riprende il filo: al più due richiami per chi non agisce, al più due spiegazioni per errore. Gli errori che la guida spiega sono
+      due, sull'iPhone e sull'iPad: nel passo dello scrub muoversi nel testo invece di fare lo scrub, in quello del segnalibro chiudere la
+      finestra senza salvare. Nel conto entra anche la spiegazione che la guida dice invece di un'altra frase (dal 22 dicembre 2026; prima, in
+      casi rari, se ne sentiva una terza). Per esempio: chi chiude la finestra senza salvare per tre volte sente la spiegazione due volte.
     Il copione, con le varianti per piattaforma e con o senza VoiceOver, è la fonte unica del testo: `app/ios/ScaboGuide/Sources/ScaboGuide/
     Resources/COPIONE.md`. *[Attuazione: giro «tutorial guidato con voce», laboratorio `giro_tutorial_20261214_e7769d5`; il primo tempo con
     una voce di sistema segnaposto, il secondo con l'audio definitivo: 127 frasi, circa 23 minuti di voce, 9,1 MB in AAC mono a 48 kbit/s.

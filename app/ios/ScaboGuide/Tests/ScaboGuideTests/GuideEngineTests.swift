@@ -128,7 +128,7 @@ final class GuideEngineTests: XCTestCase {
         b.change { $0.readerFocusMoves += 1 }
         XCTAssertEqual(b.speaker.currentId, clip)
         b.drain()
-        b.engine.mistakeNotExplained(clip)      // l'ospite non l'aveva detta
+        b.engine.mistakeNotExplained(clip, timesSaid: 0)        // l'ospite non l'aveva detta
         b.change { $0.readerFocusMoves += 1 }
         XCTAssertEqual(b.speaker.currentId, clip, "non conta, e il riposo non vale")
         b.drain()
@@ -139,9 +139,55 @@ final class GuideEngineTests: XCTestCase {
         b.drain()
         b.clock.advance(30)
         b.drain()
-        b.engine.mistakeNotExplained("lettore.segnalibro.annullato")     // un errore di un altro passo non tocca niente
+        b.engine.mistakeNotExplained("lettore.segnalibro.annullato", timesSaid: 0)       // un errore di un altro passo non tocca niente
         b.change { $0.readerFocusMoves += 1 }
         XCTAssertNotEqual(b.speaker.currentId, clip, "al più due volte")
+    }
+
+    /// Se l'ospite salta la voce di una spiegazione che aveva già detto, al posto di un'altra frase, quella resta nel conto; ma se il motore ne ha
+    /// contate più di quante l'ospite ne ha dette, una esce (22 dicembre 2026).
+    func testAnExplanationTheHostHasSaid_staysInTheCount() throws {
+        let b = try goTo("lettore.zeta")
+        let clip = "lettore.zeta.scorrimento"
+        func err() -> Int {
+            b.drain()
+            let before = b.speaker.played.filter { $0 == clip }.count
+            b.change { $0.readerFocusMoves += 1 }
+            b.drain()
+            return b.speaker.played.filter { $0 == clip }.count - before
+        }
+        XCTAssertEqual(err(), 1)
+        b.engine.mistakeNotExplained(clip, timesSaid: 1)
+        XCTAssertEqual(err(), 0, "è nel conto, e il riposo vale")
+        b.clock.advance(21)
+        XCTAssertEqual(err(), 1)
+        b.engine.mistakeNotExplained(clip, timesSaid: 2)
+        b.clock.advance(30)
+        XCTAssertEqual(err(), 0, "due contate, due dette")
+        b.engine.mistakeNotExplained(clip, timesSaid: 1)
+        b.clock.advance(30)
+        XCTAssertEqual(err(), 1, "due contate, una sola detta")
+    }
+
+    /// L'ospite sa di ogni errore fatto passato il riposo: anche del terzo, che il motore non spiega più, perché può darsi che lui ne abbia dette
+    /// meno di quante il motore ne ha contate. Di quelli fatti nel riposo no (22 dicembre 2026).
+    func testTheHostIsToldOfEachMistakeAfterTheRest() throws {
+        let b = try goTo("lettore.zeta")
+        var told: [String] = []
+        b.engine.onMistake = { told.append($0.clip) }
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertEqual(told, ["lettore.zeta.scorrimento"])
+        b.drain()
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertEqual(told.count, 1, "nel riposo no")
+        for n in 2...3 {
+            b.clock.advance(30)
+            b.drain()
+            b.change { $0.readerFocusMoves += 1 }
+            XCTAssertEqual(told.count, n)
+            b.drain()
+        }
+        XCTAssertEqual(b.speaker.played.filter { $0 == "lettore.zeta.scorrimento" }.count, 2, "il motore ne spiega due")
     }
 
     func testSilenceGetsAReminderThenHelpThenNothingMore() throws {

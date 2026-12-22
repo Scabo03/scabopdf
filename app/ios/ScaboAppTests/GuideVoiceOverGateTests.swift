@@ -1383,10 +1383,11 @@ final class GuideVoiceOverGateTests: XCTestCase {
         XCTAssertEqual(said(finestra, at: reader(.interface)), istruzione)
     }
 
-    func testAMistakeMadeDuringTheInstruction_isExplainedFirst_andTheInstructionComesBackIfThatIsInterruptedToo() {
+    func testAMistakeMadeDuringTheInstruction_isExplainedFirst_andTheInstructionComesBackIfThatIsInterruptedToo() throws {
         // Chi sbagliava mentre la guida spiegava lo scrub risentiva tutta la spiegazione, e solo dopo «quello era uno scorrimento»: 40 secondi
         // dopo, misurati con VoiceOver vero (revisione del giro).
         for (istruzione, errore) in [("lettore.zeta.istruzione", "lettore.zeta.scorrimento"), ("lettore.segnalibro.istruzione", "lettore.segnalibro.annullato")] {
+            let mistake = try XCTUnwrap(GuideFlows.steps(for: .ipad).flatMap(\.mistakes).first { $0.clip == errore })
             for isInterrupted in [true, false] {
                 var floor = answered(GuideFloor(platform: .ipad))
                 let state = reader(istruzione.contains("zeta") ? .text : .interface), window = bookmarkWindow
@@ -1409,8 +1410,18 @@ final class GuideVoiceOverGateTests: XCTestCase {
                 XCTAssertEqual(said(errore), isInterrupted ? istruzione : nil)
                 if isInterrupted { XCTAssertEqual(floor.courtesy(queue: [errore], isReadingPanel: false) { state }, .everything, "un'istruzione che torna") }
                 floor.tookItsTurn(errore, saying: said(errore))
+                // La volta dopo si spiega di nuovo, quando il motore dice che il riposo è passato; e nel passo al più due volte (22 dicembre 2026).
                 err(stopping: nil)
-                XCTAssertEqual(said(errore), errore, "la volta dopo si spiega di nuovo")
+                XCTAssertNil(said(errore), "nel riposo: è già detta")
+                XCTAssertEqual(said(istruzione, before: errore), istruzione, "e non passa davanti")
+                floor.mistakeHappened(mistake)
+                XCTAssertEqual(said(errore), errore, "passato il riposo")
+                floor.tookItsTurn(errore, saying: errore)
+                floor.guideSpoke(errore)
+                floor.wasHeard(errore)
+                err(stopping: nil)
+                floor.mistakeHappened(mistake)
+                XCTAssertNil(said(errore), "due volte")
             }
         }
     }

@@ -11,7 +11,7 @@
 //  - con VoiceOver la guida parla solo dopo «Ascolta», nella sua finestra: la frase si decide quando viene il turno, con lo stato vero
 //    della lettura dietro (la finestra del documento resta la principale, e la lettura è ferma dove la persona l'ha lasciata). «Ascolta» è
 //    una richiesta: la frase di un traguardo che aspetta in coda diventa l'istruzione, e se il traguardo non vale più si dice l'istruzione
-//    del passo. E vale per tutto il turno, non solo per la sua prima frase (decisione del maintainer, 22 dicembre 2026): con la lettura
+//    del passo. E vale per tutto il turno, non solo per la sua prima frase (deciso il 20 dicembre 2026): con la lettura
 //    ferma sulla nota da un'altra finestra «Questa è una nota» si sente anche dietro «Riprendiamo»;
 //  - il riquadro mostra ciò che si sentirà premendo «Ascolta» (`caption(for:)`): VoiceOver legge quello, prima;
 //  - senza VoiceOver la guida parla da sé, come su iPhone e iPad;
@@ -41,10 +41,11 @@ public final class GuideTurnConversation {
         self.copione = copione
         self.engine = engine
         self.host = host
+        engine.onMistake = { [weak self] in self?.floor.mistakeHappened($0) }
         speaker.turn = { [weak self] clip in
             guard let self else { return .say(clip) }
             let id = Self.queueId(of: clip.clipId), said = self.said(for: clip.clipId)
-            if said == nil, self.floor.isAnUnexplainedMistake(id) { self.engine?.mistakeNotExplained(id) }
+            if said == nil, self.floor.isAnUnexplainedMistake(id) { self.engine?.mistakeNotExplained(id, timesSaid: self.floor.timesSaid[id] ?? 0) }
             self.floor.tookItsTurn(id, saying: said.map { Self.queueId(of: $0.clipId) })
             // La frase di un traguardo passato il motore la dia per detta, se no la rimette in coda.
             return said.map { .say($0) } ?? .skip(countsAsSaid: self.floor.isOfAMilestone(id))

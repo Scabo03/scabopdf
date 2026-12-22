@@ -14,6 +14,7 @@
 //   - ogni frase ha senso dove la persona è quando comincia («questa è una nota» solo su una nota), nessuna si perde se ha senso, e chi
 //     chiede ha una risposta;
 //   - chi esplora mentre la guida aspetta di parlare si sente tagliare VoiceOver una volta sola;
+//   - lo stesso errore si spiega al più due volte;
 //   - la guida non resta muta, non aspetta più del necessario, e fra due frasi di seguito non fa pause.
 //
 //  Che cosa spetta alla persona prima di ogni frase lo dice il banco (`owed`), non il codice che si prova. Nato dalle revisioni del giro,
@@ -477,6 +478,44 @@ final class GuideVoiceOverPlayTests: XCTestCase {
         }
     }
 
+    /// Chi chiude la finestra del segnalibro senza salvare per tre volte sente la spiegazione due volte, comunque vada la prima: con l'istruzione
+    /// già sentita; al posto dell'istruzione, e interrotta da un passo nel testo; e poi con una pausa durante il promemoria che torna al suo turno,
+    /// e che rimette in coda la voce già detta (22 dicembre 2026, semi 3354 e 7776 delle 20.000 guide piene di errori: quella voce si saltava, il
+    /// motore la toglieva dal conto, e le spiegazioni erano tre).
+    func testTheBookmarkWindowCancelledThreeTimes_isExplainedTwice() throws {
+        for (wait, isPausing) in [(25.0, false), (3, false), (3, true)] {
+            for seed in UInt64(1)...6 {
+                let play = try Play(seed: seed, .init(lostCursors: 0))
+                play.resume(at: "lettore.segnalibro")
+                XCTAssertTrue(play.hears("lettore.segnalibro.istruzione.prima"))
+                play.wait(wait)
+                var explained: [Int] = []
+                for time in 1...3 {
+                    let before = play.said.count
+                    play.openBookmark()
+                    play.wait(2)
+                    play.closeBookmark()
+                    if time == 1 {
+                        XCTAssertTrue(play.hears("lettore.segnalibro.annullato"), "seme \(seed): \(play.said.suffix(4))")
+                        play.wait(1.5)
+                        play.go(to: 2)
+                        if isPausing {
+                            XCTAssertTrue(play.hears("lettore.segnalibro.promemoria.prima"), "seme \(seed): \(play.said.suffix(4))")
+                            play.wait(5)
+                            play.tapMagically()                 // pausa
+                            play.wait(1.5)
+                            play.tapMagically()                 // riprende
+                        }
+                    }
+                    play.wait(30)
+                    explained.append(play.said.dropFirst(before).filter { $0.hasPrefix("lettore.segnalibro.annullato") }.count)
+                }
+                XCTAssertEqual(explained, [1, 1, 0], "\(wait) s, pausa \(isPausing), seme \(seed): \(play.said)")
+                XCTAssertTrue(play.problems.isEmpty, "seme \(seed): \(play.problems.map { "\($0.rule): \($0.detail)" })")
+            }
+        }
+    }
+
     /// Una pausa (tocco magico) mentre la guida spiega l'errore al posto dell'istruzione: alla ripresa si ridice la spiegazione.
     func testAPause_duringTheExplanationThatTookThePlaceOfTheInstruction() throws {
         let play = try Play(seed: 1, .init(lostCursors: 0))
@@ -561,41 +600,195 @@ final class GuideVoiceOverPlayTests: XCTestCase {
         XCTAssertEqual(broken, 0, "\(broken) corse su 12 con regole rotte:\n" + outcomes.joined(separator: "\n"))
     }
 
+    /// Al passo dello scrub, con l'istruzione già sentita per intero e poi ridetta dai CONTENITORI: il primo errore è adesso, mentre la guida li
+    /// ridice, e la sua spiegazione ne prende il posto; poi viene la seconda parte dell'istruzione. Torna quante frasi si erano già dette, e
+    /// l'ora dell'errore. `isAskingDuring`: a ridirla dai contenitori è «Ripeti», mentre la guida la dice; e toglie dalla coda del motore la voce
+    /// del cursore che si era posato da sé sul documento riaperto, contata e mai detta.
+    private func explainInPlaceOfTheContainers(_ play: Play, seed: UInt64, isAskingDuring: Bool = false) -> (before: Int, at: TimeInterval) {
+        play.resume(at: "lettore.zeta")
+        XCTAssertTrue(play.hears("lettore.contenitori"))
+        XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
+        if isAskingDuring {
+            play.wait(1.5)
+            play.askAgain()
+        } else {
+            play.wait(25)                                       // sentita per intero
+            play.tapAsThePerson()                               // il tocco magico a voce ferma: si ridice dai contenitori
+        }
+        XCTAssertTrue(play.hears("lettore.contenitori", times: 2))
+        play.wait(4)
+        let before = play.said.count, at = play.benchTime
+        play.go(to: 3)
+        XCTAssertTrue(play.hears("lettore.zeta.istruzione", times: 2), "seme \(seed): \(play.said.suffix(4))")
+        XCTAssertEqual(base(play.said.dropFirst(before)), ["lettore.zeta.scorrimento", "lettore.zeta.istruzione"], "seme \(seed)")
+        return (before, at)
+    }
+
     /// La spiegazione detta al posto dei CONTENITORI conta per il motore come una delle due spiegazioni del passo, e fa partire il suo riposo di
-    /// 20 secondi: un secondo errore durante l'istruzione che segue non si spiega subito con la voce vecchia, e su tre errori ben distanziati
-    /// se ne spiegano al più due (m2-bis). Residuo noto: il conto finale è segnato come errore previsto, rigoroso (quando una cura lo farà
-    /// passare, la prova cadrà e lo dirà). La cura verificata dalla seconda revisione, una memoria delle spiegazioni dette al posto di una
-    /// frase, riconosce la spiegazione dal nome: sulle 27.000 guide toglieva anche una seconda spiegazione nuova, che il motore aveva messo in
-    /// coda fuori dal suo riposo (seme 2498, terza revisione). La memoria va agganciata all'accodamento di una spiegazione nel motore.
+    /// 20 secondi. La sua voce è ancora nella coda del motore, ma è già detta: un secondo errore durante l'istruzione che segue, nel riposo, non
+    /// la fa tornare davanti; e se l'istruzione arriva in fondo, quella voce saltata non esce dal conto. Su tre errori se ne spiegano due, mai
+    /// tre (m2-bis del giro del 19 dicembre 2026, curato il 22: la regola ricorda le spiegazioni già dette, finché un errore fatto passato il
+    /// riposo non ne rende dovuta un'altra).
     func testAnExplanationSaidInPlaceOfTheContainers_countsForTheEngine() throws {
         var outcomes: [String] = []
         var broken = 0
+        for (pause, second, answer) in [(1.5, "durante l'istruzione, nel riposo", "lettore.zeta.istruzione"),
+                                        (30, "dopo l'istruzione sentita per intero", "lettore.zeta.scorrimento")] {
+            for seed in UInt64(1)...6 {
+                let play = try Play(seed: seed, .init(lostCursors: 0))
+                var times: [String] = []
+                play.onGuideStart = { clip, at in times.append(String(format: "%@ a %.1f s", clip, at)) }
+                let first = explainInPlaceOfTheContainers(play, seed: seed)
+                play.wait(pause)
+                let before = play.said.count
+                play.go(to: 2)                                  // secondo errore
+                play.wait(45)
+                XCTAssertEqual(base(play.said.dropFirst(before)).first, answer, "secondo errore \(second), seme \(seed)")
+                play.go(to: 4)                                  // terzo errore, ben dopo il riposo
+                play.wait(45)
+                let explanations = play.said.dropFirst(first.before).filter { $0.hasPrefix("lettore.zeta.scorrimento") }.count
+                outcomes.append(String(format: "secondo errore %@, seme %d: primo errore a %.1f s, spiegazioni %d: %@", second, seed, first.at,
+                                       explanations, "\(times.filter { $0.hasPrefix("lettore.zeta.scorrimento") })"))
+                if explanations != 2 { broken += 1 }
+            }
+        }
+        XCTAssertEqual(broken, 0, "non due spiegazioni dello scorrimento nel passo in \(broken) corse su 12:\n" + outcomes.joined(separator: "\n"))
+    }
+
+    /// Le due spiegazioni del passo, la seconda al posto dei contenitori: la sua voce resta nella coda del motore, e comincia la seconda parte
+    /// dell'istruzione. Torna quante frasi si erano dette prima di risentirla dai contenitori.
+    private func spendBothExplanations(_ play: Play, seed: UInt64) -> Int {
+        play.resume(at: "lettore.zeta")
+        XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
+        play.wait(25)
+        play.go(to: 1)                                          // la prima
+        XCTAssertTrue(play.hears("lettore.zeta.scorrimento"))
+        play.wait(25)
+        let before = play.said.count
+        play.tapAsThePerson()
+        XCTAssertTrue(play.hears("lettore.contenitori", times: 2))
+        play.wait(4)
+        play.go(to: 3)                                          // la seconda, al posto dei contenitori
+        XCTAssertTrue(play.hears("lettore.zeta.istruzione", times: 2), "seme \(seed): \(play.said.suffix(4))")
+        return before
+    }
+
+    /// Spese le due spiegazioni, la voce ancora in coda non è una terza, né davanti all'istruzione che un altro errore interrompe, né al suo
+    /// turno, quando un errore ancora interrompe l'istruzione ridetta.
+    func testAVoiceAlreadySaid_isNotAThirdExplanation() throws {
+        for seed in UInt64(1)...6 {
+            let play = try Play(seed: seed, .init(lostCursors: 0))
+            let before = spendBothExplanations(play, seed: seed)
+            play.wait(1.5)
+            play.go(to: 2)
+            XCTAssertTrue(play.hears("lettore.zeta.istruzione", times: 3), "seme \(seed): \(play.said.suffix(4))")
+            play.wait(1.5)
+            play.go(to: 4)
+            play.wait(20)
+            XCTAssertEqual(base(play.said.dropFirst(before)), ["lettore.contenitori", "lettore.zeta.scorrimento", "lettore.zeta.istruzione",
+                                                               "lettore.zeta.istruzione"], "seme \(seed)")
+            XCTAssertTrue(play.problems.isEmpty, "seme \(seed): \(play.problems.map { "\($0.rule): \($0.detail)" })")
+        }
+    }
+
+    /// E chi, spese le due spiegazioni, si muove ancora nel testo sente il promemoria circa venticinque secondi dopo: il motore le ha nel conto, e
+    /// non rimette in coda una voce che la regola poi salta, e che farebbe ricominciare l'attesa (22 dicembre 2026: senza il conto, quaranta).
+    func testAfterTwoExplanations_theReminderComesOnTime() throws {
+        for seed in UInt64(1)...6 {
+            let play = try Play(seed: seed, .init(lostCursors: 0))
+            _ = spendBothExplanations(play, seed: seed)
+            play.wait(30)                                       // l'istruzione è finita, e la voce già detta ha avuto il suo turno
+            play.go(to: 2)
+            play.wait(32)
+            XCTAssertEqual(play.said.last, "lettore.zeta.promemoria", "seme \(seed): \(play.said.suffix(4))")
+            XCTAssertTrue(play.problems.isEmpty, "seme \(seed): \(play.problems.map { "\($0.rule): \($0.detail)" })")
+        }
+    }
+
+    /// La spiegazione fermata da una pausa riparte da capo, e conta una volta sola: il secondo errore ha ancora la sua.
+    func testAnExplanationRestartedAfterAPause_countsOnce() throws {
         for seed in UInt64(1)...6 {
             let play = try Play(seed: seed, .init(lostCursors: 0))
             play.resume(at: "lettore.zeta")
-            XCTAssertTrue(play.hears("lettore.contenitori"))
             XCTAssertTrue(play.hears("lettore.zeta.istruzione"))
-            play.wait(25)                                       // sentita per intero
-            play.tapAsThePerson()                               // il tocco magico a voce ferma: si ridice dai contenitori
-            XCTAssertTrue(play.hears("lettore.contenitori", times: 2))
-            play.wait(4)
+            play.wait(25)
             let before = play.said.count
-            play.go(to: 3)                                      // primo errore, mentre la guida ridice i contenitori
-            let t0 = play.benchTime
-            var times: [String] = []
-            play.onGuideStart = { clip, at in times.append(String(format: "%@ a %.1f s", clip, at - t0)) }
-            XCTAssertTrue(play.hears("lettore.zeta.istruzione", times: 2), "seme \(seed): \(play.said.suffix(4))")
-            play.wait(1.5)
-            play.go(to: 2)                                      // secondo errore, durante la seconda parte dell'istruzione
-            play.wait(45)
-            play.go(to: 4)                                      // terzo errore, ben dopo il riposo
-            play.wait(45)
-            let explanations = play.said.dropFirst(before).filter { $0.hasPrefix("lettore.zeta.scorrimento") }.count
-            outcomes.append("seme \(seed): spiegazioni \(explanations): \(times.filter { $0.hasPrefix("lettore.zeta.scorrimento") })")
-            if explanations > 2 { broken += 1 }
+            play.go(to: 3)
+            play.wait(7)                                        // la spiegazione è cominciata
+            play.tapMagically()                                 // pausa
+            play.wait(3)
+            play.tapMagically()                                 // riprende
+            play.wait(20)
+            XCTAssertEqual(base(play.said.dropFirst(before)), ["lettore.zeta.scorrimento", "lettore.zeta.scorrimento"], "seme \(seed)")
+            play.go(to: 1)
+            play.wait(15)
+            XCTAssertEqual(base(play.said.dropFirst(before + 2)).first, "lettore.zeta.scorrimento", "seme \(seed)")
         }
-        XCTExpectFailure("residuo noto m2-bis: la spiegazione detta al posto dei contenitori torna davanti a un errore nel riposo del motore") {
-            XCTAssertEqual(broken, 0, "più di due spiegazioni dello scorrimento nel passo in \(broken) corse su 6:\n" + outcomes.joined(separator: "\n"))
+    }
+
+    /// Ma una spiegazione NUOVA si dice: il secondo errore, fatto fuori dal riposo del motore, durante la seconda parte dell'istruzione, ha la
+    /// sua, anche se la prima l'aveva detta la guida al posto dei contenitori (seme 2498 delle 27.000, terza revisione del giro del 19 dicembre
+    /// 2026: una memoria che riconosceva la spiegazione dal solo nome la toglieva).
+    func testANewMistake_afterAnExplanationSaidInPlaceOfTheContainers_isExplained() throws {
+        for seed in UInt64(1)...6 {
+            let play = try Play(seed: seed, .init(lostCursors: 0))
+            let first = explainInPlaceOfTheContainers(play, seed: seed)
+            play.wait(max(0.5, first.at + 20.5 - play.benchTime))
+            let before = play.said.count
+            play.go(to: 2)
+            play.wait(15)
+            XCTAssertEqual(base(play.said.dropFirst(before)).first, "lettore.zeta.scorrimento", "seme \(seed)")
+            XCTAssertTrue(play.problems.isEmpty, "seme \(seed): \(play.problems.map { "\($0.rule): \($0.detail)" })")
+        }
+    }
+
+    /// Il motore può averne contata una che nessuno ha sentito: con quella detta al posto dei contenitori il suo conto è già a due, e in coda non
+    /// ne mette più. Ma la persona ne ha sentita una sola, e il suo secondo errore, passato il riposo, si spiega: durante l'istruzione, con la
+    /// voce che è ancora in coda; e dopo, quando quella voce è stata saltata. Al terzo errore niente, sono due (22 dicembre 2026: una memoria
+    /// più semplice, che si fidava del conto del motore, su 6.000 guide piene di errori toglieva 40 spiegazioni dovute).
+    func testAnExplanationCountedAndNeverSaid_doesNotTakeTheSecondAway() throws {
+        for (rest, second) in [(20.5, "durante l'istruzione"), (45, "dopo l'istruzione sentita per intero")] {
+            for seed in UInt64(1)...6 {
+                let play = try Play(seed: seed, .init(lostCursors: 0))
+                let first = explainInPlaceOfTheContainers(play, seed: seed, isAskingDuring: true)
+                play.wait(max(0.5, first.at + rest - play.benchTime))
+                let before = play.said.count
+                play.go(to: 2)
+                play.wait(15)
+                XCTAssertEqual(base(play.said.dropFirst(before)).first, "lettore.zeta.scorrimento", "secondo errore \(second), seme \(seed)")
+                play.wait(45)
+                play.go(to: 4)
+                play.wait(45)
+                XCTAssertEqual(play.said.dropFirst(first.before).filter { $0.hasPrefix("lettore.zeta.scorrimento") }.count, 2,
+                               "secondo errore \(second), seme \(seed): \(play.said.dropFirst(first.before))")
+                XCTAssertTrue(play.problems.isEmpty, "seme \(seed): \(play.problems.map { "\($0.rule): \($0.detail)" })")
+            }
+        }
+    }
+
+    /// Al turno della voce già detta si ridice l'istruzione, se un gesto ha interrotto la spiegazione: una pausa rimette in coda quella voce, che
+    /// non è una terza spiegazione. Chi fa riprendere la guida sente l'istruzione, dall'inizio (seme 886 delle 6.000 guide piene di errori, 22
+    /// dicembre 2026).
+    func testAVoiceWhoseTurnWentToTheInstruction_isNotAThirdExplanation() throws {
+        for seed in UInt64(1)...6 {
+            let play = try Play(seed: seed, .init(lostCursors: 0))
+            let first = explainInPlaceOfTheContainers(play, seed: seed)
+            play.wait(max(0.5, first.at + 20.5 - play.benchTime))
+            play.go(to: 2)                                      // la seconda spiegazione, al posto dell'istruzione
+            XCTAssertTrue(play.hears("lettore.zeta.scorrimento", times: 2), "seme \(seed): \(play.said.suffix(4))")
+            play.wait(3)
+            play.go(to: 4)                                      // la interrompe: torna l'istruzione, al turno della voce già detta
+            XCTAssertTrue(play.hears("lettore.zeta.istruzione", times: 3), "seme \(seed): \(play.said.suffix(4))")
+            play.wait(3)
+            let before = play.said.count
+            play.tapAsThePerson()                               // la pausa
+            play.wait(0.5)
+            play.go(to: 5)                                      // intanto si muove nel testo
+            play.wait(12)
+            if play.said.count == before { play.tapAsThePerson() }     // fa riprendere la guida, se la persona simulata non l'ha già fatto da sé
+            play.wait(30)
+            XCTAssertEqual(base(play.said.dropFirst(before)), ["lettore.contenitori", "lettore.zeta.istruzione"], "seme \(seed)")
+            XCTAssertTrue(play.problems.isEmpty, "seme \(seed): \(play.problems.map { "\($0.rule): \($0.detail)" })")
         }
     }
 
@@ -1040,6 +1233,10 @@ private final class Play: GuideHost {
     private var lastQueuedErrorAt: TimeInterval?
     private var errorsQueuedInStep = 0
     private var errorsStep: String?
+    /// Quante volte la persona ha sentito ogni spiegazione di un errore: al più due, e dopo due nessun errore ne ha un'altra dovuta. Quella che
+    /// riparte da capo dopo una pausa conta una volta sola (22 dicembre 2026: il giudice contava solo le voci messe in coda dal motore).
+    private var explanationsHeard: [String: Int] = [:]
+    private static let explanations: Set<String> = ["lettore.zeta.scorrimento", "lettore.segnalibro.annullato"]
     /// Quante volte un'istruzione interrotta è ricominciata da sé, dall'ultima richiesta.
     private var returns: [String: Int] = [:]
     /// Il cursore chiesto per ultimo: uno chiesto prima, e non ancora arrivato, non arriva più.
@@ -1274,7 +1471,11 @@ private final class Play: GuideHost {
         // Un errore fatto mentre la guida spiega: prima la spiegazione dell'errore, poi, se serve, l'istruzione. Che torna una volta.
         let mistake = ["lettore.zeta.istruzione": "lettore.zeta.scorrimento", "lettore.segnalibro.istruzione": "lettore.segnalibro.annullato"][clip]
         if let mistake, hasErred, engine.queuedClipIds.contains(mistake) { report("l'istruzione prima dell'errore spiegato", clip) }
-        if clip == "lettore.zeta.scorrimento" || clip == "lettore.segnalibro.annullato" { hasErred = false }
+        if Self.explanations.contains(clip) {
+            hasErred = false
+            explanationsHeard[clip, default: 0] += 1
+            if explanationsHeard[clip, default: 0] > 2 { report("errore spiegato più di due volte", clip) }
+        }
         if clip == "lettore.zeta.scorrimento" { hasScrolledSinceExplanation = false }
         if stopped.contains(clip) && !owesAnAnswer && !isReminder && !clip.contains(".promemoria") {
             returns[clip, default: 0] += 1
@@ -1316,7 +1517,10 @@ private final class Play: GuideHost {
         if isComplete { heard.insert(clip) } else if isVoiceOverTakingTheFloor && !Self.isAnswerOnly(clip) && !isReopening { stopped.insert(clip) }
         if !isComplete || clip.hasPrefix("imprevisto.") { mayRepeat = true }
         // In pausa, o uscita dall'app: la frase resta in coda e si ridice per intero.
-        if !isComplete && !isVoiceOverTakingTheFloor && ["lettore.zeta.scorrimento", "lettore.segnalibro.annullato"].contains(clip) { hasErred = true }
+        if !isComplete && !isVoiceOverTakingTheFloor && Self.explanations.contains(clip) {
+            hasErred = true
+            explanationsHeard[clip, default: 1] -= 1
+        }
     }
 
     /// La guida non dice una frase: può farlo solo se la frase non ha senso, e se la persona non gliel'ha chiesta.
@@ -1708,7 +1912,7 @@ private final class Play: GuideHost {
                 staleExplanationSince = nil
             }
             let hasIt = engine.queuedClipIds.contains("lettore.zeta.scorrimento")
-            var owed = hasIt && !landedWhileTurning
+            var owed = hasIt && !landedWhileTurning && explanationsHeard["lettore.zeta.scorrimento", default: 0] < 2
             if hasIt && !hadIt {
                 lastQueuedErrorAt = clock.now
                 errorsQueuedInStep += 1

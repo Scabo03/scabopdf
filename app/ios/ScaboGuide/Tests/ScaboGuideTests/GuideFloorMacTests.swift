@@ -50,7 +50,7 @@ final class GuideFloorMacTests: XCTestCase {
         XCTAssertEqual(fresh.sentence(for: "lettore.nota.istruzione", before: [], now: { onNote }), "lettore.nota.istruzione")
     }
 
-    /// A turni la richiesta vale per tutto il turno (decisione del maintainer, 22 dicembre 2026): con la lettura ferma sulla nota da un'altra
+    /// A turni la richiesta vale per tutto il turno (deciso il 20 dicembre 2026): con la lettura ferma sulla nota da un'altra
     /// finestra, «Questa è una nota» si dice anche dietro «Riprendiamo». «Ripeti», su iPhone e iPad, chiede la prossima frase e basta: a chi
     /// è fra i comandi, con la lettura ferma sulla nota, la seconda non si dice. Lo stesso sul Mac senza VoiceOver, dove i turni non ci sono.
     func testTheRequest_holdsForTheWholeTurn_onlyWhereThereAreTurns() {

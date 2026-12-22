@@ -157,7 +157,7 @@ final class GuideTurnCaptionTests: XCTestCase {
         return Array(speaker.played.dropFirst(heardBefore))
     }
 
-    /// Tutto il turno conta come chiesto (decisione del maintainer, 22 dicembre 2026). La persona arriva sulla nota: «Questa è una nota» aspetta
+    /// Tutto il turno conta come chiesto (deciso il 20 dicembre 2026). La persona arriva sulla nota: «Questa è una nota» aspetta
     /// «Ascolta». Passa alla finestra della libreria (la lettura resta ferma sulla nota), esce dall'app e ci torna: davanti c'è «Riprendiamo».
     /// Preme «Ascolta»: sente «Riprendiamo», e poi «Questa è una nota», che vale solo per chi l'ha chiesta. Prima si saltava, perché la
     /// richiesta andava alla prima frase soltanto.

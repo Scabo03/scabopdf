@@ -26,7 +26,7 @@
 //    frase la guida non la zittisce a ogni passo, e parla quando si ferma.
 //
 //  Sul Mac la parola si dà a turni: con VoiceOver la guida parla solo dopo «Ascolta», nella sua finestra; senza, da sé. La cortesia non serve.
-//  «Ascolta» chiede tutto il turno, non solo la sua prima frase (decisione del maintainer, 22 dicembre 2026).
+//  «Ascolta» chiede tutto il turno, non solo la sua prima frase (deciso il 20 dicembre 2026).
 //
 //  ── Le frasi che non valgono più (tutte le piattaforme) ────────────────────────────────────────────────────────────────
 //
@@ -52,7 +52,8 @@
 //  Un gesto sbagliato fatto mentre la guida spiega interrompe la spiegazione. Il motore rimette in coda l'istruzione, e dietro l'errore
 //  spiegato: qui l'errore passa davanti, perché risponde a ciò che è appena successo e dice già che cosa fare; l'istruzione torna se
 //  interrompono anche lui. Ma se l'istruzione non era ancora cominciata non era un errore, e non si dice: chi va avanti di un elemento prima
-//  che gli si chieda lo scrub, e il cursore che si posa da sé sul documento riaperto.
+//  che gli si chieda lo scrub, e il cursore che si posa da sé sul documento riaperto. La spiegazione detta così conta come le altre: la sua
+//  voce, rimasta nella coda del motore, si ridice solo per un errore fatto passato il riposo, e al più due volte nel passo.
 //
 
 import Foundation
@@ -163,6 +164,12 @@ public struct GuideFloor {
     private var errors: Set<String> = []
     /// Le spiegazioni dette al posto dell'istruzione che l'errore aveva interrotto, e quell'istruzione.
     private var swapped: [String: String] = [:]
+    /// Le spiegazioni già dette, che un errore fatto passato il riposo non ha ancora reso di nuovo dovute. Lo scambio decade quando si dice
+    /// l'istruzione, ma la loro voce resta nella coda del motore: non si ridice (22 dicembre 2026: detta al posto dei contenitori, passava davanti
+    /// a ogni errore, e in un passo se ne sentivano fino a quattro).
+    private var alreadySaid: Set<String> = []
+    /// Quante volte ogni spiegazione si è detta; quella che riparte da capo dopo una pausa conta una volta sola.
+    public private(set) var timesSaid: [String: Int] = [:]
     /// La frase che VoiceOver ha appena fermato: quando la voce dice che si è fermata non è stata una pausa, anche se lo stesso spostamento
     /// ha già rimesso il suo errore fra quelli fatti (con la notifica del cursore che arriva per prima); così al suo posto torna l'istruzione,
     /// e non di nuovo la spiegazione (seconda e terza revisione del giro del 19 dicembre 2026, m3-bis).
@@ -180,7 +187,7 @@ public struct GuideFloor {
     /// Con VoiceOver spento i contenitori non ci sono, e nessuna frase parla di scrub.
     public var isWithVoiceOver = true
     /// Sul Mac con VoiceOver la guida parla a turni, e un turno lo apre solo «Ascolta»: la persona ha chiesto tutte le sue frasi, non solo la
-    /// prima (decisione del maintainer, 22 dicembre 2026: «Questa è una nota», dietro «Riprendiamo», si saltava).
+    /// prima (deciso il 20 dicembre 2026: «Questa è una nota», dietro «Riprendiamo», si saltava).
     private var isByTurns: Bool { platform == .mac && isWithVoiceOver }
 
     public init(platform: GuidePlatform) {
@@ -258,11 +265,15 @@ public struct GuideFloor {
         }
         swapped[clip] = nil
         if let said {
-            let isAnError = said != clip && explained.contains { $0.mistakes.contains(said) }
+            let isAnError = explained.contains { $0.mistakes.contains(said) }
             // Quando si dice una frase dell'istruzione, decade lo scambio fra un errore e un'altra frase della stessa istruzione.
             let parts = explained.first(where: { $0.instructions.contains(clip) })?.instructions ?? [clip]
             swapped = swapped.filter { !parts.contains($0.value) }
             if isAnError {
+                timesSaid[said, default: 0] += 1
+                alreadySaid.insert(said)
+            }
+            if isAnError && said != clip {
                 swapped[said] = clip
                 heard.remove(said)      // conta se arriva in fondo adesso
             }
@@ -300,8 +311,19 @@ public struct GuideFloor {
 
     /// La frase si è fermata a metà. Se non è stato VoiceOver (una pausa, l'uscita dall'app) si ridice lei, non l'istruzione di cui ha preso il posto.
     public mutating func wasStopped(_ clip: String) {
-        if errors.contains(clip) && stoppedByVoiceOver != clip { swapped[clip] = nil }
+        if errors.contains(clip) && stoppedByVoiceOver != clip {
+            swapped[clip] = nil
+            alreadySaid.remove(clip)
+            timesSaid[clip, default: 1] -= 1
+        }
         stoppedByVoiceOver = nil
+    }
+
+    /// Un errore fatto quando il riposo da quello di prima è passato (lo misura il motore): la sua spiegazione si può ridire, se nel passo non si
+    /// è già detta tutte le volte. Contano quelle dette, e non quelle messe in coda: il motore può averne contata una mai detta, per uno
+    /// spostamento fatto prima dell'istruzione, e allora la voce già in coda è l'unica che resta.
+    public mutating func mistakeHappened(_ mistake: GuideMistake) {
+        if timesSaid[mistake.clip, default: 0] < mistake.maxTimes { alreadySaid.remove(mistake.clip) }
     }
 
     /// La persona è passata in un altro contenitore: un fatto nuovo, e la frase che lo conferma ha di nuovo la sua precedenza.
@@ -353,12 +375,14 @@ public struct GuideFloor {
         // dopo «Ripeti», una pausa o un ritorno all'app: prima revisione del giro del 19 dicembre 2026, che la trovava persa); se lo
         // interrompono, al suo posto torna l'istruzione.
         if begun.contains(clip), let e = explained.first(where: { $0.instructions.contains(clip) }),
-           let error = queue.first(where: { e.mistakes.contains($0) && errors.contains($0) && swapped[$0] == nil }) { return error }
+           let error = queue.first(where: { e.mistakes.contains($0) && errors.contains($0) && swapped[$0] == nil && !alreadySaid.contains($0) }) {
+            return error
+        }
         if let instruction = swapped[clip] {
             guard !heard.contains(clip) else { return nil }
             return p.map { self.instruction(of: $0, in: state) } ?? instruction
         }
-        if explained.contains(where: { $0.mistakes.contains(clip) }) { return errors.contains(clip) ? clip : nil }
+        if explained.contains(where: { $0.mistakes.contains(clip) }) { return errors.contains(clip) && !alreadySaid.contains(clip) ? clip : nil }
         guard let p else { return placed(clip, in: state) }
         // La persona è nella barra dei comandi, o in un'altra finestra, e la lettura l'aspetta sulla nota.
         let isWaitingThere = p.isReached(state)
@@ -421,7 +445,8 @@ public struct GuideFloor {
     public func isOfAMilestone(_ clip: String) -> Bool { milestones.contains(clip) }
 
     /// La spiegazione di un errore che, saltata adesso, non è mai stata detta nemmeno al posto dell'istruzione: per la guida non era un
-    /// errore, e il motore non la conti fra le spiegazioni del passo.
+    /// errore, e il motore non la conti fra le spiegazioni del passo. Se lo scambio è decaduto può essere stata detta: il motore guarda anche
+    /// `timesSaid`.
     public func isAnUnexplainedMistake(_ clip: String) -> Bool {
         explained.contains { $0.mistakes.contains(clip) } && swapped[clip] == nil
     }

@@ -61,6 +61,10 @@ public final class GuideEngine {
     public var queuedClipIds: [String] { queue.map(\.clipId) }
     /// La frase che sta suonando (per le prove).
     public var playingClipId: String? { playing?.clipId }
+    /// Un errore fatto quando il riposo da quello di prima è passato: la sua spiegazione è di nuovo dovuta. Serve all'ospite, che può averla già
+    /// detta al posto di un'altra frase mentre la sua voce è ancora in coda; e arriva anche quando il motore ne ha già contate abbastanza, e in
+    /// coda non la rimette (22 dicembre 2026).
+    public var onMistake: ((GuideMistake) -> Void)?
 
     private let copione: Copione
     private let steps: [GuideStep]
@@ -541,19 +545,22 @@ public final class GuideEngine {
     /// Un errore riconosciuto: la spiegazione, al più `maxTimes` volte e non più spesso di `cooldown`.
     private func noteMistake(_ m: GuideMistake) {
         let times = mistakeTimes[m.id] ?? []
-        if times.count < m.maxTimes, (times.last.map { clock.now - $0 >= m.cooldown } ?? true) {
+        guard times.last.map({ clock.now - $0 >= m.cooldown }) ?? true else { return }
+        if times.count < m.maxTimes {
             mistakeTimes[m.id] = times + [clock.now]
             deliverNotice(m.clip)
         }
+        onMistake?(m)
     }
 
     /// L'ospite non ha detto la spiegazione dell'errore `clipId`, e non l'ha detta nemmeno al posto di un'istruzione: per lui non era un
     /// errore (il cursore che si posa da sé sul documento riaperto, un passo fatto prima che l'istruzione cominciasse). Non conta fra le
     /// spiegazioni del passo, che sono al più `maxTimes` (prima revisione del giro del 19 dicembre 2026: in una guida ripresa allo scrub
-    /// se ne spiegava al più una vera).
-    public func mistakeNotExplained(_ clipId: String) {
+    /// se ne spiegava al più una vera). `timesSaid`: quante volte l'ospite l'ha detta nel passo; se il motore non ne ha contate di più, quella
+    /// saltata era già stata detta, e resta nel conto (22 dicembre 2026).
+    public func mistakeNotExplained(_ clipId: String, timesSaid: Int) {
         guard state == .running, stepIndex < steps.count,
-              let m = steps[stepIndex].mistakes.first(where: { $0.clip == clipId }), var times = mistakeTimes[m.id], !times.isEmpty
+              let m = steps[stepIndex].mistakes.first(where: { $0.clip == clipId }), var times = mistakeTimes[m.id], times.count > timesSaid
         else { return }
         times.removeLast()
         mistakeTimes[m.id] = times
