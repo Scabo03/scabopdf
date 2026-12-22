@@ -70,8 +70,8 @@ ottobre 2026 nel **§ 12.16** (da 1 a **51**, l'ultima del 21 dicembre). Le più
   per chi è già fra i comandi e per chi ha già lasciato l'elemento.
 - 48 (20 dicembre): l'aspetto dell'app da austero a ricco e rifinito, accademico e serio. Tre atmosfere (Elettrico, Ambra, Acido), ognuna con
   la sua tavolozza e le sue decorazioni; pulsanti pieni come strada principale, col solo contorno a scelta; conta la visibilità delle
-  forme. Nel testo dei libri nessuna decorazione e nessuna animazione, mai. VoiceOver dice e fa le stesse cose di prima. La prima tappa è
-  l'Elettrico (sezione 8); le altre nella sezione 4.
+  forme. Nel testo dei libri nessuna decorazione e nessuna animazione, mai. VoiceOver dice e fa le stesse cose di prima. Le tre tappe sono
+  nella sezione 8.
 - 49 (21 dicembre): la seconda tappa. L'Ambra è la prossima atmosfera; l'Elettrico è buono come partenza, coi blu un po' più saturi e più
   vari; i temi dell'iPad arrivano anche sul Mac, con la scelta al primo avvio per chi è nuovo, e chi ha già l'app tiene quello che ha;
   niente quarta scelta «Piene, ma ferme» fra le decorazioni: chi non vuole il movimento ha «Discrete», «Nessuna» e Riduci movimento.
@@ -170,10 +170,12 @@ decisioni sulle domande dei due giri al 20):
   prova sorella a quattro altezze con le riaperture); i tre `contentEdgeInsets`, coi pulsanti rifatti con `UIButton.Configuration` e lo
   stesso aspetto, salvo quattro piccole differenze (la voce dei pulsanti, sotto); i residui della decisione 42 (gli ultimi, decisi il 20
   dicembre, sono una voce sopra).
-- **L'overhaul grafico: l'arco è chiuso** con la terza tappa (decisioni 48, 49 e 51; le tre tappe: sezione 8). Le tre atmosfere ci sono, e
-  le schermate dell'app hanno tutte la tavolozza. Restano, fuori dall'arco: un'icona nella tavolozza delle atmosfere (da proporre al
-  maintainer, perché è una funzione nuova); l'audio della guida (crediti zero); i due giri della decisione 50 (sotto); la frase della voce
-  «Decorazioni» (sezione 3); le risposte dei tester sulle build 74-76 e 10-12. Per aggiungere un'atmosfera: la sua tavolozza nelle cinque
+- **L'overhaul grafico: l'arco è chiuso** con la terza tappa (decisioni 48, 49 e 51; le tre tappe: sezione 8). Le tre atmosfere ci sono; le
+  schermate di iPhone e iPad e le finestre del Mac hanno tutte la tavolozza («Modelli e officina» nei soli fondi), e sul Mac restano di
+  sistema i fogli dell'elaborazione e della scansione e gli avvisi. Restano, fuori dall'arco: un'icona nella tavolozza delle atmosfere (da
+  proporre al maintainer, perché è una funzione nuova); l'audio della guida (crediti zero); i due giri della decisione 50 (la prima voce di
+  questa sezione); la frase della voce «Decorazioni» (sezione 3); le risposte dei tester sulle build 74-76 e 10-12.
+  Per aggiungere un'atmosfera: la sua tavolozza nelle cinque
   famiglie (`ScaboCore`), la sua scena e i suoi tempi (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`); nelle prove
   d'interfaccia i nomi sono scritti a mano (`AtmosphereUITests` sull'iPad, `ScaboPDFUITests.test_temi_auditDellaHomeEDelLibro_*` sul Mac,
   una prova per atmosfera). Residuo trovato dalla revisione della terza tappa, fuori dal suo perimetro: «Modelli e officina» ricorda la sua
@@ -611,7 +613,7 @@ fotografie prima e dopo con un indice, video, misure, referto).
 - **Reti sul codice finale** (`66665d4`, notte del 20-21 dicembre, col via libera del maintainer alle 21:55): parlato con la vista vera
   dell'iPad 192 su 192 al byte (630.124 elementi); vista del Mac verde (le 36 differenze dell'estrattore sono le stesse della rete del 20
   dicembre, numero per numero); confronto iPad-Mac 192 su 192 (628.256 elementi); pacchetti ScaboCore 1171, ScaboAtmosphere 15, ScaboChain 38,
-  ScaboGuide 111, Mac 150, senza errori; suite dell'app sui quattro simulatori: iPad 27 432 passate e una rossa, iPhone 27 431, iPad 26.5
+  ScaboGuide 111, Mac 104 + 150, senza errori; suite dell'app sui quattro simulatori: iPad 27 432 passate e una rossa, iPhone 27 431, iPad 26.5
   416, iPhone 26.5 414, le altre senza errori. La rossa (`KeyboardUITests.testReader_textSizeKeys_workOnTheSimulatorLayout`: Comando + e
   Comando − non arrivati al lettore) è passata sugli altri tre simulatori e tre volte su tre rifatta sull'iPad 27, da sola e con la sua classe:
   intermittenza dell'ambiente (dedotto). Le reti della catena (generazioni, annotazioni, cure mirate, banco delle scansioni) non sono girate:
@@ -628,9 +630,9 @@ fotografie prima e dopo con un indice, video, misure, referto).
   nome come descrizione invece che come titolo; VoiceOver li dice uguale (dedotto, da ascoltare in TestFlight). [Chiusa nella seconda
   tappa: dalla build 11 si presentano com'erano prima dell'overhaul.]
 - **Reti sul codice finale del Mac** (`e0e2c13`; il commit pubblicato `7cea393` cambia solo una riga di commento in una prova): prove
-  d'interfaccia del Mac 25, 9 saltate a richiesta, zero rosse; pacchetti ScaboCore 1171, ScaboAtmosphere 15, ScaboChain 38, ScaboGuide 111,
-  Mac 150, zero errori; vista del Mac verde, con le 36 differenze dell'estrattore identiche riga per riga. Il codice di iPhone e iPad non è
-  cambiato da `66665d4`: per loro valgono le reti sopra.
+  d'interfaccia del Mac 25, 9 saltate (7 a richiesta, 2 perché la navigazione da tastiera di sistema è spenta), zero rosse; pacchetti
+  ScaboCore 1171, ScaboAtmosphere 15, ScaboChain 38, ScaboGuide 111, Mac 104 + 150, zero errori; vista del Mac verde, con le 36
+  differenze dell'estrattore identiche riga per riga. Il codice di iPhone e iPad non è cambiato da `66665d4`: per loro valgono le reti sopra.
 - **Build** (main `248bc27`, 21 dicembre, solo tester interni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 74** caricata alle 03:03, VALID alle
   03:06, «Cosa testare» impostato, ultima del Mac invariata (9); **Mac 10** caricata alle 03:12, VALID alle 03:15, «Cosa testare» identico
   al file, ultima dell'iPad invariata (74). Agli esterni niente.
@@ -688,8 +690,9 @@ misure, referto).
   prova percorre il giro di Tab della Diagnostica; `PulsanteScabo` non cambia il modo di prendere il fuoco.
 - **Reti** sul codice finale `169ef21` (laboratorio, `registri/reti_169ef21_1/`), tutte verdi: parlato con la vista vera dell'iPad (192
   descrizioni su 192 identiche al byte, 630.124 elementi), vista del Mac (identica; le 36 differenze dell'estrattore sono le stesse della
-  seconda tappa), confronto iPad-Mac; prove d'interfaccia del Mac 35 (12 saltate «a richiesta»), attributi dei pulsanti, decorazioni col
-  diario; i cinque pacchetti (ScaboCore 1176, ScaboAtmosphere 22, catena 43, guida 111, Mac 151); la suite dell'app su iPad 27 (438), iPad
+  seconda tappa), confronto iPad-Mac; prove d'interfaccia del Mac 35 (12 saltate: 10 a richiesta e 2 perché la navigazione da tastiera di
+  sistema è spenta), attributi dei pulsanti, decorazioni col diario; i cinque pacchetti (ScaboCore 1176, ScaboAtmosphere 22, catena 43,
+  guida 111, Mac 123 + 151); la suite dell'app su iPad 27 (438), iPad
   26.5 (421), iPhone 27 (436), iPhone 26.5 (419), nessuna rossa. Saltate le reti della catena (generazioni, annotazioni, cure mirate, banco
   delle scansioni, guasto di prova): il giro tocca solo l'aspetto.
 - **Build** (main `83d6ab0`, solo tester interni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 76** caricata alle 05:02 del 22 dicembre, data ai

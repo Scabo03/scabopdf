@@ -77,7 +77,7 @@ L'Acido, sulle stesse famiglie (fondo, riquadro, testo, tasto pieno): Notte `#06
 
 **Oro e arancio senza abbaglio.** Sulle pagine scure i tasti dell'Ambra sono d'ambra piena, mai gialli: la loro luminanza non supera quella
 dei tasti dell'Elettrico e sta sotto la metà di quella del bianco, con la scritta quasi nera; il testo è avorio. Sulle pagine chiare tasti e accenti
-sono d'ambra bruciata con la scritta bianca, perché un oro chiaro sparirebbe. L'oro chiaro vive solo nelle decorazioni.
+sono d'ambra bruciata con la scritta bianca, perché un oro chiaro sparirebbe: lì l'oro chiaro vive solo nelle decorazioni.
 
 **Il verde acido senza abbaglio**, con la stessa regola. Sulle pagine scure i tasti dell'Acido sono d'una giada piena, mai verde acido o
 lime, e la loro luminanza non supera quella dei tasti dell'Elettrico; il lime colora solo l'angolo che sfuma del tasto; il testo è un bianco
@@ -98,21 +98,28 @@ accenti, tasti e decorazioni prendono i toni del testo.
 - i tasti sopra le decorazioni si misurano nel caso peggiore: vetro del tutto trasparente, con dietro il nero, il bianco, il fondo, il
   riquadro e ogni tono delle decorazioni; e in ogni loro tono, cioè il colore pieno, l'angolo chiaro e il tasto premuto. Dove la scritta
   non reggerebbe, il tasto prende più colore;
-- il testo che la guida di lettura attenua resta sopra le stesse soglie del testo, anche dentro i riquadri.
+- il testo che la guida di lettura attenua resta sopra le stesse soglie del testo, anche dentro i riquadri (con Aumenta contrasto, sui fondi
+  chiari, un titolo che intero non arriva a 7 tiene 4,5). La guida evidenzia l'elemento in lettura e attenua gli altri finché quell'elemento è
+  in vista: senza VoiceOver, aprendo un libro dall'inizio o allontanandosi col dito, il testo è tutto pieno. Il tema «Calma» del Mac fa lo
+  stesso.
 
 ### A.3 Tipografia
 
 | Ruolo | Font | Dimensione | Peso |
 |-------|------|------------|------|
-| Corpo testo documento | SF Pro Text (sistema) | 17–19pt | Regular |
-| Intestazioni documento | SF Pro Display (sistema) | 20–26pt | Semibold |
-| Numero articolo | SF Pro Display | 18pt | Bold |
-| Note | SF Pro Text | 14–15pt | Regular |
-| Pulsanti delle schermate e della barra di lettura | SF Pro Text (stile «headline») | 17pt | Semibold |
-| Pulsanti del Mac | SF Pro Text | 13pt | Semibold |
+| Testo e note dei libri, iPhone e iPad | SF Pro Text (stile «body») | 17pt | Regular |
+| Titoli di livello 1, 2 e 3 dei libri, iPhone e iPad | SF Pro Display (stili «title 1», «title 2» e «title 3») | 28, 22 e 20pt | Regular |
+| Titoli di livello 4, articoli e separatori dei libri, iPhone e iPad | SF Pro Text (stile «headline») | 17pt | Semibold |
+| Voci della Consultazione Rapida, dalle più alte alle più interne | stili «title 2», «title 3», «headline», poi «body» | 22, 20, 17 e 17pt | Regular; «headline» Semibold |
+| Libri sul Mac | SF Pro Text | 16pt (26 con «Testo grande») | Medium; i titoli Bold, della stessa misura |
+| Selettore di Layout e comandi che concludono | SF Pro Text (stile «headline») | 17pt | Semibold |
+| «Indietro», comandi secondari in cima alle finestre, «Nuovo workspace», etichette dei tag | SF Pro Text (stile «body») | 17pt | Regular |
+| Scritte della barra dello schermo diviso | SF Pro Text (stile «footnote») | 13pt | Regular |
+| Pulsanti del Mac | SF Pro Text | 13pt (17 con «Testo grande») | Semibold |
 | Titolo della schermata | SF Pro Display (stile «large title») | 34pt | Bold |
 
-Le misure sono quelle alla dimensione del testo di serie: crescono con quella scelta dalla persona.
+Le misure sono quelle alla dimensione del testo di serie: su iPhone e iPad crescono con quella scelta dalla persona, sul Mac le cambia solo il
+tema «Testo grande».
 
 Uso esclusivo di font di sistema Apple per garantire la massima compatibilità con VoiceOver e le preferenze di accessibilità dell'utente (Dynamic Type).
 
@@ -124,17 +131,18 @@ Uso esclusivo di font di sistema Apple per garantire la massima compatibilità c
 - Vivono nella schermata iniziale: ai bordi, fra le sezioni e anche al centro. Le altre schermate dell'iPhone e dell'iPad (Tag, workspace
   e cartelle, Ricerca, Impostazioni, segnalibri per tag, primo avvio) hanno dalla terza tappa un fondo più sobrio: al più discreto, quindi
   fermo, anche con le decorazioni piene; le scritte delle intestazioni e dei piè di sezione hanno la loro zona calma. Le finestre che si
-  aprono sopra un libro non ne hanno. Sul Mac le decorazioni stanno nella finestra principale; Impostazioni, primo avvio, Diagnostica e
-  «Modelli e officina» hanno la tavolozza, senza decorazioni. Nella vista di lettura c'è solo un filo fermo sotto la barra degli
-  strumenti, fuori dal contenitore del testo.
+  aprono sopra un libro non ne hanno. Sul Mac le decorazioni stanno nella finestra principale; libri, Impostazioni, primo avvio, guida,
+  Diagnostica e «Modelli e officina» hanno la tavolozza, senza decorazioni; i fogli e gli avvisi restano di sistema. Nella vista di lettura di
+  iPhone e iPad c'è solo un filo fermo sotto la barra degli strumenti, fuori dal contenitore del testo; in quella del Mac niente.
 - Non passano mai sotto una scritta, e lasciano una **zona calma** intorno a ogni scritta e a ogni comando.
 - Non somigliano mai a un comando, e non portano mai un'informazione.
 - Sono una cosa sola, disegnata con un seme fisso: la schermata di oggi è uguale a quella di domani.
 
 **I pulsanti.**
 
-- **Pieni**, la strada principale: un fondo colorato con un po' di variabilità, poca (un angolo che sfuma verso un tono più chiaro). Dove
-  dietro c'è qualcosa, dietro la lastra sta il vetro di sistema, governato dalle impostazioni del Liquid Glass.
+- **Pieni**, la strada principale: un fondo colorato con un po' di variabilità, poca (un angolo che sfuma verso un tono più chiaro). Su
+  iPhone e iPad, dove dietro c'è qualcosa, dietro la lastra sta il vetro di sistema, governato dalle impostazioni del Liquid Glass; sul Mac la
+  lastra copre del tutto.
 - **Col solo contorno**, una scelta: un bordo di almeno due punti nell'accento, la scritta nel colore del testo.
 - **Ciò che è scelto è sempre pieno**, anche col solo contorno: un filtro attivo, il modo dello schermo diviso, la parola scelta si
   distinguono dalla forma. Un'azione secondaria accanto a una principale ha il bordo dei comandi, non la tinta.
@@ -167,7 +175,9 @@ illustrate ed emoji nell'interfaccia; trame sotto il testo; qualunque decorazion
 
 ### A.5 Icona dell'app
 
-L'icona ha una tavolozza sua, scelta prima delle atmosfere: sfondo nero profondo, simbolo in verde smeraldo o blu elettrico, tipografia bold e pulita. Nessun gradiente elaborato, nessun effetto tridimensionale. L'impressione deve essere quella di un timbro o di un colophon editoriale.
+L'icona è ancora quella provvisoria del giugno 2026: una «S» quasi bianca (`#F7F9FF`) su un fondo blu ardesia (`#333E65`), la stessa su iPhone, iPad e Mac.
+
+Il disegno pensato prima delle atmosfere non è mai stato fatto: sfondo nero profondo, simbolo in verde smeraldo o blu elettrico, tipografia bold e pulita, nessun gradiente elaborato, nessun effetto tridimensionale, l'impressione di un timbro o di un colophon editoriale.
 
 L'overhaul del 20 dicembre 2026 non la tocca; un'eventuale icona nella tavolozza delle atmosfere è una proposta per il maintainer.
 
@@ -188,10 +198,11 @@ si cambiano una per una:
 L'atmosfera sta fuori da questa tabella: di serie è l'Elettrico, e nessun tema la muove. Se la luce che si muove stanca, si sceglie
 «Discrete»; se dà fastidio, «Nessuna» (decisione 49: una quantità «piene, ma ferme» non c'è, apposta).
 
-**Sul Mac** i temi sono gli stessi, con le stesse parole (dal 21 dicembre 2026), e decidono il chiaro e lo scuro di tutta l'app. «Testo
+**Sul Mac** i temi sono gli stessi, con gli stessi nomi (dal 21 dicembre 2026), e decidono il chiaro e lo scuro di tutta l'app. «Testo
 grande» ingrandisce il testo del libro, l'elenco dei libri e i pulsanti, e mette una riga sottile fra gli elementi del libro; «Chiaro e caldo»
-allarga le righe; «Calma» attenua gli elementi che non si stanno leggendo, sempre sopra i contrasti minimi. Le finestre «Modelli e officina»
-e «Diagnostica» seguono il chiaro e lo scuro del tema, ma non hanno ancora la tavolozza. La domanda del primo avvio compare solo a chi è nuovo.
+allarga le righe; «Calma» attenua gli elementi che non si stanno leggendo, sempre sopra i contrasti minimi. Anche «Diagnostica» e «Modelli e
+officina» hanno la tavolozza, senza decorazioni; in «Modelli e officina» sono della tavolozza i fondi, mentre scritte e pulsanti restano di
+sistema. La domanda del primo avvio compare solo a chi è nuovo.
 
 Le impostazioni di accessibilità del sistema valgono sempre sopra ogni scelta.
 

@@ -1,7 +1,7 @@
 # ScaboPDF Layer 2 — Decisioni di prodotto
 
 > **Nota del 12 dicembre 2026.** La testata qui sotto è quella della versione 0.4 di maggio 2026 e resta per storia. Da allora il
-> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 49 (21
+> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 51 (21
 > dicembre 2026, § 12.16); l'app è in Swift e UIKit, per iPad e per Mac; `ARCHITECTURE.md` e `SPECS.md` sono storici (salvo `SPECS.md` § A, l'identità visiva, riscritto il 20 dicembre) e lo stato del
 > progetto sta in `CARRYOVER.md` (la mappa dei documenti è `INDICE.md`).
 >
@@ -272,6 +272,8 @@ Importante: la paginazione del container del testo è esclusivamente un disposit
 
 Le pagine logiche di visualizzazione non corrispondono necessariamente alle pagine fisiche del PDF originale. Anzi tipicamente non corrispondono: la pagina logica si dimensiona in base alla dimensione tipografica scelta dall'utente, all'orientamento del dispositivo, allo schermo iPhone o iPad. La pagina del file originale è un'informazione separata, esposta a richiesta come si descrive in sezione 4.
 
+*[22 dicembre 2026: dal 5 luglio 2026 non è più così. Il testo scorre in verticale in un flusso solo, senza pagine dell'app, perché con le pagine orizzontali VoiceOver si fermava sulla prima. Il senso di pagina, su iPhone e iPad, è quello del file originale: uno stacco discreto in testa a ogni pagina, muto per VoiceOver; sul Mac non c'è. Resta intero ciò che il secondo capoverso chiede al container di accessibilità: uno solo, continuo per tutto il documento.]*
+
 ### 3.4 Selettore di Layout in barra strumenti
 
 ScaboPDF prevede quattro Layout di output per uno stesso documento: Lettura Continua, Consultazione Rapida, Apparato Critico, Dottrina Inline. L'utente sceglie quale Layout è attivo in qualunque momento attraverso un **selettore di Layout** posto in barra strumenti.
@@ -305,6 +307,8 @@ La **pagina del file originale** è la pagina fisica del PDF di partenza, quando
 Nelle impostazioni generali dell'app esiste un **toggle globale** che attiva o disattiva la visualizzazione della pagina del file originale. È una scelta dell'utente, ricordata globalmente. Quando attivo, ogni indicatore di pagina nell'app mostra entrambi i tipi di pagina. Quando disattivo, mostra solo la pagina di visualizzazione.
 
 Il toggle è generico e si applica a tutti i documenti. Quando il documento aperto non ha il concetto di pagina del file originale (perché di origine non impaginata), l'indicatore mostra in ogni caso solo la pagina di visualizzazione. Non è prevista una gestione per documento individuale: il toggle è globale e basta.
+
+*[22 dicembre 2026: la pagina di visualizzazione non c'è più (nota al § 3.3), né qui né nell'indicatore del § 4.3. Su iPhone e iPad l'indicatore mostra solo la pagina del file originale; l'interruttore è acceso di serie, e spento toglie l'indicatore. Nei documenti senza pagine, e sul Mac, l'indicatore non c'è.]*
 
 ### 4.3 Indicatore di pagina in barra strumenti
 
@@ -2102,7 +2106,8 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     pulsanti e mette una riga fra gli elementi del libro, «Chiaro e caldo» allarga le righe, «Calma» attenua gli elementi fuori dal fuoco; ciò
     che VoiceOver dice è lo stesso in ogni tema. Resta il limite di sempre della lettura sul Mac: ogni elemento si vede su una riga sola, e se
     è lungo la fine è tagliata (con «Testo grande» prima), mentre VoiceOver lo legge intero. Al primo avvio il Mac usa pulsanti d'opzione e «Continua» (Invio), così si passa da un tema
-    all'altro ascoltandoli prima di decidere. «Modelli e officina» e «Diagnostica» restano per la quarta tappa.]*
+    all'altro ascoltandoli prima di decidere. «Modelli e officina» e «Diagnostica» restano per la quarta tappa.]* *[Fatte nella terza:
+    decisione 51.]*
 50. **Il testo grande nei libri: su iPhone e iPad parte più grande, sul Mac va a capo.** *21 dicembre 2026*, sulle due domande della revisione
     della seconda tappa dell'overhaul. Le decisioni del maintainer:
     - **su iPhone e iPad, scegliendo «Testo grande, contrasto massimo», il testo dei libri parte più grande**, sempre regolabile coi tasti A, e

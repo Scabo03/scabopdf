@@ -6,6 +6,23 @@
 > Okabe-Ito degli accenti) hanno lasciato il posto alle tavolozze delle atmosfere (`ScaboCore/Atmosphere.swift`; SPECS § A.2). Vale per la
 > nota di stato qui sotto e per i §§ 1, 3.1, 5.1 e 5.2. Come si innestano le atmosfere: § 9.
 
+> **AGGIUNTA DEL 22 DICEMBRE 2026.** I §§ 2-7 sono il disegno di luglio. Alcune cose sono rimaste sulla carta o sono cambiate; nell'app di
+> oggi è così:
+>
+> - su iPhone e iPad il tema muove la spaziatura e, in Comfort, la larghezza della riga, ma non la dimensione del testo (lo farà: decisione
+>   50); sul Mac «Testo grande» ingrandisce già;
+> - la spaziatura ha quattro profili con un nome, senza cursori; i valori di WCAG 1.4.12 non fanno da pavimento. Comfort e Ipovisione partono
+>   dalla «Comoda», Standard e Calma dalla «Standard»;
+> - per il colore ci sono due scelte: «Colori distinti», già sicuri per la visione dei colori, e «Senza colore»;
+> - il grado di differenziazione dei ruoli si calcola, ma nessuna vista lo legge: nel testo di iPhone e iPad barre, riquadri e titoli hanno la
+>   stessa forma in ogni tema, e solo «Calma» toglie il colore ai titoli e il fondo ai riquadri. «Differenzia senza colore» quindi non cambia
+>   niente di ciò che si vede: i segnali che non sono colore ci sono sempre;
+> - di serie c'è «Segui il sistema», dove lo scuro è la famiglia Notte e il chiaro è Bruma; con Aumenta contrasto gli scuri passano al nero e i
+>   chiari tengono lo sfondo (§ 9.1);
+> - nelle Impostazioni la Fonte e il preset sono una lista sola di cinque temi; la dimensione del testo non è lì, ma nella barra del lettore.
+>   Su iPhone e iPad ciò che si sceglie nelle Impostazioni si vede riaprendo il libro; sul Mac il libro aperto lo segue subito;
+> - lo schermo diviso è nell'app, su iPad.
+
 > **STATO — IMPLEMENTATO come blocco coeso (2026-07-11, branch
 > `feature/visual-accessibility`).** Il maintainer ha approvato il design e sciolto
 > i quattro bivi del § 8: quattro preset (Calma inclusa), Comfort + «Aumenta
@@ -137,7 +154,9 @@ decide **una cosa sola**: chi sceglie la palette.
   scelga **quale delle mie palette disegnate**», **non** «disegna con
   `.systemBackground`/`.label` grezzi». Oggi la reading view fa erroneamente la
   seconda cosa; la Fase 1 caba le palette vere. In A, dark→palette `dark`,
-  light→palette `light`, «Aumenta contrasto»→`highContrast`.
+  light→palette `light`, «Aumenta contrasto»→`highContrast`. *[22 dicembre 2026:
+  fatto. Adesso in A lo scuro è Notte e il chiaro è Bruma; con «Aumenta contrasto»
+  lo scuro passa a Nero e il chiaro resta Bruma, rinforzata.]*
 
 - **Posizione B — «Tema dell'app».** L'utente sceglie **esplicitamente** un tema
   ScaboPDF e quello **tiene, a prescindere dal chiaro/scuro di sistema**.
@@ -188,6 +207,9 @@ crema **mantenuto** (non-bianco, come da BDA), testo spinto al massimo contrasto
 **sulla crema**. È difendibile (un flag OS esplicito di accessibilità supera il
 default di un preset) e onesto. Lo segnalo comunque come conferma leggera in § 8.
 
+*[22 dicembre 2026: realizzato così solo per i temi chiari, dove lo sfondo resta e si
+rinforzano testo e bordi. I temi scuri, «Calma» compresa, passano al nero (§ 9.1).]*
+
 ---
 
 ## 3. I filtri colore di sistema: la verità tecnica (l'esito onesto della verifica)
@@ -202,7 +224,7 @@ espone).
 cambio ciascuna):
 
 - `isDarkerSystemColorsEnabled` → «Aumenta contrasto» (già usato per la promozione).
-- `isDifferentiateWithoutColorEnabled` → «Differenzia senza colore» (già rispettato).
+- `shouldDifferentiateWithoutColor` → «Differenzia senza colore» (già rispettato).
 - `isReduceTransparencyEnabled` → «Riduci trasparenza».
 - `isInvertColorsEnabled` → Classic Invert (Smart Invert non è leggibile, ma si
   proteggono viste con `accessibilityIgnoresInvertColors`).
@@ -235,7 +257,9 @@ filtro:
    fatto che la tinta sopravviva. È il cuore dell'asse cromatico (§ 4.2).
 2. **Onorare «Differentiate Without Color»** (già promesso). Quando è attivo, l'app
    si appoggia ancora di più a forma/etichetta/tratto e smorza le tinte
-   puramente decorative, tenendo solo i segnali strutturali.
+   puramente decorative, tenendo solo i segnali strutturali. *[22 dicembre 2026:
+   oggi non cambia niente di ciò che si vede, perché i segnali che non sono colore
+   ci sono sempre.]*
 3. **Palette d'accento alternative disegnate per sopravvivere alle dicromie più
    comuni.** Scelta dall'utente, non un filtro dell'app. *Reperto rilevante:* gli
    accenti attuali condivisi (`Tokens`) hanno un **problema rosso-verde** —
@@ -275,27 +299,44 @@ partenza in blocco, non un lucchetto).
 
 | Preset | Sfondo/contrasto | Spaziatura di partenza | Differenziazione ruoli | Per chi (linguaggio del pannello) |
 |---|---|---|---|---|
-| **Standard** | Scuro alto contrasto (default attuale) | Moderata | Piena | «L'equilibrio predefinito.» |
-| **Comfort** | **Crema** non-bianca, contrasto **sufficiente non massimo** | **Generosa** (interlinea 1,5; parole ≥3,5× lettere; +spaziatura lettere opzionale, Zorzi), riga più corta ~60–70 caratteri, a sinistra, niente corsivo nel corpo | **Sobria**, enfasi in grassetto | «Sfondo caldo, testo più spaziato, meno affaticamento — per chi fatica a leggere o si stanca col contrasto forte.» |
-| **Ipovisione** | **Massimo** contrasto (`highContrast`, verso 7:1 AAA) | Generosa | **Forte** (box, accenti laterali spessi, titoli grandi) | «Testo molto grande e contrasto massimo.» |
-| **Calma** | Neutro, contrasto moderato | Moderata | **Sobria**, accenti smorzati | «Meno distrazioni: un elemento alla volta, accenti attenuati, guida di lettura opzionale.» |
+| **Standard** | Scuro alto contrasto (allora di serie; oggi c'è «Segui il sistema») | Moderata | Piena | «Sfondo scuro e testo chiaro, anche quando il sistema è chiaro: per chi legge meglio su fondo scuro.» |
+| **Comfort** | **Crema** non-bianca, contrasto **sufficiente non massimo** | **Generosa** (interlinea 1,5; parole ≥3,5× lettere; +spaziatura lettere opzionale, Zorzi), riga più corta ~60–70 caratteri, a sinistra, niente corsivo nel corpo | **Sobria**, enfasi in grassetto | «Sfondo color crema e più spazio fra le righe: per chi fatica a leggere o si stanca col contrasto forte.» |
+| **Ipovisione** | **Massimo** contrasto (`highContrast`, verso 7:1 AAA) | Generosa | **Forte** (box, accenti laterali spessi, titoli grandi) | «Sfondo nero, testo bianco e più spazio fra le righe: per chi vede poco. Quanto è grande il testo lo scegli mentre leggi, con “Testo più grande” e “Testo più piccolo”.» |
+| **Calma** | Neutro, contrasto moderato | Moderata | **Sobria**, accenti smorzati | «Sfondo scuro, colori smorzati e nessuna decorazione. Nei libri risalta l'elemento che stai leggendo e gli altri sono attenuati: per chi vuole concentrarsi.» |
+
+*[22 dicembre 2026: le frasi dell'ultima colonna sono quelle di oggi su iPhone e iPad
+(`ScaboChain/AppearanceWording`); sul Mac il tema di Ipovisione ha la sua, perché lì
+ingrandisce le scritte. La differenziazione dei ruoli è rimasta sulla carta, e la
+spaziatura da cui partono Comfort e Ipovisione oggi si chiama «Comoda»: nota in testa.]*
 
 ### 4.2 Gli assi trasversali (combinabili con QUALUNQUE preset)
 
 - **Dimensione del testo** — la leva propria dell'app, **già costruita** (Fase 0).
   Il preset ne imposta un *punto di partenza*; l'asse affina. Ortogonale.
+  *[22 dicembre 2026: non ancora; su iPhone e iPad il tema non tocca la dimensione
+  del testo (decisione 50, da fare).]*
 - **Spaziatura** — interlinea / spaziatura parole / lettere / paragrafi / celle,
   con i **minimi WCAG 1.4.12** come pavimento (interlinea ≥1,5× font; paragrafo
   ≥2×; lettere ≥0,12×; parole ≥0,16×) e i **default BDA** come partenza della
   modalità Comfort. Il preset imposta un *profilo*; ogni sotto-leva resta poi
-  affinabile (stesso schema della dimensione).
+  affinabile (stesso schema della dimensione). *[22 dicembre 2026: realizzata con
+  quattro profili, Compatta, Standard, Comoda e Generosa, senza sotto-leve. I valori
+  di WCAG 1.4.12 non sono un pavimento: sono ciò che un testo deve sopportare senza
+  rompersi, quando la spaziatura la impone la persona.]*
 - **Asse cromatico / percezione colore** — «mai-solo-colore» è **sempre attivo**
   (non è un interruttore). L'asse offre: scelta della **palette d'accento** (default
   brand / sicura-per-visione-colori / monocroma per luminanza) e onora
   Differentiate Without Color + Scala di grigi. **Non è un filtro** (§ 3).
+  *[22 dicembre 2026: le scelte sono due, «Colori distinti», già sicuri per la
+  visione dei colori, e «Senza colore».]*
 - **Guida di lettura** — comfort dichiarato non provato (analisi § 5): elemento
   corrente evidenziato / altri attenuati. Opt-in, combinabile con ogni preset (è
-  il default suggerito *dentro* Calma).
+  il default suggerito *dentro* Calma). *[22 dicembre 2026: l'elemento corrente è
+  quello su cui sta il cursore di VoiceOver; senza VoiceOver è quello da cui si
+  riprende la lettura o a cui si è saltati, e conta solo finché è in vista. Quando
+  non c'è, perché il libro si apre dall'inizio o perché col dito ci si è
+  allontanati, il testo è tutto pieno. Prima, senza VoiceOver, un libro aperto
+  dall'inizio era attenuato per intero. È la regola che il Mac segue con «Calma».]*
 - **VoiceOver** — di sistema, ortogonale a tutto, **mai** toccato.
 
 ### 4.3 Come la composizione risolve i conflitti mappati (analisi § 6)
@@ -305,8 +346,8 @@ partenza in blocco, non un lucchetto).
 | **Contrasto** (max 7:1 vs caldo-morbido crema) | I due lati sono **preset distinti** (Ipovisione vs Comfort): sono mutuamente esclusivi perché lo sfondo è uno solo alla volta. Nessun compromesso: scegli il lato. |
 | **Filtro colore** (protan vs deutan vs …) | **Non** un filtro d'app (§ 3). Rimandato ai filtri di sistema per-tipo; l'app garantisce «mai-solo-colore», che regge sotto ogni filtro. |
 | **Dimensione ↔ lunghezza riga** (testo enorme accorcia la riga) | Comfort **cappa la larghezza massima della misura** (inset laterali ampi) così alzare la dimensione aggiunge righe invece di accorciare troppo la misura; su iPad si preferisce una colonna più larga. |
-| **Spaziatura ↔ densità** (più spazio = più scroll) | La spaziatura è un **asse regolabile**, non forzato: chi vuole densità la lascia bassa; il default alto è solo nel preset Comfort. La finestra riflette già senza scroll orizzontale (WCAG 1.4.10). |
-| **Ricchezza visiva ↔ calma** | Sono la **differenziazione ruoli** che il preset fissa (Forte in Ipovisione, Sobria in Calma/Comfort). Un solo asse, due estremi, scelti dal preset. |
+| **Spaziatura ↔ densità** (più spazio = più scroll) | La spaziatura è un **asse regolabile**, non forzato: chi vuole densità la lascia bassa; il default alto è solo nei preset Comfort e Ipovisione. La finestra riflette già senza scroll orizzontale (WCAG 1.4.10). |
+| **Ricchezza visiva ↔ calma** | Sono la **differenziazione ruoli** che il preset fissa (Forte in Ipovisione, Sobria in Calma/Comfort). Un solo asse, due estremi, scelti dal preset. *[22 dicembre 2026: rimasto sulla carta, nota in testa.]* |
 | **VoiceOver ↔ solo-visivo** | Ortogonale per costruzione: VoiceOver è un asse a sé, combinabile con ogni preset (l'ipovedente lo tiene con testo grande; il dislessico vedente lo spegne). |
 
 **Esempi del maintainer risolti:** *ipovedente che vuole VoiceOver + testo grande*
@@ -343,7 +384,7 @@ derivazione sta in `ScaboCore` (logica); l'applicazione alla cella e alla misura
 |---|---|---|---|
 | Dimensione, interlinea, spaziatura lettere/parole/paragrafi, inset cella, larghezza misura, faccia font | **Sì** | **Percorso cambio-larghezza**: `resetHeightCache` + `reconfigureVisibleCells` + `invalidateLayout` + ripristino posizione (= `remeasurePreservingPosition()`, già provato sul Codice civile) | ≈ una apertura documento; **memoria invariata** (un `CGFloat`/elemento) |
 | Tema/palette (sfondo/testo), colore accenti, tinta box ruoli, colore sottolineatura | **No** | **Solo `reconfigureVisibleCells()`** (celle visibili) | Economico. **È qui che le palette dei `Tokens`, oggi non cablate, vengono finalmente applicate** (da `.systemBackground`/`.label` alla palette risolta) |
-| Guida di lettura (evidenzia corrente/attenua altri) | No | `reconfigureVisibleCells()` keyed sull'indice a fuoco; **inerte a VoiceOver** (solo visivo), **non** tocca l'ordine di lettura | Economico |
+| Guida di lettura (evidenzia corrente/attenua altri) | No | `reconfigureVisibleCells()` keyed sull'elemento in lettura, finché è in vista (`guidedIndex`, dal 22 dicembre 2026; anche lo scorrimento lo ricontrolla); **inerte a VoiceOver** (solo visivo), **non** tocca l'ordine di lettura | Economico |
 | Box ruoli on/off (bordo + inset + etichetta) | **Sì** (il bordo/inset aggiunge geometria) | Percorso cambio-larghezza quando un preset accende/spegne i box | ≈ una ri-misura |
 
 **Box ruoli e «mai-solo-colore» (§ 3, § 4.2).** I quattro ruoli `BOXED_ROLES` +
@@ -364,7 +405,8 @@ tinta** (es. tratto pieno vs punteggiato, o spessore) per soddisfare 1.4.1.
   cambio-larghezza per conto suo al cambio di larghezza → una leva geometrica in una
   metà è già un caso coperto. (Nota: lo split è **parcheggiato sul tetto di
   memoria**, CARRYOVER build 26; il design colore/geometria **non lo aggrava** —
-  nessuna seconda vista viva in più.)
+  nessuna seconda vista viva in più.) *[Lo schermo diviso è poi entrato nell'app,
+  su iPad.]*
 - **AKN / v13:** **nessun file di pipeline/classificazione/emissione toccato**
   → v13 **byte-identico** per costruzione. Lo stile di lettura è uno strato di
   **presentazione** sopra gli stessi segmenti; `accessibilityLabel`/`spokenText`
@@ -405,7 +447,10 @@ Nessuna auto-diagnosi, nessun test cromatico inaccessibile.
 **Anteprima = la lettura stessa.** Poiché le leve si applicano **dal vivo** (Fase 0)
 con posizione conservata, cambiare un'impostazione **è** la sua anteprima: l'utente
 sente/vede la reading view aggiornarsi subito, restando dov'era. Per un cieco è
-meglio di un riquadro d'anteprima separato.
+meglio di un riquadro d'anteprima separato. *[22 dicembre 2026: è così sul Mac,
+dove il libro aperto segue le Impostazioni. Su iPhone e iPad le Impostazioni sono
+una scheda e il libro la copre: da dentro un libro si cambia dal vivo solo la
+dimensione del testo, e le altre scelte si vedono riaprendolo.]*
 
 **Struttura del pannello:**
 1. In cima, l'interruttore **«Fonte dell'aspetto»** (Segui il sistema / Tema
@@ -419,6 +464,11 @@ meglio di un riquadro d'anteprima separato.
    nomina con onestà i Filtri colore / Night Shift come impostazioni **di
    sistema**, rimandando a Impostazioni iOS — trasforma la verità del § 3 in
    cortesia verso l'utente.
+
+*[22 dicembre 2026: realizzato con una lista sola di cinque temi, che fonde la Fonte e
+il preset; dopo vengono atmosfera, decorazioni, pulsanti, luminosità del testo,
+spaziatura, colore, guida di lettura, note e filtri di sistema. La dimensione del testo
+resta nella barra del lettore, e la riga dei filtri non nomina Night Shift.]*
 
 Tutto raggiungibile via swipe; il pannello obbedisce agli stessi contratti
 VoiceOver della reading view.
@@ -436,7 +486,7 @@ AAA come traguardo dei preset Comfort/Ipovisione. Il filo per elemento:
 | Asse cromatico «mai-solo-colore» | **1.4.1** Use of Color (A) |
 | Bordi dei box ruoli, controlli | **1.4.11** Non-text Contrast (AA 3:1) |
 | Leva dimensione + Dynamic Type; la finestra riflette senza scroll orizzontale | **1.4.4** Resize (200%), **1.4.10** Reflow |
-| Asse spaziatura (minimi come pavimento) | **1.4.12** Text Spacing (AA) |
+| Asse spaziatura (minimi come pavimento *[oggi no: nota in testa]*) | **1.4.12** Text Spacing (AA) |
 | Comfort/Ipovisione: fg/bg scelti dall'utente, misura ≤80 char, non giustificato, interlinea ≥1,5 | **1.4.8** Visual Presentation (AAA) come traguardo |
 | Niente auto-scroll (già), guida di lettura non-lampeggiante | **2.2.2** Pause/Stop/Hide (A) |
 
@@ -501,19 +551,20 @@ conformità WCAG AA del § 7.
 
 ---
 
-## 9. Le atmosfere: gli assi nuovi (decisioni 48 e 49, 20-21 dicembre 2026)
+## 9. Le atmosfere: gli assi nuovi (decisioni 48, 49 e 51, 20-22 dicembre 2026)
 
-Scritto a cose fatte, con la prima tappa dell'overhaul grafico, e aggiornato con la seconda (l'Ambra e i temi sul Mac, § 9.6 e § 9.7). Le regole visive stanno in `SPECS.md` § A, le decisioni del maintainer in
-`LAYER2_PRODUCT_DECISIONS.md` § 12.16 (48). Qui sta come si innestano nel disegno di sopra, che resta valido: preset esclusivi × assi
+Scritto a cose fatte, con la prima tappa dell'overhaul grafico, e aggiornato con la seconda (l'Ambra e i temi sul Mac, §§ 9.6 e 9.7) e con la
+terza (l'Acido e le altre schermate, § 9.8). Le regole visive stanno in `SPECS.md` § A, le decisioni del maintainer in
+`LAYER2_PRODUCT_DECISIONS.md` § 12.16 (48, 49 e 51). Qui sta come si innestano nel disegno di sopra, che resta valido: preset esclusivi × assi
 combinabili, la Fonte dell'aspetto del § 2, la verità sui filtri del § 3, la clausola di non degrado del § 5.3.
 
 ### 9.1 Gli assi
 
 | Asse | Valori | Chiave | Dove agisce |
 |---|---|---|---|
-| Atmosfera | Elettrico (di serie), Ambra (poi Acido) | `@scabopdf/appearance/atmosphere` | tavolozza, linguaggio delle decorazioni, tempi del respiro |
-| Decorazioni | piene, discrete, nessuna | `@scabopdf/appearance/decorations` | schermata iniziale; filo sotto la barra del lettore |
-| Pulsanti | pieni, solo contorno | `@scabopdf/appearance/buttons` | tutta l'app |
+| Atmosfera | Elettrico (di serie), Ambra, Acido | `@scabopdf/appearance/atmosphere` | tavolozza, linguaggio delle decorazioni, tempi del respiro |
+| Decorazioni | piene, discrete, nessuna | `@scabopdf/appearance/decorations` | schermata iniziale; su iPhone e iPad anche un fondo sobrio nelle altre schermate (§ 9.8) e il filo sotto la barra del lettore |
+| Pulsanti | pieni, solo contorno | `@scabopdf/appearance/buttons` | tutta l'app, salvo «Modelli e officina» e i fogli del Mac |
 | Luminosità del testo | attenuata, equilibrata, massima | `@scabopdf/appearance/textBrightness` | tutta l'app, libri compresi |
 
 Non ci sono doppioni con gli assi del § 4.2: la spaziatura, la dimensione, il colore («Senza colore»), la guida di lettura restano quelli.
@@ -547,8 +598,8 @@ contrasto sì. Quindi il contrasto non si può correggere a posteriori: si garan
 **qualunque** cosa dietro: il nero, il bianco, il fondo, i toni delle decorazioni. Si provano tutti i toni della lastra: il colore pieno,
 l'angolo chiaro, il tasto premuto; nelle famiglie chiare serve qualche punto di copertura in più, fino al 92 %. Il cursore di sistema cambia ciò che
 traspare in quel poco che resta, mai la leggibilità. Con Riduci trasparenza e Aumenta contrasto niente vetro e tinta unita. Il vetro sta
-solo dove dietro c'è qualcosa (i comandi della schermata iniziale e le intestazioni); nella barra del lettore, nelle righe e sul Mac il fondo è uniforme, e la lastra
-copre del tutto.
+solo dove dietro c'è qualcosa (i comandi a icona in cima alla schermata iniziale, ai Tag, ai workspace e alle cartelle, e «Nuovo workspace»);
+nella barra del lettore, nelle righe e sul Mac il fondo è uniforme, e la lastra copre del tutto.
 
 ### 9.4 Le decorazioni
 
@@ -609,7 +660,7 @@ sezioni, reticoli di onde. Con Riduci trasparenza spariscono nebbie, veli e chia
   un gradino;
 - ciò che passa sotto porta con sé la sua luce (`role: .under`): i riflessi in un livello solo, sopra a tutto, finivano davanti alla treccia.
 
-**L'abbaglio.** Oro e arancio sono luminosi per natura. Le prove (`test_ambra_nonAbbaglia`) tengono la luminanza dei tasti dell'Ambra sulle pagine
+**L'abbaglio.** Oro e arancio sono luminosi per natura. Le prove (`test_ambraEAcido_nonAbbagliano`) tengono la luminanza dei tasti dell'Ambra sulle pagine
 scure non oltre quella dei tasti dell'Elettrico, il testo attenuato non più staccato del suo, e sui chiari vietano l'oro nei comandi e negli
 accenti. L'aurora e le nebbie, composte tutte insieme punto per punto al massimo del respiro, lascerebbero al testo 4,5 a 1 con ogni luminosità
 anche senza zona calma (4,61 nel caso peggiore, Calma sull'iPad più grande, dove le nebbie sono più larghe); alle scritte secondarie no, ed è per loro che la zona calma c'è sempre.
@@ -621,13 +672,16 @@ orizzontale); la zona calma di «Recenti» aveva i lati netti, e sfuma.
 
 ### 9.7 I temi sul Mac (decisione 49)
 
-Gli stessi cinque dell'iPad, con le stesse parole da un posto solo (`AppearanceThemes`). Il tema mette `NSApp.appearance`, quindi il chiaro e lo
+Gli stessi cinque dell'iPad, con le parole da un posto solo (`AppearanceThemes`): i nomi sono gli stessi, e solo la spiegazione di «Testo
+grande» è diversa, perché sul Mac il tema ingrandisce le scritte. Il tema mette `NSApp.appearance`, quindi il chiaro e lo
 scuro arrivano da soli a menu, fogli, pannelli di sistema e finestre senza tavolozza; «Segui il sistema» lo restituisce al sistema. La finestra
-principale, i libri, le Impostazioni, la guida e il primo avvio leggono la tavolozza (`AspettoMac`).
+principale, i libri, le Impostazioni, la guida, il primo avvio e, dalla terza tappa, la Diagnostica leggono la tavolozza (`AspettoMac`);
+«Modelli e officina» ne prende i fondi (§ 9.8).
 
 Ciò che il tema promette a parole, sul Mac è fatto di misure (`MisureMac`): il corpo e l'altezza della riga nel libro, la riga di separazione,
 l'elenco dei libri, i pulsanti; per «Calma», l'opacità degli elementi fuori dal fuoco, la stessa della guida di lettura dell'iPad col suo minimo di
-contrasto, e solo finché la riga del fuoco è in vista (chi scorre lontano col trackpad legge altrove, e lì il testo è pieno). Cambiando tema a
+contrasto, e solo finché la riga del fuoco è in vista (chi scorre lontano col trackpad legge altrove, e lì il testo è pieno); dal 22 dicembre
+la guida dell'iPad segue la stessa regola (§ 4.2). Cambiando tema a
 libro aperto l'elemento che si legge resta in vista alla stessa altezza. Richiudere il menu «Tema» sulla voce che c'era già non è una scelta:
 AppKit manda l'azione lo stesso, e le altre tre scelte restano come sono. Il parlato, l'ordine e i figli della vista
 non dipendono dal tema: solo le cornici degli elementi.
@@ -636,7 +690,7 @@ non dipendono dal tema: solo le cornici degli elementi.
 nessuna proposta della guida, nessuna posizione salvata della finestra principale. Chi ha già l'app riceve il segno «già fatto» senza che cambi
 altro. Mentre la domanda è aperta i comandi dell'app sono spenti, e i file aperti dal Finder aspettano. Le frecce passano
 da un tema all'altro perché lo fa la finestra: AppKit non le gestisce fra pulsanti d'opzione sciolti, e con «Navigazione da tastiera» spenta
-(com'è di serie) nemmeno Tab li raggiunge. Su uno schermo basso il contenuto scorre, come nelle Impostazioni (`FinestraCheCiSta`). Lì nessun tema si dice «predefinito», perché la domanda si apre con «Segui il sistema» già scelto.
+(com'è di serie) nemmeno Tab li raggiunge. Su uno schermo basso il contenuto scorre, come nelle Impostazioni (`FinestraCheCiSta`). Lì nessun tema si dice «predefinito», perché la domanda si apre con «Segui il sistema» già scelto; dal 22 dicembre la parola non c'è più nemmeno su iPhone e iPad.
 
 **Tre trappole di AppKit.** L'elemento d'accessibilità di un'etichetta è la sua cella: `setAccessibilityElement(false)` sulla sola vista non la
 nasconde a VoiceOver (`NSTextField.muta()`).
@@ -651,7 +705,7 @@ La barra non ridà spazio da sola a un pulsante che cresce: cambiando tema a fin
 compresso, e se il posto manca va intero nel menu in fondo alla barra. Una prova sulla misura che il pulsante chiede non se ne accorge: serve quella
 che ha avuto (`test_barra_pulsantiInteriAlCambioDiTema`).
 
-### 9.8 L'Acido e le altre schermate (decisione 51, 22 dicembre 2026)
+### 9.8 L'Acido e le altre schermate (decisione 51 del 21 dicembre 2026, attuata il 22)
 
 **La tavolozza** (`AcidPalette.swift`) segue le regole dell'Ambra contro l'abbaglio, provate per tutte e due (`test_ambraEAcido_nonAbbagliano`):
 sugli scuri il tasto è una giada piena non più luminosa del tasto dell'Elettrico, il lime solo nell'angolo che sfuma; sui chiari verde bosco
@@ -684,6 +738,13 @@ con la barra stirata: il disegno resta fermo, e una maschera sfumata (`CAGradien
 nasconde la parte fin sotto il titolo spostato più il margine delle zone calme. Il fondo diventa la prima sottovista, dove UIKit cerca la vista che scorre sotto le barre: dove
 prima c'era la tabella, `setContentScrollView` gliela indica, e il comportamento delle barre resta quello di prima. Le finestre sopra il
 libro non hanno fondo decorato: `screenIsVisible(true)` direbbe che la lettura è finita mentre il libro è ancora sotto.
+
+**Una schermata nuova col fondo sobrio** (il modello è `SettingsViewController`), in quattro passi: in fondo a `viewDidLoad`, con la tabella già
+al suo posto nella vista, `backdrop = ScreenBackdrop(owner: self, behind: tableView, sober: true)`; in `viewDidLayoutSubviews`,
+`backdrop.update()`; in `viewIsAppearing`, `backdrop.screenIsVisible(true)`; in `viewDidDisappear`, `backdrop.screenIsVisible(false)`. La tabella è
+una `ScaboTableView`, con le righe opache. Ciò che sta sulla pagina fuori dalla tabella si dichiara in `extraCalm`. Se il fondo si crea prima che
+la tabella sia nella vista, `setContentScrollView` non parte e il fondo della barra in alto non la segue più. Se si dimentica `viewIsAppearing`,
+il disegno liberato da un libro non torna.
 
 **Sul Mac.** La Diagnostica si veste come le Impostazioni (`AspettoMac.vesti`, `OsservatoreAspetto`); i suoi tre comandi sono `PulsanteScabo`, e una
 prova controlla che per VoiceOver e per la tastiera siano uguali al pulsante di sistema di prima. «Modelli e officina» riceve la tavolozza

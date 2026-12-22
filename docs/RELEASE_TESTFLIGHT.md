@@ -149,10 +149,12 @@ nel gruppo.
 - **Con «UPLOAD SUCCEEDED» e un Delivery UUID, la build di solito c'è, anche se la corsia esce con un errore.** Non si rilancia
   alla cieca (rilanciare darebbe un numero nuovo, o un rifiuto per numero già usato): si controlla con l'API in sola lettura e si
   completa il solo passo mancante (di solito «Cosa testare»). Origine: build 55 (tre errori 500 di App Store Connect) e build 36.
-- **Dalla build 62 (Xcode 27.2) è il comportamento atteso:** subito dopo «UPLOAD SUCCEEDED» il caricatore dà «Failed to create
-  URL for 'CDUploaderStateInfoResumeFilePath'. The file doesn't exist» e la corsia esce con exit 1 prima dell'elaborazione e delle
-  note (build 62-66 dell'iPad, build 1 del Mac). Passo normale: aspettare qualche minuto, verificare la build (VALID), impostare
-  il solo «Cosa testare» (it) col testo del file delle note, rileggerlo identico. Script di laboratorio: iPad
+- **L'errore del file di ripresa** (Xcode 27.2; build 62-70 dell'iPad e 1-7 del Mac): subito dopo «UPLOAD SUCCEEDED» il caricatore
+  dava «Failed to create URL for 'CDUploaderStateInfoResumeFilePath'. The file doesn't exist» e la corsia usciva con exit 1 prima
+  dell'elaborazione e delle note. **Dalla 71 dell'iPad e dalla 8 del Mac (15 dicembre 2026) non è più comparso**: la corsia aspetta
+  l'elaborazione, imposta «Cosa testare», dà la build ai tester interni ed esce con exit 0. Se torna, si completa a mano: aspettare
+  qualche minuto, verificare la build (VALID), impostare il solo «Cosa testare» (it) col testo del file delle note, rileggerlo
+  identico. Script di laboratorio: iPad
   `~/Developer/scabopdf-gen-lab/studio_mirato/build62/asc_imposta_note.rb <numero> <COSA_TESTARE.txt>`; Mac `asc_build_mac.rb …
   imposta` (sopra). *[Gli script dell'iPad cercano la build per numero senza piattaforma: finché i numeri dell'iPad (67 e oltre) non
   coincidono con quelli del Mac non sbagliano, ma la verifica della regola fissa usa `asc_build_mac.rb`, che filtra.]*
@@ -180,9 +182,9 @@ prima dell'archive se il file manca o è vuoto**: niente build muta. Le note fin
 tramite `upload_to_testflight(changelog:)`, che per riuscirci deve **attendere il processing Apple** (qualche minuto:
 `skip_waiting_for_build_processing: false`, controllo ogni 60 s); prima della 47 la lane non attendeva e il campo restava
 vuoto, da riempire a mano. `fastlane note_tester` controlla e stampa le note senza caricare nulla. Struttura consigliata
-delle note: che cosa è cambiato; su quali libri si sente; che i libri già aperti restano letti come prima finché non vengono
-reimportati; che reimportare crea una copia nuova senza le annotazioni della vecchia (finché `docs/RIELABORAZIONE_PROGETTO.md`
-§ 2 non è costruito).
+delle note: che cosa è cambiato; su quali libri si sente; a quali libri arriva l'offerta «Lettura migliore disponibile», che
+tiene le annotazioni; che importare di nuovo lo stesso file apre «Libro già presente», e solo «Importa come copia a parte» fa
+una copia senza annotazioni.
 
 Il file è uno per piattaforma: iPad `app/ios/fastlane/COSA_TESTARE.txt`, Mac `app/macos/ScaboMac/fastlane/COSA_TESTARE.txt`;
 la prova senza caricare è `fastlane note_tester` (iPad) o `fastlane mac note_tester` (Mac). Si scrive e si committa prima di
@@ -261,7 +263,7 @@ l'archiviazione si fermava con «does not support provisioning profiles» (commi
 ## Storia delle build dell'iPad
 
 Le voci sono quelle di prima del riordino, nello stesso testo: prima le build 2-37 in ordine crescente, poi la nota sullo stato
-dei rami del 2026-07-09, poi le build dalla 66 alla 46 in ordine decrescente. Le build 38-45 non avevano una voce qui: la riga
+dei rami del 2026-07-09, poi le build dalla più recente alla 46 in ordine decrescente. Le build 38-45 non avevano una voce qui: la riga
 seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-14]*.
 
 - Storia: build 2–5 il 2026-06-13; build 6 il 2026-06-22; **build 7 il 2026-06-22** (tre fix del
@@ -958,7 +960,7 @@ caricata col riuso (sotto, «Storia delle build del Mac»).
 - **Mentre la finestra del portachiavi è aperta** le app lanciate non diventano attive: i test che lanciano l'app (da fuori e
   d'interfaccia) vanno rossi per l'ambiente, non per il codice (giro del 2026-11-12). Con la lista di partizione impostata (parte
   comune) la finestra non dovrebbe più comparire (non verificato).
-- **Il caricatore** dà lo stesso errore del file di ripresa dell'iPad (build 1 e build 2): parte comune, «Dopo il caricamento».
+- **Il caricatore** dava lo stesso errore del file di ripresa dell'iPad (build 1-7; dalla 8 non più): parte comune, «Dopo il caricamento».
 - **La prova esterna (dal 2026-11-18, build 2).** Il gruppo esterno «ScaboPDF Prova esterna» (senza tester) si crea con la chiamata
   diretta `POST v1/betaGroups` (nome, `isInternalGroup: false`, `publicLinkEnabled: false`, relazione con l'app): `create_beta_group`
   di fastlane 2.236.1 manda sempre `publicLinkLimit`, che App Store Connect rifiuta a link spento («Public link limit cannot be
@@ -1029,8 +1031,9 @@ usa «Esporta il diario…» e lo salva nella cartella Download, che è libera.
   distribuita ai tester interni dalla corsia stessa (exit 0). Verifica con la chiave API filtrata per piattaforma: build 10 MAC_OS 1.0,
   VALID, caricata alle 03:14:12, tester interni IN_BETA_TESTING, «Cosa testare» (it) identico al file (2.679 caratteri); ultima build
   dell'iPad invariata (74). Prima del caricamento, sul codice del Mac della build (`e0e2c13`, da cui `248bc27` cambia una riga di commento
-  in una prova e i documenti): prove d'interfaccia del Mac (25, 9 saltate a richiesta, nessun errore), swift test del pacchetto (150
-  prove, 4 saltate), vista del Mac verde; i dettagli in `docs/CARRYOVER.md` 3.6, sezione 8. Nessun tester aggiunto; la build non è data al
+  in una prova e i documenti): prove d'interfaccia del Mac (25, 9 saltate: 7 a richiesta e 2 perché la navigazione da tastiera di sistema è
+  spenta; nessun errore), swift test del pacchetto (104 prove di `ScaboMacLettura`, 12 saltate, e 150 di `ScaboMacKit`, 4 saltate), vista
+  del Mac verde; i dettagli in `docs/CARRYOVER.md` 3.6, sezione 8. Nessun tester aggiunto; la build non è data al
   gruppo esterno.
 - **Build 9 del Mac (versione 1.0) — 2026-12-20, commit `93e012e` di main** (giro «la guida, chiusura e test esterno»: la guida a turni
   con la regola comune, e il riquadro che dice ciò che si sentirà premendo «Ascolta»; decisione 47 in LAYER2 § 12.16; `docs/CARRYOVER.md`

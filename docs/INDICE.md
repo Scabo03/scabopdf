@@ -17,7 +17,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 ## 1. Stato e regole del progetto
 
 - **`INDICE.md`** — attivo, nuovo il 12 dicembre 2026. Questo indice.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.7 del 22 dicembre 2026 (l'overhaul grafico, seconda tappa). Lo stato vero
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.8 del 22 dicembre 2026 (l'overhaul grafico, terza tappa). Lo stato vero
   di oggi, da avere davanti
   all'apertura di ogni giro: le app e le build, le decisioni del maintainer (rimando a LAYER2 § 12.16), le domande aperte, la coda
   dei lavori, i laboratori, le regole fisse del lavoro, e in fondo un blocco breve per ogni giro dopo la 3.0.
@@ -30,11 +30,11 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-19. Il comportamento dell'app e il
+- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-22. Il comportamento dell'app e il
   perché: principi d'accessibilità inderogabili, architettura dell'interfaccia, i tre Layout, note, segnalibri e tag,
   sottolineature, split screen, libreria e importazione, ricerca, cornice legale, e le decisioni numerate del maintainer
-  (§ 12.16, fino alla 47 del 14 dicembre, aggiornata il 15 e il 19: la guida con la voce). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione a Swift
-  (fonte: `CLAUDE.md`).
+  (§ 12.16, fino alla 51 del 21 dicembre: l'overhaul grafico). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione
+  a Swift (fonte: `CLAUDE.md`).
 - **`CURE_MIRATE.md`** — attivo, registro delle cure mirate — 2026-11-21. Il metodo e il registro delle cure mirate:
   regole accese solo su un documento preciso, riconosciuto dall'impronta del contenuto, per lo studio del maintainer;
   meccanismo, reti obbligatorie, come aggiungere o togliere una voce (decisione in LAYER2 § 0-ter).
@@ -61,10 +61,11 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
   dicembre 2026) — 2026-10-19. Le
   aree d'accessibilità ancora scoperte: ricognizione, mappatura di conformità WCAG 2.1 AA criterio per criterio, piano a
   fasi, registro dell'onestà (che cosa è provato e che cosa va validato sul campo), bivi per il maintainer.
-- **`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md`** — attivo, riferimento: realizzato l'11 luglio 2026, ampliato il 20 dicembre 2026 col § 9
-  (le atmosfere e gli assi nuovi, decisione 48). Il sistema d'accessibilità visiva della lettura e dell'app: preset e assi, temi interni
-  contro impostazioni di sistema, guida di lettura, scelta del tema alla prima apertura, decorazioni, pulsanti, luminosità del testo; citato
-  dal codice (`ReadingStyle.swift`, `Preferences.swift`, campo). La nota in testa dice quali nomi e colori di luglio sono superati.
+- **`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md`** — attivo, riferimento: realizzato l'11 luglio 2026, ampliato dal 20 al 22 dicembre 2026 col
+  § 9 (le atmosfere, gli assi nuovi, le altre schermate: decisioni 48, 49 e 51). Il sistema d'accessibilità visiva della lettura e dell'app:
+  preset e assi, temi interni contro impostazioni di sistema, guida di lettura, scelta del tema alla prima apertura, decorazioni, pulsanti,
+  luminosità del testo; citato dal codice (`ReadingStyle.swift`, `Preferences.swift`, campo). Le note in testa dicono che cosa del disegno
+  di luglio è superato, cambiato o rimasto sulla carta.
 
 ### Storici
 
@@ -140,7 +141,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
   modelli dentro le app, metodo, misure, controllo semantico, scansioni, tempi ed energia, giro per giro (§ 0-54, fino a
   Qwen 4 come arbitro, 8-9 dicembre). Dal suo § 50.4 viene la regola dei documenti scritti solo con gli strumenti per i
   file (fonte: `CLAUDE.md`).
-- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-21. Il registro storico delle misure che contano per
+- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-22. Il registro storico delle misure che contano per
   lo speciale radiofonico: una riga per ogni versione misurata, col commit, la correzione che ha causato il cambiamento e il
   paragrafo d'origine (regola «i dati di misura non si buttano», `CLAUDE.md`).
 - **`BANCO_CORRETTORE.md`** — attivo — 2026-12-09. Il banco del correttore semantico: un modello locale usato come
@@ -273,10 +274,10 @@ ordine di data.
 ## 8. Storia: l'inizio del progetto, l'era React Native, i bilanci di fase
 
 - **`SPECS.md`** — **attivo per il § A** (l'identità visiva: atmosfere, tavolozze, soglie di contrasto, decorazioni, pulsanti, movimento),
-  riscritto il 20 dicembre 2026 con la decisione 48; storico per il resto, superato per il prodotto da `LAYER2_PRODUCT_DECISIONS.md`. Le
-  specifiche di progetto v0.4 (identità, accessibilità, input, pipeline, Layout, interfaccia, tecnologie); la nota del 13
-  giugno segna i punti superati. Il § 5.4, del 14 e 15 dicembre 2026, riassume la guida con la voce e rimanda alla decisione 47 e al
-  copione.
+  riscritto il 20 dicembre 2026 e aggiornato il 21 e il 22 (decisioni 48, 49 e 51); storico per il resto, superato per il prodotto da
+  `LAYER2_PRODUCT_DECISIONS.md`. Le specifiche di progetto v0.4 (identità, accessibilità, input, pipeline, Layout, interfaccia,
+  tecnologie); la nota del 13 giugno segna i punti superati. Il § 5.4, del 14 e 15 dicembre 2026, riassume la guida con la voce e rimanda
+  alla decisione 47 e al copione.
 - **`LAYER2_NATIVE_READING_MODULE.md`** — storico: era React Native — 2026-05-29. La proposta del modulo nativo di lettura
   dentro l'app React Native.
 - **`LAYER2_AUDIT_REPORT.md`** — storico: era React Native — 2026-05-30. L'audit strutturato dell'app React Native prima
@@ -293,7 +294,7 @@ ordine di data.
   React Native; un messaggio di ScaboCore (`StructuralComparison.swift`) rimanda ancora al suo § 3 (campo).
 - **`SWIFT_MIGRATION_PLAN.md`** — storico: migrazione eseguita a giugno — 2026-10-18 (contenuto 2026-06-13). Il piano di
   migrazione da React Native a Swift puro (inventario, fasi, verifica, rischi); React Native è stato demolito il 13 giugno
-  (campo, commit `d4c839c`). Il `CLAUDE.md` lo nomina ancora come documento che governa la migrazione.
+  (campo, commit `d4c839c`).
 - **`CHECKUP_SALUTE.md`** — storico: referto del 13 giugno — 2026-06-13. Il check-up di sola lettura del repository dopo la
   migrazione: rischi, debiti di test, residui della demolizione, documentazione disallineata.
 - **`salvage/`** (cartella, 3 file) — storico: salvataggio del 13 giugno — 2026-06-13. Un README e due file Swift (la
