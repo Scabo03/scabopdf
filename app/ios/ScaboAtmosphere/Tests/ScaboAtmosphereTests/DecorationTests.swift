@@ -201,7 +201,10 @@ final class DecorationTests: XCTestCase {
         XCTAssertGreaterThan(scene.auras.count, 2, "i vapori")
         let blades = scene.pieces.filter { $0.role == .arc }
         XCTAssertEqual(blades.count, 3, "tre lame lungo la linea che ondeggia")
-        XCTAssertEqual(blades.map(\.order), blades.map(\.order).sorted(), "la luce le percorre in ordine")
+        // La luce le percorre in ordine lungo la linea, da sinistra a destra: in ordine di respiro, le lame stanno sempre più a destra.
+        let byOrder = blades.sorted { $0.order < $1.order }.map(\.frame.midX)
+        XCTAssertEqual(byOrder, byOrder.sorted(), "la luce le percorre in ordine")
+        XCTAssertEqual(Set(blades.map(\.order)).count, blades.count)
         XCTAssertTrue(blades.allSatisfy { !$0.light.isEmpty && $0.fades.count == 2 }, "il riflesso, che si spegne alle punte")
         // I segni: pochi, piccoli, a filo e tenui.
         let signs = scene.pieces.filter { $0.role == .field && $0.frame.width < 40 && $0.frame.height < 40 }

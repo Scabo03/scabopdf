@@ -82,6 +82,9 @@ final class ScaboMacUITests: XCTestCase {
                 print("RISULTATO audit_\(nome)_tagliato {\"descrizione\": \"\(issue.compactDescription)\", \"cornice\": \"\(el.frame)\"}")
                 return true
             }
+            // In vista: la grana della fotografia sui fondi scuri può ingannare l'audit, e dalla terza tappa dell'overhaul anche «Modelli e
+            // officina» ha i fondi della tavolozza: si rimisura, come nelle prove della finestra principale (`AuditContrasto.misura`).
+            if issue.auditType == .contrast, let el = e, AuditContrasto.smentito(el, nome) { return true }
             print("RISULTATO audit_\(nome) {\"tipo\": \"\(issue.auditType.rawValue)\", \"descrizione\": \"\(issue.compactDescription)\", \"elemento\": \"\(e.map { "\($0.elementType.rawValue) id=\($0.identifier) label=\($0.label.prefix(40)) cornice=\($0.frame)" } ?? "-")\"}")
             // Il contesto del rilievo, per capirne la causa quando capita di rado (giro «manutenzione», 12 dicembre 2026): la
             // descrizione intera, lo stato dell'app, le finestre con la loro cornice, la cornice dell'elemento rimisurata poco

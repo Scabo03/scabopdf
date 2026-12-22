@@ -321,7 +321,7 @@ final class DiagnosticaTests: XCTestCase {
     }
 
     /// Dalla terza tappa dell'overhaul i tre comandi del pannello sono i pulsanti dell'app: per VoiceOver sono gli stessi pulsanti di sistema
-    /// di prima (ruolo, descrizione del ruolo, titolo, etichetta, attivo), con e senza le preferenze, e Tab ci arriva come prima.
+    /// di prima (ruolo, descrizione del ruolo, titolo, etichetta, attivo, il modo di prendere il fuoco), con e senza le preferenze.
     func test_pannello_iPulsantiDellApp_siPresentanoComePrima() {
         for prefs in [nil, InMemoryKeyValueStore() as KeyValueStore?] {
             let d = Diagnostica(prefs: InMemoryKeyValueStore(), cartella: cartella)
@@ -336,9 +336,8 @@ final class DiagnosticaTests: XCTestCase {
                 XCTAssertEqual(b.accessibilityLabel() ?? "", prima.accessibilityLabel() ?? "", nome)
                 XCTAssertEqual(b.isEnabled, prima.isEnabled, nome)
                 XCTAssertEqual(b.title, nome)
-                // Il fuoco: lo stesso modo di prenderlo. (`canBecomeKeyView` dipende anche dalla navigazione da tastiera del Mac che fa girare
-                // le prove; le due proprietà sotto no.)
-                XCTAssertTrue(b.canBecomeKeyView == prima.canBecomeKeyView, "\(nome): Tab ci arriva come prima")
+                // Il fuoco: lo stesso modo di prenderlo. (`canBecomeKeyView` no: dipende dalla finestra, che il pulsante di confronto non ha,
+                // e dalla navigazione da tastiera del Mac che fa girare le prove; terza passata di revisione.)
                 XCTAssertEqual(b.acceptsFirstResponder, prima.acceptsFirstResponder, nome)
                 XCTAssertEqual(b.refusesFirstResponder, prima.refusesFirstResponder, nome)
                 XCTAssertEqual(b.keyEquivalent, "", "\(nome): nessuno dei tre risponde a Invio")

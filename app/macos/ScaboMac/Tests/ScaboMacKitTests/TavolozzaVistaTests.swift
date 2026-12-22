@@ -12,8 +12,10 @@ import XCTest
 @MainActor
 final class TavolozzaVistaTests: XCTestCase {
 
-    /// Due tavolozze finte, coi fondi di colori saturi e lontani da ogni colore di sistema: se la vista perdesse la tavolozza (chiave sbagliata,
-    /// ambiente messo nel posto sbagliato, fondo di sistema preso sempre) la prova lo vedrebbe (seconda passata di revisione).
+    /// Due tavolozze finte, coi fondi di colori saturi e lontani da ogni colore di sistema: se i modificatori perdessero la tavolozza (chiave
+    /// sbagliata, fondo di sistema preso sempre) la prova lo vedrebbe (seconda passata di revisione). Il collegamento nell'app (l'ambiente messo
+    /// in `ModelliEOfficinaView`, le tavolozze rifatte da `mostraModelliEOfficina`) sta nell'eseguibile, che le prove unitarie non raggiungono:
+    /// lo guardano l'audit e la fotografia della finestra nelle prove d'interfaccia.
     private func finta(pagina: String, riquadro: String) -> InterfacePalette {
         InterfacePalette(page: pagina, card: riquadro, raised: riquadro, separator: "#808080", controlBorder: "#808080", text: "#000000",
                          textSecondary: "#000000", accent: "#000000", fill: "#000000", fillHighlight: "#000000", onFill: "#FFFFFF",

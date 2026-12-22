@@ -44,6 +44,8 @@ final class ScreenBackdrop {
     private var isVisible = false
     /// Vero mentre il disegno è stato lasciato andare: si rifà quando la schermata ricompare.
     private var released = false
+    /// Il punto più basso raggiunto dalla barra in alto (col titolo grande aperto), per il fondo sobrio.
+    private var tallestBar: CGFloat = 0
     /// Le schermate che non sono la Home (terza tappa dell'overhaul, 22 dicembre 2026): il fondo è al più discreto, fermo e sobrio, anche
     /// quando la persona ha scelto le decorazioni piene; con «Nessuna» resta nessuna.
     private let sober: Bool
@@ -58,12 +60,13 @@ final class ScreenBackdrop {
         // Sul fondo sobrio le intestazioni e i piè di sezione stanno sulla pagina, non su un riquadro: hanno la loro zona calma.
         if sober { (scroll as? ScaboTableView)?.calmsSectionTexts = true }
         // UIKit cerca la vista che scorre sotto le barre (il fondo della barra in alto, il titolo grande che si richiude, la barra delle schede)
-        // nella vista radice o nella sua prima sottovista, e da qui la prima sottovista è il fondo: glielo si dice. Nelle schermate sobrie la
-        // tabella era la prima sottovista, e così tutto torna com'era (seconda passata di revisione). La Home, che ha il fondo dalla prima tappa
-        // e la tabella sotto l'area sicura, resta com'è.
-        if sober { owner.setContentScrollView(scroll) }
+        // nella vista radice o nella sua prima sottovista, e da qui la prima sottovista è il fondo: se prima era la tabella, glielo si dice, e
+        // tutto torna com'era (seconda passata di revisione). Dove prima c'era un'altra vista (la barra di ricerca, il filtro dei tag) UIKit non
+        // seguiva la tabella, e non la segue nemmeno ora (terza passata). La Home, che ha il fondo dalla prima tappa, resta com'è.
+        let tableWasFirst = owner.view.subviews.first === scroll
         view.translatesAutoresizingMaskIntoConstraints = false
         owner.view.insertSubview(view, at: 0)
+        if sober, tableWasFirst { owner.setContentScrollView(scroll) }
         NSLayoutConstraint.activate([
             view.topAnchor.constraint(equalTo: owner.view.topAnchor),
             view.bottomAnchor.constraint(equalTo: owner.view.bottomAnchor),
@@ -134,7 +137,14 @@ final class ScreenBackdrop {
         var zones: [CGRect] = []
         if let navigation = owner.navigationController {
             let bar = navigation.navigationBar
-            let bottom = bar.isHidden ? space.safeAreaInsets.top : bar.convert(bar.bounds, to: space).maxY
+            var bottom = bar.isHidden ? space.safeAreaInsets.top : bar.convert(bar.bounds, to: space).maxY
+            // Sul fondo sobrio la zona della barra resta la più alta vista (col titolo grande aperto): scorrendo, il titolo si richiude e la barra
+            // si abbassa, e il disegno, che deve stare fermo, salterebbe in su (terza passata di revisione). Una barra più bassa per una
+            // rotazione lascia solo un po' più di zona calma.
+            if sober {
+                tallestBar = max(tallestBar, bottom)
+                bottom = tallestBar
+            }
             zones.append(CGRect(x: 0, y: 0, width: space.bounds.width, height: max(0, bottom)))
             if let band = (navigation as? TabStackNavigationController)?.titleBand, !band.isHidden {
                 zones.append(band.convert(band.textFrame, to: space))

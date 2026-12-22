@@ -88,9 +88,11 @@ final class GlobalBookmarksViewController: UIViewController, UITableViewDataSour
         // Il fondo sobrio dell'atmosfera (terza tappa dell'overhaul). Il titolo del filtro, la griglia dei tag e la scritta della lista vuota
         // stanno sul fondo, senza riquadro: hanno la loro zona calma.
         backdrop = ScreenBackdrop(owner: self, behind: tableView, sober: true)
+        // Il titolo del filtro e la griglia come una zona sola: la cima del disegno si ferma sotto tutti e due, non in mezzo alla griglia.
         backdrop.extraCalm = { [weak self, weak gridHeader] in
             guard let self else { return [] }
-            return [gridHeader?.frame, self.tagGrid.frame, self.emptyLabel.isHidden ? nil : self.emptyLabel.frame].compactMap { $0 }
+            let filtro = gridHeader.map { $0.frame.union(self.tagGrid.frame) } ?? self.tagGrid.frame
+            return [filtro, self.emptyLabel.isHidden ? nil : self.emptyLabel.frame].compactMap { $0 }
         }
 
         reloadList()

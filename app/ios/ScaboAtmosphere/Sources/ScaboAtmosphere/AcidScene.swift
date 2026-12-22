@@ -49,7 +49,9 @@ struct AcidScene {
         let side = max(5, sideMargin / 2)
         // Dove finisce la parte calma in cima (comandi e titolo, a tutta larghezza) e dove comincia quella in fondo (la barra delle schede).
         let top = calm.filter { $0.minY < h * 0.2 && $0.width > w * 0.5 }.map(\.maxY).max() ?? 0
-        let floor = calm.filter { $0.minY > h * 0.6 && $0.width > w * 0.5 }.map(\.minY).min() ?? h
+        // Il pavimento è solo una zona che tocca il bordo in basso (la barra delle schede): la scritta di una lista vuota, larga e in basso, non
+        // deve far salire il disegno quando compare (terza passata di revisione).
+        let floor = calm.filter { $0.minY > h * 0.6 && $0.width > w * 0.5 && $0.maxY >= h - 1 }.map(\.minY).min() ?? h
         let inner = min(w * 0.2, sideMargin + 6)
         var pieces: [DecorationPiece] = []
         var order = 0
@@ -382,7 +384,8 @@ struct AcidScene {
             veil(x: (w * 0.42)...(w * 1.25), foot: floor * 0.995, height: rise, lean: -0.55, seed: 0.7, strength: dark ? 0.24 : 0.2, order: 0, sharp: 3) {
                 (Tone.aqua, Tone.light, 0.2 + 0.4 * $0)
             },
-            veil(x: 0...(w * 0.46), foot: h * 0.995, height: max(h * 0.26, 110), lean: 0, seed: 2.3, strength: dark ? 0.3 : 0.24, order: 1, sharp: 1.4) {
+            // Il fumo si appoggia sopra la barra delle schede, come i raggi: sotto, la zona calma della barra lo taglierebbe quasi tutto.
+            veil(x: 0...(w * 0.46), foot: floor * 0.995, height: max(h * 0.26, 110), lean: 0, seed: 2.3, strength: dark ? 0.3 : 0.24, order: 1, sharp: 1.4) {
                 (Tone.jade, Tone.acid, 0.2 + 0.5 * $0)
             },
         ].compactMap { $0 }
