@@ -52,10 +52,22 @@ final class AccessibilitaVisteTests: XCTestCase {
         return out
     }
 
+    /// SwiftUI costruisce l'albero solo con un cliente d'accessibilità collegato. Che qui lo costruisca lo dice una scritta sola: se non
+    /// c'è nemmeno il suo la prova si salta col motivo, o cade se la corsa ha dichiarato il cliente (`SCABO_ALBERO_VISTE=1`). Se il suo c'è
+    /// e quello della vista vera no, è un difetto, e cadono le asserzioni.
+    private func richiediAlbero() throws {
+        let scritta = host(Text("scritta di controllo"))
+        defer { scritta.orderOut(nil) }
+        guard !elements(of: scritta).contains(where: { !$0.1.isEmpty }) else { return }
+        let motivo = "qui SwiftUI non costruisce l'albero di accessibilità, nemmeno di una scritta sola"
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SCABO_ALBERO_VISTE"] == "1", motivo)
+        XCTFail(motivo)
+    }
+
     func test_finestraPrincipale_intestazioneTestoPulsante_inQuestoOrdine() throws {
+        try richiediAlbero()
         let w = host(MainWindowView(apriPannello: {}))
         let els = elements(of: w).filter { !$0.1.isEmpty }
-        try XCTSkipIf(els.isEmpty, "l'albero di accessibilità SwiftUI non è materializzato in questo ambiente")
         let labels = els.map { $0.1 }
         XCTAssertEqual(labels.first, Testi.finestraTitolo)
         XCTAssertTrue(labels.contains(Testi.finestraSpiegazione1))
@@ -64,12 +76,12 @@ final class AccessibilitaVisteTests: XCTestCase {
     }
 
     func test_pannello_ruoliComeIntestazioni_vociComeGruppi_azioniComePulsanti() throws {
+        try richiediAlbero()
         let c = try CatalogLoader.loadBundled()
         let s = SimulatedModelService(catalog: c)
         let m = PanelViewModel(service: s, announcer: RecordingAnnouncer(), prefs: InMemoryKeyValueStore())
         let w = host(ModelsPanelView(model: m))
         let els = elements(of: w)
-        try XCTSkipIf(els.filter { !$0.1.isEmpty }.isEmpty, "albero di accessibilità non materializzato")
         let labels = els.map { $0.1 }
         for r in ModelRole.allCases { XCTAssertTrue(labels.contains(r.nome), "manca l'intestazione del ruolo \(r.nome)") }
         // Ogni voce è un gruppo il cui riassunto porta nome, ruolo, stato e dimensione.

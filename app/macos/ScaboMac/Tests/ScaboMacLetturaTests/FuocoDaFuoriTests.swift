@@ -13,8 +13,9 @@
 //    lui), senza salti né vicoli ciechi, poi VO+Fine, i passi indietro, VO+Inizio e i passi avanti.
 //
 //  Serve un processo fidato per l'accessibilità (il Terminale del Mac di sviluppo, da cui si lancia `swift test`), e un'app
-//  assemblata non più vecchia dei sorgenti: altrimenti il test si salta col motivo. Nessun tasto sintetico. Contenuti
-//  sintetici: nessun testo dei volumi.
+//  assemblata non più vecchia dei sorgenti, o quella indicata con `SCABOMAC_APP=<percorso>`. Se manca qualcosa le prove si
+//  saltano col motivo; con `SCABO_FINESTRE_VERE=1`, cioè quando la corsa le ha chieste, cadono. Nessun tasto sintetico.
+//  Contenuti sintetici: nessun testo dei volumi.
 //
 import AppKit
 import ApplicationServices
@@ -58,26 +59,34 @@ final class FuocoDaFuoriTests: XCTestCase {
     /// Le notifiche arrivate all'osservatore: (nome, identificatore dell'elemento).
     final class Raccolta { var voci: [(String, String)] = [] }
 
+    private struct Caduta: LocalizedError { let errorDescription: String? }
+
+    /// Un prerequisito che manca: una caduta se la corsa ha chiesto queste prove, altrimenti un salto col motivo.
+    private func manca(_ motivo: String) -> Error {
+        guard ProcessInfo.processInfo.environment["SCABO_FINESTRE_VERE"] == "1" else { return XCTSkip(motivo) }
+        return Caduta(errorDescription: motivo)
+    }
+
     /// I prerequisiti: client fidato, app assemblata e non più vecchia dei sorgenti della lettura, nessun'altra ScaboPDF aperta.
     private func prerequisiti() throws -> URL {
-        guard AXIsProcessTrusted() else { throw XCTSkip("il processo dei test non è un client d'accessibilità fidato") }
+        guard AXIsProcessTrusted() else { throw manca("il processo dei test non è un client d'accessibilità fidato") }
         let url = Self.appURL
         let eseguibile = url.appendingPathComponent("Contents/MacOS/ScaboMac")
         guard let dataApp = (try? eseguibile.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate else {
-            throw XCTSkip("manca l'app assemblata: scripts/build_app.sh")
+            throw manca("manca l'app assemblata: scripts/build_app.sh")
         }
         if ProcessInfo.processInfo.environment["SCABOMAC_APP"] == nil {
             let sorgenti = Self.radicePacchetto.appendingPathComponent("Sources")
             let piùRecente = (FileManager.default.enumerator(at: sorgenti, includingPropertiesForKeys: [.contentModificationDateKey])?
                 .compactMap { ($0 as? URL).flatMap { try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate } }
                 .max()) ?? .distantPast
-            guard dataApp >= piùRecente else { throw XCTSkip("l'app assemblata è più vecchia dei sorgenti: rifai scripts/build_app.sh") }
+            guard dataApp >= piùRecente else { throw manca("l'app assemblata è più vecchia dei sorgenti: rifai scripts/build_app.sh") }
         }
         // L'app di un test precedente può essere ancora in chiusura: si aspetta qualche secondo prima di dire che ce n'è un'altra.
         let limite = Date().addingTimeInterval(8)
         while !NSRunningApplication.runningApplications(withBundleIdentifier: "com.scabo.scabopdf").isEmpty, Date() < limite { gira(0.1) }
         guard NSRunningApplication.runningApplications(withBundleIdentifier: "com.scabo.scabopdf").isEmpty else {
-            throw XCTSkip("un'altra ScaboPDF è aperta")
+            throw manca("un'altra ScaboPDF è aperta")
         }
         return url
     }
@@ -109,7 +118,8 @@ final class FuocoDaFuoriTests: XCTestCase {
             }
             if gruppo == nil { gira(0.25) }
         }
-        guard let g = gruppo else { chiudi(running); throw XCTSkip("la finestra di lettura non si è aperta in 90 s") }
+        // Coi prerequisiti a posto è l'app che non apre il libro: mai un salto.
+        guard let g = gruppo else { chiudi(running); throw Caduta(errorDescription: "la finestra di lettura non si è aperta in 90 s") }
         gira(1.0)
         return (running, app, g)
     }
