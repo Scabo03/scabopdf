@@ -82,7 +82,7 @@ public enum AspettoMac {
             fondo: colore(stile.colors.background), testo: colore(stile.colors.textPrimary),
             titoli: colore(stile.mutedAccents ? stile.colors.textPrimary : stile.colors.accentHeading),
             fuoco: colore(risolto(prefs, per: aspetto).palette.focus), separatore: colore(stile.colors.border),
-            // Sul Mac «un elemento alla volta» è del tema Calma: una voce a sé, come sull'iPad, non c'è.
+            // Sul Mac la guida di lettura è del tema Calma: una voce a sé, come sull'iPad, non c'è.
             fuoriDalFuoco: tema(prefs) == .calma ? CGFloat(stile.guideDimming) : 1, misure: misure(prefs))
     }
 

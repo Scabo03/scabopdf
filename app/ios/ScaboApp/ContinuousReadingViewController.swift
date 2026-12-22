@@ -841,9 +841,9 @@ final class ContinuousReadingViewController: UIViewController {
 
     // MARK: - Indicatore di pagina (§ 4.3)
 
-    /// Ricalcola e applica l'indicatore di pagina in toolbar: pagina di visualizzazione corrente su
-    /// totale (sempre), più la pagina del file originale quando il toggle è attivo e il dato è
-    /// disponibile (§ 4.2/§ 4.3). Silenzioso: aggiorna solo il valore, nessun annuncio (§ 4.5).
+    /// Ricalcola e applica l'indicatore di pagina nella barra: la pagina del file originale, quando
+    /// l'interruttore è acceso e il dato c'è (§ 4.2/§ 4.3). Silenzioso: aggiorna solo il valore,
+    /// nessun annuncio (§ 4.5).
     private func updatePageIndicator() {
         // Opzione A (verticale): niente più "pagina di visualizzazione" sintetica orizzontale; il
         // senso di pagina è la pagina REALE del PDF (indicatore singolo + stacchi visivi nel flusso).

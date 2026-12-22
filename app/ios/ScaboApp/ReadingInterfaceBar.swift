@@ -224,19 +224,18 @@ final class ReadingInterfaceBar: UIView {
     /// Inoltrata dal controller: l'utente ha scelto un layout dal menù.
     private var onLayoutSelected: ((LayoutId) -> Void)?
 
-    /// Indicatore di pagina (§ 4.3) come DUE BOX DISTINTI e separati. Quando ci sono entrambe le
-    /// numerazioni (toggle pagine originali attivo) si mostrano due elementi accessibili a sé —
-    /// `originalPageLabel` e `visualizationPageLabel` — letti SEPARATAMENTE da VoiceOver, ciascuno
-    /// con la propria etichetta che chiarisce quale numerazione è (così con lo scrub l'utente
-    /// distingue quale numero sta sentendo). In modalità singola resta il solo box della
-    /// numerazione continua (di visualizzazione). Vivono in QUESTO container d'interfaccia (chiuso):
-    /// mai raggiungibili dallo swipe orizzontale di lettura → nessuna interferenza col vincolo
-    /// costitutivo (§ 2.2). L'utente li consulta scrubando alla barra.
+    /// Indicatore di pagina (§ 4.3): oggi si mostra solo la pagina del file originale, quando
+    /// l'interruttore delle pagine originali è acceso e il dato c'è (il testo sta in un flusso
+    /// verticale solo: una numerazione di visualizzazione non esiste più). I box restano due e
+    /// indipendenti, ciascuno elemento accessibile a sé con la propria etichetta. Vivono in QUESTO
+    /// container d'interfaccia (chiuso): mai raggiungibili dallo swipe orizzontale di lettura →
+    /// nessuna interferenza col vincolo costitutivo (§ 2.2). L'utente li consulta scrubando alla barra.
 
-    /// Box della pagina del FILE ORIGINALE (mostrato solo in modalità doppia).
+    /// Box della pagina del FILE ORIGINALE.
     let originalPageLabel = ReadingInterfaceBar.makePageBox()
 
-    /// Box della pagina di VISUALIZZAZIONE (numerazione continua, sempre presente con impaginazione).
+    /// Box della pagina di VISUALIZZAZIONE: nel flusso verticale è sempre nascosto (`updatePageIndicator`
+    /// passa un totale di zero).
     let visualizationPageLabel = ReadingInterfaceBar.makePageBox()
 
     /// Contenitore visivo dei due box, allineato a destra. La gestione della visibilità del singolo

@@ -115,7 +115,8 @@ public enum AccentMode: String, CaseIterable, Equatable, Sendable {
     case monochrome
 }
 
-/// La ricchezza della differenziazione visiva dei ruoli (derivata dal preset).
+/// La ricchezza della differenziazione visiva dei ruoli (derivata dal preset). Oggi nessuna vista la legge: titoli, barre e
+/// riquadri hanno la stessa forma in ogni tema.
 public enum DifferentiationLevel: String, Equatable, Sendable {
     case sober   // comfort / calma: box sobri, accenti misurati
     case full    // standard: differenziazione piena
@@ -224,10 +225,10 @@ public struct ResolvedReadingStyle: Equatable, Sendable {
     /// § 4.3: testo grande aggiunge righe invece di accorciare troppo la riga). `nil`
     /// = piena larghezza.
     public var maxContentWidth: Double?
-    /// Ricchezza della differenziazione dei ruoli (box, barre, tinte).
+    /// Ricchezza della differenziazione dei ruoli (box, barre, tinte). Calcolata e provata, ma oggi nessuna vista la legge.
     public var differentiation: DifferentiationLevel
-    /// Accenti "spenti" (preset Calma): l'app li usa con parsimonia (niente tinte di
-    /// fondo decorative, barre più sottili) — l'hue resta, cambia la prominenza.
+    /// Accenti "spenti" (preset Calma): i titoli hanno il colore del testo e i riquadri
+    /// niente fondo; la barra di lato resta com'è.
     public var mutedAccents: Bool
     /// Guida di lettura (comfort opt-in, design § 4.2): elemento a fuoco evidenziato,
     /// altri attenuati. Solo-visiva, inerte a VoiceOver.
