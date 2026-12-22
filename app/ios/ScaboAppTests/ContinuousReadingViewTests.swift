@@ -265,6 +265,73 @@ final class ContinuousReadingViewTests: XCTestCase {
                        "il cambio di dimensione dal vivo NON sbalza la posizione altrove né a inizio file")
     }
 
+    // MARK: Chi legge scorrendo col dito non perde il passo (giro «verifiche e rifiniture», 22 dicembre 2026)
+
+    /// Una vista scorsa fin dentro l'elemento 30, con quattro decimi già passati sopra il bordo; la lettura era rimasta al 5.
+    private func scrolledView() throws -> (view: ContinuousReadingView, collection: UICollectionView, host: UIViewController) {
+        let view = makeView(), host = UIViewController(), window = sceneWindow(width: 393, height: 852)
+        window.rootViewController = host
+        host.view.addSubview(view)
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        view.frame = host.view.bounds.inset(by: host.view.safeAreaInsets)   // come nell'app: sotto la barra, senza margini di sopra
+        view.render(manyBodySegments(80))
+        view.layoutIfNeeded()
+        view.goToElement(atIndex: 5, focus: false)
+        let collection = view.subviews.compactMap { $0 as? UICollectionView }[0]
+        let frame = try XCTUnwrap(collection.layoutAttributesForItem(at: IndexPath(item: 30, section: 0))).frame
+        let y = frame.minY + 0.4 * frame.height - collection.adjustedContentInset.top
+        collection.setContentOffset(CGPoint(x: 0, y: y), animated: false)
+        view.layoutIfNeeded()
+        return (view, collection, host)
+    }
+
+    /// L'elemento che sta sul bordo di sopra, e quanta parte della sua altezza è già passata.
+    private func place(_ collection: UICollectionView) throws -> (index: Int, passed: CGFloat) {
+        let edge = collection.bounds.minY + collection.adjustedContentInset.top
+        let frames = (0..<collection.numberOfItems(inSection: 0)).compactMap {
+            collection.layoutAttributesForItem(at: IndexPath(item: $0, section: 0))?.frame
+        }
+        let i = try XCTUnwrap(frames.firstIndex { $0.maxY > edge + 1 })
+        return (i, (edge - frames[i].minY) / frames[i].height)
+    }
+
+    /// Lo schermo si gira, o la finestra si stringe: le righe cambiano lunghezza, il passo in cima no.
+    func test_widthChange_keepsThePlace() throws {
+        let (view, collection, _) = try scrolledView()
+        let start = collection.contentOffset.y
+        for size in [CGSize(width: 734, height: 305), CGSize(width: 393, height: 852)] {
+            view.frame.size = size
+            view.layoutIfNeeded()
+            let now = try place(collection)
+            XCTAssertEqual(now.index, 30, "larghezza \(size.width)")
+            XCTAssertEqual(now.passed, 0.4, accuracy: 0.02, "larghezza \(size.width)")
+        }
+        XCTAssertEqual(collection.contentOffset.y, start, accuracy: 1, "tornata la larghezza di prima, torna anche il punto")
+    }
+
+    /// I margini laterali dell'iPhone in orizzontale arrivano senza che cambi la misura della vista. Un salto fatto intanto vince.
+    func test_sideMargins_keepThePlace_andAJumpWins() throws {
+        let (view, collection, host) = try scrolledView()
+        host.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 80, bottom: 0, right: 80)
+        host.view.layoutIfNeeded()
+        XCTAssertEqual(collection.adjustedContentInset.left, 80, "i margini sono arrivati")
+        XCTAssertEqual(try place(collection).index, 30)
+        XCTAssertEqual(try place(collection).passed, 0.4, accuracy: 0.02)
+
+        host.additionalSafeAreaInsets = .zero
+        view.goToElement(atIndex: 50, focus: false)
+        host.view.layoutIfNeeded()
+        XCTAssertEqual(try place(collection).index, 50, "il salto vince sul passo di prima")
+    }
+
+    /// Cambiando la dimensione del testo si resta su ciò che si vede, non si torna all'elemento rimasto indietro.
+    func test_textSize_changeLive_afterScrollingAway_keepsWhatIsOnScreen() throws {
+        let (view, collection, _) = try scrolledView()
+        view.changeTextSize(by: +2)
+        XCTAssertEqual(try place(collection).index, 30)
+    }
+
     /// La leva si ferma agli estremi della scala Dynamic Type (min standard `.extraSmall`, max AX5).
     func test_textSize_clampsAtLadderEnds() {
         let view = makeView()

@@ -179,7 +179,9 @@ final class SplitScreenViewController: UIViewController {
     private func snapshotForInterruption() {
         guard view.window != nil else { return }
         for side in [SplitSide.left, .right] {
-            if let idx = childVC(side).currentReadingIndex, idx > 0 { snapshotBySide[side] = idx }
+            // Senza VoiceOver il punto è quello che si vede, non l'ultimo fuoco.
+            if !UIAccessibility.isVoiceOverRunning { snapshotBySide[side] = childVC(side).textContainer.orientationElementIndex }
+            else if let idx = childVC(side).currentReadingIndex, idx > 0 { snapshotBySide[side] = idx }
         }
     }
 
@@ -188,7 +190,7 @@ final class SplitScreenViewController: UIViewController {
     private func reassertAfterInterruption() {
         guard isViewLoaded, view.window != nil else { return }
         for side in [SplitSide.left, .right] {
-            if let idx = snapshotBySide[side], idx > 0 {
+            if let idx = snapshotBySide[side], idx > 0, childVC(side).textContainer.mustReturn(toElement: idx) {
                 childVC(side).textContainer.goToElement(atIndex: idx, focus: false)  // scroll + preset
             }
         }

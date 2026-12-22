@@ -601,6 +601,7 @@ final class ContinuousReadingView: UIView {
         for (i, s) in segments.enumerated() where idToIndex[s.id] == nil { idToIndex[s.id] = i }
         lastFocusedIndex = nil
         guidedIndex = nil
+        placeToKeep = nil
         lastFocusedRole = nil
         // Le fermate della ricerca sono indici del flusso di prima: il controller le reimposta se il flusso è lo stesso.
         searchResult = nil
@@ -680,11 +681,38 @@ final class ContinuousReadingView: UIView {
         return frame.insetBy(dx: 0, dy: SegmentCell.verticalPadding).intersects(collectionView.bounds)
     }
 
+    /// Dopo un'interruzione (una telefonata, un'altra app) il punto di prima va rimesso: con VoiceOver sempre, perché al ritorno manda il
+    /// fuoco all'inizio; senza, solo se non si è più lì. Rimetterlo comunque spostava il testo a chi legge con gli occhi.
+    func mustReturn(toElement index: Int) -> Bool { UIAccessibility.isVoiceOverRunning || !isTextOnScreen(index) }
+
     /// L'elemento in lettura, finché vale: con VoiceOver sempre (il suo cursore c'è sempre, anche mentre la pagina scorre per raggiungere
     /// l'elemento dopo); senza, finché se ne vede il testo, perché chi scorre col dito lo lascia indietro.
     private var elementInReading: Int? {
         guard let i = lastFocusedIndex, i < segments.count, UIAccessibility.isVoiceOverRunning || isTextOnScreen(i) else { return nil }
         return i
+    }
+
+    /// Il passo che si legge con gli occhi, da ritrovare quando la colonna cambia larghezza: il primo elemento di cui si vede il testo, e
+    /// quanta parte della sua altezza è già passata sopra il bordo (da 0 a 1). Un salto o un testo nuovo lo buttano.
+    private var placeToKeep: (index: Int, passed: CGFloat)?
+
+    /// Dalle altezze misurate, non dalla disposizione: mentre la larghezza cambia, sull'iPhone la disposizione dà cornici vuote.
+    private var placeOnScreen: (index: Int, passed: CGFloat)? {
+        let edge = collectionView.bounds.minY + collectionView.adjustedContentInset.top
+        var top: CGFloat = 0
+        for (index, height) in heightCache.enumerated() {
+            guard height > 0 else { return nil }   // non ancora misurate: non si è ancora visto niente
+            if top + height - SegmentCell.verticalPadding > edge { return (index, max(0, (edge - top) / height)) }
+            top += height
+        }
+        return nil
+    }
+
+    private func bringBack(_ place: (index: Int, passed: CGFloat)) {
+        let heights = segments.indices.map(measuredHeight(at:)), insets = collectionView.adjustedContentInset
+        let y = heights[..<place.index].reduce(0, +) + place.passed * heights[place.index] - insets.top
+        let last = heights.reduce(0, +) + insets.bottom - collectionView.bounds.height
+        collectionView.setContentOffset(CGPoint(x: -insets.left, y: max(-insets.top, min(last, y))), animated: false)
     }
 
     // MARK: Guida di lettura
@@ -783,6 +811,7 @@ final class ContinuousReadingView: UIView {
     /// nello split (§ 11.4). Ricorda anche la posizione.
     func revealElement(atIndex index: Int) {
         guard index >= 0, index < segments.count else { return }
+        placeToKeep = nil
         collectionView.scrollToItem(at: IndexPath(item: index, section: 0), at: .top, animated: false)
         presetReadingPosition(toIndex: index)
     }
@@ -792,6 +821,7 @@ final class ContinuousReadingView: UIView {
     /// cella CONCRETA (materializzata dallo scroll). È il pattern validato nel prototipo Fase 0.
     func goToElement(atIndex index: Int, focus: Bool) {
         guard index >= 0, index < segments.count else { return }
+        placeToKeep = nil
         let ip = IndexPath(item: index, section: 0)
         collectionView.scrollToItem(at: ip, at: .top, animated: false)
         collectionView.layoutIfNeeded()
@@ -1531,14 +1561,18 @@ final class ContinuousReadingView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         columnWidthMayHaveChanged()
+        if let place = placeToKeep { placeToKeep = nil; bringBack(place) }   // adesso misura e margini sono quelli nuovi
         updateReadingGuide()   // una posizione ripresa prima che la vista avesse una misura, o una rotazione
     }
 
     /// Se la colonna ha cambiato larghezza (rotazione, split, margini della zona sicura che arrivano dopo l'apertura): nuove altezze, nuovo
-    /// layout, e le celle già in vista prendono la larghezza nuova (il loro vincolo di larghezza è fissato quando si configurano).
+    /// layout, e le celle già in vista prendono la larghezza nuova (il loro vincolo di larghezza è fissato quando si configurano). A chi legge
+    /// con gli occhi il passo torna al suo posto: con le altezze nuove lo stesso punto di scorrimento cade altrove nel libro (girando
+    /// l'iPhone a pagina 10 ci si trovava a pagina 16; giro «verifiche e rifiniture», 22 dicembre 2026). Con VoiceOver resta com'era.
     fileprivate func columnWidthMayHaveChanged() {
         let width = columnWidth
         guard width > 0, width != lastMeasuredWidth else { return }
+        if !UIAccessibility.isVoiceOverRunning, placeToKeep == nil, let place = placeOnScreen { placeToKeep = place; setNeedsLayout() }
         lastMeasuredWidth = width
         cachedMarkerHeight = 0
         resetHeightCache()

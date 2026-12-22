@@ -837,6 +837,8 @@ final class ContinuousReadingViewController: UIViewController {
     /// Continua (l'unica posizione persistita, § 2.5).
     private func snapshotPositionForInterruption() {
         guard currentLayout == .continuous, view.window != nil else { return }
+        // Senza VoiceOver il punto è quello che si vede, anche all'inizio del libro.
+        guard UIAccessibility.isVoiceOverRunning else { positionBeforeInterruption = readingView.orientationElementIndex; return }
         // L'ancora reale (immune ai reset) è la fonte più affidabile; ripiega sull'indice a fuoco.
         let index = stickyReadingPosition > 0 ? stickyReadingPosition : (readingView.currentReadingElementIndex ?? 0)
         if index > 0 { positionBeforeInterruption = index }
@@ -847,7 +849,7 @@ final class ContinuousReadingViewController: UIViewController {
     /// non ri-sovrascrive 0 dopo il ripristino).
     private func restoreAfterInterruption() {
         guard isViewLoaded, view.window != nil, currentLayout == .continuous else { return }
-        guard let index = positionBeforeInterruption, index > 0 else { return }
+        guard let index = positionBeforeInterruption, index > 0, readingView.mustReturn(toElement: index) else { return }
         beginReadingPositionProtection(target: index)
     }
 

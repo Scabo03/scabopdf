@@ -218,6 +218,16 @@ final class ReadingOrderUITests: XCTestCase {
         }
         XCTAssertGreaterThan(last, 5, "si è andati avanti nel libro")
 
+        // Usciti dall'app e tornati (un messaggio, una telefonata): lo schermo è com'era.
+        let before = try settledTop(app)
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        sleep(2)
+        let after = try settledTop(app)
+        print("tornati nell'app: in cima \(after), prima \(before)")
+        XCTAssertEqual(after.page, before.page, "tornando nell'app si ritrova la stessa pagina")
+        XCTAssertEqual(after.y, before.y, accuracy: 1, "e il testo non si è spostato")
+
         // Chiuso e riaperto: la lettura riparte da lì (il paragrafo in cima può essere il seguente, se il primo era tagliato).
         app.pressEscape()
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 15), "si torna alla Home")
@@ -227,10 +237,35 @@ final class ReadingOrderUITests: XCTestCase {
         XCTAssertTrue((last...(last + 1)).contains(reopened), "riaperto a pagina \(reopened), si era a pagina \(last)")
     }
 
+    /// Girando lo schermo si resta sullo stesso passo: le righe cambiano lunghezza, il paragrafo in cima no.
+    func testTurningTheScreen_keepsThePlaceInTheBook() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedPagedBook"]
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
+        let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Libro di molte pagine")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 15), "il libro è nella Home")
+        book.tap()
+        _ = try settledTopPage(app)
+        for _ in 1...8 { app.swipeUp(velocity: .fast) }
+        let start = try settledTopPage(app)
+        XCTAssertGreaterThan(start, 24, "si è andati lontano nel libro")
+        for (name, orientation) in [("in orizzontale", UIDeviceOrientation.landscapeLeft), ("di nuovo in verticale", .portrait)] {
+            XCUIDevice.shared.orientation = orientation
+            sleep(1)
+            let now = try settledTopPage(app)
+            print("\(name): in cima la pagina \(now), prima della rotazione la \(start)")
+            XCTAssertLessThanOrEqual(abs(now - start), 1, "\(name): in cima c'è la pagina \(now), prima la \(start)")
+        }
+        XCTAssertEqual(try writtenPage(app), try settledTopPage(app), "la pagina scritta è quella del primo paragrafo sullo schermo")
+    }
+
     /// La pagina scritta in alto, letta dalla fotografia dello schermo: mentre si legge, la barra dei comandi non è fra gli elementi
     /// d'accessibilità (i due contenitori separati, LAYER2 § 2.3), quindi il suo testo non si può cercare.
     private func writtenPage(_ app: XCUIApplication) throws -> Int {
-        let photo = try XCTUnwrap(app.screenshot().image.cgImage, "la fotografia dello schermo")
+        let photo = try XCTUnwrap(app.screenshot().image.cgImage, "la fotografia dello schermo")   // dritta solo in verticale
         let scale = CGFloat(photo.width) / app.frame.width
         let height = app.collectionViews.firstMatch.frame.minY * scale
         var words: [String] = []
@@ -241,28 +276,31 @@ final class ReadingOrderUITests: XCTestCase {
             request.usesLanguageCorrection = false
             try VNImageRequestHandler(cgImage: XCTUnwrap(photo.cropping(to: part))).perform([request])
             let found = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-            if let page = found.lazy.compactMap({ $0.firstMatch(of: /([0-9]+) di 60/).flatMap { Int($0.1) } }).first { return page }
+            if let page = found.lazy.compactMap({ $0.firstMatch(of: /([0-9]+) di 120/).flatMap { Int($0.1) } }).first { return page }
             words += found
         }
-        return try XCTUnwrap(nil, "in alto non c'è «N di 60»: \(words)")
+        return try XCTUnwrap(nil, "in alto non c'è «N di 120»: \(words)")
     }
 
-    /// La pagina del primo paragrafo sullo schermo (sotto la barra), quando lo scorrimento si è fermato.
-    private func settledTopPage(_ app: XCUIApplication) throws -> Int {
+    private func settledTopPage(_ app: XCUIApplication) throws -> Int { try settledTop(app).page }
+
+    /// Il primo paragrafo (uno per pagina) di cui si vede il testo sotto la barra, quando lo scorrimento si è fermato: la pagina, e dove comincia.
+    private func settledTop(_ app: XCUIApplication) throws -> (page: Int, y: CGFloat) {
         let text = app.collectionViews.firstMatch
         XCTAssertTrue(text.waitForExistence(timeout: 30), "il testo del libro")
         var before: (page: Int, y: CGFloat)?
         for _ in 0..<20 {
+            let edge = text.frame.minY + 8   // il margine sotto il testo di un paragrafo già passato non conta
             let rows = try text.snapshot().children.compactMap { row -> (page: Int, y: CGFloat)? in
-                guard row.label.hasPrefix("Pagina "), row.frame.maxY > text.frame.minY + 2 else { return nil }
-                return Int(row.label.split(separator: " ")[1].dropLast()).map { ($0, row.frame.minY) }
+                guard row.frame.maxY > edge, let m = row.label.firstMatch(of: /^Pagina ([0-9]+):/), let page = Int(m.1) else { return nil }
+                return (page, row.frame.minY)
             }
             let now = rows.min { $0.y < $1.y }
-            if let now, let before, now == before { return now.page }
+            if let now, let before, now == before { return now }
             before = now
             usleep(200_000)
         }
-        return try XCTUnwrap(before?.page, "nessun paragrafo sullo schermo")
+        return try XCTUnwrap(before, "nessun paragrafo sullo schermo")
     }
 
     // MARK: - Il testo dentro lo schermo (giro «la guida, chiusura e test esterno», 19 dicembre 2026)

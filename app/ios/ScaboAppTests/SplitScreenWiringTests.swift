@@ -67,6 +67,38 @@ final class SplitScreenWiringTests: XCTestCase {
         XCTAssertEqual(vc.splitStateForTesting.regime, .partial)
     }
 
+    /// Usciti dall'app e tornati, chi legge scorrendo col dito ritrova le due metà com'erano. Prima tornavano all'ultimo fuoco, cioè al punto
+    /// in cui lo split si era aperto (giro «verifiche e rifiniture», 22 dicembre 2026).
+    func test_interruption_leavesBothHalvesAsTheyWere_withoutVoiceOver() throws {
+        func longHalf() -> ContinuousReadingViewController {
+            let segments = (0..<80).map {
+                ContentSegment(id: "s\($0)", role: "BODY", text: "Paragrafo \($0): la barca risale il fiume fino al mulino, scarica la farina "
+                                   + "e torna al porto; poi riparte, e la sera è di nuovo al mulino.", lengthCategory: "", acousticIntro: "")
+            }
+            return ContinuousReadingViewController(
+                content: PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count), embedded: true)
+        }
+        let halves = [longHalf(), longHalf()]
+        let vc = SplitScreenViewController.makeForTesting(
+            left: halves[0], right: halves[1], split: SplitState(leftDocumentId: "a", rightDocumentId: "b"))
+        let window = sceneWindow(width: 1194, height: 834)
+        window.rootViewController = vc
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        let texts = halves.map(\.textContainer)
+        let collections = texts.map { text in text.subviews.compactMap { $0 as? UICollectionView }[0] }
+        for (text, collection) in zip(texts, collections) {
+            text.goToElement(atIndex: 5, focus: false)
+            collection.setContentOffset(CGPoint(x: 0, y: collection === collections[0] ? 1234 : 777), animated: false)
+            text.layoutIfNeeded()
+        }
+        XCTAssertEqual(collections.map(\.contentOffset.y), [1234, 777])
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))   // la ripresa richiama il contenitore attivo dopo 0,4 secondi
+        XCTAssertEqual(collections.map(\.contentOffset.y), [1234, 777], "le due metà sono dov'erano")
+    }
+
     func test_moveDivider_updatesFraction() {
         let vc = makeSplit()
         let before = vc.splitStateForTesting.dividerFraction

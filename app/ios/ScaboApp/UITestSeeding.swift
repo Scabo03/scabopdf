@@ -27,6 +27,9 @@
 //  La tastiera (stesso giro): `-uiTestSeedKeyboardBooks` crea due libri già elaborati (cache) con titoli, un richiamo e la
 //  sua nota lunga letta a fine sezione col richiamo alla memoria, lontana dal richiamo; il primo si riapre sulla nota.
 //  Testo inventato.
+//  Chi legge scorrendo col dito (giro «verifiche e rifiniture», 22 dicembre 2026): `-uiTestSeedPagedBook` crea un libro già elaborato di
+//  120 pagine; ogni paragrafo comincia dicendo la sua pagina, così si vede se il numero in alto e il punto di lettura seguono lo
+//  scorrimento, la chiusura e la rotazione dello schermo. Testo inventato e meccanico.
 //
 
 #if DEBUG
@@ -211,8 +214,8 @@ enum UITestSeeding {
         service.store.recordOpened(id: doc.id)
     }
 
-    /// Un libro di molte pagine, con la pagina di ogni paragrafo (giro «verifiche e rifiniture», 22 dicembre 2026): la prova che il numero
-    /// di pagina in alto segue lo scorrimento. Ogni paragrafo comincia dicendo la sua pagina; testo inventato e meccanico.
+    /// Il libro di molte pagine (vedi l'intestazione del file): 120 pagine di un paragrafo, lungo più righe, così in verticale e in
+    /// orizzontale ha altezze diverse.
     private static func seedPagedBook() {
         let service = LibraryService.shared
         for d in service.store.allDocuments() {
@@ -221,14 +224,13 @@ enum UITestSeeding {
         }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("libro-di-prova.pdf")
         try? syntheticPdf().write(to: url)
-        let doc = service.store.addDocument(title: "Libro di molte pagine", sourceFileName: "libro-di-prova.pdf", sourcePageCount: 60)
+        let doc = service.store.addDocument(title: "Libro di molte pagine", sourceFileName: "libro-di-prova.pdf", sourcePageCount: 120)
         try? service.storePDF(from: url, forDocumentId: doc.id)
-        let segments = (1...60).flatMap { (page: Int) -> [ContentSegment] in
-            (1...4).map { k in
-                ContentSegment(id: "node_\(page)_\(k)", role: "BODY",
-                               text: "Pagina \(page), paragrafo \(k): la barca risale il fiume fino al mulino, scarica la farina e torna al porto.",
-                               lengthCategory: "", acousticIntro: "", memoryRefresh: "", sourcePage: page)
-            }
+        let trips = Array(repeating: "la barca risale il fiume fino al mulino, scarica la farina e torna al porto", count: 4)
+            .joined(separator: "; poi ")
+        let segments = (1...120).map { (page: Int) in
+            ContentSegment(id: "node_\(page)", role: "BODY", text: "Pagina \(page): \(trips).",
+                           lengthCategory: "", acousticIntro: "", memoryRefresh: "", sourcePage: page)
         }
         service.writeCache(PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count),
                            pageMap: Dictionary(uniqueKeysWithValues: segments.map { ($0.id, $0.sourcePage ?? 1) }),

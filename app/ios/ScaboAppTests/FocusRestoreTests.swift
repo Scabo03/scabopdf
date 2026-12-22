@@ -114,6 +114,34 @@ final class FocusRestoreTests: XCTestCase {
         XCTAssertGreaterThan(rv.topVisibleElementIndexForTesting ?? 0, 0)
     }
 
+    /// Chi legge con gli occhi, tornando nell'app, ritrova lo schermo com'era: a metà di un paragrafo, e all'inizio del libro raggiunto col
+    /// tocco in cima allo schermo. Prima il testo si spostava fino all'inizio del paragrafo (giro «verifiche e rifiniture», 22 dicembre 2026).
+    func test_interruption_leavesTheScreenAsItWas_withoutVoiceOver() throws {
+        let (vc, window) = makeReader(initial: 30)
+        window.layoutIfNeeded()
+        let rv = vc.textContainerForTesting
+        let collection = rv.subviews.compactMap { $0 as? UICollectionView }[0]
+        func leaveAndReturn() {
+            NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+            spinMainLoop()
+            NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+            spinMainLoop()
+            rv.layoutIfNeeded()
+        }
+        let twelfth = try XCTUnwrap(collection.layoutAttributesForItem(at: IndexPath(item: 12, section: 0))).frame
+        collection.setContentOffset(CGPoint(x: 0, y: twelfth.minY + 30), animated: false)
+        rv.layoutIfNeeded()
+        rv.scrollViewDidEndDecelerating(collection)
+        leaveAndReturn()
+        XCTAssertEqual(collection.contentOffset.y, twelfth.minY + 30, accuracy: 1, "a metà del paragrafo 12")
+
+        collection.setContentOffset(.zero, animated: false)
+        rv.layoutIfNeeded()
+        rv.scrollViewDidScrollToTop(collection)
+        leaveAndReturn()
+        XCTAssertEqual(collection.contentOffset.y, 0, accuracy: 1, "all'inizio del libro")
+    }
+
     // MARK: - Bug aperto: spegnere/riaccendere VoiceOver a metà lettura non torna a inizio file
 
     func test_voiceOverReactivation_protectsPosition_notPersistZero_andRestoresScroll() {
