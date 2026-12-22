@@ -1,19 +1,20 @@
-Dodicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Tredicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo
-- La terza atmosfera, l'Acido: verde petrolio, verde acqua, verde acido e lime, con lame lucide che si toccano di punta, fasci di fili sottili, raggi di luce di sbieco, un fumo verde e pochi piccoli segni d'alchimia nella finestra principale. Al livello pieno cambia solo la luce, e molto lentamente. Si sceglie nelle Impostazioni (Comando virgola), nella parte «Aspetto», alla voce «Atmosfera»: Elettrico, Ambra o Acido. L'Elettrico resta quello di serie.
-- Le finestre «Modelli e officina» e «Diagnostica» hanno i colori del tema e dell'atmosfera. Nella Diagnostica i tre comandi sono i pulsanti dell'app: stessi nomi e stessa tastiera.
+- Le spiegazioni delle Impostazioni (Comando virgola) sono riscritte: dicono che cosa fa oggi ogni scelta e per chi è pensata, in frasi brevi. Dove la voce è la stessa, dicono le stesse cose dell'iPad.
+- Nella schermata delle scansioni la domanda sul lettore da usare si sente una volta sola: prima VoiceOver la diceva due volte.
+- Nella guida con la voce, quando premi «Ascolta» senti tutte le frasi che ti aspettano. Prima, tornando all'app, a volte ne sentivi solo una.
 
 Che cosa non cambia
-- VoiceOver nei libri e nelle finestre: stesse parole, stesso ordine, in ogni tema e in ogni atmosfera. Le decorazioni VoiceOver non le incontra, e nei libri non ce ne sono.
-- La lettura dei libri e delle scansioni, e la guida con la voce.
-- Le impostazioni del Mac contano sempre: Aumenta contrasto, Riduci trasparenza, Riduci movimento.
+- VoiceOver nei libri e nelle finestre: stesse parole e stesso ordine, tranne le spiegazioni delle Impostazioni e la domanda sulle scansioni.
+- La lettura dei libri e delle scansioni.
+- I temi, le atmosfere e le decorazioni sono quelli della versione 12, e le impostazioni del Mac contano sempre: Aumenta contrasto, Riduci trasparenza, Riduci movimento.
 
 Che cosa manca ancora
 Nei libri ogni elemento si vede su una riga sola: se è lungo la fine è tagliata, e con «Testo grande» si taglia prima; VoiceOver lo legge sempre intero. Andrà a capo in un giro dedicato. Non ci sono ancora: la ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
 
 Da provare per primo
-Con VoiceOver: la voce «Atmosfera» con le sue tre scelte, poi la finestra principale e un libro con l'Acido: devi sentire sempre le stesse cose. Poi «Modelli e officina» e «Diagnostica», con la tastiera. Se vedi, anche poco: prova l'Acido col tuo tema e dicci se il verde acido o il lime ti abbagliano.
+Con VoiceOver: apri le Impostazioni e ascolta le spiegazioni. Dicci se una non è chiara, se è troppo lunga, o se una scelta non fa quello che dice. Poi apri la guida dal menu Aiuto, esci dall'app a metà, torna e premi «Ascolta»: devi sentire da dove si riprende e, subito dopo, che cosa fare.
 
 La diagnostica, per le prove
 1. Comando virgola apre le Impostazioni. In fondo, sotto «Per chi sviluppa ScaboPDF», c'è «Mostra la diagnostica nel menu Finestra»: va accesa.

@@ -1,19 +1,26 @@
-Build 76 — l'aspetto nuovo, terza parte: l'atmosfera Acido e le altre schermate
+Build 77 — verifiche e rifiniture
 
 Che cosa cambia
-Adesso le atmosfere sono tre. La nuova si chiama Acido: verde petrolio, verde acqua, verde acido e lime. Nella schermata iniziale ci sono lame lucide a mezzaluna che si toccano di punta, una lama lunga e sottile che le attraversa, fasci di fili sottili, raggi di luce che salgono di sbieco, un fumo verde in basso e pochi piccoli segni d'alchimia. Al livello pieno cambia solo la luce, e molto lentamente. L'Acido c'è in ogni tema, anche in quelli chiari.
-Le altre schermate ora hanno l'aspetto dell'atmosfera: Tag, workspace e cartelle, Ricerca, Impostazioni, segnalibri per tag e la scelta del tema al primo avvio. Il loro fondo è più sobrio di quello della schermata iniziale: pochi segni sottili e fermi, anche con le decorazioni piene. Con «Nessuna» non c'è niente.
+Le spiegazioni delle Impostazioni sono riscritte: dicono che cosa fa oggi ogni scelta e per chi è pensata, in frasi brevi. I nomi delle voci sono quelli di prima. Solo «Comoda», «Generosa» e «Senza colore» avevano la spiegazione dentro il nome: ora il nome è corto e la spiegazione viene dopo.
 
-Dove si sceglie
-Nelle Impostazioni, alla voce «Atmosfera»: Elettrico, Ambra o Acido. Vale subito, in tutta l'app, libri compresi. L'Elettrico resta quello di serie: se non tocchi niente ritrovi la tua app.
+Per chi legge con gli occhi, senza VoiceOver
+- Quando scorri col dito, il numero di pagina nella barra è quello della pagina che vedi, e quando riapri il libro ti ritrovi lì.
+- Se giri lo schermo, o lasci l'app e ci torni, resti sullo stesso passo.
+- Con due libri affiancati, ognuno si apre al punto dove l'avevi lasciato.
+
+Altre correzioni
+- Nella Ricerca, VoiceOver dice quanti risultati ci sono anche se nel frattempo l'elenco si aggiorna da solo: a volte l'annuncio si perdeva.
+- Nella guida con la voce, la spiegazione dello stesso errore si sente al più due volte.
+- La barra che avanza mentre un libro si prepara ha un contorno e si vede meglio. Le scritte dei pulsanti restano nitide anche mentre li premi.
 
 Che cosa non cambia
-I comandi sono nello stesso ordine e nello stesso posto. Con VoiceOver senti le stesse parole di prima: in più ci sono solo la scelta «Acido» e, con l'Acido, una descrizione diversa per le decorazioni «Piene». Il testo letto dei libri è identico. Nel testo dei libri non c'è nessuna decorazione, e mentre leggi non si muove niente. Le finestre che si aprono sopra un libro, come i segnalibri e la ricerca nel libro, non hanno decorazioni.
+Con VoiceOver le parole, l'ordine e i comandi sono quelli di prima, tranne le spiegazioni delle Impostazioni. Il testo letto dei libri è identico. I temi, le atmosfere e le decorazioni sono quelli della build 76.
 
 Da provare
-- Con VoiceOver: la voce «Atmosfera» con le sue tre scelte, e la schermata iniziale con l'Acido. Poi Tag, un workspace, la Ricerca e le Impostazioni: dicci se senti qualcosa in più, in meno o in un ordine diverso.
-- Se vedi, anche poco: il verde acido e il lime ti abbagliano? Nei temi chiari l'Acido si legge bene? I segni d'alchimia sembrano pulsanti? Un segno o un filo passa sotto una scritta?
-- Un libro con l'Acido: i titoli e le parti con la barra colorata di fianco si distinguono?
+- Con VoiceOver: apri le Impostazioni e ascolta le spiegazioni. Dicci se una non è chiara, se è troppo lunga, o se una scelta non fa quello che dice.
+- Se leggi con gli occhi: apri un libro, scorri, gira lo schermo, esci dall'app e torna, poi chiudi il libro e riaprilo. Devi ritrovarti sempre nello stesso punto.
 
 Limiti noti
+- Con VoiceOver, se giri lo schermo mentre leggi, il cursore può finire su un altro paragrafo, anche lontano.
+- Con VoiceOver, due libri affiancati si aprono dall'inizio, e il punto dove eri arrivato si perde appena ti muovi nel testo. Se ti serve ritrovarlo, metti prima un segnalibro.
 - Se fai «indietro» subito dopo «avanti» su un paragrafo più alto dello schermo, VoiceOver può fermarsi lì: un passo avanti e poi due indietro lo sbloccano.
