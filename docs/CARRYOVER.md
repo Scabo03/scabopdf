@@ -686,3 +686,9 @@ misure, referto).
   giù, nasconde con una maschera la parte del disegno sopra il titolo spostato. Una tirata fatta da programma, all'impaginazione, UIKit la
   trasforma nella barra aperta con la lista in cima: le prove guardano il momento della tirata. Con la navigazione da tastiera spenta nessuna
   prova percorre il giro di Tab della Diagnostica; `PulsanteScabo` non cambia il modo di prendere il fuoco.
+- **Reti** sul codice finale `169ef21` (laboratorio, `registri/reti_169ef21_1/`), tutte verdi: parlato con la vista vera dell'iPad (192
+  descrizioni su 192 identiche al byte, 630.124 elementi), vista del Mac (identica; le 36 differenze dell'estrattore sono le stesse della
+  seconda tappa), confronto iPad-Mac; prove d'interfaccia del Mac 35 (12 saltate «a richiesta»), attributi dei pulsanti, decorazioni col
+  diario; i cinque pacchetti (ScaboCore 1176, ScaboAtmosphere 22, catena 43, guida 111, Mac 151); la suite dell'app su iPad 27 (438), iPad
+  26.5 (421), iPhone 27 (436), iPhone 26.5 (419), nessuna rossa. Saltate le reti della catena (generazioni, annotazioni, cure mirate, banco
+  delle scansioni, guasto di prova): il giro tocca solo l'aspetto.
