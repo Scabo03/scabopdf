@@ -122,6 +122,9 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
     private var officinaPronta: AnyCancellable?
     private var fileInArrivo: [URL] = []
     private var pronto = false
+    /// Vero con la libreria di prova: le finestre partono dalla misura e dal posto ricordati, ma non ne ricordano di nuovi. Le preferenze
+    /// sono quelle dell'app vera, e una prova che stringe una finestra la lascerebbe stretta a chi usa l'app.
+    private var diProva = false
     private let argomenti = ProcessInfo.processInfo.arguments
     /// La diagnostica dell'app: il diario (uno solo per l'app, dall'avvio se acceso, dato a ogni finestra di lettura) e il
     /// pannello.
@@ -198,9 +201,8 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
         }
         importazione = ImportazioneMac(libreria: libreria)
         home = FinestraHome(libreria: libreria, importazione: importazione, comandi: self)
-        // Con la libreria di prova la finestra non ricorda misura e posto: le preferenze sono quelle dell'app vera, e una prova che la
-        // stringe la lascerebbe stretta a chi usa l'app.
-        if radiceProve != nil { home.window?.setFrameAutosaveName("") }
+        diProva = radiceProve != nil
+        if diProva { home.window?.setFrameAutosaveName("") }
         presentatore = PresentatoreAppKit(finestra: home.window) { [weak self] doc, lettura in
             self?.apriFinestraDiLettura(doc, lettura)
         }
@@ -506,7 +508,8 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
                 w.title = Parole.modelliEOfficina
                 w.setAccessibilityIdentifier("modelli.finestra")
                 w.isReleasedWhenClosed = false
-                w.setFrameAutosaveName("modelliEOfficina")
+                let cornice = "modelliEOfficina"
+                if diProva { w.setFrameUsingName(cornice) } else { w.setFrameAutosaveName(cornice) }
                 modelli = NSWindowController(window: w)
             }
             modelli?.showWindow(nil)

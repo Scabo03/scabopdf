@@ -239,23 +239,37 @@ final class ScaboPDFUITests: XCTestCase {
         }
     }
 
-    /// Con la libreria di prova la finestra principale non lascia la sua misura nelle preferenze, che sono quelle dell'app vera (21 dicembre
-    /// 2026: una prova l'aveva lasciata larga 97 punti).
-    func test_libreriaDiProva_nonToccaLaFinestraDiChiUsaLApp() throws {
+    /// Con la libreria di prova la finestra principale e «Modelli e officina» non lasciano misura e posto nelle preferenze, che sono quelle
+    /// dell'app vera (21 dicembre 2026: una prova aveva lasciato la principale larga 97 punti; «Modelli e officina» dal 22 dicembre).
+    func test_libreriaDiProva_nonToccaLeFinestreDiChiUsaLApp() throws {
         let app = app(["--libreria-di-prova"])
-        app.launch()
         defer { app.terminate() }
-        let home = app.windows["home.finestra"]
-        XCTAssertTrue(home.waitForExistence(timeout: 10))
-        let prima = home.frame
+        let home = app.windows["home.finestra"], modelli = app.windows["modelli.finestra"]
+        func apriHome() -> CGRect {
+            app.launch()
+            XCTAssertTrue(home.waitForExistence(timeout: 10))
+            return home.frame
+        }
+        func apriModelli() -> CGRect {
+            app.typeKey("m", modifierFlags: [.command, .shift])
+            XCTAssertTrue(modelli.waitForExistence(timeout: 10))
+            return modelli.frame
+        }
+        let laHome = apriHome()
         let angolo = home.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 1)).withOffset(CGVector(dx: -2, dy: -2))
         angolo.click(forDuration: 0.3, thenDragTo: angolo.withOffset(CGVector(dx: -60, dy: -40)))
         Thread.sleep(forTimeInterval: 0.6)
-        XCTAssertLessThan(home.frame.width, prima.width - 30, "la prova deve averla stretta davvero")
+        XCTAssertLessThan(home.frame.width, laHome.width - 30, "la prova deve averla stretta davvero")
+        let iModelli = apriModelli()
+        // Si sposta dal titolo, verso il centro dello schermo: può essere già alla misura più piccola.
+        let schermo = try XCTUnwrap(NSScreen.main).frame
+        let titolo = modelli.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 10))
+        titolo.click(forDuration: 0.3, thenDragTo: titolo.withOffset(CGVector(dx: iModelli.midX < schermo.midX ? 60 : -60, dy: 0)))
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertGreaterThan(abs(modelli.frame.minX - iModelli.minX), 30, "la prova deve averla spostata davvero")
         app.terminate()
-        app.launch()
-        XCTAssertTrue(home.waitForExistence(timeout: 10))
-        XCTAssertEqual(home.frame, prima)
+        XCTAssertEqual(apriHome(), laHome)
+        XCTAssertEqual(apriModelli(), iModelli)
     }
 
     /// Col tema dal testo più grande i due comandi stanno interi nella barra; con la finestra stretta quanto si può, ciascuno è nella barra o

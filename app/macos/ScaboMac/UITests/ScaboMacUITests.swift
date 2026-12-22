@@ -38,20 +38,6 @@ final class ScaboMacUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// La cornice salvata della finestra dei modelli da rimettere se una prova che la cambia si ferma a metà (rilievo S5 della
-    /// seconda revisione della manutenzione: le preferenze sono quelle dell'app vera, con lo stesso identificativo).
-    private var corniceDaRipristinare: String?
-
-    override func tearDown() {
-        if let cornice = corniceDaRipristinare {
-            corniceDaRipristinare = nil
-            let app = lanciaConModelli(argomenti: ["-NSWindow Frame modelliEOfficina", cornice])
-            print("RISULTATO cornice_ripristinata {\"chiesta\": \"\(cornice)\", \"finestra\": \"\(app.windows["modelli.finestra"].frame)\"}")
-            app.terminate()
-        }
-        super.tearDown()
-    }
-
     /// Lancia l'app sulla libreria di prova (vuota) e apre la finestra «Modelli e officina» con ⌘⇧M, come prima il pannello.
     private func lanciaConModelli(argomenti: [String] = []) -> XCUIApplication {
         let app = app()
@@ -187,9 +173,8 @@ final class ScaboMacUITests: XCTestCase {
             let y = max(visibile.minY, tutto.maxY - 73 - altezza)
             return "336 \(Int(y)) 680 \(Int(altezza)) \(Int(tutto.minX)) \(Int(tutto.minY)) \(Int(tutto.width)) \(Int(tutto.height)) "
         }
-        // Se la prova si ferma a metà, la cornice che l'app si salva torna quella di sempre (`tearDown`, rilievo S5 della seconda
-        // revisione).
-        corniceDaRipristinare = cornice(540)
+        // Con la libreria di prova l'app legge la cornice e non la salva: niente da rimettere, nemmeno se la prova si ferma a metà (rilievo S5
+        // della seconda revisione; `ScaboPDFUITests.test_libreriaDiProva_nonToccaLeFinestreDiChiUsaLApp`).
         for altezza in altezze {
             let app = lanciaConModelli(argomenti: ["-NSWindow Frame modelliEOfficina", cornice(altezza)])
             defer { app.terminate() }
@@ -229,7 +214,6 @@ final class ScaboMacUITests: XCTestCase {
                 XCTAssertTrue(AuditContrasto.puntatoreFuori(app), "dopo il parcheggio il puntatore sta fuori dalle finestre dell'app")
             }
         }
-        corniceDaRipristinare = nil
     }
 
     func test_pannello_soloTastiera_confermaENo_nienteParte() throws {
