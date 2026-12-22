@@ -2,20 +2,24 @@
 #
 # validate.sh — Validation loop (lo "scudo") della migrazione Swift.
 #
-# Esegue TUTTI i test Swift del progetto e produce un verdetto unico verde/rosso:
+# Esegue i test Swift dell'app per iPhone e iPad e produce un verdetto unico
+# verde/rosso, un passo dopo l'altro:
 #
-#   1) ScaboCore   — i test della libreria SwiftPM via `swift test`
-#                    (toolchain di Xcode, comando canonico del README di ScaboCore).
-#   2) App tests   — il target `ScaboAppTests` (harness W1 + PdfKitExtractorTests
-#                    + eventuali test di esplorazione) via `xcodebuild test` sul
-#                    Simulator iPhone 16 / iOS 26.5.
+#   1-5) i cinque pacchetti SwiftPM (`PACKAGES`), via `swift test` (toolchain di
+#        Xcode, comando canonico del README di ScaboCore);
+#   6)   App tests — lo schema `ScaboApp`, cioè le prove unitarie e quelle
+#        d'interfaccia, via `xcodebuild test` sul Simulator iPhone 16 / iOS 26.5.
 #
-# Aggrega i due esiti in un riepilogo conciso (totale / passati / falliti, e in
-# rosso QUALI test sono caduti e in quale suite) e restituisce un exit code netto:
+# Restano fuori il pacchetto e le prove d'interfaccia dell'app per Mac
+# (`app/macos/ScaboMac`, vedi il suo README).
+#
+# Aggrega gli esiti in un riepilogo conciso (per ogni passo test eseguiti,
+# saltati e falliti, e in rosso QUALI test sono caduti e in quale suite) e
+# restituisce un exit code netto:
 #   0  → tutto verde
-#   1  → almeno un test rosso
-#   2  → prerequisito mancante / fallimento d'infrastruttura (build, toolchain,
-#        Simulator assente)
+#   1  → almeno un test rosso, una build fallita, o un passo che non ha eseguito
+#        nessun test (un filtro o uno schema sbagliato escono con zero)
+#   2  → prerequisito mancante (toolchain, Simulator assente)
 #
 # È auto-contenuto: imposta `DEVELOPER_DIR` internamente (non dipende dalla shell
 # chiamante) e si localizza da solo la root del repo, quindi funziona lanciato da
@@ -28,14 +32,18 @@
 # lettura arriveranno col gradino 2 (reading view), dove avranno cosa misurare.
 #
 
-# Niente `set -e`: vogliamo eseguire ENTRAMBE le suite e aggregare, anche se la
-# prima cade. Catturiamo gli exit code esplicitamente.
+# Niente `set -e`: vogliamo eseguire TUTTI i passi e aggregare, anche se uno cade.
+# Catturiamo gli exit code esplicitamente.
 set -uo pipefail
 
 # ── Toolchain: auto-contenuta, indipendente dall'ambiente del chiamante ──────────
 export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
+# Come in generazioni/esiti_passi.sh: il python di sistema con cui si staccano le code
+# lunghe lascia la radice di sistema del Mac, e ogni compilazione sceglie da sé.
+unset SDKROOT CPATH LIBRARY_PATH
 
 # ── Configurazione ──────────────────────────────────────────────────────────────
+PACKAGES=(ScaboCore ScaboChain ScaboPageStructure ScaboGuide ScaboAtmosphere)
 DEVICE_NAME="iPhone 16"
 RUNTIME_LABEL="iOS 26.5"
 SCHEME="ScaboApp"
@@ -43,13 +51,11 @@ SCHEME="ScaboApp"
 # ── Localizzazione della root del repo dalla posizione di questo script ──────────
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"   # app/ios/scripts → root
-CORE_DIR="$REPO_ROOT/app/ios/ScaboCore"
-PROJECT="$REPO_ROOT/app/ios/ScaboPDF.xcodeproj"
+IOS_DIR="$REPO_ROOT/app/ios"
+PROJECT="$IOS_DIR/ScaboPDF.xcodeproj"
 
 # ── Log temporanei (per estrarre il dettaglio dei fallimenti) ────────────────────
 LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/scabo_validate.XXXXXX")"
-CORE_LOG="$LOG_DIR/scabocore.log"
-APP_LOG="$LOG_DIR/app.log"
 
 # ── Colori (disattivati se non si scrive su un terminale) ────────────────────────
 if [ -t 1 ] && command -v tput >/dev/null 2>&1 && [ -n "$(tput colors 2>/dev/null || echo)" ]; then
@@ -80,8 +86,11 @@ check_prereqs() {
     || die_prereq "xcrun non disponibile."
   command -v swift >/dev/null 2>&1 \
     || die_prereq "swift non disponibile sotto DEVELOPER_DIR=$DEVELOPER_DIR."
-  [ -f "$CORE_DIR/Package.swift" ] \
-    || die_prereq "ScaboCore non trovato: manca $CORE_DIR/Package.swift."
+  local package
+  for package in "${PACKAGES[@]}"; do
+    [ -f "$IOS_DIR/$package/Package.swift" ] \
+      || die_prereq "$package non trovato: manca $IOS_DIR/$package/Package.swift."
+  done
   [ -d "$PROJECT" ] \
     || die_prereq "Progetto Xcode non trovato: $PROJECT."
 
@@ -100,20 +109,24 @@ Crealo da Xcode → Window → Devices and Simulators."
 }
 
 # ── Parsing dell'output XCTest (uguale per swift test e xcodebuild) ──────────────
-# Legge dal log l'ULTIMA riga "Executed N tests, with M failures": è il totale
-# complessivo dell'invocazione. Scrive N e M nelle due variabili nominate.
+# Stampa "N K M": test eseguiti, saltati e falliti. XCTest chiude ogni bundle con
+# una riga "Executed N tests, with K tests skipped and M failures" e i bundle
+# possono essere più d'uno (l'app ne ha due): si sommano quelle che seguono la fine
+# di un gruppo intero. Nel conto di XCTest i saltati stanno fra gli eseguiti: qui no.
 # M = -1 segnala "nessun riepilogo trovato" → fallimento di build/infrastruttura.
-parse_summary() {
-  local log="$1" __tot="$2" __fail="$3" line tot fail
-  line="$(grep -E 'Executed [0-9]+ test' "$log" 2>/dev/null | tail -1)"
-  if [ -z "$line" ]; then
-    tot=0; fail=-1
-  else
-    tot="$(printf '%s' "$line" | sed -E 's/.*Executed ([0-9]+) test.*/\1/')"
-    fail="$(printf '%s' "$line" | sed -E 's/.*with ([0-9]+) failure.*/\1/')"
-  fi
-  printf -v "$__tot" '%s' "$tot"
-  printf -v "$__fail" '%s' "$fail"
+count_tests() {
+  awk '
+    /Test Suite .(All|Selected) tests. (passed|failed)/ { closing = 1; next }
+    closing && /Executed [0-9]+ test/ {
+      closing = 0; found = 1
+      for (i = 1; i <= NF; i++) {
+        if ($i == "Executed")   total += $(i + 1)
+        if ($i ~ /^skipped/)    skipped += $(i - 2)
+        if ($i ~ /^failures?/)  failed += $(i - 1)
+      }
+    }
+    END { if (found) printf "%d %d %d\n", total - skipped, skipped, failed; else print "0 0 -1" }
+  ' "$1"
 }
 
 # Nomi dei test caduti (univoci) da un log XCTest.
@@ -123,47 +136,59 @@ list_failures() {
     | sort -u
 }
 
-# ── Esecuzione: ScaboCore ────────────────────────────────────────────────────────
-CORE_RC=1; CORE_TOTAL=0; CORE_FAILS=0
-run_core() {
-  say "${C_BOLD}[1/2] ScaboCore — swift test (toolchain Xcode)…${C_RST}"
-  ( cd "$CORE_DIR" && swift test ) 2>&1 | tee "$CORE_LOG" \
+# ── I passi: nome, verdetto (0 verde), conteggi e log, nello stesso posto ────────
+STEPS=$(( ${#PACKAGES[@]} + 1 ))
+NAMES=(); REDS=(); RUNS=(); SKIPS=(); FAILS=(); LOGS=()
+
+# $1 nome, $2 rc del comando, $3 log. Verde = uscita zero E almeno un test eseguito.
+close_step() {
+  local ran skipped failed red=1
+  read -r ran skipped failed <<< "$(count_tests "$3")"
+  # Un `swift test` che non trova prove esce con zero e senza riepilogo: non è una build fallita.
+  if [ "$2" -eq 0 ] && [ "$failed" = "-1" ]; then failed=0; fi
+  if [ "$2" -eq 0 ] && [ "$ran" -gt 0 ]; then red=0; fi
+  NAMES+=("$1"); REDS+=("$red"); RUNS+=("$ran"); SKIPS+=("$skipped"); FAILS+=("$failed"); LOGS+=("$3")
+}
+
+# ── Esecuzione: un pacchetto ─────────────────────────────────────────────────────
+run_package() {
+  local package="$1" log="$LOG_DIR/$1.log"
+  say ""
+  say "${C_BOLD}[$(( ${#NAMES[@]} + 1 ))/$STEPS] $package — swift test (toolchain Xcode)…${C_RST}"
+  ( cd "$IOS_DIR/$package" && swift test ) 2>&1 | tee "$log" \
     | grep --line-buffered -E "Test Suite '.*' (passed|failed)|Test Case '.*' failed|error:" \
     | sed 's/^/    /'
-  CORE_RC=${PIPESTATUS[0]}
-  parse_summary "$CORE_LOG" CORE_TOTAL CORE_FAILS
+  close_step "$package" "${PIPESTATUS[0]}" "$log"
 }
 
 # ── Esecuzione: target app sul Simulator ─────────────────────────────────────────
-APP_RC=1; APP_TOTAL=0; APP_FAILS=0
 run_app() {
+  local log="$LOG_DIR/app.log"
   say ""
-  say "${C_BOLD}[2/2] App — xcodebuild test (ScaboApp · $DEVICE_NAME · $RUNTIME_LABEL)…${C_RST}"
-  say "    (build + test: può richiedere uno o due minuti)"
+  say "${C_BOLD}[$STEPS/$STEPS] App — xcodebuild test (ScaboApp · $DEVICE_NAME · $RUNTIME_LABEL)…${C_RST}"
+  say "    (build + test: da venti a trenta minuti)"
   xcodebuild test \
       -project "$PROJECT" \
       -scheme "$SCHEME" \
       -destination "platform=iOS Simulator,name=$DEVICE_NAME,OS=26.5" \
-      2>&1 | tee "$APP_LOG" \
+      2>&1 | tee "$log" \
     | grep --line-buffered -E "Test Suite '.*' (passed|failed)|Test Case '.*' failed|^\*\* (TEST|BUILD)|error:" \
     | sed 's/^/    /'
-  APP_RC=${PIPESTATUS[0]}
-  parse_summary "$APP_LOG" APP_TOTAL APP_FAILS
+  close_step "App tests" "${PIPESTATUS[0]}" "$log"
 }
 
-# ── Riga di verdetto per una suite ───────────────────────────────────────────────
-# $1 nome, $2 rc, $3 total, $4 fails
+# ── Riga di verdetto per un passo ($1 = il suo indice) ───────────────────────────
 arm_line() {
-  local name="$1" rc="$2" tot="$3" fails="$4"
-  if [ "$rc" -eq 0 ]; then
-    printf '  %-12s %s%s%s  %s test, 0 falliti\n' "$name" "$C_GREEN" "VERDE" "$C_RST" "$tot"
-  elif [ "$fails" = "-1" ]; then
-    printf '  %-12s %s%s%s  build/infrastruttura fallita (nessun test eseguito)\n' \
-      "$name" "$C_RED" "ROSSO" "$C_RST"
-  else
-    printf '  %-12s %s%s%s  %s test, %s%s falliti%s\n' \
-      "$name" "$C_RED" "ROSSO" "$C_RST" "$tot" "$C_RED" "$fails" "$C_RST"
+  local verdict="${C_GREEN}VERDE${C_RST}" detail="${RUNS[$1]} test, ${SKIPS[$1]} saltati, ${FAILS[$1]} falliti"
+  if [ "${REDS[$1]}" -ne 0 ]; then
+    verdict="${C_RED}ROSSO${C_RST}"
+    if [ "${FAILS[$1]}" = "-1" ]; then
+      detail="build/infrastruttura fallita (nessun test eseguito)"
+    elif [ "${RUNS[$1]}" -eq 0 ]; then
+      detail="nessun test eseguito, ${SKIPS[$1]} saltati"
+    fi
   fi
+  printf '  %-18s %s  %s\n' "${NAMES[$1]}" "$verdict" "$detail"
 }
 
 main() {
@@ -173,48 +198,42 @@ main() {
   hr
   check_prereqs
 
-  run_core
+  local package
+  for package in "${PACKAGES[@]}"; do run_package "$package"; done
   run_app
 
   say ""
   hr
   say "${C_BOLD}VERDETTO${C_RST}"
   hr
-  arm_line "ScaboCore" "$CORE_RC" "$CORE_TOTAL" "$CORE_FAILS"
-  arm_line "App tests" "$APP_RC" "$APP_TOTAL" "$APP_FAILS"
-
-  local overall_rc=0
-  if [ "$CORE_RC" -ne 0 ] || [ "$APP_RC" -ne 0 ]; then
-    overall_rc=1
-  fi
+  local i overall_rc=0 ran=0 skipped=0
+  for (( i = 0; i < STEPS; i++ )); do
+    arm_line "$i"
+    ran=$(( ran + RUNS[i] )); skipped=$(( skipped + SKIPS[i] ))
+    if [ "${REDS[$i]}" -ne 0 ]; then overall_rc=1; fi
+  done
 
   if [ "$overall_rc" -ne 0 ]; then
     say ""
     say "${C_RED}${C_BOLD}  Test caduti:${C_RST}"
-    if [ "$CORE_RC" -ne 0 ]; then
-      say "    ${C_YELLOW}ScaboCore:${C_RST}"
-      if [ "$CORE_FAILS" = "-1" ]; then
-        say "      (build fallita — vedi $CORE_LOG)"
+    for (( i = 0; i < STEPS; i++ )); do
+      [ "${REDS[$i]}" -ne 0 ] || continue
+      say "    ${C_YELLOW}${NAMES[$i]}:${C_RST}"
+      if [ "${FAILS[$i]}" = "-1" ]; then
+        say "      (build fallita — vedi ${LOGS[$i]})"
+      elif [ "${RUNS[$i]}" -eq 0 ]; then
+        say "      (nessun test eseguito — vedi ${LOGS[$i]})"
       else
-        list_failures "$CORE_LOG" | sed 's/^/      • /'
+        list_failures "${LOGS[$i]}" | sed 's/^/      • /'
       fi
-    fi
-    if [ "$APP_RC" -ne 0 ]; then
-      say "    ${C_YELLOW}App tests:${C_RST}"
-      if [ "$APP_FAILS" = "-1" ]; then
-        say "      (build fallita — vedi $APP_LOG)"
-      else
-        list_failures "$APP_LOG" | sed 's/^/      • /'
-      fi
-    fi
+    done
   fi
 
   hr
   if [ "$overall_rc" -eq 0 ]; then
-    local tot=$(( CORE_TOTAL + APP_TOTAL ))
-    say "  ${C_GREEN}${C_BOLD}✓ TUTTO VERDE${C_RST}  —  $tot test, 0 falliti"
+    say "  ${C_GREEN}${C_BOLD}✓ TUTTO VERDE${C_RST}  —  $ran test, $skipped saltati, 0 falliti"
   else
-    say "  ${C_RED}${C_BOLD}✗ ROSSO${C_RST}  —  una o più suite hanno fallito (vedi sopra)"
+    say "  ${C_RED}${C_BOLD}✗ ROSSO${C_RST}  —  uno o più passi hanno fallito (vedi sopra)"
   fi
   say "  Log completi: $LOG_DIR"
   hr

@@ -1,9 +1,12 @@
-# Validation loop — lo scudo sui test
+# Validation loop — lo scudo sulle prove di iPhone e iPad
 
-`app/ios/scripts/validate.sh` è l'automatismo unico che esegue **tutti i test
-Swift del progetto** e restituisce un verdetto netto verde/rosso. È il gesto
-standard **prima e dopo ogni lavoro**: lo scudo che segnala subito le regressioni,
-in piedi prima di costruire la reading view (gradino 2).
+`app/ios/scripts/validate.sh` esegue con un comando solo **le prove Swift
+dell'app per iPhone e iPad** e restituisce un verdetto netto verde/rosso. È il
+gesto standard **prima e dopo ogni lavoro**: segnala subito le regressioni.
+
+Restano fuori il pacchetto e le prove d'interfaccia dell'app per Mac
+(`app/macos/ScaboMac`, vedi il suo README) e le reti di fedeltà, che confrontano
+le letture dei libri veri (`app/ios/scripts/rete_*.sh`).
 
 ## Come si lancia
 
@@ -15,56 +18,55 @@ app/ios/scripts/validate.sh
 ```
 
 Nessun prerequisito d'ambiente da preparare a mano: lo script imposta
-internamente `DEVELOPER_DIR` sulla toolchain di Xcode, quindi non dipende da dove
-punti `xcode-select` né da variabili della shell chiamante.
+internamente `DEVELOPER_DIR` sulla toolchain di Xcode e toglie le variabili che
+il Python di sistema lascia nell'ambiente (`SDKROOT`, `CPATH`, `LIBRARY_PATH`),
+quindi non dipende da dove punta `xcode-select` né dalla shell chiamante.
 
 ## Cosa esegue
 
-1. **ScaboCore** — i test della libreria SwiftPM via `swift test` (il comando
-   canonico del README di ScaboCore, con la toolchain di Xcode). Baseline: 126
-   test.
-2. **App tests** — il target `ScaboAppTests` (harness W1 + `PdfKitExtractorTests`
-   + eventuali test di esplorazione) via `xcodebuild test` sul Simulator
-   **iPhone 16 / iOS 26.5**.
+Sei passi, uno dopo l'altro, circa venti minuti in tutto:
 
-Esegue **entrambe** le suite anche se la prima cade, così il verdetto mostra
-tutte le rotture in un colpo solo, non solo la prima.
+1. i cinque pacchetti di `app/ios` via `swift test`: **ScaboCore**,
+   **ScaboChain**, **ScaboPageStructure**, **ScaboGuide**, **ScaboAtmosphere**;
+2. **App tests**: lo schema `ScaboApp`, cioè le prove unitarie (`ScaboAppTests`)
+   e quelle d'interfaccia (`ScaboAppUITests`), via `xcodebuild test` sul
+   Simulator **iPhone 16 / iOS 26.5**.
+
+Li esegue **tutti** anche se uno cade, così il verdetto mostra tutte le rotture in
+un colpo solo, non solo la prima.
 
 ## Cosa significa l'output
 
-Output progressivo durante l'esecuzione (suite passate/fallite in tempo reale),
-poi un riepilogo finale:
+Output progressivo durante l'esecuzione, poi un riepilogo finale con una riga per
+passo. I numeri di queste righe sono solo un esempio:
 
 ```
 VERDETTO
-  ScaboCore    VERDE  126 test, 0 falliti
-  App tests    VERDE  9 test, 0 falliti
-  ✓ TUTTO VERDE  —  135 test, 0 falliti
+  ScaboCore          VERDE  1178 test, 1 saltati, 0 falliti
+  ScaboChain         VERDE  52 test, 0 saltati, 0 falliti
+  …
+  App tests          VERDE  371 test, 51 saltati, 0 falliti
+  ✓ TUTTO VERDE  —  … test, … saltati, 0 falliti
 ```
 
-Se rosso, il riepilogo elenca **quali** test sono caduti e **in quale** suite,
-senza dover scavare nel log:
+I «test» sono quelli eseguiti: i saltati si contano a parte. Le prove saltate
+hanno sempre un motivo, scritto nel log: vogliono un'altra generazione di iOS, un
+file di richiesta in `/tmp`, o un simulatore iPad.
 
-```
-VERDETTO
-  ScaboCore    ROSSO  127 test, 1 falliti
-  App tests    VERDE  9 test, 0 falliti
-  Test caduti:
-    ScaboCore:
-      • -[ScaboCoreTests.SomeTests test_something]
-  ✗ ROSSO  —  una o più suite hanno fallito
-```
+Se rosso, il riepilogo elenca **quali** test sono caduti e **in quale** passo,
+senza dover scavare nel log. È rosso anche un passo che finisce senza aver eseguito
+nessun test: uno schema o un filtro sbagliato escono con zero, e non provano niente.
 
-I log completi delle due suite restano in una cartella temporanea, indicata
-nell'ultima riga, per l'analisi di dettaglio.
+I log completi restano in una cartella temporanea, indicata nell'ultima riga, per
+l'analisi di dettaglio.
 
 ## Exit code
 
 | Code | Significato |
 |---|---|
 | `0` | Tutto verde |
-| `1` | Almeno un test rosso |
-| `2` | Prerequisito mancante / fallimento d'infrastruttura (toolchain, build, Simulator assente) |
+| `1` | Almeno un test rosso, una build fallita, o un passo che non ha eseguito nessun test |
+| `2` | Prerequisito mancante (toolchain, Simulator assente) |
 
 Usabile sia a mano sia in automatismi futuri (CI): il codice è la fonte di verità.
 
@@ -74,24 +76,18 @@ Se mancano, lo script fallisce con un messaggio esplicito (exit 2), non con un
 errore oscuro: Xcode in `/Applications/Xcode.app`, il runtime Simulator
 **iOS 26.5** installato, e un device **iPhone 16** su quel runtime.
 
-## Base d'ambiente corrente (accertata il 2026-10-05)
+## Numeri attesi
 
-macOS **27.0.1**, Xcode **27.0** (27A266a), Swift **6.4**, SDK iOS 27.0. Runtime
-Simulator installati: **iOS 26.5** (quello del loop, lo stesso su cui è stata
-collaudata la build 44) e **iOS 27.0**. Numeri attesi su questa base: ScaboCore
-**589/589**; ScaboApp **133 eseguiti, 0 falliti, 9 saltati** (i test del banco a
-file-richiesta, che saltano senza una richiesta in `/tmp`); ScaboAppUITests
-**1/1 verde** (l'audit, prima rosso con 9 rilievi `.dynamicType` noti, passa col
-motore di audit di Xcode 27). Attenzione: con il target UI nello scheme,
-`parse_summary` legge l'ultima riga «Executed» e quindi stampa per la suite app il
-conteggio dei test UI (1); il verdetto verde/rosso resta corretto. Referto
-completo del passaggio di generazione: `docs/VERIFICA_AMBIENTE_XCODE27.md`.
+I numeri dell'ultimo giro stanno in `docs/STORICO_MISURE.md`, con il commit e la
+versione degli strumenti: qui non si ripetono, perché cambiano a ogni giro. Il
+passaggio di generazione a Xcode 27 è raccontato in
+`docs/VERIFICA_AMBIENTE_XCODE27.md`.
 
 ## Perché NON è agganciato a un hook git
 
 Scelta deliberata: il loop è **separato e invocabile a mano** (o da CI), non
-auto-eseguito a ogni commit. La suite app/Simulator (`xcodebuild test`) è lenta
-(build + test, uno o due minuti); legarla a ogni commit lo renderebbe penoso.
+auto-eseguito a ogni commit. Le prove sul Simulator prendono una ventina di
+minuti; legarle a ogni commit lo renderebbe penoso.
 L'unico hook configurato nel repo è il `.pre-commit-config.yaml` del **pipeline
 Python** (`files: ^pipeline/`), orthogonale al lavoro Swift e non toccato da
 questo loop.

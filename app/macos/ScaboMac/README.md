@@ -124,8 +124,12 @@ contrasto sotto un foglio (la finestra sotto è attenuata) e porta in vista e ri
 un'area di scorrimento; i due percorsi solo tastiera si saltano, col motivo, se la navigazione da tastiera del sistema è
 spenta (Code non cambia le impostazioni di sistema).
 Ripiego in-process (`AccessibilitaVisteTests`): SwiftUI non costruisce l'albero d'accessibilità senza un cliente
-collegato, quindi quei due test si dichiarano saltati con il motivo. Il percorso vero del pannello nell'app firmata è
-provato con `-ScaboMacProvaPannello` (sopra).
+collegato. Le due prove guardano prima una scritta di controllo: se non c'è nemmeno il suo albero si saltano col motivo (con
+`SCABO_ALBERO_VISTE=1`, che dichiara il cliente, cadono); se il suo c'è e quello della vista vera no, è un difetto e cadono.
+Il percorso vero del pannello nell'app firmata è provato con `-ScaboMacProvaPannello` (sopra).
+Alcune prove del pacchetto prendono lo schermo per qualche secondo. Quelle di `AspettoMacTests` con finestre vere girano solo con
+`SCABO_FINESTRE_VERE=1`. Quelle del fuoco da fuori (`FuocoDaFuoriTests`) vogliono l'app assemblata, non più vecchia dei sorgenti o
+indicata con `SCABOMAC_APP=<percorso>`: se manca qualcosa si saltano col motivo, e con `SCABO_FINESTRE_VERE=1` cadono.
 
 ## Sistema minimo
 
