@@ -150,6 +150,8 @@ Solo ciò che è aperto, dal più importante (stato al 24 dicembre 2026). Le voc
     all'inizio che VoiceOver fa da sé, quindi non basta toglierla.
   - Alle ultime righe: girare in verticale, cambiare la dimensione del testo e tornare in orizzontale riporta fino a una schermata indietro; e lasciare
     l'app in verticale senza scorrere salva l'elemento in cima, un po' prima.
+  - Con due libri collegati, chi riporta il primo all'inizio col dito e poi accende VoiceOver trova il secondo al suo punto di prima, non all'inizio
+    con l'altro.
   - Con due libri collegati, se al ritorno da un'altra app VoiceOver si posa dopo circa 1,4 secondi, o se si accende VoiceOver mentre si è fuori
     dall'app, la metà senza cursore può ancora spostarsi.
 - **Due resti delle note**, che nel banco non succedono. Una nota che non combacia con nessuna riga della pagina resta intera com'è nel documento: se una
@@ -814,26 +816,31 @@ anche ai tester esterni.
   le note lette sotto un altro articolo passano da 315 a 0 e quelle staccate dal loro seguito da 568 a 0; in v05 da 356 a 0 e da 593 a 0. Nei codici,
   inoltre, solo un numero fra parentesi è un richiamo: un numerino senza è il comma di un articolo citato, e in v05 portava tre note alla frase
   sbagliata. La causa di fondo resta (sezione 4, la foglia per le note dei codici).
-- **Le cifre perse** (cura 79, `2400cab`, `75836d7`, `24f53d1`, `50a93b9`). Il controllo «letto contro estratto» ora conta anche le cifre: sulle letture della
-  build 78 è rosso in quattro volumi, con 42 cifre perse in v04, v05 e v26 e 2 lette due volte in v06. La ricucitura di una parola spezzata toglieva
-  fino a tre cifre in fondo, anche quando erano del testo. Dopo la cura, 52 volumi su 52 a posto. Quando non si può sapere se il numero in fondo è del
-  testo o di una nota si legge tutto com'è stampato: meglio un numero di nota in più che una cifra del testo in meno. Che cosa c'è prima del numero si
-  guarda sulla parola ricomposta: «pubbli-» e «co.» fanno «pubblico.», non l'abbreviazione di comma; e a una parola intera un numero attaccato è un
-  richiamo («legge14»), uno staccato è del testo («comma 3»).
-- **La posizione di lettura su iPhone e iPad** (`2fc55f8`). Con VoiceOver scorrere a schermate dalla tastiera non sposta più il punto, che resta il
+- **Le cifre perse** (cura 79, `2400cab`, `75836d7`, `24f53d1`, `50a93b9`). Il controllo «letto contro estratto» ora conta anche le cifre:
+  sulle letture della build 78 è rosso in quattro volumi, con 42 cifre perse in v04, v05 e v26 e 2 lette due volte in v06. La ricucitura di una
+  parola spezzata toglieva fino a tre cifre in fondo, anche quando erano del testo. Dopo la cura, 52 volumi su 52 a posto. Quando non si può sapere
+  se il numero in fondo è del testo o di una nota si legge tutto com'è stampato: meglio un numero di nota in più che una cifra del testo in meno. Che
+  cosa c'è prima del numero si guarda sulla parola ricomposta: «pubbli-» e «co.» fanno «pubblico.», non l'abbreviazione di comma; e a una parola
+  intera un numero attaccato è un richiamo («legge14»), uno staccato è del testo («comma 3»).
+- **Le scansioni del Mac** passano per la stessa catena: delle 234 letture del banco 230 sono identiche a quelle delle build 7 e 8 del Mac e quattro
+  cambiano in meglio (due estratti dei codici, ciascuno in due qualità): la coda di una nota, letta due volte e la prima fuori posto, si legge una volta
+  sola, e torna un numero d'articolo che si perdeva.
+- **La posizione di lettura su iPhone e iPad** (`2fc55f8`, `c498abb`). Con VoiceOver scorrere a schermate dalla tastiera non sposta più il punto, che resta il
   cursore; con due libri collegati, tornando da un'altra app, conta solo dove si va dopo che il cursore è di nuovo al suo posto; chi torna all'inizio
-  trascinando col dito e poi accende VoiceOver riparte dall'inizio. Per tutti, le ultime righe girando lo schermo e «Segui livello» fino all'ultimo
+  trascinando col dito e poi accende VoiceOver riparte dall'inizio (non la metà collegata che lo segue: se è VoiceOver, accendendosi, a riportare un
+  libro all'inizio, l'altro deve ritrovare il suo punto; l'ha detto una prova della suite, `c498abb`). Per tutti, le ultime righe girando lo schermo e «Segui livello» fino all'ultimo
   titolo (e fermo, invece che all'inizio, nei libri senza titoli). Col VoiceOver vero del simulatore si sono visti cadere senza le cure lo scorrimento
   a schermate e «Segui livello»; i due libri collegati di lunghezza diversa, al ritorno da un'altra app, no: lì VoiceOver si riposa da sé al punto
   giusto, e la cura è provata solo con le prove unitarie. I casi rari rimasti sono nella sezione 4. Una trappola: quando la vista si allunga vicino
   alla fine del libro, il sistema accorcia da sé lo scorrimento prima che l'app possa guardare dov'era; il punto si prende prima di
   `super.layoutSubviews()`.
-- **Il Mac e i libri già in libreria** (`b036546`, `05f4299`, `9ee10c5`, `f12fc40`): «Lettura migliore disponibile» anche sul Mac, coi testi dell'iPad passati nel
-  pacchetto comune (ScaboChain, `CureOffer`). Il segno sta nella riga del libro, la voce nel suo menu; le riletture girano in sottofondo, una alla
-  volta, e la lettura di prima si può riprendere. Se alla fine manca una lettura da offrire, il perché si vede anche nella Home (prima lo diceva solo
-  VoiceOver), e ci resta finché quel libro non si prepara di nuovo o si toglie, o finché dalla Home se ne apre uno. Una rilettura riuscita senza
-  tabelle e figure non si offre a un libro che le aveva. Le scansioni restano fuori: hanno già «Prepara una lettura migliore…». I livelli delle
-  cure si leggono dal numero di build del Mac (`CureOffer.macCureLevels`): chi carica una build del Mac con cure nuove aggiunge la sua riga.
+- **Il Mac e i libri già in libreria** (`b036546`, `05f4299`, `9ee10c5`, `f12fc40`): «Lettura migliore disponibile» anche sul Mac, coi testi
+  dell'iPad passati nel pacchetto comune (ScaboChain, `CureOffer`). Il segno sta nella riga del libro, la voce nel suo menu; le riletture girano in
+  sottofondo, una alla volta, e la lettura di prima si può riprendere. Se alla fine manca una lettura da offrire, il perché si vede anche nella Home
+  (prima lo diceva solo VoiceOver), e ci resta finché quel libro non si prepara di nuovo, si toglie o cambia lettura, o finché dalla Home se ne apre
+  uno. Una rilettura riuscita senza tabelle e figure non si offre a un libro che le aveva. Le scansioni restano fuori: hanno già «Prepara una lettura
+  migliore…». I livelli delle cure si leggono dal numero di build del Mac (`CureOffer.macCureLevels`): chi carica una build del Mac con cure nuove
+  aggiunge la sua riga.
 - **La guida del Mac** (`f43964f`): la frase sulle Impostazioni nomina anche la parte Aspetto. 381 crediti ElevenLabs su 1.000.
 - **«Cosa testare»** riscritto per i tester esterni, in italiano semplice, su iPad e Mac.
 - **Una trappola delle prove con VoiceOver.** Col VoiceOver del simulatore acceso i tasti col Comando non arrivano all'app: per ⌘↓ c'è un comando nel

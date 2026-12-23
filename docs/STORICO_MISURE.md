@@ -818,8 +818,9 @@ file diversi.
 
 ## 24. Le note e le cifre dei codici, e i residui della posizione di lettura (23 dicembre 2026, build 79 dell'iPad e 15 del Mac)
 
-Prima = `df5733f` (il codice delle build 78 e 14); dopo = la cura 79 (`b7144ac`, `2400cab`, `75836d7`) e le cure della posizione (`2fc55f8`). Grezzi nel
-laboratorio, giro «correzioni, residui e pulizia» del 23 dicembre.
+Prima = `df5733f` (il codice delle build 78 e 14); dopo = la cura 79 (`b7144ac`, `2400cab`, `75836d7`) e le cure della posizione (`2fc55f8`). I
+ritocchi delle ultime due revisioni (`24f53d1`, `50a93b9`) non cambiano nessuna lettura del banco. Grezzi nel laboratorio, giro «correzioni, residui e
+pulizia» del 23 dicembre.
 
 **Le note dei due codici** (contate per posto di lettura; stesse note e stessi testi prima e dopo, tranne una nota di v04 che prima stava dentro
 un'altra):
@@ -842,6 +843,10 @@ sono stampate, subito dopo il loro articolo. Prima dell'ultimo ritocco (`75836d7
 | Cifre lette due volte | 2 (v06) | 0 |
 
 Le letture cambiano solo in v04, v05, v06, v08 e v26; identici gli altri 47 e i tre documenti delle cure mirate.
+
+**Le scansioni del Mac** (banco e estratti, lettore di Apple e GLM, due qualità; contro le letture delle build 7 e 8): 230 su 234 identiche al byte. Le
+quattro diverse sono due estratti di v04 e v05 col lettore di Apple: una coda di nota che si leggeva due volte (64 lettere e cifre alla qualità alta, 39
+alla bassa) si legge una volta sola, e tornano le tre cifre di un numero d'articolo.
 
 **Con VoiceOver vero** (simulatori con iOS 27, VoiceOver acceso e mosso da XCTest):
 
