@@ -43,6 +43,15 @@ final class AspettoMacTests: XCTestCase {
         while !fatto(), Date() < fine { RunLoop.current.run(until: Date().addingTimeInterval(0.02)) }
     }
 
+    /// Come `aspetta`, ma smista anche gli eventi dell'app. Per le finestre vere serve: che il processo delle prove è passato davanti, e
+    /// quindi quale finestra è la principale, macOS lo dice con un evento, e nessuno lo legge se gira solo il ciclo delle attese.
+    private func aspettaConGliEventi(_ secondi: TimeInterval = 8, finche fatto: () -> Bool) {
+        let fine = Date().addingTimeInterval(secondi)
+        while !fatto(), Date() < fine {
+            if let e = NSApp.nextEvent(matching: .any, until: Date().addingTimeInterval(0.02), inMode: .default, dequeue: true) { NSApp.sendEvent(e) }
+        }
+    }
+
     private func discendenti(_ v: NSView) -> [NSView] { v.subviews.flatMap { [$0] + discendenti($0) } }
 
     private let comandi = ComandiFinti()
@@ -164,24 +173,25 @@ final class AspettoMacTests: XCTestCase {
         let h = home(libri: ["Libro di prova"])
         let w = try XCTUnwrap(h.window)
         w.makeKeyAndOrderFront(nil)
-        aspetta { w.isMainWindow && h.pila.decorazione.isScreenVisible }
+        aspettaConGliEventi { w.isMainWindow && h.pila.decorazione.isScreenVisible }
+        XCTAssertTrue(w.isMainWindow, "la finestra non è la principale: il processo delle prove è rimasto dietro, e qui non si prova niente")
         XCTAssertTrue(h.pila.decorazione.isScreenVisible, "da principale si muove")
         let f = finestraDiLettura()
         f.window?.makeKeyAndOrderFront(nil)
-        aspetta { !h.pila.decorazione.isScreenVisible }
+        aspettaConGliEventi { !h.pila.decorazione.isScreenVisible }
         XCTAssertFalse(h.pila.decorazione.isScreenVisible, "accanto a un libro sta ferma")
         f.close()
         w.makeKeyAndOrderFront(nil)
-        aspetta { h.pila.decorazione.isScreenVisible }
+        aspettaConGliEventi { h.pila.decorazione.isScreenVisible }
         XCTAssertTrue(h.pila.decorazione.isScreenVisible, "chiuso il libro riprende")
         let foglio = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 120), styleMask: [.titled], backing: .buffered, defer: false)
         foglio.isReleasedWhenClosed = false
         w.beginSheet(foglio)
-        aspetta { !h.pila.decorazione.isScreenVisible }
+        aspettaConGliEventi { !h.pila.decorazione.isScreenVisible }
         XCTAssertFalse(h.pila.decorazione.isScreenVisible, "sotto un foglio sta ferma")
         w.endSheet(foglio)
-        aspetta { h.pila.decorazione.isScreenVisible }
-        XCTAssertTrue(h.pila.decorazione.isScreenVisible)
+        aspettaConGliEventi { h.pila.decorazione.isScreenVisible }
+        XCTAssertTrue(h.pila.decorazione.isScreenVisible, "chiuso il foglio riprende")
         XCTAssertEqual(w.contentView?.frame.size, h.pila.frame.size)
         w.orderOut(nil)
     }
