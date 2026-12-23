@@ -384,10 +384,11 @@ Solo sul Mac: come si salta fra i titoli. Controllo Comando freccia giù è un t
 - Mac: Questo è un titolo. Con freccia su, al posto di freccia giù, si va al titolo precedente.
 
 ### `lettore.impostazioni`
-Solo sul Mac: le Impostazioni di lettura. La finestra si apre al centro dello schermo; dall'alto, la granularità, la casella
-delle note a voce, il pulsante della guida, e in fondo la diagnostica per chi sviluppa.
+Solo sul Mac: le Impostazioni. La finestra si apre al centro dello schermo; dall'alto, la granularità, la casella delle note a
+voce, la parte Aspetto coi suoi cinque menu (tema, atmosfera, decorazioni, pulsanti, luminosità del testo), il pulsante della
+guida, e in fondo la diagnostica per chi sviluppa.
 - iOS: (niente)
-- Mac: Le Impostazioni si aprono con Comando virgola, in una finestra al centro dello schermo. Dall'alto: la granularità di lettura, cioè quanto testo sta in ogni elemento; la casella che fa annunciare le note con la voce, invece che col suono; il pulsante che riapre questa guida.
+- Mac: Le Impostazioni si aprono con Comando virgola, in una finestra al centro dello schermo. Dall'alto: la granularità di lettura, cioè quanto testo sta in ogni elemento; la casella che fa annunciare le note con la voce, invece che col suono; la parte Aspetto, dove scegli il tema, l'atmosfera, le decorazioni, i pulsanti e la luminosità del testo; il pulsante che riapre questa guida.
 
 ### `lettore.uscita.istruzione`
 - iOS con VoiceOver: Abbiamo visto il necessario. Per tornare alla Home, passa ai comandi con lo scrub e attiva Indietro, il primo comando, in alto a sinistra.
