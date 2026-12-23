@@ -30,6 +30,7 @@
 #   --misure        il libro su cui misurare anche tempi e memoria (apertura, primo elemento, scorrimento)
 #   --congela-app   questa corsa diventa il riferimento delle letture dell'app del Mac, se «libri» e «vista» sono verdi: solo per un
 #                   cambio voluto e già giudicato della catena o dell'estrattore. Il riferimento di prima resta accanto, con la data.
+#                   Se un libro è uscito apposta dall'elenco, prima si mette da parte a mano il riferimento che lo ha ancora.
 # Variabili (con default): SCABO_GEN_LAB (~/Developer/scabopdf-gen-lab), SCABO_PARLATO (<lab>/parlato), SCABO_CORPUS
 # (~/Developer/scabopdf-triple-take), SCABO_MAC_LAB (~/Developer/scabopdf-mac-lab/lettura_mac/app_unica: le uscite).
 # Le uscite CONTENGONO TESTO dei volumi: solo nel laboratorio. Codici d'uscita: 0 verde, 1 rosso, 2 prerequisito mancante.
@@ -115,18 +116,19 @@ for b in d:
     p = f"{out}/letture_mac/{b['libro']}.lettura.json"
     if os.path.exists(p):
         fatte[b["libro"]] = {"impronta": hashlib.sha256(open(p, "rb").read()).hexdigest(), "segmenti": b["app"].get("segmentiMac") if isinstance(b.get("app"), dict) else None}
-libri_a_posto, vista_a_posto = n > 0 and n == attesi and not nm, n > 0 and v == n and f == n
+R = json.load(open(rif)) if os.path.exists(rif) else {"libri": {}}
+# Se l'elenco dei libri ne perdesse uno, attesi e trovati calerebbero insieme: lo dice il riferimento di prima, anche quando si congela.
+persi = 0 if solo else len(set(R["libri"]) - {b["libro"] for b in d})
+if persi: print(f"    MANCANO {persi} libri che il riferimento ha")
+libri_a_posto, vista_a_posto = n > 0 and n == attesi and not nm and not persi, n > 0 and v == n and f == n
 if congela and libri_a_posto and vista_a_posto and len(fatte) == n:
     if os.path.exists(rif):
         os.rename(rif, rif[:-len(".json")] + datetime.datetime.now().strftime("_fino_al_%Y%m%d_%H%M%S.json"))
-    json.dump({"corsa": tag, "commit": commit, "data": datetime.date.today().isoformat(), "libri": fatte}, open(rif, "w"), ensure_ascii=False, indent=1, sort_keys=True)
+    R = {"corsa": tag, "commit": commit, "data": datetime.date.today().isoformat(), "libri": fatte}
+    json.dump(R, open(rif, "w"), ensure_ascii=False, indent=1, sort_keys=True)
     print(f"    CONGELATE: le letture dell'app del Mac di questa corsa sono il nuovo riferimento ({len(fatte)} libri)")
 elif congela:
     print("    NON CONGELATE: il riferimento cambia solo con «libri» e «vista» verdi e con tutte le letture")
-R = json.load(open(rif)) if os.path.exists(rif) else {"libri": {}}
-# Se l'elenco dei libri ne perdesse uno, attesi e trovati calerebbero insieme: lo dice il riferimento.
-persi = 0 if solo else len(set(R["libri"]) - {b["libro"] for b in d})
-if persi: print(f"    MANCANO {persi} libri che il riferimento ha")
 uguali = 0; diverse = []
 for b in d:
     x, y = fatte.get(b["libro"]), R["libri"].get(b["libro"])
@@ -135,7 +137,7 @@ for b in d:
 print(f"[4] letture dell'app del Mac ↔ quelle congelate (corsa {R.get('corsa', '—')}, commit {R.get('commit', '—')}), al byte: {uguali}/{n} identiche")
 for r in diverse[:12]: print(f"    cambiata: {r}")
 if len(diverse) > 12: print(f"    … e altre {len(diverse) - 12}")
-json.dump({"libri": 0 if libri_a_posto and not persi else 1, "vista": 0 if vista_a_posto else 1,
+json.dump({"libri": 0 if libri_a_posto else 1, "vista": 0 if vista_a_posto else 1,
            "letture": 0 if n > 0 and uguali == n else 1}, open(f"{out}/verdetto.json", "w"))
 PYEOF
 pyrc=$?
