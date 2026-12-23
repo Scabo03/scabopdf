@@ -88,10 +88,11 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
   classe di colore (dal 9 dicembre).
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
-- **Se curare tre difetti di VoiceOver nella lettura di iPhone e iPad** (dal 22 dicembre, misurati nel giro «verifiche e rifiniture»; sezione 4,
-  prima voce): girando lo schermo il cursore finisce su un altro paragrafo; aprendo due libri affiancati si parte dall'inizio, perdendo il
-  punto salvato; dopo una ricerca nel libro qualche elemento non dice il numero del risultato. Le cure sono scritte e provate, ma cambiano dove
-  va VoiceOver e che cosa dice: il giro non poteva farle da sé. Raccomandazione: sì, in una build subito dopo la 77.
+- **Se curare quattro difetti di VoiceOver nella lettura di iPhone e iPad** (dal 22 dicembre, misurati nel giro «verifiche e rifiniture»; sezione
+  4, prima voce): girando lo schermo il cursore finisce su un altro paragrafo; aprendo due libri affiancati si parte dall'inizio, perdendo il
+  punto salvato; con due libri collegati, passare all'altro sposta quello che si lascia; dopo una ricerca nel libro qualche elemento non dice il
+  numero del risultato. Le cure sono scritte e provate, ma cambiano dove va VoiceOver e che cosa dice: il giro non poteva farle da sé.
+  Raccomandazione: sì, in una build subito dopo la 77.
 - **Il nome dell'app sull'iPhone e sull'iPad** (dal 22 dicembre): sotto l'icona, nelle Impostazioni di iOS e in VoiceOver si chiama
   «ScaboApp», il nome interno del progetto, perché manca il nome mostrato; sul Mac e su App Store Connect è «ScaboPDF». Raccomandazione:
   metterci «ScaboPDF».
@@ -117,9 +118,9 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
 Dal più importante, con lo stato al 12 dicembre (le voci della guida e della lettura al 19 dicembre; quelle della manutenzione e le
 decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazioni e della posizione di lettura al 22):
 
-- **Tre difetti di VoiceOver nella lettura, su iPhone e iPad** (misurati il 22 e il 23 dicembre con VoiceOver nel simulatore, iOS 27; il terzo c'è
-  identico nella build 76, gli altri due dedotto dal codice). Aspettano il sì del maintainer (sezione 3), perché cambiano dove va il cursore, o
-  che cosa dice.
+- **Quattro difetti di VoiceOver nella lettura, su iPhone e iPad** (misurati il 22 e il 23 dicembre, tre con VoiceOver nel simulatore, iOS 27, e
+  quello dei libri collegati con una prova che ne simula gli avvisi). Quello della ricerca c'è identico nella build 76; per gli altri lo si deduce
+  dal codice. Aspettano il sì del maintainer (sezione 3), perché cambiano dove va il cursore, o che cosa dice.
   - *Girando lo schermo*: dal paragrafo 41, dopo ognuna di quattro rotazioni, l'iPhone porta il cursore a 61, 40, 60 e 39; l'iPad a 40, 31, 30 e
     23. Il testo si ridispone, e VoiceOver resta nello stesso punto dello schermo invece che sullo stesso elemento. Cura provata: portare in
     cima l'elemento che ha il cursore e dirlo a VoiceOver (`.layoutChanged`): 41 dopo tutte e quattro, su tutti e due. La strada più semplice,
@@ -127,12 +128,18 @@ decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazio
   - *Aprendo due libri affiancati*: le due metà partono dall'inizio del libro, e quell'inizio si salva al posto del punto vero. Misurato dopo tre
     passi; dal codice succede già quando il cursore si posa, senza nessun passo.
     Cura provata: posare il fuoco quando lo split si vede, sull'elemento del punto salvato. Senza VoiceOver è già a posto (sezione 8).
+  - *Passando all'altro di due libri collegati*: quello che si lascia si sposta, e il suo punto si salva dov'è finito. Con «Stesso livello» e il
+    primo libro letto dal quinto al ventesimo elemento, due titoli, passare al secondo lo porta al quarantesimo; con «Stessa pagina» lo riporta
+    all'inizio della pagina (dedotto dal codice). La metà che segue si sposta senza che il conto degli spostamenti lo sappia
+    (`lastLeaderIndex`, in `SplitScreenViewController`), e il passaggio del cursore vale come uno spostamento. Cura provata: aggiornare il conto
+    quando la metà segue. Toglie anche un resto per chi, spento VoiceOver, scorre col dito proprio quella metà.
   - *Dopo una ricerca nel libro*: gli elementi che la collezione aveva preparato prima che si vedessero non dicono «risultato N di M», né hanno
     l'evidenza. Con 67 risultati sono rimasti senza sette paragrafi di fila sull'iPhone e almeno cinque elementi sull'iPad, undici e ventotto
     passi dopo la partenza. Senza VoiceOver è curato: la cella si rifà quando compare
     (`collectionView(_:willDisplay:forItemAt:)`, in `ContinuousReadingView`); con VoiceOver basta togliere la condizione `!VoiceOver.isRunning`.
-  - Le modifiche provate, ciascuna con la prova d'interfaccia che la misura, sono nel laboratorio `giro_verifiche_20261222_2478644/materiali/`
-    (`esperimento_rotazione_con_voiceover.patch`, `esperimento_split_con_voiceover.patch`, `esperimento_ricerca_con_voiceover.patch`).
+  - Le modifiche provate, ciascuna con la prova che la misura, sono nel laboratorio `giro_verifiche_20261222_2478644/materiali/`
+    (`esperimento_rotazione_con_voiceover.patch`, `esperimento_split_con_voiceover.patch`,
+    `esperimento_split_collegate_con_voiceover.patch`, `esperimento_ricerca_con_voiceover.patch`).
 - **Il testo grande nei libri** (decisione 50, 21 dicembre), due giri distinti. *Su iPhone e iPad*: scegliendo «Testo grande, contrasto
   massimo» il testo dei libri parte più grande (`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 4.2: il tema dà un punto di partenza alla
   dimensione), sempre regolabile coi tasti A; chi l'ha già scelto non cambia. *Sul Mac*: il testo dei libri va a capo invece di tagliarsi; un
@@ -219,6 +226,9 @@ decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazio
     testo all'inizio. La cura è distinguere il dito.
   - Con una tastiera esterna, sull'iPhone con iOS 27 il primo A capo battuto dopo l'accensione a volte non arriva al campo della ricerca (visto nel
     simulatore, due volte in una decina di suite; sul dispositivo non provato).
+  - Con due libri collegati allo «Stesso livello», quello che segue non arriva mai all'ultimo titolo: il conto si ferma al penultimo, e in un libro
+    con un titolo solo si va sempre all'inizio (`SplitSync.followerUnitFollowLevel`, ScaboCore; era così anche prima). La correzione cambia
+    anche che cosa succede con VoiceOver.
 - **Il disco del Mac di sviluppo**: la mappa del 22 dicembre, in sola lettura, coi circa 120 GB del 12-20 dicembre ritrovati e le proposte di
   pulizia, è nel laboratorio (`giro_verifiche_20261222_2478644/disco/MAPPA_20261222.md`). Niente è stato cancellato.
 - **Misure sull'iPad A14**: tempo e memoria del disegno delle pagine col testo chiaro.
@@ -744,12 +754,13 @@ Laboratorio: `giro_verifiche_20261222_2478644` (brief, diario, revisioni, guasti
   uscite dallo schermo. *Girando lo schermo e tornando nell'app* (`9de153a`) si resta sullo stesso passo. *Lo split* (`8384b4a`) apre le due metà
   al loro punto. *La ricerca nella libreria* (`2ee48a4`, anche con VoiceOver): una ricerca fatta in silenzio cancellava l'annuncio di quella
   chiesta. *La guida di lettura* (`147cc60`) attenuava tutto quando non c'era un elemento in lettura. *«Modelli e officina»* (`e980c9e`) non
-  lascia più la sua misura con la libreria di prova. **Con VoiceOver restano tre difetti, misurati e con la cura pronta** (sezioni 3 e 4).
+  lascia più la sua misura con la libreria di prova. **Con VoiceOver restano quattro difetti, misurati e con la cura pronta** (sezioni 3 e 4).
 - **La regola della posizione, per chi tocca la lettura** (`da463c7`). Senza VoiceOver il punto è ciò che si vede: l'elemento dell'ultimo salto
   finché non si scorre, poi il primo sullo schermo. Con VoiceOver è il suo cursore, con le formule della build 76. Da qui le altre cure, venute
   dalla revisione indipendente: «Annulla» dopo «Cerca nel libro» e Comando G partono da ciò che si vede; un salto sposta anche il numero di
-  pagina e il punto salvato; «Testo più grande» e i margini tengono il passo; due libri collegati seguono anche il dito; spegnere VoiceOver
-  a due libri aperti non li riporta all'inizio; la guida di lettura resta accesa girando lo schermo. Le celle che la collezione prepara prima
+  pagina e il punto salvato; «Testo più grande» e i margini tengono il passo; due libri collegati seguono anche il dito; spento VoiceOver, due
+  libri aperti mostrano ciascuno il suo punto (`084e13d`: quando VoiceOver scorre da sé per arrivare a un elemento, non conta come una scorsa di
+  chi legge); la guida di lettura resta accesa girando lo schermo. Le celle che la collezione prepara prima
   che si vedano si rifanno quando compaiono (`cellVersion`): su iPad restavano attenuate, o senza il numero del risultato. Se VoiceOver è acceso
   lo dice un punto solo (`VoiceOver.isRunning`), e le prove d'unità possono dichiararlo (`assumeVoiceOverIsOn()`): prima quelle «con VoiceOver»
   giravano con VoiceOver spento. Chi cambia queste regole guarda tutti i chiamanti di `goToElement` e di `currentReadingElementIndex`.
@@ -778,3 +789,6 @@ Laboratorio: `giro_verifiche_20261222_2478644` (brief, diario, revisioni, guasti
   ferma anche sotto un foglio che non la copre tutta; la parola cercata resta leggibile dentro un elemento attenuato. Misurate 2.880 combinazioni di
   contrasto. I documenti confrontati col codice e corretti (`83eec15` e seguenti).
 - **Gli ultimi residui della decisione 42** (`4c942fb`, `1e34957`): documenti, archivio, commenti e dati di prova.
+- **Revisioni**: cinque passate indipendenti, il massimo del giro, una sull'overhaul e quattro sulle cure. Nessuna pulita: i rilievi calano (cinque;
+  tredici; sei; due; due) e quelli delle ultime due riguardano solo lo split quando si spegne VoiceOver. Le cure dell'ultima (`084e13d`) non hanno
+  avuto una revisione propria: le provano quattro prove nuove, viste rosse, e tutte le reti.

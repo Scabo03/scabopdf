@@ -1042,6 +1042,8 @@ Questa distinzione risolve elegantemente il caso dei documenti con strutture div
 
 Poiché VoiceOver è uno solo, l'utente agisce su una sola schermata per volta: quella in cui sta operando. Nei regimi di collegamento (parziale e assoluto), la schermata su cui l'utente sta agendo è quella che **comanda**, e l'altra **segue**. Se l'utente sposta il focus nell'altra schermata e comincia a operare lì, i ruoli si invertono naturalmente: la seconda diventa guida, la prima segue. Non serve designare una schermata fissa come guida, perché il focus VoiceOver unico risolve da sé ogni ambiguità.
 
+*[23 dicembre 2026: dalla build 77 comanda anche chi scorre col dito, senza VoiceOver. Con VoiceOver e il collegamento parziale il passaggio da una metà all'altra vale ancora come uno spostamento, e muove la metà appena lasciata: è un difetto conosciuto, scritto nel CARRYOVER, sezione 4.]*
+
 ### 11.7 Linea verticale di divisione e suo spostamento
 
 La linea verticale di divisione fra le due metà è resa **percettibile a VoiceOver come elemento agganciabile**, così l'utente che trascina il dito verso il centro dello schermo sente dove cade il confine fra le due schermate. È un container autonomo e separato dai container di testo, per evitare il focus hijacking (coerentemente con la sezione 2.2 e 2.3).

@@ -770,6 +770,11 @@ nell'app: CARRYOVER, sezione 4):
 67» sette paragrafi di fila sull'iPhone, da undici passi dopo la partenza, e almeno cinque elementi sull'iPad, da ventotto passi dopo. Uguale nella
 build 76. Rifacendo la cella quando compare anche con VoiceOver, nessuno: il difetto resta, la cura è provata e non è nell'app.
 
+**Con VoiceOver, due libri collegati allo «Stesso livello»** (prova d'unità sullo split vero, con gli avvisi di VoiceOver simulati; iPhone con iOS 26.5;
+un titolo ogni dieci elementi). Il primo libro si legge dall'elemento 5 al 20, e il secondo lo segue fino al 20. Quando il cursore passa al secondo, il
+primo va da sé al 40, e tornandoci il suo punto si salva lì. Aggiornando il conto degli spostamenti quando una metà segue, resta al 20: il difetto
+resta, la cura è provata e non è nell'app.
+
 **La guida** (`2d9e7c1`, `afe830c`). La persona a caso di iPhone e iPad (27.000 guide, semi da 1 a 3.000 per nove casi): diario identico byte per byte a
 prima delle due cure, 807.266 frasi, nessuna regola rotta; il giudice ha una regola in più, «errore spiegato più di due volte». Persona a caso del Mac,
 8.000 guide: le frasi chieste e saltate passano da 1.113 a 0. Una persona che sbaglia di continuo, 20.000 guide: i passi con tre o quattro spiegazioni
