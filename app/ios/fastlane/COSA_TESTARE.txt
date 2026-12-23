@@ -6,7 +6,7 @@ Le spiegazioni delle Impostazioni sono riscritte: dicono che cosa fa oggi ogni s
 Per chi legge con gli occhi, senza VoiceOver
 - Quando scorri col dito, il numero di pagina nella barra è quello della pagina che vedi, e quando riapri il libro ti ritrovi lì.
 - Se giri lo schermo, o lasci l'app e ci torni, resti sullo stesso passo.
-- Con due libri affiancati, ognuno si apre al punto dove l'avevi lasciato. Se li hai collegati, il secondo ti segue anche quando scorri col dito.
+- Con due libri affiancati, ognuno si apre al punto dove l'avevi lasciato. Se li hai collegati, l'altro ti segue anche quando scorri col dito.
 
 Altre correzioni
 - Nella Ricerca, VoiceOver dice quanti risultati ci sono anche se nel frattempo l'elenco si aggiorna da solo: a volte l'annuncio si perdeva.
@@ -14,7 +14,7 @@ Altre correzioni
 - La barra che avanza mentre un libro si prepara ha un contorno e si vede meglio. Le scritte dei pulsanti restano nitide anche mentre li premi.
 
 Che cosa non cambia
-Con VoiceOver le parole, l'ordine e i comandi sono quelli di prima, tranne le spiegazioni delle Impostazioni. Il testo letto dei libri è identico. I temi, le atmosfere e le decorazioni sono quelli della build 76.
+Con VoiceOver le parole, l'ordine e i comandi sono quelli di prima, tranne ciò che è scritto qui sopra. Il testo letto dei libri è identico. I temi, le atmosfere e le decorazioni sono quelli della build 76.
 
 Da provare
 - Con VoiceOver: apri le Impostazioni e ascolta le spiegazioni. Dicci se una non è chiara, se è troppo lunga, o se una scelta non fa quello che dice.
