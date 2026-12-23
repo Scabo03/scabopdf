@@ -1,7 +1,7 @@
-# ScaboPDF — CARRYOVER 3.10
+# ScaboPDF — CARRYOVER 3.11
 
-> Versione **3.10**, 23 dicembre 2026: il giro «manutenzione: i sei difetti e il nome» (la 3.9, dello stesso giorno, è il giro «verifiche e
-> rifiniture»; la 3.6, la 3.7 e la 3.8, del 21 e 22 dicembre, sono le tre tappe
+> Versione **3.11**, 23 dicembre 2026: il giro «correzioni, residui e pulizia» (la 3.10, dello stesso giorno, è il giro «manutenzione: i sei
+> difetti e il nome»; la 3.9, anche lei del 23, è il giro «verifiche e rifiniture»; la 3.6, la 3.7 e la 3.8, del 21 e 22 dicembre, sono le tre tappe
 > dell'overhaul grafico; la 3.5, del 20 dicembre, sono le decisioni sulle domande dei due giri del 19-20 dicembre e la regola «Chi decide che
 > cosa»; la 3.4 è la manutenzione dello stesso giorno). Il documento dice **lo stato vero di oggi**:
 > le app e le build, le decisioni del maintainer, le domande aperte, la coda dei lavori, i laboratori e le regole fisse. La storia
@@ -21,14 +21,17 @@
 
 ## 1. Le app e le build (23 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **78** (main `9d5539e`, 23 dicembre 2026, i sei difetti e il
-  nome «ScaboPDF» sotto l'icona), prossima **79**. Su App Store Connect (lettura del 23 dicembre alle 14:47, subito dopo i caricamenti, sola
-  lettura): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve
-  tutte le build); **solo ai tester interni**. Scade verso il 23 marzo 2027 (novanta giorni, dedotto). Agli esterni resta la build **73**
-  (BETA_APPROVED dal 20 dicembre; scade verso il 20 marzo 2027, dedotto); prima c'era la **65**, che scade l'8 febbraio 2027.
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **14** (main `9d5539e`, 23 dicembre 2026), prossima **15**; VALID, tester
-  interni IN_BETA_TESTING, solo interni; scade verso il 23 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del
-  12 dicembre), che scade il 16 febbraio 2027.
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **79** (main `275d784`, 23 dicembre 2026, correzioni e residui: le note
+  dei codici, la posizione di lettura, i libri collegati), prossima **80**. Su App Store Connect (campo, 23 dicembre alle 21:33): VALID, tester
+  interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build); **anche agli esterni**, gruppo «ScaboPDF Prova
+  esterna» (decisione 54): revisione beta approvata subito, BETA_APPROVED. Scade verso il 23 marzo 2027 (novanta giorni, dedotto).
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **15** (main `275d784`, 23 dicembre 2026), prossima **16**; VALID, tester interni
+  IN_BETA_TESTING; mandata agli esterni, stesso gruppo: alle 21:33 del 23 dicembre in attesa della revisione beta di Apple
+  (WAITING_FOR_BETA_REVIEW). Scade verso il 23 marzo 2027 (dedotto). Finché non è approvata, agli esterni c'è la build **2**, che scade il 16
+  febbraio 2027.
+- **Il gruppo esterno oggi non ha tester** (campo, 23 dicembre alle 21:33), e il suo link pubblico è acceso. Le corsie caricano con l'avviso automatico
+  ai tester spento, e allora una build approvata va anche distribuita a mano: per la 79 si è fatto, per la 15 si è acceso l'avviso, che la
+  distribuisce appena Apple la approva (`docs/RELEASE_TESTFLIGHT.md`, «La prova esterna»). Per la 73 quel passo non si era fatto.
 - **Sistema minimo 26** per iPhone, iPad e Mac (decisione 43); Xcode 27.3 (27C47, installato il 18 dicembre; il primo avvio chiede la
   password dell'amministratore, che dà il maintainer) sul Mac di sviluppo.
 - **Il codice.** App dell'iPad `app/ios/ScaboApp`; pacchetti ScaboCore (modello, lettura, plugin, parlato, e dal 20 dicembre le tavolozze
@@ -863,6 +866,10 @@ anche ai tester esterni.
   55); confronto iPad-Mac (192 su 192); `validate.sh` (1.905 prove, 61 saltate); suite dell'app su iPad 26.5 (486 passate), iPhone 27 (505) e iPad 27
   (510), le ultime due con VoiceOver vero. Saltate, perché il giro non le tocca: le finestre vere del Mac e il guasto di prova dello
   schema dei passi.
+- **Build** (main `275d784`, tester interni ed esterni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 79** caricata alle 21:10 del 23 dicembre, data ai tester
+  interni alle 21:13, VALID, ultima del Mac invariata (14); **Mac 15** validata alle 21:16, caricata alle 21:19, data ai tester interni alle 21:22,
+  VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (79). **Agli esterni**: la 79 approvata subito dalla revisione beta di Apple e
+  distribuita; la 15 in attesa della revisione alle 21:33, e si distribuisce da sé quando è approvata. Il gruppo esterno non ha ancora tester.
 
 ### Le voci chiuse della coda e delle domande (dal 19 al 23 dicembre 2026)
 
