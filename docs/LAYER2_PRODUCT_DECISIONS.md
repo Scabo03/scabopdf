@@ -1,7 +1,7 @@
 # ScaboPDF Layer 2 — Decisioni di prodotto
 
 > **Nota del 12 dicembre 2026.** La testata qui sotto è quella della versione 0.4 di maggio 2026 e resta per storia. Da allora il
-> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 51 (21
+> documento è il documento di prodotto in uso, aggiornato giro per giro: le decisioni numerate del maintainer arrivano alla 52 (22
 > dicembre 2026, § 12.16); l'app è in Swift e UIKit, per iPad e per Mac; `ARCHITECTURE.md` e `SPECS.md` sono storici (salvo `SPECS.md` § A, l'identità visiva, riscritto il 20 dicembre) e lo stato del
 > progetto sta in `CARRYOVER.md` (la mappa dei documenti è `INDICE.md`).
 >
@@ -228,6 +228,8 @@ Ogni stato di interazione dell'utente con un documento è persistente fra sessio
 La persistenza è garantita per documento. Le impostazioni globali dell'app (tema, dimensione del testo, toggle dei numeri di pagina, granularità di lettura predefinita, eccetera) vivono in un livello separato e sono comuni a tutta la libreria di documenti.
 
 **Principio di riapertura nello stato di chiusura.** Più in generale, l'app tende sempre a riaprirsi nello stesso stato in cui è stata chiusa. Questo vale non solo per il singolo documento, ma per l'intero stato dell'app: se l'utente chiude l'app mentre è in split screen con due documenti, alla riapertura ritrova lo split screen con gli stessi documenti e le stesse impostazioni; se la chiude mentre legge un certo documento in un certo punto, alla riapertura ritrova quel documento aperto in quel punto. È un principio importante e orientativo per il design di tutta l'esperienza, ma — a differenza dei vincoli della sezione 2.1, 2.2, 2.3, 2.4 — non è un vincolo inderogabile assoluto: possono esistere situazioni limite (per esempio un documento nel frattempo rimosso, un aggiornamento dell'app, un cambiamento di dispositivo) in cui il ripristino integrale non è possibile o non è desiderabile, e in tali casi l'app degrada con buon senso verso uno stato ragionevole.
+
+*[22 dicembre 2026: oggi vale per il singolo documento, non per l'app intera. Dalla build 22 (1° luglio 2026) l'app parte sempre dalla Home, scelta fatta dopo due arresti all'apertura (`RELEASE_TESTFLIGHT.md`, build 21-23): aprendo di nuovo un libro lo si ritrova al suo punto, ma all'avvio non si riaprono da soli né l'ultimo libro né lo split. Se tornare al principio per intero è una scelta di prodotto, fra le domande aperte del CARRYOVER, sezione 3.]*
 
 ### 2.6 Tre Layer in collaborazione, mai duplicazione
 
@@ -1062,6 +1064,8 @@ comanda non ha ancora un segno visivo per chi usa la tastiera senza VoiceOver (d
 ### 11.9 Persistenza dello split screen
 
 Coerentemente con il principio di riapertura nello stato di chiusura (sezione 2.5), lo split screen è persistente. Se l'utente chiude l'app mentre è in split screen, alla riapertura ritrova lo split screen attivo con gli stessi due documenti, lo stesso regime di parallelizzazione (e l'eventuale sotto-regime segui-pagina o segui-livello), la stessa posizione della linea centrale, e lo stato interno di ciascuno dei due documenti (Layout attivo, posizione del focus, granularità, eccetera).
+
+*[22 dicembre 2026: non è così dalla build 22 (nota al § 2.5): l'app parte dalla Home, e lo split si riapre scegliendo di nuovo i due libri. Lo stato dello split si scrive ancora nella libreria, ma nessuno lo rilegge. Le due metà si aprono al loro punto per chi legge senza VoiceOver (dalla build 77); con VoiceOver si aprono dall'inizio del libro: è un difetto conosciuto, scritto nel CARRYOVER, sezione 4.]*
 
 ---
 
@@ -2143,6 +2147,21 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     (segnalibri, ricerca nel libro) restano senza decorazioni, come la lettura. Sul Mac la Diagnostica è vestita come le Impostazioni, coi
     pulsanti dell'app; «Modelli e officina» prende i fondi della tavolozza, mentre scritte e pulsanti restano di sistema. Ai tester interni
     con la build 76 dell'iPad e la 12 del Mac (main `83d6ab0`); l'arco dell'overhaul è chiuso.]*
+52. **Le spiegazioni delle Impostazioni dicono che cosa fa ogni scelta, e per chi è.** *22 dicembre 2026*, dal brief del giro «verifiche e
+    rifiniture». Le decisioni del maintainer:
+    - i testi che accompagnano le voci delle Impostazioni, che VoiceOver legge, **dicono con esattezza che cosa fa oggi la scelta e per chi è
+      pensata**, in italiano semplice, in frasi complete, senza gergo, abbastanza brevi da ascoltarsi bene;
+    - dove la voce è la stessa, **iPhone, iPad e Mac dicono la stessa cosa**; i nomi delle voci restano, salvo un nome sbagliato;
+    - sul Mac una scritta che si sente due volte si dice una volta sola.
+    Sono due eccezioni alla regola dell'overhaul (VoiceOver dice le stesse cose di prima), valide solo per questi testi. Da qui in poi, chi
+    cambia ciò che fa una voce cambia nello stesso lavoro anche la sua spiegazione.
+    *[Attuazione (22 dicembre 2026), laboratorio `giro_verifiche_20261222_2478644`; ogni frase, com'era e com'è, sta nel suo referto. Le parole
+    comuni alle due piattaforme vengono da una fonte sola (`AppearanceWording` e `ReadingSettingsWording`, in ScaboChain). Tre nomi portavano la
+    spiegazione dentro il nome e sono diventati «Comoda», «Generosa» e «Senza colore». «Testo grande» ha due spiegazioni diverse, perché fa cose
+    diverse: sul Mac ingrandisce il testo, su iPhone e iPad ancora no (decisione 50); con la decisione 50 la seconda cambierà. Sul Mac le voci e le
+    loro spiegazioni sono le stesse, ma le note sotto sono due sole, perché la finestra stia intera sullo schermo di un portatile. Doppioni sul
+    Mac, ascoltati con VoiceOver: la domanda della schermata delle scansioni, curata; la riga del libro e le descrizioni dei lettori si sentivano
+    già una volta sola.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

@@ -718,3 +718,66 @@ col vetro trasparente e dietro il nero, il bianco, il fondo, il riquadro o un to
 `uscite/contrasti_v4.tsv`, codice `54706dc`): Acido, testo 7,3, testo secondario 6,4, accento 5,4, ruoli della lettura 5,3, bordo dei comandi 4,3,
 scritta sul tasto 4,5, forma del tasto 4,1; con Aumenta contrasto testo 13,0 e scritta sul tasto 7,0. Nella stessa tabella, per confronto,
 l'Elettrico 7,3, 6,0, 6,3, 5,3, 4,2, 4,5 e 4,0, l'Ambra 7,2, 5,8, 6,2, 5,1, 3,9, 4,5 e 4,0 (il bordo dei comandi è una forma: soglia 3).
+
+## 22. Il punto di lettura, la guida e le prove (22 dicembre 2026, build 77 dell'iPad e 13 del Mac)
+
+Prima: il codice della build 76 (`2478644`, o il commit subito prima della cura). Dopo: il commit di ogni cura. Xcode 27.3 (27C47), macOS 27.0.1,
+simulatori iPhone 16 e iPad Pro 11 pollici (M5) con iOS 27.0 e 26.5, Debug. Tutto **campo**, salvo dove detto. Dati grezzi nel laboratorio
+`giro_verifiche_20261222_2478644` (`registri/`, `prove/`).
+
+**Senza VoiceOver, il numero di pagina scritto in alto** (`4eedfb1`; una prova d'interfaccia scorre col dito e legge il numero dalla fotografia; iPad con
+iOS 26.5). Prima: scritto 4 e a schermo 7, scritto 7 e a schermo 11, scritto 10 e a schermo 14; lasciato il libro a pagina 14, si riapriva a pagina 1.
+Dopo: uguali in 8 passi su 8 sui due iPad e sull'iPhone con iOS 27, e il libro si riapre alla pagina di prima.
+
+**Senza VoiceOver, il passo che si tiene** (`9de153a` e `8384b4a`):
+
+| Che cosa succede | Prima | Dopo |
+|---|---|---|
+| iPhone, iOS 27: si gira lo schermo due volte, il primo elemento che si vede | 28 → 43 | 28 → 28 → 28 |
+| iPad, iOS 27 e 26.5: lo stesso | 52 → 52 (con questo libro non si spostava) | 52 → 52 → 52 |
+| iPhone, iOS 27: si esce dall'app e si torna, l'altezza del passo sullo schermo | da 51 a 147 punti | non cambia |
+| iPad, iOS 26.5: lo stesso | da 11,5 a 76 punti | non cambia |
+| Due libri affiancati, lasciati agli elementi 30 e 45 | si aprono a 0 e 0 | 30 e 45 |
+
+Rimisurare le altezze di un codice intero (47.000 elementi) a ogni cambio di larghezza costa circa 3,3 s, come prima: la misura è una sola per rotazione.
+
+**Senza VoiceOver, il punto è ciò che si vede** (`da463c7`, le cure della revisione indipendente; prove d'unità sulla vista vera; prima = `25dc805`; iPhone
+con iOS 26.5, salvo dove detto):
+
+| Che cosa succede | Prima | Dopo |
+|---|---|---|
+| Si scorre altrove, si apre «Cerca nel libro» e si annulla (o si chiude la ricerca) | lo scorrimento passa da 1.264 a 3.027 punti | resta a 1.264 |
+| Comando G coi risultati agli elementi 3, 10 e 25, partendo dal 3: si scorre fino al 12 e si va avanti | al 10, già passato | al 25 |
+| Lo stesso, scorrendo poi fino al 40 e andando indietro | al 3 | al 25 |
+| «Testo più grande», a quattro decimi d'un paragrafo | si torna al suo inizio | si resta a quattro decimi |
+| Un salto a un'altra pagina: il numero in alto e il punto | restano fermi | seguono (pagina 1 di 4, elemento 7) |
+| Due libri collegati, il primo scorso col dito fino al 40 | il secondo resta al 25 | va a 40, 40 o 60, secondo il collegamento |
+| VoiceOver spento a due libri aperti, ai punti 30 e 45 | si vedono 0 e 0 | 30 e 45 |
+| Guida di lettura accesa sull'elemento 40, schermo girato e rigirato | l'evidenza si spegne e in cima c'è il 60 | 40 in evidenza e in cima |
+| iPad, iOS 27 e 26.5: celle preparate prima che si vedano, con la guida | gli elementi 33-36 attenuati al 71 % con niente in evidenza | pieni |
+| iPad, iOS 27 e 26.5: celle preparate prima di una ricerca | tre o quattro elementi (fra il 19 e il 22) senza evidenza né «risultato N di 80» | ce l'hanno tutti |
+
+**Con VoiceOver, il cursore quando si gira lo schermo** (iOS 27, quattro rotazioni dal paragrafo 41; il difetto resta, la cura è provata e non è
+nell'app: CARRYOVER, sezione 4):
+
+| | iPhone | iPad |
+|---|---|---|
+| Nell'app | 41 → 61 → 40 → 60 → 39 | 41 → 40 → 31 → 30 → 23 |
+| Tenendo il primo elemento che si vede | 41 → 40 → 39 → 38 → 37 | 41 → 37 → 34 → 34 → 34 |
+| Riportando in vista l'elemento sotto il cursore, e dicendolo a VoiceOver | 41, tutte e quattro | 41, tutte e quattro |
+
+**Con VoiceOver, dopo una ricerca nel libro** (iOS 27; 67 risultati, la finestra chiusa con «Annulla», 35 elementi percorsi): non dicono «risultato N di
+67» sette paragrafi di fila sull'iPhone, da undici passi dopo la partenza, e almeno cinque elementi sull'iPad, da ventotto passi dopo. Uguale nella
+build 76. Rifacendo la cella quando compare anche con VoiceOver, nessuno: il difetto resta, la cura è provata e non è nell'app.
+
+**La guida** (`2d9e7c1`, `afe830c`). La persona a caso di iPhone e iPad (27.000 guide, semi da 1 a 3.000 per nove casi): diario identico byte per byte a
+prima delle due cure, 807.266 frasi, nessuna regola rotta; il giudice ha una regola in più, «errore spiegato più di due volte». Persona a caso del Mac,
+8.000 guide: le frasi chieste e saltate passano da 1.113 a 0. Una persona che sbaglia di continuo, 20.000 guide: i passi con tre o quattro spiegazioni
+passano da 28 a 0. Restano 82 guide su 27.000 in cui un errore non riceve la spiegazione dovuta (com'era prima).
+
+**Il contrasto** (la revisione di tutto l'arco dell'overhaul; 2.880 combinazioni di tema, atmosfera, luminosità, colore e contrasto di sistema, 780.000
+rapporti): fra il tratto fatto e il fondo della barra d'avanzamento, con Aumenta contrasto, da 1,03-1,84 a 5,39-10,71; la parola cercata dentro un
+elemento attenuato, da 4,46 a sopra la soglia di 4,5. Le decorazioni: 1.404 disegni a misure estreme e a caso, nessun pixel nelle 70.800 zone calme.
+
+**La prova di Comando + e Comando −** (iPad, iOS 27): 60 corse su 60 (719,8 s in tutto); prima ne cadeva qualcuna (una su 36 il 20 dicembre, una su 20
+rifacendole apposta).

@@ -17,7 +17,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 ## 1. Stato e regole del progetto
 
 - **`INDICE.md`** — attivo, nuovo il 12 dicembre 2026. Questo indice.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.8 del 22 dicembre 2026 (l'overhaul grafico, terza tappa). Lo stato vero
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.9 del 23 dicembre 2026 (giro «verifiche e rifiniture»). Lo stato vero
   di oggi, da avere davanti
   all'apertura di ogni giro: le app e le build, le decisioni del maintainer (rimando a LAYER2 § 12.16), le domande aperte, la coda
   dei lavori, i laboratori, le regole fisse del lavoro, e in fondo un blocco breve per ogni giro dopo la 3.0.
@@ -33,7 +33,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 - **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-22. Il comportamento dell'app e il
   perché: principi d'accessibilità inderogabili, architettura dell'interfaccia, i tre Layout, note, segnalibri e tag,
   sottolineature, split screen, libreria e importazione, ricerca, cornice legale, e le decisioni numerate del maintainer
-  (§ 12.16, fino alla 51 del 21 dicembre: l'overhaul grafico). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione
+  (§ 12.16, fino alla 52 del 22 dicembre: le spiegazioni delle Impostazioni). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione
   a Swift (fonte: `CLAUDE.md`).
 - **`CURE_MIRATE.md`** — attivo, registro delle cure mirate — 2026-11-21. Il metodo e il registro delle cure mirate:
   regole accese solo su un documento preciso, riconosciuto dall'impronta del contenuto, per lo studio del maintainer;
@@ -115,10 +115,9 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
   TestFlight dell'iPad e del Mac (stesso record App Store): parte comune (chiavi, tester, note «Cosa testare», lezioni dei
   caricamenti), corsie `fastlane`, numeri di build (iPad ultima 76, Mac ultima 12), controlli prima e dopo, storia delle
   build.
-- **`VALIDATION_LOOP.md`** — attivo, riferimento dello script dei test — 2026-10-05. Come si lancia
-  `app/ios/scripts/validate.sh` (i test di ScaboCore e dell'app per iPad, con un verdetto verde o rosso), che cosa
-  significano l'uscita e i codici d'uscita, i prerequisiti, la base d'ambiente del 5 ottobre. Né lo script né il documento
-  nominano ScaboChain e ScaboMac (campo).
+- **`VALIDATION_LOOP.md`** — attivo, riferimento dello script dei test — 2026-12-22. Come si lancia
+  `app/ios/scripts/validate.sh` (i test dei cinque pacchetti di `app/ios` e dell'app per iPhone e iPad, con un verdetto verde o
+  rosso; quelli del Mac si lanciano a parte), che cosa significano l'uscita e i codici d'uscita, i prerequisiti.
 - **`GENERAZIONI_LETTORE.md`** — attivo, riferimento della doppia rete — 2026-11-10. Il lettore PDF di sistema cambia fra
   iOS 26.5 e 27: la doppia rete (iOS 27 principale, 26.5 secondario) e come si rifà con un comando, il giudizio delle
   differenze contro la pagina stampata, l'etichetta di generazione e la politica per la cache. Lo script della rete è stato
