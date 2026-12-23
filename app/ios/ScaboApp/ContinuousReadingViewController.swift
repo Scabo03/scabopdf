@@ -913,8 +913,11 @@ final class ContinuousReadingViewController: UIViewController {
     }
 
     /// Porta sullo schermo il punto di lettura, se non c'è già, col suo numero di pagina: lo chiede lo split quando VoiceOver si spegne.
+    /// Se dopo l'ultimo salto si è scorso, il punto è quello salvato quando ci si è fermati: di solito è già sullo schermo, ma con VoiceOver
+    /// acceso il testo scivola quando si gira lo schermo.
     func showReadingPlace() {
-        if let place = readingView.currentReadingElementIndex, readingView.mustReturn(toElement: place) {
+        let saved = currentLayout == .continuous ? continuousPosition : nil
+        if let place = readingView.placeOfLastJump ?? saved, readingView.mustReturn(toElement: place) {
             readingView.goToElement(atIndex: place, focus: false, moved: false)
         }
         updatePageIndicator()

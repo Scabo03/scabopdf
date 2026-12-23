@@ -706,6 +706,9 @@ final class ContinuousReadingView: UIView {
     /// Il punto da ritrovare dopo: con VoiceOver il suo cursore, senza ciò che si vede.
     var elementToReturnTo: Int? { VoiceOver.isRunning ? lastFocusedIndex : orientationElementIndex }
 
+    /// L'elemento dell'ultimo salto finché da lì non si è scorso, poi `nil`: il punto è ciò che si vede.
+    var placeOfLastJump: Int? { scrolledSinceJump ? nil : lastFocusedIndex }
+
     /// L'elemento in lettura, finché vale: con VoiceOver sempre (il suo cursore c'è sempre, anche mentre la pagina scorre per raggiungere
     /// l'elemento dopo); senza, finché se ne vede il testo, perché chi scorre col dito lo lascia indietro.
     private var elementInReading: Int? {
@@ -1890,8 +1893,9 @@ extension ContinuousReadingView: UIScrollViewDelegate {
     }
 
     /// Uno scorrimento animato non è mai dell'app: è di chi scorre senza toccare il testo, coi comandi di sistema (Controllo interruttori,
-    /// Controllo vocale, Accesso completo da tastiera).
+    /// Controllo vocale, Accesso completo da tastiera). Con VoiceOver è il suo cursore che arriva a un elemento, e il punto resta quello.
     func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        guard !VoiceOver.isRunning else { return }
         scrolledSinceJump = true
         readingPointReached()
     }

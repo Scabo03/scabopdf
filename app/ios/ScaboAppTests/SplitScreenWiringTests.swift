@@ -200,6 +200,80 @@ final class SplitScreenWiringTests: XCTestCase {
         XCTAssertEqual(pages(), ["4 di 8", "5 di 8"])
     }
 
+    private func turnVoiceOver(on: Bool) {
+        if on { assumeVoiceOverIsOn() } else { VoiceOver.assumedByTests = nil }
+        NotificationCenter.default.post(name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+    }
+
+    /// Il cursore di VoiceOver arriva a un elemento, e il testo scorre da sé finché in cima c'è `top`.
+    private func voiceOver(reaches index: Int, in half: ContinuousReadingViewController, top: Int) throws {
+        let text = half.textContainer, collection = text.subviews.compactMap { $0 as? UICollectionView }[0]
+        let frame = try XCTUnwrap(collection.layoutAttributesForItem(at: IndexPath(item: top, section: 0))).frame
+        text.cellDidBecomeFocused(index: index, segment: text.currentSegments[index])
+        collection.contentOffset.y = frame.minY - collection.adjustedContentInset.top
+        text.window?.layoutIfNeeded()   // anche l'altra metà, che può aver seguito
+        collection.delegate?.scrollViewDidEndScrollingAnimation?(collection)
+    }
+
+    /// Una metà lasciata col dito, e non toccata mentre VoiceOver era acceso, resta dov'è. Prima, spento VoiceOver, tornava all'elemento a cui
+    /// si era aperta, e la scorsa dopo salvava lì.
+    func test_voiceOverTurnedOff_leavesAHalfWhereTheFingerLeftIt() throws {
+        var saved = [Int: Int]()
+        let halves = showSplit(at: [30, 45]) { saved[$0] = $1 }
+        try scroll(halves[1], to: 60)
+        turnVoiceOver(on: true)
+        try voiceOver(reaches: 31, in: halves[0], top: 30)
+        turnVoiceOver(on: false)
+        XCTAssertEqual(halves.map(\.textContainer.topVisibleElementIndexForTesting), [30, 60])
+        XCTAssertEqual(halves.map { $0.interfaceContainerForTesting.originalPageLabel.text }, ["4 di 8", "7 di 8"])
+        XCTAssertEqual(saved, [0: 31, 1: 60])
+    }
+
+    /// VoiceOver che scorre da sé per arrivare a un elemento non sposta il punto: spento, resta quello del suo cursore. Prima, lasciando l'app,
+    /// diventava il primo elemento sullo schermo.
+    func test_voiceOverTurnedOff_thePlaceIsWhereItsCursorWas() throws {
+        var saved = [Int: Int]()
+        let halves = showSplit(at: [5, 5]) { saved[$0] = $1 }
+        turnVoiceOver(on: true)
+        try voiceOver(reaches: 20, in: halves[0], top: 18)
+        turnVoiceOver(on: false)
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        XCTAssertEqual(saved, [0: 20])
+        XCTAssertEqual(halves[0].interfaceContainerForTesting.originalPageLabel.text, "3 di 8")
+    }
+
+    /// Con VoiceOver acceso il testo scivola quando si gira lo schermo. Spento, ogni metà mostra di nuovo il suo punto: dov'era il cursore, o
+    /// dove l'aveva lasciata il dito. Prima la seconda restava dov'era scivolata, e lasciando l'app si salvava lì.
+    func test_voiceOverTurnedOff_afterTheTextSlid_bothHalvesShowTheirPlace() throws {
+        var saved = [Int: Int]()
+        let halves = showSplit(at: [5, 5]) { saved[$0] = $1 }, texts = halves.map(\.textContainer)
+        try scroll(halves[1], to: 60)
+        turnVoiceOver(on: true)
+        try voiceOver(reaches: 40, in: halves[0], top: 38)
+        for text in texts {
+            text.subviews.compactMap { $0 as? UICollectionView }[0].contentOffset.y = 0
+            text.layoutIfNeeded()
+        }
+        turnVoiceOver(on: false)
+        XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [40, 60])
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        XCTAssertEqual(saved, [0: 40, 1: 60])
+    }
+
+    /// Spegnere e riaccendere VoiceOver non sposta la metà che segue: gli spostamenti si contano ancora dall'ultimo elemento del cursore.
+    func test_linkedHalf_staysWhereItWas_whenVoiceOverGoesOffAndOn() throws {
+        let halves = showSplit(at: [5, 5], subRegime: .followLevel), right = halves[1].textContainer
+        try XCTUnwrap(halves[0].parent as? SplitScreenViewController).selectRegimeForTesting(.partial)
+        turnVoiceOver(on: true)
+        try voiceOver(reaches: 20, in: halves[0], top: 14)
+        XCTAssertEqual(right.topVisibleElementIndexForTesting, 20, "due titoli più avanti, come la sinistra")
+        turnVoiceOver(on: false)
+        turnVoiceOver(on: true)
+        try voiceOver(reaches: 21, in: halves[0], top: 14)
+        XCTAssertEqual(right.topVisibleElementIndexForTesting, 20)
+    }
+
     func test_moveDivider_updatesFraction() {
         let vc = makeSplit()
         let before = vc.splitStateForTesting.dividerFraction
