@@ -236,7 +236,9 @@ func firstAlphaIsLower(_ s: String) -> Bool {
 /// richiamo (le guardie sul solo frammento; il contesto — corpo-trattino prima — lo
 /// verifica il chiamante). Ritorna la coda col SOLO numero rimosso (parola e punto di
 /// fine frase conservati), o intera se il numero può essere del testo; altrimenti nil.
-func brokenWordTailCompletion(_ seg: ContentSegment) -> String? {
+/// `open` è il testo che la coda completa, col suo trattino: che cosa precede il numero si
+/// decide sulla parola intera («pubbli-» e «co.» fanno «pubblico.», non l'abbreviazione di comma).
+func brokenWordTailCompletion(_ seg: ContentSegment, after open: String = "") -> String? {
     guard HOLDABLE_APPARATUS_ROLES.contains(seg.role) else { return nil }
     let t = seg.text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard t.count <= FRAGMENT_TAIL_MAX_LEN,   // troncone corto, non prosa vera
@@ -251,19 +253,19 @@ func brokenWordTailCompletion(_ seg: ContentSegment) -> String? {
     let completion = ns.substring(to: m.range.location)
         .trimmingCharacters(in: .whitespacesAndNewlines)
     if completion.isEmpty { return nil }
-    let mayBeText = completion.contains(where: \.isNumber) || completion.last == "," || endsWithNumberAbbreviation(completion)
-        || endsWithNumberedWord(completion)
+    let mayBeText = completion.contains(where: \.isNumber) || completion.last == "," || endsWithNumberedWord(open.dropLast() + completion)
     return mayBeText ? t : completion
 }
 
-/// Vero se `s` finisce con una parola a cui segue un numero del testo («comma», «articolo», «§»). Solo per la coda di una parola spezzata:
-/// `NOTE_CONT_NUMBER_ABBR` decide anche quali note continuano.
+/// Vero se `s` finisce con una parola a cui segue un numero del testo («art.», «comma», «articolo», «§»). Solo per la coda di una parola
+/// spezzata: `NOTE_CONT_NUMBER_ABBR` decide anche quali note continuano. L'ultima lettera di una sigla («c.c.», «c.p.», «a.C.») non lo è.
 private func endsWithNumberedWord(_ s: String) -> Bool {
     if s.last == "§" { return true }
     let bare = s.last == "." ? s.dropLast() : s[...]
     let word = String(bare.reversed().prefix { $0.isLetter }.reversed()).lowercased()
+    if word.count == 1, bare.dropLast().last == "." { return false }
     let abbreviations: Set = ["c", "co", "tit", "fasc"], words: Set = ["comma", "commi", "articolo", "articoli", "legge", "nota", "note"]
-    return s.last == "." ? abbreviations.contains(word) : words.contains(word)
+    return s.last == "." ? abbreviations.contains(word) || endsWithNumberAbbreviation(s) : words.contains(word)
 }
 
 /// Se fra l'apparato trattenuto c'è la CODA DI UNA PAROLA SPEZZATA + numero di richiamo
@@ -279,7 +281,7 @@ func wordTailFragmentInHeld(_ held: [ContentSegment], openRunLast: String?)
     guard let last = openRunLast?.trimmingCharacters(in: .whitespacesAndNewlines),
           endsWithLetterHyphenG(last) else { return nil }
     for i in stride(from: held.count - 1, through: 0, by: -1) {
-        if let completion = brokenWordTailCompletion(held[i]) { return (i, completion) }
+        if let completion = brokenWordTailCompletion(held[i], after: last) { return (i, completion) }
     }
     return nil
 }

@@ -169,6 +169,24 @@ final class GranularityBrokenWordTailTests: XCTestCase {
         XCTAssertFalse(out.contains { $0.role == NOTE })
     }
 
+    /// Che cosa c'è prima del numero si decide sulla parola intera, e l'ultima lettera di una sigla non è un'abbreviazione (23 dicembre 2026).
+    func test_completion_theWordBeforeTheNumberIsTheWholeOne() {
+        for (open, tail, attesa) in [("lo dice il pubbli-", "co.14", "co."), ("il mulino stori-", "co. 14", "co."),
+                                     ("secondo la disposi-", "zione del c.c.14", "zione del c.c."), ("per la viola-", "zione del c.p.14", "zione del c.p."),
+                                     ("la socie-", "tà s.n.c.14", "tà s.n.c."), ("nel secolo secon-", "do a.C.14", "do a.C."),
+                                     ("è ciò che de-", "nota14", "nota"),
+                                     ("come vuole l'arti-", "colo 12", "colo 12"), ("e il quarto com-", "ma 3", "ma 3"),
+                                     ("secondo la rego-", "la dell'art. 12", "la dell'art. 12"), ("la rego-", "la (art. 12", "la (art. 12")] {
+            XCTAssertEqual(wordTailFragmentInHeld([seg(NOTE, tail, "n")], openRunLast: open)?.completion, attesa, "\(open) \(tail)")
+        }
+        let out = granularizeBody([
+            seg(BODY, "Il mugnaio ricorda ancora la grande piena che portò via il forno pubbli-", "a"),
+            seg(NOTE, "co.14", "n"),
+            seg(BODY, "La ruota nuova fu montata dopo la mietitura.", "b"),
+        ])
+        XCTAssertTrue(joinedBody(out).contains("il forno pubblico. La ruota"), joinedBody(out))
+    }
+
     func test_firstAlphaIsLower() {
         XCTAssertTrue(firstAlphaIsLower("zionali.14"))
         XCTAssertTrue(firstAlphaIsLower("  no nel processo.65"))
