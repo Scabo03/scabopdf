@@ -44,6 +44,14 @@ segnala senza fare rosso una differenza DICHIARATA del controllo (es. una cura c
 lettura va poi giudicata nella parità. Dopo che una cura è accettata, le letture `<lab>/letture/<etichetta>_<gen>` si
 promuovono a `base_<gen>` (copiando le precedenti in `base_<data>_<gen>`), altrimenti la rete seguente la rivede come scarto.
 
+**Il letto contro l'estratto** (passo [7], dal 2026-12-23). Le parità confrontano due letture fra loro, e un difetto che sta già nella linea
+di base non lo vedono. `scripts/generazioni/letto_contro_estratto.py` guarda ogni lettura da sola, contro il suo documento e la sua
+estrazione: ogni lettera del documento si legge, e una volta sola, salvo le categorie che l'app non legge per scelta; nessuna lettera letta
+manca dall'estratto; nessun elemento si legge più volte di quante è stampato lì vicino. Cinque secondi per generazione. Provato coi guasti in
+tutti i 52 volumi: una nota tolta, un elemento letto due volte e un testo inventato fanno sempre rosso. I difetti già noti stanno in
+`letto_contro_estratto_noti.json`, per etichetta e coi numeri esatti (al 2026-12-23 quattro note di v04 e v08 che non si leggono mai,
+CARRYOVER § 4): chi ne cura uno toglie la sua voce, altrimenti il passo resta rosso.
+
 ## 3. Il giudizio delle differenze 26.5 → 27, contro la pagina (1)
 
 Parità di lettura a HEAD (runner, 52 volumi): 37 letture diverse, **5.396 segmenti su 230.243 (2,34 %)**, 1.497 pagine; titoli

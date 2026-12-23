@@ -25,7 +25,11 @@
 #      «chiusura del capitolo note» (2026-10-18) giudica anche il POSTO di ogni elemento nel flusso contro la verità
 #      registrata in `generazioni/verita_posti_risorse_visive.json` (per generazione; altro file con SCABO_RV_POSTI=<file>,
 #      nessun giudizio del posto con SCABO_RV_POSTI=no): un elemento spostato, un salto che finisce altrove, un elemento
-#      nuovo o uno che manca fanno ROSSO.
+#      nuovo o uno che manca fanno ROSSO;
+#   7. confronta IL LETTO CON L'ESTRATTO, per generazione (giro «verifiche e rifiniture», 2026-12-23; `letto_contro_estratto.py`):
+#      tutto ciò che l'app ha estratto si legge, una volta sola. È il passo che non dipende dalla linea di base: un difetto che sta
+#      anche lì, le parità non lo vedono. I difetti già noti, per etichetta e coi numeri esatti, stanno in
+#      `generazioni/letto_contro_estratto_noti.json`: uno nuovo, uno che cambia o uno che sparisce fanno ROSSO.
 #
 # Dal giro «prove rifatte e granularità» (2026-11-10, rilievo R19 della revisione del giro «app unica per Mac»: la rete chiudeva
 # verde con due passi fermi): OGNI PASSO è verde solo se il suo comando esce con 0 e le sue uscite attese ci sono
@@ -320,6 +324,15 @@ if [ "$RV" = 1 ]; then
     chiudi_passo "risorse visive $GEN" "$rc" "$MD"
   done
 fi
+
+# ── 7. il letto contro l'estratto, per generazione: tutto, e una volta sola ─────────────────────
+for g in "${GENS[@]}"; do
+  GEN="${g##*:}"; MD="$LAB/reti/letto_contro_estratto_${TAG}_$GEN.md"
+  esegui_passo "letto contro estratto $GEN" "$PY" "$SCRIPT_DIR/generazioni/letto_contro_estratto.py" "$LAB/estrazioni/${TAG}_$GEN" "$LAB/letture/${TAG}_$GEN" "$LISTA" "${MD%.md}" > /dev/null; rc=$?
+  say "[7] letto contro estratto $GEN: exit=$rc → $MD"
+  [ -f "$MD" ] && grep -E '^(Volumi [0-9]|\| v[0-9])' "$MD" | sed 's/^/      /'
+  chiudi_passo "letto contro estratto $GEN" "$rc" "$MD"
+done
 
 esito_rete "rete_generazioni" "$TAG"
 exit $?

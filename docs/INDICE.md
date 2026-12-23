@@ -118,10 +118,10 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 - **`VALIDATION_LOOP.md`** — attivo, riferimento dello script dei test — 2026-12-22. Come si lancia
   `app/ios/scripts/validate.sh` (i test dei cinque pacchetti di `app/ios` e dell'app per iPhone e iPad, con un verdetto verde o
   rosso; quelli del Mac si lanciano a parte), che cosa significano l'uscita e i codici d'uscita, i prerequisiti.
-- **`GENERAZIONI_LETTORE.md`** — attivo, riferimento della doppia rete — 2026-11-10. Il lettore PDF di sistema cambia fra
-  iOS 26.5 e 27: la doppia rete (iOS 27 principale, 26.5 secondario) e come si rifà con un comando, il giudizio delle
-  differenze contro la pagina stampata, l'etichetta di generazione e la politica per la cache. Lo script della rete è stato
-  toccato il 7 dicembre (campo).
+- **`GENERAZIONI_LETTORE.md`** — attivo, riferimento della doppia rete — 2026-12-23. Il lettore PDF di sistema cambia fra
+  iOS 26.5 e 27: la doppia rete (iOS 27 principale, 26.5 secondario) e come si rifà con un comando, il passo che confronta il
+  letto con l'estratto (dal 23 dicembre), il giudizio delle differenze contro la pagina stampata, l'etichetta di generazione e la
+  politica per la cache.
 
 ### Storici
 
