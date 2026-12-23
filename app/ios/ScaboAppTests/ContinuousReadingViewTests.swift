@@ -549,10 +549,13 @@ final class ContinuousReadingViewTests: XCTestCase {
         return (view, view.subviews.compactMap { $0 as? UICollectionView }[0])
     }
 
-    /// Le celle in vista: l'opacità del testo e se il fondo è quello dell'evidenza, per indice.
+    /// Le celle in vista: l'opacità del testo e se il fondo è quello dell'evidenza, per indice. Solo quelle sullo schermo: UIKit dà fra le
+    /// visibili anche qualcuna appena preparata, che si rifà quando compare, e la prova cadeva a caso sull'iPad (23 dicembre 2026).
     private func look(_ view: ContinuousReadingView) -> [Int: (alpha: CGFloat, lit: Bool)] {
         view.layoutIfNeeded()
-        let cells = view.exposedAccessibilityElements.compactMap { $0 as? SegmentCell }
+        let cells = view.exposedAccessibilityElements.compactMap { $0 as? SegmentCell }.filter { cell in
+            (cell.superview as? UICollectionView).map { $0.bounds.intersects(cell.frame) } ?? false
+        }
         return Dictionary(uniqueKeysWithValues: cells.map { ($0.readingIndex, ($0.textLabel.alpha, $0.contentView.backgroundColor != nil)) })
     }
 
