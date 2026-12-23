@@ -116,15 +116,16 @@ final class AspettoMacTests: XCTestCase {
         }
     }
 
-    /// Una lettura che non si offre: il perché si vede nella Home, senza «Apri ora», finché nella libreria non succede altro. Prima lo diceva
-    /// solo VoiceOver, e chi guarda vedeva sparire «in preparazione».
+    /// Una lettura che non si offre: il perché si vede nella Home, senza «Apri ora», finché quel libro non si prepara di nuovo, non si toglie o
+    /// dalla Home se ne apre uno. Prima lo diceva solo VoiceOver, e chi guarda vedeva sparire «in preparazione».
     func test_home_unaLetturaCheNonSiOffre_siVedeIlPerche() throws {
-        let h = home(libri: ["Libro di prova"])
+        let h = home(libri: ["Libro di prova", "Altro libro"])
         let offerta = OffertaMac(libreria: libreria)
         offerta.annunciPerProva = { _ in }
         h.offerta = offerta
         let avviso = try XCTUnwrap(discendenti(h.pila).first { $0.accessibilityIdentifier() == "home.avviso" } as? NSTextField)
-        let id = try XCTUnwrap(libreria.libri().first).id
+        let id = try XCTUnwrap(libreria.libri().first { $0.title == "Libro di prova" }).id
+        let altro = try XCTUnwrap(libreria.libri().first { $0.title == "Altro libro" }).id
         let vuota = PackagedReading(content: PaginatedContent(pages: [], totalSegments: 0), pageMap: [:], doctrineContent: nil,
                                     quickConsultTree: nil, contentTarget: 400)
         XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor)
@@ -136,13 +137,31 @@ final class AspettoMacTests: XCTestCase {
         }
         XCTAssertNil(apriOra())
         libreria.avvisa()
-        XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor, "nella libreria è successo altro")
-        // Una lettura arrivata ha il suo «Apri ora», e un altro esito non glielo toglie.
+        XCTAssertFalse(avviso.isHiddenOrHasHiddenAncestor, "chiudere un libro o importarne uno non la toglie prima che si sia vista")
+        // Una seconda sta sotto la prima, e se quel libro si prepara di nuovo la sua va via.
+        XCTAssertFalse(offerta.arriva(vuota, righe: [], per: altro))
+        XCTAssertEqual(avviso.stringValue, ["Libro di prova", "Altro libro"].map(ParoleLetturaMigliore.nienteDiNuovo).joined(separator: "\n"))
+        libreria.inPreparazione = [altro]
+        libreria.avvisa()
+        XCTAssertEqual(avviso.stringValue, ParoleLetturaMigliore.nienteDiNuovo("Libro di prova"))
+        libreria.inPreparazione = []
+        // Una lettura arrivata ha il suo «Apri ora», e un altro esito non glielo toglie: si vede dopo.
         XCTAssertTrue(offerta.arriva(vuota, righe: ["una voce dell'indice"], per: id))
         XCTAssertNotNil(apriOra())
-        h.mostraEsito("Un altro libro resta com'è.")
+        XCTAssertFalse(offerta.arriva(vuota, righe: [], per: altro))
         XCTAssertEqual(avviso.stringValue, ParoleLetturaMigliore.arrivata("Libro di prova"))
         XCTAssertNotNil(apriOra())
+        libreria.offerte.togli(id)
+        libreria.avvisa()
+        XCTAssertNil(apriOra())
+        XCTAssertEqual(avviso.stringValue, ParoleLetturaMigliore.nienteDiNuovo("Altro libro"))
+        XCTAssertFalse(avviso.isHiddenOrHasHiddenAncestor)
+        // Chi apre un libro dalla Home l'ha avuta davanti.
+        h.apriLibroSelezionato(nil)
+        XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor)
+        XCTAssertFalse(offerta.arriva(vuota, righe: [], per: altro))
+        libreria.eliminaDefinitivamente(altro)
+        XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor, "il libro non c'è più")
     }
 
     /// Chiusa (cioè nascosta), la Home lascia la memoria del disegno, e un cambio d'aspetto nel frattempo non lo rifà.

@@ -595,6 +595,61 @@ final class ScansioniEOffertaTests: XCTestCase {
         }
     }
 
+    /// Il libro si è rielaborato da sé mentre lo si rileggeva: ha già tutte le cure, e la rilettura (con la granularità di prima) non si offre.
+    func test_cure_ilLibroSiRielaboraDuranteLaRilettura_nonSiOffre() async throws {
+        let doc = try await libroImportato()
+        let nuova = try letturaInUso(doc.id)
+        var diversa = nuova.content
+        diversa.pages[diversa.pages.count - 1].segments.removeLast()
+        XCTAssertTrue(libreria.service.writeCache(diversa, pageMap: nuova.pageMap, doctrineContent: nuova.doctrineContent,
+                                                  quickConsultTree: nuova.quickConsultTree, contentTarget: 400, forDocumentId: doc.id))
+        for rielaborato in [true, false] {
+            let trattenuto = ProcessoreTrattenuto(), offerta = OffertaMac(libreria: libreria)
+            offerta.nuovoProcessore = { _ in trattenuto }
+            let finita = expectation(description: "la rilettura è finita")
+            var annunci: [String] = []
+            offerta.annunciPerProva = { annunci.append($0); finita.fulfill() }
+            offerta.rileggi(try lettoDallaBuild13(doc.id))
+            if rielaborato {
+                libreria.service.store.recordProcessed(id: doc.id, systemVersion: SystemGeneration.current, appBuild: SystemGeneration.appBuild)
+            }
+            trattenuto.comincia()
+            await fulfillment(of: [finita], timeout: 120)
+            XCTAssertEqual(annunci, [rielaborato ? ParoleLetturaMigliore.nienteDaCambiare(doc.title) : ParoleLetturaMigliore.arrivata(doc.title)])
+            XCTAssertEqual(libreria.offerte.libri.contains(doc.id), !rielaborato)
+        }
+    }
+
+    /// Un'offerta rovinata sul disco non ferma la rilettura, che la riscrive; e se la lettura pronta non si può salvare, si dice.
+    func test_cure_offertaRovinata_eLetturaCheNonSiSalva() async throws {
+        let doc = try await libroImportato()
+        var nuova = try letturaInUso(doc.id)
+        nuova.content.pages[0].segments[0].role = "INDEX_ENTRY"
+        XCTAssertTrue(libreria.service.writeCache(nuova.content, pageMap: nuova.pageMap, doctrineContent: nuova.doctrineContent,
+                                                  quickConsultTree: nuova.quickConsultTree, contentTarget: 400, forDocumentId: doc.id))
+        XCTAssertTrue(libreria.offerte.salva(LetturaMiglioreInAttesa(creata: Date(), righe: [], lettura: nuova), per: doc.id))
+        let cartella = libreria.service.archivedPDFURL(forDocumentId: "_").deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("ScaboMac/Migliori")
+        try Data("rovinata".utf8).write(to: cartella.appendingPathComponent(doc.id + ".json"))
+        XCTAssertNil(libreria.offerte.inAttesa(doc.id))
+        _ = try lettoDallaBuild13(doc.id)
+        let offerta = OffertaMac(libreria: libreria)
+        let annunci = await rileggi(doc.id, offerta)
+        XCTAssertEqual(annunci, [ParoleLetturaMigliore.arrivata(doc.title)])
+        XCTAssertNotNil(libreria.offerte.inAttesa(doc.id))
+
+        libreria.offerte.togli(doc.id)
+        try FileManager.default.removeItem(at: cartella)
+        try Data().write(to: cartella)   // al posto della cartella un file: come un disco su cui non si scrive
+        var detti: [String] = []
+        offerta.annunciPerProva = { detti.append($0) }
+        var diversa = nuova
+        diversa.content.pages[0].segments[0].role = "BODY"
+        diversa.content.pages[0].segments.removeLast()
+        XCTAssertFalse(offerta.arriva(diversa, righe: [], per: doc.id))
+        XCTAssertEqual(detti, [ParoleLetturaMigliore.nonRiuscita(doc.title, ParoleLetturaMigliore.nonSalvata)])
+    }
+
     /// Una lettura pronta preparata da una build che non scriveva con quali cure: usandola non si dà per aggiornata.
     func test_cure_offertaDiUnaBuildDiPrima_senzaEtichetta() async throws {
         let doc = try await libroImportato()

@@ -168,7 +168,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         didSet {
             tabella.menu = menuDelLibro()
             offerta?.quandoArriva = { [weak self] id in self?.mostraArrivo(id) }
-            offerta?.quandoNienteDaOffrire = { [weak self] testo in self?.mostraEsito(testo) }
+            offerta?.quandoNienteDaOffrire = { [weak self] id, testo in self?.mostraEsito(testo, di: id) }
         }
     }
     /// L'avviso «È pronta una lettura migliore…» con «Apri ora», sopra l'elenco (non ruba il fuoco).
@@ -182,6 +182,8 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         return r
     }()
     private var libroArrivato: String?
+    /// Le preparazioni finite senza una lettura da offrire, dalla più vecchia: si vedono quando non c'è «Apri ora».
+    private var esiti: [(libro: String, testo: String)] = []
     static let importa = NSToolbarItem.Identifier("home.importa")
     static let modelli = NSToolbarItem.Identifier("home.modelli")
     private var osservatoreAspetto: OsservatoreAspetto?
@@ -335,10 +337,12 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         let scelto = tabella.selectedRow >= 0 && tabella.selectedRow < libri.count ? libri[tabella.selectedRow].id : nil
         libri = libreria.libri()
         tabella.reloadData()
+        // Il perché di una lettura che non si offre vale finché il libro c'è e non si prepara di nuovo (o finché dalla Home se ne apre uno).
+        let prima = esiti.count
+        esiti.removeAll { e in libreria.inPreparazione.contains(e.libro) || !libri.contains { $0.id == e.libro } }
         // «Apri ora» vale finché il libro c'è e la sua offerta è in attesa.
         if let id = libroArrivato, !libreria.offerte.libri.contains(id) || !libri.contains(where: { $0.id == id }) { mostraArrivo(nil) }
-        // Il perché di una lettura che non si offre vale finché nella libreria non succede altro.
-        if libroArrivato == nil, !rigaAvviso.isHidden { mostraArrivo(nil) }
+        if libroArrivato == nil, esiti.count != prima { mostraArrivo(nil) }
         vuota.isHidden = !libri.isEmpty
         if let scelto, let k = libri.firstIndex(where: { $0.id == scelto }) {
             tabella.selectRowIndexes([k], byExtendingSelection: false)
@@ -410,24 +414,28 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
     @objc public func tieniNuovaLettura(_ sender: Any?) { if let d = libroScelto { offerta?.chiediTieni(d.id) } }
     @objc public func tornaLetturaPrecedente(_ sender: Any?) { if let d = libroScelto { offerta?.torna(d.id) } }
 
-    /// Una lettura migliore è arrivata (id) o l'avviso si toglie (nil).
+    /// Una lettura migliore è arrivata (id), o il suo avviso si toglie (nil) e restano gli esiti delle altre preparazioni, se ce ne sono.
     func mostraArrivo(_ id: String?) {
         libroArrivato = id
         defer { aggiornaAspetto() }   // la zona calma intorno all'avviso
-        guard let id, let d = libreria.service.store.document(id: id) else { rigaAvviso.isHidden = true; return }
+        guard let id, let d = libreria.service.store.document(id: id) else {
+            avviso.stringValue = esiti.map(\.testo).joined(separator: "\n")
+            apriOra.isHidden = true
+            rigaAvviso.isHidden = esiti.isEmpty
+            return
+        }
+        esiti.removeAll { $0.libro == id }
         avviso.stringValue = ParoleLetturaMigliore.arrivata(d.title)
         apriOra.setAccessibilityLabel("\(ParoleLetturaMigliore.apriOra): \(ParoleLetturaMigliore.titoloOfferta(d.title))")
         apriOra.isHidden = false
         rigaAvviso.isHidden = false
     }
 
-    /// Una preparazione è finita senza una lettura da offrire: la frase dell'annuncio anche per chi guarda. Un «Apri ora» già in vista resta.
-    func mostraEsito(_ testo: String) {
-        guard libroArrivato == nil else { return }
-        avviso.stringValue = testo
-        apriOra.isHidden = true
-        rigaAvviso.isHidden = false
-        aggiornaAspetto()
+    /// Una preparazione è finita senza una lettura da offrire: la frase dell'annuncio anche per chi guarda, una per libro, le ultime tre. Un
+    /// «Apri ora» già in vista resta, e la frase viene dopo di lui.
+    func mostraEsito(_ testo: String, di id: String) {
+        esiti = (esiti.filter { $0.libro != id } + [(id, testo)]).suffix(3)
+        if libroArrivato == nil { mostraArrivo(nil) }
     }
 
     @objc private func apriOraPremuto() {
@@ -442,6 +450,10 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
 
     @objc public func apriLibroSelezionato(_ sender: Any?) {
         guard let d = libroScelto else { return }
+        if !esiti.isEmpty {
+            esiti = []
+            if libroArrivato == nil { mostraArrivo(nil) }
+        }
         importazione.apri(d.id)
     }
 

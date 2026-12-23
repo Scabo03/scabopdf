@@ -160,6 +160,7 @@ public enum ParoleLetturaMigliore {
     }
     /// Una rilettura senza tabelle e figure non si offre a un libro che le aveva: chi la usasse ascolterebbe meno di prima.
     public static let senzaTabelleEFigure = "Il riconoscimento di tabelle e figure non è riuscito. Il libro resta com'è; puoi riprovare più tardi."
+    public static let nonSalvata = "Il salvataggio non è riuscito: forse lo spazio sul disco è finito. Il libro resta com'è; puoi riprovare più tardi."
     public static let apriOra = "Apri ora"
     public static func titoloOfferta(_ titolo: String) -> String { "Lettura migliore disponibile per «\(titolo)»" }
     /// La voce «Lettura migliore disponibile…» di un libro letto prima di una cura: cosa cambia e quanto ci vuole, con le parole
@@ -249,8 +250,8 @@ public final class OffertaMac {
     public weak var finestra: NSWindow?
     /// Avvisa la Home che c'è una lettura arrivata (mostra «Apri ora» per quel libro); nil = nessuna.
     public var quandoArriva: ((String?) -> Void)?
-    /// Una preparazione è finita senza una lettura da offrire: la Home mostra la stessa frase dell'annuncio.
-    public var quandoNienteDaOffrire: ((String) -> Void)?
+    /// Una preparazione è finita senza una lettura da offrire (il libro, la frase): la Home mostra la stessa frase dell'annuncio.
+    public var quandoNienteDaOffrire: ((String, String) -> Void)?
     /// Solo prove: gli annunci, invece di VoiceOver.
     public var annunciPerProva: ((String) -> Void)?
     /// Solo prove: le scelte dei fogli, invece delle finestre (id del foglio → indice del pulsante).
@@ -284,9 +285,9 @@ public final class OffertaMac {
     }
 
     /// Una preparazione è finita senza una lettura da offrire: la riga del libro torna com'era, e il perché si dice e si vede.
-    private func nienteDaOffrire(_ testo: String) {
+    private func nienteDaOffrire(_ testo: String, per id: String) {
         libreria.avvisa()
-        quandoNienteDaOffrire?(testo)
+        quandoNienteDaOffrire?(id, testo)
         annuncia(testo)
     }
 
@@ -375,6 +376,7 @@ public final class OffertaMac {
             return
         }
         guard !libreria.inPreparazione.contains(d.id), service.hasArchivedSource(forDocumentId: d.id, kind: d.sourceKind) else { return }
+        if libreria.offerte.inAttesa(d.id) == nil { libreria.offerte.togli(d.id) }   // un file rovinato non è un'offerta
         daRileggere.append(d)
         libreria.inPreparazione.insert(d.id)
         libreria.avvisa()
@@ -410,8 +412,12 @@ public final class OffertaMac {
                     guard let self else { return }
                     self.libreria.inPreparazione.remove(d.id)
                     // Se intanto è arrivata una lettura coi modelli (dall'officina), in attesa o già in uso, resta quella.
-                    guard !self.libreria.offerte.libri.contains(d.id),
-                          self.service.store.document(id: d.id)?.readingOrigin == nil else { return self.libreria.avvisa() }
+                    guard let adesso = self.service.store.document(id: d.id), adesso.readingOrigin == nil,
+                          self.libreria.offerte.inAttesa(d.id) == nil else { return self.libreria.avvisa() }
+                    // Se intanto il libro si è rielaborato da sé aprendosi, ha già tutte le cure, e questa può avere la granularità di prima.
+                    guard CureOffer.reasonOnTheMac(adesso) != nil else {
+                        return self.nienteDaOffrire(ParoleLetturaMigliore.nienteDaCambiare(d.title), per: d.id)
+                    }
                     self.arriva(lettura, righe: [], per: d.id, etichetta: .adesso(senzaModelli: true, risorseSaltate: saltate))
                 }
             }
@@ -421,7 +427,7 @@ public final class OffertaMac {
     /// La preparazione non è riuscita: lo dice, se il libro c'è ancora.
     private func nonRiuscita(_ d: ArchivedDocument, _ motivo: String) {
         guard service.store.document(id: d.id) != nil else { return libreria.avvisa() }
-        nienteDaOffrire(ParoleLetturaMigliore.nonRiuscita(d.title, motivo))
+        nienteDaOffrire(ParoleLetturaMigliore.nonRiuscita(d.title, motivo), per: d.id)
     }
 
     // MARK: Arrivo
@@ -434,7 +440,7 @@ public final class OffertaMac {
         guard let d = service.store.document(id: id) else { return false }
         if let n = provenienza?.pagineNonLette, !n.isEmpty {
             // Non si offre (vedi `nonOffertaPagineNonLette`); un'offerta di prima per questo libro, se c'è, resta com'era.
-            nienteDaOffrire(ParoleLetturaMigliore.nonOffertaPagineNonLette(d.title, pagine: n))
+            nienteDaOffrire(ParoleLetturaMigliore.nonOffertaPagineNonLette(d.title, pagine: n), per: id)
             return false
         }
         if etichetta.senzaModelli, etichetta.risorseSaltate != nil, d.visualResourcesSkipped == nil {
@@ -448,11 +454,14 @@ public final class OffertaMac {
             libreria.offerte.togli(id)
             if attuale != nil { segnaAggiornata(d, etichetta, righe: righe) }
             nienteDaOffrire(attuale == nil ? ParoleLetturaMigliore.nienteDiNuovo(d.title)
-                : ParoleLetturaMigliore.nienteDaCambiare(d.title))
+                : ParoleLetturaMigliore.nienteDaCambiare(d.title), per: id)
             return false
         }
         guard libreria.offerte.salva(LetturaMiglioreInAttesa(creata: data, righe: righe, lettura: lettura, provenienza: provenienza,
-                                                             etichetta: etichetta), per: id) else { libreria.avvisa(); return false }
+                                                             etichetta: etichetta), per: id) else {
+            nonRiuscita(d, ParoleLetturaMigliore.nonSalvata)
+            return false
+        }
         libreria.avvisa()
         quandoArriva?(id)
         annuncia(ParoleLetturaMigliore.arrivata(d.title))
