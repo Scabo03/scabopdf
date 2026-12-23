@@ -815,3 +815,50 @@ anche se il testo è già tornato all'inizio prima dell'avviso.
 **Le note che non si leggevano mai** (cura 78): sui 52 volumi e sui tre documenti delle cure mirate, a quattro livelli di spezzettamento e sulle due
 generazioni, le letture cambiano solo in v04 e v08. Contare anche le cifre, oltre alle lettere, non cambia nessuna lettura: 16 confronti su 16 senza
 file diversi.
+
+## 24. Le note e le cifre dei codici, e i residui della posizione di lettura (23 dicembre 2026, build 79 dell'iPad e 15 del Mac)
+
+Prima = `df5733f` (il codice delle build 78 e 14); dopo = la cura 79 (`b7144ac`, `2400cab`, `75836d7`) e le cure della posizione (`2fc55f8`). Grezzi nel
+laboratorio, giro «correzioni, residui e pulizia» del 23 dicembre.
+
+**Le note dei due codici** (contate per posto di lettura; stesse note e stessi testi prima e dopo, tranne una nota di v04 che prima stava dentro
+un'altra):
+
+| | v04, prima | v04, dopo | v05, prima | v05, dopo |
+|---|---|---|---|---|
+| Note lette sotto un altro articolo | 315 | 0 | 356 | 0 |
+| Prime righe lette staccate dal loro seguito | 568 | 0 | 593 | 0 |
+| Note portate al loro richiamo | 1.146 | 26 | 1.198 | 63 |
+
+Quelle portate al richiamo calano perché prima erano quasi tutte pezzi di nota, agganciati a un numero qualunque della pagina. Le altre si leggono dove
+sono stampate, subito dopo il loro articolo. Prima dell'ultimo ritocco (`75836d7`) in v05 erano 66: tre seguivano il numerino di un comma.
+
+**Le cifre** (controllo «letto contro estratto», che dal 23 dicembre conta anche quelle), sui 52 volumi e sulle due generazioni:
+
+| | Prima | Dopo |
+|---|---|---|
+| Volumi a posto | 48 su 52 | 52 su 52 |
+| Cifre del testo perse | 42 (v04 15, v05 24, v26 3) | 0 |
+| Cifre lette due volte | 2 (v06) | 0 |
+
+Le letture cambiano solo in v04, v05, v06, v08 e v26; identici gli altri 47 e i tre documenti delle cure mirate.
+
+**Con VoiceOver vero** (simulatori con iOS 27, VoiceOver acceso e mosso da XCTest):
+
+| Prova | Prima | Dopo |
+|---|---|---|
+| Schermate da tastiera e poi lo schermo girato, iPad e iPhone | il cursore, a pagina 21, si ritrova a pagina 8 | resta a pagina 21 |
+| «Segui livello» fino all'ultimo titolo, iPad | il secondo libro si ferma al penultimo | arriva all'ultimo |
+| Due libri di lunghezza diversa, tornando da un'altra app: «Segui pagina» e «Parallele», iPad | restano al loro punto | restano al loro punto |
+
+L'ultima riga dice che col VoiceOver del simulatore quel difetto non si riproduce: la cura è provata dalle prove d'unità, coi suoi avvisi simulati.
+
+**Le cure ai libri già in libreria sul Mac** (importati col codice della build 14, con 20 segnalibri e 20 sottolineature per libro, poi il codice nuovo):
+
+| Libro | Tempo della rilettura | Segnalibri e sottolineature al loro posto |
+|---|---|---|
+| v08 | 2,3 s | 20 su 20 e 20 su 20 |
+| v26 | 11,5 s | 20 su 20 e 20 su 20 |
+| v04 (2.697 pagine) | 64,5 s | 20 su 20 e 19 su 20 (una da ricollocare: il suo testo è cambiato) |
+
+v07, che la cura non cambia, non riceve l'offerta. Togliendo e reimportando v04 si perdono segnalibri, sottolineature e punto di lettura; restano i tag.
