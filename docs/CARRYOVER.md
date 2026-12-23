@@ -156,6 +156,12 @@ Solo ciò che è aperto, dal più importante (stato al 24 dicembre 2026). Le voc
   foglia ci aveva unito più note, i richiami dopo il primo non vi si agganciano (dal 23 dicembre le righe si trovano per testo, e capita meno). E una
   parola spezzata, seguita dalla sua coda col richiamo e poi da un capoverso in minuscolo, si unisce al capoverso invece che alla coda
   (`Granularity.swift`, la continuazione in minuscolo si prova prima).
+- **La coda di una parola spezzata, gli ultimi casi** (terza revisione del 23 dicembre, provati su frasi inventate; nel banco non succedono). Se il
+  richiamo è staccato dalla parola con uno spazio («legge 14», «comma 14») si legge, perché non si distingue da un numero del testo. «ex-» a fine riga
+  seguito da «art. 12» diventa «exart.» e perde il 12, come nella build 78.
+- **La Home del Mac, due casi rari dell'offerta** (di prima, visti dalla terza revisione): con due letture pronte, guardare dal menu quella di un libro
+  toglie «Apri ora» dell'altro (l'offerta resta, e la riga del libro la dice); e se il file di un'offerta si rovina e il libro non ha niente da
+  rileggere, la riga dice ancora «lettura migliore disponibile», ma premendo non succede niente (`LetturaMigliore.swift`, `apriOfferta`).
 - **VoiceOver al ritorno nell'app, sull'iPad** (visto il 15 e il 19 dicembre nel simulatore, iPadOS 27): tornando da un'altra app si posa sulla
   maniglia di sistema «Ridimensiona» invece che sull'elemento di prima. Scelta del sistema, non toccata.
 - **Ciò che VoiceOver dice senza avvisare l'app** (dal 15 dicembre, limite di iOS): i nomi delle azioni sfogliate col rotore; una frase della
@@ -808,11 +814,12 @@ anche ai tester esterni.
   le note lette sotto un altro articolo passano da 315 a 0 e quelle staccate dal loro seguito da 568 a 0; in v05 da 356 a 0 e da 593 a 0. Nei codici,
   inoltre, solo un numero fra parentesi è un richiamo: un numerino senza è il comma di un articolo citato, e in v05 portava tre note alla frase
   sbagliata. La causa di fondo resta (sezione 4, la foglia per le note dei codici).
-- **Le cifre perse** (cura 79, `2400cab`, `75836d7`, `24f53d1`). Il controllo «letto contro estratto» ora conta anche le cifre: sulle letture della
+- **Le cifre perse** (cura 79, `2400cab`, `75836d7`, `24f53d1`, `50a93b9`). Il controllo «letto contro estratto» ora conta anche le cifre: sulle letture della
   build 78 è rosso in quattro volumi, con 42 cifre perse in v04, v05 e v26 e 2 lette due volte in v06. La ricucitura di una parola spezzata toglieva
   fino a tre cifre in fondo, anche quando erano del testo. Dopo la cura, 52 volumi su 52 a posto. Quando non si può sapere se il numero in fondo è del
   testo o di una nota si legge tutto com'è stampato: meglio un numero di nota in più che una cifra del testo in meno. Che cosa c'è prima del numero si
-  guarda sulla parola ricomposta: «pubbli-» e «co.» fanno «pubblico.», non l'abbreviazione di comma.
+  guarda sulla parola ricomposta: «pubbli-» e «co.» fanno «pubblico.», non l'abbreviazione di comma; e a una parola intera un numero attaccato è un
+  richiamo («legge14»), uno staccato è del testo («comma 3»).
 - **La posizione di lettura su iPhone e iPad** (`2fc55f8`). Con VoiceOver scorrere a schermate dalla tastiera non sposta più il punto, che resta il
   cursore; con due libri collegati, tornando da un'altra app, conta solo dove si va dopo che il cursore è di nuovo al suo posto; chi torna all'inizio
   trascinando col dito e poi accende VoiceOver riparte dall'inizio. Per tutti, le ultime righe girando lo schermo e «Segui livello» fino all'ultimo
@@ -821,7 +828,7 @@ anche ai tester esterni.
   giusto, e la cura è provata solo con le prove unitarie. I casi rari rimasti sono nella sezione 4. Una trappola: quando la vista si allunga vicino
   alla fine del libro, il sistema accorcia da sé lo scorrimento prima che l'app possa guardare dov'era; il punto si prende prima di
   `super.layoutSubviews()`.
-- **Il Mac e i libri già in libreria** (`b036546`, `05f4299`, `9ee10c5`): «Lettura migliore disponibile» anche sul Mac, coi testi dell'iPad passati nel
+- **Il Mac e i libri già in libreria** (`b036546`, `05f4299`, `9ee10c5`, `f12fc40`): «Lettura migliore disponibile» anche sul Mac, coi testi dell'iPad passati nel
   pacchetto comune (ScaboChain, `CureOffer`). Il segno sta nella riga del libro, la voce nel suo menu; le riletture girano in sottofondo, una alla
   volta, e la lettura di prima si può riprendere. Se alla fine manca una lettura da offrire, il perché si vede anche nella Home (prima lo diceva solo
   VoiceOver), e ci resta finché quel libro non si prepara di nuovo o si toglie, o finché dalla Home se ne apre uno. Una rilettura riuscita senza
