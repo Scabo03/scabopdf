@@ -847,6 +847,22 @@ anche ai tester esterni.
   ponte delle prove (`GuideTestBridge`, solo nelle build di sviluppo). E un pulsante già scelto si dice con «Selezionato» davanti al nome.
 - **Lasciato com'era, visto facendo le prove**: scegliendo «Parallele» dalla barra con VoiceOver, i due libri si allineano a quello che il cursore
   tocca per primo; lo strofinamento passa prima dal testo di destra, quindi è il libro di sinistra a spostarsi. È così da sempre, ed è scritto nel codice.
+- **Revisioni**: tre passate, il massimo del giro. La prima diciotto rilievi; la seconda ha trovato un difetto introdotto dalle cure della prima (il
+  numero di nota dopo una parola spezzata); la terza un caso piccolo dello stesso genere e un esito vecchio che restava nella Home del Mac. Tutto
+  curato o scritto nella sezione 4.
+- **Due trappole delle reti.** Le prove d'unità dell'app si fanno prima di una revisione, non solo nelle reti finali: il difetto della metà collegata
+  (`2fc55f8`) è passato sotto la seconda revisione, che guardava lo split, e l'hanno detto solo loro. E una suite fermata a metà di una prova con
+  VoiceOver vero lo lascia acceso nel simulatore: la corsa dopo ha dato 25 prove rosse che non erano dell'app. Prima di una suite si guarda che
+  VoiceOver sia spento.
+- **La linea di base delle letture è nuova**: `mn1223_4099eb6_1`, con la cura 79, al posto di `mn1223_7742275_pulita`. Rifatto anche il riferimento
+  delle letture dell'app del Mac (`rete_vista_mac.sh --congela-app`): prima cambiavano solo i cinque volumi della cura, senza lettere perse.
+- **Reti.** Sul codice `4099eb6`, uguale a quello finale tranne che nella vista di lettura di iPhone e iPad: generazioni sui due sistemi (47 volumi
+  su 52 identici alla linea di base, gli altri cinque sono la cura; 52 su 52 a posto nel letto contro l'estratto; 111 figure e tabelle su 111);
+  annotazioni (52 su 52 sui due sistemi); cure mirate; prove dei pacchetti; interfaccia del Mac (25 passate, 12 saltate); banco delle scansioni
+  (230 su 234 identiche, le altre quattro dette sopra). Sul codice finale `4be1c62`: parlato con la vista (192 su 192 al byte); vista del Mac (55 su
+  55); confronto iPad-Mac (192 su 192); `validate.sh` (1.905 prove, 61 saltate); suite dell'app su iPad 26.5 (486 passate), iPhone 27 (505) e iPad 27
+  (510), le ultime due con VoiceOver vero. Saltate, perché il giro non le tocca: le finestre vere del Mac e il guasto di prova dello
+  schema dei passi.
 
 ### Le voci chiuse della coda e delle domande (dal 19 al 23 dicembre 2026)
 
