@@ -1,21 +1,27 @@
-Quattordicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Quindicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, ma la libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
-Che cosa c'è di nuovo
-Una versione di sole correzioni.
-- In pochi libri alcune note non si sentivano mai: al loro posto si sentiva un'altra riga della stessa pagina, di solito per la seconda volta. Ora si leggono, nei libri che importi da questa versione in poi. Un libro che hai già il Mac lo riapre com'era: per rileggerlo, toglilo dalla libreria e importalo di nuovo (il punto di lettura riparte dall'inizio).
-- In «Modelli e officina» gli strumenti di Apple dicono subito se ci sono. Prima risultavano «non disponibile su questo Mac» finché non premevi «Verifica se è disponibile».
+Che cosa c'è di nuovo in questa versione
+- Le note. Nei codici, e in qualche altro libro, tante note si leggevano sotto l'articolo sbagliato, o staccate dal loro seguito: ora sono al loro posto. Alcuni numeri che perdevano una cifra si leggono interi.
+- «Lettura migliore disponibile» anche sul Mac. Quando l'app ha imparato a leggere meglio un libro che hai già, lo dice la sua riga nella finestra principale. Dal menu del libro (clic destro, o VO-Maiuscole-M) scegli «Lettura migliore disponibile…»: ti spiega che cosa cambia. Se premi «Prepara», il Mac rilegge il libro mentre continui a usare l'app, e ti avvisa quando ha finito. La lettura nuova la usi solo se accetti, e puoi tornare a quella di prima. Per le scansioni resta «Prepara una lettura migliore…».
 
-Che cosa non cambia
-- VoiceOver nei libri e nelle finestre: stesse parole e stesso ordine, tranne quelle note e gli strumenti di Apple.
-- Le Impostazioni e la guida con la voce.
-- I temi, le atmosfere e le decorazioni, e le impostazioni del Mac contano sempre: Aumenta contrasto, Riduci trasparenza, Riduci movimento.
+Se avevi la seconda versione, la prima per i tester esterni, trovi anche
+- L'aspetto nuovo, con tre atmosfere: Elettrico, blu e con piccoli fulmini; Ambra, oro e arancio; Acido, verde e lime. Si scelgono nelle Impostazioni (Comando virgola), nella parte «Aspetto», insieme ai temi. Nel testo dei libri non ci sono decorazioni, e VoiceOver non le incontra.
+- La guida con la voce, nel menu Aiuto: ti accompagna passo per passo.
+- Le Impostazioni, con spiegazioni brevi per ogni scelta.
+- Le scansioni si leggono meglio, soprattutto i libri a due colonne, e l'app annuncia più tabelle.
+- Alcune note che non si sentivano mai ora si leggono.
 
-Che cosa manca ancora
-Nei libri ogni elemento si vede su una riga sola: se è lungo la fine è tagliata, e con «Testo grande» si taglia prima; VoiceOver lo legge sempre intero. Andrà a capo in un giro dedicato. Non ci sono ancora: la ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
+Che cosa provare
+1. Se un tuo libro dice «lettura migliore disponibile», preparala e dicci com'è andata.
+2. L'aspetto: prova le tre atmosfere. Qualcosa ti abbaglia o ti distrae? «Discrete» e «Nessuna», in «Decorazioni», riducono i segni.
+3. La lettura: apri un libro con molte note. Se una manca o è nel posto sbagliato, dicci a che pagina.
+4. Due libri insieme: ognuno ha la sua finestra. Mettile una accanto all'altra e passa dall'una all'altra.
+5. La guida, dall'inizio alla fine.
 
-Da provare per primo
-Con VoiceOver: apri «Modelli e officina» e ascolta le voci degli strumenti di Apple. Lo stato deve essere quello vero, senza premere niente. Poi apri un libro con molte note: se una non si sente, o se senti due volte la stessa riga, dicci a che pagina.
+Limiti che conosciamo
+- Nei libri ogni paragrafo si vede su una riga sola: se è lungo, la fine è tagliata, e col tema «Testo grande, contrasto massimo» si taglia prima. Andrà a capo con un prossimo aggiornamento. Intanto allarga la finestra o scegli un altro tema; VoiceOver legge sempre tutto.
+- Non ci sono ancora la ricerca, i segnalibri, la Consultazione Rapida e la Dottrina Inline.
+- Nelle scansioni qualche titolo, richiamo o tabella può non essere riconosciuto, e qualche nota si legge in mezzo al testo.
 
-La diagnostica, per le prove
-1. Comando virgola apre le Impostazioni. In fondo, sotto «Per chi sviluppa ScaboPDF», c'è «Mostra la diagnostica nel menu Finestra»: va accesa.
-2. Nel menu Finestra compare «Diagnostica…». Lì «Tieni il diario» accende il diario: annota solo codici e numeri, mai il testo dei libri, e resta su questo Mac. «Esporta il diario…» lo salva in un file, da mandare a chi sviluppa ScaboPDF.
+Come scriverci
+Da TestFlight, con «Invia feedback». Bastano poche parole: che cosa stavi facendo, che cosa ti aspettavi e che cosa è successo. Se ti chiediamo la diagnostica: nelle Impostazioni, in fondo, accendi «Mostra la diagnostica nel menu Finestra»; poi nel menu Finestra scegli «Diagnostica…», accendi «Tieni il diario» e alla fine premi «Esporta il diario…». Annota solo codici e numeri, mai il testo dei libri.

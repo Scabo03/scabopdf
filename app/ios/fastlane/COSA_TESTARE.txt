@@ -1,23 +1,25 @@
-Build 78 — manutenzione
+Build 79 — l'aspetto nuovo, e tante correzioni
 
-Una build di sole correzioni, senza funzioni nuove. Quasi tutte riguardano chi legge con VoiceOver.
+Se hai provato la build 73, da allora è cambiato soprattutto l'aspetto. I comandi per leggere sono dove li avevi lasciati, e con VoiceOver si chiamano come prima.
 
-Che cosa cambia
-- Sotto l'icona ora c'è scritto «ScaboPDF», e non più «ScaboApp». È la stessa app: libri, segnalibri e impostazioni restano dove sono.
-- Con VoiceOver, due libri affiancati si aprono ognuno al punto dove l'avevi lasciato. Prima partivano dall'inizio, e il tuo punto si perdeva.
-- Con VoiceOver, se giri lo schermo mentre leggi, il cursore resta sul paragrafo dov'era.
-- Con due libri in «Collegate», quando passi dall'uno all'altro quello che lasci resta fermo.
-- Con VoiceOver, dopo una ricerca nel libro, ogni paragrafo trovato dice «risultato» col suo numero. Prima qualcuno lo saltava.
-- In pochi libri alcune note non si sentivano mai: al loro posto si sentiva un'altra riga della stessa pagina, di solito per la seconda volta. Ora si leggono. Per i libri che hai già, l'app ti propone «Lettura migliore disponibile»: la lettura nuova arriva quando accetti. Se il tuo libro non aveva quel difetto, resta uguale. Segnalibri e sottolineature restano al loro posto.
+Che cosa è cambiato dalla 73
+- L'aspetto. Ci sono tre atmosfere: Elettrico, blu e con piccoli fulmini; Ambra, oro e arancio; Acido, verde e lime. Le decorazioni sono nella schermata iniziale e, più leggere, nelle altre. Nel testo dei libri non ce ne sono, e VoiceOver non le incontra. I pulsanti hanno un fondo colorato, per trovarli prima.
+- Le Impostazioni. Ci sono le voci «Atmosfera», «Decorazioni», «Pulsanti» e «Luminosità del testo». Ogni scelta spiega in poche parole a che cosa serve.
+- Il punto di lettura. Se scorri col dito, giri lo schermo o lasci l'app e torni, ti ritrovi dov'eri, anche con due libri affiancati e anche con VoiceOver.
+- Le note. Alcune non si leggevano mai, e nei codici tante finivano sotto l'articolo sbagliato: ora sono al loro posto. Alcuni numeri che perdevano una cifra si leggono interi. Per i libri che hai già, l'app propone «Lettura migliore disponibile» quando può servire: la lettura nuova arriva solo se accetti. Segnalibri e sottolineature restano; se il testo di un punto è cambiato, l'app lo segna «da ricollocare».
+- Sotto l'icona ora c'è scritto «ScaboPDF».
 
-Che cosa non cambia
-Tutto il resto. Le parole di VoiceOver, l'ordine e i comandi sono quelli della build 77, e così i temi, le atmosfere e la guida.
+Che cosa provare
+1. L'aspetto. Apri le Impostazioni e prova le tre atmosfere. I pulsanti si trovano bene? Qualcosa ti abbaglia o ti distrae? Per avere meno segni scegli «Discrete» o «Nessuna» in «Decorazioni».
+2. Le Impostazioni. Leggi o ascolta le spiegazioni. Ce n'è una poco chiara?
+3. La lettura. Apri un libro tuo, vai avanti, gira lo schermo, esci e torna: devi ritrovarti nello stesso punto. Se una nota è nel posto sbagliato o manca, dicci a che pagina.
+4. I libri affiancati, sull'iPad. Nella schermata iniziale tocca «Affianca due documenti». Prova «Collegate» e «Parallele»: quando vai avanti in un libro, l'altro ti segue; con «Collegate» si muove quando cambi pagina o titolo. Se passi all'altro libro senza muoverti, quello che lasci deve restare fermo.
+5. La guida con la voce. È in fondo alle Impostazioni: «Apri la guida di ScaboPDF». Ti accompagna passo per passo, con e senza VoiceOver. Dicci dove ti sei perso.
 
-Da provare
-- Con VoiceOver: apri un libro, vai avanti di qualche pagina, poi aprine due affiancati. Devi ritrovarti al tuo punto in tutti e due.
-- Con VoiceOver: a metà di un libro gira lo schermo due o tre volte. Il cursore deve restare sullo stesso paragrafo.
-- Con VoiceOver: cerca una parola frequente in un libro e scorri in avanti dal primo risultato. Ogni paragrafo trovato deve dire il suo numero.
+Limiti che conosciamo
+- Un paragrafo più alto dello schermo, con VoiceOver. Se vai avanti e subito dopo torni indietro, il cursore può fermarsi lì. Per sbloccarlo fai un passo avanti e poi due indietro.
+- Il tema «Testo grande, contrasto massimo» non ingrandisce ancora il testo dei libri. Per ora ingrandiscilo mentre leggi, col pulsante «Testo più grande».
+- All'avvio l'app apre sempre la schermata iniziale. Il tuo libro è fra i recenti, e si riapre dov'eri.
 
-Limiti noti
-- Se fai «indietro» subito dopo «avanti» su un paragrafo più alto dello schermo, VoiceOver può fermarsi lì: un passo avanti e poi due indietro lo sbloccano.
-- All'avvio l'app parte sempre dalla schermata iniziale: il libro che stavi leggendo si riapre al suo punto quando lo scegli.
+Come scriverci
+Da TestFlight, con «Invia feedback beta». Bastano poche parole: che cosa stavi facendo, che cosa ti aspettavi e che cosa è successo.
