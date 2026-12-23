@@ -8,8 +8,8 @@ chiede o lo conferma, ogni volta (`CLAUDE.md`, «Commit & push workflow»).
 
 **Stato delle build** (da aggiornare a ogni caricamento, insieme alla riga di stato del CARRYOVER):
 **iPad** — ultima build **79** (2026-12-23, commit `275d784`; tester interni ed esterni), prossima **80**; revisione beta approvata (campo,
-2026-12-23 alle 21:33: invio APPROVED, stato esterno BETA_APPROVED). **Mac** — ultima build **15** (2026-12-23, commit `275d784`; tester interni,
-e mandata agli esterni), prossima **16**; alla stessa ora in attesa della revisione beta (WAITING_FOR_BETA_REVIEW). Tutte e due VALID ai tester
+2026-12-23 alle 21:33: invio APPROVED, stato esterno BETA_APPROVED). **Mac** — ultima build **15** (2026-12-23, commit `275d784`; tester interni
+ed esterni), prossima **16**; revisione beta approvata (campo, 2026-12-23 alle 21:38: APPROVED, BETA_APPROVED). Tutte e due VALID ai tester
 interni (IN_BETA_TESTING; il gruppo interno riceve tutte le build); scadono dopo novanta giorni, verso il 23 marzo 2027 (dedotto). Nel gruppo
 esterno «ScaboPDF Prova esterna» ci sono anche la 73 dell'iPad (2026-12-20, commit `93e012e`; scade verso il 20 marzo 2027, dedotto) e la 2 del
 Mac (2026-11-18, commit `d4d4d60`; scade il 16 febbraio 2027). Quel gruppo oggi non ha tester, e il suo link pubblico è acceso (campo): come una
@@ -1050,8 +1050,8 @@ usa «Esporta il diario…» e lo salva nella cartella Download, che è libera.
   registro della corsia, nel laboratorio); «Cosa testare» impostato e build distribuita ai tester interni dalla corsia stessa alle 21:22 (exit 0).
   Verifica con la chiave API filtrata per piattaforma: build 15 MAC_OS 1.0, VALID, tester interni IN_BETA_TESTING, «Cosa testare» (it) identico al
   file (2.965 caratteri); ultima build dell'iPad invariata (79). **Prova esterna**: build aggiunta al gruppo esterno e mandata alla revisione beta,
-  WAITING_FOR_BETA_REVIEW alle 21:33; avviso automatico ai tester acceso (`asc_distribuisci_esterni.rb MAC_OS:15 automatico`), così si distribuisce
-  da sé quando Apple la approva. Reti: come per la build 79 dell'iPad.
+  WAITING_FOR_BETA_REVIEW alle 21:33; avviso automatico ai tester acceso intanto (`asc_distribuisci_esterni.rb MAC_OS:15 automatico`); APPROVED e
+  BETA_APPROVED alla lettura delle 21:38. Reti: come per la build 79 dell'iPad.
 - **Build 14 del Mac (versione 1.0) — 2026-12-23, commit `9d5539e` di main** (giro «manutenzione: i sei difetti e il nome»: le note che non si
   leggevano mai, gli strumenti di Apple in «Modelli e officina»; decisione 53 in LAYER2 § 12.16; `docs/CARRYOVER.md` 3.10, sezione 8). Note
   committate prima della corsia (`fastlane mac note_tester` exit 0). Firma di prova del pacchetto prima della corsia: nessuna finestra del

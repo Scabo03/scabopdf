@@ -9,7 +9,7 @@ Pipeline e app per iPad, iPhone e Mac per leggere PDF giuridici complessi con Vo
   TestFlight: last build 79 (internal and external testers), next 80.
 - **ScaboPDF for Mac** — in the same App Store record (`app/macos/ScaboMac`): the same processing chain as the iPad, a native
   reading view, and the «Modelli e officina» window with local models for scanned pages. On TestFlight: last build 15 (internal
-  testers; sent to beta review for the external ones on 23 December), next 16.
+  and external testers), next 16.
 - **Minimum system** — iOS and iPadOS 26, macOS 26.
 - **Layer 1** (`pipeline/`, Python) — 13 PDF corpus plugins and three backends (PDF-native, Akoma Ntoso XML, EPUB IPZS) emitting
   the schema 0.7.0 contract. Largely dormant since May 2026: the apps read the PDFs on device with the Swift processing chain.

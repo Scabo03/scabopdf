@@ -26,12 +26,11 @@
   interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build); **anche agli esterni**, gruppo «ScaboPDF Prova
   esterna» (decisione 54): revisione beta approvata subito, BETA_APPROVED. Scade verso il 23 marzo 2027 (novanta giorni, dedotto).
 - **Mac** (ScaboPDF per Mac, stesso record): ultima build **15** (main `275d784`, 23 dicembre 2026), prossima **16**; VALID, tester interni
-  IN_BETA_TESTING; mandata agli esterni, stesso gruppo: alle 21:33 del 23 dicembre in attesa della revisione beta di Apple
-  (WAITING_FOR_BETA_REVIEW). Scade verso il 23 marzo 2027 (dedotto). Finché non è approvata, agli esterni c'è la build **2**, che scade il 16
-  febbraio 2027.
+  IN_BETA_TESTING; **anche agli esterni**, stesso gruppo: revisione beta approvata il 23 dicembre fra le 21:33 e le 21:38 (campo), BETA_APPROVED.
+  Scade verso il 23 marzo 2027 (dedotto). Prima agli esterni c'era la build **2**, che scade il 16 febbraio 2027.
 - **Il gruppo esterno oggi non ha tester** (campo, 23 dicembre alle 21:33), e il suo link pubblico è acceso. Le corsie caricano con l'avviso automatico
-  ai tester spento, e allora una build approvata va anche distribuita a mano: per la 79 si è fatto, per la 15 si è acceso l'avviso, che la
-  distribuisce appena Apple la approva (`docs/RELEASE_TESTFLIGHT.md`, «La prova esterna»). Per la 73 quel passo non si era fatto.
+  ai tester spento, e allora una build approvata va anche distribuita a mano: per la 79 si è fatto; per la 15 si è acceso l'avviso mentre era in
+  revisione (`docs/RELEASE_TESTFLIGHT.md`, «La prova esterna»). Per la 73 quel passo non si era fatto.
 - **Sistema minimo 26** per iPhone, iPad e Mac (decisione 43); Xcode 27.3 (27C47, installato il 18 dicembre; il primo avvio chiede la
   password dell'amministratore, che dà il maintainer) sul Mac di sviluppo.
 - **Il codice.** App dell'iPad `app/ios/ScaboApp`; pacchetti ScaboCore (modello, lettura, plugin, parlato, e dal 20 dicembre le tavolozze
@@ -868,8 +867,8 @@ anche ai tester esterni.
   schema dei passi.
 - **Build** (main `275d784`, tester interni ed esterni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 79** caricata alle 21:10 del 23 dicembre, data ai tester
   interni alle 21:13, VALID, ultima del Mac invariata (14); **Mac 15** validata alle 21:16, caricata alle 21:19, data ai tester interni alle 21:22,
-  VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (79). **Agli esterni**: la 79 approvata subito dalla revisione beta di Apple e
-  distribuita; la 15 in attesa della revisione alle 21:33, e si distribuisce da sé quando è approvata. Il gruppo esterno non ha ancora tester.
+  VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (79). **Agli esterni**: la revisione beta di Apple ha approvato la 79
+  subito e la 15 fra le 21:33 e le 21:38. Il gruppo esterno non ha ancora tester.
 
 ### Le voci chiuse della coda e delle domande (dal 19 al 23 dicembre 2026)
 
