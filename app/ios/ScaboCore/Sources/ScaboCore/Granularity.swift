@@ -253,18 +253,28 @@ func brokenWordTailCompletion(_ seg: ContentSegment, after open: String = "") ->
     let completion = ns.substring(to: m.range.location)
         .trimmingCharacters(in: .whitespacesAndNewlines)
     if completion.isEmpty { return nil }
-    let mayBeText = completion.contains(where: \.isNumber) || completion.last == "," || endsWithNumberedWord(open.dropLast() + completion)
+    // Dopo una parola intera il numero è del testo solo se ne è staccato («comma 3»): attaccato o fra parentesi è un richiamo («legge14»).
+    let number = ns.substring(from: m.range.location)
+    let detached = number.first?.isWhitespace == true && !number.contains { "([".contains($0) }
+    let mayBeText = completion.contains(where: \.isNumber) || completion.last == ","
+        || (endsWithNumberedWord(open.dropLast() + completion) && (detached || completion.last?.isLetter == false))
     return mayBeText ? t : completion
 }
 
+/// Le sigle che finiscono come un'abbreviazione che aspetta un numero, e non lo sono: codici, società in nome collettivo, prima e dopo Cristo.
+private let ACRONYM_BEFORE_CALL =
+    "(?<!\\p{L})(c\\.\\s?c|c\\.\\s?p(\\.\\s?[cp])?|s\\.\\s?n\\.\\s?c|[ad]\\.\\s?c)\\.$"
+
 /// Vero se `s` finisce con una parola a cui segue un numero del testo («art.», «comma», «articolo», «§»). Solo per la coda di una parola
-/// spezzata: `NOTE_CONT_NUMBER_ABBR` decide anche quali note continuano. L'ultima lettera di una sigla («c.c.», «c.p.», «a.C.») non lo è.
+/// spezzata: `NOTE_CONT_NUMBER_ABBR` decide anche quali note continuano.
 private func endsWithNumberedWord(_ s: String) -> Bool {
     if s.last == "§" { return true }
+    if s.range(of: ACRONYM_BEFORE_CALL, options: [.regularExpression, .caseInsensitive]) != nil { return false }
     let bare = s.last == "." ? s.dropLast() : s[...]
     let word = String(bare.reversed().prefix { $0.isLetter }.reversed()).lowercased()
-    if word.count == 1, bare.dropLast().last == "." { return false }
-    let abbreviations: Set = ["c", "co", "tit", "fasc"], words: Set = ["comma", "commi", "articolo", "articoli", "legge", "nota", "note"]
+    let abbreviations: Set = ["c", "co", "tit", "fasc"]
+    let words: Set = ["comma", "commi", "articolo", "articoli", "legge", "nota", "note", "paragrafo", "paragrafi", "capitolo", "capitoli",
+                      "tabella", "anno"]
     return s.last == "." ? abbreviations.contains(word) || endsWithNumberAbbreviation(s) : words.contains(word)
 }
 

@@ -169,12 +169,18 @@ final class GranularityBrokenWordTailTests: XCTestCase {
         XCTAssertFalse(out.contains { $0.role == NOTE })
     }
 
-    /// Che cosa c'è prima del numero si decide sulla parola intera, e l'ultima lettera di una sigla non è un'abbreviazione (23 dicembre 2026).
+    /// Che cosa c'è prima del numero si decide sulla parola intera; una sigla come «c.c.» non è un'abbreviazione che aspetta un numero, e a una
+    /// parola intera («legge», «comma») il numero attaccato o fra parentesi è un richiamo (23 dicembre 2026).
     func test_completion_theWordBeforeTheNumberIsTheWholeOne() {
         for (open, tail, attesa) in [("lo dice il pubbli-", "co.14", "co."), ("il mulino stori-", "co. 14", "co."),
                                      ("secondo la disposi-", "zione del c.c.14", "zione del c.c."), ("per la viola-", "zione del c.p.14", "zione del c.p."),
+                                     ("secondo la disposi-", "zione del c. p. c.14", "zione del c. p. c."), ("nel se-", "colo a. C.14", "colo a. C."),
                                      ("la socie-", "tà s.n.c.14", "tà s.n.c."), ("nel secolo secon-", "do a.C.14", "do a.C."),
-                                     ("è ciò che de-", "nota14", "nota"),
+                                     ("è ciò che de-", "nota14", "nota"), ("come dispone la leg-", "ge14", "ge"), ("il quarto com-", "ma14", "ma"),
+                                     ("la regola è già no-", "ta (14)", "ta"), ("secondo la disposi-", "zione della legge14", "zione della legge"),
+                                     ("secondo la disposi-", "zione della l.n. 241", "zione della l.n. 241"), ("la rego-", "la dell'art.12", "la dell'art.12"),
+                                     ("secondo l'opi-", "nione, cit.p.31", "nione, cit.p.31"), ("come vuole la leg-", "ge n. 241", "ge n. 241"),
+                                     ("si veda al para-", "grafo 5", "grafo 5"), ("si veda al para-", "grafo5", "grafo"),
                                      ("come vuole l'arti-", "colo 12", "colo 12"), ("e il quarto com-", "ma 3", "ma 3"),
                                      ("secondo la rego-", "la dell'art. 12", "la dell'art. 12"), ("la rego-", "la (art. 12", "la (art. 12")] {
             XCTAssertEqual(wordTailFragmentInHeld([seg(NOTE, tail, "n")], openRunLast: open)?.completion, attesa, "\(open) \(tail)")
