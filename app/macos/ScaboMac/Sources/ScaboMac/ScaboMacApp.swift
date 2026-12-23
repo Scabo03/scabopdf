@@ -14,6 +14,7 @@
 //  Argomenti di lancio per le prove (nessuno cambia ciò che l'app fa per l'utente):
 //    --libreria-di-prova      una libreria a parte, svuotata all'avvio (i test non toccano la libreria vera)
 //    --libreria-di-prova-continua  la stessa libreria a parte, senza svuotarla (prove su due lanci)
+//    --libri-letti-dalla-build <n>  con quest'ultima: i suoi libri risultano letti da quella build del Mac (l'offerta delle cure, decisione 54)
 //    --libro-di-prova         scrive il PDF sintetico (ScaboMacLettura `LibroSintetico`) e lo importa col percorso vero
 //    --scansione-di-prova     scrive la scansione del libro sintetico (solo immagini) e la importa: la schermata della scansione
 //    --scansione-ruotata-di-prova  la stessa scansione salvata in orizzontale con /Rotate 270, come molti scanner (giro globale
@@ -249,6 +250,10 @@ final class ScaboMacApp: NSObject, NSApplicationDelegate, ComandiApp, NSMenuItem
 
     /// La seconda metà dell'avvio: la Home sullo schermo, i file in arrivo, l'ultimo libro, la guida.
     @MainActor private func apriLaHome(_ service: LibraryService) {
+        if argomenti.contains("--libreria-di-prova-continua"), let build = argomento("--libri-letti-dalla-build") {
+            for d in libreria.libri() { service.store.recordProcessed(id: d.id, systemVersion: SystemGeneration.current, appBuild: build) }
+            libreria.avvisa()
+        }
         home.showWindow(nil)
         home.window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)

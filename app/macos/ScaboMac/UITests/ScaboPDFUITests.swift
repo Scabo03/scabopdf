@@ -880,6 +880,51 @@ final class ScaboPDFUITests: XCTestCase {
         scrivi("lettura_migliore_libro_di_prova", ["offerta_arrivata": arrivata])
     }
 
+    /// LE CURE A UN LIBRO GIÀ IMPORTATO (LAYER2 § 12.16, decisione 54, 23 dicembre 2026). Un libro letto dalla build 13 ha il segno nella riga; la
+    /// voce del menu apre il foglio che dice cosa cambia, con l'audit; Esc non cambia niente; «Prepara» lo rilegge. Il libro di prova non cambia:
+    /// resta com'è, e il segno sparisce. (Quando cambia: `ScansioniEOffertaTests`, e i volumi veri nel laboratorio.)
+    func test_curaAUnLibroGiaImportato_segno_foglio_eRilettura() throws {
+        let segno = "lettura migliore disponibile"
+        let prima = app(["--libreria-di-prova", "--libro-di-prova"])
+        prima.launch()
+        XCTAssertTrue(prima.windows["lettura.finestra"].waitForExistence(timeout: 60), "il libro di prova si apre")
+        prima.typeKey("0", modifierFlags: .command)
+        func riga(_ a: XCUIApplication) -> XCUIElement {
+            a.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "home.libro.")).firstMatch
+        }
+        XCTAssertTrue(riga(prima).waitForExistence(timeout: 20))
+        XCTAssertFalse((riga(prima).value as? String ?? segno).contains(segno), "appena importato ha già tutte le cure")
+        prima.terminate()
+
+        let app = app(["--libreria-di-prova-continua", "--libri-letti-dalla-build", "13"])
+        app.launch()
+        defer { app.terminate() }
+        app.typeKey("0", modifierFlags: .command)
+        XCTAssertTrue(riga(app).waitForExistence(timeout: 20))
+        XCTAssertTrue((riga(app).value as? String ?? "").contains(segno), "la riga lo dice: \(riga(app).value ?? "")")
+        let foglio = app.descendants(matching: .any)["rilettura.finestra"]
+        func apri() {
+            riga(app).rightClick()
+            let voce = app.menuItems["Lettura migliore disponibile…"]
+            XCTAssertTrue(voce.waitForExistence(timeout: 5) && voce.isEnabled)
+            voce.click()
+            XCTAssertTrue(foglio.waitForExistence(timeout: 10), "il foglio che dice cosa cambia")
+        }
+        apri()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "value BEGINSWITH %@ OR label BEGINSWITH %@", "Cosa cambia.", "Cosa cambia."))
+            .firstMatch.exists)
+        try audit(app, "rilettura", conFoglio: true)
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(foglio.waitForNonExistence(timeout: 10), "Esc vale «Non ora»")
+        XCTAssertTrue((riga(app).value as? String ?? "").contains(segno), "niente è cambiato")
+        apri()
+        app.buttons["Prepara"].click()
+        XCTAssertTrue(foglio.waitForNonExistence(timeout: 10))
+        expectation(for: NSPredicate(format: "NOT (value CONTAINS %@) AND NOT (value CONTAINS %@)", "in preparazione", segno), evaluatedWith: riga(app))
+        waitForExpectations(timeout: 120)
+        XCTAssertFalse(app.buttons["home.apriOra"].exists, "la lettura è uguale: niente da aprire")
+    }
+
     func test_misuraDaFuori_volumeVero() throws {
         let env = ProcessInfo.processInfo.environment
         guard let libro = env["SCABOMAC_LIBRO"], let descr = env["SCABOMAC_DESCRIZIONE"] else {
