@@ -16,6 +16,14 @@
 //      ritrovano con sicurezza restano «da ricollocare».
 //  Le parole sono quelle dell'iPad (ScaboApp `ReadingFromMac`, `ReprocessOffer`), dette per il Mac.
 //
+//  LE CURE AI LIBRI GIÀ IMPORTATI (giro «correzioni, residui e pulizia», 2026-12-23; LAYER2 § 12.16, decisione 54). Come sull'iPad,
+//  un libro letto prima di una cura che può cambiarlo ha nella riga «lettura migliore disponibile» (`LibreriaMac.motivoRilettura`, la
+//  politica condivisa `CureOffer`). La voce «Lettura migliore disponibile…» allora dice cosa cambia e propone di prepararla: il Mac
+//  rilegge il libro in sottofondo, e da lì in poi tutto è come per la lettura dei modelli (confronto, annuncio, due gesti, la lettura
+//  di prima che resta). Il libro si rilegge COM'ERA STATO LETTO: senza modelli chi era senza modelli (resta un libro di questo
+//  Mac, che segue la granularità delle Impostazioni), coi modelli chi li aveva. Le scansioni non ricevono l'offerta: rileggerle può
+//  durare molto e dipende dal lettore scelto; per loro resta «Prepara una lettura migliore…».
+//
 
 import AppKit
 import Foundation
@@ -30,9 +38,28 @@ public struct LetturaMiglioreInAttesa: Codable {
     public var lettura: PackagedReading
     /// Se la lettura è stata preparata con un lettore delle scansioni: da dove viene il testo (va nella riga quando si usa).
     public var provenienza: ProvenienzaScansione?
+    /// Con che cosa è stata preparata. `nil`: preparata da una build che non lo scriveva ancora (fino alla 14).
+    public var etichetta: EtichettaLettura?
 
-    public init(creata: Date, righe: [String], lettura: PackagedReading, provenienza: ProvenienzaScansione? = nil) {
-        self.creata = creata; self.righe = righe; self.lettura = lettura; self.provenienza = provenienza
+    public init(creata: Date, righe: [String], lettura: PackagedReading, provenienza: ProvenienzaScansione? = nil,
+                etichetta: EtichettaLettura? = nil) {
+        self.creata = creata; self.righe = righe; self.lettura = lettura; self.provenienza = provenienza; self.etichetta = etichetta
+    }
+}
+
+/// Con che cosa è stata preparata una lettura: va sul libro quando la si usa, che può essere giorni dopo e con un'altra build.
+public struct EtichettaLettura: Codable, Equatable {
+    public var sistema: String
+    public var build: String?
+    public var livelloCure: Int
+    /// Vero se è la lettura dell'importazione rifatta adesso, senza i modelli dell'officina.
+    public var senzaModelli: Bool
+    /// Perché il riconoscimento di tabelle e figure è saltato, se è da riprovare.
+    public var risorseSaltate: String?
+
+    public static func adesso(senzaModelli: Bool, risorseSaltate: String? = nil) -> EtichettaLettura {
+        EtichettaLettura(sistema: SystemGeneration.current, build: SystemGeneration.appBuild, livelloCure: ProcessingChain.cureLevel,
+                         senzaModelli: senzaModelli, risorseSaltate: risorseSaltate)
     }
 }
 
@@ -133,10 +160,17 @@ public enum ParoleLetturaMigliore {
     }
     public static let apriOra = "Apri ora"
     public static func titoloOfferta(_ titolo: String) -> String { "Lettura migliore disponibile per «\(titolo)»" }
-    public static func cosaArriva(_ titolo: String, data: Date, righe: [String]) -> String {
+    /// La voce «Lettura migliore disponibile…» di un libro letto prima di una cura: cosa cambia e quanto ci vuole, con le parole
+    /// dell'iPad (`CureOffer`), e che cosa fa il Mac se si dice di sì.
+    public static func cosaCambia(_ d: ArchivedDocument, motivo: ReprocessingReason) -> String {
+        "Cosa cambia. " + CureOffer.whatChanges(CureOffer.asOnTheIPad(d), reason: motivo, currentAppBuild: CureOffer.currentBuildOnTheMac)
+            + "\n\nQuanto tempo serve. " + CureOffer.howLong(d) + " Il Mac prepara la lettura nuova mentre continui a usare l'app, e te lo "
+            + "dice quando è pronta. Se è uguale a quella di adesso, il libro resta com'è."
+    }
+    public static func cosaArriva(_ titolo: String, data: Date, righe: [String], senzaModelli: Bool = false) -> String {
         let f = DateFormatter(); f.locale = Locale(identifier: "it_IT"); f.dateStyle = .long; f.timeStyle = .short
-        var t = "Cosa arriva. È pronta la lettura migliore di «\(titolo)», preparata il \(f.string(from: data)) qui sul Mac con l'aiuto "
-            + "dei modelli."
+        var t = "Cosa arriva. È pronta la lettura migliore di «\(titolo)», preparata il \(f.string(from: data)) qui sul Mac"
+            + (senzaModelli ? ", con quello che l'app ha imparato da quando il libro era stato letto." : " con l'aiuto dei modelli.")
         if !righe.isEmpty { t += " In questo libro: " + righe.joined(separator: "; ") + "." }
         t += " Il testo viene dallo stesso file del libro."
         return t
@@ -217,7 +251,13 @@ public final class OffertaMac {
     /// Solo prove: le scelte dei fogli, invece delle finestre (id del foglio → indice del pulsante).
     public var scelteDiProva: ((String) -> Int)?
 
-    public init(libreria: LibreriaMac) { self.libreria = libreria }
+    /// Le riletture senza modelli in corso, un processore per libro (tenerlo vivo e poterlo fermare).
+    private var riletture: [String: DocumentProcessing] = [:]
+
+    public init(libreria: LibreriaMac) {
+        self.libreria = libreria
+        libreria.quandoElimina.append { [weak self] id in self?.riletture[id]?.cancel() }
+    }
 
     private var service: LibraryService { libreria.service }
 
@@ -281,9 +321,73 @@ public final class OffertaMac {
             self.libreria.inPreparazione.remove(d.id)
             switch esito {
             case .success(let pronta): self.arriva(pronta.lettura, righe: pronta.righe, per: d.id, provenienza: pronta.provenienza)
-            case .failure(let e): self.annuncia(ParoleLetturaMigliore.nonRiuscita(d.title, e.localizedDescription)); self.libreria.avvisa()
+            case .failure(let e): self.nonRiuscita(d, e.localizedDescription)
             }
         }
+    }
+
+    /// Un libro letto prima di una cura (`LibreriaMac.motivoRilettura`): cosa cambia, e la proposta di preparare la lettura nuova.
+    /// Dire di sì non cambia ancora niente: la lettura pronta passa dall'offerta, coi suoi due gesti.
+    private func chiediRilettura(_ d: ArchivedDocument) {
+        guard let motivo = libreria.motivoRilettura(d), !libreria.inPreparazione.contains(d.id) else { return }
+        let a = NSAlert()
+        a.messageText = ParoleLetturaMigliore.titoloOfferta(d.title)
+        a.informativeText = ParoleLetturaMigliore.cosaCambia(d, motivo: motivo) + "\n\n"
+            + ParoleLetturaMigliore.annotazioni(segnalibri: d.bookmarks?.count ?? 0, sottolineature: d.underlines?.count ?? 0)
+        a.addButton(withTitle: ParoleLetturaMigliore.prepara)
+        a.addButton(withTitle: ParoleLetturaMigliore.nonOra).keyEquivalent = "\u{1b}"
+        a.window.setAccessibilityIdentifier("rilettura.finestra")
+        mostra(a, id: "rilettura") { [weak self] k in
+            guard let self, k == 0 else { return }
+            self.rileggi(d)
+        }
+    }
+
+    /// Rilegge il libro com'era stato letto: coi modelli predefiniti se li aveva, se no con la stessa catena dell'importazione.
+    func rileggi(_ d: ArchivedDocument) {
+        if d.readingOrigin == ReadingOrigin.mac {
+            guard let fornitore else { return }
+            let ruoli = fornitore.ruoli(pdf: service.archivedPDFURL(forDocumentId: d.id))
+            prepara(d, scelte: Dictionary(ruoli.map { ($0.ruolo, $0.predefinito) }, uniquingKeysWith: { a, _ in a }))
+            return
+        }
+        let isAkn = d.sourceKind == "akn", large = service.isLarge(d)
+        guard !libreria.inPreparazione.contains(d.id), service.hasArchivedSource(forDocumentId: d.id, kind: d.sourceKind) else { return }
+        let granularita = PreferenzeLettura.granularita(libreria.prefs, isAkn: isAkn, large: large)
+        let processore: DocumentProcessing = isAkn ? AknDocumentProcessor() : DocumentProcessor()
+        riletture[d.id] = processore
+        libreria.inPreparazione.insert(d.id)
+        libreria.avvisa()
+        processore.process(fileURL: service.archivedSourceURL(forDocumentId: d.id, kind: d.sourceKind), sourceName: d.sourceFileName,
+                           granularityTarget: granularita, buildDoctrine: !large, onProgress: { _ in }) { [weak self] esito in
+            guard let self else { return }
+            self.riletture[d.id] = nil
+            guard case .success(let documento, let contenuto, let dottrina) = esito else {
+                self.libreria.inPreparazione.remove(d.id)
+                if case .failure(let motivo) = esito { self.nonRiuscita(d, motivo) } else { self.libreria.avvisa() }
+                return
+            }
+            let saltate = (processore as? DocumentProcessor)?.visualResourcesMissingReason
+            // La mappa delle pagine e l'albero fuori dal filo principale, come alla riapertura (`completeReprocessedOpening`).
+            LibraryService.heavyWorkQueue.async {
+                let lettura = PackagedReading(
+                    content: contenuto,
+                    pageMap: ReadingAssembly.buildPageMap(documento, content: contenuto, doctrineContent: dottrina),
+                    doctrineContent: large ? nil : dottrina,
+                    quickConsultTree: large ? nil : ReadingAssembly.quickConsultTreeIfAvailable(documento), contentTarget: granularita)
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    self.libreria.inPreparazione.remove(d.id)
+                    self.arriva(lettura, righe: [], per: d.id, etichetta: .adesso(senzaModelli: true, risorseSaltate: saltate))
+                }
+            }
+        }
+    }
+
+    /// La preparazione non è riuscita: lo dice, se il libro c'è ancora.
+    private func nonRiuscita(_ d: ArchivedDocument, _ motivo: String) {
+        if service.store.document(id: d.id) != nil { annuncia(ParoleLetturaMigliore.nonRiuscita(d.title, motivo)) }
+        libreria.avvisa()
     }
 
     // MARK: Arrivo
@@ -292,7 +396,7 @@ public final class OffertaMac {
     /// nell'offerta: annuncio, «Apri ora», segno nella riga. Se non cambia nulla, lo dice e non offre niente.
     @discardableResult
     public func arriva(_ lettura: PackagedReading, righe: [String], per id: String, il data: Date = Date(),
-                       provenienza: ProvenienzaScansione? = nil) -> Bool {
+                       provenienza: ProvenienzaScansione? = nil, etichetta: EtichettaLettura = .adesso(senzaModelli: false)) -> Bool {
         guard let d = service.store.document(id: id) else { return false }
         if let n = provenienza?.pagineNonLette, !n.isEmpty {
             // Non si offre (vedi `nonOffertaPagineNonLette`); un'offerta di prima per questo libro, se c'è, resta com'era.
@@ -301,19 +405,34 @@ public final class OffertaMac {
             return false
         }
         let attuale = service.loadCache(forDocumentId: id)
-        guard cambierebbe(lettura, attuale: attuale, righe: righe) else {
+        // Una rilettura senza niente con cui confrontarla (la cache è sparita) si offre: il libro non ha altra lettura.
+        guard (attuale == nil && etichetta.senzaModelli) || cambierebbe(lettura, attuale: attuale, righe: righe) else {
             // Uguale a quella in uso: un'offerta vecchia per questo libro non vale più.
             libreria.offerte.togli(id)
+            if attuale != nil { segnaAggiornata(d, etichetta, righe: righe) }
             annuncia(attuale == nil ? ParoleLetturaMigliore.nienteDiNuovo(d.title) : ParoleLetturaMigliore.nienteDaCambiare(d.title))
             libreria.avvisa()
             return false
         }
-        guard libreria.offerte.salva(LetturaMiglioreInAttesa(creata: data, righe: righe, lettura: lettura, provenienza: provenienza),
-                                     per: id) else { return false }
+        guard libreria.offerte.salva(LetturaMiglioreInAttesa(creata: data, righe: righe, lettura: lettura, provenienza: provenienza,
+                                                             etichetta: etichetta), per: id) else { libreria.avvisa(); return false }
         libreria.avvisa()
         quandoArriva?(id)
         annuncia(ParoleLetturaMigliore.arrivata(d.title))
         return true
+    }
+
+    /// La lettura rifatta adesso è uguale a quella in uso: il libro ha già tutte le cure, e la riga smette di proporlo.
+    private func segnaAggiornata(_ d: ArchivedDocument, _ e: EtichettaLettura, righe: [String]) {
+        guard libreria.provenienze.provenienza(d.id) == nil else { return }
+        if d.readingOrigin == ReadingOrigin.mac {
+            guard !e.senzaModelli else { return }
+            service.store.recordReceivedReading(id: d.id, systemVersion: e.sistema, cureLevel: e.livelloCure, at: Date(),
+                                                visualResourcesSkipped: d.visualResourcesSkipped)
+        } else if e.senzaModelli || (righe.isEmpty && d.visualResourcesSkipped == nil) {
+            // Senza modelli, o coi modelli che non hanno trovato niente da fare: è la lettura che darebbe l'importazione di adesso.
+            service.store.recordProcessed(id: d.id, systemVersion: e.sistema, appBuild: e.build, visualResourcesSkipped: e.risorseSaltate)
+        }
     }
 
     /// Vero se i blocchi della lettura pronta (quelli che VoiceOver legge) non coincidono coi blocchi della cache del libro.
@@ -333,13 +452,16 @@ public final class OffertaMac {
 
     // MARK: L'offerta
 
-    /// La schermata dell'offerta: cosa arriva, le annotazioni, due gesti per accettare.
+    /// La schermata dell'offerta: cosa arriva, le annotazioni, due gesti per accettare. Se la lettura non è ancora pronta, ma il libro può
+    /// averne una migliore, la proposta di prepararla.
     public func apriOfferta(_ id: String) {
-        guard let d = service.store.document(id: id), let l = libreria.offerte.inAttesa(id) else { return }
+        guard let d = service.store.document(id: id) else { return }
+        guard let l = libreria.offerte.inAttesa(id) else { chiediRilettura(d); return }
         quandoArriva?(nil)
         let a = NSAlert()
         a.messageText = ParoleLetturaMigliore.titoloOfferta(d.title)
-        a.informativeText = ParoleLetturaMigliore.cosaArriva(d.title, data: l.creata, righe: l.righe) + "\n\n"
+        a.informativeText = ParoleLetturaMigliore.cosaArriva(d.title, data: l.creata, righe: l.righe,
+                                                             senzaModelli: l.etichetta?.senzaModelli ?? false) + "\n\n"
             + ParoleLetturaMigliore.annotazioni(segnalibri: d.bookmarks?.count ?? 0, sottolineature: d.underlines?.count ?? 0)
         a.addButton(withTitle: ParoleLetturaMigliore.usa)
         a.addButton(withTitle: ParoleLetturaMigliore.nonOra).keyEquivalent = "\u{1b}"
@@ -408,10 +530,18 @@ public final class OffertaMac {
             if !hadPrevious { service.discardPreviousReading(forDocumentId: id) }
             return nil
         }
-        // L'origine «lettura del Mac», come una lettura arrivata dal Mac sull'iPad (§ 12.12, decisione 3): un cambio di
-        // granularità non la fa rielaborare in silenzio con la catena senza modelli (`requiredCacheGranularity`).
-        service.store.recordReceivedReading(id: id, systemVersion: SystemGeneration.current, cureLevel: ProcessingChain.cureLevel,
-                                            at: Date(), visualResourcesSkipped: nil)
+        if let e = l.etichetta, e.senzaModelli {
+            // La lettura dell'importazione, rifatta: il libro resta com'era, e segue ancora la granularità delle Impostazioni.
+            service.store.recordProcessed(id: id, systemVersion: e.sistema, appBuild: e.build, visualResourcesSkipped: e.risorseSaltate)
+        } else {
+            // L'origine «lettura del Mac», come una lettura arrivata dal Mac sull'iPad (§ 12.12, decisione 3): un cambio di
+            // granularità non la fa rielaborare in silenzio con la catena senza modelli (`requiredCacheGranularity`). Una lettura
+            // preparata prima delle etichette (build 14 o prima) non dice con quali cure: si prende il livello più basso, così ciò
+            // che le manca si offre ancora.
+            service.store.recordReceivedReading(id: id, systemVersion: l.etichetta?.sistema ?? SystemGeneration.current,
+                                                cureLevel: l.etichetta?.livelloCure ?? CureOffer.macCureLevels[0].level,
+                                                at: Date(), visualResourcesSkipped: nil)
+        }
         if let p = l.provenienza { libreria.provenienze.registra(p, per: id) }
         let corrente = service.store.document(id: id) ?? prima
         let rapporto = AnnotationReanchoring.reanchor(
@@ -475,7 +605,7 @@ public final class OffertaMac {
         let a = NSAlert()
         a.messageText = d.title
         a.informativeText = ParoleLetturaMigliore.informazioni(
-            d, provenienza: libreria.provenienze.provenienza(d.id), offerta: libreria.offerte.libri.contains(d.id),
+            d, provenienza: libreria.provenienze.provenienza(d.id), offerta: libreria.offertaAperta(d),
             precedente: service.hasPreviousReading(forDocumentId: d.id))
         a.addButton(withTitle: LibraryWording.errorDismiss)
         a.window.setAccessibilityIdentifier("informazioni.finestra")

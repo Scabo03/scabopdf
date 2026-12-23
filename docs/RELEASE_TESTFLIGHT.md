@@ -64,6 +64,10 @@ febbraio 2027) e la 2 del Mac (scade il 16 febbraio 2027).
    nel diario del giro: ultima dell'iPad, ultima del Mac.
 4. **Riga di stato:** a ogni caricamento si aggiornano lo «Stato delle build» qui sopra e la riga di stato del CARRYOVER, sempre con
    l'ultima build e la prossima **per ciascuna piattaforma**.
+5. **Quando una build porta una cura della lettura** (dal 2026-12-23): sale `ProcessingChain.cureLevel` al numero della build dell'iPad, si
+   aggiunge la voce con le sue parole in `CureOffer.cures` e **una riga in `CureOffer.macCureLevels` con la prossima build del Mac e quel
+   livello** (ScaboChain). Da lì il Mac sa a quali libri già importati offrirla; `CureOfferTests` resta rossa finché la riga manca. Se poi quella
+   build del Mac esce con un altro numero, la riga si corregge nello stesso giro.
 
 ## Strumenti, segreti e chiavi sulla macchina (riusare, non ricreare)
 

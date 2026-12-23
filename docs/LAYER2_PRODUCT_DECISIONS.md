@@ -1436,6 +1436,18 @@ prepara su richiesta (menu del libro o officina) e si confronta, blocco per bloc
 offerta e l'annuncio lo dice. Quando è pronta arriva da sola: annuncio di VoiceOver, «Apri ora» nella Home, segno nella riga
 del libro (`DISEGNO_LETTURA_MAC.md` § 6.6). L'offerta di rielaborazione per le cure, sull'iPad, non cambia.
 
+**Sul Mac, le cure ai libri già importati (2026-12-23, § 12.16 decisione 54):** fino alla build 14 il Mac riapriva la lettura salvata e le
+cure non arrivavano ai libri già in libreria. Ora l'offerta vale anche lì, con la stessa politica e le stesse parole dell'iPad (`CureOffer`, in
+ScaboChain): il libro che può averne una lettura migliore ha nella riga il segno «lettura migliore disponibile», e nelle opzioni la voce «Lettura
+migliore disponibile…», che dice che cosa cambia e quanto tempo serve. Con «Prepara» il libro si rilegge in sottofondo com'era stato letto (senza
+modelli chi era senza, coi modelli chi li aveva); da lì tutto va come per la lettura dei modelli: annuncio, due gesti, annotazioni riancorate,
+ritorno possibile. Se la lettura nuova è uguale il libro resta com'è e il segno sparisce. Tre cose sono diverse dall'iPad: non c'è una riga
+nella Home che conta i libri, e niente si annuncia all'avvio; le **scansioni** non ricevono il segno, perché rileggerle dura molto e dipende dal
+lettore (resta «Prepara una lettura migliore…», a mano); il livello delle cure di un libro si ricava dal numero della build del Mac che l'ha letto.
+Misurato su tre volumi importati col codice della build 14, con venti segnalibri e venti sottolineature ciascuno: la lettura offerta è quella di
+un'importazione di oggi, le annotazioni restano al loro posto (una sottolineatura su sessanta è da ricollocare, perché il suo testo è cambiato),
+e tornando indietro c'è la lettura di prima.
+
 **La cura 67 (2026-11-21, decisioni 26 e 27 del § 12.16):** la resa della pagina come si mostra nel modulo condiviso
 dell'impaginazione e, nella stessa build, l'esclusione delle lacune a puntini fra parentesi dal riconoscimento dei sommari. Si
 offre con la regola «tutti e soli»: i libri misurati che la cura lascia identici a tutti e quattro i livelli e sulle due
@@ -2194,6 +2206,16 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     - su iPhone e iPad l'app si chiama **«ScaboPDF»** anche sotto l'icona, come sul Mac. Cambia solo il nome mostrato;
     - all'avvio l'app continua a partire **dalla Home** fino alla fine del test esterno (§ 2.5). Se ne riparla se lo chiedono i tester.
     La regola del punto di lettura, che finora stava solo nel codice e nel CARRYOVER, è scritta nel § 2.5.
+54. **Le build anche agli esterni, le cure della lettura ai libri del Mac, la frase della guida.** *23 dicembre 2026*, dal brief del giro
+    «correzioni, residui e pulizia». Le decisioni del maintainer:
+    - le build di quel giro, la 79 dell'iPad e la 15 del Mac, vanno anche al gruppo «ScaboPDF Prova esterna», con le note riscritte per chi non è
+      del mestiere;
+    - l'offerta «Lettura migliore disponibile» arriva **anche sul Mac** ai libri già importati, come sull'iPad;
+    - la frase della guida del Mac sulle Impostazioni si registra di nuovo, perché saltava la parte Aspetto. Tetto: 1.000 crediti.
+    *[Attuazione (23 dicembre 2026), laboratorio `giro_correzioni_20261223_df5733f`. L'offerta sul Mac estende quella dei modelli (decisione 20):
+    com'è fatta e dove è diversa dall'iPad sta nel § 12.13. Verificato prima, come chiesto: «Prepara una lettura migliore…» portava già le cure a un
+    libro già importato, ma niente lo diceva; togliere il libro e importarlo di nuovo perde segnalibri, sottolineature e punto di lettura (restano
+    i tag). La frase della guida è costata 381 crediti.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

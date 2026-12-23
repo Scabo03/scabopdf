@@ -172,6 +172,9 @@ ritrovato 1.400 pagine dopo, un gemello di v37, una nota di 5 lettere di v39.
 
 ## 5. L'offerta di rielaborazione (`ScaboApp/ReprocessOffer.swift`, `ScaboCore/Reprocessing.swift`)
 
+*Dal 23 dicembre 2026* l'offerta c'è anche sul Mac (LAYER2 § 12.16, decisione 54): la politica, le cure e le loro parole stanno in
+`CureOffer` (ScaboChain), e le due app hanno ciascuna le sue schermate. Qui sotto quella dell'iPad.
+
 Politica (§ 12.13): si offre, non si impone. Riguarda i libri PDF elaborati con una catena precedente all'ultima cura «da
 offrire» (etichetta `processedAppBuild` assente o minore di 48, e diversa dalla build in uso) o con un'altra versione
 maggiore del sistema; e **solo** se la generazione corrente è validata dalla build in uso (oggi 26 e 27). Ingressi: riga

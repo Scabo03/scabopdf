@@ -367,4 +367,157 @@ final class ScansioniEOffertaTests: XCTestCase {
         XCTAssertNotEqual(try letturaInUso(doc.id).content, nuova.content, "un gesto solo non basta")
         XCTAssertNotNil(libreria.offerte.inAttesa(doc.id), "l'offerta resta")
     }
+
+    // MARK: Le cure ai libri già importati (decisione 54)
+
+    /// Il libro come se l'avesse letto la build 13 del Mac, prima delle ultime cure.
+    private func lettoDallaBuild13(_ id: String) throws -> ArchivedDocument {
+        libreria.service.store.recordProcessed(id: id, systemVersion: SystemGeneration.current, appBuild: "13")
+        return try XCTUnwrap(libreria.service.store.document(id: id))
+    }
+
+    /// Accetta la preparazione dal foglio «Lettura migliore disponibile» e aspetta che finisca (l'ultimo annuncio).
+    private func rileggi(_ id: String, _ offerta: OffertaMac) async -> [String] {
+        let e = expectation(description: "rilettura finita")
+        var annunci: [String] = []
+        offerta.annunciPerProva = { annunci.append($0); e.fulfill() }
+        offerta.scelteDiProva = { _ in 0 }
+        offerta.apriOfferta(id)
+        XCTAssertTrue(libreria.inPreparazione.contains(id))
+        let riga = libreria.service.store.document(id: id).map(libreria.rigaDelLibro) ?? ""
+        XCTAssertTrue(riga.hasSuffix(ParoleLetturaMigliore.segnoPreparazione), riga)
+        await fulfillment(of: [e], timeout: 120)
+        offerta.annunciPerProva = { annunci.append($0) }
+        return annunci
+    }
+
+    func test_cure_unLibroAppenaImportatoNonRiceveNiente_unoLettoPrimaSi() async throws {
+        let doc = try await libroImportato()
+        let adesso = try XCTUnwrap(libreria.service.store.document(id: doc.id))
+        XCTAssertNil(libreria.motivoRilettura(adesso))
+        XCTAssertFalse(libreria.rigaDelLibro(adesso).contains(ParoleLetturaMigliore.segnoRiga))
+        let prima = try lettoDallaBuild13(doc.id)
+        XCTAssertEqual(libreria.motivoRilettura(prima), .cure)
+        XCTAssertTrue(libreria.rigaDelLibro(prima).hasSuffix(", " + ParoleLetturaMigliore.segnoRiga))
+        // Le parole: ciò che cambia da quella build in poi, il tempo, e che dire di sì non cambia ancora il libro.
+        let testo = ParoleLetturaMigliore.cosaCambia(prima, motivo: .cure)
+        for livello in [78, 79] { XCTAssertTrue(testo.contains(try XCTUnwrap(CureOffer.cures.first { $0.build == livello }?.text))) }
+        XCTAssertFalse(testo.contains(try XCTUnwrap(CureOffer.cures.first { $0.build == 70 }?.text)))
+        XCTAssertTrue(testo.contains("Di solito serve meno di un minuto.") && testo.contains("il libro resta com'è"))
+        // «Non ora»: niente comincia.
+        let offerta = OffertaMac(libreria: libreria)
+        offerta.annunciPerProva = { XCTFail($0) }
+        offerta.scelteDiProva = { id in XCTAssertEqual(id, "rilettura"); return 1 }
+        offerta.apriOfferta(doc.id)
+        XCTAssertTrue(libreria.inPreparazione.isEmpty)
+        XCTAssertEqual(libreria.motivoRilettura(prima), .cure, "l'offerta resta")
+    }
+
+    func test_cure_riletturaUguale_ilLibroRestaComE_eNonSiProponePiu() async throws {
+        let doc = try await libroImportato()
+        _ = try lettoDallaBuild13(doc.id)
+        let lettura = try letturaInUso(doc.id)
+        let offerta = OffertaMac(libreria: libreria)
+        let annunci = await rileggi(doc.id, offerta)
+        XCTAssertEqual(annunci, [ParoleLetturaMigliore.nienteDaCambiare(doc.title)])
+        XCTAssertEqual(try letturaInUso(doc.id), lettura)
+        XCTAssertNil(libreria.offerte.inAttesa(doc.id))
+        XCTAssertFalse(libreria.service.hasPreviousReading(forDocumentId: doc.id))
+        let dopo = try XCTUnwrap(libreria.service.store.document(id: doc.id))
+        XCTAssertNil(libreria.motivoRilettura(dopo), "ha già tutte le cure: la riga smette di proporlo")
+        XCTAssertNil(dopo.readingOrigin)
+    }
+
+    func test_cure_riletturaDiversa_passaDallOfferta_eIlLibroSegueAncoraLaGranularita() async throws {
+        let doc = try await libroImportato()
+        // Prima della cura il libro si leggeva in un altro modo: un capoverso di meno in fondo.
+        let nuova = try letturaInUso(doc.id)
+        var vecchia = nuova.content
+        let tolto = vecchia.pages[vecchia.pages.count - 1].segments.removeLast()
+        XCTAssertTrue(libreria.service.writeCache(vecchia, pageMap: nuova.pageMap, doctrineContent: nuova.doctrineContent,
+                                                  quickConsultTree: nuova.quickConsultTree, contentTarget: 400, forDocumentId: doc.id))
+        let primo = try XCTUnwrap(vecchia.pages.first?.segments.first)
+        XCTAssertNotNil(libreria.service.store.addBookmark(documentId: doc.id, anchorSegmentId: primo.id, orderIndexHint: 0,
+                                                           preview: String(primo.text.prefix(20))))
+        _ = try lettoDallaBuild13(doc.id)
+        let offerta = OffertaMac(libreria: libreria)
+        let annunci = await rileggi(doc.id, offerta)
+        XCTAssertEqual(annunci, [ParoleLetturaMigliore.arrivata(doc.title)])
+        XCTAssertEqual(try letturaInUso(doc.id).content, vecchia, "niente cambia finché non si sceglie")
+        let attesa = try XCTUnwrap(libreria.offerte.inAttesa(doc.id))
+        XCTAssertEqual(attesa.etichetta, .adesso(senzaModelli: true))
+        XCTAssertFalse(ParoleLetturaMigliore.cosaArriva(doc.title, data: attesa.creata, righe: [], senzaModelli: true).contains("modelli"))
+        // I due gesti, poi «Decidi più tardi».
+        offerta.scelteDiProva = { id in id == "offerta.conferma" ? 1 : (id == "offerta" ? 0 : 2) }
+        offerta.apriOfferta(doc.id)
+        XCTAssertEqual(try letturaInUso(doc.id).content, nuova.content)
+        XCTAssertTrue(try letturaInUso(doc.id).content.pages.flatMap { $0.segments }.contains(tolto))
+        let dopo = try XCTUnwrap(libreria.service.store.document(id: doc.id))
+        XCTAssertEqual(dopo.bookmarks?.first?.anchorSegmentId, primo.id)
+        XCTAssertNotEqual(dopo.bookmarks?.first?.isOrphan, true)
+        XCTAssertNil(dopo.readingOrigin, "resta un libro letto qui: cambiando la granularità si rilegge")
+        XCTAssertEqual(libreria.service.requiredCacheGranularity(for: dopo), 400)
+        XCTAssertNil(libreria.motivoRilettura(dopo), "prima si sceglie se tenere la lettura nuova")
+        offerta.torna(doc.id)
+        XCTAssertEqual(try letturaInUso(doc.id).content, vecchia)
+        XCTAssertEqual(libreria.motivoRilettura(try XCTUnwrap(libreria.service.store.document(id: doc.id))), .cure,
+                       "tornando alla lettura di prima torna anche l'offerta")
+    }
+
+    /// Un libro letto coi modelli si rilegge coi modelli, e resta una lettura dei modelli.
+    func test_cure_unaLetturaDeiModelliSiRileggeCoiModelli() async throws {
+        let doc = try await libroImportato()
+        libreria.service.store.recordReceivedReading(id: doc.id, systemVersion: SystemGeneration.current, cureLevel: 78, at: Date())
+        let prima = try XCTUnwrap(libreria.service.store.document(id: doc.id))
+        XCTAssertEqual(libreria.motivoRilettura(prima), .cure)
+        let preparatore = PreparatoreFinto(), offerta = OffertaMac(libreria: libreria)
+        offerta.fornitore = preparatore
+        var annunci: [String] = []
+        offerta.annunciPerProva = { annunci.append($0) }
+        offerta.scelteDiProva = { _ in 0 }
+        offerta.apriOfferta(doc.id)
+        XCTAssertEqual(preparatore.richieste.map(\.scelte), [["Struttura della pagina": "due"]])
+        preparatore.richieste[0].fine(.success((try letturaInUso(doc.id), [], nil)))
+        XCTAssertEqual(annunci, [ParoleLetturaMigliore.nienteDaCambiare(doc.title)])
+        let dopo = try XCTUnwrap(libreria.service.store.document(id: doc.id))
+        XCTAssertEqual(dopo.readingOrigin, ReadingOrigin.mac)
+        XCTAssertNil(libreria.motivoRilettura(dopo))
+    }
+
+    /// Le scansioni non la ricevono (rileggerle dura molto e dipende dal lettore); un libro tolto mentre si rilegge non torna fuori.
+    func test_cure_nonAlleScansioni_eNienteDopoCheIlLibroNonCe() async throws {
+        await aspetta { importazione.importa(scansione) }
+        let letta = try lettoDallaBuild13(try XCTUnwrap(presentatore.aperte.first?.0).id)
+        XCTAssertNotNil(libreria.provenienze.provenienza(letta.id))
+        XCTAssertNil(libreria.motivoRilettura(letta))
+        XCTAssertFalse(libreria.rigaDelLibro(letta).contains(ParoleLetturaMigliore.segnoRiga))
+
+        presentatore.aperte = []
+        let doc = try await libroImportato()
+        _ = try lettoDallaBuild13(doc.id)
+        let offerta = OffertaMac(libreria: libreria)
+        offerta.annunciPerProva = { XCTFail($0) }
+        offerta.scelteDiProva = { _ in 0 }
+        let finita = expectation(description: "preparazione finita")
+        libreria.quandoCambia.append { [libreria = libreria!] in if !libreria.inPreparazione.contains(doc.id) { finita.fulfill() } }
+        finita.assertForOverFulfill = false
+        offerta.apriOfferta(doc.id)
+        XCTAssertTrue(libreria.inPreparazione.contains(doc.id))
+        libreria.eliminaDefinitivamente(doc.id)
+        await fulfillment(of: [finita], timeout: 120)
+        XCTAssertFalse(libreria.offerte.libri.contains(doc.id))
+    }
+
+    /// Una lettura pronta preparata da una build che non scriveva con quali cure: usandola non si dà per aggiornata.
+    func test_cure_offertaDiUnaBuildDiPrima_senzaEtichetta() async throws {
+        let doc = try await libroImportato()
+        var nuova = try letturaInUso(doc.id)
+        nuova.content.pages[0].segments[0].role = "INDEX_ENTRY"
+        XCTAssertTrue(libreria.offerte.salva(LetturaMiglioreInAttesa(creata: Date(), righe: [], lettura: nuova), per: doc.id))
+        let offerta = OffertaMac(libreria: libreria)
+        offerta.annunciPerProva = { _ in }
+        XCTAssertNotNil(offerta.usa(doc.id, mostraEsito: false))
+        libreria.service.discardPreviousReading(forDocumentId: doc.id)
+        XCTAssertEqual(libreria.motivoRilettura(try XCTUnwrap(libreria.service.store.document(id: doc.id))), .cure)
+    }
 }

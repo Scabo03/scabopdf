@@ -56,9 +56,27 @@ public final class LibreriaMac {
     public func rigaDelLibro(_ d: ArchivedDocument) -> String {
         var parti = [LibraryFormatting.fileAccessibility(d)]
         if let p = provenienze.provenienza(d.id) { parti.append(ParoleScansioni.riga(p)) }
-        if offerte.libri.contains(d.id) { parti.append(ParoleLetturaMigliore.segnoRiga) }
+        if offertaAperta(d) { parti.append(ParoleLetturaMigliore.segnoRiga) }
         else if inPreparazione.contains(d.id) { parti.append(ParoleLetturaMigliore.segnoPreparazione) }
         return parti.joined(separator: ", ")
+    }
+
+    /// Vero se la voce «Lettura migliore disponibile…» ha qualcosa da dire: una lettura pronta, o una che si può preparare.
+    public func offertaAperta(_ d: ArchivedDocument) -> Bool {
+        offerte.libri.contains(d.id) || (!inPreparazione.contains(d.id) && motivoRilettura(d) != nil)
+    }
+
+    /// Perché il libro può avere una lettura migliore rileggendolo adesso: gli mancano delle cure che possono cambiarlo, o il lettore di
+    /// sistema è cambiato (la politica dell'iPad, ScaboChain `CureOffer`; decisione 54). `nil` se no, e anche: se c'è ancora la lettura di
+    /// prima da tenere o da riprendere (prima si sceglie quella); se manca il file, o la cache (alla prossima apertura si rilegge da
+    /// sé, con tutte le cure); se il testo viene da una scansione (vedi la testata di `LetturaMigliore.swift`).
+    public func motivoRilettura(_ libro: ArchivedDocument) -> ReprocessingReason? {
+        // Il libro com'è adesso: chi chiama può averne una copia di prima dell'ultima lettura.
+        guard let d = service.store.document(id: libro.id), let motivo = CureOffer.reasonOnTheMac(d),
+              provenienze.provenienza(d.id) == nil, service.hasCache(forDocumentId: d.id),
+              !service.hasPreviousReading(forDocumentId: d.id),
+              service.hasArchivedSource(forDocumentId: d.id, kind: d.sourceKind) else { return nil }
+        return motivo
     }
 
     /// I libri dal più recentemente aperto (poi dal più recentemente importato): l'elenco della Home nella tappa A.

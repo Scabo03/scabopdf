@@ -459,7 +459,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
             let s = libreria.service
             switch menuItem.action {
             case #selector(informazioniLibro(_:)): return true
-            case #selector(offertaLibro(_:)): return libreria.offerte.libri.contains(d.id)
+            case #selector(offertaLibro(_:)): return libreria.offertaAperta(d)
             case #selector(preparaLetturaMigliore(_:)):
                 return d.sourceKind != "akn" && s.hasArchivedPDF(forDocumentId: d.id) && !libreria.inPreparazione.contains(d.id)
             case #selector(tieniNuovaLettura(_:)), #selector(tornaLetturaPrecedente(_:)): return s.hasPreviousReading(forDocumentId: d.id)

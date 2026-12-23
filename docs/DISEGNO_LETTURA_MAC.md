@@ -1030,6 +1030,9 @@ preferito, la lettura di prima resta finché non si conferma, le annotazioni si 
 indietro, con le funzioni condivise della libreria. Per le **scansioni** (decisione 21) la schermata dell'importazione dice
 che è una scansione e fa scegliere il lettore; la lettura che ne esce è quella della catena condivisa, dalle righe lette.
 Il testo della domanda resta qui sotto, com'era.
+**Dal 23 dicembre 2026** (LAYER2 § 12.16, decisione 54) la stessa offerta porta anche le cure della catena ai libri già in libreria, senza che
+qualcuno la chieda: il segno nella riga dice che una lettura migliore si può preparare, e la voce «Lettura migliore disponibile…» la fa preparare e
+poi la propone. A quali libri, lo dice la politica condivisa con l'iPad (`CureOffer.reasonOnTheMac`); le differenze sono nel § 12.13 di LAYER2.
 
 Che cosa fa l'app quando importa un libro e sul Mac ci sono i modelli? Oggi la preparazione dell'officina dà una lettura
 diversa da quella dell'iPad su una parte dei libri: l'innesto dei verdetti del modello d'impaginazione (Heron, incorporato
