@@ -4,10 +4,12 @@
 //
 //  Verifica STRUTTURALE dell'accessibilità delle viste, in-process: le viste SwiftUI vengono ospitate in una
 //  finestra AppKit e si interroga l'albero di accessibilità (NSAccessibility) che VoiceOver leggerebbe —
-//  senza VoiceOver, senza automazione e senza permessi di sistema (che sono il motivo per cui i test
-//  d'interfaccia XCUITest non possono girare in questo ambiente: vedi README.md § «Test d'interfaccia»).
+//  senza VoiceOver, senza automazione e senza permessi di sistema.
 //  Si verifica: ordine degli elementi, intestazioni dei ruoli, gruppo per ogni voce con riassunto,
 //  pulsanti delle azioni con etichetta, nessuna informazione affidata al solo colore (lo stato è testo).
+//
+//  Le prime due si saltano dove SwiftUI non costruisce l'albero, cioè in ogni corsa normale di `swift test`. Il pannello
+//  si guarda perciò anche nell'app vera, fra le prove d'interfaccia: `ScaboMacUITests.test_pannello_ruoliEVoci_nellOrdineDiVoiceOver`.
 //
 
 import AppKit

@@ -266,6 +266,55 @@ final class ScaboMacUITests: XCTestCase {
         XCTAssertEqual(heron.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'azione.'")).count, 0)
     }
 
+    /// Che cosa trova VoiceOver nel pannello dei modelli, letto dall'app vera: il titolo, poi i tre ruoli, ognuno con le sue voci sotto, nell'ordine
+    /// del catalogo; ogni voce è un gruppo che dice da sola nome, ruolo, stato e dimensione, e contiene i suoi pulsanti. Prima lo guardava solo
+    /// `AccessibilitaVisteTests`, che si salta in ogni corsa: nel processo delle prove SwiftUI non costruisce l'albero d'accessibilità
+    /// (verifiche del 23 dicembre 2026). Chi aggiunge una voce a `Resources/catalogo.json` la scrive anche qui.
+    func test_pannello_ruoliEVoci_nellOrdineDiVoiceOver() throws {
+        continueAfterFailure = true
+        let ruoli: [(id: String, nome: String, voci: [(id: String, nome: String, azioni: Set<String>)])] = [
+            ("lettore_scansioni", "Lettore di scansioni", [
+                ("apple-vision-testo", "Lettura del testo di Apple", ["verificaSistema"]), ("surya-2", "Surya 2", []),
+                ("granite-docling-258m", "Granite Docling", []), ("glm-ocr", "GLM lettura pagine", ["scarica", "rimuovi", "verificaFunzionamento"]),
+                ("xiaomi-ocr-0", "Xiaomi lettura pagine", [])]),
+            ("ricostruttore_struttura_ordine", "Ricostruttore di struttura e ordine", [
+                ("apple-vision-documenti", "Struttura dei documenti di Apple", ["verificaSistema"]), ("docling", "docling", []),
+                ("docling-layout-heron", "Struttura di pagina di docling (Heron)", [])]),
+            ("ricucitore_senso", "Ricucitore del senso", [
+                ("apple-modello-di-sistema", "Modello di linguaggio di Apple", ["verificaSistema"]), ("qwen3-0.6b", "Qwen3 piccolo", []),
+                ("qwen3-4b", "Qwen3 medio", []), ("phi-4-mini", "Phi-4 mini", [])]),
+        ]
+        let app = lanciaConModelli()
+        defer { app.terminate() }
+        XCTAssertTrue(app.descendants(matching: .any)["voce.glm-ocr"].waitForExistence(timeout: 5), "il pannello deve essere aperto")
+        /// L'albero in una lettura sola, nell'ordine in cui lo percorre VoiceOver.
+        func inOrdine(_ e: XCUIElementSnapshot) -> [XCUIElementSnapshot] { [e] + e.children.flatMap(inOrdine) }
+        let elementi = inOrdine(try app.windows["modelli.finestra"].snapshot())
+        let segnati = elementi.filter { $0.identifier.hasPrefix("ruolo.") || $0.identifier.hasPrefix("voce.") }
+        XCTAssertEqual(segnati.map(\.identifier), ruoli.flatMap { r in ["ruolo.\(r.id)"] + r.voci.map { "voce.\($0.id)" } }, "ruoli e voci, in ordine")
+        let titolo = elementi.firstIndex { $0.elementType == .staticText && $0.label == "Modelli" }
+        let primoRuolo = elementi.firstIndex { $0.identifier == "ruolo.\(ruoli[0].id)" }
+        XCTAssertLessThan(try XCTUnwrap(titolo, "il titolo del pannello"), try XCTUnwrap(primoRuolo), "il titolo viene prima dei ruoli")
+        for ruolo in ruoli {
+            XCTAssertEqual(segnati.first { $0.identifier == "ruolo.\(ruolo.id)" }?.label, ruolo.nome)
+            for voce in ruolo.voci {
+                let gruppo = try XCTUnwrap(segnati.first { $0.identifier == "voce.\(voce.id)" }, voce.id)
+                XCTAssertEqual(gruppo.elementType, .group, voce.id)
+                let inizio = "\(voce.nome). \(ruolo.nome). Stato: "
+                XCTAssertTrue(gruppo.label.hasPrefix(inizio), "\(voce.id): \(gruppo.label)")
+                let resto = gruppo.label.dropFirst(inizio.count)
+                XCTAssertNotNil(resto.range(of: #"^\S.*\. Occupa \S"#, options: .regularExpression), "\(voce.id) dice lo stato e la dimensione: \(gruppo.label)")
+                let pulsanti = inOrdine(gruppo).filter { $0.identifier.hasPrefix("azione.") }
+                XCTAssertEqual(pulsanti.isEmpty, voce.azioni.isEmpty, "\(voce.id): ha azioni se il catalogo gliene dà")
+                for p in pulsanti {
+                    XCTAssertEqual(p.elementType, .button, p.identifier)
+                    XCTAssertTrue(voce.azioni.contains(p.identifier.split(separator: ".")[1].description), "\(voce.id): \(p.identifier)")
+                    XCTAssertGreaterThan(p.label.count, 6, "\(p.identifier) ha un nome")
+                }
+            }
+        }
+    }
+
     func test_officina_pulsantePrincipale_daTastiera() throws {
         try richiedeNavigazioneDaTastiera()
         let app = lanciaConModelli()
