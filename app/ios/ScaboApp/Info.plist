@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Il nome sotto l'icona. Senza, il sistema mostrava quello del progetto, «ScaboApp» (23 dicembre 2026). -->
+	<key>CFBundleDisplayName</key>
+	<string>ScaboPDF</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

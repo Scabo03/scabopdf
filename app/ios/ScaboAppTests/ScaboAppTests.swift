@@ -32,4 +32,10 @@ final class ScaboAppTests: XCTestCase {
             XCTAssertFalse(displayName?.isEmpty ?? true)
         }
     }
+
+    /// Sotto l'icona c'è scritto «ScaboPDF»; per il sistema l'app è quella di sempre, coi suoi libri e le sue annotazioni.
+    func test_theNameUnderTheIcon_isScaboPDF_andTheAppIsTheSame() {
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "ScaboPDF")
+        XCTAssertEqual(Bundle.main.bundleIdentifier, "com.scabo.scabopdf")
+    }
 }
