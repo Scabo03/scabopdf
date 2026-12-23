@@ -21,12 +21,12 @@
 
 ## 1. Le app e le build (23 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **77** (main `97c6e6a`, 23 dicembre 2026, le spiegazioni delle
-  Impostazioni riscritte e il punto di lettura per chi non usa VoiceOver), prossima **78**. Su App Store Connect (lettura del 23 dicembre alle
-  06:08, subito dopo i caricamenti, sola lettura): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **78** (main `9d5539e`, 23 dicembre 2026, i sei difetti e il
+  nome «ScaboPDF» sotto l'icona), prossima **79**. Su App Store Connect (lettura del 23 dicembre alle 14:47, subito dopo i caricamenti, sola
+  lettura): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve
   tutte le build); **solo ai tester interni**. Scade verso il 23 marzo 2027 (novanta giorni, dedotto). Agli esterni resta la build **73**
   (BETA_APPROVED dal 20 dicembre; scade verso il 20 marzo 2027, dedotto); prima c'era la **65**, che scade l'8 febbraio 2027.
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **13** (main `97c6e6a`, 23 dicembre 2026), prossima **14**; VALID, tester
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **14** (main `9d5539e`, 23 dicembre 2026), prossima **15**; VALID, tester
   interni IN_BETA_TESTING, solo interni; scade verso il 23 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del
   12 dicembre), che scade il 16 febbraio 2027.
 - **Sistema minimo 26** per iPhone, iPad e Mac (decisione 43); Xcode 27.3 (27C47, installato il 18 dicembre; il primo avvio chiede la
@@ -834,3 +834,13 @@ i sei difetti trovati nel giro prima, e il nome sotto l'icona.
 - **La linea di base delle letture è nuova**: `mn1223_7742275_pulita` nel laboratorio delle generazioni, al posto di `mds2`, che non ha la cura 78.
   Rifatto anche il riferimento delle letture dell'app del Mac (`rete_vista_mac.sh --congela-app`): prima cambiavano solo i libri 4 e 8 dell'elenco,
   con gli stessi 41 elementi e gli stessi testi dell'iPad.
+- **Reti**, sul codice finale `7742275` (la cattura di iOS 26.5 e le prove d'interfaccia del Mac sui commit appena prima, diversi solo nella vista di
+  lettura di iPhone e iPad e nelle sue prove). Verdi: generazioni sui due sistemi (50 volumi su 52 identici alla linea di base, gli altri due sono la
+  cura; 52 su 52 a posto nel letto contro l'estratto; 111 figure e tabelle su 111); parlato con la vista (192 su 192 al byte); confronto iPad-Mac
+  (192 su 192); cure mirate; annotazioni (52 su 52 sui due sistemi); vista del Mac (55 su 55); `validate.sh` (1.870 prove, 61 saltate); suite
+  dell'app su iPad 26.5 (472 passate), iPhone 27 (492) e iPad 27 (471), le ultime due con VoiceOver vero; prove d'interfaccia del Mac (36, 12 saltate).
+  Saltate, perché il giro non le tocca: le finestre vere del Mac, il banco delle scansioni, il guasto di prova dello schema dei passi e, solo
+  sull'iPad 27, le due classi della guida con la voce (verdi sugli altri simulatori).
+- **Build** (main `9d5539e`, solo tester interni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 78** caricata alle 14:36 del 23 dicembre, data ai tester
+  interni alle 14:39, VALID, ultima del Mac invariata (13); **Mac 14** validata alle 14:41, caricata alle 14:44, data ai tester interni alle 14:47,
+  VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (78). Agli esterni niente.
