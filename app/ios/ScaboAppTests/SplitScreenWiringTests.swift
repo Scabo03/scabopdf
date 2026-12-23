@@ -425,6 +425,24 @@ final class SplitScreenWiringTests: XCTestCase {
         turnVoiceOver(on: false)
     }
 
+    /// VoiceOver, accendendosi, può riportare all'inizio una metà prima di dirlo all'app, e la metà collegata la segue: ritrovano tutte e due il
+    /// loro punto. Quello zero alla metà che segue non l'ha chiesto la persona.
+    func test_voiceOverTurnedOn_afterTheLeaderWentBackByItself_bothLinkedHalvesAreAtTheirPlace() throws {
+        let halves = showSplit(at: [5, 5]), texts = halves.map(\.textContainer)
+        try scroll(halves[0], to: 30)
+        try scroll(halves[1], to: 45)
+        try XCTUnwrap(halves[0].parent as? SplitScreenViewController).selectRegimeForTesting(.absolute)
+        let leader = texts[0].subviews.compactMap { $0 as? UICollectionView }[0]
+        leader.contentOffset.y = -leader.adjustedContentInset.top
+        texts[0].layoutIfNeeded()
+        leader.delegate?.scrollViewDidScrollToTop?(leader)
+        XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [0, 0], "la destra ha seguito")
+        turnVoiceOver(on: true)
+        XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [30, 45])
+        XCTAssertEqual(texts.map(\.currentReadingElementIndex), [30, 45])
+        turnVoiceOver(on: false)
+    }
+
     /// Spento VoiceOver, ogni metà mostra il suo punto di lettura anche se con VoiceOver acceso era scivolata via: altrimenti la prima scorsa
     /// avrebbe salvato dov'era scivolata.
     func test_voiceOverTurnedOff_bothHalvesShowTheirPlace() {

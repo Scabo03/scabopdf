@@ -859,10 +859,11 @@ final class ContinuousReadingView: UIView {
     private var tallElementMove: (index: Int, backward: Bool)?
 
     /// Porta in vista (scroll VISIVO) l'elemento SENZA spostare il fuoco: sincronizzazione del follower
-    /// nello split (§ 11.4). Ricorda anche la posizione. Senza VoiceOver è un salto come gli altri.
+    /// nello split (§ 11.4). Ricorda anche la posizione. Senza VoiceOver è un salto come gli altri, ma non l'ha chiesto la persona a questa metà:
+    /// se è VoiceOver, accendendosi, a riportare l'altra all'inizio, questa ricorda ancora dov'era.
     func revealElement(atIndex index: Int) {
         guard index >= 0, index < segments.count else { return }
-        guard VoiceOver.isRunning else { return goToElement(atIndex: index, focus: false) }
+        guard VoiceOver.isRunning else { return goToElement(atIndex: index, focus: false, byThePerson: false) }
         placeToKeep = nil
         cursorToKeep = nil
         collectionView.scrollToItem(at: IndexPath(item: index, section: 0), at: .top, animated: false)
@@ -875,7 +876,7 @@ final class ContinuousReadingView: UIView {
     /// cella CONCRETA (materializzata dallo scroll). È il pattern validato nel prototipo Fase 0.
     /// Un salto è anche un punto da ricordare: con VoiceOver lo dice il fuoco che arriva, senza lo si dice qui. `moved` falso quando nessuno
     /// si è mosso: il libro si riapre dov'era, o cambia Layout.
-    func goToElement(atIndex index: Int, focus: Bool, moved: Bool = true) {
+    func goToElement(atIndex index: Int, focus: Bool, moved: Bool = true, byThePerson: Bool = true) {
         guard index >= 0, index < segments.count else { return }
         placeToKeep = nil
         cursorToKeep = nil
@@ -890,7 +891,7 @@ final class ContinuousReadingView: UIView {
             let target: Any = collectionView.cellForItem(at: ip) ?? self
             UIAccessibility.post(notification: .screenChanged, argument: target)
         }
-        if moved, !VoiceOver.isRunning { onReadingPointReached?(index, true) }
+        if moved, !VoiceOver.isRunning { onReadingPointReached?(index, byThePerson) }
     }
 
     /// Risolve l'ancora di un segnalibro (§ 5.6): id esatto, poi id-nodo base (senza `#k`), infine il
