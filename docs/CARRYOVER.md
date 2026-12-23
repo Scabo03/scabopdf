@@ -18,15 +18,15 @@
 
 ---
 
-## 1. Le app e le build (22 dicembre 2026)
+## 1. Le app e le build (23 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **76** (main `83d6ab0`, 22 dicembre 2026, l'overhaul grafico,
-  terza tappa: l'atmosfera Acido e le altre schermate), prossima **77**. Su App Store Connect (lettura del 22 dicembre alle 05:14, subito
-  dopo i caricamenti, sola lettura): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le
-  build); **solo ai tester interni**. Scade verso il 22 marzo 2027 (novanta giorni, dedotto). Agli esterni resta la build **73** (BETA_APPROVED
-  dal 20 dicembre; scade verso il 20 marzo 2027, dedotto); prima c'era la **65**, che scade l'8 febbraio 2027.
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **12** (main `83d6ab0`, 22 dicembre 2026), prossima **13**; VALID, tester
-  interni IN_BETA_TESTING, solo interni; scade verso il 22 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **77** (main `97c6e6a`, 23 dicembre 2026, le spiegazioni delle
+  Impostazioni riscritte e il punto di lettura per chi non usa VoiceOver), prossima **78**. Su App Store Connect (lettura del 23 dicembre alle
+  06:08, subito dopo i caricamenti, sola lettura): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve
+  tutte le build); **solo ai tester interni**. Scade verso il 23 marzo 2027 (novanta giorni, dedotto). Agli esterni resta la build **73**
+  (BETA_APPROVED dal 20 dicembre; scade verso il 20 marzo 2027, dedotto); prima c'era la **65**, che scade l'8 febbraio 2027.
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **13** (main `97c6e6a`, 23 dicembre 2026), prossima **14**; VALID, tester
+  interni IN_BETA_TESTING, solo interni; scade verso il 23 marzo 2027 (dedotto). Agli esterni la build **2** (BETA_APPROVED, lettura del
   12 dicembre), che scade il 16 febbraio 2027.
 - **Sistema minimo 26** per iPhone, iPad e Mac (decisione 43); Xcode 27.3 (27C47, installato il 18 dicembre; il primo avvio chiede la
   password dell'amministratore, che dà il maintainer) sul Mac di sviluppo.
@@ -765,7 +765,8 @@ misure, referto).
 
 ### Giro «verifiche e rifiniture» — 22-23 dicembre 2026
 
-Ramo `giro/verifiche-e-rifiniture` da main `2478644`. Un giro di consolidamento, senza funzioni nuove (decisione 52 in LAYER2 § 12.16).
+Ramo `giro/verifiche-e-rifiniture` da main `2478644`, fuso in main (`97c6e6a`) in avanti veloce e cancellato. Un giro di consolidamento, senza
+funzioni nuove (decisione 52 in LAYER2 § 12.16).
 Laboratorio: `giro_verifiche_20261222_2478644` (brief, diario, revisioni, guasti, mappa del disco, referto).
 
 - **Le spiegazioni delle Impostazioni** riscritte una per una contro il codice, su iPhone, iPad e Mac: che cosa fa la scelta e per chi è. **Le
@@ -819,4 +820,17 @@ Laboratorio: `giro_verifiche_20261222_2478644` (brief, diario, revisioni, guasti
 - **Gli ultimi residui della decisione 42** (`4c942fb`, `1e34957`): documenti, archivio, commenti e dati di prova.
 - **Revisioni**: cinque passate indipendenti, il massimo del giro. Nessuna pulita: cinque rilievi sull'overhaul, poi tredici, sei, due e due sulle
   cure. Quelli delle ultime due passate riguardano solo lo split quando si spegne VoiceOver. Le cure dell'ultima (`084e13d`) non hanno avuto una
-  revisione propria: le provano quattro prove nuove, viste rosse, e tutte le reti.
+  revisione propria: le provano quattro prove nuove, viste rosse, e tutte le reti. Senza revisione propria anche le prove del Mac e il passo di rete
+  scritti dopo.
+- **Reti** sul codice finale `084e13d` (laboratorio, `registri/reti_084e13d_1/`), tutte: la suite dell'app su iPhone 26.5 (467 prove passate), iPad
+  27 (485), iPad 26.5 (468) e iPhone 27 (484), nessuna caduta; `validate.sh` (1.863); parlato con la vista vera dell'iPad (192 descrizioni su 192
+  identiche al byte, 630.124 elementi); vista del Mac (55 libri su 55, con le solite 36 differenze dell'estrattore); confronto iPad-Mac (192 su 192);
+  generazioni con la cattura vera (52 volumi su 52 identici al byte sui due sistemi, 111 figure e tabelle al loro posto); annotazioni (52 su 52); cure
+  mirate; banco delle scansioni (234 letture su 234, contro le build 7 e 8); guasto di prova, rosso come deve; i pacchetti (ScaboCore 1.179,
+  ScaboAtmosphere 23, catena 52, guida 118). Due corse rosse alla prima, per la prova e non per l'app: l'audit della guida del Mac chiamava
+  «mai misurato» il libro coperto dalla sua finestra (`97f3ec5`), e la prova della schermata iniziale con le finestre vere (qui sopra). Corrette, e
+  rifatte intere: le prove d'interfaccia del Mac su `398e7c3` (24 passate, 12 saltate), il pacchetto su `1a50d6a` (278 prove, 15 saltate). Il passo
+  nuovo della rete delle generazioni è nato dopo ed è girato a parte sulle stesse letture: verde sui due sistemi.
+- **Build** (main `97c6e6a`, solo tester interni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 77** caricata alle 05:58 del 23 dicembre, data ai tester
+  interni alle 06:01 col «Cosa testare» del file, VALID, ultima del Mac invariata (12); **Mac 13** validata alle 06:03, caricata alle 06:06, data ai
+  tester interni alle 06:08, VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (77). Agli esterni niente.

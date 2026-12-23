@@ -35,6 +35,7 @@
 | iPad build 74, Mac build 10 | `248bc27` (main; il codice di iPhone e iPad da `66665d4`, quello del Mac da `e0e2c13`) | 2026-12-21 | l'atmosfera Elettrico (decisione 48; le misure nella sezione 19): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni); la prima apertura di un documento grande usa molta meno memoria, coi tempi di prima |
 | iPad build 75, Mac build 11 | `6942453` (main; il codice delle app da `47f9b23`) | 2026-12-21 | l'atmosfera Ambra, l'Elettrico rivisto e i temi sul Mac (decisione 49; le misure nella sezione 20): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192); apertura, scorrimento e memoria come prima |
 | iPad build 76, Mac build 12 | `83d6ab0` (main; il codice delle app da `169ef21`) | 2026-12-22 | l'atmosfera Acido e il fondo sobrio delle altre schermate, la Diagnostica e «Modelli e officina» con la tavolozza (decisione 51; le misure nella sezione 21): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac verde); la Home ferma senza processore dell'app, memoria come prima, zero lampi |
+| iPad build 77, Mac build 13 | `97c6e6a` (main; il codice delle app da `084e13d`) | 2026-12-23 | le spiegazioni delle Impostazioni riscritte, il punto di lettura e il numero di pagina per chi non usa VoiceOver, «Ascolta» sul Mac (decisione 52; le misure nella sezione 22): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192, generazioni 52 su 52, banco delle scansioni 234 su 234) |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -719,7 +720,7 @@ col vetro trasparente e dietro il nero, il bianco, il fondo, il riquadro o un to
 scritta sul tasto 4,5, forma del tasto 4,1; con Aumenta contrasto testo 13,0 e scritta sul tasto 7,0. Nella stessa tabella, per confronto,
 l'Elettrico 7,3, 6,0, 6,3, 5,3, 4,2, 4,5 e 4,0, l'Ambra 7,2, 5,8, 6,2, 5,1, 3,9, 4,5 e 4,0 (il bordo dei comandi è una forma: soglia 3).
 
-## 22. Il punto di lettura, la guida e le prove (22 dicembre 2026, build 77 dell'iPad e 13 del Mac)
+## 22. Il punto di lettura, la guida e le prove (22-23 dicembre 2026, build 77 dell'iPad e 13 del Mac)
 
 Prima: il codice della build 76 (`2478644`, o il commit subito prima della cura). Dopo: il commit di ogni cura. Xcode 27.3 (27C47), macOS 27.0.1,
 simulatori iPhone 16 e iPad Pro 11 pollici (M5) con iOS 27.0 e 26.5, Debug. Tutto **campo**, salvo dove detto. Dati grezzi nel laboratorio

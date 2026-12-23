@@ -30,7 +30,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-22. Il comportamento dell'app e il
+- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-23. Il comportamento dell'app e il
   perché: principi d'accessibilità inderogabili, architettura dell'interfaccia, i tre Layout, note, segnalibri e tag,
   sottolineature, split screen, libreria e importazione, ricerca, cornice legale, e le decisioni numerate del maintainer
   (§ 12.16, fino alla 52 del 22 dicembre: le spiegazioni delle Impostazioni). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione
@@ -111,11 +111,11 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`RELEASE_TESTFLIGHT.md`** — attivo, aggiornato a ogni caricamento — 2026-12-22. La procedura di pubblicazione su
+- **`RELEASE_TESTFLIGHT.md`** — attivo, aggiornato a ogni caricamento — 2026-12-23. La procedura di pubblicazione su
   TestFlight dell'iPad e del Mac (stesso record App Store): parte comune (chiavi, tester, note «Cosa testare», lezioni dei
-  caricamenti), corsie `fastlane`, numeri di build (iPad ultima 76, Mac ultima 12), controlli prima e dopo, storia delle
+  caricamenti), corsie `fastlane`, numeri di build (iPad ultima 77, Mac ultima 13), controlli prima e dopo, storia delle
   build.
-- **`VALIDATION_LOOP.md`** — attivo, riferimento dello script dei test — 2026-12-22. Come si lancia
+- **`VALIDATION_LOOP.md`** — attivo, riferimento dello script dei test — 2026-12-23. Come si lancia
   `app/ios/scripts/validate.sh` (i test dei cinque pacchetti di `app/ios` e dell'app per iPhone e iPad, con un verdetto verde o
   rosso; quelli del Mac si lanciano a parte), che cosa significano l'uscita e i codici d'uscita, i prerequisiti.
 - **`GENERAZIONI_LETTORE.md`** — attivo, riferimento della doppia rete — 2026-12-23. Il lettore PDF di sistema cambia fra
@@ -140,7 +140,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
   modelli dentro le app, metodo, misure, controllo semantico, scansioni, tempi ed energia, giro per giro (§ 0-54, fino a
   Qwen 4 come arbitro, 8-9 dicembre). Dal suo § 50.4 viene la regola dei documenti scritti solo con gli strumenti per i
   file (fonte: `CLAUDE.md`).
-- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-22. Il registro storico delle misure che contano per
+- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-23. Il registro storico delle misure che contano per
   lo speciale radiofonico: una riga per ogni versione misurata, col commit, la correzione che ha causato il cambiamento e il
   paragrafo d'origine (regola «i dati di misura non si buttano», `CLAUDE.md`).
 - **`BANCO_CORRETTORE.md`** — attivo — 2026-12-09. Il banco del correttore semantico: un modello locale usato come
