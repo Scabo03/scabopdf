@@ -35,7 +35,7 @@
 | iPad build 74, Mac build 10 | `248bc27` (main; il codice di iPhone e iPad da `66665d4`, quello del Mac da `e0e2c13`) | 2026-12-21 | l'atmosfera Elettrico (decisione 48; le misure nella sezione 19): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni); la prima apertura di un documento grande usa molta meno memoria, coi tempi di prima |
 | iPad build 75, Mac build 11 | `6942453` (main; il codice delle app da `47f9b23`) | 2026-12-21 | l'atmosfera Ambra, l'Elettrico rivisto e i temi sul Mac (decisione 49; le misure nella sezione 20): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192); apertura, scorrimento e memoria come prima |
 | iPad build 76, Mac build 12 | `83d6ab0` (main; il codice delle app da `169ef21`) | 2026-12-22 | l'atmosfera Acido e il fondo sobrio delle altre schermate, la Diagnostica e «Modelli e officina» con la tavolozza (decisione 51; le misure nella sezione 21): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac verde); la Home ferma senza processore dell'app, memoria come prima, zero lampi |
-| iPad build 77, Mac build 13 | `97c6e6a` (main; il codice delle app da `084e13d`) | 2026-12-23 | le spiegazioni delle Impostazioni riscritte, il punto di lettura e il numero di pagina per chi non usa VoiceOver, «Ascolta» sul Mac (decisione 52; le misure nella sezione 22): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192, generazioni 52 su 52, banco delle scansioni 234 su 234) |
+| iPad build 77, Mac build 13 | `97c6e6a` (main; il codice delle app da `084e13d`) | 2026-12-23 | le spiegazioni delle Impostazioni riscritte, il punto di lettura e il numero di pagina per chi non usa VoiceOver, «Ascolta» sul Mac (le spiegazioni sono la decisione 52, la regola del punto sta in LAYER2 § 2.5; le misure nella sezione 22): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192, generazioni 52 su 52, banco delle scansioni 234 su 234) |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -793,3 +793,24 @@ elemento attenuato, da 4,46 a sopra la soglia di 4,5. Le decorazioni: 1.404 dise
 
 **La prova di Comando + e Comando −** (iPad, iOS 27): 60 corse su 60 (719,8 s in tutto); prima ne cadeva qualcuna (una su 36 il 20 dicembre, una su 20
 rifacendole apposta).
+
+## 23. I sei difetti della manutenzione (23 dicembre 2026, build 78 dell'iPad e 14 del Mac)
+
+Prima = `e254e70` (il codice delle build 77 e 13); dopo = `0656ce3` e, per l'accensione di VoiceOver, `7742275`. Grezzi nel laboratorio, giro
+«manutenzione» del 23 dicembre.
+
+**Con VoiceOver vero** (simulatori con iOS 27, VoiceOver acceso e mosso da XCTest, sul codice di `0656ce3`):
+
+| Prova | Prima | Dopo |
+|---|---|---|
+| Lo schermo girato, su iPad e iPhone | il cursore perde il paragrafo | resta sul suo |
+| «Risultato N di M» dopo una ricerca, su iPad e iPhone | alcuni elementi non lo dicono | lo dicono tutti |
+| Due libri affiancati, su iPad | ripartono dall'inizio, e quello si salva | ognuno al suo punto, anche riaprendo |
+
+**Due libri affiancati, coi suoi avvisi simulati** (prove d'unità sullo split vero): lasciati agli elementi 30 e 45, mentre lo split compare erano a 0
+e 0, ora a 30 e 45. VoiceOver acceso con una metà in Dottrina inline scorsa fino al 50 e l'altra che corre ancora al 60: il cursore parte da 50 e 60,
+anche se il testo è già tornato all'inizio prima dell'avviso.
+
+**Le note che non si leggevano mai** (cura 78): sui 52 volumi e sui tre documenti delle cure mirate, a quattro livelli di spezzettamento e sulle due
+generazioni, le letture cambiano solo in v04 e v08. Contare anche le cifre, oltre alle lettere, non cambia nessuna lettura: 16 confronti su 16 senza
+file diversi.

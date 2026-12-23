@@ -397,9 +397,9 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   caricata al secondo tentativo dopo l'accordo accettato. I rami delle 39-41 sono stati poi fusi in main (CARRYOVER). Nessuna
   voce registrata per la 42.
 
-- **Build 77 — 2026-12-23, commit `97c6e6a` di main (giro «verifiche e rifiniture», decisione 52 in LAYER2 § 12.16; `docs/CARRYOVER.md` 3.9,
-  sezione 8).** Xcode 27.3. Lanciata dallo script del laboratorio del giro (`strumenti/build_77_13.sh`), con la verifica in sola lettura prima
-  (iPad 76, Mac 12). `fastlane note_tester` exit 0; `fastlane beta` da main: «Latest upload for version 1.0 on ios platform is build: 76»,
+- **Build 77 — 2026-12-23, commit `97c6e6a` di main (giro «verifiche e rifiniture», decisione 52 in LAYER2 § 12.16 per le spiegazioni delle
+  Impostazioni, § 2.5 per il punto di lettura; `docs/CARRYOVER.md` 3.9, sezione 8).** Xcode 27.3. Lanciata dallo script del laboratorio
+  del giro (`strumenti/build_77_13.sh`), con la verifica in sola lettura prima (iPad 76, Mac 12). `fastlane note_tester` exit 0; `fastlane beta` da main: «Latest upload for version 1.0 on ios platform is build: 76»,
   EXPORT SUCCEEDED alle 05:55, carta d'identità dell'archivio prima dell'invio (iphoneos, `com.scabo.scabopdf`, versione 1.0, build 77, commit
   d'origine `97c6e6a`, albero pulito), altool «UPLOAD SUCCEEDED with no errors» alle 05:58 (Delivery UUID nel registro della corsia, nel
   laboratorio del giro); «Cosa testare» impostato e build data ai tester interni dalla corsia stessa alle 06:01, exit 0. Verifica con la chiave API

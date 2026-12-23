@@ -49,8 +49,8 @@ di base non lo vedono. `scripts/generazioni/letto_contro_estratto.py` guarda ogn
 estrazione: ogni lettera del documento si legge, e una volta sola, salvo le categorie che l'app non legge per scelta; nessuna lettera letta
 manca dall'estratto; nessun elemento si legge più volte di quante è stampato lì vicino. Cinque secondi per generazione. Provato coi guasti in
 tutti i 52 volumi: una nota tolta, un elemento letto due volte e un testo inventato fanno sempre rosso. I difetti già noti stanno in
-`letto_contro_estratto_noti.json`, per etichetta e coi numeri esatti (al 2026-12-23 quattro note di v04 e v08 che non si leggono mai,
-CARRYOVER § 4): chi ne cura uno toglie la sua voce, altrimenti il passo resta rosso.
+`letto_contro_estratto_noti.json`, per etichetta e coi numeri esatti: chi ne cura uno toglie la sua voce, altrimenti il passo resta rosso.
+Dalla cura 78 (2026-12-23, le quattro note di v04 e v08 che non si leggevano mai) l'elenco è vuoto.
 
 ## 3. Il giudizio delle differenze 26.5 → 27, contro la pagina (1)
 

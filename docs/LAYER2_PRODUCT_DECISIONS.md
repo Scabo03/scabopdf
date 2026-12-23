@@ -229,7 +229,14 @@ La persistenza è garantita per documento. Le impostazioni globali dell'app (tem
 
 **Principio di riapertura nello stato di chiusura.** Più in generale, l'app tende sempre a riaprirsi nello stesso stato in cui è stata chiusa. Questo vale non solo per il singolo documento, ma per l'intero stato dell'app: se l'utente chiude l'app mentre è in split screen con due documenti, alla riapertura ritrova lo split screen con gli stessi documenti e le stesse impostazioni; se la chiude mentre legge un certo documento in un certo punto, alla riapertura ritrova quel documento aperto in quel punto. È un principio importante e orientativo per il design di tutta l'esperienza, ma — a differenza dei vincoli della sezione 2.1, 2.2, 2.3, 2.4 — non è un vincolo inderogabile assoluto: possono esistere situazioni limite (per esempio un documento nel frattempo rimosso, un aggiornamento dell'app, un cambiamento di dispositivo) in cui il ripristino integrale non è possibile o non è desiderabile, e in tali casi l'app degrada con buon senso verso uno stato ragionevole.
 
-*[22 dicembre 2026: oggi vale per il singolo documento, non per l'app intera. Dalla build 22 (1° luglio 2026) l'app parte sempre dalla Home, scelta fatta dopo due arresti all'apertura (`RELEASE_TESTFLIGHT.md`, build 21-23): aprendo di nuovo un libro lo si ritrova al suo punto, ma all'avvio non si riaprono da soli né l'ultimo libro né lo split. Se tornare al principio per intero è una scelta di prodotto, fra le domande aperte del CARRYOVER, sezione 3.]*
+*[22 dicembre 2026: oggi vale per il singolo documento, non per l'app intera. Dalla build 22 (1° luglio 2026) l'app parte sempre dalla Home, scelta fatta dopo due arresti all'apertura (`RELEASE_TESTFLIGHT.md`, build 21-23): aprendo di nuovo un libro lo si ritrova al suo punto, ma all'avvio non si riaprono da soli né l'ultimo libro né lo split. Il 23 dicembre 2026 il maintainer ha deciso che resta così fino alla fine del test esterno; se ne riparla se lo chiedono i tester (decisione 53, § 12.16).]*
+
+**Che cos'è il punto di lettura (dal 23 dicembre 2026: senza VoiceOver dalla build 77, con VoiceOver nello split e girando lo schermo dalla 78).** Il punto che si salva, che si ritrova riaprendo il libro e da cui partono la ricerca, i salti e il numero di pagina, su iPhone e iPad è:
+
+- **con VoiceOver, il suo cursore**: l'ultimo elemento del testo su cui si è posato. Scorrere il testo senza spostare il cursore non lo cambia;
+- **senza VoiceOver, ciò che si vede**: dopo un salto (un titolo, un segnalibro, un risultato, la riapertura) l'elemento dove si è saltati, finché non si scorre; poi il primo elemento sullo schermo.
+
+Girare lo schermo, cambiare la dimensione del testo o i margini, aprire e chiudere lo split non spostano il punto. Con due libri collegati lo sposta solo chi si muove nella propria metà: la metà che segue è dov'è stata portata, e passare dall'una all'altra non muove niente. Con VoiceOver il punto della metà che segue si salva solo quando il cursore ci arriva: chiudendo lo split senza esserci passati, quel libro si riapre dove il cursore era l'ultima volta. Accendendo VoiceOver, il cursore parte da ciò che si vedeva. Sul Mac il punto è l'elemento col fuoco, con VoiceOver e senza.
 
 ### 2.6 Tre Layer in collaborazione, mai duplicazione
 
@@ -1042,7 +1049,7 @@ Questa distinzione risolve elegantemente il caso dei documenti con strutture div
 
 Poiché VoiceOver è uno solo, l'utente agisce su una sola schermata per volta: quella in cui sta operando. Nei regimi di collegamento (parziale e assoluto), la schermata su cui l'utente sta agendo è quella che **comanda**, e l'altra **segue**. Se l'utente sposta il focus nell'altra schermata e comincia a operare lì, i ruoli si invertono naturalmente: la seconda diventa guida, la prima segue. Non serve designare una schermata fissa come guida, perché il focus VoiceOver unico risolve da sé ogni ambiguità.
 
-*[23 dicembre 2026: dalla build 77 comanda anche chi scorre col dito, senza VoiceOver. Con VoiceOver e il collegamento parziale il passaggio da una metà all'altra vale ancora come uno spostamento, e muove la metà appena lasciata: è un difetto conosciuto, scritto nel CARRYOVER, sezione 4.]*
+*[23 dicembre 2026: dalla build 77 comanda anche chi scorre col dito, senza VoiceOver. Dalla 78 passare col cursore da una metà all'altra non vale più come uno spostamento: la metà appena lasciata resta dov'è, e i ruoli si invertono quando nell'altra ci si muove davvero.]*
 
 ### 11.7 Linea verticale di divisione e suo spostamento
 
@@ -1067,7 +1074,7 @@ comanda non ha ancora un segno visivo per chi usa la tastiera senza VoiceOver (d
 
 Coerentemente con il principio di riapertura nello stato di chiusura (sezione 2.5), lo split screen è persistente. Se l'utente chiude l'app mentre è in split screen, alla riapertura ritrova lo split screen attivo con gli stessi due documenti, lo stesso regime di parallelizzazione (e l'eventuale sotto-regime segui-pagina o segui-livello), la stessa posizione della linea centrale, e lo stato interno di ciascuno dei due documenti (Layout attivo, posizione del focus, granularità, eccetera).
 
-*[22 dicembre 2026: non è così dalla build 22 (nota al § 2.5): l'app parte dalla Home, e lo split si riapre scegliendo di nuovo i due libri. Lo stato dello split si scrive ancora nella libreria, ma nessuno lo rilegge. Le due metà si aprono al loro punto per chi legge senza VoiceOver (dalla build 77); con VoiceOver si aprono dall'inizio del libro: è un difetto conosciuto, scritto nel CARRYOVER, sezione 4.]*
+*[22 dicembre 2026: non è così dalla build 22 (nota al § 2.5): l'app parte dalla Home, e lo split si riapre scegliendo di nuovo i due libri. Lo stato dello split si scrive ancora nella libreria, ma nessuno lo rilegge. Le due metà si aprono al loro punto: senza VoiceOver dalla build 77, con VoiceOver dalla 78 (prima partivano dall'inizio del libro, e quell'inizio si salvava al posto del punto vero).]*
 
 ---
 
@@ -1451,6 +1458,12 @@ con la regola «tutti e soli»: i libri misurati che la cura lascia identici a t
 che, se il libro non è fra quelli che la cura riguarda, la nuova lettura resta uguale. Un PDF che con le build di prima non si apriva
 affatto (tutto il testo chiaro su pagine scure, come il PDF di appunti della decisione 44) non è nella libreria: si importa di nuovo. Le letture
 arrivate dal Mac la ricevono dal Mac; i testi normativi non la ricevono.
+
+**La cura 78 (2026-12-23, decisione 53 del § 12.16):** le note che non si leggevano mai. Dove una pagina aveva un paragrafo unito, diviso o
+spostato, una nota poteva prendere le parole di un altro elemento: quello si leggeva due volte, lei mai. Nel banco succedeva a quattro note,
+in due volumi su 52. Si offre con la stessa regola: la ricevono quei due volumi e ogni libro sconosciuto, con la frase che dice che cosa cambia;
+non la ricevono gli altri cinquanta e i tre documenti della rete delle cure mirate, misurati identici ai quattro livelli e sulle due
+generazioni. Le letture arrivate dal Mac la ricevono dal Mac; i testi normativi non la ricevono.
 
 ### 12.14 Un'annotazione non si sposta mai in silenzio (principio, 2026-10-07)
 
@@ -2164,6 +2177,14 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     loro spiegazioni sono le stesse, ma le note sotto sono due sole, perché la finestra stia intera sullo schermo di un portatile. Doppioni sul
     Mac, ascoltati con VoiceOver: la domanda della schermata delle scansioni, curata; la riga del libro e le descrizioni dei lettori si sentivano
     già una volta sola.]*
+53. **Una build di sola manutenzione, e il nome dell'app.** *23 dicembre 2026*, dal brief del giro «manutenzione: i sei difetti e il nome». Le
+    decisioni del maintainer:
+    - i sei difetti misurati nel giro prima si curano, benché le cure cambino dove va il cursore di VoiceOver o che cosa si sente: i quattro della
+      lettura con VoiceOver su iPhone e iPad (due libri affiancati, lo schermo girato, due libri collegati, il numero del risultato), le note che non
+      si leggevano mai, «Modelli e officina» sul Mac. Per il resto VoiceOver dice e fa le stesse cose di prima;
+    - su iPhone e iPad l'app si chiama **«ScaboPDF»** anche sotto l'icona, come sul Mac. Cambia solo il nome mostrato;
+    - all'avvio l'app continua a partire **dalla Home** fino alla fine del test esterno (§ 2.5). Se ne riparla se lo chiedono i tester.
+    La regola del punto di lettura, che finora stava solo nel codice e nel CARRYOVER, è scritta nel § 2.5.
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

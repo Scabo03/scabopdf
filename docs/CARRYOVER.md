@@ -1,6 +1,7 @@
-# ScaboPDF — CARRYOVER 3.9
+# ScaboPDF — CARRYOVER 3.10
 
-> Versione **3.9**, 23 dicembre 2026: il giro «verifiche e rifiniture» (la 3.6, la 3.7 e la 3.8, del 21 e 22 dicembre, sono le tre tappe
+> Versione **3.10**, 23 dicembre 2026: il giro «manutenzione: i sei difetti e il nome» (la 3.9, dello stesso giorno, è il giro «verifiche e
+> rifiniture»; la 3.6, la 3.7 e la 3.8, del 21 e 22 dicembre, sono le tre tappe
 > dell'overhaul grafico; la 3.5, del 20 dicembre, sono le decisioni sulle domande dei due giri del 19-20 dicembre e la regola «Chi decide che
 > cosa»; la 3.4 è la manutenzione dello stesso giorno). Il documento dice **lo stato vero di oggi**:
 > le app e le build, le decisioni del maintainer, le domande aperte, la coda dei lavori, i laboratori e le regole fisse. La storia
@@ -42,7 +43,7 @@
 ## 2. Le decisioni del maintainer
 
 Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, le decisioni numerate della lettura e dei giri dal 20
-ottobre 2026 nel **§ 12.16** (da 1 a **52**, l'ultima del 22 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
+ottobre 2026 nel **§ 12.16** (da 1 a **53**, l'ultima del 23 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
 
 - 33-41 (28 novembre): un difetto nuovo solo su testo che prima non si sentiva non è un peggioramento, ma va elencato per un giro
   futuro; nella ricerca nella libreria
@@ -79,6 +80,8 @@ ottobre 2026 nel **§ 12.16** (da 1 a **52**, l'ultima del 22 dicembre). Le più
   «Modelli e officina» e «Diagnostica»); fuori l'audio della guida e l'icona.
 - 52 (22 dicembre): le spiegazioni delle Impostazioni dicono con esattezza che cosa fa oggi ogni scelta e per chi è, in italiano semplice, uguali
   su iPhone, iPad e Mac dove la voce è la stessa; chi cambia una voce cambia anche la sua spiegazione. Sul Mac una scritta si sente una volta sola.
+- 53 (23 dicembre): una build di sola manutenzione coi sei difetti trovati nel giro prima; il nome «ScaboPDF» sotto l'icona su iPhone e iPad;
+  all'avvio si parte dalla Home fino alla fine del test esterno.
 
 ## 3. Domande aperte per il maintainer
 
@@ -88,19 +91,13 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
   classe di colore (dal 9 dicembre).
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
-- **Se curare quattro difetti di VoiceOver nella lettura di iPhone e iPad** (dal 22 dicembre, misurati nel giro «verifiche e rifiniture»; sezione
-  4, prima voce): girando lo schermo il cursore finisce su un altro paragrafo; aprendo due libri affiancati si parte dall'inizio, perdendo il
-  punto salvato; con due libri collegati, passare all'altro sposta quello che si lascia; dopo una ricerca nel libro qualche elemento non dice il
-  numero del risultato. Le cure sono scritte e provate, ma cambiano dove va VoiceOver e che cosa dice: il giro non poteva farle da sé. **E, con loro, le
-  quattro note che non si leggono mai e la frase sbagliata di «Modelli e officina»** (sezione 4, trovate il 23 dicembre), per lo stesso motivo.
-  Raccomandazione: sì, tutte insieme in una build subito dopo la 77.
-- **Il nome dell'app sull'iPhone e sull'iPad** (dal 22 dicembre): sotto l'icona, nelle Impostazioni di iOS e in VoiceOver si chiama
-  «ScaboApp», il nome interno del progetto, perché manca il nome mostrato; sul Mac e su App Store Connect è «ScaboPDF». Raccomandazione:
-  metterci «ScaboPDF».
-- **Se l'app, all'avvio, debba tornare dov'era** (LAYER2 §§ 2.5 e 11.9): dalla build 22 (1° luglio 2026, `e4069e3`) parte sempre dalla Home, scelta
-  prudente dopo due arresti all'apertura di un documento pesante. Pochi giorni dopo la vista di lettura è diventata quella di oggi, che costruisce
-  solo le celle in vista (`72c3a8a`); che basti a togliere quegli arresti non è provato. Le strade: lasciare la Home; riaprire l'ultimo libro;
-  riaprire anche lo split. Raccomandazione: lasciare la Home fino al test esterno, poi l'ultimo libro soltanto.
+- Se portare sul Mac l'offerta «Lettura migliore disponibile» dell'iPad, che porta le cure della lettura anche ai libri già in libreria (dal 23
+  dicembre; sezione 4).
+- **Chiuse il 23 dicembre** (decisione 53): sì alla cura dei quattro difetti di VoiceOver nella lettura di iPhone e iPad, delle note che non si
+  leggevano mai e della frase sbagliata di «Modelli e officina», tutte nella build 78 dell'iPad e 14 del Mac; sì al nome «ScaboPDF» sotto l'icona su
+  iPhone e iPad; all'avvio si parte dalla Home fino alla fine del test esterno, e se ne riparla se lo chiedono i tester. Per quel momento: la Home
+  è dalla build 22 (1° luglio 2026, `e4069e3`), dopo due arresti all'apertura di un documento pesante; pochi giorni dopo la vista di lettura è
+  diventata quella di oggi, che costruisce solo le celle in vista (`72c3a8a`); che basti a togliere quegli arresti non è provato.
 - **Chiuse il 22 dicembre** (giro «verifiche e rifiniture»): la frase della voce «Decorazioni» è cambiata con tutte le altre spiegazioni delle
   Impostazioni, che il maintainer ha chiesto di rivedere.
 - **Chiuse il 21 dicembre** (decisione 50): «Testo grande» su iPhone e iPad farà partire più grande il testo dei libri; sul Mac il testo dei
@@ -117,45 +114,23 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
 ## 4. La coda dei lavori
 
 Dal più importante, con lo stato al 12 dicembre (le voci della guida e della lettura al 19 dicembre; quelle della manutenzione e le
-decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazioni e della posizione di lettura al 22):
+decisioni sulle domande dei due giri al 20; quelle delle prove e delle Impostazioni al 22; quelle della posizione di lettura e delle note al 23):
 
-- **Quattro difetti di VoiceOver nella lettura, su iPhone e iPad** (misurati il 22 e il 23 dicembre, tre con VoiceOver nel simulatore, iOS 27, e
-  quello dei libri collegati con una prova che ne simula gli avvisi). Quello della ricerca c'è identico nella build 76; per gli altri lo si deduce
-  dal codice. Aspettano il sì del maintainer (sezione 3), perché cambiano dove va il cursore, o che cosa dice.
-  - *Girando lo schermo*: dal paragrafo 41, dopo ognuna di quattro rotazioni, l'iPhone porta il cursore a 61, 40, 60 e 39; l'iPad a 40, 31, 30 e
-    23. Il testo si ridispone, e VoiceOver resta nello stesso punto dello schermo invece che sullo stesso elemento. Cura provata: portare in
-    cima l'elemento che ha il cursore e dirlo a VoiceOver (`.layoutChanged`): 41 dopo tutte e quattro, su tutti e due. La strada più semplice,
-    tenere il primo elemento che si vede come per chi legge con gli occhi, non basta: scivola di un elemento a rotazione (iPhone 37 alla fine).
-  - *Aprendo due libri affiancati*: le due metà partono dall'inizio del libro, e quell'inizio si salva al posto del punto vero. Misurato dopo tre
-    passi; dal codice succede già quando il cursore si posa, senza nessun passo.
-    Cura provata: posare il fuoco quando lo split si vede, sull'elemento del punto salvato. Senza VoiceOver è già a posto (sezione 8).
-  - *Passando all'altro di due libri collegati*: quello che si lascia si sposta, e il suo punto si salva dov'è finito. Letto il primo libro dal
-    quinto al ventitreesimo elemento, due titoli, passare al secondo lo porta al quarantesimo con «Segui livello», e lo riporta al ventesimo,
-    l'inizio della pagina, con «Segui pagina». La metà che segue si sposta senza che il conto degli spostamenti lo sappia
-    (`lastLeaderIndex`, in `SplitScreenViewController`), e il passaggio del cursore vale come uno spostamento. Cura provata: aggiornare il conto
-    quando la metà segue; resta al ventitreesimo in tutti e due i modi. Toglie anche un resto per chi, spento VoiceOver, scorre col dito proprio
-    quella metà.
-  - *Dopo una ricerca nel libro*: gli elementi che la collezione aveva preparato prima che si vedessero non dicono «risultato N di M», né hanno
-    l'evidenza. Con 67 risultati sono rimasti senza sette paragrafi di fila sull'iPhone e almeno cinque elementi sull'iPad, undici e ventotto
-    passi dopo la partenza. Senza VoiceOver è curato: la cella si rifà quando compare
-    (`collectionView(_:willDisplay:forItemAt:)`, in `ContinuousReadingView`); con VoiceOver basta togliere la condizione `!VoiceOver.isRunning`.
-  - Le modifiche provate, ciascuna con la prova che la misura, sono nel laboratorio `giro_verifiche_20261222_2478644/materiali/`
-    (`esperimento_rotazione_con_voiceover.patch`, `esperimento_split_con_voiceover.patch`,
-    `esperimento_split_collegate_con_voiceover.patch`, `esperimento_ricerca_con_voiceover.patch`).
-- **Quattro note che non si leggono mai** (trovate il 23 dicembre nei 52 volumi del banco, uguali su iOS 27, su iOS 26.5 e nel parlato del Mac; difetto di
-  prima, che sta anche nella linea di base delle reti). In due volumi una nota prende il testo di un altro elemento della pagina, e il suo non si
-  sente. In v04, alle pagine 921 e 1794, manca ogni volta una riga di nota, e quella accanto si sente due volte; in v08, a pagina 146, mancano due note
-  intere, la numero uno e la numero tre di un articolo: chi ascolta sente invece la testatina del genere e, ripetuti, i dati di fonte.
-  La causa è in `bindAndPlaceNotes` (`NoteBinding.swift`, passo 1): i nodi del documento e gli elementi della pagina si accoppiano per posizione,
-  senza guardare se il testo è lo stesso, e dove una foglia ha unito, diviso o spostato dei nodi le due file non coincidono.
-  - *Cura provata* (`materiali/cura_note_perse.patch`, nello stesso laboratorio): se il testo dell'elemento non è il suo, la nota resta com'è nel
-    documento. Su ciascuna delle due generazioni cambiano quattro elementi su 224.000, tutti note, e cinquanta volumi restano identici al byte; le
-    prove di ScaboCore sono verdi. Quel giro non poteva cambiare ciò che l'app legge.
-  - *Chi la applica*: alza `ProcessingChain.cureLevel`, mette fra i libri che la cura lascia com'erano (`booksUnchangedByCure`) quelli misurati, e
-    toglie le due voci da `letto_contro_estratto_noti.json`: il passo 7 della rete delle generazioni, che sorveglia il difetto, altrimenti è rosso.
-    I libri fuori dal banco riceveranno l'offerta anche se non cambiano (LAYER2 § 12.13).
-  - *Da guardare insieme*: per lo stesso accoppiamento quattordici capoversi (tredici in v04, uno in v05) cercano i richiami nelle righe di un
-    altro capoverso, e una loro nota può finire nel posto sbagliato (dedotto).
+- Chiusi il 23 dicembre (sezione 8, giro «manutenzione: i sei difetti e il nome»): i quattro difetti di VoiceOver nella lettura di iPhone e
+  iPad, le quattro note che non si leggevano mai, la frase di «Modelli e officina», il nome sotto l'icona.
+- **Quattordici capoversi che cercano i richiami nelle righe di un altro** (tredici in v04, uno in v05; dal 23 dicembre, dedotto): è lo stesso
+  accoppiamento per posizione delle note che non si leggevano mai (`bindAndPlaceNotes`, `NoteBinding.swift`, passo 1), ma nei capoversi, dove la
+  cura 78 non arriva. Una loro nota può finire nel posto sbagliato; nessun testo si perde. La strada è la stessa, confrontare le lettere, ma un
+  capoverso unito o diviso da una foglia va cercato fra gli elementi vicini, e non solo scartato: vuole le sue misure.
+- **Tre resti minori della lettura con VoiceOver**, dalle revisioni del 23 dicembre (letti nel codice, non misurati). Scorrere a schermate dalla
+  tastiera sposta l'elemento ricordato e non il cursore, e una rotazione subito dopo porta lì anche il cursore. Con due libri collegati di
+  lunghezza diversa, tornando da un'altra app VoiceOver può posarsi da sé su un elemento vicino, e la metà che non ha il cursore si sposta con lui
+  (`reassertAfterInterruption`; anche nella 77): la cura è non contare gli spostamenti finché il fuoco non è tornato. E una nota che non combacia
+  col suo elemento resta intera com'è nel documento: se una foglia ci aveva unito più note, i richiami dopo il primo non vi si agganciano (nel
+  banco non succede).
+- **Sul Mac una cura della lettura non arriva ai libri già in libreria** (visto nel codice il 23 dicembre; è sempre stato così): il Mac riapre la
+  lettura salvata e non ha l'offerta «Lettura migliore disponibile» dell'iPad. La riceve chi toglie il libro e lo importa di nuovo, o chi cambia la
+  granularità (non per i volumi oltre le 1.500 pagine). Portare l'offerta sul Mac è una funzione nuova: la decide il maintainer.
 - **Il testo grande nei libri** (decisione 50, 21 dicembre), due giri distinti. *Su iPhone e iPad*: scegliendo «Testo grande, contrasto
   massimo» il testo dei libri parte più grande (`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 4.2: il tema dà un punto di partenza alla
   dimensione), sempre regolabile coi tasti A; chi l'ha già scelto non cambia. *Sul Mac*: il testo dei libri va a capo invece di tagliarsi; un
@@ -192,12 +167,6 @@ decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazio
   dicono, e non quando le mette in coda; la regola le conta già (`timesSaid`). Fa sentire spiegazioni in più: vuole la persona a caso prima e
   dopo, e una regola del giudice. Vicino a questo, un caso visto una volta (seme 1391): chi esce dall'app mentre risente l'istruzione al turno di
   una spiegazione già detta, al ritorno sente «Riprendiamo» e poi niente fino al promemoria.
-- **«Modelli e officina» dice che gli strumenti di Apple mancano, finché non li controlla** (visto il 23 dicembre, sull'app vera; difetto di prima):
-  all'apertura le due letture di Vision e il modello di linguaggio hanno lo stato «non disponibile su questo Mac», e solo «Verifica se è disponibile» lo
-  corregge. Sul Mac di sviluppo le due letture ci sono (33 lingue ciascuna). Lo stato di partenza è scritto in `RealModelService.init` senza chiedere
-  niente al sistema. Cura: chiedere ad `AppleSystemTools.isAvailable` mentre il pannello si apre. Non curato in quel giro perché cambia ciò che VoiceOver
-  dice; la prova `test_pannello_ruoliEVoci_nellOrdineDiVoiceOver` accetta qualunque stato, quindi dopo la cura non cambia. Nello stesso file,
-  `ModelsPanelView.swift`, la vista `MainWindowView` non la mostra più nessuno: la usa solo una prova che si salta in ogni corsa. Si tolgono insieme.
 - **VoiceOver al ritorno nell'app, sull'iPad** (visto il 15 e il 19 dicembre nel simulatore, iPadOS 27): tornando da un'altra app si posa sulla
   maniglia di sistema «Ridimensiona» invece che sull'elemento di prima. Scelta del sistema, non toccata.
 - **Ciò che VoiceOver dice senza avvisare l'app** (dal 15 dicembre, limite di iOS): i nomi delle azioni sfogliate col rotore; una frase della
@@ -219,7 +188,7 @@ decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazio
   schermate di iPhone e iPad e le finestre del Mac hanno tutte la tavolozza («Modelli e officina» nei soli fondi), e sul Mac restano di
   sistema i fogli dell'elaborazione e della scansione e gli avvisi. Restano, fuori dall'arco: un'icona nella tavolozza delle atmosfere (da
   proporre al maintainer, perché è una funzione nuova); l'audio della guida (crediti zero); i due giri della decisione 50 (la seconda voce di
-  questa sezione); le risposte dei tester sulle build 74-77 e 10-13.
+  questa sezione); le risposte dei tester sulle build 74-78 e 10-14.
   Per aggiungere un'atmosfera: la sua tavolozza nelle cinque
   famiglie (`ScaboCore`), la sua scena e i suoi tempi (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`); nelle prove
   d'interfaccia i nomi sono scritti a mano (`AtmosphereUITests` sull'iPad, `ScaboPDFUITests.test_temi_auditDellaHomeEDelLibro_*` sul Mac,
@@ -778,13 +747,12 @@ Laboratorio: `giro_verifiche_20261222_2478644` (brief, diario, revisioni, guasti
   al loro punto. *La ricerca nella libreria* (`2ee48a4`, anche con VoiceOver): una ricerca fatta in silenzio cancellava l'annuncio di quella
   chiesta. *La guida di lettura* (`147cc60`) attenuava tutto quando non c'era un elemento in lettura. *«Modelli e officina»* (`e980c9e`) non
   lascia più la sua misura con la libreria di prova. **Con VoiceOver restano quattro difetti, misurati e con la cura provata** (sezioni 3 e 4).
-- **La regola della posizione, per chi tocca la lettura** (`da463c7`). Senza VoiceOver il punto è ciò che si vede: l'elemento dell'ultimo salto
-  finché non si scorre, poi il primo sullo schermo. Con VoiceOver è il suo cursore, con le formule della build 76. Da qui le altre cure, venute
-  dalla revisione indipendente: «Annulla» dopo «Cerca nel libro» e Comando G partono da ciò che si vede; un salto sposta anche il numero di
-  pagina e il punto salvato; «Testo più grande» e i margini tengono il passo; due libri collegati seguono anche il dito; spento VoiceOver, due
-  libri aperti mostrano ciascuno il suo punto (`084e13d`: quando VoiceOver scorre da sé per arrivare a un elemento, non conta come una scorsa di
-  chi legge); la guida di lettura resta accesa girando lo schermo. Le celle che la collezione prepara prima
-  che si vedano si rifanno quando compaiono (`cellVersion`): su iPad restavano attenuate, o senza il numero del risultato. Se VoiceOver è acceso
+- **La regola della posizione, per chi tocca la lettura** (`da463c7`; dal giro dopo sta in LAYER2 § 2.5, che è il testo che vale). Senza
+  VoiceOver il punto è ciò che si vede, con VoiceOver il suo cursore. Da qui le altre cure, venute dalla revisione indipendente: «Annulla»
+  dopo «Cerca nel libro» e Comando G partono da ciò che si vede; un salto sposta anche il numero di pagina e il punto salvato; «Testo più
+  grande» e i margini tengono il passo; due libri collegati seguono anche il dito; spento VoiceOver, due libri aperti mostrano ciascuno il suo
+  punto (`084e13d`: quando VoiceOver scorre da sé per arrivare a un elemento, non conta come una scorsa di chi legge); la guida di lettura
+  resta accesa girando lo schermo. Le celle che la collezione prepara prima che si vedano si rifanno quando compaiono (`cellVersion`): su iPad restavano attenuate, o senza il numero del risultato. Se VoiceOver è acceso
   lo dice un punto solo (`VoiceOver.isRunning`), e le prove d'unità possono dichiararlo (`assumeVoiceOverIsOn()`): prima quelle «con VoiceOver»
   giravano con VoiceOver spento. Chi cambia queste regole guarda tutti i chiamanti di `goToElement` e di `currentReadingElementIndex`.
 - **Parola per parola con VoiceOver** (simulatori iPhone e iPad, iOS 27; build 76 e codice nuovo): 55 passi col tema «Calma» e 35 dopo una
@@ -834,3 +802,35 @@ Laboratorio: `giro_verifiche_20261222_2478644` (brief, diario, revisioni, guasti
 - **Build** (main `97c6e6a`, solo tester interni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 77** caricata alle 05:58 del 23 dicembre, data ai tester
   interni alle 06:01 col «Cosa testare» del file, VALID, ultima del Mac invariata (12); **Mac 13** validata alle 06:03, caricata alle 06:06, data ai
   tester interni alle 06:08, VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (77). Agli esterni niente.
+
+### Giro «manutenzione: i sei difetti e il nome» — 23 dicembre 2026
+
+Ramo `giro/manutenzione-sei-difetti` da `e254e70`; laboratorio `giro_manutenzione_20261223_e254e70`. Decisione 53. Una build di sola manutenzione:
+i sei difetti trovati nel giro prima, e il nome sotto l'icona.
+
+- **Due libri affiancati con VoiceOver** (iPhone e iPad). VoiceOver si posa da sé sul primo elemento già mentre lo split compare, e quell'inizio si
+  salvava al posto del punto vero. Le due metà ora cominciano dal loro punto prima di vedersi (`startReading`): un salto chiesto quando lo split
+  compare si perde, perché la collezione ha ancora la larghezza dello schermo intero. **Il difetto c'è già nella build 73, quella degli esterni**
+  (dedotto dalla storia: viene dal 2 luglio 2026); lì anche chi legge senza VoiceOver ripartiva dall'inizio (curato nella 77).
+- **Lo schermo girato con VoiceOver**: l'elemento del cursore torna in cima e il cursore ci si rimette, ma solo se era nel testo.
+- **Due libri collegati**: la metà che segue è dov'è stata portata, e finché non si muove da sé l'altra resta ferma.
+- **«Risultato N di M»**: le celle preparate prima si rifanno quando compaiono, anche con VoiceOver.
+- **Le note che non si leggevano mai** (cura 78, LAYER2 § 12.13): l'elemento alla stessa posizione vale solo se il testo è lo stesso, lettere e cifre.
+  Misurato sui 52 volumi e sui tre documenti delle cure mirate, a quattro livelli e sulle due generazioni: cambiano solo v04 e v08.
+- **«Modelli e officina»** (`3357aad`): gli strumenti di Apple si chiedono quando il pannello compare. **Il nome** (`6d991aa`): «ScaboPDF».
+- **Due revisioni indipendenti**, curate (`0656ce3`, `7742275`). La prima: accendendo VoiceOver a libri aperti il cursore va al punto della metà
+  attiva; un punto nell'ultima schermata resta il suo; un paragrafo che riempie lo schermo, girandolo, non nasconde l'elemento dopo;
+  un'interruzione all'inizio del libro non riporta al punto di quella prima. La seconda: accendendo VoiceOver il cursore parte
+  dall'ultimo elemento visto, in ogni Layout (una metà in Dottrina inline tornava all'inizio), e mai da ciò che si vede in quel momento: sui
+  dispositivi VoiceOver può aver già riportato il testo all'inizio prima di dirlo all'app. Riviste anche le cure del giro prima mai passate da una
+  revisione (`084e13d`, le prove del Mac, `letto_contro_estratto.py`): reggono. Quel controllo conta solo le lettere: una cifra persa non la vede.
+- **Due trappole delle prove.** La collezione dà fra le celle visibili anche qualcuna solo preparata, fuori schermo: una prova sulle celle le
+  filtri per cornice (quella della guida di lettura cadeva a caso, anche col codice della 77). E una cella può restare viva fuori schermo: per sapere
+  se un punto si vede si guarda il testo, non se la cella c'è.
+- **Una trappola delle reti.** Il banco sul simulatore prende la richiesta da un file in `/tmp`, uno solo per tutti i simulatori: una suite dell'app
+  accostata a una cattura l'ha eseguita anche lei, e ha scritto le estrazioni di iOS 26.5 nella fotografia di iOS 27. La rete se n'è accorta (volume
+  di controllo diverso) ed è stata rifatta da capo. Finché le reti non passano un percorso loro (le prove leggono già
+  `SCABO_EXTRACTION_REQUEST` e `SCABO_REGIONS_REQUEST`), nessuna suite gira mentre una rete cattura.
+- **La linea di base delle letture è nuova**: `mn1223_7742275_pulita` nel laboratorio delle generazioni, al posto di `mds2`, che non ha la cura 78.
+  Rifatto anche il riferimento delle letture dell'app del Mac (`rete_vista_mac.sh --congela-app`): prima cambiavano solo i libri 4 e 8 dell'elenco,
+  con gli stessi 41 elementi e gli stessi testi dell'iPad.
