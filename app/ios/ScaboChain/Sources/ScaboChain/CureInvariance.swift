@@ -42,6 +42,7 @@ extension ProcessingChain {
         67: [26: unchangedByCure67, 27: unchangedByCure67],
         70: [26: unchangedByCure70, 27: unchangedByCure70],
         78: [26: unchangedByCure78, 27: unchangedByCure78],
+        79: [26: unchangedByCure79, 27: unchangedByCure79],
     ]
 
     /// Cura → impronte (SHA-256 del file XML archiviato) dei TESTI NORMATIVI misurati che la cura lascia identici: la loro
@@ -192,6 +193,13 @@ private let unchangedByCure67: Set<String> = [
 /// Cura 78: gli stessi della 70 (tutti i misurati) meno i due volumi che cambiano.
 private let unchangedByCure78 = unchangedByCure70.subtracting([
     "4b7d4b26351642c9aa82289c17b58b1cee4af54f081f7353c411fdf7700aa842",
+    "ed85e38364f4fb78f93731e09166cfb88673168fe6895c6ca9b3d3e5b5804d7e",
+])
+
+/// Cura 79: tutti i misurati meno i tre volumi che cambiano.
+private let unchangedByCure79 = unchangedByCure70.subtracting([
+    "4b7d4b26351642c9aa82289c17b58b1cee4af54f081f7353c411fdf7700aa842",
+    "ae5ab0bf66f345a26327767a6361964052af1d46083dbea4f27d3b6a19c23da9",
     "ed85e38364f4fb78f93731e09166cfb88673168fe6895c6ca9b3d3e5b5804d7e",
 ])
 

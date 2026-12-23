@@ -398,19 +398,21 @@ final class VisualResourceTests: XCTestCase {
     /// rielaborarli. Un libro misurato al banco che le cure lasciano identico non la riceve; un libro che solo una delle due
     /// cambia la riceve con la frase di quella sola; un libro sconosciuto sì, con le frasi; le letture del Mac la ricevono dal Mac.
     func test_offer_capabilityCure_reachesAllAndOnlyTheBooksItChanges() {
-        XCTAssertEqual(ProcessingChain.cureLevel, 78)
-        XCTAssertTrue(ProcessingChain.curesFromTheMacOnly.isSuperset(of: [64, 66, 67, 70, 78]))
+        XCTAssertEqual(ProcessingChain.cureLevel, 79)
+        XCTAssertTrue(ProcessingChain.curesFromTheMacOnly.isSuperset(of: [64, 66, 67, 70, 78, 79]))
         XCTAssertTrue(ReprocessOffer.isNotOfferedToMacReadings(78), "la cura 78 arriva alle letture del Mac dal Mac")
+        XCTAssertTrue(ReprocessOffer.isNotOfferedToMacReadings(79), "la cura 79 arriva alle letture del Mac dal Mac")
         guard let major = ReprocessingPolicy.major(of: SystemGeneration.current),
               let by64 = ProcessingChain.booksUnchangedByCure[64]?[major],
               let by66 = ProcessingChain.booksUnchangedByCure[66]?[major],
               let by67 = ProcessingChain.booksUnchangedByCure[67]?[major],
               let by70 = ProcessingChain.booksUnchangedByCure[70]?[major],
               let by78 = ProcessingChain.booksUnchangedByCure[78]?[major],
-              let unchanged = by64.intersection(by66).intersection(by67).intersection(by70).intersection(by78).sorted().first,
+              let by79 = ProcessingChain.booksUnchangedByCure[79]?[major],
+              let unchanged = by64.intersection(by66).intersection(by67).intersection(by70).intersection(by78).intersection(by79).sorted().first,
               let only64 = by64.subtracting(by66).sorted().first,
               let changedBy67 = by66.union(by64).subtracting(by67).sorted().first else {
-            return XCTFail("nessuna misura delle cure 64, 66, 67, 70 e 78 per questa generazione")
+            return XCTFail("nessuna misura delle cure 64, 66, 67, 70, 78 e 79 per questa generazione")
         }
         func pdf(_ sha: String?, build: String, origin: String? = nil) -> ArchivedDocument {
             ArchivedDocument(id: "c", title: "t", sourceFileName: "t.pdf", importedAt: Date(), sourcePageCount: 10,
@@ -499,6 +501,23 @@ final class VisualResourceTests: XCTestCase {
             XCTAssertTrue(text.contains(cure78) && !text.contains(cure70), text)
             XCTAssertNil(reason78(pdf(sha, build: "78")), "già elaborato con la 78: niente")
             XCTAssertNil(reason78(pdf(sha, build: "77", origin: ReadingOrigin.mac)), "lettura arrivata dal Mac: la 78 arriva dal Mac")
+        }
+        // Cura 79 (2026-12-23, le note nel posto sbagliato): la stessa regola, con tre volumi del banco.
+        func reason79(_ d: ArchivedDocument) -> ReprocessingReason? {
+            ReprocessOffer.policy.reason(for: d, currentSystemVersion: SystemGeneration.current, currentAppBuild: "79")
+        }
+        let cure79 = ReprocessOffer.cures.first { $0.build == 79 }?.text ?? ""
+        XCTAssertFalse(cure79.isEmpty)
+        XCTAssertNil(reason79(pdf(unchanged, build: "78")), "misurato identico per la 79: nessuna offerta")
+        XCTAssertFalse(olderText.contains(cure79))
+        let changedBy79 = by70.subtracting(by79).sorted()
+        XCTAssertEqual(changedBy79.count, 3)
+        for sha in changedBy79 + [String(repeating: "b", count: 64)] {
+            let d = pdf(sha, build: "78"), text = ReprocessOffer.whatChanges(d, reason: .cure)
+            XCTAssertEqual(reason79(d), .cure)
+            XCTAssertTrue(text.contains(cure79) && !text.contains(cure78), text)
+            XCTAssertNil(reason79(pdf(sha, build: "79")), "già elaborato con la 79: niente")
+            XCTAssertNil(reason79(pdf(sha, build: "78", origin: ReadingOrigin.mac)), "lettura arrivata dal Mac: la 79 arriva dal Mac")
         }
     }
 

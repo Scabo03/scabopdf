@@ -187,12 +187,116 @@ private func fullMatch(_ re: NSRegularExpression, _ s: String) -> Bool {
 ///     (§ 10.5). Riusa l'aggancio e lo split esistenti; cambia solo la scelta inline-vs-differito.
 public enum NotePlacement: Equatable, Sendable { case continuous, doctrineInline }
 
-/// Le stesse lettere e le stesse cifre, nello stesso ordine (spazi, trattini d'a capo e punteggiatura non contano). Le cifre contano perché due
-/// note della stessa pagina possono avere di diverso solo un numero di pagina.
-private func sameLettersAndDigits(_ a: String, _ b: String) -> Bool {
-    func counts(_ c: Unicode.Scalar) -> Bool { c.properties.isAlphabetic || c.properties.numericType != nil }
-    return a.lowercased().unicodeScalars.lazy.filter(counts).elementsEqual(b.lowercased().unicodeScalars.lazy.filter(counts))
+/// Le lettere e le cifre di un testo, nel loro ordine (spazi, trattini d'a capo e punteggiatura non contano). Le cifre contano perché due note
+/// della stessa pagina possono avere di diverso solo un numero di pagina.
+private func lettersAndDigits(_ text: String) -> [Unicode.Scalar] {
+    text.lowercased().unicodeScalars.filter { $0.properties.isAlphabetic || $0.properties.numericType != nil }
 }
+
+/// L'elemento del Generic di ciascun nodo della pagina (nil se il nodo non ne ha uno). Di solito stanno alla stessa posizione; ma una foglia
+/// può unire dei nodi (il titolo e il sottotitolo dei codici), dividerli (il divisore di un libro in coda a un capoverso) o aggiungerne (le note
+/// della dottrina DeJure), e da lì in avanti le due file sono sfasate. Allora si allineano per testo, senza cambiare l'ordine. Un capoverso
+/// diviso prende l'elemento di cui è l'inizio, fra quelli rimasti liberi al suo posto (23 dicembre 2026).
+func itemIndices(ofNodes nodes: [NodeDict], in items: [GenItem]) -> [Int?] {
+    let nodeTexts = nodes.map { $0.text ?? "" }
+    let itemTexts = items.map { item -> String in
+        switch item {
+        case .heading(let line, _), .numberedTitle(let line, _), .monoTitle(let line, _): return line.text
+        case .run(_, let lines), .apparatus(_, let lines): return joinLines(lines.map { $0.text })
+        }
+    }
+    if nodeTexts == itemTexts { return nodes.indices.map { $0 } }
+
+    let nodeKeys = nodeTexts.map(lettersAndDigits), itemKeys = itemTexts.map(lettersAndDigits)
+    // La più lunga fila di coppie uguali nello stesso ordine: `best[i][j]` è quante ne restano dal nodo i e dall'elemento j in avanti.
+    var best = Array(repeating: Array(repeating: 0, count: items.count + 1), count: nodes.count + 1)
+    for i in nodes.indices.reversed() {
+        for j in items.indices.reversed() {
+            best[i][j] = nodeKeys[i] == itemKeys[j] ? best[i + 1][j + 1] + 1 : max(best[i + 1][j], best[i][j + 1])
+        }
+    }
+    var found = [Int?](repeating: nil, count: nodes.count)
+    var i = 0, j = 0
+    while i < nodes.count, j < items.count {
+        if nodeKeys[i] == itemKeys[j] {
+            found[i] = j
+            i += 1
+            j += 1
+        } else if best[i + 1][j] > best[i][j + 1] {
+            i += 1
+        } else {
+            j += 1
+        }
+    }
+    // I capoversi divisi: l'elemento libero, fra i vicini già accoppiati, che comincia col loro testo.
+    var free = 0
+    for i in nodes.indices {
+        if let taken = found[i] {
+            free = taken + 1
+        } else if nodes[i].type == .BODY, !nodeKeys[i].isEmpty {
+            let end = found[(i + 1)...].lazy.compactMap { $0 }.first ?? items.count
+            if let j = (free..<end).first(where: { itemTexts[$0].hasPrefix(nodeTexts[i]) }) {
+                found[i] = j
+                free = j + 1
+            }
+        }
+    }
+    return found
+}
+
+/// Quali note dei codici si possono portare al loro richiamo (23 dicembre 2026). Nei codici le note sono stampate subito dopo il loro articolo e
+/// ricominciano da 1 a ogni articolo; il loro corpo sta appena sopra la soglia che distingue le note dal testo (`NOTE_RATIO`), e spesso solo una
+/// riga della nota è un nodo NOTE, col seguito nel BODY che viene dopo. Una nota va al richiamo solo se è intera e se il richiamo la precede
+/// nello stesso articolo. Altrimenti resta dov'è stampata, dopo il suo articolo e davanti al suo seguito: portandone via una riga sola la nota
+/// si leggeva in due posti, e per il numero ripetuto a volte sotto l'articolo di un altro.
+struct CodiceNotePlaces {
+    private var position: [String: Int] = [:]
+    /// Quante intestazioni ci sono prima di ciascun nodo, lui compreso.
+    private var headings: [Int] = []
+    /// Le note intere, col nodo da cui vengono.
+    private var noteOfWholeFootnote: [String: String] = [:]
+
+    init(_ structure: [NodeDict], footnotesInNoteOrder: [String: [String]], footnoteNodeById: [String: NodeDict],
+         noteLinesById: [String: [LineSummary]], firstBodyLineById: [String: LineSummary]) {
+        for (i, node) in structure.enumerated() {
+            position[node.id] = i
+            var count = headings.last ?? 0
+            switch node.type {
+            case .HEADING_1, .HEADING_2, .HEADING_3, .HEADING_4, .ARTICLE_HEADER: count += 1
+            default: break
+            }
+            headings.append(count)
+            let footnotes = footnotesInNoteOrder[node.id] ?? []
+            for (k, id) in footnotes.enumerated() {
+                let text = footnoteNodeById[id]?.text ?? ""
+                guard Self.opensNote(text), !endsWithLetterHyphenG(jsTrim(text)) else { continue }
+                if k + 1 < footnotes.count {
+                    guard Self.opensNote(footnoteNodeById[footnotes[k + 1]]?.text ?? "") else { continue }
+                } else if i + 1 < structure.count, structure[i + 1].type == .BODY, let next = firstBodyLineById[structure[i + 1].id],
+                          !Self.opensNote(next.text) {
+                    // Il nodo dopo ne è il seguito se comincia col corpo tipografico della nota, o in minuscolo.
+                    let noteSize = noteLinesById[node.id]?.last.map(noteLineMaxSpanSize) ?? 0
+                    let startsLowercase = jsTrim(next.text).first?.isLowercase ?? false
+                    if startsLowercase || noteLineMaxSpanSize(next) <= noteSize + CODICE_NOTE_SIZE_TOLERANCE { continue }
+                }
+                noteOfWholeFootnote[id] = node.id
+            }
+        }
+    }
+
+    /// Nei codici una nota apre sempre con il numero fra parentesi; un numero nudo a inizio riga è un seguito (una data, un numero di legge).
+    private static func opensNote(_ line: String) -> Bool {
+        jsTrim(line).hasPrefix("(") && noteOpening(line) != nil
+    }
+
+    func mayMove(_ footnoteId: String, toCallIn bodyId: String) -> Bool {
+        guard let noteId = noteOfWholeFootnote[footnoteId], let note = position[noteId], let call = position[bodyId] else { return false }
+        return call < note && headings[call] == headings[note]
+    }
+}
+
+/// Le righe di una nota dei codici hanno lo stesso corpo (6,49 punti nei due volumi del banco, contro 7,48 del testo).
+private let CODICE_NOTE_SIZE_TOLERANCE = 0.3
 
 // MARK: - Entry point
 
@@ -241,8 +345,8 @@ public func bindAndPlaceNotes(
     let furniture = detectFurniture(extraction)
     let body = profile.bodySize
 
-    // ── 1. Zip per pagina: ogni nodo del documento ⇄ il suo item del Generic ──────
-    // (stesso profilo/furniture/ordine → corrispondenza esatta 1:1 per pagina).
+    // ── 1. Per pagina: ogni nodo del documento ⇄ il suo item del Generic ──────────
+    // (stesso profilo/furniture/ordine → corrispondenza 1:1, salvo dove una foglia ha unito, diviso o aggiunto nodi: `itemIndices`).
     let fmMax = frontMatterRegionLimit(extraction.pageCount)
     let apparatus = detectApparatus(extraction, furniture)
     var itemsByPage: [Int: [GenItem]] = [:]
@@ -259,33 +363,33 @@ public func bindAndPlaceNotes(
     var markersByBodyId: [String: [InlineMarker]] = [:]
     var footnotesByNoteId: [String: [Footnote]] = [:]
     var noteLinesById: [String: [LineSummary]] = [:]
-    var cursorByPage: [Int: Int] = [:]
-    for node in document.structure {
-        let page = node.page_index
-        let idx = cursorByPage[page, default: 0]
-        cursorByPage[page] = idx + 1
+    var firstBodyLineById: [String: LineSummary] = [:]   // solo nei codici (`CodiceNotePlaces`)
+    let nodesByPage = Dictionary(grouping: document.structure, by: { $0.page_index })
+    for (page, nodes) in nodesByPage {
         let pageItems = items(page)
-        guard idx < pageItems.count else { continue }
-        switch pageItems[idx] {
-        case .run(.body, let lines):
-            if node.type == .BODY {
-                let m = detectInlineMarkers(lines, body: body)
-                if !m.isEmpty { markersByBodyId[node.id] = m }
+        for (node, index) in zip(nodes, itemIndices(ofNodes: nodes, in: pageItems)) {
+            guard let index else { continue }  // senza un elemento suo, il nodo resta com'è nel documento
+            switch pageItems[index] {
+            case .run(.body, let lines):
+                if node.type == .BODY {
+                    // Di un capoverso diviso contano solo i richiami che stanno nella sua parte.
+                    let length = (node.text ?? "").count
+                    let m = detectInlineMarkers(lines, body: body).filter { $0.offset + $0.length <= length }
+                    if !m.isEmpty { markersByBodyId[node.id] = m }
+                    if profile.isCodici { firstBodyLineById[node.id] = lines.first }
+                }
+            case .run(.note, let lines):
+                if node.type == .NOTE {
+                    footnotesByNoteId[node.id] = splitFootnotes(lines, page: page)
+                    noteLinesById[node.id] = lines
+                }
+            case .run(.gloss, _):
+                break  // le glosse laterali non sono note: niente aggancio (apparato note ripulito)
+            case .apparatus:
+                break  // apparato di front-matter: non è né corpo né nota
+            case .heading, .numberedTitle, .monoTitle:
+                break
             }
-        case .run(.note, let lines):
-            // L'elemento alla stessa posizione dev'essere quello del nodo: dove una foglia ha unito, diviso o spostato dei nodi le due file
-            // non coincidono, e la nota prendeva il testo di un'altra, che si leggeva due volte mentre lei non si leggeva mai. Se il testo
-            // non è il suo, la nota resta com'è nel documento (23 dicembre 2026).
-            if node.type == .NOTE, sameLettersAndDigits(node.text ?? "", joinLines(lines.map { $0.text })) {
-                footnotesByNoteId[node.id] = splitFootnotes(lines, page: page)
-                noteLinesById[node.id] = lines
-            }
-        case .run(.gloss, _):
-            break  // le glosse laterali non sono note: niente aggancio (apparato note ripulito)
-        case .apparatus:
-            break  // apparato di front-matter: non è né corpo né nota
-        case .heading, .numberedTitle, .monoTitle:
-            break
         }
     }
 
@@ -429,6 +533,10 @@ public func bindAndPlaceNotes(
             previousBodyText = nil
         }
     }
+    let codicePlaces = profile.isCodici
+        ? CodiceNotePlaces(document.structure, footnotesInNoteOrder: footnotesInNoteOrder, footnoteNodeById: footnoteNodeById,
+                           noteLinesById: noteLinesById, firstBodyLineById: firstBodyLineById)
+        : nil
     for node in document.structure where node.type == .BODY {
         guard let markers = markersByBodyId[node.id] else { continue }
         let page = node.page_index
@@ -449,7 +557,8 @@ public func bindAndPlaceNotes(
                       let ids = footnoteIdsByArticle[art]?[m.value], ids.count == 1 {
                 fid = ids[0]; stats.boundArticleScope += 1
             }
-            guard let bound = fid, !boundFootnoteIds.contains(bound) else {
+            guard let bound = fid, !boundFootnoteIds.contains(bound),
+                  codicePlaces?.mayMove(bound, toCallIn: node.id) ?? true else {
                 stats.unboundMarkers += 1
                 continue
             }
@@ -1196,6 +1305,7 @@ func detectInlineMarkers(_ lines: [LineSummary], body: Double) -> [InlineMarker]
                 // offset del token: lo span inizia a spanStart; il numero è il testo
                 // trimmato → salta la sola whitespace iniziale dello span.
                 let lead = span.text.prefix { $0.isWhitespace }.count
+                guard spanStart + lead >= 0 else { continue }  // sta nella parte di riga tolta (la rubrica)
                 markers.append(InlineMarker(
                     value: v, regime: .smaller, offset: start + spanStart + lead, length: t.count))
             }
@@ -1210,6 +1320,7 @@ func detectInlineMarkers(_ lines: [LineSummary], body: Double) -> [InlineMarker]
                     // offset di carattere del "(" entro lo span (NSRange è UTF-16):
                     let utf16Pre = match.range.location
                     let charPre = charCount(ofUTF16Prefix: utf16Pre, in: span.text)
+                    guard spanStart + charPre >= 0 else { continue }
                     markers.append(InlineMarker(
                         value: v, regime: .paren, offset: start + spanStart + charPre,
                         length: parenStr.count))
@@ -1261,6 +1372,9 @@ func joinedLineStarts(_ lines: [LineSummary]) -> [Int] {
 /// nil per uno span interamente dentro la whitespace iniziale. `summarizeLine`
 /// pone `text = jsTrim(concat degli span)`, quindi si sottrae la sola whitespace
 /// iniziale del concatenamento.
+///
+/// La prima riga di un articolo dei codici tiene tutti gli span, ma del testo solo ciò che segue la rubrica: lì si sottrae anche la rubrica, e
+/// lo span a cavallo del taglio comincia prima del testo (inizio negativo).
 func spanCharStarts(_ line: LineSummary) -> [Int?] {
     var startsInConcat: [Int] = []
     var acc = 0
@@ -1270,6 +1384,11 @@ func spanCharStarts(_ line: LineSummary) -> [Int?] {
     }
     let concat = line.spans.map { $0.text }.joined()
     let leading = concat.prefix { $0.isWhitespace }.count
+    let whole = jsTrim(concat)
+    if whole.count > line.text.count, !line.text.isEmpty, whole.hasSuffix(line.text) {
+        let removed = leading + whole.count - line.text.count
+        return zip(startsInConcat, line.spans).map { start, span in start + span.text.count > removed ? start - removed : nil }
+    }
     return startsInConcat.map { $0 - leading >= 0 ? $0 - leading : nil }
 }
 
