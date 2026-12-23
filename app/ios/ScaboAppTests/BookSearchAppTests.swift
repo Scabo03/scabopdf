@@ -149,7 +149,8 @@ final class BookSearchAppTests: XCTestCase {
         XCTAssertNil(plain.textLabel.attributedText?.attribute(.backgroundColor, at: first.location, effectiveRange: nil))
     }
 
-    /// La collezione prepara qualche cella prima che si veda: arrivati i risultati, quando compare li porta anche lei.
+    /// La collezione prepara qualche cella prima che si veda: arrivati i risultati, quando compare li porta anche lei. Quante ne prepara lo decide
+    /// il sistema: senza la cura la prova è rossa sugli iPad, mentre sugli iPhone resta verde.
     func test_readingView_cellsPreparedAhead_carryTheResults() {
         let view = ContinuousReadingView(frame: .zero)
         view.signalPlayer = SilentSearchSignals()

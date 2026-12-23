@@ -597,6 +597,7 @@ final class ContinuousReadingViewTests: XCTestCase {
     }
 
     /// Scorrendo piano, ciò che compare quando l'elemento in lettura è già passato è pieno, anche se la collezione l'aveva preparato prima.
+    /// Quante celle prepara lo decide il sistema: senza la cura la prova è rossa sugli iPad, mentre sugli iPhone resta verde.
     func test_readingGuide_cellsPreparedAhead_areNotLeftDimmed() {
         let (view, collection) = guidedView(calmStyle())
         view.goToElement(atIndex: 20, focus: false)

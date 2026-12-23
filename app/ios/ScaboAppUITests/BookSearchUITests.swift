@@ -294,19 +294,27 @@ final class BookSearchUITests: XCTestCase {
         let vo = XCUIDevice.shared.voiceOverService
         try vo.enable()
         sleep(2)
-        var said: [String] = []
         // L'ordine: dal primo elemento della finestra in avanti fino al primo risultato.
-        var last = (try? vo.currentSpeech())?.utterance ?? ""
-        for _ in 0..<20 {
-            let u = (try? vo.moveBackward())?.utterance ?? last
-            if u == last { break }
-            last = u
+        func walk() -> [String] {
+            var last = (try? vo.currentSpeech())?.utterance ?? ""
+            for _ in 0..<20 {
+                let u = (try? vo.moveBackward())?.utterance ?? last
+                if u == last { break }
+                last = u
+            }
+            var said = [last]
+            for _ in 0..<12 {
+                let u = (try? vo.moveForward())?.utterance ?? ""
+                if u == said.last { break }
+                said.append(u)
+            }
+            return said
         }
-        said.append(last)
-        for _ in 0..<12 {
-            let u = (try? vo.moveForward())?.utterance ?? ""
-            if u == said.last { break }
-            said.append(u)
+        var said = walk()
+        // Se intanto VoiceOver dice un annuncio del sistema, le parole restano indietro di un passo e una si perde: si ripercorre.
+        if said.contains(where: { $0.contains("Tastiera visibile") }) {
+            print("VOCE|ricerca|ordine|coperto da un annuncio: \(said.joined(separator: " | "))")
+            said = walk()
         }
         let order = said.joined(separator: " | ")
         print("VOCE|ricerca|ordine|\(order)")
