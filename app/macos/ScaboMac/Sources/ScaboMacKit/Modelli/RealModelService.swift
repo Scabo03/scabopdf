@@ -81,6 +81,10 @@ public final class RealModelService: ModelService, ModelVerifying {
 
     public func state(of id: String) -> ModelState { states[id] ?? .nonDisponibileQui }
 
+    public func aggiornaStrumentiDiSistema() {
+        for e in catalog.voci where e.motore == .sistemaApple { states[e.id] = systemToolProbe(e) ? .sistemaDisponibile : .sistemaNonDisponibile }
+    }
+
     private func set(_ id: String, _ s: ModelState) {
         states[id] = s
         onStateChange?(id, s)

@@ -240,6 +240,28 @@ final class AnnunciTests: XCTestCase {
         XCTAssertEqual(m.azioni(per: sys), [.verificaSistema])
     }
 
+    /// Aperto il pannello, ogni strumento di Apple dice se c'è davvero, senza annunci e senza spostare il fuoco. Prima risultavano tutti
+    /// assenti finché non li si controllava uno a uno.
+    func test_apertoIlPannello_gliStrumentiDiSistema_diconoSeCiSono() throws {
+        let c = try CatalogLoader.loadBundled(), sistema = c.voci.filter { $0.motore == .sistemaApple }
+        XCTAssertGreaterThan(sistema.count, 1)
+        let cartella = FileManager.default.temporaryDirectory.appendingPathComponent("modelli-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: cartella) }
+        let vero = RealModelService(catalog: c, store: ModelStore(root: cartella)), simulato = SimulatedModelService(catalog: c)
+        vero.systemToolProbe = { $0.id == sistema[0].id }
+        simulato.systemToolProbe = vero.systemToolProbe
+        for s in [vero, simulato] as [ModelService] {
+            let a = RecordingAnnouncer(), m = PanelViewModel(service: s, announcer: a, prefs: InMemoryKeyValueStore())
+            m.aggiornaStrumentiDiSistema()
+            XCTAssertEqual(sistema.map { m.state(of: $0.id) },
+                           sistema.indices.map { $0 == 0 ? .sistemaDisponibile : .sistemaNonDisponibile })
+            XCTAssertEqual(a.testi, [])
+            XCTAssertNil(m.focusRichiesto)
+            m.scarica(sistema[0].id)   // «Verifica» risponde ancora, anche se lo stato è lo stesso
+            XCTAssertEqual(a.testi.count, 1)
+        }
+    }
+
     func test_problemaDiCatalogo_arrivaAlPannello_inProsa() throws {
         let vuoto = ModelCatalog(schemaVersione: 1, aggiornatoIl: "", voci: [])
         let m = PanelViewModel(service: SimulatedModelService(catalog: vuoto), announcer: RecordingAnnouncer(),

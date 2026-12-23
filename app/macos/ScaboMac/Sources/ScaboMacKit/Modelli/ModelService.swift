@@ -98,6 +98,8 @@ public protocol ModelService: AnyObject {
     func remove(_ id: String)
     /// Riprova dopo un problema.
     func retry(_ id: String)
+    /// Chiede ad Apple quali suoi strumenti ci sono, senza avvisare (`onStateChange`): nessuno l'ha chiesto, e nessuno se lo sente dire.
+    func aggiornaStrumentiDiSistema()
     /// Chiamata a ogni cambio di stato di una voce (già sul main actor).
     var onStateChange: ((String, ModelState) -> Void)? { get set }
 }
@@ -149,6 +151,10 @@ public final class SimulatedModelService: ModelService {
     deinit { }
 
     public func state(of id: String) -> ModelState { states[id] ?? .nonScaricato }
+
+    public func aggiornaStrumentiDiSistema() {
+        for e in catalog.voci where e.motore == .sistemaApple { states[e.id] = systemToolProbe(e) ? .sistemaDisponibile : .sistemaNonDisponibile }
+    }
 
     private func set(_ id: String, _ s: ModelState) {
         states[id] = s

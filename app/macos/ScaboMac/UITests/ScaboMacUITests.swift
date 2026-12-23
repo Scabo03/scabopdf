@@ -304,6 +304,8 @@ final class ScaboMacUITests: XCTestCase {
                 XCTAssertTrue(gruppo.label.hasPrefix(inizio), "\(voce.id): \(gruppo.label)")
                 let resto = gruppo.label.dropFirst(inizio.count)
                 XCTAssertNotNil(resto.range(of: #"^\S.*\. Occupa \S"#, options: .regularExpression), "\(voce.id) dice lo stato e la dimensione: \(gruppo.label)")
+                // Gli strumenti di lettura di Apple ci sono su ogni Mac che apre l'app, e il pannello lo dice senza che li si controlli.
+                if voce.id.hasPrefix("apple-vision") { XCTAssertTrue(resto.hasPrefix("disponibile su questo Mac"), gruppo.label) }
                 let pulsanti = inOrdine(gruppo).filter { $0.identifier.hasPrefix("azione.") }
                 XCTAssertEqual(pulsanti.isEmpty, voce.azioni.isEmpty, "\(voce.id): ha azioni se il catalogo gliene dà")
                 for p in pulsanti {

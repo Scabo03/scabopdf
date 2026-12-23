@@ -81,6 +81,13 @@ public final class PanelViewModel: ObservableObject {
         }
     }
 
+    /// All'apertura del pannello: gli strumenti di Apple dicono se ci sono davvero. Prima risultavano assenti finché non li si controllava
+    /// uno a uno (23 dicembre 2026). In silenzio, e senza spostare il fuoco.
+    public func aggiornaStrumentiDiSistema() {
+        service.aggiornaStrumentiDiSistema()
+        for e in catalog.voci where e.motore == .sistemaApple { states[e.id] = service.state(of: e.id) }
+    }
+
     public func state(of id: String) -> ModelState { states[id] ?? service.state(of: id) }
 
     // MARK: Azioni dell'utente

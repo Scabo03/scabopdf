@@ -65,6 +65,7 @@ public struct ModelsPanelView: View {
             if let id { focusId = id; model.focusRichiesto = nil }
         }
         .onAppear {
+            model.aggiornaStrumentiDiSistema()
             // All'apertura il focus di VoiceOver va all'intestazione del ruolo su cui l'utente aveva lavorato l'ultima volta.
             if let r = model.ruoloAperto { focusId = "ruolo.\(r.rawValue)" }
         }
@@ -208,25 +209,5 @@ struct CatalogEntryView: View {
         Text("\(titolo): \(testo)")
             .font(.callout)
             .accessibilityLabel("\(titolo): \(testo)")
-    }
-}
-
-/// La finestra principale: minima, accessibile, spiega in due righe e porta al pannello.
-public struct MainWindowView: View {
-    let apriPannello: () -> Void
-    public init(apriPannello: @escaping () -> Void) { self.apriPannello = apriPannello }
-
-    public var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(Testi.finestraTitolo).font(.largeTitle)
-                .accessibilityAddTraits(.isHeader).accessibilityHeading(.h1)
-            Text(Testi.finestraSpiegazione1)
-            Text(Testi.finestraSpiegazione2)
-            Button(Testi.apriPannello, action: apriPannello)
-                .accessibilityHint(Testi.apriPannelloAiuto)
-                .accessibilityIdentifier("apriPannello")
-        }
-        .padding(24)
-        .frame(minWidth: 480, idealWidth: 560, minHeight: 240, alignment: .topLeading)
     }
 }

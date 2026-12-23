@@ -8,7 +8,7 @@
 //  Si verifica: ordine degli elementi, intestazioni dei ruoli, gruppo per ogni voce con riassunto,
 //  pulsanti delle azioni con etichetta, nessuna informazione affidata al solo colore (lo stato è testo).
 //
-//  Le prime due si saltano dove SwiftUI non costruisce l'albero, cioè in ogni corsa normale di `swift test`. Il pannello
+//  La prima si salta dove SwiftUI non costruisce l'albero, cioè in ogni corsa normale di `swift test`. Il pannello
 //  si guarda perciò anche nell'app vera, fra le prove d'interfaccia: `ScaboMacUITests.test_pannello_ruoliEVoci_nellOrdineDiVoiceOver`.
 //
 
@@ -64,17 +64,6 @@ final class AccessibilitaVisteTests: XCTestCase {
         let motivo = "qui SwiftUI non costruisce l'albero di accessibilità, nemmeno di una scritta sola"
         try XCTSkipUnless(ProcessInfo.processInfo.environment["SCABO_ALBERO_VISTE"] == "1", motivo)
         XCTFail(motivo)
-    }
-
-    func test_finestraPrincipale_intestazioneTestoPulsante_inQuestoOrdine() throws {
-        try richiediAlbero()
-        let w = host(MainWindowView(apriPannello: {}))
-        let els = elements(of: w).filter { !$0.1.isEmpty }
-        let labels = els.map { $0.1 }
-        XCTAssertEqual(labels.first, Testi.finestraTitolo)
-        XCTAssertTrue(labels.contains(Testi.finestraSpiegazione1))
-        XCTAssertTrue(labels.contains(Testi.apriPannello))
-        XCTAssertEqual(els.first { $0.1 == Testi.apriPannello }?.0, NSAccessibility.Role.button.rawValue)
     }
 
     func test_pannello_ruoliComeIntestazioni_vociComeGruppi_azioniComePulsanti() throws {
