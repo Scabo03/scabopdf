@@ -113,6 +113,29 @@ final class CodiceNotesTests: XCTestCase {
         XCTAssertTrue(broken[note - 1].hasSuffix("La sera si ferma."))
     }
 
+    /// Oltre il salto pagina il seguito può essere un altro nodo di nota, se la sua riga ha anche lei un numerino: la nota non è intera.
+    func test_noteWhoseRestIsAnotherNoteNode_isNotWhole() {
+        let nodes = [node(.BODY, "Il mulino gira (1). La sera si ferma."), node(.NOTE, "(1) Macina rifatta dal mugnaio con"),
+                     node(.NOTE, "10 sacchi di farina.")]
+        func places(_ rest: String) -> CodiceNotePlaces {
+            CodiceNotePlaces(nodes, footnotesInNoteOrder: [nodes[1].id: ["a"], nodes[2].id: ["b"]],
+                             footnoteNodeById: ["a": nodes[1], "b": node(.NOTE, rest)], noteLinesById: [:], firstBodyLineById: [:])
+        }
+        XCTAssertFalse(places("10 sacchi di farina.").mayMove("a", toCallIn: nodes[0].id))
+        XCTAssertTrue(places("(2) Lanterna aggiunta dal guardiano.").mayMove("a", toCallIn: nodes[0].id), "una nota nuova: la prima è intera")
+    }
+
+    /// Un numerino senza parentesi è il comma di un articolo citato: la nota con quel numero non ci va.
+    func test_theSmallNumberOfAParagraph_isNotACall() {
+        let (_, read) = read([
+            row([(". Il mulino gira, vedi l'art. 22", 7.48), ("1", 4.52), (" del ponte. La sera si ferma.", 7.48)]),
+            noteWithSuperscript("(1) Macina rifatta dal mugnaio", " in 7 sere."),
+            article("11", ". Il ponte. – Il ponte è chiuso."),
+        ])
+        let note = read.firstIndex { $0.hasPrefix("(1) Macina") }!
+        XCTAssertTrue(read[note - 1].hasSuffix("La sera si ferma."), read[note - 1])
+    }
+
     /// Quando il testo comincia sulla riga della rubrica, il posto del richiamo si conta da lì.
     func test_theCallOnTheFirstRowOfAnArticle_isWhereItIsPrinted() {
         let (_, read) = read([

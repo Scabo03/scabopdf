@@ -252,7 +252,18 @@ func brokenWordTailCompletion(_ seg: ContentSegment) -> String? {
         .trimmingCharacters(in: .whitespacesAndNewlines)
     if completion.isEmpty { return nil }
     let mayBeText = completion.contains(where: \.isNumber) || completion.last == "," || endsWithNumberAbbreviation(completion)
+        || endsWithNumberedWord(completion)
     return mayBeText ? t : completion
+}
+
+/// Vero se `s` finisce con una parola a cui segue un numero del testo («comma», «articolo», «§»). Solo per la coda di una parola spezzata:
+/// `NOTE_CONT_NUMBER_ABBR` decide anche quali note continuano.
+private func endsWithNumberedWord(_ s: String) -> Bool {
+    if s.last == "§" { return true }
+    let bare = s.last == "." ? s.dropLast() : s[...]
+    let word = String(bare.reversed().prefix { $0.isLetter }.reversed()).lowercased()
+    let abbreviations: Set = ["c", "co", "tit", "fasc"], words: Set = ["comma", "commi", "articolo", "articoli", "legge", "nota", "note"]
+    return s.last == "." ? abbreviations.contains(word) : words.contains(word)
 }
 
 /// Se fra l'apparato trattenuto c'è la CODA DI UNA PAROLA SPEZZATA + numero di richiamo

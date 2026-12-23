@@ -13,6 +13,8 @@ senza simulatori, e per ogni volume fa tre conti:
   2. NIENTE D'INVENTATO: le lettere e le cifre lette stanno tutte nell'estratto (`.extraction.json`).
   3. NIENTE DI RIPETUTO: un elemento non si legge più volte di quante è stampato lì vicino (almeno 20 fra lettere e cifre: le formule più
      brevi dei codici si ripetono davvero nella stessa pagina).
+Due limiti. I conti sono per volume e per carattere: una cifra persa in un punto e la stessa cifra letta in più in un altro si annullano. E ciò che si
+perde prima, fra l'estratto e il documento, non fa rosso: sono quasi sempre testatine, indici e glosse, e se ne dà solo il numero, lettere e cifre.
 I difetti già noti stanno in `letto_contro_estratto_noti.json`, per etichetta del banco e coi numeri esatti: un difetto nuovo è ROSSO, e
 lo è anche un difetto noto che cambia o che sparisce (allora si aggiorna quel file). Uso, dalla rete delle generazioni:
   letto_contro_estratto.py <estrazioni> <letture> <lista.json> <uscita senza estensione>
@@ -104,6 +106,7 @@ def volume(percorsi):
     elementi = [(p, t) for p, t in ((p, piana(t)) for p, t in segmenti) if len(t) >= MINIMO]
     return {"elementi": len(segmenti), "lettere": sum(c_letto.values()), "cifre": sum(n_letto.values()), "richiami": sum(richiami.values()),
             "non_lette": sum(n for c, n in (c_estratto - c_letto).items() if c.isalpha()),
+            "cifre_non_lette": sum((Counter({c: n for c, n in c_estratto.items() if not c.isalpha()}) - n_letto - richiami).values()),
             "esito": {"perse": sum((c_documento - c_letto).values()), "in_piu": sum((c_letto - c_documento).values()),
                       "cifre_perse": sum((n_documento - n_letto).values()), "cifre_in_piu": sum((n_letto - n_documento).values()),
                       "inventate": sum(((c_letto + n_letto) - c_estratto).values()), "ripetuti": ripetuti(elementi, pagine)}}
@@ -138,8 +141,9 @@ def main(argv):
     buoni = [r for r in esiti if r]
     riassunto = (f"Volumi {len(volumi)}: a posto {len(volumi) - len(mancanti) - len(righe)}, con difetti già noti {conosciuti}, rossi {len(rossi)}, "
                  f"mancanti {len(mancanti)}; elementi letti {sum(r['elementi'] for r in buoni)}, lettere lette {sum(r['lettere'] for r in buoni)}, cifre "
-                 f"lette {sum(r['cifre'] for r in buoni)}, cifre di richiami tolte ricucendo una parola {sum(r['richiami'] for r in buoni)}, lettere "
-                 f"estratte e non lette (testatine, indici, glosse a margine) {sum(r['non_lette'] for r in buoni)}.")
+                 f"lette {sum(r['cifre'] for r in buoni)}, cifre di richiami tolte ricucendo una parola {sum(r['richiami'] for r in buoni)}, estratte e "
+                 f"non lette (testatine, indici, glosse a margine) {sum(r['non_lette'] for r in buoni)} lettere e "
+                 f"{sum(r['cifre_non_lette'] for r in buoni)} cifre.")
     with open(uscita + ".md", "w", encoding="utf-8") as f:
         f.write(f"# Il letto contro l'estratto: {os.path.basename(letture)} (misure prive di contenuto)\n\n{riassunto}\n")
         if righe:

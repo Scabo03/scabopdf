@@ -155,7 +155,8 @@ final class GranularityBrokenWordTailTests: XCTestCase {
 
     /// Se il numero in fondo può essere del testo, la coda si ricuce con tutte le sue cifre (23 dicembre 2026).
     func test_completion_keepsNumbersThatMayBelongToTheText() {
-        for tail in ["na del 199147", "ruota, 3506", "cino, 318", "cini, 2424n. 5", "sacchi 313-4", "tivo art. 102", "no a p. 31"] {
+        for tail in ["na del 199147", "ruota, 3506", "cino, 318", "cini, 2424n. 5", "sacchi 313-4", "tivo art. 102", "no a p. 31",
+                     "vile, comma 3", "vile, articolo 12", "vile, § 5", "to della legge 24", "vile, co. 2", "to, tit. 4", "to alla nota 5"] {
             XCTAssertEqual(brokenWordTailCompletion(seg(NOTE, tail, "n")), tail, tail)
         }
         XCTAssertEqual(brokenWordTailCompletion(seg(NOTE, "cini e ruote”.31", "n")), "cini e ruote”.")

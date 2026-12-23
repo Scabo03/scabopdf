@@ -278,6 +278,9 @@ struct CodiceNotePlaces {
                     let noteSize = noteLinesById[node.id]?.last.map(noteLineMaxSpanSize) ?? 0
                     let startsLowercase = jsTrim(next.text).first?.isLowercase ?? false
                     if startsLowercase || noteLineMaxSpanSize(next) <= noteSize + CODICE_NOTE_SIZE_TOLERANCE { continue }
+                } else if i + 1 < structure.count, structure[i + 1].type == .NOTE,
+                          let next = (footnotesInNoteOrder[structure[i + 1].id] ?? []).first, !Self.opensNote(footnoteNodeById[next]?.text ?? "") {
+                    continue   // una nota che non apre col suo numero è il seguito di questa, oltre il salto pagina
                 }
                 noteOfWholeFootnote[id] = node.id
             }
@@ -543,6 +546,8 @@ public func bindAndPlaceNotes(
         guard let markers = markersByBodyId[node.id] else { continue }
         let page = node.page_index
         for m in markers {
+            // Nei codici il richiamo di una nota è sempre fra parentesi: un numerino senza è un comma («art. 22» col 3 in alto).
+            if profile.isCodici, m.regime != .paren { stats.unboundMarkers += 1; continue }
             var fid: String?
             // same-page: numero unico nella pagina
             if let ids = footnoteIdsByPageNumber[page]?[m.value], ids.count == 1 {
