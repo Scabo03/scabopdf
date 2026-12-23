@@ -128,8 +128,8 @@ decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazio
   - *Aprendo due libri affiancati*: le due metà partono dall'inizio del libro, e quell'inizio si salva al posto del punto vero. Misurato dopo tre
     passi; dal codice succede già quando il cursore si posa, senza nessun passo.
     Cura provata: posare il fuoco quando lo split si vede, sull'elemento del punto salvato. Senza VoiceOver è già a posto (sezione 8).
-  - *Passando all'altro di due libri collegati*: quello che si lascia si sposta, e il suo punto si salva dov'è finito. Con «Stesso livello» e il
-    primo libro letto dal quinto al ventesimo elemento, due titoli, passare al secondo lo porta al quarantesimo; con «Stessa pagina» lo riporta
+  - *Passando all'altro di due libri collegati*: quello che si lascia si sposta, e il suo punto si salva dov'è finito. Con «Segui livello» e il
+    primo libro letto dal quinto al ventesimo elemento, due titoli, passare al secondo lo porta al quarantesimo; con «Segui pagina» lo riporta
     all'inizio della pagina (dedotto dal codice). La metà che segue si sposta senza che il conto degli spostamenti lo sappia
     (`lastLeaderIndex`, in `SplitScreenViewController`), e il passaggio del cursore vale come uno spostamento. Cura provata: aggiornare il conto
     quando la metà segue. Toglie anche un resto per chi, spento VoiceOver, scorre col dito proprio quella metà.
@@ -226,7 +226,7 @@ decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazio
     testo all'inizio. La cura è distinguere il dito.
   - Con una tastiera esterna, sull'iPhone con iOS 27 il primo A capo battuto dopo l'accensione a volte non arriva al campo della ricerca (visto nel
     simulatore, due volte in una decina di suite; sul dispositivo non provato).
-  - Con due libri collegati allo «Stesso livello», quello che segue non arriva mai all'ultimo titolo: il conto si ferma al penultimo, e in un libro
+  - Con due libri collegati da «Segui livello», quello che segue non arriva mai all'ultimo titolo: il conto si ferma al penultimo, e in un libro
     con un titolo solo si va sempre all'inizio (`SplitSync.followerUnitFollowLevel`, ScaboCore; era così anche prima). La correzione cambia
     anche che cosa succede con VoiceOver.
 - **Il disco del Mac di sviluppo**: la mappa del 22 dicembre, in sola lettura, coi circa 120 GB del 12-20 dicembre ritrovati e le proposte di

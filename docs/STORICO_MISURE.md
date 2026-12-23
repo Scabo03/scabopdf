@@ -770,7 +770,7 @@ nell'app: CARRYOVER, sezione 4):
 67» sette paragrafi di fila sull'iPhone, da undici passi dopo la partenza, e almeno cinque elementi sull'iPad, da ventotto passi dopo. Uguale nella
 build 76. Rifacendo la cella quando compare anche con VoiceOver, nessuno: il difetto resta, la cura è provata e non è nell'app.
 
-**Con VoiceOver, due libri collegati allo «Stesso livello»** (prova d'unità sullo split vero, con gli avvisi di VoiceOver simulati; iPhone con iOS 26.5;
+**Con VoiceOver, due libri collegati da «Segui livello»** (prova d'unità sullo split vero, con gli avvisi di VoiceOver simulati; iPhone con iOS 26.5;
 un titolo ogni dieci elementi). Il primo libro si legge dall'elemento 5 al 20, e il secondo lo segue fino al 20. Quando il cursore passa al secondo, il
 primo va da sé al 40, e tornandoci il suo punto si salva lì. Aggiornando il conto degli spostamenti quando una metà segue, resta al 20: il difetto
 resta, la cura è provata e non è nell'app.
