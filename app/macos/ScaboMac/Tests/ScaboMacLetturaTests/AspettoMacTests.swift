@@ -159,6 +159,12 @@ final class AspettoMacTests: XCTestCase {
         // Chi apre un libro dalla Home l'ha avuta davanti.
         h.apriLibroSelezionato(nil)
         XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor)
+        // Un secondo tentativo non riesce, poi si usa la lettura che c'era: quel libro non ha più un esito da dire.
+        XCTAssertTrue(offerta.arriva(vuota, righe: ["una voce dell'indice"], per: id))
+        h.mostraEsito(ParoleLetturaMigliore.nonRiuscita("Libro di prova", ParoleLetturaMigliore.nonSalvata), di: id)
+        XCTAssertNotNil(offerta.usa(id, mostraEsito: false))
+        XCTAssertFalse(libreria.offerte.libri.contains(id))
+        XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor, avviso.stringValue)
         XCTAssertFalse(offerta.arriva(vuota, righe: [], per: altro))
         libreria.eliminaDefinitivamente(altro)
         XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor, "il libro non c'è più")

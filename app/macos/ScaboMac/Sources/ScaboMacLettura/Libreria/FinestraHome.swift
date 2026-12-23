@@ -252,6 +252,12 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         pila.quandoSiDispone = { [weak self] in self?.aggiornaAspetto() }
         osservatoreAspetto = OsservatoreAspetto { [weak self] in self?.aggiornaAspetto() }
         libreria.quandoCambia.append { [weak self] in self?.ricarica() }
+        // Un libro che ha cambiato lettura non ha più un esito da dire.
+        libreria.quandoCambiaLettura.append { [weak self] id in
+            guard let self else { return }
+            self.esiti.removeAll { $0.libro == id }
+            if self.libroArrivato == nil { self.mostraArrivo(nil) }
+        }
         ricarica()
         aggiornaAspetto()
     }
