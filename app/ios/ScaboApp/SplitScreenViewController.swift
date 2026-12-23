@@ -70,6 +70,8 @@ final class SplitScreenViewController: UIViewController {
     private var lastCommandingSide: SplitSide = .left
     private var isSyncing = false
     private var lastLeaderIndex: [SplitSide: Int] = [:]
+    /// L'elemento a cui una metà è stata portata seguendo l'altra, finché non si muove da sé.
+    private var broughtTo: [SplitSide: Int] = [:]
 
     /// Ripristino dopo interruzione di sistema (bug 1), PER-CONTAINER: alla ripresa si ripristina il
     /// container ATTIVO (non sempre testo A, § 2.3). La posizione di ciascuna metà è fotografata alla
@@ -167,7 +169,7 @@ final class SplitScreenViewController: UIViewController {
         ) { [weak self] _ in self?.reassertAfterInterruption() }
         voiceOverObserver = NotificationCenter.default.addObserver(
             forName: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.showPlacesWithoutVoiceOver() }
+        ) { [weak self] _ in self?.voiceOverStatusChanged() }
 
         // All'ingresso comanda la metà sinistra: il suo testo è il container attivo.
         setActive(0)
@@ -179,12 +181,14 @@ final class SplitScreenViewController: UIViewController {
         }
     }
 
-    /// Con VoiceOver una metà arriva al suo punto quando ci arriva il cursore. Spento VoiceOver, chi guarda lo schermo la deve trovare lì:
-    /// altrimenti vedeva l'inizio del libro, e scorrendo da lì perdeva il punto.
-    private func showPlacesWithoutVoiceOver() {
-        guard view.window != nil, !VoiceOver.isRunning else { return }
+    /// Con VoiceOver acceso una metà può essere scivolata via dal suo punto. Spento, chi guarda lo schermo la deve trovare lì: altrimenti,
+    /// scorrendo da dov'era scivolata, il punto si perdeva. Quando si accende, il cursore va al punto della metà attiva, com'è a schermo
+    /// intero, e una metà scorsa col dito riparte da dov'è arrivata: prima ricordava ancora l'ultimo salto (23 dicembre 2026).
+    private func voiceOverStatusChanged() {
+        guard view.window != nil else { return }
         leftVC.showReadingPlace()
         rightVC.showReadingPlace()
+        if VoiceOver.isRunning, hasAppeared, presentedViewController == nil { setActive(activeIndex) }
     }
 
     /// Fotografa la posizione di lettura di ENTRAMBE le metà prima di un'interruzione.
@@ -198,7 +202,7 @@ final class SplitScreenViewController: UIViewController {
             return
         }
         for side in sides {
-            if let idx = childVC(side).currentReadingIndex, idx > 0 { snapshotBySide[side] = idx }
+            snapshotBySide[side] = childVC(side).currentReadingIndex   // anche l'inizio: restava il punto dell'interruzione prima
         }
     }
 
@@ -250,11 +254,19 @@ final class SplitScreenViewController: UIViewController {
         for (j, c) in containers.enumerated() {
             (c as? UIView)?.accessibilityViewIsModal = (j == i)
         }
+        // Prima che lo split si veda le celle non ci sono ancora, e VoiceOver si posava sul primo elemento del libro: il fuoco si posa alla
+        // comparsa (`viewDidAppear`).
+        guard view.window != nil else { return }
         UIAccessibility.post(notification: .screenChanged, argument: focusTarget(for: containers[i]))
     }
 
+    /// Dove si posa il cursore entrando in un contenitore: nel testo, sull'elemento in lettura. Se è uscito di vista si riporta sullo schermo:
+    /// la sua cella può non esserci più, e il cursore si posava sul primo elemento che trovava.
     private func focusTarget(for container: NSObject) -> Any {
         if let text = container as? ContinuousReadingView {
+            if VoiceOver.isRunning, let place = text.currentReadingElementIndex, !text.isTextOnScreen(place) {
+                text.goToElement(atIndex: place, focus: false)
+            }
             return text.lastFocusedTextElement ?? text.element(atIndex: 0) ?? text
         }
         return container
@@ -284,7 +296,15 @@ final class SplitScreenViewController: UIViewController {
         super.viewDidAppear(animated)
         DecorationsCover.readingDidAppear()
         becomeFirstResponder()
+        guard !hasAppeared else { return }
+        hasAppeared = true
+        // Le due metà sono già al loro punto, ma se è nell'ultima schermata non può stare in cima, e VoiceOver, che comparendo lo split si posa
+        // sul primo elemento che vede, ne aveva preso uno prima: il punto torna il suo, e il cursore ci si posa.
+        leftVC.restoreReadingPositionIfNeeded()
+        rightVC.restoreReadingPositionIfNeeded()
+        setActive(activeIndex)
     }
+    private var hasAppeared = false
 
     /// La domanda «Chiudi metà …» aperta da tastiera, e la chiusura che A capo conferma.
     private var keyboardQuestion: (alert: UIAlertController, close: () -> Void)?
@@ -379,6 +399,7 @@ final class SplitScreenViewController: UIViewController {
 
     private func selectRegime(_ regime: ParallelizationRegime) {
         split.regime = regime
+        broughtTo = [:]   // col collegamento nuovo le due metà si allineano appena il cursore torna nel testo, com'è sempre stato
         if !VoiceOver.isRunning {
             // I collegamenti parziali seguono gli spostamenti: il primo si conta da ciò che si vede adesso.
             for side in [SplitSide.left, .right] { lastLeaderIndex[side] = childVC(side).textContainer.orientationElementIndex }
@@ -396,14 +417,27 @@ final class SplitScreenViewController: UIViewController {
     /// La metà-guida si è mossa: allinea la metà che segue (allineamento VISIVO, il fuoco resta sulla
     /// guida — § 11.4). `leaderMoved` fa da `onReadingPositionChanged` della metà attiva.
     private func leaderMoved(side: SplitSide, index: Int) {
+        // Mentre lo split compare non si è mosso nessuno: è VoiceOver che si posa da sé.
+        guard hasAppeared || view.window == nil else { return }
         defer { lastLeaderIndex[side] = index }
         // Senza VoiceOver l'avviso arriva anche da una metà ferma (si lascia l'app, si apre la ricerca): allora l'altra resta dov'è.
         guard VoiceOver.isRunning || lastLeaderIndex[side] != index else { return }
+        // Il cursore passa alla metà che ha seguito, e la trova dove l'altra l'ha portata: non è ancora uno spostamento, e la metà appena
+        // lasciata resta dov'è.
+        if broughtTo[side] == index { return }
+        broughtTo[side] = nil
         guard !isSyncing, split.regime != .autonomous else { return }
         let leader = childVC(side).textContainer
         let follower = childVC(side.other).textContainer
         isSyncing = true
         defer { isSyncing = false }
+        /// La metà che segue adesso è lì, e i suoi spostamenti si contano da lì. Contati da dov'era prima di seguire, bastava passare a lei
+        /// col cursore per spostare la metà appena lasciata, e il suo punto si salvava dov'era finita.
+        func follow(to target: Int) {
+            follower.revealElement(atIndex: target)
+            lastLeaderIndex[side.other] = target
+            broughtTo[side.other] = target
+        }
 
         switch split.regime {
         case .autonomous:
@@ -411,7 +445,7 @@ final class SplitScreenViewController: UIViewController {
         case .absolute:
             if let target = SplitSync.followerIndexAbsolute(
                 leaderIndex: index, followerElementCount: follower.elementCount) {
-                follower.revealElement(atIndex: target)
+                follow(to: target)
             }
         case .partial:
             let before = lastLeaderIndex[side] ?? index
@@ -422,7 +456,7 @@ final class SplitScreenViewController: UIViewController {
                    let targetPage = SplitSync.followerPageFollowPage(
                     leaderPageBefore: pBefore, leaderPageAfter: pAfter, followerPageCount: follower.visualPageCount),
                    let fIdx = follower.firstElementIndex(ofVisualPage: targetPage) {
-                    follower.revealElement(atIndex: fIdx)
+                    follow(to: fIdx)
                 }
             case .followLevel:
                 let uBefore = leader.structuralUnitIndex(ofElementAt: before)
@@ -433,7 +467,7 @@ final class SplitScreenViewController: UIViewController {
                     leaderUnitBefore: uBefore, leaderUnitAfter: uAfter,
                     followerUnitCurrent: fCur, followerUnitCount: follower.structuralUnitCount),
                    let fIdx = follower.firstElementIndex(ofUnit: targetUnit) {
-                    follower.revealElement(atIndex: fIdx)
+                    follow(to: fIdx)
                 }
             }
         }
@@ -514,6 +548,7 @@ final class SplitScreenViewController: UIViewController {
     var commandingSideForTesting: SplitSide { commandingSide }
     var orderedContainerCountForTesting: Int { orderedContainers().count }
     func advanceActiveForTesting() { advanceActive() }
+    func focusTargetForTesting(_ container: NSObject) -> Any { focusTarget(for: container) }
     func selectRegimeForTesting(_ r: ParallelizationRegime) { selectRegime(r) }
     func moveDividerForTesting(towards side: SplitSide) { moveDivider(towards: side) }
 }

@@ -284,6 +284,33 @@ final class BookSearchUITests: XCTestCase {
     // VoiceOver acceso i comandi col Comando non arrivano; senza VoiceOver la barra non è nell'albero e il fuoco non c'è.
     // Le correzioni hanno le prove di unità dell'albero (`BookSearchAppTests`); il resto è da sentire sul dispositivo.
 
+    /// Dopo una ricerca ogni elemento dice il suo «risultato N di M», anche quelli che la collezione aveva preparato prima che si vedessero.
+    func testVoiceOver_everyElementSaysItsResult_afterTheSearch() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        let app = launch()
+        open(app, "Libro tastiera due", showing: "Capitolo primo del libro due")
+        // Una scorsa lenta col dito: la collezione prepara le celle che verranno.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
+                   withVelocity: .slow, thenHoldForDuration: 0.3)
+        openSearch(app)
+        search(app, "libro due", expect: "risultati")
+        searchBar(app).buttons["Annulla"].tap()
+        XCTAssertTrue(searchBar(app).waitForNonExistence(timeout: 8), "la finestra si chiude, la ricerca resta attiva")
+        let vo = XCUIDevice.shared.voiceOverService
+        try vo.enable()
+        sleep(4)
+        var asked = 0, silent: [String] = []
+        for _ in 0..<34 {
+            let said = (try? vo.moveForward())?.utterance ?? ""
+            guard let range = said.range(of: #"(Paragrafo|Riga) \d+ (del|in fondo al) libro due:"#, options: .regularExpression) else { continue }
+            asked += 1
+            if (reading(app, String(said[range])).value as? String ?? "").isEmpty { silent.append(String(said[range])) }
+        }
+        XCTAssertGreaterThan(asked, 20, "la camminata c'è stata")
+        XCTAssertEqual(silent, [], "elementi senza il numero del risultato")
+    }
+
     /// Ordine della finestra, conteggio detto subito, e fuoco sull'elemento giusto dopo il doppio tap su un risultato.
     func testVoiceOver_countIsSpokenFirst_andTheChosenResultGetsTheFocus() throws {
         guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }

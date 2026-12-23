@@ -392,7 +392,10 @@ final class ContinuousReadingViewController: UIViewController {
         setUpSearch()
         // Posizione di lettura ricordata: la si preimposta come ultima posizione (senza spostare
         // ancora il fuoco) così il rientro nel testo e il ripristino alla comparsa vi puntano.
-        readingView.presetReadingPosition(toIndex: initialReadingPosition)
+        // Una metà dello split comincia già da lì: VoiceOver si posa da sé sul primo elemento che trova, già mentre lo split compare. Prima
+        // trovava l'inizio del libro, che si salvava al posto del punto vero (giro «manutenzione: i sei difetti e il nome», 23 dicembre 2026).
+        if embedded { readingView.startReading(atIndex: initialReadingPosition) }
+        else { readingView.presetReadingPosition(toIndex: initialReadingPosition) }
         stickyReadingPosition = max(0, initialReadingPosition)
         // Riaggancio di VoiceOver in lettura (§ 2.5, caso distinto dalla riapertura del documento):
         // quando VoiceOver si riattiva mentre questa schermata è in primo piano, il fuoco non deve
@@ -585,15 +588,12 @@ final class ContinuousReadingViewController: UIViewController {
         // mischia col parlato VoiceOver d'ingresso senza sopprimerlo (sessione `.mixWithOthers`).
         guard !didPlayModeSignal else { return }
         didPlayModeSignal = true
-        // Embedded (§ 11): niente segnale di Layout per metà (due metà = doppio suono) né ripristino
-        // fuoco (lo fa il padre split quando la metà diventa attiva). L'indicatore di pagina sì.
+        // Embedded (§ 11): niente segnale di Layout per metà (due metà = doppio suono) né fuoco (lo posa il padre split, sulla metà attiva);
+        // al suo punto la metà c'è già (`startReading`). L'indicatore di pagina sì.
         if !embedded {
             signalPlayer.play(.mode1)
             restoreReadingPositionIfNeeded()
             openPendingLibrarySearchIfAny()
-        } else if !VoiceOver.isRunning {
-            // Chi legge con gli occhi vedeva la metà all'inizio del libro, e scorrendo da lì perdeva il punto (22 dicembre 2026).
-            restoreReadingPositionIfNeeded()
         }
         updatePageIndicator()
     }
@@ -903,18 +903,19 @@ final class ContinuousReadingViewController: UIViewController {
     /// una sola volta alla prima comparsa. Solo se la posizione non è l'inizio (per l'inizio si
     /// lascia il comportamento naturale: VoiceOver si posa sul primo elemento). Il layout è già
     /// avvenuto (viewDidAppear), quindi lo scroll porta la pagina in vista.
-    private func restoreReadingPositionIfNeeded() {
+    /// Nello split (§ 11) senza fuoco: lo posa il padre, che lo chiede un attimo prima.
+    func restoreReadingPositionIfNeeded() {
         guard !didRestorePosition else { return }
         didRestorePosition = true
         guard initialReadingPosition > 0 else { return }
         // Meccanismo sano: SCROLL visivo (onora la posizione ANCHE a VoiceOver spento — prima con il
         // solo `screenChanged` la riapertura senza VoiceOver restava a inizio file) + fuoco VoiceOver.
-        readingView.goToElement(atIndex: initialReadingPosition, focus: true, moved: false)
+        readingView.goToElement(atIndex: initialReadingPosition, focus: !embedded, moved: false)
     }
 
-    /// Porta sullo schermo il punto di lettura, se non c'è già, col suo numero di pagina: lo chiede lo split quando VoiceOver si spegne.
-    /// Se dopo l'ultimo salto si è scorso, il punto è quello salvato quando ci si è fermati: di solito è già sullo schermo, ma con VoiceOver
-    /// acceso il testo scivola quando si gira lo schermo.
+    /// Porta sullo schermo il punto di lettura, se non c'è già, col suo numero di pagina: lo chiede lo split quando VoiceOver si accende o si
+    /// spegne. Se dopo l'ultimo salto si è scorso, il punto è quello salvato quando ci si è fermati: di solito è già sullo schermo, ma con
+    /// VoiceOver acceso può essere scivolato. Quando si accende, il punto diventa anche quello da cui parte il suo cursore.
     func showReadingPlace() {
         let saved = currentLayout == .continuous ? continuousPosition : nil
         if let place = readingView.placeOfLastJump ?? saved, readingView.mustReturn(toElement: place) {

@@ -611,6 +611,7 @@ final class ContinuousReadingView: UIView {
         lastFocusedIndex = nil
         guidedIndex = nil
         placeToKeep = nil
+        cursorToKeep = nil
         lastFocusedRole = nil
         // Le fermate della ricerca sono indici del flusso di prima: il controller le reimposta se il flusso è lo stesso.
         searchResult = nil
@@ -673,6 +674,15 @@ final class ContinuousReadingView: UIView {
         updateReadingGuide()
     }
 
+    /// Come sopra, e la prima volta che si dispone la vista comincia da lì, col passo in cima: per chi lo chiede prima che si veda, quando
+    /// un salto non avrebbe ancora una misura su cui contare.
+    func startReading(atIndex index: Int) {
+        guard index > 0, index < segments.count else { return }
+        presetReadingPosition(toIndex: index)
+        placeToKeep = (index, 0)
+        setNeedsLayout()
+    }
+
     // MARK: Che cosa si vede, e da dove si riparte
     //
     // Con VoiceOver il punto è il suo cursore, e qui ogni regola è quella di sempre. Senza, il punto è ciò che si vede: l'elemento
@@ -692,7 +702,7 @@ final class ContinuousReadingView: UIView {
     private var scrolledSinceJump = false
 
     /// Vero se si vede il testo dell'elemento: il solo margine non conta.
-    private func isTextOnScreen(_ index: Int) -> Bool {
+    func isTextOnScreen(_ index: Int) -> Bool {
         guard collectionView.bounds.height > 0, let frame = collectionView.collectionViewLayout
             .layoutAttributesForItem(at: IndexPath(item: index, section: 0))?.frame else { return false }
         return frame.insetBy(dx: 0, dy: SegmentCell.verticalPadding).intersects(collectionView.bounds)
@@ -842,8 +852,10 @@ final class ContinuousReadingView: UIView {
         guard index >= 0, index < segments.count else { return }
         guard VoiceOver.isRunning else { return goToElement(atIndex: index, focus: false) }
         placeToKeep = nil
+        cursorToKeep = nil
         collectionView.scrollToItem(at: IndexPath(item: index, section: 0), at: .top, animated: false)
-        presetReadingPosition(toIndex: index)
+        lastFocusedIndex = index   // anche lo zero: portata all'inizio, la metà che segue ricordava ancora il punto di prima
+        updateReadingGuide()
     }
 
     /// Porta la reading view all'elemento `index` col meccanismo SANO: SCROLL visivo (onora la
@@ -854,6 +866,7 @@ final class ContinuousReadingView: UIView {
     func goToElement(atIndex index: Int, focus: Bool, moved: Bool = true) {
         guard index >= 0, index < segments.count else { return }
         placeToKeep = nil
+        cursorToKeep = nil
         let ip = IndexPath(item: index, section: 0)
         collectionView.scrollToItem(at: ip, at: .top, animated: false)
         collectionView.layoutIfNeeded()
@@ -1609,22 +1622,54 @@ final class ContinuousReadingView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         columnWidthMayHaveChanged()
-        if let place = placeToKeep {   // adesso misura e margini sono quelli nuovi
+        if columnWidth > 0, let place = placeToKeep {   // adesso misura e margini sono quelli nuovi
             placeToKeep = nil
             bringBack(place)
             collectionView.layoutIfNeeded()   // la guida guarda le cornici: vuote, spegneva l'evidenza finché non si scorreva
         }
+        if let index = cursorToKeep {
+            cursorToKeep = nil
+            if let cell = collectionView.cellForItem(at: IndexPath(item: index, section: 0)) {
+                UIAccessibility.post(notification: .layoutChanged, argument: cell)
+                // Se con le altezze nuove riempie da solo lo schermo, «avanti» deve trovare la cella dopo anche se VoiceOver, che era già
+                // su questo elemento, non lo riannuncia.
+                revealTheNextElementBeyondATallOne(index, movingBackward: tallElementMove?.index == index && tallElementMove?.backward == true)
+            }
+        }
         updateReadingGuide()   // una posizione ripresa prima che la vista avesse una misura, o una rotazione
+    }
+
+    /// L'elemento su cui rimettere il cursore di VoiceOver quando la colonna ha la larghezza nuova. Un salto o un testo nuovo lo buttano,
+    /// come `placeToKeep`.
+    private var cursorToKeep: Int?
+
+    /// Vero se il cursore di VoiceOver è nel testo: il testo è il contenitore attivo, niente lo copre, e il fuoco non è altrove (il riquadro
+    /// della guida). Chi sta fra i comandi, sulla linea dello split o in una finestra non va riportato nel testo.
+    private var cursorIsInTheText: Bool {
+        guard accessibilityViewIsModal, window != nil else { return false }
+        let controller = sequence(first: self as UIResponder, next: \.next).lazy.compactMap { $0 as? UIViewController }.first
+        guard controller?.presentedViewController == nil else { return false }
+        guard let focused = UIAccessibility.focusedElement(using: .notificationVoiceOver) else { return true }
+        return (focused as? UIView)?.isDescendant(of: self) ?? false   // gli elementi del testo sono celle, cioè viste
     }
 
     /// Se la colonna ha cambiato larghezza (rotazione, split, margini della zona sicura che arrivano dopo l'apertura): nuove altezze, nuovo
     /// layout, e le celle già in vista prendono la larghezza nuova (il loro vincolo di larghezza è fissato quando si configurano). A chi legge
     /// con gli occhi il passo torna al suo posto: con le altezze nuove lo stesso punto di scorrimento cade altrove nel libro (girando
-    /// l'iPhone a pagina 10 ci si trovava a pagina 16; giro «verifiche e rifiniture», 22 dicembre 2026). Con VoiceOver resta com'era.
+    /// l'iPhone a pagina 10 ci si trovava a pagina 16; giro «verifiche e rifiniture», 22 dicembre 2026). Con VoiceOver il punto è il suo
+    /// cursore: il suo elemento torna in cima (o resta dov'era, se era già il primo), e il cursore ci si rimette. Prima VoiceOver restava
+    /// nello stesso posto dello schermo, dove intanto era arrivato un altro paragrafo (23 dicembre 2026).
     fileprivate func columnWidthMayHaveChanged() {
         let width = columnWidth
         guard width > 0, width != lastMeasuredWidth else { return }
-        if !VoiceOver.isRunning, placeToKeep == nil, let place = placeOnScreen { placeToKeep = place; setNeedsLayout() }
+        if placeToKeep == nil, let place = placeOnScreen {
+            placeToKeep = place
+            if VoiceOver.isRunning, let cursor = lastFocusedIndex, cursor < segments.count {
+                if cursor != place.index { placeToKeep = (cursor, 0) }
+                if cursorIsInTheText { cursorToKeep = cursor }
+            }
+            setNeedsLayout()
+        }
         lastMeasuredWidth = width
         cachedMarkerHeight = 0
         resetHeightCache()
@@ -1848,10 +1893,9 @@ extension ContinuousReadingView: UICollectionViewDataSource, UICollectionViewDel
     }
 
     /// La collezione prepara qualche cella prima che si veda (sull'iPad fino a cinque): una nata prima di un cambio si rifà quando compare.
-    /// Con VoiceOver no: dopo una ricerca cambierebbe ciò che dice (il numero del risultato, che oggi in quelle celle manca), e lo decide il
-    /// maintainer (CARRYOVER, sezione 4).
+    /// Così dopo una ricerca ogni elemento dice il suo «risultato N di M», anche con VoiceOver (dal 23 dicembre 2026).
     func collectionView(_ cv: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
-        guard !VoiceOver.isRunning, let cell = cell as? SegmentCell, cell.version != cellVersion, indexPath.item < segments.count else { return }
+        guard let cell = cell as? SegmentCell, cell.version != cellVersion, indexPath.item < segments.count else { return }
         configure(cell, at: indexPath.item)
     }
 

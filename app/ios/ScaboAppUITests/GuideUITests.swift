@@ -393,7 +393,7 @@ final class GuideUITests: XCTestCase {
 
     /// L'app aperta con la guida che parte dopo `after` secondi, e VoiceOver acceso subito dopo l'avvio: la guida comincia già
     /// con VoiceOver. Misurato nel simulatore (iPad, iOS 27, anche senza guida): con VoiceOver acceso PRIMA dell'avvio il cursore
-    /// resta sulla maniglia «Ridimensiona ScaboApp» della finestra e né avanti né indietro entra nell'app; acceso ad app aperta
+    /// resta sulla maniglia «Ridimensiona» della finestra e né avanti né indietro entra nell'app; acceso ad app aperta
     /// percorre la Home come sempre. Su un dispositivo vero VoiceOver è acceso prima: questa è la via del simulatore.
     @available(iOS 27.0, *)
     private func launchTourWithVoiceOver(fastVoice: Bool, after: Int = 10) throws -> XCUIApplication {

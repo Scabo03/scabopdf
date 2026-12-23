@@ -84,7 +84,7 @@ final class KeyboardUITests: XCTestCase {
 
     /// Sceglie `title` nel foglio «Aggiungi un file» dello split: le righe della Home, dietro il foglio, hanno lo stesso
     /// testo e non vanno toccate (la riga si cerca dentro la larghezza del foglio, data dalla sua barra).
-    private func choose(_ app: XCUIApplication, _ title: String) {
+    private func choose(_ app: XCUIApplication, _ title: String, withVoiceOver: Bool = false) {
         let bar = app.navigationBars["Aggiungi un file"]
         XCTAssertTrue(bar.waitForExistence(timeout: 10), "la scelta del file è aperta")
         sleep(1)
@@ -95,6 +95,11 @@ final class KeyboardUITests: XCTestCase {
         if row == nil { print("GERARCHIA della scelta:\n\(app.debugDescription)") }
         XCTAssertNotNil(row, "«\(title)» nella scelta")
         row?.tap()
+        if withVoiceOver {   // il tocco porta lì il cursore, il doppio tocco attiva
+            sleep(1)
+            row?.doubleTap()
+            return
+        }
         sleep(2)   // il foglio si chiude; dopo il primo libro se ne apre un altro con lo stesso titolo
     }
 
@@ -193,6 +198,42 @@ final class KeyboardUITests: XCTestCase {
     }
 
     // MARK: - Split screen (solo iPad)
+
+    /// Due libri affiancati con VoiceOver vero: il cursore si posa al punto di lettura del primo, e chiudendo il punto è ancora quello. Prima
+    /// si posava sul primo elemento del libro, e quell'inizio si salvava al posto del punto vero (23 dicembre 2026).
+    func testVoiceOver_splitOpensAtTheSavedPlace_andKeepsIt() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("lo split screen è solo dell'iPad (§ 11.1)") }
+        let vo = XCUIDevice.shared.voiceOverService
+        let app = launch()   // il punto di lettura del primo libro è sulla nota, trentadue elementi dopo l'inizio
+        app.buttons["Affianca due documenti"].firstMatch.tap()
+        choose(app, "Libro tastiera uno")
+        try vo.enable()
+        sleep(3)
+        choose(app, "Libro tastiera due", withVoiceOver: true)
+        var heard: [String] = []
+        let end = Date().addingTimeInterval(12)
+        while Date() < end {
+            let now = (try? vo.currentSpeech())?.utterance ?? ""
+            if !now.isEmpty, heard.last != now { heard.append(now) }
+            usleep(200_000)
+        }
+        print("VOCE|split|all'apertura|\(heard.map { String($0.prefix(48)) }.joined(separator: " | "))")
+        XCTAssertFalse(heard.contains { $0.contains("Capitolo primo del libro uno") }, "il cursore non passa dall'inizio: \(heard)")
+        let next = (try? vo.moveForward())?.utterance ?? ""
+        print("VOCE|split|avanti|\(next)")
+        XCTAssertTrue(next.contains("Sezione seconda del libro uno"), "dopo la nota c'è il secondo titolo: «\(next)»")
+        // Riaperto a schermo intero, senza VoiceOver, il libro è ancora lì.
+        try voiceOverOff()
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.terminate()
+        app.launchArguments = [XCUIApplication.reportsKeysArgument]
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home ricompare")
+        open(app, "Libro tastiera uno", showing: "Sezione seconda del libro uno")
+        XCTAssertFalse(reading(app, "Capitolo primo del libro uno").exists, "il libro non è tornato all'inizio")
+    }
 
     /// Comandi alla metà che comanda, scelta della metà, Esc e la domanda, uscita da tastiera.
     func testSplit_keyboardCommandsFollowTheCommandingHalf_andThereIsNoTrap() throws {

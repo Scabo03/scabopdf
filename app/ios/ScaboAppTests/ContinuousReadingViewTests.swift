@@ -310,6 +310,48 @@ final class ContinuousReadingViewTests: XCTestCase {
         XCTAssertEqual(collection.contentOffset.y, start, accuracy: 1, "tornata la larghezza di prima, torna anche il punto")
     }
 
+    /// Con VoiceOver il punto è il suo cursore: girando lo schermo il suo elemento va in cima, o resta dov'era se era già il primo. Prima il
+    /// testo scivolava, e VoiceOver si ritrovava su un altro paragrafo (23 dicembre 2026).
+    func test_widthChange_keepsTheCursorOnTheScreen_withVoiceOver() throws {
+        assumeVoiceOverIsOn()
+        for (cursor, passed) in [(33, 0), (30, 0.4)] {
+            let (view, collection, _) = try scrolledView()
+            view.cellDidBecomeFocused(index: cursor, segment: view.currentSegments[cursor])
+            for size in [CGSize(width: 734, height: 305), CGSize(width: 393, height: 852)] {
+                view.frame.size = size
+                view.layoutIfNeeded()
+                let now = try place(collection)
+                XCTAssertEqual(now.index, cursor, "larghezza \(size.width)")
+                XCTAssertEqual(now.passed, passed, accuracy: 0.02, "larghezza \(size.width), cursore \(cursor)")
+                XCTAssertNotNil(view.element(atIndex: cursor), "la cella su cui rimettere il cursore c'è")
+            }
+            XCTAssertEqual(view.currentReadingElementIndex, cursor)
+        }
+    }
+
+    /// Girando lo schermo un paragrafo lungo può riempirlo da solo. VoiceOver si sposta solo fra le celle che ci sono: quella dopo ci dev'essere
+    /// anche se lui, che era già su questo paragrafo, non lo riannuncia (§ 2.2).
+    func test_widthChange_onATallParagraph_theNextElementIsThere_withVoiceOver() throws {
+        assumeVoiceOverIsOn()
+        let view = makeView(), long = String(repeating: "La barca risale il fiume fino al mulino, scarica la farina e torna al porto. ", count: 12)
+        view.render((0..<20).map { bodySegment("n\($0)", $0 == 10 ? long : "Paragrafo \($0): la barca risale il fiume.") })
+        window(view, width: 393, height: 852)
+        view.layoutIfNeeded()
+        view.accessibilityViewIsModal = true
+        view.goToElement(atIndex: 10, focus: false)
+        view.cellDidBecomeFocused(index: 10, segment: view.currentSegments[10])
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        XCTAssertNotNil(view.element(atIndex: 11), "in verticale")
+        view.frame.size = CGSize(width: 734, height: 200)
+        view.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.8))
+        let collection = try XCTUnwrap(view.subviews.compactMap { $0 as? UICollectionView }.first)
+        let frame = try XCTUnwrap(collection.layoutAttributesForItem(at: IndexPath(item: 11, section: 0))).frame
+        XCTAssertGreaterThan(try XCTUnwrap(collection.layoutAttributesForItem(at: IndexPath(item: 10, section: 0))).frame.height, 200)
+        XCTAssertTrue(collection.bounds.intersects(frame), "in orizzontale l'elemento dopo si vede")
+        XCTAssertNotNil(view.element(atIndex: 11))
+    }
+
     /// I margini laterali dell'iPhone in orizzontale arrivano senza che cambi la misura della vista. Un salto fatto intanto vince.
     func test_sideMargins_keepThePlace_andAJumpWins() throws {
         let (view, collection, host) = try scrolledView()
