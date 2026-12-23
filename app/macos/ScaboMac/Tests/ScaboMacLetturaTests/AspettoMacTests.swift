@@ -165,16 +165,20 @@ final class AspettoMacTests: XCTestCase {
     }
 
     /// A richiesta (`SCABO_FINESTRE_VERE=1`), perché apre finestre e prende il fuoco: la Home si muove da finestra principale, si ferma
-    /// quando si apre un libro accanto e sotto un foglio, e riprende dopo.
+    /// quando si apre un libro accanto e sotto un foglio, e riprende dopo. Si lancia da un Terminale che sta davanti: macOS lascia venire davanti
+    /// il processo delle prove solo se è figlio dell'app attiva, e una corsa staccata non lo è. Allora la prova si salta, e lo dice; nell'app vera
+    /// la stessa cosa la mostrano `test_decorazioni_gestiPerIlDiario` e `test_decorazioni_accantoAUnLibro_perIlDiario`.
     func test_home_finestreVere_siMuoveSoloDaPrincipale() throws {
         guard ProcessInfo.processInfo.environment["SCABO_FINESTRE_VERE"] == "1" else { throw XCTSkip("a richiesta: apre finestre sullo schermo") }
         NSApplication.shared.setActivationPolicy(.regular)
         NSApp.activate()
         let h = home(libri: ["Libro di prova"])
         let w = try XCTUnwrap(h.window)
+        defer { w.orderOut(nil) }
         w.makeKeyAndOrderFront(nil)
         aspettaConGliEventi { w.isMainWindow && h.pila.decorazione.isScreenVisible }
-        XCTAssertTrue(w.isMainWindow, "la finestra non è la principale: il processo delle prove è rimasto dietro, e qui non si prova niente")
+        guard NSApp.isActive else { throw XCTSkip("macOS ha lasciato dietro il processo delle prove: si lancia da un Terminale che sta davanti") }
+        XCTAssertTrue(w.isMainWindow, "davanti, ma la finestra non è la principale")
         XCTAssertTrue(h.pila.decorazione.isScreenVisible, "da principale si muove")
         let f = finestraDiLettura()
         f.window?.makeKeyAndOrderFront(nil)
@@ -193,7 +197,6 @@ final class AspettoMacTests: XCTestCase {
         aspettaConGliEventi { h.pila.decorazione.isScreenVisible }
         XCTAssertTrue(h.pila.decorazione.isScreenVisible, "chiuso il foglio riprende")
         XCTAssertEqual(w.contentView?.frame.size, h.pila.frame.size)
-        w.orderOut(nil)
     }
 
     /// Ciò che VoiceOver trova nella Home è identico con le decorazioni piene e senza.
