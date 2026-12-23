@@ -1,29 +1,23 @@
-Build 77 — verifiche e rifiniture
+Build 78 — manutenzione
+
+Una build di sole correzioni, senza funzioni nuove. Quasi tutte riguardano chi legge con VoiceOver.
 
 Che cosa cambia
-Le spiegazioni delle Impostazioni sono riscritte: dicono che cosa fa oggi ogni scelta e per chi è pensata, in frasi brevi. I nomi delle voci sono quelli di prima, salvo quattro. La prima sezione si chiama «Tema», e non più «Aspetto della lettura», perché il tema vale in tutta l'app. «Comoda», «Generosa» e «Senza colore» avevano la spiegazione dentro il nome: ora il nome è corto e la spiegazione viene dopo.
-
-Per chi legge con gli occhi, senza VoiceOver
-- Quando scorri col dito, il numero di pagina nella barra è quello della pagina che vedi, e quando riapri il libro ti ritrovi lì.
-- Se giri lo schermo, o lasci l'app e ci torni, resti sullo stesso passo.
-- Con due libri affiancati, ognuno si apre al punto dove l'avevi lasciato. Se li hai collegati, l'altro ti segue anche quando scorri col dito.
-
-Altre correzioni
-- Nella Ricerca, VoiceOver dice quanti risultati ci sono anche se nel frattempo l'elenco si aggiorna da solo: a volte l'annuncio si perdeva.
-- Nella guida con la voce, la spiegazione dello stesso errore si sente al più due volte.
-- La barra che avanza mentre un libro si prepara ha un contorno e si vede meglio. Le scritte dei pulsanti restano nitide anche mentre li premi.
+- Sotto l'icona ora c'è scritto «ScaboPDF», e non più «ScaboApp». È la stessa app: libri, segnalibri e impostazioni restano dove sono.
+- Con VoiceOver, due libri affiancati si aprono ognuno al punto dove l'avevi lasciato. Prima partivano dall'inizio, e il tuo punto si perdeva.
+- Con VoiceOver, se giri lo schermo mentre leggi, il cursore resta sul paragrafo dov'era.
+- Con due libri in «Collegate», quando passi dall'uno all'altro quello che lasci resta fermo.
+- Con VoiceOver, dopo una ricerca nel libro, ogni paragrafo trovato dice «risultato» col suo numero. Prima qualcuno lo saltava.
+- In pochi libri alcune note non si sentivano mai: al loro posto si sentiva un'altra riga della stessa pagina, di solito per la seconda volta. Ora si leggono. Per i libri che hai già, l'app ti propone «Lettura migliore disponibile»: la lettura nuova arriva quando accetti. Se il tuo libro non aveva quel difetto, resta uguale. Segnalibri e sottolineature restano al loro posto.
 
 Che cosa non cambia
-Con VoiceOver le parole, l'ordine e i comandi sono quelli di prima, tranne ciò che è scritto qui sopra. Il testo letto dei libri è identico. I temi, le atmosfere e le decorazioni sono quelli della build 76.
+Tutto il resto. Le parole di VoiceOver, l'ordine e i comandi sono quelli della build 77, e così i temi, le atmosfere e la guida.
 
 Da provare
-- Con VoiceOver: apri le Impostazioni e ascolta le spiegazioni. Dicci se una non è chiara, se è troppo lunga, o se una scelta non fa quello che dice.
-- Se leggi con gli occhi: apri un libro, scorri, gira lo schermo, esci dall'app e torna, poi chiudi il libro e riaprilo. Devi ritrovarti sempre nello stesso punto.
+- Con VoiceOver: apri un libro, vai avanti di qualche pagina, poi aprine due affiancati. Devi ritrovarti al tuo punto in tutti e due.
+- Con VoiceOver: a metà di un libro gira lo schermo due o tre volte. Il cursore deve restare sullo stesso paragrafo.
+- Con VoiceOver: cerca una parola frequente in un libro e scorri in avanti dal primo risultato. Ogni paragrafo trovato deve dire il suo numero.
 
 Limiti noti
-- Con VoiceOver, se giri lo schermo mentre leggi, il cursore può finire su un altro paragrafo, anche lontano.
-- Con VoiceOver, due libri affiancati si aprono dall'inizio, e il punto dove eri arrivato si perde appena il cursore entra nel testo. Se ti serve ritrovarlo, metti prima un segnalibro.
-- Con VoiceOver e due libri in «Collegate», quando passi dall'uno all'altro, quello che lasci può spostarsi. Con «Autonome» non succede.
-- Con VoiceOver, dopo una ricerca nel libro, qualche paragrafo trovato può non dire «risultato» col suo numero.
-- In pochi libri una nota può non sentirsi, e al suo posto senti un'altra riga della stessa pagina. Se ti capita, dicci a che pagina.
 - Se fai «indietro» subito dopo «avanti» su un paragrafo più alto dello schermo, VoiceOver può fermarsi lì: un passo avanti e poi due indietro lo sbloccano.
+- All'avvio l'app parte sempre dalla schermata iniziale: il libro che stavi leggendo si riapre al suo punto quando lo scegli.

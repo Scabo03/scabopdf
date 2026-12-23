@@ -1,20 +1,20 @@
-Tredicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Quattordicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, con build sue per il Mac. La libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo
-- Le spiegazioni delle Impostazioni (Comando virgola) sono riscritte: dicono che cosa fa oggi ogni scelta e per chi è pensata, in frasi brevi. Dove la voce è la stessa, dicono le stesse cose dell'iPad.
-- Nella schermata delle scansioni la domanda sul lettore da usare si sente una volta sola: prima VoiceOver la diceva due volte.
-- Nella guida con la voce, quando premi «Ascolta» senti tutte le frasi che ti aspettano. Prima, tornando all'app, a volte ne sentivi solo una.
+Una versione di sole correzioni.
+- In pochi libri alcune note non si sentivano mai: al loro posto si sentiva un'altra riga della stessa pagina, di solito per la seconda volta. Ora si leggono, nei libri che importi da questa versione in poi. Un libro che hai già il Mac lo riapre com'era: per rileggerlo, toglilo dalla libreria e importalo di nuovo (il punto di lettura riparte dall'inizio).
+- In «Modelli e officina» gli strumenti di Apple dicono subito se ci sono. Prima risultavano «non disponibile su questo Mac» finché non premevi «Verifica se è disponibile».
 
 Che cosa non cambia
-- VoiceOver nei libri e nelle finestre: stesse parole e stesso ordine, tranne le spiegazioni delle Impostazioni e la domanda sulle scansioni.
-- La lettura dei libri e delle scansioni.
-- I temi, le atmosfere e le decorazioni sono quelli della versione 12, e le impostazioni del Mac contano sempre: Aumenta contrasto, Riduci trasparenza, Riduci movimento.
+- VoiceOver nei libri e nelle finestre: stesse parole e stesso ordine, tranne quelle note e gli strumenti di Apple.
+- Le Impostazioni e la guida con la voce.
+- I temi, le atmosfere e le decorazioni, e le impostazioni del Mac contano sempre: Aumenta contrasto, Riduci trasparenza, Riduci movimento.
 
 Che cosa manca ancora
-Nei libri ogni elemento si vede su una riga sola: se è lungo la fine è tagliata, e con «Testo grande» si taglia prima; VoiceOver lo legge sempre intero. Andrà a capo in un giro dedicato. Non ci sono ancora: la ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli. In pochi libri una nota può non sentirsi, e al suo posto senti un'altra riga della stessa pagina: se ti capita, dicci a che pagina. In «Modelli e officina» gli strumenti di Apple risultano «non disponibile su questo Mac» finché non premi «Verifica se è disponibile».
+Nei libri ogni elemento si vede su una riga sola: se è lungo la fine è tagliata, e con «Testo grande» si taglia prima; VoiceOver lo legge sempre intero. Andrà a capo in un giro dedicato. Non ci sono ancora: la ricerca nel libro e nella libreria, i segnalibri, la Consultazione Rapida e la Dottrina Inline. Sulle scansioni restano i limiti della sesta versione, fra cui: numeri delle note letti come asterisco, titoli e richiami riconosciuti solo in parte, una nota che continua nell'altra colonna letta in parte come testo, qualche tabella non annunciata, risposte dei quesiti a volte annunciate come note o titoli.
 
 Da provare per primo
-Con VoiceOver: apri le Impostazioni e ascolta le spiegazioni. Dicci se una non è chiara, se è troppo lunga, o se una scelta non fa quello che dice. Poi apri la guida dal menu Aiuto, esci dall'app a metà, torna e premi «Ascolta»: devi sentire da dove si riprende e, subito dopo, che cosa fare.
+Con VoiceOver: apri «Modelli e officina» e ascolta le voci degli strumenti di Apple. Lo stato deve essere quello vero, senza premere niente. Poi apri un libro con molte note: se una non si sente, o se senti due volte la stessa riga, dicci a che pagina.
 
 La diagnostica, per le prove
 1. Comando virgola apre le Impostazioni. In fondo, sotto «Per chi sviluppa ScaboPDF», c'è «Mostra la diagnostica nel menu Finestra»: va accesa.
