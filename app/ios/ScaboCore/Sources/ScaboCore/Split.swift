@@ -132,13 +132,15 @@ public enum SplitSync {
     /// Regime PARZIALE / segui-livello (§ 11.5): quando la guida entra in una nuova unità strutturale
     /// (il suo indice di unità avanza/arretra), il follower avanza/arretra della stessa quantità di
     /// unità, clampato. Ritorna l'indice di unità bersaglio del follower, o `nil` se la guida non ha
-    /// cambiato unità.
+    /// cambiato unità o se il follower è già nell'unità dove andrebbe (l'ultima, o l'unica di un libro
+    /// senza titoli): portarlo all'inizio di quell'unità gli faceva perdere il punto (23 dicembre 2026).
     public static func followerUnitFollowLevel(
         leaderUnitBefore: Int, leaderUnitAfter: Int,
         followerUnitCurrent: Int, followerUnitCount: Int
     ) -> Int? {
         guard leaderUnitAfter != leaderUnitBefore, followerUnitCount > 0 else { return nil }
         let delta = leaderUnitAfter - leaderUnitBefore
-        return Swift.min(Swift.max(0, followerUnitCurrent + delta), followerUnitCount - 1)
+        let target = Swift.min(Swift.max(0, followerUnitCurrent + delta), followerUnitCount - 1)
+        return target == followerUnitCurrent ? nil : target
     }
 }

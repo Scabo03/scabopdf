@@ -47,9 +47,9 @@ final class KeyboardUITests: XCTestCase {
         sleep(1)
     }
 
-    private func launch() -> XCUIApplication {
+    private func launch(_ more: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-uiTestSeedKeyboardBooks", XCUIApplication.reportsKeysArgument]
+        app.launchArguments += ["-uiTestSeedKeyboardBooks", XCUIApplication.reportsKeysArgument] + more
         app.launch()
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
         app.warmUpKeyboard()   // nel simulatore la prima combinazione dopo l'avvio non arriva (`KeyTyping.swift`)
@@ -233,6 +233,88 @@ final class KeyboardUITests: XCTestCase {
         XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home ricompare")
         open(app, "Libro tastiera uno", showing: "Sezione seconda del libro uno")
         XCTAssertFalse(reading(app, "Capitolo primo del libro uno").exists, "il libro non è tornato all'inizio")
+    }
+
+    /// Due libri collegati di lunghezza diversa con VoiceOver vero. Il primo si muove e il secondo lo segue; col cursore si passa al secondo, si
+    /// lascia l'app e si torna, e il primo è ancora dov'era. Prima, passando all'altro, quello che si lasciava andava con lui (22 dicembre 2026), e
+    /// tornando da un'altra app bastava che VoiceOver si posasse da sé su un elemento vicino (23 dicembre 2026).
+    func testVoiceOver_linkedBooks_theOneLeftBehindStaysWhereItWas_parallel() throws {
+        try linkedBooks(by: ["Parallele"], secondArrivesAt: "La neve copre i tetti")   // la sua fine
+    }
+
+    func testVoiceOver_linkedBooks_theOneLeftBehindStaysWhereItWas_followingTheLevel() throws {
+        try linkedBooks(by: ["Collegate", "Segui livello"], secondArrivesAt: "Sezione terza del libro due")
+    }
+
+    func testVoiceOver_linkedBooks_theOneLeftBehindStaysWhereItWas_followingThePage() throws {
+        try linkedBooks(by: ["Collegate", "Segui pagina"], secondArrivesAt: "Sezione terza del libro due")
+    }
+
+    private func linkedBooks(by link: [String], secondArrivesAt second: String) throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("lo split screen è solo dell'iPad (§ 11.1)") }
+        let vo = XCUIDevice.shared.voiceOverService
+        /// Ciò che VoiceOver dice nei prossimi secondi, una volta per frase.
+        func listen(_ seconds: TimeInterval) -> [String] {
+            var heard: [String] = []
+            let end = Date().addingTimeInterval(seconds)
+            while Date() < end {
+                let now = (try? vo.currentSpeech())?.utterance ?? ""
+                if !now.isEmpty, heard.last != now { heard.append(now) }
+                usleep(100_000)
+            }
+            return heard
+        }
+        /// Lo strofinamento a due dita, `times` volte: un contenitore avanti ogni volta (testo e comandi di sinistra, comandi in alto, comandi e
+        /// testo di destra, linea). Torna ciò che si sente all'arrivo.
+        func scrub(_ times: Int) -> [String] {
+            for _ in 1..<times { GuideBridge.send("scrub"); sleep(2) }
+            GuideBridge.send("scrub")
+            return listen(4)
+        }
+        let name = link.joined(separator: ", ")
+        let app = launch(["-uiTestSecondBookShorter", "-uiTestGuidePonte"])   // il punto di lettura del primo libro è sulla nota
+        app.buttons["Affianca due documenti"].firstMatch.tap()
+        choose(app, "Libro tastiera uno")
+        choose(app, "Libro tastiera due")
+        try vo.enable()
+        print("VOCE|collegati|\(name)|aperti|\(listen(5))")
+        _ = scrub(2)   // i comandi in alto
+        for button in link {
+            var said = (try? vo.moveForward())?.utterance ?? ""
+            // Il pulsante già scelto si dice con «Selezionato» davanti al nome (qui «Segui pagina», la scelta di partenza).
+            for _ in 0..<10 where !said.contains(button) { said = (try? vo.moveForward())?.utterance ?? "" }
+            XCTAssertTrue(said.contains(button), "il pulsante «\(button)»: «\(said)»")
+            GuideBridge.send("attiva")
+            sleep(1)
+        }
+        _ = scrub(4)   // il testo di sinistra
+        var said = ""
+        // In «Parallele» il primo libro qui riparte dall'inizio: appena collegati, i due si allineano a quello che il cursore tocca per primo, e lo
+        // strofinamento passa prima dal secondo.
+        for _ in 0..<45 where !said.contains("Riga 4 in fondo al libro uno") { said = (try? vo.moveForward())?.utterance ?? "" }
+        XCTAssertTrue(said.contains("Riga 4 in fondo al libro uno"), "il primo libro si è mosso: «\(said)»")
+        /// Da sinistra a destra, e ritorno: ognuno dei due è dov'era.
+        func passToTheOther(_ when: String) {
+            let right = scrub(4)
+            print("VOCE|collegati|\(name)|\(when), a destra|\(right)")
+            XCTAssertTrue(right.last?.contains(second) == true, "\(name), \(when): il secondo ha seguito: \(right)")
+        }
+        func passBack(_ when: String) {
+            let left = scrub(2)
+            print("VOCE|collegati|\(name)|\(when), a sinistra|\(left)")
+            XCTAssertTrue(left.last?.contains("Riga 4 in fondo al libro uno") == true, "\(name), \(when): il primo è ancora lì: \(left)")
+        }
+        passToTheOther("senza lasciare l'app")
+        passBack("senza lasciare l'app")
+        passToTheOther("prima di lasciare l'app")
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        app.activate()
+        let back = listen(6)
+        print("VOCE|collegati|\(name)|tornati|\(back)")
+        XCTAssertTrue(back.last?.contains(second) == true, "\(name): tornati, il cursore è al suo punto: \(back)")
+        passBack("tornati da un'altra app")
     }
 
     /// Comandi alla metà che comanda, scelta della metà, Esc e la domanda, uscita da tastiera.

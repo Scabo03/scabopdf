@@ -370,8 +370,5 @@ final class VoiceOverOrderUITests: XCTestCase {
     }
 
     /// Un comando del ponte delle prove (`GuideTestBridge`, solo con `-uiTestGuidePonte`): ciò che fa VoiceOver, sull'elemento a fuoco.
-    private func bridge(_ command: String) {
-        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
-                                             CFNotificationName("com.scabo.scabopdf.guida.ponte.\(command)" as CFString), nil, nil, true)
-    }
+    private func bridge(_ command: String) { GuideBridge.send(command) }
 }

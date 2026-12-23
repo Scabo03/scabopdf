@@ -142,6 +142,7 @@ enum UITestSeeding {
         // anche nei primi caratteri di ciò che VoiceOver dice (il servizio dei test ne restituisce una sessantina) la nota,
         // che si legge a fine sezione preceduta dal richiamo alla memoria, si distingue dal testo che la richiama.
         let refresh = "il mugnaio apre le chiuse quando la piena del fiume arriva al ponte"
+        let linked = CommandLine.arguments.contains("-uiTestSecondBookShorter")
         for (n, name) in ["Libro tastiera uno", "Libro tastiera due"].enumerated() {
             let doc = service.store.addDocument(title: name, sourceFileName: "libro-di-prova.pdf", sourcePageCount: 3)
             try? service.storePDF(from: url, forDocumentId: doc.id)
@@ -166,13 +167,16 @@ enum UITestSeeding {
                 seg("node_5", "BODY", "Il faro si accende sulla scogliera quando scende la sera nel libro \(mark).", 2),
                 seg("node_6", "HEADING_2", "Sezione terza del libro \(mark)", 3),
                 seg("node_7", "BODY", "La neve copre i tetti della valle fino al disgelo nel libro \(mark).", 3),
-            ] + (1...30).map { k in
-                // altro testo in fondo: la lettura può portare la nota (e ogni titolo) in cima alla schermata
+            ] + (n == 1 && linked ? [] : Array(1...30)).map { k in
+                // altro testo in fondo: la lettura può portare la nota (e ogni titolo) in cima alla schermata. Il secondo libro, a richiesta,
+                // finisce prima: due libri collegati di lunghezza diversa
                 seg("node_g\(k)", "BODY", "Riga \(k) in fondo al libro \(mark): la valle, il ponte e le case.", 3)
             }
+            // Con le pagine, a richiesta, funziona anche «Segui pagina»: senza, il libro è tutto una pagina sola.
+            let pages = linked ? Dictionary(uniqueKeysWithValues: segments.map { ($0.id, $0.sourcePage ?? 1) }) : [:]
             service.writeCache(PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)],
                                                 totalSegments: segments.count),
-                               pageMap: [:], doctrineContent: nil, quickConsultTree: nil,
+                               pageMap: pages, doctrineContent: nil, quickConsultTree: nil,
                                contentTarget: DEFAULT_GRANULARITY_TARGET, forDocumentId: doc.id)
             service.store.recordProcessed(id: doc.id, systemVersion: SystemGeneration.current, appBuild: SystemGeneration.appBuild)
             // Il primo libro si riapre sulla nota (la lettura vi si posa), il secondo dall'inizio.

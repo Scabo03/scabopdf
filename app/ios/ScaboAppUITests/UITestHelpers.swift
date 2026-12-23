@@ -64,6 +64,14 @@ extension XCUIApplication {
     }
 }
 
+/// Il ponte dell'app (`GuideTestBridge`, solo con `-uiTestGuidePonte`): un gesto di VoiceOver sull'elemento che ha il suo cursore.
+enum GuideBridge {
+    static func send(_ command: String) {
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFNotificationName("com.scabo.scabopdf.guida.ponte.\(command)" as CFString), nil, nil, true)
+    }
+}
+
 // MARK: - Rilievi di sistema dell'audit d'accessibilità
 
 /// I rilievi dell'audit d'accessibilità che vengono dal SISTEMA e non dall'app, accettati con le condizioni e i tetti qui

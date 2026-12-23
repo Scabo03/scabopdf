@@ -201,23 +201,59 @@ final class SplitScreenViewController: UIViewController {
             sides.forEach { snapshotBySide[$0] = childVC($0).textContainer.elementToReturnTo }
             return
         }
-        for side in sides {
-            snapshotBySide[side] = childVC(side).currentReadingIndex   // anche l'inizio: restava il punto dell'interruzione prima
+        // Lasciata di nuovo l'app prima che il punto sia rimesso, l'elemento letto può essere quello dove VoiceOver si è posato da sé: vale
+        // ancora il punto di prima.
+        if !isReturning {
+            for side in sides {
+                snapshotBySide[side] = childVC(side).currentReadingIndex   // anche l'inizio: restava il punto dell'interruzione prima
+            }
         }
+        interruptions += 1
+        comeback = .away
+        cursorIsBack = false
     }
+
+    /// Con VoiceOver, da quando si lascia l'app a quando il suo cursore è di nuovo al suo punto. In mezzo VoiceOver può posarsi da sé su un
+    /// elemento vicino: non si è mosso nessuno. Contato come uno spostamento, portava con sé la metà collegata, e il cursore restava lì
+    /// (23 dicembre 2026). `away`: il punto non è ancora stato rimesso per l'ultima volta; `landing`: sì, e si aspetta il cursore.
+    private enum Comeback { case none, away, landing }
+    private var comeback = Comeback.none
+    /// L'ultima cosa detta da VoiceOver mentre torna: il cursore è al punto di prima.
+    private var cursorIsBack = false
+    /// Quante volte si è lasciata l'app con VoiceOver: un ritorno vecchio non chiude quello di adesso.
+    private var interruptions = 0
+    /// L'app è tornata e il punto non è ancora stato rimesso per l'ultima volta.
+    private var isReturning = false
 
     /// Alla ripresa: riallinea lo scroll di entrambe le metà (VoiceOver-indipendente) e riporta il
     /// fuoco nel container ATTIVO (§ 2.3: quello giusto, non sempre testo A), col punto fotografato.
     private func reassertAfterInterruption() {
-        guard isViewLoaded, view.window != nil else { return }
+        guard isViewLoaded, view.window != nil else { comeback = .none; isReturning = false; return }
+        isReturning = comeback == .away
         for side in [SplitSide.left, .right] {
             if let idx = snapshotBySide[side], idx > 0, childVC(side).textContainer.mustReturn(toElement: idx) {
                 childVC(side).textContainer.goToElement(atIndex: idx, focus: false)  // scroll + preset
             }
         }
         setActive(activeIndex)  // fuoco nel container attivo (ora al punto fotografato)
+        let interruption = interruptions
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-            guard let self, self.view.window != nil else { return }
+            guard let self, self.view.window != nil else { self?.comeback = .none; self?.isReturning = false; return }
+            if self.comeback == .away, self.interruptions == interruption {
+                self.isReturning = false
+                // Se intanto VoiceOver si è posato altrove, il punto torna quello: il cursore va lì.
+                for side in [SplitSide.left, .right] {
+                    let half = self.childVC(side)
+                    if let idx = self.snapshotBySide[side], half.currentReadingIndex != idx {
+                        half.textContainer.goToElement(atIndex: idx, focus: false)
+                    }
+                }
+                self.comeback = self.cursorIsBack ? .none : .landing
+                // Un limite, se il cursore non torna nel testo (è fra i comandi, o in un'altra finestra).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                    if let self, self.interruptions == interruption { self.comeback = .none }
+                }
+            }
             self.setActive(self.activeIndex)
         }
     }
@@ -419,6 +455,12 @@ final class SplitScreenViewController: UIViewController {
     private func leaderMoved(side: SplitSide, index: Int) {
         // Mentre lo split compare non si è mosso nessuno: è VoiceOver che si posa da sé.
         guard hasAppeared || view.window == nil else { return }
+        // Lo stesso tornando da un'altra app. Gli spostamenti veri si contano dal punto di prima, che resta in `lastLeaderIndex`.
+        if comeback != .none, VoiceOver.isRunning {
+            cursorIsBack = snapshotBySide[side] == index
+            if comeback == .landing, cursorIsBack { comeback = .none }
+            return
+        }
         defer { lastLeaderIndex[side] = index }
         // Senza VoiceOver l'avviso arriva anche da una metà ferma (si lascia l'app, si apre la ricerca): allora l'altra resta dov'è.
         guard VoiceOver.isRunning || lastLeaderIndex[side] != index else { return }

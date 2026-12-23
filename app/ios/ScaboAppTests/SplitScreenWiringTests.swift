@@ -330,6 +330,101 @@ final class SplitScreenWiringTests: XCTestCase {
         XCTAssertEqual(texts[0].currentReadingElementIndex, 48, "se il cursore si muove, l'altra segue")
     }
 
+    /// Due libri collegati di lunghezza diversa, col cursore alla fine del più corto. Tornando da un'altra app VoiceOver si posa da sé su un
+    /// elemento vicino (la fine non può stare in cima allo schermo): l'altra metà resta dov'è, e il cursore torna al suo punto. Prima il più
+    /// lungo tornava indietro fin lì, e il suo punto si salvava lì.
+    func test_absoluteLink_comingBackToTheApp_nobodyMoves_withVoiceOver() throws {
+        assumeVoiceOverIsOn()
+        for lands in [46, 49] {   // si posa vicino, o subito al punto
+            var saved = [Int: Int]()
+            let halves = showSplit(at: [5, 5], counts: [80, 50]) { saved[$0] = $1 }, texts = halves.map(\.textContainer)
+            let split = try XCTUnwrap(halves[0].parent as? SplitScreenViewController)
+            split.selectRegimeForTesting(.absolute)
+            try voiceOver(reaches: 70, in: halves[0], top: 69)
+            try voiceOver(reaches: 49, in: halves[1], top: 46)
+            split.selectCommandingSide(.right)
+            NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+            NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+            texts[1].cellDidBecomeFocused(index: lands, segment: texts[1].currentSegments[lands])
+            XCTAssertEqual(texts[0].currentReadingElementIndex, 70, "nessuno si è mosso")
+            RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+            XCTAssertEqual(texts.map(\.currentReadingElementIndex), [70, 49])
+            XCTAssertTrue(split.focusTargetForTesting(texts[1]) as? NSObject === texts[1].element(atIndex: 49), "il cursore torna al suo punto")
+            if lands != 49 { texts[1].cellDidBecomeFocused(index: 49, segment: texts[1].currentSegments[49]) }   // e ci si posa
+            XCTAssertEqual(saved[0], 70)
+            XCTAssertEqual(saved[1], 49)
+            // Da qui gli spostamenti contano di nuovo.
+            try voiceOver(reaches: 48, in: halves[1], top: 45)
+            XCTAssertEqual(texts[0].currentReadingElementIndex, 48, "se il cursore si muove, l'altra segue (\(lands))")
+        }
+    }
+
+    /// Usciti di nuovo appena tornati, il punto è ancora quello di prima, non l'elemento dove VoiceOver si era posato da sé.
+    func test_leavingAgainRightAfterComingBack_keepsThePlace_withVoiceOver() throws {
+        assumeVoiceOverIsOn()
+        let halves = showSplit(at: [5, 5], counts: [80, 50]), texts = halves.map(\.textContainer)
+        try voiceOver(reaches: 49, in: halves[1], top: 46)
+        for _ in 0..<2 {
+            NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+            NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+            texts[1].cellDidBecomeFocused(index: 46, segment: texts[1].currentSegments[46])
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        XCTAssertEqual(texts[1].currentReadingElementIndex, 49)
+        // Finito il ritorno, si fotografa di nuovo il punto di adesso.
+        try voiceOver(reaches: 30, in: halves[1], top: 30)
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        XCTAssertEqual(texts[1].currentReadingElementIndex, 30)
+    }
+
+    /// Se il cursore, tornando, non è nel testo (è fra i comandi), l'attesa finisce da sé.
+    func test_link_comingBackToTheControls_followsAgainAfterAMoment_withVoiceOver() throws {
+        assumeVoiceOverIsOn()
+        let halves = showSplit(at: [5, 5]), texts = halves.map(\.textContainer)
+        try XCTUnwrap(halves[0].parent as? SplitScreenViewController).selectRegimeForTesting(.absolute)
+        try voiceOver(reaches: 30, in: halves[0], top: 30)
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        RunLoop.main.run(until: Date().addingTimeInterval(1.6))
+        try voiceOver(reaches: 31, in: halves[0], top: 31)
+        XCTAssertEqual(texts[1].currentReadingElementIndex, 31)
+    }
+
+    /// «Segui livello» arriva fino all'ultimo titolo del libro che segue; prima si fermava al penultimo.
+    func test_followLevel_reachesTheLastHeading() throws {
+        assumeVoiceOverIsOn()
+        let halves = showSplit(at: [5, 5], regime: .partial, subRegime: .followLevel, counts: [80, 20]), texts = halves.map(\.textContainer)
+        try voiceOver(reaches: 6, in: halves[0], top: 5)
+        try voiceOver(reaches: 15, in: halves[0], top: 14)
+        XCTAssertEqual(texts[1].currentReadingElementIndex, 10, "il secondo titolo, che è l'ultimo")
+        try voiceOver(reaches: 25, in: halves[0], top: 24)
+        XCTAssertEqual(texts[1].currentReadingElementIndex, 10, "oltre non ce n'è")
+        // Chi è più avanti nell'ultima parte ci resta: tornava al titolo, e in un libro senza titoli all'inizio.
+        try voiceOver(reaches: 17, in: halves[1], top: 15)
+        try voiceOver(reaches: 35, in: halves[0], top: 34)
+        XCTAssertEqual(texts[1].currentReadingElementIndex, 17, "il suo punto")
+        let oneHeading = makeHalf()
+        oneHeading.loadViewIfNeeded()
+        XCTAssertEqual(oneHeading.textContainer.structuralUnitCount, 2, "ciò che sta prima del titolo, e il titolo")
+    }
+
+    /// Chi torna all'inizio col dito e poi accende VoiceOver riparte dall'inizio, in ogni Layout. Prima l'ancora ignorava lo zero, e il cursore
+    /// tornava all'ultimo punto lontano dall'inizio.
+    func test_voiceOverTurnedOn_afterTheFingerWentBackToTheBeginning() throws {
+        let halves = showSplit(at: [30, 45]), texts = halves.map(\.textContainer)
+        halves[0].switchLayoutForTesting(to: .doctrine)
+        for half in halves {
+            try scroll(half, to: 50)
+            try scroll(half, to: 0)
+        }
+        turnVoiceOver(on: true)
+        XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [0, 0])
+        XCTAssertEqual(texts.map(\.currentReadingElementIndex), [0, 0])
+        turnVoiceOver(on: false)
+    }
+
     /// Spento VoiceOver, ogni metà mostra il suo punto di lettura anche se con VoiceOver acceso era scivolata via: altrimenti la prima scorsa
     /// avrebbe salvato dov'era scivolata.
     func test_voiceOverTurnedOff_bothHalvesShowTheirPlace() {

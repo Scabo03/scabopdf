@@ -187,8 +187,7 @@ final class GuideVoiceOverUITests: XCTestCase {
     /// Manda al ponte dell'app (`GuideTestBridge`) un gesto di VoiceOver sull'elemento che ha il cursore.
     private func gesture(_ command: String) {
         note("GESTO", command)
-        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
-                                             CFNotificationName("com.scabo.scabopdf.guida.ponte.\(command)" as CFString), nil, nil, true)
+        GuideBridge.send(command)
     }
 
     /// Come cominciano le note del documento della guida.

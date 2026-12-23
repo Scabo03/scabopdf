@@ -294,6 +294,40 @@ final class ReadingOrderUITests: XCTestCase {
         }
     }
 
+    /// Con VoiceOver vero, scorrere di una schermata dalla tastiera e girare subito lo schermo: il cursore è ancora sul suo paragrafo. Prima
+    /// lo scorrimento spostava il punto dell'app e non il cursore, e la rotazione portava lì anche lui (23 dicembre 2026).
+    func testVoiceOver_scrollingByAScreenful_thenTurning_keepsTheCursor() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        let vo = XCUIDevice.shared.voiceOverService
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedPagedBook", "-uiTestGuidePonte"]
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Libro di molte pagine")).firstMatch.tap()
+        _ = try settledTopPage(app)
+        try vo.enable()
+        addTeardownBlock { if vo.isEnabled { try? vo.disable() } }
+        sleep(3)
+        func page(_ text: String) -> Int? { text.firstMatch(of: /Pagina ([0-9]+)/).flatMap { Int($0.1) } }
+        var said = ""
+        for _ in 0..<20 { said = (try? vo.moveForward())?.utterance ?? said }
+        let start = try XCTUnwrap(page(said), "il cursore è su un paragrafo: «\(said)»")
+        let topBefore = try settledTopPage(app)
+        GuideBridge.send("schermata-avanti")
+        sleep(1)
+        let top = try settledTopPage(app), now = (try? vo.currentSpeech())?.utterance ?? ""
+        print("VOCE|schermata|cursore a pagina \(start), in cima \(topBefore) e poi \(top); si sente «\(now.prefix(24))»")
+        XCTAssertGreaterThan(top, topBefore, "lo schermo è scorso")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(4)
+        let next = (try? vo.moveForward())?.utterance ?? "", back = (try? vo.moveBackward())?.utterance ?? ""
+        print("VOCE|schermata|girato: avanti «\(next.prefix(24))», indietro «\(back.prefix(24))»")
+        XCTAssertEqual(page(next), start + 1, "avanti c'è il paragrafo dopo: «\(next)»")
+        XCTAssertEqual(page(back), start, "e indietro il suo: «\(back)»")
+    }
+
     /// La pagina scritta in alto, letta dalla fotografia dello schermo: mentre si legge, la barra dei comandi non è fra gli elementi
     /// d'accessibilità (i due contenitori separati, LAYER2 § 2.3), quindi il suo testo non si può cercare.
     private func writtenPage(_ app: XCUIApplication) throws -> Int {

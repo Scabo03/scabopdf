@@ -22,7 +22,8 @@ enum GuideTestBridge {
 
     /// Il prefisso delle notifiche di Darwin, e i comandi.
     static let prefix = "com.scabo.scabopdf.guida.ponte."
-    static let commands = ["scrub", "attiva", "tocco-magico", "azione-segnalibro", "azione-richiamo"]
+    /// `schermata-avanti` è ⌘↓ della lettura: con VoiceOver acceso, nel simulatore i comandi col Comando non scattano.
+    static let commands = ["scrub", "attiva", "tocco-magico", "azione-segnalibro", "azione-richiamo", "schermata-avanti"]
 
     /// Comincia ad ascoltare i comandi della prova.
     static func start() {
@@ -53,6 +54,10 @@ enum GuideTestBridge {
         case "tocco-magico": done = chain(from: focused).contains { $0.accessibilityPerformMagicTap() }
         case "azione-segnalibro": done = performAction(named: "Aggiungi segnalibro", on: focused)
         case "azione-richiamo": done = performAction(named: "Vai al testo del richiamo", on: focused)
+        case "schermata-avanti":
+            let text = chain(from: focused).lazy.compactMap { $0 as? ContinuousReadingView }.first
+            text?.scrollByViewport(forward: true)
+            done = text != nil
         default: done = false
         }
         if !done { log("ponte:\(command):niente-da-fare") }

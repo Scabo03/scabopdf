@@ -89,6 +89,11 @@ final class SplitStateTests: XCTestCase {
         // Arretramento della guida (-2): il follower arretra di 2, clampato a 0.
         XCTAssertEqual(SplitSync.followerUnitFollowLevel(
             leaderUnitBefore: 4, leaderUnitAfter: 2, followerUnitCurrent: 1, followerUnitCount: 10), 0)
+        // Il follower è già dove andrebbe (l'ultima unità, la prima, l'unica di un libro senza titoli): resta al suo punto.
+        for (before, after, current, count) in [(2, 3, 9, 10), (4, 2, 0, 10), (2, 3, 0, 1)] {
+            XCTAssertNil(SplitSync.followerUnitFollowLevel(
+                leaderUnitBefore: before, leaderUnitAfter: after, followerUnitCurrent: current, followerUnitCount: count))
+        }
     }
 
     // MARK: - Persistenza (§ 11.9), retro-compat, pulizia su eliminazione

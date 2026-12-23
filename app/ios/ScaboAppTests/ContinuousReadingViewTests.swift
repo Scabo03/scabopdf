@@ -310,6 +310,50 @@ final class ContinuousReadingViewTests: XCTestCase {
         XCTAssertEqual(collection.contentOffset.y, start, accuracy: 1, "tornata la larghezza di prima, torna anche il punto")
     }
 
+    /// Alle ultime righe del libro, girando l'iPhone in verticale il testo finisce prima, e il passo non può stare in cima. Rigirandolo torna
+    /// lì; se intanto si è scorso, vale ciò che si vede.
+    func test_widthChange_atTheLastLines_andBack_keepsThePlace() throws {
+        for scrolls in [false, true] {
+            let (view, collection, _) = try scrolledView()
+            view.frame.size = CGSize(width: 734, height: 305)
+            view.layoutIfNeeded()
+            collection.delegate?.scrollViewWillBeginDragging?(collection)
+            collection.contentOffset.y = collection.contentSize.height + collection.adjustedContentInset.bottom - collection.bounds.height
+            view.layoutIfNeeded()
+            let start = try place(collection)
+            view.frame.size = CGSize(width: 393, height: 852)
+            view.layoutIfNeeded()
+            XCTAssertLessThan(try place(collection).index, start.index, "in verticale si vede anche ciò che sta prima")
+            if scrolls { collection.delegate?.scrollViewWillBeginDragging?(collection) }
+            let inPortrait = try place(collection)
+            view.frame.size = CGSize(width: 734, height: 305)
+            view.layoutIfNeeded()
+            let now = try place(collection), expected = scrolls ? inPortrait : start
+            XCTAssertEqual(now.index, expected.index, "dopo una scorsa: \(scrolls)")
+            XCTAssertEqual(now.passed, expected.passed, accuracy: 0.02, "dopo una scorsa: \(scrolls)")
+        }
+    }
+
+    /// Con VoiceOver scorrere a schermate dalla tastiera muove ciò che si vede, non il cursore: il punto resta lui, e girando lo schermo subito
+    /// dopo è il suo elemento a tornare in cima. Senza VoiceOver il punto è ciò che si vede.
+    func test_keyboardScroll_leavesThePlaceToTheCursor_withVoiceOver() throws {
+        for voiceOver in [true, false] {
+            VoiceOver.assumedByTests = voiceOver
+            addTeardownBlock { VoiceOver.assumedByTests = nil }
+            let (view, collection, _) = try scrolledView()
+            view.cellDidBecomeFocused(index: 33, segment: view.currentSegments[33])   // il primo sullo schermo è il 30
+            view.scrollByViewport(forward: true)
+            let top = try place(collection).index
+            XCTAssertGreaterThan(top, 33, "la schermata è scorsa")
+            let expected = voiceOver ? 33 : top
+            XCTAssertEqual(view.currentReadingElementIndex, expected, "VoiceOver: \(voiceOver)")
+            view.frame.size = CGSize(width: 734, height: 305)
+            view.layoutIfNeeded()
+            XCTAssertEqual(try place(collection).index, expected, "girando lo schermo, VoiceOver: \(voiceOver)")
+            XCTAssertEqual(view.currentReadingElementIndex, expected, "VoiceOver: \(voiceOver)")
+        }
+    }
+
     /// Con VoiceOver il punto è il suo cursore: girando lo schermo il suo elemento va in cima, o resta dov'era se era già il primo. Prima il
     /// testo scivolava, e VoiceOver si ritrovava su un altro paragrafo (23 dicembre 2026).
     func test_widthChange_keepsTheCursorOnTheScreen_withVoiceOver() throws {

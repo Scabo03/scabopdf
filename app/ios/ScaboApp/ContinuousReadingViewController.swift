@@ -368,16 +368,17 @@ final class ContinuousReadingViewController: UIViewController {
         // Chi legge con gli occhi non ha un fuoco: la posizione da ricordare (§ 2.5) è dove si ferma, o dove salta. Prima si ricordava
         // solo il fuoco, e il suo libro si riapriva all'inizio (giro «verifiche e rifiniture», 22 dicembre 2026). Con VoiceOver acceso
         // la posizione è quella del suo cursore, e questo avviso non arriva.
-        readingView.onReadingPointReached = { [weak self] index in
+        readingView.onReadingPointReached = { [weak self] index, byThePerson in
             guard let self else { return }
             self.updatePageIndicator()
             guard !self.isProtectingReadingPosition else { return }
             if self.currentLayout == .continuous {
                 self.continuousPosition = index
-                // Lo zero no, neanche qui: può essere VoiceOver che, riaccendendosi, riporta il testo all'inizio prima di dirlo all'app.
-                if index > 0 { self.stickyReadingPosition = index }
+                // Lo zero solo se ci è arrivata la persona: può essere VoiceOver che, riaccendendosi, riporta il testo all'inizio prima di
+                // dirlo all'app. Prima non contava mai, e chi tornava all'inizio col dito e poi accendeva VoiceOver ripartiva da lontano.
+                if index > 0 || byThePerson { self.stickyReadingPosition = index }
                 self.onPositionChanged?(index)
-            } else if index > 0 {
+            } else if index > 0 || byThePerson {
                 self.stickyDoctrinePosition = index
             }
             self.onEmbeddedReadingPositionChanged?(index)   // nello split, la metà collegata segue (§ 11.4)
@@ -922,12 +923,12 @@ final class ContinuousReadingViewController: UIViewController {
     /// Porta sullo schermo il punto di lettura, se non c'è già, col suo numero di pagina: lo chiede lo split quando VoiceOver si accende o si
     /// spegne. Il punto è l'ultimo salto; se da lì si è scorso, quando si spegne è quello salvato, perché con VoiceOver acceso la metà può
     /// essere scivolata. Quando si accende è l'ultimo elemento visto, in ogni Layout e anche se il testo corre ancora, e il cursore parte da
-    /// lì. Lo zero non conta: accendendosi, VoiceOver può aver già riportato all'inizio il testo e il fuoco, prima di dirlo all'app.
+    /// lì. Lo zero sullo schermo non conta: accendendosi, VoiceOver può aver già riportato all'inizio il testo e il fuoco, prima di dirlo
+    /// all'app. Quello di chi è tornato all'inizio col dito sì, ed è nell'ancora.
     func showReadingPlace() {
         var place = readingView.placeOfLastJump
         if VoiceOver.isRunning {
-            let seen = currentLayout == .continuous ? stickyReadingPosition : stickyDoctrinePosition
-            if (place ?? 0) == 0, seen > 0 { place = seen }
+            if (place ?? 0) == 0 { place = currentLayout == .continuous ? stickyReadingPosition : stickyDoctrinePosition }
         } else if place == nil, currentLayout == .continuous {
             place = continuousPosition
         }

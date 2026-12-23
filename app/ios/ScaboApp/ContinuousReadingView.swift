@@ -392,7 +392,7 @@ final class ContinuousReadingView: UIView {
     var noteJumpOptions = NoteJumpOptions()
 
     /// Indice dell'ultimo elemento messo a fuoco (o preimpostato), o `nil`. La posizione di lettura.
-    private var lastFocusedIndex: Int? { didSet { scrolledSinceJump = false } }
+    private var lastFocusedIndex: Int? { didSet { scrolledSinceJump = false; placeBeyondTheEnd = nil } }
 
     /// Ruolo dell'ultimo segmento a fuoco, per l'earcon di blocco bibliografico (una volta all'ingresso).
     private var lastFocusedRole: String?
@@ -487,8 +487,9 @@ final class ContinuousReadingView: UIView {
     /// Paging GUIDATO DALL'UTENTE (scroll manuale): indice del primo elemento visibile raggiunto.
     var onUserScroll: ((Int) -> Void)?
 
-    /// Lo scorrimento di chi legge si è fermato (dito, spazio, tocco in cima allo schermo): indice del primo elemento sullo schermo.
-    var onReadingPointReached: ((Int) -> Void)?
+    /// Lo scorrimento di chi legge si è fermato (dito, spazio, tocco in cima allo schermo): indice del primo elemento sullo schermo, e se ce
+    /// l'ha portato di sicuro la persona (il dito, un tasto, un salto) e non può essere stato il sistema.
+    var onReadingPointReached: ((_ index: Int, _ byThePerson: Bool) -> Void)?
 
     /// Fornitore della pagina del file originale per id-segmento (= `sourcePage` del controller). Guida
     /// gli stacchi visivi di pagina (Opzione A). `nil` → nessuno stacco (test / documenti senza pagine).
@@ -699,7 +700,7 @@ final class ContinuousReadingView: UIView {
 
     /// Vero dalla prima scorsa dopo l'ultimo salto: l'elemento del salto non è più il punto, anche se se ne vede ancora una riga. Si spegne da
     /// solo quando cambia l'elemento in lettura (`lastFocusedIndex`).
-    private var scrolledSinceJump = false
+    private var scrolledSinceJump = false { didSet { if scrolledSinceJump { placeBeyondTheEnd = nil } } }
 
     /// Vero se si vede il testo dell'elemento: il solo margine non conta.
     func isTextOnScreen(_ index: Int) -> Bool {
@@ -747,7 +748,18 @@ final class ContinuousReadingView: UIView {
         let y = heights[..<place.index].reduce(0, +) + place.passed * heights[place.index] - insets.top
         let last = heights.reduce(0, +) + insets.bottom - collectionView.bounds.height
         collectionView.setContentOffset(CGPoint(x: -insets.left, y: max(-insets.top, min(last, y))), animated: false)
+        placeBeyondTheEnd = y > last && !VoiceOver.isRunning ? place : nil
     }
+
+    /// Il passo che non è potuto tornare in cima, perché con la larghezza nuova il testo finisce prima (le ultime righe del libro): finché non
+    /// si scorre, la larghezza dopo riparte da lui. Ripartendo da ciò che si vedeva, girando l'iPhone in verticale e ritorno ci si trovava
+    /// fino a una schermata più indietro (23 dicembre 2026).
+    private var placeBeyondTheEnd: (index: Int, passed: CGFloat)?
+
+    /// `placeOnScreen` appena prima che la vista si ridisponga: vicino alla fine del libro, quando la collezione cresce in altezza, il sistema
+    /// la fa scorrere indietro da sé, e dopo è tardi per sapere dov'era il passo.
+    private var placeBeforeLayout: (index: Int, passed: CGFloat)?
+    private var laidOutSize: CGSize = .zero
 
     // MARK: Guida di lettura
 
@@ -878,7 +890,7 @@ final class ContinuousReadingView: UIView {
             let target: Any = collectionView.cellForItem(at: ip) ?? self
             UIAccessibility.post(notification: .screenChanged, argument: target)
         }
-        if moved, !VoiceOver.isRunning { onReadingPointReached?(index) }
+        if moved, !VoiceOver.isRunning { onReadingPointReached?(index, true) }
     }
 
     /// Risolve l'ancora di un segnalibro (§ 5.6): id esatto, poi id-nodo base (senza `#k`), infine il
@@ -1072,10 +1084,10 @@ final class ContinuousReadingView: UIView {
         return max(0, unit)
     }
 
-    /// Numero totale di unità strutturali (intestazioni), minimo 1.
+    /// Quante unità strutturali: ciò che sta prima del primo titolo (l'unità 0) e una per titolo. Prima l'unità 0 non si contava, e «Segui
+    /// livello» si fermava al penultimo titolo; in un libro con un titolo solo tornava sempre all'inizio (23 dicembre 2026).
     var structuralUnitCount: Int {
-        let headings = segments.reduce(0) { $0 + (ReadingSpeech.isHeadingRole($1.role) ? 1 : 0) }
-        return max(1, headings)
+        1 + segments.reduce(0) { $0 + (ReadingSpeech.isHeadingRole($1.role) ? 1 : 0) }
     }
 
     /// Il primo elemento (indice) dell'unità strutturale indicata (l'intestazione che la apre).
@@ -1306,7 +1318,8 @@ final class ContinuousReadingView: UIView {
     // Alternative NON-gestuali allo scroll a trascinamento e allo swipe VoiceOver. Si AGGIUNGONO:
     // lo swipe elemento-per-elemento di VoiceOver resta intatto (è l'anima dell'app per i ciechi).
 
-    /// Scorre di ~una schermata (lettura da tastiera). Non sposta il fuoco VoiceOver.
+    /// Scorre di ~una schermata (lettura da tastiera). Non sposta il fuoco VoiceOver, e con VoiceOver il punto resta il suo cursore (§ 2.5):
+    /// prima diventava il primo elemento sullo schermo, e girando l'iPad subito dopo ci finiva anche il cursore (23 dicembre 2026).
     func scrollByViewport(forward: Bool) {
         guard collectionView.bounds.height > 0 else { return }
         let delta = max(40, collectionView.bounds.height * 0.85) * (forward ? 1 : -1)
@@ -1315,10 +1328,11 @@ final class ContinuousReadingView: UIView {
             + collectionView.adjustedContentInset.bottom)
         let y = min(max(minY, collectionView.contentOffset.y + delta), maxY)
         collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: y), animated: false)
-        if !VoiceOver.isRunning { collectionView.layoutIfNeeded() }   // le celle della nuova schermata
+        guard !VoiceOver.isRunning else { return }
+        collectionView.layoutIfNeeded()   // le celle della nuova schermata
         if let top = firstElementOnScreen { presetReadingPosition(toIndex: top) }
         scrolledSinceJump = true   // tornati all'inizio, il punto è l'inizio (`presetReadingPosition` lo salta)
-        readingPointReached()
+        readingPointReached(byThePerson: true)
     }
 
     /// Salta all'intestazione successiva/precedente (equivalente da tastiera del rotore Intestazioni).
@@ -1620,8 +1634,11 @@ final class ContinuousReadingView: UIView {
 
     /// Al cambio di larghezza (rotazione, split) le altezze cambiano: azzera la cache e ricalcola.
     override func layoutSubviews() {
+        if bounds.size != laidOutSize { placeBeforeLayout = placeOnScreen }
+        laidOutSize = bounds.size
         super.layoutSubviews()
         columnWidthMayHaveChanged()
+        placeBeforeLayout = nil
         if columnWidth > 0, let place = placeToKeep {   // adesso misura e margini sono quelli nuovi
             placeToKeep = nil
             bringBack(place)
@@ -1662,7 +1679,7 @@ final class ContinuousReadingView: UIView {
     fileprivate func columnWidthMayHaveChanged() {
         let width = columnWidth
         guard width > 0, width != lastMeasuredWidth else { return }
-        if placeToKeep == nil, let place = placeOnScreen {
+        if placeToKeep == nil, let place = (VoiceOver.isRunning ? nil : placeBeyondTheEnd) ?? placeBeforeLayout ?? placeOnScreen {
             placeToKeep = place
             if VoiceOver.isRunning, let cursor = lastFocusedIndex, cursor < segments.count {
                 if cursor != place.index { placeToKeep = (cursor, 0) }
@@ -1926,10 +1943,10 @@ extension ContinuousReadingView: UIScrollViewDelegate {
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) { scrolledSinceJump = true }
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
-        if !decelerate { readingPointReached() }
+        if !decelerate { readingPointReached(byThePerson: true) }
     }
 
-    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { readingPointReached() }
+    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { readingPointReached(byThePerson: true) }
 
     func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
         scrolledSinceJump = true
@@ -1945,9 +1962,10 @@ extension ContinuousReadingView: UIScrollViewDelegate {
     }
 
     /// Chi legge con gli occhi non ha un fuoco: dove lo scorrimento si ferma è il punto di lettura. Con VoiceOver è il suo cursore.
-    fileprivate func readingPointReached() {
+    /// `byThePerson`: uno zero raggiunto col dito o con un tasto è l'inizio davvero; da un altro scorrimento può essere VoiceOver che si accende.
+    fileprivate func readingPointReached(byThePerson: Bool = false) {
         guard !VoiceOver.isRunning, let top = firstElementOnScreen else { return }
-        onReadingPointReached?(top)
+        onReadingPointReached?(top, byThePerson)
     }
 
     /// La lettura si chiude, o l'app si lascia, e il testo può correre ancora: il punto è dov'è adesso. Senza una scorsa resta quello di prima
