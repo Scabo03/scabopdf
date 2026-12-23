@@ -217,6 +217,10 @@ final class ContinuousReadingViewController: UIViewController {
     /// azzerata dal reset → 0). È la differenza chiave dai tentativi delle build 27/28.
     private var stickyReadingPosition = 0
 
+    /// L'ancora della Dottrina inline, dove il punto non si salva: l'ultimo elemento visto da chi legge con gli occhi. Serve nello split, quando
+    /// VoiceOver si accende (`showReadingPlace`).
+    private var stickyDoctrinePosition = 0
+
     /// Il ripristino della posizione avviene una sola volta, alla prima comparsa.
     private var didRestorePosition = false
 
@@ -358,9 +362,8 @@ final class ContinuousReadingViewController: UIViewController {
             // d'apertura per tutta la lettura.
             self.updatePageIndicator()
             NotificationCenter.default.post(name: GuideAppEvents.readerUserScrolled, object: self)
-            guard !self.isProtectingReadingPosition, self.currentLayout == .continuous,
-                  index > 0 else { return }
-            self.stickyReadingPosition = index
+            guard !self.isProtectingReadingPosition, index > 0 else { return }
+            if self.currentLayout == .continuous { self.stickyReadingPosition = index } else { self.stickyDoctrinePosition = index }
         }
         // Chi legge con gli occhi non ha un fuoco: la posizione da ricordare (§ 2.5) è dove si ferma, o dove salta. Prima si ricordava
         // solo il fuoco, e il suo libro si riapriva all'inizio (giro «verifiche e rifiniture», 22 dicembre 2026). Con VoiceOver acceso
@@ -374,6 +377,8 @@ final class ContinuousReadingViewController: UIViewController {
                 // Lo zero no, neanche qui: può essere VoiceOver che, riaccendendosi, riporta il testo all'inizio prima di dirlo all'app.
                 if index > 0 { self.stickyReadingPosition = index }
                 self.onPositionChanged?(index)
+            } else if index > 0 {
+                self.stickyDoctrinePosition = index
             }
             self.onEmbeddedReadingPositionChanged?(index)   // nello split, la metà collegata segue (§ 11.4)
         }
@@ -643,6 +648,7 @@ final class ContinuousReadingViewController: UIViewController {
         }
         let comingFromQuick = currentLayout == .quick
         currentLayout = layout
+        stickyDoctrinePosition = 0   // la Dottrina inline comincia sempre dall'inizio
         if comingFromQuick { hideQuickConsult() }
         readingView.render(target)
         view.layoutIfNeeded()
@@ -914,11 +920,18 @@ final class ContinuousReadingViewController: UIViewController {
     }
 
     /// Porta sullo schermo il punto di lettura, se non c'è già, col suo numero di pagina: lo chiede lo split quando VoiceOver si accende o si
-    /// spegne. Se dopo l'ultimo salto si è scorso, il punto è quello salvato quando ci si è fermati: di solito è già sullo schermo, ma con
-    /// VoiceOver acceso può essere scivolato. Quando si accende, il punto diventa anche quello da cui parte il suo cursore.
+    /// spegne. Il punto è l'ultimo salto; se da lì si è scorso, quando si spegne è quello salvato, perché con VoiceOver acceso la metà può
+    /// essere scivolata. Quando si accende è l'ultimo elemento visto, in ogni Layout e anche se il testo corre ancora, e il cursore parte da
+    /// lì. Lo zero non conta: accendendosi, VoiceOver può aver già riportato all'inizio il testo e il fuoco, prima di dirlo all'app.
     func showReadingPlace() {
-        let saved = currentLayout == .continuous ? continuousPosition : nil
-        if let place = readingView.placeOfLastJump ?? saved, readingView.mustReturn(toElement: place) {
+        var place = readingView.placeOfLastJump
+        if VoiceOver.isRunning {
+            let seen = currentLayout == .continuous ? stickyReadingPosition : stickyDoctrinePosition
+            if (place ?? 0) == 0, seen > 0 { place = seen }
+        } else if place == nil, currentLayout == .continuous {
+            place = continuousPosition
+        }
+        if let place, readingView.mustReturn(toElement: place) {
             readingView.goToElement(atIndex: place, focus: false, moved: false)
         }
         updatePageIndicator()

@@ -97,14 +97,15 @@ final class SplitScreenWiringTests: XCTestCase {
         return halves
     }
 
-    /// Una scorsa col dito, finché l'elemento dato è in cima.
-    private func scroll(_ half: ContinuousReadingViewController, to index: Int) throws {
+    /// Una scorsa col dito, finché l'elemento dato è in cima. Con `stopping` falso il testo corre ancora: la vista ha detto dov'è, e non che si
+    /// è fermata.
+    private func scroll(_ half: ContinuousReadingViewController, to index: Int, stopping: Bool = true) throws {
         let text = half.textContainer, collection = text.subviews.compactMap { $0 as? UICollectionView }[0]
         let frame = try XCTUnwrap(collection.layoutAttributesForItem(at: IndexPath(item: index, section: 0))).frame
         collection.delegate?.scrollViewWillBeginDragging?(collection)
         collection.contentOffset.y = frame.minY - collection.adjustedContentInset.top
         text.layoutIfNeeded()
-        collection.delegate?.scrollViewDidEndDecelerating?(collection)
+        if stopping { collection.delegate?.scrollViewDidEndDecelerating?(collection) } else { text.onUserScroll?(index) }
     }
 
     /// Lo split si apre con ogni libro al suo punto (§ 11.9). Prima si vedeva l'inizio, e la prima scorsa l'avrebbe salvato al posto del
@@ -190,7 +191,10 @@ final class SplitScreenWiringTests: XCTestCase {
     func test_bothHalvesAreAtTheirPlace_withVoiceOver() throws {
         assumeVoiceOverIsOn()
         var saved = [Int: Int]()
-        let halves = showSplit(at: [30, 45]) { saved[$0] = $1 }, texts = halves.map(\.textContainer)
+        let halves = showSplit(at: [30, 45], appearing: {
+            // VoiceOver si posa da sé già qui, prima di `viewDidAppear`.
+            XCTAssertEqual($0.map(\.textContainer.topVisibleElementIndexForTesting), [30, 45], "già mentre lo split compare")
+        }, saved: { saved[$0] = $1 }), texts = halves.map(\.textContainer)
         let split = try XCTUnwrap(halves[0].parent as? SplitScreenViewController)
         XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [30, 45])
         XCTAssertTrue(split.focusTargetForTesting(texts[0]) as? NSObject === texts[0].element(atIndex: 30), "il cursore va al punto")
@@ -210,16 +214,17 @@ final class SplitScreenWiringTests: XCTestCase {
     func test_aPlaceInTheLastScreen_staysTheSame_whenVoiceOverLandsBeforeIt() throws {
         assumeVoiceOverIsOn()
         var landed = -1
-        let halves = showSplit(at: [79, 5], regime: .partial, subRegime: .followLevel, appearing: { halves in
+        let halves = showSplit(at: [71, 5], regime: .partial, subRegime: .followLevel, counts: [72, 80], appearing: { halves in
             let text = halves[0].textContainer
             landed = text.topVisibleElementIndexForTesting ?? -1
             text.cellDidBecomeFocused(index: landed, segment: text.currentSegments[landed])
         }), texts = halves.map(\.textContainer)
-        XCTAssertTrue((50..<79).contains(landed), "in cima all'ultima schermata c'è un elemento di prima: \(landed)")
+        // Prima del titolo 70: se fosse dopo, sarebbe nella parte del punto, e l'altra metà starebbe ferma comunque.
+        XCTAssertTrue((50..<70).contains(landed), "in cima all'ultima schermata c'è un elemento di prima: \(landed)")
         let split = try XCTUnwrap(halves[0].parent as? SplitScreenViewController)
-        XCTAssertNotNil(texts[0].element(atIndex: 79))
-        XCTAssertTrue(split.focusTargetForTesting(texts[0]) as? NSObject === texts[0].element(atIndex: 79), "il cursore va al punto")
-        texts[0].cellDidBecomeFocused(index: 79, segment: texts[0].currentSegments[79])   // e VoiceOver ci si posa
+        XCTAssertNotNil(texts[0].element(atIndex: 71))
+        XCTAssertTrue(split.focusTargetForTesting(texts[0]) as? NSObject === texts[0].element(atIndex: 71), "il cursore va al punto")
+        texts[0].cellDidBecomeFocused(index: 71, segment: texts[0].currentSegments[71])   // e VoiceOver ci si posa
         XCTAssertEqual(texts[1].currentReadingElementIndex, 5, "l'altra metà non si è mossa")
     }
 
@@ -235,6 +240,35 @@ final class SplitScreenWiringTests: XCTestCase {
         XCTAssertTrue(split.focusTargetForTesting(text) as? NSObject === text.element(atIndex: 60))
         XCTAssertEqual(halves.map(\.textContainer.currentReadingElementIndex), [30, 60])
         XCTAssertEqual(saved, [1: 60])
+    }
+
+    /// Lo stesso in Dottrina inline, dove il punto non si salva, e in Lettura continua se il testo corre ancora quando VoiceOver si accende. Sui
+    /// dispositivi, accendendosi, VoiceOver può riportare all'inizio il testo e il suo cursore prima di dirlo all'app: il punto resta quello.
+    func test_voiceOverTurnedOn_theCursorStartsFromTheLastElementSeen() throws {
+        for resetFirst in [false, true] {
+            let halves = showSplit(at: [30, 45]), texts = halves.map(\.textContainer)
+            halves[0].switchLayoutForTesting(to: .doctrine)
+            try scroll(halves[0], to: 50)
+            try scroll(halves[1], to: 60, stopping: false)
+            if resetFirst {
+                assumeVoiceOverIsOn()
+                for text in texts {
+                    let collection = text.subviews.compactMap { $0 as? UICollectionView }[0]
+                    collection.contentOffset.y = -collection.adjustedContentInset.top
+                    text.layoutIfNeeded()
+                }
+                texts[0].cellDidBecomeFocused(index: 0, segment: texts[0].currentSegments[0])
+                XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [0, 0], "il testo è tornato all'inizio")
+            }
+            turnVoiceOver(on: true)
+            let split = try XCTUnwrap(halves[0].parent as? SplitScreenViewController)
+            for (text, place) in zip(texts, [50, 60]) {
+                XCTAssertNotNil(text.element(atIndex: place))
+                XCTAssertTrue(split.focusTargetForTesting(text) as? NSObject === text.element(atIndex: place), "il cursore parte da \(place)")
+            }
+            XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [50, 60], "all'inizio prima dell'avviso: \(resetFirst)")
+            turnVoiceOver(on: false)
+        }
     }
 
     /// Tornati all'inizio, un'interruzione non riporta la metà dove l'aveva trovata l'interruzione prima.
