@@ -257,6 +257,9 @@ final class FocusRestoreTests: XCTestCase {
             XCTAssertEqual(reader.saved().last, index, end.name)
             XCTAssertEqual(reader.page, "\(index / 10 + 1) di 4", end.name)
         }
+        reader.scroll(into: 0)
+        XCTAssertEqual(reader.saved().last, 0, "anche l'inizio è un punto")
+        XCTAssertEqual(reader.page, "1 di 4")
     }
 
     /// Con VoiceOver acceso niente di tutto questo: il punto è il suo cursore, com'è sempre stato. Una scorsa con tre dita e un salto non

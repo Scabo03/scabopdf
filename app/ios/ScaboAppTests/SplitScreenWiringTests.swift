@@ -82,7 +82,8 @@ final class SplitScreenWiringTests: XCTestCase {
         let halves = places.enumerated().map { half, place in
             ContinuousReadingViewController(
                 content: content, initialReadingPosition: place, onPositionChanged: { saved(half, $0) }, sourcePageCount: 8,
-                sourcePage: { Int($0.dropFirst()).map { $0 / 10 + 1 } }, doctrineContent: content, embedded: true)
+                showOriginalPages: true, sourcePage: { Int($0.dropFirst()).map { $0 / 10 + 1 } }, doctrineContent: content,
+                embedded: true)
         }
         let window = sceneWindow(width: 1194, height: 834)
         window.rootViewController = SplitScreenViewController.makeForTesting(
@@ -149,6 +150,23 @@ final class SplitScreenWiringTests: XCTestCase {
         }
     }
 
+    /// Scelto il collegamento, le due metà restano dove sono finché una non si muove: lasciare l'app non è muoversi. Prima la destra saltava
+    /// all'elemento della sinistra, e il suo punto si perdeva.
+    func test_linkedHalves_stayUntilOneMoves_withoutVoiceOver() throws {
+        var saved = [Int: Int]()
+        let halves = showSplit(at: [5, 5]) { saved[$0] = $1 }, texts = halves.map(\.textContainer)
+        try scroll(halves[0], to: 40)
+        try scroll(halves[1], to: 25)
+        try XCTUnwrap(halves[0].parent as? SplitScreenViewController).selectRegimeForTesting(.absolute)
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [40, 25])
+        XCTAssertEqual(saved, [0: 40, 1: 25])
+        try scroll(halves[1], to: 50)
+        XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [50, 50], "ora la destra si è mossa")
+        XCTAssertEqual(saved, [0: 50, 1: 50])
+    }
+
     /// Con VoiceOver comanda il suo cursore, com'è sempre stato: una scorsa con tre dita non porta con sé l'altra metà e non salva.
     func test_linkedHalf_followsTheCursor_withVoiceOver() throws {
         assumeVoiceOverIsOn()
@@ -167,15 +185,19 @@ final class SplitScreenWiringTests: XCTestCase {
     /// Spento VoiceOver, ogni metà mostra il suo punto di lettura. Con VoiceOver lo split non scorre fino al punto salvato della metà
     /// ancora mai toccata: chi passava alla lettura con gli occhi l'avrebbe trovata all'inizio, e la prima scorsa l'avrebbe salvato.
     func test_voiceOverTurnedOff_bothHalvesShowTheirPlace() {
-        let texts = showSplit(at: [30, 45]).map(\.textContainer)
-        for text in texts {
+        let halves = showSplit(at: [30, 45]), texts = halves.map(\.textContainer)
+        for (half, text) in zip(halves, texts) {
             text.subviews.compactMap { $0 as? UICollectionView }[0].contentOffset.y = 0   // com'è con VoiceOver acceso
             text.layoutIfNeeded()
+            half.updatePageIndicatorForTesting()
         }
+        let pages = { halves.map { $0.interfaceContainerForTesting.originalPageLabel.text } }
         XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [0, 0])
+        XCTAssertEqual(pages(), ["1 di 8", "1 di 8"])
         NotificationCenter.default.post(name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
         XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [30, 45])
+        XCTAssertEqual(pages(), ["4 di 8", "5 di 8"])
     }
 
     func test_moveDivider_updatesFraction() {

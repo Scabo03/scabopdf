@@ -371,7 +371,8 @@ final class ContinuousReadingViewController: UIViewController {
             guard !self.isProtectingReadingPosition else { return }
             if self.currentLayout == .continuous {
                 self.continuousPosition = index
-                if index > 0 { self.stickyReadingPosition = index }   // come qui sopra
+                // Lo zero no, neanche qui: può essere VoiceOver che, riaccendendosi, riporta il testo all'inizio prima di dirlo all'app.
+                if index > 0 { self.stickyReadingPosition = index }
                 self.onPositionChanged?(index)
             }
             self.onEmbeddedReadingPositionChanged?(index)   // nello split, la metà collegata segue (§ 11.4)
@@ -909,6 +910,14 @@ final class ContinuousReadingViewController: UIViewController {
         // Meccanismo sano: SCROLL visivo (onora la posizione ANCHE a VoiceOver spento — prima con il
         // solo `screenChanged` la riapertura senza VoiceOver restava a inizio file) + fuoco VoiceOver.
         readingView.goToElement(atIndex: initialReadingPosition, focus: true, moved: false)
+    }
+
+    /// Porta sullo schermo il punto di lettura, se non c'è già, col suo numero di pagina: lo chiede lo split quando VoiceOver si spegne.
+    func showReadingPlace() {
+        if let place = readingView.currentReadingElementIndex, readingView.mustReturn(toElement: place) {
+            readingView.goToElement(atIndex: place, focus: false, moved: false)
+        }
+        updatePageIndicator()
     }
 
     private func embedContainers() {

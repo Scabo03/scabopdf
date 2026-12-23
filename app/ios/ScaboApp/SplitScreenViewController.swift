@@ -183,10 +183,8 @@ final class SplitScreenViewController: UIViewController {
     /// altrimenti vedeva l'inizio del libro, e scorrendo da lì perdeva il punto.
     private func showPlacesWithoutVoiceOver() {
         guard view.window != nil, !VoiceOver.isRunning else { return }
-        for text in [leftVC.textContainer, rightVC.textContainer] {
-            guard let place = text.currentReadingElementIndex, text.mustReturn(toElement: place) else { continue }
-            text.goToElement(atIndex: place, focus: false, moved: false)
-        }
+        leftVC.showReadingPlace()
+        rightVC.showReadingPlace()
     }
 
     /// Fotografa la posizione di lettura di ENTRAMBE le metà prima di un'interruzione.
@@ -399,6 +397,8 @@ final class SplitScreenViewController: UIViewController {
     /// guida — § 11.4). `leaderMoved` fa da `onReadingPositionChanged` della metà attiva.
     private func leaderMoved(side: SplitSide, index: Int) {
         defer { lastLeaderIndex[side] = index }
+        // Senza VoiceOver l'avviso arriva anche da una metà ferma (si lascia l'app, si apre la ricerca): allora l'altra resta dov'è.
+        guard VoiceOver.isRunning || lastLeaderIndex[side] != index else { return }
         guard !isSyncing, split.regime != .autonomous else { return }
         let leader = childVC(side).textContainer
         let follower = childVC(side.other).textContainer
