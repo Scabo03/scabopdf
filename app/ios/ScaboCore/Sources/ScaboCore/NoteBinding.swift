@@ -187,6 +187,13 @@ private func fullMatch(_ re: NSRegularExpression, _ s: String) -> Bool {
 ///     (§ 10.5). Riusa l'aggancio e lo split esistenti; cambia solo la scelta inline-vs-differito.
 public enum NotePlacement: Equatable, Sendable { case continuous, doctrineInline }
 
+/// Le stesse lettere e le stesse cifre, nello stesso ordine (spazi, trattini d'a capo e punteggiatura non contano). Le cifre contano perché due
+/// note della stessa pagina possono avere di diverso solo un numero di pagina.
+private func sameLettersAndDigits(_ a: String, _ b: String) -> Bool {
+    func counts(_ c: Unicode.Scalar) -> Bool { c.properties.isAlphabetic || c.properties.numericType != nil }
+    return a.lowercased().unicodeScalars.lazy.filter(counts).elementsEqual(b.lowercased().unicodeScalars.lazy.filter(counts))
+}
+
 // MARK: - Entry point
 
 /// Aggancia e piazza le note del documento PIATTO del Generic. Ritorna il
@@ -266,7 +273,10 @@ public func bindAndPlaceNotes(
                 if !m.isEmpty { markersByBodyId[node.id] = m }
             }
         case .run(.note, let lines):
-            if node.type == .NOTE {
+            // L'elemento alla stessa posizione dev'essere quello del nodo: dove una foglia ha unito, diviso o spostato dei nodi le due file
+            // non coincidono, e la nota prendeva il testo di un'altra, che si leggeva due volte mentre lei non si leggeva mai. Se il testo
+            // non è il suo, la nota resta com'è nel documento (23 dicembre 2026).
+            if node.type == .NOTE, sameLettersAndDigits(node.text ?? "", joinLines(lines.map { $0.text })) {
                 footnotesByNoteId[node.id] = splitFootnotes(lines, page: page)
                 noteLinesById[node.id] = lines
             }

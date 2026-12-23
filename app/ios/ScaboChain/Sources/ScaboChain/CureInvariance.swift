@@ -41,6 +41,7 @@ extension ProcessingChain {
         66: [26: unchangedByCure66, 27: unchangedByCure66],
         67: [26: unchangedByCure67, 27: unchangedByCure67],
         70: [26: unchangedByCure70, 27: unchangedByCure70],
+        78: [26: unchangedByCure78, 27: unchangedByCure78],
     ]
 
     /// Cura → impronte (SHA-256 del file XML archiviato) dei TESTI NORMATIVI misurati che la cura lascia identici: la loro
@@ -187,6 +188,12 @@ private let unchangedByCure67: Set<String> = [
     "f222d2072083b80e4cee088e9b9acb55dadf0e97b317b58697509301a7574253",
     "f3842fbd1973d73ae186d615cd87a9f5274649cee96a76939de5934268468b62",
 ]
+
+/// Cura 78: gli stessi della 70 (tutti i misurati) meno i due volumi che cambiano.
+private let unchangedByCure78 = unchangedByCure70.subtracting([
+    "4b7d4b26351642c9aa82289c17b58b1cee4af54f081f7353c411fdf7700aa842",
+    "ed85e38364f4fb78f93731e09166cfb88673168fe6895c6ca9b3d3e5b5804d7e",
+])
 
 /// Cura 70: identici su iOS 26.5 e su iOS 27 (55 impronte: i 52 volumi del banco e i tre documenti della rete delle cure mirate).
 private let unchangedByCure70: Set<String> = [

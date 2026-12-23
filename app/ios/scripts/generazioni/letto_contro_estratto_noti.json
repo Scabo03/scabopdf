@@ -1,7 +1,4 @@
 {
-  "nota": "I difetti già noti del passo «letto contro estratto» (letto_contro_estratto.py), uguali su iOS 26.5 e iOS 27; giro «verifiche e rifiniture», 23 dicembre 2026, CARRYOVER § 4. In queste pagine quattro note non si leggono mai: al loro posto si legge un altro elemento, quasi sempre per la seconda volta. Pagine contate da 1. Curato il difetto, la voce si toglie.",
-  "volumi": {
-    "v04": {"perse": 11, "in_piu": 17, "inventate": 0, "ripetuti": [921, 1794]},
-    "v08": {"perse": 104, "in_piu": 0, "inventate": 0, "ripetuti": [146]}
-  }
+  "nota": "I difetti già noti del passo «letto contro estratto» (letto_contro_estratto.py), per etichetta e coi numeri esatti. Oggi nessuno: le quattro note che non si leggevano mai, in v04 e v08, sono curate dal 23 dicembre 2026 (cura 78, LAYER2 § 12.13). Un difetto nuovo si cura; se si decide di tenerlo si scrive qui, e curato si toglie.",
+  "volumi": {}
 }

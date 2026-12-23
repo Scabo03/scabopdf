@@ -217,7 +217,12 @@ public enum ProcessingChain {
     /// colore. Negli altri documenti l'estrazione e la lettura restano identiche al byte (le pagine si disegnano solo se il testo chiaro
     /// per colore arriva al decimo, e gli sfondi restano solo nei documenti segnati): sul banco non cambia nessun libro. Si offre a TUTTI E SOLI i libri la cui lettura può cambiare (`booksUnchangedByCure`, misurati ai quattro
     /// livelli); come la 56-67: dal Mac per le sue letture. Non tocca i testi normativi (nessuna pagina).
-    public static let cureLevel = 70
+    /// 78: le note che non si leggevano mai (giro «manutenzione: i sei difetti e il nome», 2026-12-23, LAYER2 § 12.13): dove una foglia
+    /// ha unito, diviso o spostato dei nodi, la nota si agganciava all'elemento sbagliato, letto così due volte, e restava muta
+    /// (`bindAndPlaceNotes`). Sul banco cambiano due volumi. Si offre a TUTTI E SOLI i libri la cui lettura può cambiare
+    /// (`booksUnchangedByCure`, misurati ai quattro livelli); come la 56-70: dal Mac per le sue letture. Non tocca i testi normativi (le
+    /// loro note non si agganciano per pagina).
+    public static let cureLevel = 78
 
     /// Il livello delle cure da cui i riquadri delle risorse visive di una lettura stanno sulla pagina COME SI MOSTRA (la resa
     /// corretta del modulo dell'impaginazione, cura 67). Una lettura preparata prima ha i riquadri nello spazio della resa di prima,
@@ -243,8 +248,8 @@ public enum ProcessingChain {
     /// 2026-11-11), con la stessa regola. 67: la resa del modulo dell'impaginazione (giro «modulo e sommario», 2026-11-21), con
     /// la stessa regola (il Mac usa lo stesso modulo e la stessa catena: la sua lettura nuova la contiene). 70: il testo chiaro su
     /// sfondo scuro (giro «build 7 del Mac e 70 dell'iPad», 2026-12-09), con la stessa regola (stessa catena: la lettura nuova del
-    /// Mac la contiene).
-    public static let curesFromTheMacOnly: Set<Int> = [56, 57, 58, 64, 66, 67, 70]
+    /// Mac la contiene). 78: le note che non si leggevano mai (2026-12-23), con la stessa regola.
+    public static let curesFromTheMacOnly: Set<Int> = [56, 57, 58, 64, 66, 67, 70, 78]
 
     /// Le cure che cambiano anche la lettura dei TESTI NORMATIVI (AKN): solo queste si offrono a un testo normativo già
     /// importato (decisione 1 del maintainer, 2026-10-17). La catena AKN non passa dall'estrazione dei PDF; la tocca solo

@@ -104,6 +104,31 @@ final class NoteBindingTests: XCTestCase {
         XCTAssertEqual(foots[1].openingNumber, 14)
     }
 
+    /// Una foglia che divide un paragrafo aggiunge dei nodi, e da lì in avanti i nodi della pagina non stanno più alla posizione dei loro
+    /// elementi: ogni nota si legge lo stesso, una volta sola. Prima, qui, la prima prendeva il testo della seconda, e non si leggeva mai. Vale
+    /// anche per due note che hanno di diverso solo un numero.
+    func test_whenALeafDividedAParagraph_everyNoteIsReadOnce() {
+        for notes in [["La barca porta la farina al porto.", "Il faro si accende sulla scogliera."],
+                      ["Lo stesso registro, pagina 12.", "Lo stesso registro, pagina 15."]] {
+            let ex = extraction([[
+                bodyLine("Il mulino gira tutto il giorno. La sera si ferma."), noteLine(notes[0]),
+                bodyLine("Il ponte è chiuso."), noteLine(notes[1]),
+            ]])
+            var doc = buildDocumentFromPdf(ex, sourceName: "t.pdf")
+            XCTAssertEqual(types(doc), [.BODY, .NOTE, .BODY, .NOTE], "la pagina di partenza")
+            // Due pezzi in più: la prima nota sta al posto della seconda.
+            let pieces = ["Il mulino gira", "tutto il giorno.", "La sera si ferma."].enumerated().map { i, text in
+                var piece = doc.structure[0]
+                piece.id = "node_900\(i)"
+                piece.text = text
+                return piece
+            }
+            doc.structure.replaceSubrange(0...0, with: pieces)
+            let read = texts(bindAndPlaceNotes(doc, ex).0)
+            for note in notes { XCTAssertEqual(read.filter { $0 == note }.count, 1, note) }
+        }
+    }
+
     // MARK: - piazzamento breve (fine frase)
 
     func test_shortNote_placedAfterSentenceOfMarker() {

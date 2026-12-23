@@ -116,6 +116,8 @@ enum ReprocessOffer {
             + "per un sommario, e si leggono"),
         (70, "nei documenti in cui almeno un decimo del testo è chiaro su uno sfondo scuro, per esempio quelli esportati da Pages "
             + "con le pagine nere e le lettere bianche, il testo chiaro si legge: prima andava perso"),
+        (78, "alcune note che non si leggevano mai, perché al loro posto si leggeva un'altra parte del libro per la seconda volta, "
+            + "si leggono"),
     ]
 
     /// Le cure che cambiano la lettura dei testi normativi, in parole semplici (la parte che li riguarda).
