@@ -825,15 +825,15 @@ anche ai tester esterni.
 - **Le scansioni del Mac** passano per la stessa catena: delle 234 letture del banco 230 sono identiche a quelle delle build 7 e 8 del Mac e quattro
   cambiano in meglio (due estratti dei codici, ciascuno in due qualità): la coda di una nota, letta due volte e la prima fuori posto, si legge una volta
   sola, e torna un numero d'articolo che si perdeva.
-- **La posizione di lettura su iPhone e iPad** (`2fc55f8`, `c498abb`). Con VoiceOver scorrere a schermate dalla tastiera non sposta più il punto, che resta il
-  cursore; con due libri collegati, tornando da un'altra app, conta solo dove si va dopo che il cursore è di nuovo al suo posto; chi torna all'inizio
-  trascinando col dito e poi accende VoiceOver riparte dall'inizio (non la metà collegata che lo segue: se è VoiceOver, accendendosi, a riportare un
-  libro all'inizio, l'altro deve ritrovare il suo punto; l'ha detto una prova della suite, `c498abb`). Per tutti, le ultime righe girando lo schermo e «Segui livello» fino all'ultimo
-  titolo (e fermo, invece che all'inizio, nei libri senza titoli). Col VoiceOver vero del simulatore si sono visti cadere senza le cure lo scorrimento
-  a schermate e «Segui livello»; i due libri collegati di lunghezza diversa, al ritorno da un'altra app, no: lì VoiceOver si riposa da sé al punto
-  giusto, e la cura è provata solo con le prove unitarie. I casi rari rimasti sono nella sezione 4. Una trappola: quando la vista si allunga vicino
-  alla fine del libro, il sistema accorcia da sé lo scorrimento prima che l'app possa guardare dov'era; il punto si prende prima di
-  `super.layoutSubviews()`.
+- **La posizione di lettura su iPhone e iPad** (`2fc55f8`, `c498abb`). Con VoiceOver scorrere a schermate dalla tastiera non sposta più il punto, che
+  resta il cursore; con due libri collegati, tornando da un'altra app, conta solo dove si va dopo che il cursore è di nuovo al suo posto; chi torna
+  all'inizio trascinando col dito e poi accende VoiceOver riparte dall'inizio. Per tutti, le ultime righe girando lo schermo e «Segui livello» fino
+  all'ultimo titolo (e fermo, invece che all'inizio, nei libri senza titoli). Col VoiceOver vero del simulatore si sono visti cadere senza le cure lo
+  scorrimento a schermate e «Segui livello»; i due libri collegati di lunghezza diversa, al ritorno da un'altra app, no: lì VoiceOver si riposa da sé
+  al punto giusto, e la cura è provata solo con le prove unitarie. I casi rari rimasti sono nella sezione 4. Due trappole. Quando la vista si allunga
+  vicino alla fine del libro, il sistema accorcia da sé lo scorrimento prima che l'app possa guardare dov'era; il punto si prende prima di
+  `super.layoutSubviews()`. E portare la metà collegata dove va l'altra non è un gesto della persona su quella metà: `2fc55f8` lo contava come tale, e
+  se VoiceOver, accendendosi, riportava il primo libro all'inizio, il secondo perdeva il suo punto. L'ha detto la suite, non le revisioni (`c498abb`).
 - **Il Mac e i libri già in libreria** (`b036546`, `05f4299`, `9ee10c5`, `f12fc40`): «Lettura migliore disponibile» anche sul Mac, coi testi
   dell'iPad passati nel pacchetto comune (ScaboChain, `CureOffer`). Il segno sta nella riga del libro, la voce nel suo menu; le riletture girano in
   sottofondo, una alla volta, e la lettura di prima si può riprendere. Se alla fine manca una lettura da offrire, il perché si vede anche nella Home
