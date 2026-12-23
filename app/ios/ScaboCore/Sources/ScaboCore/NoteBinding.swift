@@ -533,6 +533,8 @@ public func bindAndPlaceNotes(
             previousBodyText = nil
         }
     }
+    // Le note che una ricucitura ha già unito a un'altra: agganciate al loro numero si leggevano una seconda volta (23 dicembre 2026).
+    let absorbedFootnoteIds = Set(originalFootnotesInNoteOrder.values.joined()).subtracting(footnotesInNoteOrder.values.joined())
     let codicePlaces = profile.isCodici
         ? CodiceNotePlaces(document.structure, footnotesInNoteOrder: footnotesInNoteOrder, footnoteNodeById: footnoteNodeById,
                            noteLinesById: noteLinesById, firstBodyLineById: firstBodyLineById)
@@ -557,7 +559,7 @@ public func bindAndPlaceNotes(
                       let ids = footnoteIdsByArticle[art]?[m.value], ids.count == 1 {
                 fid = ids[0]; stats.boundArticleScope += 1
             }
-            guard let bound = fid, !boundFootnoteIds.contains(bound),
+            guard let bound = fid, !boundFootnoteIds.contains(bound), !absorbedFootnoteIds.contains(bound),
                   codicePlaces?.mayMove(bound, toCallIn: node.id) ?? true else {
                 stats.unboundMarkers += 1
                 continue

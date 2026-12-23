@@ -196,9 +196,11 @@ private let unchangedByCure78 = unchangedByCure70.subtracting([
     "ed85e38364f4fb78f93731e09166cfb88673168fe6895c6ca9b3d3e5b5804d7e",
 ])
 
-/// Cura 79: tutti i misurati meno i tre volumi che cambiano.
+/// Cura 79: tutti i misurati meno i cinque volumi che cambiano.
 private let unchangedByCure79 = unchangedByCure70.subtracting([
+    "483381f3abcee70da2c5ac1b4088ae756de47b959bfb73d504421778419a2543",
     "4b7d4b26351642c9aa82289c17b58b1cee4af54f081f7353c411fdf7700aa842",
+    "67e5148ce0e09ad54587e32accc276b925eb06a97d137bfc2c852eb10d3cee9d",
     "ae5ab0bf66f345a26327767a6361964052af1d46083dbea4f27d3b6a19c23da9",
     "ed85e38364f4fb78f93731e09166cfb88673168fe6895c6ca9b3d3e5b5804d7e",
 ])

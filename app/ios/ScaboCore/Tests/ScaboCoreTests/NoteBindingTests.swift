@@ -265,6 +265,19 @@ final class NoteBindingTests: XCTestCase {
 
     // MARK: - non-distruttività
 
+    /// Il numero di una nota, estratto dopo il suo testo, si unisce a lei: non si legge anche da solo al richiamo (23 dicembre 2026).
+    func test_noteAlreadyJoinedToAnother_isNotReadAgainAtItsNumber() {
+        let (doc, _) = placed([[
+            bodyLineWithMarker("Il mugnaio parla della ruota", "17", ", e la sera chiude la porta."),
+            bodyLine("Poi torna a casa lungo il fiume, con la lanterna in mano."),
+            noteLine("Della ruota si dice nel libro del mulino, che la descrive specificando"),
+            noteLine("17"),
+        ]])
+        let read = texts(doc)
+        XCTAssertEqual(read.filter { $0.hasSuffix("specificando 17") }.count, 1, "\(read)")
+        XCTAssertFalse(read.contains("17"), "\(read)")
+    }
+
     func test_unboundMarkerLeavesNoteInPlace() {
         // richiamo "99" senza nota corrispondente: la nota presente (numero 5) resta letta in posizione
         let pages = [[

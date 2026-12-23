@@ -6,8 +6,11 @@ Le parità confrontano due letture fra loro: un difetto che sta già nella linea
 estratte e non lette, coprono un elemento letto due volte; e nessuna rete la lancia. Questo passo lavora sui file della fotografia,
 senza simulatori, e per ogni volume fa tre conti:
   1. CONSERVAZIONE: fra il documento (`.doc.json`) e la lettura (`.reading.json`) l'app sposta le note, unisce e divide i capoversi, ma
-     ogni lettera resta, e resta una volta sola. Fuori dal conto le categorie che l'app non legge per scelta.
-  2. NIENTE D'INVENTATO: le lettere lette stanno tutte nell'estratto (`.extraction.json`).
+     ogni lettera e ogni cifra resta, e resta una volta sola. Fuori dal conto le categorie che l'app non legge per scelta, e il numero di un
+     richiamo che l'app toglie ricucendo una parola spezzata (`Granularity.swift`, mattone 3): solo se nell'estratto è un apice, cioè un
+     pezzo di riga suo, più piccolo del resto. Un numero del testo tolto per sbaglio è una cifra persa (giro «correzioni, residui e
+     pulizia», 2026-12-23: prima si contavano solo le lettere).
+  2. NIENTE D'INVENTATO: le lettere e le cifre lette stanno tutte nell'estratto (`.extraction.json`).
   3. NIENTE DI RIPETUTO: un elemento non si legge più volte di quante è stampato lì vicino (almeno 20 fra lettere e cifre: le formule più
      brevi dei codici si ripetono davvero nella stessa pagina).
 I difetti già noti stanno in `letto_contro_estratto_noti.json`, per etichetta del banco e coi numeri esatti: un difetto nuovo è ROSSO, e
@@ -15,8 +18,8 @@ lo è anche un difetto noto che cambia o che sparisce (allora si aggiorna quel f
   letto_contro_estratto.py <estrazioni> <letture> <lista.json> <uscita senza estensione>
 Scrive <uscita>.md, senza testo né nomi dei volumi. Codici d'uscita: 0 a posto, 1 rosso, 2 un file che manca.
 """
-import json, os, sys, unicodedata
-from collections import Counter
+import json, os, re, sys, unicodedata
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +29,9 @@ import banco  # noqa: E402
 NON_LETTE = {"MARGINAL_GLOSS", "TOC_GENERAL", "ARTIFACT_STAMP", "INDEX_ENTRY", "ARTIFACT_RUNNING_HEADER"}  # NON_READ_ROLES, BuildSegments.swift
 LEGATURE = {"ﬁ": "fi", "ﬂ": "fl", "ﬀ": "ff", "ﬃ": "ffi", "ﬄ": "ffl", "ﬅ": "st", "ﬆ": "st"}  # l'app le scioglie leggendo
 MINIMO, PEZZO = 20, 16
-A_POSTO = {"perse": 0, "in_piu": 0, "inventate": 0, "ripetuti": []}
+CODA, APICE = 40, 0.8  # FRAGMENT_TAIL_MAX_LEN, Granularity.swift; il corpo di un apice, rispetto alla riga
+CODA_COL_NUMERO = re.compile(r"[^\W\d_]\W*?[(\[]?(\d{1,3})[)\]]?\s*$")
+A_POSTO = {"perse": 0, "in_piu": 0, "cifre_perse": 0, "cifre_in_piu": 0, "inventate": 0, "ripetuti": []}
 
 
 def piana(testo):
@@ -36,9 +41,35 @@ def piana(testo):
     return "".join(c for c in t.lower() if c.isalnum())
 
 
-def lettere(testo):
-    """Solo le lettere: il numero di un richiamo può sparire dal capoverso (la nota si legge comunque)."""
-    return Counter(c for c in piana(testo) if c.isalpha())
+def conta(testo, lettere):
+    return Counter(c for c in piana(testo) if c.isalpha() == lettere)
+
+
+def richiami_tolti(documento, estratto, letto):
+    """Le cifre dei richiami in apice in coda a una parola spezzata: la parola si ricuce e il numero, che rimanda a una nota letta per conto suo, no."""
+    note = defaultdict(list)
+    for nodo in documento["structure"]:
+        if nodo["type"] in ("NOTE", "EDITORIAL_NOTE"):
+            note[nodo["page_index"]].append(piana(nodo.get("text")))
+    code = defaultdict(int)
+    for p in estratto["pages"]:
+        for riga in p["lines"]:
+            testo = "".join(s["text"] for s in riga["spans"]).strip()
+            trovato = CODA_COL_NUMERO.search(testo) if len(testo) <= CODA else None
+            if not trovato or not piana(testo)[0].islower() or not any(n.startswith(piana(testo)) for n in note[p["pageIndex"]]):
+                continue
+            pieni = [s for s in riga["spans"] if piana(s["text"])]
+            corpo = max((s["fontSize"] for s in pieni if any(c.isalpha() for c in s["text"])), default=0)
+            if piana(pieni[-1]["text"]) == trovato[1] and pieni[-1]["fontSize"] < APICE * corpo:
+                code[piana(testo), trovato[1]] += 1
+    # Tolta davvero, e non letta col suo numero da sola o unita ad altro: la coda compare nel letto meno volte che nel documento.
+    nel_documento = "|".join(piana(n.get("text")) for n in documento["structure"] if n["type"] not in NON_LETTE)
+    nel_letto = "|".join(piana(s["text"]) for s in letto["segments"])
+    tolte = Counter()
+    for (coda, numero), volte in code.items():
+        for _ in range(min(volte, max(0, nel_documento.count(coda) - nel_letto.count(coda)))):
+            tolte.update(numero)
+    return tolte
 
 
 def ripetuti(elementi, pagine):
@@ -64,13 +95,18 @@ def volume(percorsi):
     estratto, documento, letto = (json.load(open(p, encoding="utf-8")) for p in percorsi)
     pagine = [piana("".join(s["text"] for riga in p["lines"] for s in riga["spans"])) for p in estratto["pages"]]
     segmenti = [(s["page"], s["text"]) for s in letto["segments"]]
-    c_letto = lettere(" ".join(t for _, t in segmenti))
-    c_documento = lettere(" ".join(n.get("text") or "" for n in documento["structure"] if n["type"] not in NON_LETTE))
-    c_estratto = Counter(c for p in pagine for c in p if c.isalpha())
+    testo_letto = " ".join(t for _, t in segmenti)
+    testo_documento = " ".join(n.get("text") or "" for n in documento["structure"] if n["type"] not in NON_LETTE)
+    c_letto, c_documento = conta(testo_letto, True), conta(testo_documento, True)
+    richiami = richiami_tolti(documento, estratto, letto)
+    n_letto, n_documento = conta(testo_letto, False), conta(testo_documento, False) - richiami
+    c_estratto = Counter(c for p in pagine for c in p)
     elementi = [(p, t) for p, t in ((p, piana(t)) for p, t in segmenti) if len(t) >= MINIMO]
-    return {"elementi": len(segmenti), "lettere": sum(c_letto.values()), "non_lette": sum((c_estratto - c_letto).values()),
+    return {"elementi": len(segmenti), "lettere": sum(c_letto.values()), "cifre": sum(n_letto.values()), "richiami": sum(richiami.values()),
+            "non_lette": sum(n for c, n in (c_estratto - c_letto).items() if c.isalpha()),
             "esito": {"perse": sum((c_documento - c_letto).values()), "in_piu": sum((c_letto - c_documento).values()),
-                      "inventate": sum((c_letto - c_estratto).values()), "ripetuti": ripetuti(elementi, pagine)}}
+                      "cifre_perse": sum((n_documento - n_letto).values()), "cifre_in_piu": sum((n_letto - n_documento).values()),
+                      "inventate": sum(((c_letto + n_letto) - c_estratto).values()), "ripetuti": ripetuti(elementi, pagine)}}
 
 
 def main(argv):
@@ -96,16 +132,19 @@ def main(argv):
         else:
             rossi.append(et)
         dove = ", ".join(str(p) for p in e["ripetuti"][:12]) + (f" e altre {len(e['ripetuti']) - 12}" if len(e["ripetuti"]) > 12 else "")
-        righe.append(f"| {et} | {e['perse']} | {e['in_piu']} | {e['inventate']} | {len(e['ripetuti'])}{f' (pagine {dove})' if dove else ''} | "
+        righe.append(f"| {et} | {e['perse']} | {e['in_piu']} | {e['cifre_perse']} | {e['cifre_in_piu']} | {e['inventate']} | "
+                     f"{len(e['ripetuti'])}{f' (pagine {dove})' if dove else ''} | "
                      f"{'già noto' if e == noto else f'ROSSO (noto: {noto})' if noto != A_POSTO else 'ROSSO'} |\n")
     buoni = [r for r in esiti if r]
     riassunto = (f"Volumi {len(volumi)}: a posto {len(volumi) - len(mancanti) - len(righe)}, con difetti già noti {conosciuti}, rossi {len(rossi)}, "
-                 f"mancanti {len(mancanti)}; elementi letti {sum(r['elementi'] for r in buoni)}, lettere lette {sum(r['lettere'] for r in buoni)}, lettere "
+                 f"mancanti {len(mancanti)}; elementi letti {sum(r['elementi'] for r in buoni)}, lettere lette {sum(r['lettere'] for r in buoni)}, cifre "
+                 f"lette {sum(r['cifre'] for r in buoni)}, cifre di richiami tolte ricucendo una parola {sum(r['richiami'] for r in buoni)}, lettere "
                  f"estratte e non lette (testatine, indici, glosse a margine) {sum(r['non_lette'] for r in buoni)}.")
     with open(uscita + ".md", "w", encoding="utf-8") as f:
         f.write(f"# Il letto contro l'estratto: {os.path.basename(letture)} (misure prive di contenuto)\n\n{riassunto}\n")
         if righe:
-            f.write("\n| volume | lettere perse | lettere in più | lettere non estratte | elementi ripetuti | giudizio |\n|---|---|---|---|---|---|\n" + "".join(righe))
+            f.write("\n| volume | lettere perse | lettere in più | cifre perse | cifre in più | non estratte | elementi ripetuti | giudizio |\n"
+                    "|---|---|---|---|---|---|---|---|\n" + "".join(righe))
         if mancanti:
             f.write(f"\nMancano i file di: {', '.join(mancanti)}.\n")
     print(riassunto)

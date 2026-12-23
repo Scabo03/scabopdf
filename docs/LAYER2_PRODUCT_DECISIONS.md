@@ -1465,6 +1465,15 @@ in due volumi su 52. Si offre con la stessa regola: la ricevono quei due volumi 
 non la ricevono gli altri cinquanta e i tre documenti della rete delle cure mirate, misurati identici ai quattro livelli e sulle due
 generazioni. Le letture arrivate dal Mac la ricevono dal Mac; i testi normativi non la ricevono.
 
+**La cura 79 (2026-12-23):** le note nel posto sbagliato. Nei due codici del banco l'estrazione spezza le note, e i pezzi si agganciavano a un
+richiamo qualunque della pagina: 671 finivano sotto un altro articolo, 1.161 si leggevano staccati dal loro seguito. Ora nei codici una nota va
+al suo richiamo solo se è intera e se il richiamo la precede nello stesso articolo; altrimenti si legge dove è stampata. In ogni libro i capoversi
+ritrovano le proprie righe dal testo e non dal posto nella pagina. Con la stessa cura l'app, ricucendo una parola spezzata alla fine della riga, non
+toglie più cifre del testo scambiate per un richiamo (si perdeva parte di un anno o di un numero d'articolo), e il numero di una nota già unita
+a un'altra non si legge due volte. Si offre con la stessa regola: la ricevono i cinque volumi del banco che cambiano e ogni libro sconosciuto;
+non la ricevono gli altri quarantasette e i tre documenti della rete delle cure mirate, misurati identici ai quattro livelli e sulle due
+generazioni. Le letture arrivate dal Mac la ricevono dal Mac; i testi normativi non la ricevono.
+
 ### 12.14 Un'annotazione non si sposta mai in silenzio (principio, 2026-10-07)
 
 Segnalibri, sottolineature e posizione di lettura sono ancorati al **contenuto** (impronte del testo normalizzato, mai il

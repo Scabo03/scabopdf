@@ -224,7 +224,9 @@ public enum ProcessingChain {
     /// loro note non si agganciano per pagina).
     /// 79: le note nel posto sbagliato (giro «correzioni, residui e pulizia», 2026-12-23, LAYER2 § 12.13): i capoversi ritrovano le loro
     /// righe dal testo e non dal posto nella pagina, e nei codici una nota va al suo richiamo solo se è intera e dello stesso articolo
-    /// (`itemIndices` e `CodiceNotePlaces`, ScaboCore). Sul banco cambiano tre volumi. Stessa regola della 78, per tutto.
+    /// (`itemIndices` e `CodiceNotePlaces`, ScaboCore). Con lei: ricucendo una parola spezzata non si tolgono più cifre del testo
+    /// scambiate per un richiamo (`brokenWordTailCompletion`), e il numero di una nota già unita a un'altra non si legge due volte.
+    /// Sul banco cambiano cinque volumi. Stessa regola della 78, per tutto.
     public static let cureLevel = 79
 
     /// Il livello delle cure da cui i riquadri delle risorse visive di una lettura stanno sulla pagina COME SI MOSTRA (la resa

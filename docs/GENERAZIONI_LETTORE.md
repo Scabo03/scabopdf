@@ -46,8 +46,11 @@ promuovono a `base_<gen>` (copiando le precedenti in `base_<data>_<gen>`), altri
 
 **Il letto contro l'estratto** (passo [7], dal 2026-12-23). Le parità confrontano due letture fra loro, e un difetto che sta già nella linea
 di base non lo vedono. `scripts/generazioni/letto_contro_estratto.py` guarda ogni lettura da sola, contro il suo documento e la sua
-estrazione: ogni lettera del documento si legge, e una volta sola, salvo le categorie che l'app non legge per scelta; nessuna lettera letta
-manca dall'estratto; nessun elemento si legge più volte di quante è stampato lì vicino. Cinque secondi per generazione. Provato coi guasti in
+estrazione: ogni lettera e ogni cifra del documento si legge, e una volta sola, salvo le categorie che l'app non legge per scelta; nessuna
+lettera e nessuna cifra letta manca dall'estratto; nessun elemento si legge più volte di quante è stampato lì vicino. Le cifre si contano dalla
+cura 79 (prima solo le lettere): il numero di un richiamo tolto ricucendo una parola spezzata non è una perdita, ma solo se nell'estratto è un
+apice, cioè un pezzo di riga suo e più piccolo del resto. Sulle letture della build 78 il conto nuovo è rosso in quattro volumi (v04, v05 e v26
+perdevano 42 cifre, v06 ne leggeva 2 due volte); dopo la cura 79 sono a posto tutti e 52. Sette secondi per generazione. Provato coi guasti in
 tutti i 52 volumi: una nota tolta, un elemento letto due volte e un testo inventato fanno sempre rosso. I difetti già noti stanno in
 `letto_contro_estratto_noti.json`, per etichetta e coi numeri esatti: chi ne cura uno toglie la sua voce, altrimenti il passo resta rosso.
 Dalla cura 78 (2026-12-23, le quattro note di v04 e v08 che non si leggevano mai) l'elenco è vuoto.

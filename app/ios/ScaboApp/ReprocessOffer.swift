@@ -119,7 +119,7 @@ enum ReprocessOffer {
         (78, "alcune note che non si leggevano mai, perché al loro posto si leggeva un'altra parte del libro per la seconda volta, "
             + "si leggono"),
         (79, "nei codici, e in qualche altro libro, le note che si leggevano sotto un articolo o un capoverso non loro, o staccate dal "
-            + "loro seguito, si leggono al loro posto"),
+            + "loro seguito, si leggono al loro posto; alcuni numeri che perdevano una o più cifre si leggono interi"),
     ]
 
     /// Le cure che cambiano la lettura dei testi normativi, in parole semplici (la parte che li riguarda).

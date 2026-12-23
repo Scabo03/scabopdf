@@ -156,6 +156,10 @@ public let GRANULARIZABLE_ROLES: Set<String> = [SemanticCategory.BODY.rawValue]
 //  • la coda FINISCE con un numero di richiamo (1–3 cifre) — l'unico token rimosso.
 //  • il segmento seguente è una NUOVA frase (non una continuazione: quella la prende
 //    già il mattone 2) — la parola si completa DENTRO la coda, non dopo.
+//
+// Dal 23 dicembre 2026 (cura 79) il numero si toglie solo se la coda non porta altre cifre e non finisce con una virgola o con un'abbreviazione
+// che attende un numero («art.», «n.»): lì in fondo può esserci un numero del testo, e se ne perdeva un pezzo (di «1991» col richiamo 47 restava
+// «199»; di un numero d'articolo a quattro cifre la prima). La coda si ricuce lo stesso, coi suoi numeri com'è stampata.
 
 /// Lunghezza minima della metà che "apre" perché valga come paragrafo in corso (sotto,
 /// è un'etichetta/frammento → non si ricuce).
@@ -231,7 +235,7 @@ func firstAlphaIsLower(_ s: String) -> Bool {
 /// Vero se il segmento NOTE `seg` è, da solo, una coda-di-parola-spezzata + numero di
 /// richiamo (le guardie sul solo frammento; il contesto — corpo-trattino prima — lo
 /// verifica il chiamante). Ritorna la coda col SOLO numero rimosso (parola e punto di
-/// fine frase conservati), altrimenti nil.
+/// fine frase conservati), o intera se il numero può essere del testo; altrimenti nil.
 func brokenWordTailCompletion(_ seg: ContentSegment) -> String? {
     guard HOLDABLE_APPARATUS_ROLES.contains(seg.role) else { return nil }
     let t = seg.text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -246,7 +250,9 @@ func brokenWordTailCompletion(_ seg: ContentSegment) -> String? {
           m.range.location > 0 else { return nil }
     let completion = ns.substring(to: m.range.location)
         .trimmingCharacters(in: .whitespacesAndNewlines)
-    return completion.isEmpty ? nil : completion
+    if completion.isEmpty { return nil }
+    let mayBeText = completion.contains(where: \.isNumber) || completion.last == "," || endsWithNumberAbbreviation(completion)
+    return mayBeText ? t : completion
 }
 
 /// Se fra l'apparato trattenuto c'è la CODA DI UNA PAROLA SPEZZATA + numero di richiamo
@@ -309,14 +315,14 @@ func noteOpensForContinuation(_ s: String) -> Bool {
     if last == "," { return true }
     if endsWithLetterHyphenG(t) { return true }
     if last.isLetter { return true }
-    if last == "." {
-        var word = ""
-        for ch in t.dropLast().reversed() {
-            if ch.isLetter { word.append(ch) } else { break }
-        }
-        return NOTE_CONT_NUMBER_ABBR.contains(String(word.reversed()).lowercased())
-    }
-    return false
+    return endsWithNumberAbbreviation(t)
+}
+
+/// Vero se `s` finisce con un'abbreviazione col punto che attende un numero («art.», «p.»).
+func endsWithNumberAbbreviation(_ s: String) -> Bool {
+    guard s.last == "." else { return false }
+    let word = s.dropLast().reversed().prefix { $0.isLetter }
+    return NOTE_CONT_NUMBER_ABBR.contains(String(word.reversed()).lowercased())
 }
 
 /// Vero se la nota `s` è una CONTINUAZIONE (non una nuova nota): non un marcatore (né

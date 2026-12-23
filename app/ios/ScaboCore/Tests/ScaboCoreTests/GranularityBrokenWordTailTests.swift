@@ -153,6 +153,21 @@ final class GranularityBrokenWordTailTests: XCTestCase {
         XCTAssertEqual(c, "na coscienza.", "tiene il punto di frase, toglie il solo numero")
     }
 
+    /// Se il numero in fondo può essere del testo, la coda si ricuce con tutte le sue cifre (23 dicembre 2026).
+    func test_completion_keepsNumbersThatMayBelongToTheText() {
+        for tail in ["na del 199147", "ruota, 3506", "cino, 318", "cini, 2424n. 5", "sacchi 313-4", "tivo art. 102", "no a p. 31"] {
+            XCTAssertEqual(brokenWordTailCompletion(seg(NOTE, tail, "n")), tail, tail)
+        }
+        XCTAssertEqual(brokenWordTailCompletion(seg(NOTE, "cini e ruote”.31", "n")), "cini e ruote”.")
+        let out = granularizeBody([
+            seg(BODY, "Il mugnaio ricorda ancora la grande piena che portò via la maci-", "a"),
+            seg(NOTE, "na del 199147", "n"),
+            seg(BODY, "La ruota nuova fu montata dopo la mietitura.", "b"),
+        ])
+        XCTAssertTrue(joinedBody(out).contains("la macina del 199147 La ruota"), joinedBody(out))
+        XCTAssertFalse(out.contains { $0.role == NOTE })
+    }
+
     func test_firstAlphaIsLower() {
         XCTAssertTrue(firstAlphaIsLower("zionali.14"))
         XCTAssertTrue(firstAlphaIsLower("  no nel processo.65"))
