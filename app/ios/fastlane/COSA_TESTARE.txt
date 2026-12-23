@@ -23,4 +23,7 @@ Da provare
 Limiti noti
 - Con VoiceOver, se giri lo schermo mentre leggi, il cursore può finire su un altro paragrafo, anche lontano.
 - Con VoiceOver, due libri affiancati si aprono dall'inizio, e il punto dove eri arrivato si perde appena il cursore entra nel testo. Se ti serve ritrovarlo, metti prima un segnalibro.
+- Con VoiceOver e due libri in «Collegate», quando passi dall'uno all'altro, quello che lasci può spostarsi. Con «Autonome» non succede.
+- Con VoiceOver, dopo una ricerca nel libro, qualche paragrafo trovato può non dire «risultato» col suo numero.
+- In pochi libri una nota può non sentirsi, e al suo posto senti un'altra riga della stessa pagina. Se ti capita, dicci a che pagina.
 - Se fai «indietro» subito dopo «avanti» su un paragrafo più alto dello schermo, VoiceOver può fermarsi lì: un passo avanti e poi due indietro lo sbloccano.
