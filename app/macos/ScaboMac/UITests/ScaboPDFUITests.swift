@@ -457,6 +457,8 @@ final class ScaboPDFUITests: XCTestCase {
             XCTAssertEqual(elementi().count, prima.count, tema)
             XCTAssertEqual(elementi().map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") },
                            prima.map { $0.split(separator: "|", omittingEmptySubsequences: false).dropFirst().joined(separator: "|") }, "\(tema): le stesse parole")
+            // Il libro è davanti, e quindi misurato tutto: ci contano gli audit che lo trovano coperto (`AuditContrasto.misurateDavanti`).
+            XCTAssertEqual(app.windows.element(boundBy: 0).identifier, "lettura.finestra", "\(tema): il libro è la finestra davanti")
             try audit(app, "tema_\(atmosfera)_\(tema)")
         }
         XCTAssertTrue(home.exists)

@@ -378,9 +378,11 @@ enum AuditContrasto {
         return (m ?? 0) >= sogliaTesto
     }
 
-    /// Le finestre che un audit misura anche quando sono davanti: ciò che un'altra finestra copre lì si misura quando tocca a loro (ogni
-    /// tema e ogni atmosfera nelle prove `test_temi_auditDellaHomeEDelLibro_…`).
-    static let misurateDavanti: Set<String> = ["home.finestra"]
+    /// Le finestre che un audit misura anche quando sono davanti: ciò che un'altra finestra copre lì si misura quando tocca a loro. Sono la
+    /// libreria e il libro, in ogni tema e in ogni atmosfera, nelle prove `test_temi_auditDellaHomeEDelLibro_…`, che controllano anche chi
+    /// sta davanti. Il libro mancava: la prova della guida, la cui finestra copre un pezzo del documento, cadeva senza che l'app avesse un
+    /// difetto (23 dicembre 2026).
+    static let misurateDavanti: Set<String> = ["home.finestra", "lettura.finestra"]
 
     /// Un elemento d'una finestra dell'app coperta da un'altra finestra dell'app (per esempio il titolo della Home dietro la
     /// lettura): l'audit, e la fotografia dell'elemento, mostrano la finestra che lo copre. Torna l'identificatore della sua finestra,
