@@ -1049,7 +1049,7 @@ Questa distinzione risolve elegantemente il caso dei documenti con strutture div
 
 Poiché VoiceOver è uno solo, l'utente agisce su una sola schermata per volta: quella in cui sta operando. Nei regimi di collegamento (parziale e assoluto), la schermata su cui l'utente sta agendo è quella che **comanda**, e l'altra **segue**. Se l'utente sposta il focus nell'altra schermata e comincia a operare lì, i ruoli si invertono naturalmente: la seconda diventa guida, la prima segue. Non serve designare una schermata fissa come guida, perché il focus VoiceOver unico risolve da sé ogni ambiguità.
 
-*[23 dicembre 2026: dalla build 77 comanda anche chi scorre col dito, senza VoiceOver. Dalla 78 passare col cursore da una metà all'altra non vale più come uno spostamento: la metà appena lasciata resta dov'è, e i ruoli si invertono quando nell'altra ci si muove davvero.]*
+*[23 dicembre 2026: dalla build 77 comanda anche chi scorre col dito, senza VoiceOver. Dalla 78 passare col cursore da una metà all'altra non vale più come uno spostamento: la metà appena lasciata resta dov'è, e i ruoli si invertono quando nell'altra ci si muove davvero. Dalla 79 non vale come uno spostamento nemmeno il posarsi di VoiceOver da sé, tornando da un'altra app, prima che il cursore sia di nuovo al suo punto.]*
 
 ### 11.7 Linea verticale di divisione e suo spostamento
 
@@ -1479,8 +1479,8 @@ generazioni. Le letture arrivate dal Mac la ricevono dal Mac; i testi normativi 
 
 **La cura 79 (2026-12-23):** le note nel posto sbagliato. Nei due codici del banco l'estrazione spezza le note, e i pezzi si agganciavano a un
 richiamo qualunque della pagina: 671 finivano sotto un altro articolo, 1.161 si leggevano staccati dal loro seguito. Ora nei codici una nota va
-al suo richiamo solo se è intera e se il richiamo la precede nello stesso articolo; altrimenti si legge dove è stampata. In ogni libro i capoversi
-ritrovano le proprie righe dal testo e non dal posto nella pagina. Con la stessa cura l'app, ricucendo una parola spezzata alla fine della riga, non
+al suo richiamo solo se è intera e se il richiamo, sempre fra parentesi, la precede nello stesso articolo; altrimenti si legge dove è stampata (un
+numerino senza parentesi è il comma di un articolo citato). In ogni libro i capoversi ritrovano le proprie righe dal testo e non dal posto nella pagina. Con la stessa cura l'app, ricucendo una parola spezzata alla fine della riga, non
 toglie più cifre del testo scambiate per un richiamo (si perdeva parte di un anno o di un numero d'articolo), e il numero di una nota già unita
 a un'altra non si legge due volte. Si offre con la stessa regola: la ricevono i cinque volumi del banco che cambiano e ogni libro sconosciuto;
 non la ricevono gli altri quarantasette e i tre documenti della rete delle cure mirate, misurati identici ai quattro livelli e sulle due

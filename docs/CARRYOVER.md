@@ -43,7 +43,7 @@
 ## 2. Le decisioni del maintainer
 
 Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, le decisioni numerate della lettura e dei giri dal 20
-ottobre 2026 nel **§ 12.16** (da 1 a **53**, l'ultima del 23 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
+ottobre 2026 nel **§ 12.16** (da 1 a **54**, l'ultima del 23 dicembre). Le più recenti, in una riga (il testo che vale è quello di LAYER2):
 
 - 33-41 (28 novembre): un difetto nuovo solo su testo che prima non si sentiva non è un peggioramento, ma va elencato per un giro
   futuro; nella ricerca nella libreria
@@ -82,6 +82,8 @@ ottobre 2026 nel **§ 12.16** (da 1 a **53**, l'ultima del 23 dicembre). Le più
   su iPhone, iPad e Mac dove la voce è la stessa; chi cambia una voce cambia anche la sua spiegazione. Sul Mac una scritta si sente una volta sola.
 - 53 (23 dicembre): una build di sola manutenzione coi sei difetti trovati nel giro prima; il nome «ScaboPDF» sotto l'icona su iPhone e iPad;
   all'avvio si parte dalla Home fino alla fine del test esterno.
+- 54 (23 dicembre): le build del giro «correzioni, residui e pulizia» vanno anche ai tester esterni; l'offerta «Lettura migliore disponibile» c'è
+  anche sul Mac; la frase della guida del Mac sulle Impostazioni si rifà, con un tetto di 1.000 crediti.
 
 ## 3. Domande aperte per il maintainer
 
@@ -91,46 +93,22 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
   classe di colore (dal 9 dicembre).
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
-- Se portare sul Mac l'offerta «Lettura migliore disponibile» dell'iPad, che porta le cure della lettura anche ai libri già in libreria (dal 23
-  dicembre; sezione 4).
-- **Chiuse il 23 dicembre** (decisione 53): sì alla cura dei quattro difetti di VoiceOver nella lettura di iPhone e iPad, delle note che non si
-  leggevano mai e della frase sbagliata di «Modelli e officina», tutte nella build 78 dell'iPad e 14 del Mac; sì al nome «ScaboPDF» sotto l'icona su
-  iPhone e iPad; all'avvio si parte dalla Home fino alla fine del test esterno, e se ne riparla se lo chiedono i tester. Per quel momento: la Home
-  è dalla build 22 (1° luglio 2026, `e4069e3`), dopo due arresti all'apertura di un documento pesante; pochi giorni dopo la vista di lettura è
-  diventata quella di oggi, che costruisce solo le celle in vista (`72c3a8a`); che basti a togliere quegli arresti non è provato.
-- **Chiuse il 22 dicembre** (giro «verifiche e rifiniture»): la frase della voce «Decorazioni» è cambiata con tutte le altre spiegazioni delle
-  Impostazioni, che il maintainer ha chiesto di rivedere.
-- **Chiuse il 21 dicembre** (decisione 50): «Testo grande» su iPhone e iPad farà partire più grande il testo dei libri; sul Mac il testo dei
-  libri andrà a capo. Tutt'e due in giri futuri (sezione 4).
-- **Chiuse il 20 dicembre.** Il maintainer ha affidato a chi lavora le nove domande dei due giri del 19-20 dicembre, decise come
-  raccomandato (sezione 4, e col motivo in fondo ai due referti): il paragrafo più alto dello schermo, cambiando verso (un giro suo dopo
-  il test esterno); «Ascolta» sul Mac (tutto il turno conta come chiesto); gli ultimi residui della decisione 42 (le coordinate
-  bibliografiche, la sigla del massimatore, i titoli brevi delle voci EdD nell'archivio, la sentinella DPC, le forme brevi d'una parola
-  nei commenti e nelle prove dell'app); le piccole differenze d'aspetto dei pulsanti rifatti. La domanda sulle dodici frasi registrate
-  il 19 dicembre non serve: il maintainer le sentirà provando la guida dalla build 73. Chiuse prima: le domande del giro del 12 dicembre
-  sui residui della decisione 42 (risposte applicate dalla manutenzione del 20 dicembre) e quelle d'orecchio del 15 dicembre (dopo
-  l'ascolto della build 72 le frasi registrate restano come sono, compresa `lettore.zeta.conferma`).
+- Se all'avvio l'app debba riaprire l'ultimo libro: fino alla fine del test esterno si parte dalla Home (decisione 53), e se ne riparla se lo
+  chiedono i tester. Per quel momento: la Home è dalla build 22 (1° luglio 2026, `e4069e3`), dopo due arresti all'apertura di un documento
+  pesante; pochi giorni dopo la vista di lettura è diventata quella di oggi, che costruisce solo le celle in vista (`72c3a8a`); che basti a
+  togliere quegli arresti non è provato.
+
+Le domande chiuse fino al 23 dicembre stanno nella sezione 8 («Le voci chiuse della coda e delle domande»).
 
 ## 4. La coda dei lavori
 
-Dal più importante, con lo stato al 12 dicembre (le voci della guida e della lettura al 19 dicembre; quelle della manutenzione e le
-decisioni sulle domande dei due giri al 20; quelle delle prove e delle Impostazioni al 22; quelle della posizione di lettura e delle note al 23):
+Solo ciò che è aperto, dal più importante (stato al 24 dicembre 2026). Le voci chiuse fino al 23 dicembre stanno, com'erano, nella sezione 8
+(«Le voci chiuse della coda e delle domande»).
 
-- Chiusi il 23 dicembre (sezione 8, giro «manutenzione: i sei difetti e il nome»): i quattro difetti di VoiceOver nella lettura di iPhone e
-  iPad, le quattro note che non si leggevano mai, la frase di «Modelli e officina», il nome sotto l'icona.
-- **Quattordici capoversi che cercano i richiami nelle righe di un altro** (tredici in v04, uno in v05; dal 23 dicembre, dedotto): è lo stesso
-  accoppiamento per posizione delle note che non si leggevano mai (`bindAndPlaceNotes`, `NoteBinding.swift`, passo 1), ma nei capoversi, dove la
-  cura 78 non arriva. Una loro nota può finire nel posto sbagliato; nessun testo si perde. La strada è la stessa, confrontare le lettere, ma un
-  capoverso unito o diviso da una foglia va cercato fra gli elementi vicini, e non solo scartato: vuole le sue misure.
-- **Tre resti minori della lettura con VoiceOver**, dalle revisioni del 23 dicembre (letti nel codice, non misurati). Scorrere a schermate dalla
-  tastiera sposta l'elemento ricordato e non il cursore, e una rotazione subito dopo porta lì anche il cursore. Con due libri collegati di
-  lunghezza diversa, tornando da un'altra app VoiceOver può posarsi da sé su un elemento vicino, e la metà che non ha il cursore si sposta con lui
-  (`reassertAfterInterruption`; anche nella 77): la cura è non contare gli spostamenti finché il fuoco non è tornato. E una nota che non combacia
-  col suo elemento resta intera com'è nel documento: se una foglia ci aveva unito più note, i richiami dopo il primo non vi si agganciano (nel
-  banco non succede).
-- **Sul Mac una cura della lettura non arriva ai libri già in libreria** (visto nel codice il 23 dicembre; è sempre stato così): il Mac riapre la
-  lettura salvata e non ha l'offerta «Lettura migliore disponibile» dell'iPad. La riceve chi toglie il libro e lo importa di nuovo, o chi cambia la
-  granularità (non per i volumi oltre le 1.500 pagine). Portare l'offerta sul Mac è una funzione nuova: la decide il maintainer.
+- **Una foglia per le note dei codici** (dal 23 dicembre; v04 e v05). Nei codici le note sono stampate a 6,49 punti contro i 7,48 del corpo: il
+  rapporto, 0,87, sta sopra la soglia con cui l'estrattore riconosce una nota (0,85), e diventano nota solo le righe che cominciano col loro
+  numero. La cura 79 rimette quei pezzi al loro posto dopo; la causa resta. Una foglia che riconosca le note dalla loro misura darebbe note intere
+  dall'inizio e titoli più puliti: cambia la lettura dei codici in migliaia di punti, quindi vuole un giro suo, con le sue misure e un ascolto.
 - **Il testo grande nei libri** (decisione 50, 21 dicembre), due giri distinti. *Su iPhone e iPad*: scegliendo «Testo grande, contrasto
   massimo» il testo dei libri parte più grande (`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 4.2: il tema dà un punto di partenza alla
   dimensione), sempre regolabile coi tasti A; chi l'ha già scelto non cambia. *Sul Mac*: il testo dei libri va a capo invece di tagliarsi; un
@@ -153,10 +131,6 @@ decisioni sulle domande dei due giri al 20; quelle delle prove e delle Impostazi
   **Deciso il 20 dicembre**: un giro suo, dopo il test esterno, che metta un elenco stabile degli elementi della collezione al posto delle
   celle che nascono e muoiono, misurato col VoiceOver vero; fino ad allora resta il limite documentato, scritto anche nel «Cosa testare»
   degli esterni col modo di uscirne.
-- Chiusi il 22 dicembre (sezione 8, giro «verifiche e rifiniture»): gli ultimi residui della decisione 42; «Ascolta» sul Mac (tutto il turno conta
-  come chiesto); la spiegazione di troppo (m2-bis), nel passo dello scrub e in quello del segnalibro, dove il difetto era lo stesso; le scritte
-  mute del Mac; gli avvisi del compilatore nelle prove dell'iPad; «Modelli e officina» con la libreria di prova; la frase di «Decorazioni»;
-  l'intermittenza di Comando + e Comando − nelle prove dell'iPad.
 - **Una spiegazione della guida contata e mai sentita** (misurata il 22 dicembre; difetto di prima, su iPhone e iPad, nei passi dello scrub e del
   segnalibro): il motore conta una spiegazione quando la mette in coda, e la tiene nel conto anche se la sua voce non si sente, perché un altro
   errore ne prende il posto prima del suo turno o perché «Ripeti» svuota la coda. Così la persona ne sente una sola invece di due, o nessuna. Per
@@ -167,59 +141,38 @@ decisioni sulle domande dei due giri al 20; quelle delle prove e delle Impostazi
   dicono, e non quando le mette in coda; la regola le conta già (`timesSaid`). Fa sentire spiegazioni in più: vuole la persona a caso prima e
   dopo, e una regola del giudice. Vicino a questo, un caso visto una volta (seme 1391): chi esce dall'app mentre risente l'istruzione al turno di
   una spiegazione già detta, al ritorno sente «Riprendiamo» e poi niente fino al promemoria.
+- **Residui rari della posizione di lettura su iPhone e iPad** (revisione del 23 dicembre, letti nel codice e non misurati; tutti di prima,
+  nessuno perde niente):
+  - Chi a metà libro torna all'inizio toccando la cima dello schermo, e poi accende VoiceOver, riparte dal vecchio punto (col dito che trascina e coi
+    tasti no: `ContinuousReadingView`, dove si riconosce lo scorrimento della persona).
+  - A schermo intero, con VoiceOver, un'interruzione arrivata sul primo elemento del libro non si fotografa, e se ce n'era già stata una più avanti il
+    ritorno porta là (`ContinuousReadingViewController.positionBeforeInterruption`; lo split è già a posto). La condizione protegge dal ritorno
+    all'inizio che VoiceOver fa da sé, quindi non basta toglierla.
+  - Alle ultime righe: girare in verticale, cambiare la dimensione del testo e tornare in orizzontale riporta fino a una schermata indietro; e lasciare
+    l'app in verticale senza scorrere salva l'elemento in cima, un po' prima.
+  - Con due libri collegati, se al ritorno da un'altra app VoiceOver si posa dopo circa 1,4 secondi, o se si accende VoiceOver mentre si è fuori
+    dall'app, la metà senza cursore può ancora spostarsi.
+- **Due resti delle note**, che nel banco non succedono. Una nota che non combacia con nessuna riga della pagina resta intera com'è nel documento: se una
+  foglia ci aveva unito più note, i richiami dopo il primo non vi si agganciano (dal 23 dicembre le righe si trovano per testo, e capita meno). E una
+  parola spezzata, seguita dalla sua coda col richiamo e poi da un capoverso in minuscolo, si unisce al capoverso invece che alla coda
+  (`Granularity.swift`, la continuazione in minuscolo si prova prima).
 - **VoiceOver al ritorno nell'app, sull'iPad** (visto il 15 e il 19 dicembre nel simulatore, iPadOS 27): tornando da un'altra app si posa sulla
   maniglia di sistema «Ridimensiona» invece che sull'elemento di prima. Scelta del sistema, non toccata.
 - **Ciò che VoiceOver dice senza avvisare l'app** (dal 15 dicembre, limite di iOS): i nomi delle azioni sfogliate col rotore; una frase della
   guida può cominciare sopra quelle parole, o zittirle. Nella scelta dei file, che è di un altro processo, dal 19 dicembre la guida non
   zittisce mai VoiceOver; resta che un gesto fatto proprio mentre la guida comincia non le arriva.
-- Chiusi il 19 dicembre (sezione 8): il testo in orizzontale che usciva dal bordo destro; VoiceOver fermo sul paragrafo più alto dello schermo
-  (nei due versi); i casi rari della precedenza su VoiceOver e la revisione indipendente di `d896515` (con il banco dei guasti); i residui minori
-  della guida (il momento dello scrub misurato, i pulsanti impilati, l'interruttore delle scelte finali, le due frasi `.prima`); la regola sul
-  Mac, con le prove del collegamento a turni e il riquadro che dice ciò che si sentirà (terza revisione, m-C e m-D); le frasi che non sanno
-  dove si è; il cursore dopo Annulla nella finestra del segnalibro; la spiegazione fermata da VoiceOver presa per una pausa (m3-bis, chiuso
-  nella regola, X03; il giudice ritoccato, G3, toglie i falsi allarmi che la cura faceva scattare: conta come dovuta la spiegazione solo
-  quando il motore la mette in coda davvero).
-- Chiusi il 20 dicembre (sezione 8, manutenzione): il rilievo di contrasto occasionale della finestra «Modelli e officina» del Mac (il
-  puntatore del mouse sopra il testo misurato; ora le prove lo spostano fuori da tutte le finestre dell'app prima di ogni audit, e c'è una
-  prova sorella a quattro altezze con le riaperture); i tre `contentEdgeInsets`, coi pulsanti rifatti con `UIButton.Configuration` e lo
-  stesso aspetto, salvo quattro piccole differenze (la voce dei pulsanti, sotto); i residui della decisione 42 (gli ultimi, decisi il 20
-  dicembre, chiusi il 22).
-- **L'overhaul grafico: l'arco è chiuso** con la terza tappa (decisioni 48, 49 e 51; le tre tappe: sezione 8). Le tre atmosfere ci sono; le
-  schermate di iPhone e iPad e le finestre del Mac hanno tutte la tavolozza («Modelli e officina» nei soli fondi), e sul Mac restano di
-  sistema i fogli dell'elaborazione e della scansione e gli avvisi. Restano, fuori dall'arco: un'icona nella tavolozza delle atmosfere (da
-  proporre al maintainer, perché è una funzione nuova); l'audio della guida (crediti zero); i due giri della decisione 50 (la seconda voce di
-  questa sezione); le risposte dei tester sulle build 74-78 e 10-14.
-  Per aggiungere un'atmosfera: la sua tavolozza nelle cinque
-  famiglie (`ScaboCore`), la sua scena e i suoi tempi (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`); nelle prove
-  d'interfaccia i nomi sono scritti a mano (`AtmosphereUITests` sull'iPad, `ScaboPDFUITests.test_temi_auditDellaHomeEDelLibro_*` sul Mac,
-  una prova per atmosfera).
-- **I pulsanti rifatti con `UIButton.Configuration`** e **il bordo delle etichette spente**: chiusi dall'overhaul del 20 dicembre. I
-  pulsanti hanno una forma nuova in ogni stato, premuto compreso; il ritaglio ai bordi vale solo per i pulsanti della barra della vista
-  divisa; il bordo delle etichette segue i cambi di tema.
-- **Le frasi della guida da rifare** (elenco riletto il 22 dicembre, dopo le spiegazioni nuove delle Impostazioni: nessuna frase in più; si
-  registrano nel prossimo giro che tocca l'audio). Una sola: `lettore.impostazioni`, variante del Mac, con e senza VoiceOver. Elenca la finestra dall'alto e
-  salta la parte «Aspetto», che sta fra la casella delle note e il pulsante della guida e ha cinque scelte. Testo proposto: «Le Impostazioni si
-  aprono con Comando virgola, in una finestra al centro dello schermo. Dall'alto: la granularità di lettura, cioè quanto testo sta in ogni
-  elemento; la casella che fa annunciare le note con la voce, invece che col suono; la parte Aspetto, dove scegli il tema, l'atmosfera, le
-  decorazioni, i pulsanti e la luminosità del testo; il pulsante che riapre questa guida.» Con lei si corregge la nota non registrata sopra la
-  frase nel copione. La scelta del tema al primo avvio del Mac viene prima della guida, e nessuna frase dice il contrario.
+- **Le risposte dei tester** sulle build 74-79 dell'iPad e 10-15 del Mac; dalla 79 e dalla 15 anche quelle degli esterni.
+- **Un'icona nella tavolozza delle atmosfere**: è una funzione nuova, da proporre al maintainer.
 - **Piccole cose viste il 22 e il 23 dicembre, e lasciate**:
   - `ReadingStyle.differentiation` lo leggono solo le prove, nessuna vista: si toglie, o si usa, quando si tocca lo stile di lettura.
   - L'app del Mac dichiara di essere fatta con l'SDK 26.0 benché lo sia col 27, perché SwiftPM scrive il minimo del pacchetto. Era così anche
     la build 12 e non si è visto nessun effetto: da ricontrollare se macOS cambia aspetto alle app fatte col 27.
   - Il giro di Tab nella finestra «Modelli e officina», che è SwiftUI, non si può provare con la navigazione da tastiera del sistema spenta.
     Quello della Diagnostica sì, da dentro il processo.
-  - Senza VoiceOver, chi è alle ultime righe di un libro e gira l'iPhone dall'orizzontale al verticale e ritorno può trovarsi più indietro, fino a
-    una schermata: in verticale il testo finisce prima, e il punto si ricalcola da lì (dedotto dal codice). La cura è tenere il punto di partenza
-    finché non si scorre.
-  - Chi torna all'inizio del libro col dito e poi accende VoiceOver si ritrova all'ultimo punto lontano dall'inizio: l'ancora della posizione ignora
-    lo zero (`stickyReadingPosition`). Togliere la condizione non è la cura: protegge il punto quando VoiceOver, riaccendendosi, riporta da sé il
-    testo all'inizio. La cura è distinguere il dito.
   - Con una tastiera esterna, sull'iPhone con iOS 27 il primo A capo battuto dopo l'accensione a volte non arriva al campo della ricerca (visto nel
     simulatore, due volte in una decina di suite; sul dispositivo non provato).
-  - Con due libri collegati da «Segui livello», quello che segue non arriva mai all'ultimo titolo: il conto si ferma al penultimo, e in un libro
-    con un titolo solo si va sempre all'inizio (`SplitSync.followerUnitFollowLevel`, ScaboCore; era così anche prima). La correzione cambia
-    anche che cosa succede con VoiceOver.
+  - Le reti chiedono le catture ai simulatori attraverso un file solo (`/tmp/scabo_extraction_request.json`): finché una rete cattura non si può
+    lanciare una suite dell'app, che lo riscriverebbe (`RealPdfBenchTests`). Un file per richiesta toglierebbe il vincolo.
 - **Il disco del Mac di sviluppo**: la mappa del 22 dicembre, in sola lettura, coi circa 120 GB del 12-20 dicembre ritrovati e le proposte di
   pulizia, è nel laboratorio (`giro_verifiche_20261222_2478644/disco/MAPPA_20261222.md`). Niente è stato cancellato.
 - **Misure sull'iPad A14**: tempo e memoria del disegno delle pagine col testo chiaro.
@@ -844,3 +797,87 @@ i sei difetti trovati nel giro prima, e il nome sotto l'icona.
 - **Build** (main `9d5539e`, solo tester interni; `docs/RELEASE_TESTFLIGHT.md`): **iPad 78** caricata alle 14:36 del 23 dicembre, data ai tester
   interni alle 14:39, VALID, ultima del Mac invariata (13); **Mac 14** validata alle 14:41, caricata alle 14:44, data ai tester interni alle 14:47,
   VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (78). Agli esterni niente.
+
+### Giro «correzioni, residui e pulizia» — 23-24 dicembre 2026
+
+Ramo `giro/correzioni-e-residui` da `df5733f`; laboratorio `giro_correzioni_20261223_df5733f`. Decisione 54. Correzioni e sistemazioni, con la build
+anche ai tester esterni.
+
+- **Le note nel posto sbagliato** (cura 79, `b7144ac`, LAYER2 § 12.13). I capoversi si accoppiavano alle righe della pagina per posizione: ora per
+  testo. Nei codici, in più, una nota si sposta al richiamo solo se è intera e nello stesso articolo. In v04 le note lette sotto un altro articolo
+  passano da 315 a 0 e quelle staccate dal loro seguito da 568 a 0; in v05 da 356 a 0 e da 593 a 0. Nei codici, inoltre, solo un numero fra
+  parentesi è un richiamo: un numerino senza è il comma di un articolo citato, e in v05 portava tre note alla frase sbagliata. La causa di fondo resta
+  (sezione 4, la foglia per le note dei codici).
+- **Le cifre perse** (cura 79, `2400cab`). Il controllo «letto contro estratto» ora conta anche le cifre: sulle letture della build 78 è rosso in
+  quattro volumi, con 42 cifre perse in v04, v05 e v26 e 2 lette due volte in v06. La ricucitura di una parola spezzata toglieva fino a tre cifre in
+  fondo, anche quando erano del testo. Dopo la cura, 52 volumi su 52 a posto. Quando non si può sapere se il numero in fondo è del testo o di una nota si
+  legge tutto com'è stampato: meglio un numero di nota in più che una cifra del testo in meno.
+- **La posizione di lettura su iPhone e iPad.** Con VoiceOver scorrere a schermate dalla tastiera non sposta più il punto, che resta il cursore; con due
+  libri collegati, tornando da un'altra app, conta solo dove si va dopo che il cursore è di nuovo al suo posto; chi torna all'inizio trascinando col dito
+  e poi accende VoiceOver riparte dall'inizio. Per tutti, le ultime righe girando lo schermo e «Segui livello» fino all'ultimo titolo (e fermo, invece
+  che all'inizio, nei libri senza titoli). Col VoiceOver vero del simulatore si sono visti cadere senza le cure lo scorrimento a schermate e «Segui
+  livello»; i due libri collegati di lunghezza diversa, al ritorno da un'altra app, no: lì VoiceOver si riposa da sé al punto giusto, e la cura è
+  provata solo con le prove unitarie. I casi rari rimasti sono nella sezione 4. Una trappola: quando la
+  vista si allunga vicino alla fine del libro, il sistema accorcia da sé lo scorrimento prima che l'app possa guardare dov'era; il punto si prende
+  prima di `super.layoutSubviews()`.
+- **Il Mac e i libri già in libreria** (`b036546`): «Lettura migliore disponibile» anche sul Mac, coi testi dell'iPad passati nel pacchetto comune
+  (ScaboChain, `CureOffer`). Il segno sta nella riga del libro, la voce nel suo menu; le riletture girano in sottofondo, una alla volta, e la lettura
+  di prima si può riprendere. Se alla fine manca una lettura da offrire, il perché si vede anche nella Home: prima lo diceva solo VoiceOver. Una rilettura riuscita
+  senza tabelle e figure non si offre a un libro che le aveva. Le scansioni restano fuori: hanno già «Prepara una lettura migliore…». I livelli delle
+  cure si leggono dal numero di build del Mac (`CureOffer.macCureLevels`): chi carica una build del Mac con cure nuove aggiunge la sua riga.
+- **La guida del Mac** (`f43964f`): la frase sulle Impostazioni nomina anche la parte Aspetto. 381 crediti ElevenLabs su 1.000.
+- **«Cosa testare»** riscritto per i tester esterni, in italiano semplice, su iPad e Mac.
+- **Una trappola delle prove con VoiceOver.** Col VoiceOver del simulatore acceso i tasti col Comando non arrivano all'app: per ⌘↓ c'è un comando nel
+  ponte delle prove (`GuideTestBridge`, solo nelle build di sviluppo). E un pulsante già scelto si dice con «Selezionato» davanti al nome.
+- **Lasciato com'era, visto facendo le prove**: scegliendo «Parallele» dalla barra con VoiceOver, i due libri si allineano a quello che il cursore
+  tocca per primo; lo strofinamento passa prima dal testo di destra, quindi è il libro di sinistra a spostarsi. È così da sempre, ed è scritto nel codice.
+
+### Le voci chiuse della coda e delle domande (dal 19 al 23 dicembre 2026)
+
+Passate qui il 23 dicembre dalle sezioni 3 e 4, com'erano: lì resta solo ciò che è aperto. «Sezione 4» e «la voce sotto», in questi testi, vogliono
+dire la coda di allora.
+
+Dalla coda dei lavori:
+
+- Chiusi il 19 dicembre (giro «la guida, chiusura e test esterno»): il testo in orizzontale che usciva dal bordo destro; VoiceOver fermo sul
+  paragrafo più alto dello schermo (nei due versi); i casi rari della precedenza su VoiceOver e la revisione indipendente di `d896515` (con il banco
+  dei guasti); i residui minori della guida (il momento dello scrub misurato, i pulsanti impilati, l'interruttore delle scelte finali, le due frasi
+  `.prima`); la regola sul Mac, con le prove del collegamento a turni e il riquadro che dice ciò che si sentirà (terza revisione, m-C e m-D); le
+  frasi che non sanno dove si è; il cursore dopo Annulla nella finestra del segnalibro; la spiegazione fermata da VoiceOver presa per una pausa
+  (m3-bis, chiuso nella regola, X03; il giudice ritoccato, G3, toglie i falsi allarmi che la cura faceva scattare: conta come dovuta la spiegazione
+  solo quando il motore la mette in coda davvero).
+- Chiusi il 20 dicembre (manutenzione): il rilievo di contrasto occasionale della finestra «Modelli e officina» del Mac (il puntatore del mouse sopra
+  il testo misurato; ora le prove lo spostano fuori da tutte le finestre dell'app prima di ogni audit, e c'è una prova sorella a quattro altezze con le
+  riaperture); i tre `contentEdgeInsets`, coi pulsanti rifatti con `UIButton.Configuration` e lo stesso aspetto, salvo quattro piccole differenze; i
+  residui della decisione 42 (gli ultimi, decisi il 20 dicembre, chiusi il 22).
+- I pulsanti rifatti con `UIButton.Configuration` e il bordo delle etichette spente: chiusi dall'overhaul del 20 dicembre. I pulsanti hanno una forma
+  nuova in ogni stato, premuto compreso; il ritaglio ai bordi vale solo per i pulsanti della barra della vista divisa; il bordo delle etichette segue
+  i cambi di tema.
+- L'overhaul grafico: l'arco è chiuso il 22 dicembre con la terza tappa (decisioni 48, 49 e 51). Le tre atmosfere ci sono; le schermate di iPhone e
+  iPad e le finestre del Mac hanno tutte la tavolozza («Modelli e officina» nei soli fondi), e sul Mac restano di sistema i fogli dell'elaborazione e
+  della scansione e gli avvisi. Per aggiungere un'atmosfera: la sua tavolozza nelle cinque famiglie (`ScaboCore`), la sua scena e i suoi tempi
+  (`ScaboAtmosphere`), la sua descrizione (`AppearanceWording`); nelle prove d'interfaccia i nomi sono scritti a mano (`AtmosphereUITests` sull'iPad,
+  `ScaboPDFUITests.test_temi_auditDellaHomeEDelLibro_*` sul Mac, una prova per atmosfera).
+- Chiusi il 22 dicembre (giro «verifiche e rifiniture»): gli ultimi residui della decisione 42; «Ascolta» sul Mac (tutto il turno conta come chiesto);
+  la spiegazione di troppo (m2-bis), nel passo dello scrub e in quello del segnalibro, dove il difetto era lo stesso; le scritte mute del Mac; gli
+  avvisi del compilatore nelle prove dell'iPad; «Modelli e officina» con la libreria di prova; la frase di «Decorazioni»; l'intermittenza di Comando +
+  e Comando − nelle prove dell'iPad.
+- Chiusi il 23 dicembre (giro «manutenzione: i sei difetti e il nome»): i quattro difetti di VoiceOver nella lettura di iPhone e iPad, le quattro note
+  che non si leggevano mai, la frase di «Modelli e officina», il nome sotto l'icona.
+
+Dalle domande aperte per il maintainer:
+
+- Chiuse il 20 dicembre. Il maintainer ha affidato a chi lavora le nove domande dei due giri del 19-20 dicembre, decise come raccomandato (col motivo
+  in fondo ai due referti): il paragrafo più alto dello schermo, cambiando verso (un giro suo dopo il test esterno); «Ascolta» sul Mac (tutto il turno
+  conta come chiesto); gli ultimi residui della decisione 42 (le coordinate bibliografiche, la sigla del massimatore, i titoli brevi delle voci EdD
+  nell'archivio, la sentinella DPC, le forme brevi d'una parola nei commenti e nelle prove dell'app); le piccole differenze d'aspetto dei pulsanti
+  rifatti. La domanda sulle dodici frasi registrate il 19 dicembre non serve: il maintainer le sentirà provando la guida dalla build 73. Chiuse prima:
+  le domande del giro del 12 dicembre sui residui della decisione 42 (risposte applicate dalla manutenzione del 20 dicembre) e quelle d'orecchio del 15
+  dicembre (dopo l'ascolto della build 72 le frasi registrate restano come sono, compresa `lettore.zeta.conferma`).
+- Chiuse il 21 dicembre (decisione 50): «Testo grande» su iPhone e iPad farà partire più grande il testo dei libri; sul Mac il testo dei libri andrà a
+  capo. Tutt'e due in giri futuri.
+- Chiuse il 22 dicembre (giro «verifiche e rifiniture»): la frase della voce «Decorazioni» è cambiata con tutte le altre spiegazioni delle
+  Impostazioni, che il maintainer ha chiesto di rivedere.
+- Chiuse il 23 dicembre (decisione 53): sì alla cura dei quattro difetti di VoiceOver nella lettura di iPhone e iPad, delle note che non si leggevano
+  mai e della frase sbagliata di «Modelli e officina», tutte nella build 78 dell'iPad e 14 del Mac; sì al nome «ScaboPDF» sotto l'icona su iPhone e
+  iPad; all'avvio si parte dalla Home fino alla fine del test esterno, e se ne riparla se lo chiedono i tester.
