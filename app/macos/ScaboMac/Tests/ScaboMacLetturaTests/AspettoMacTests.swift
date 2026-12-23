@@ -116,6 +116,35 @@ final class AspettoMacTests: XCTestCase {
         }
     }
 
+    /// Una lettura che non si offre: il perché si vede nella Home, senza «Apri ora», finché nella libreria non succede altro. Prima lo diceva
+    /// solo VoiceOver, e chi guarda vedeva sparire «in preparazione».
+    func test_home_unaLetturaCheNonSiOffre_siVedeIlPerche() throws {
+        let h = home(libri: ["Libro di prova"])
+        let offerta = OffertaMac(libreria: libreria)
+        offerta.annunciPerProva = { _ in }
+        h.offerta = offerta
+        let avviso = try XCTUnwrap(discendenti(h.pila).first { $0.accessibilityIdentifier() == "home.avviso" } as? NSTextField)
+        let id = try XCTUnwrap(libreria.libri().first).id
+        let vuota = PackagedReading(content: PaginatedContent(pages: [], totalSegments: 0), pageMap: [:], doctrineContent: nil,
+                                    quickConsultTree: nil, contentTarget: 400)
+        XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor)
+        XCTAssertFalse(offerta.arriva(vuota, righe: [], per: id))
+        XCTAssertFalse(avviso.isHiddenOrHasHiddenAncestor)
+        XCTAssertEqual(avviso.stringValue, ParoleLetturaMigliore.nienteDiNuovo("Libro di prova"))
+        func apriOra() -> NSView? {
+            discendenti(h.pila).first { $0.accessibilityIdentifier() == "home.apriOra" && !$0.isHiddenOrHasHiddenAncestor }
+        }
+        XCTAssertNil(apriOra())
+        libreria.avvisa()
+        XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor, "nella libreria è successo altro")
+        // Una lettura arrivata ha il suo «Apri ora», e un altro esito non glielo toglie.
+        XCTAssertTrue(offerta.arriva(vuota, righe: ["una voce dell'indice"], per: id))
+        XCTAssertNotNil(apriOra())
+        h.mostraEsito("Un altro libro resta com'è.")
+        XCTAssertEqual(avviso.stringValue, ParoleLetturaMigliore.arrivata("Libro di prova"))
+        XCTAssertNotNil(apriOra())
+    }
+
     /// Chiusa (cioè nascosta), la Home lascia la memoria del disegno, e un cambio d'aspetto nel frattempo non lo rifà.
     func test_home_chiusa_liberaIlDisegno() throws {
         let h = home()

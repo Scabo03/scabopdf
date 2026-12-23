@@ -122,10 +122,17 @@ public enum CureOffer {
             + "comma e la sua indicazione fra parentesi, come «(abrogato)»"),
     ]
 
+    /// Le cure dette diversamente sul Mac, dove le figure non si estraggono come immagine.
+    static let curesOnTheMac: [Int: String] = [
+        67: "nei libri con alcune pagine spostate rispetto al foglio, le tabelle e le figure di quelle pagine sono riconosciute "
+            + "nel punto giusto; qualche figura che prima non era annunciata ora lo è; le pagine di quesiti con gli spazi da "
+            + "completare fra parentesi non sono più scambiate per un sommario, e si leggono",
+    ]
+
     /// Cosa cambia, per questo libro. `currentAppBuild`: la build in uso, come la vuole `ReprocessingPolicy` (sul Mac il livello delle
-    /// cure, vedi `asOnTheIPad`).
+    /// cure, vedi `asOnTheIPad`). `onTheMac`: con le parole del Mac.
     public static func whatChanges(_ doc: ArchivedDocument, reason: ReprocessingReason,
-                                   currentAppBuild: String? = SystemGeneration.appBuild) -> String {
+                                   currentAppBuild: String? = SystemGeneration.appBuild, onTheMac: Bool = false) -> String {
         let policy = Self.policy
         let since = doc.processedAppBuild.flatMap { Int($0) } ?? 0
         // Un testo normativo riceve solo le cure della sua catena, dette per lui.
@@ -146,7 +153,7 @@ public enum CureOffer {
         let list = cures.filter {
             $0.build > since && $0.build <= policy.latestCureBuild && !(fromMac && isNotOfferedToMacReadings($0.build))
                 && !policy.cureLeavesUnchanged($0.build, doc, currentSystemVersion: SystemGeneration.current)
-        }.map { $0.text }
+        }.map { onTheMac ? curesOnTheMac[$0.build] ?? $0.text : $0.text }
         var text = ""
         if doc.readingOrigin == ReadingOrigin.mac {
             text += "La lettura di adesso è arrivata dal Mac: rielaborando il libro qui, l'\(SystemGeneration.deviceName) la sostituisce con la sua. "

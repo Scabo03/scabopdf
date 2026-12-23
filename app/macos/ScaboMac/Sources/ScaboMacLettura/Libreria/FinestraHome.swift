@@ -168,6 +168,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         didSet {
             tabella.menu = menuDelLibro()
             offerta?.quandoArriva = { [weak self] id in self?.mostraArrivo(id) }
+            offerta?.quandoNienteDaOffrire = { [weak self] testo in self?.mostraEsito(testo) }
         }
     }
     /// L'avviso «È pronta una lettura migliore…» con «Apri ora», sopra l'elenco (non ruba il fuoco).
@@ -336,6 +337,8 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         tabella.reloadData()
         // «Apri ora» vale finché il libro c'è e la sua offerta è in attesa.
         if let id = libroArrivato, !libreria.offerte.libri.contains(id) || !libri.contains(where: { $0.id == id }) { mostraArrivo(nil) }
+        // Il perché di una lettura che non si offre vale finché nella libreria non succede altro.
+        if libroArrivato == nil, !rigaAvviso.isHidden { mostraArrivo(nil) }
         vuota.isHidden = !libri.isEmpty
         if let scelto, let k = libri.firstIndex(where: { $0.id == scelto }) {
             tabella.selectRowIndexes([k], byExtendingSelection: false)
@@ -414,7 +417,17 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         guard let id, let d = libreria.service.store.document(id: id) else { rigaAvviso.isHidden = true; return }
         avviso.stringValue = ParoleLetturaMigliore.arrivata(d.title)
         apriOra.setAccessibilityLabel("\(ParoleLetturaMigliore.apriOra): \(ParoleLetturaMigliore.titoloOfferta(d.title))")
+        apriOra.isHidden = false
         rigaAvviso.isHidden = false
+    }
+
+    /// Una preparazione è finita senza una lettura da offrire: la frase dell'annuncio anche per chi guarda. Un «Apri ora» già in vista resta.
+    func mostraEsito(_ testo: String) {
+        guard libroArrivato == nil else { return }
+        avviso.stringValue = testo
+        apriOra.isHidden = true
+        rigaAvviso.isHidden = false
+        aggiornaAspetto()
     }
 
     @objc private func apriOraPremuto() {

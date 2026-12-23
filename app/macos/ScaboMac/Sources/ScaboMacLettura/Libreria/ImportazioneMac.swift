@@ -325,6 +325,8 @@ public final class ImportazioneMac {
                 documentId: id, document: documento, content: contenuto, doctrineContent: dottrina,
                 large: large, target: granularita, visualResourcesSkipped: saltate) { [weak self] aggiornato, lettura in
                 guard let self else { return }
+                // Il libro ha adesso tutte le cure: una rilettura senza modelli pronta da prima non è più migliore.
+                if self.libreria.offerte.inAttesa(id)?.etichetta?.senzaModelli == true { self.libreria.offerte.togli(id) }
                 self.libreria.avvisa()
                 let apri = { [weak self] in
                     guard let self else { return }

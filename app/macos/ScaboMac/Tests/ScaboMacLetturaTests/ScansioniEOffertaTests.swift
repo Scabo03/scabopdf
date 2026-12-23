@@ -75,6 +75,24 @@ final class PreparatoreFinto: FornitoreLetturaMigliore {
     }
 }
 
+/// L'elaborazione vera, che comincia quando lo dice la prova.
+final class ProcessoreTrattenuto: DocumentProcessing {
+    private let vero = DocumentProcessor()
+    private var inizio: (() -> Void)?
+    private var annullato: (() -> Void)?
+
+    func process(fileURL: URL, sourceName: String, granularityTarget: Int, buildDoctrine: Bool,
+                 onProgress: @escaping (DocumentProcessor.Progress) -> Void, completion: @escaping (DocumentProcessor.Outcome) -> Void) {
+        annullato = { completion(.cancelled) }
+        inizio = { [vero] in
+            vero.process(fileURL: fileURL, sourceName: sourceName, granularityTarget: granularityTarget, buildDoctrine: buildDoctrine,
+                         onProgress: onProgress, completion: completion)
+        }
+    }
+    func comincia() { annullato = nil; inizio?() }
+    func cancel() { if let annullato { annullato() } else { vero.cancel() } }
+}
+
 @MainActor
 final class ScansioniEOffertaTests: XCTestCase {
     private var radice: URL!
@@ -506,6 +524,75 @@ final class ScansioniEOffertaTests: XCTestCase {
         libreria.eliminaDefinitivamente(doc.id)
         await fulfillment(of: [finita], timeout: 120)
         XCTAssertFalse(libreria.offerte.libri.contains(doc.id))
+    }
+
+    /// Le riletture si fanno una alla volta. Una lettura coi modelli arrivata intanto resta: la rilettura, che ha meno, non prende il suo posto.
+    func test_cure_unaRiletturaAllaVolta_eLaLetturaDeiModelliArrivataIntantoResta() async throws {
+        let primo = try await libroImportato()
+        let altri = try ["Secondo", "Terzo"].map { titolo in
+            let d = libreria.service.store.addDocument(title: titolo, sourceFileName: "libro-di-prova.pdf", sourcePageCount: 3)
+            try libreria.service.storePDF(from: pdf, forDocumentId: d.id)
+            return d
+        }
+        var partiti: [ProcessoreTrattenuto] = []
+        let offerta = OffertaMac(libreria: libreria)
+        offerta.nuovoProcessore = { _ in partiti.append(ProcessoreTrattenuto()); return partiti[partiti.count - 1] }
+        offerta.annunciPerProva = { _ in }
+        for d in [primo] + altri { offerta.rileggi(d) }
+        XCTAssertEqual(partiti.count, 1, "una alla volta")
+        XCTAssertEqual(libreria.inPreparazione, Set(([primo] + altri).map(\.id)), "e gli altri aspettano, con la riga che lo dice")
+        libreria.eliminaDefinitivamente(altri[1].id)
+        XCTAssertFalse(libreria.inPreparazione.contains(altri[1].id), "tolto mentre aspettava")
+
+        var coiModelli = try letturaInUso(primo.id)
+        coiModelli.content.pages[0].segments[0].role = "INDEX_ENTRY"
+        XCTAssertTrue(offerta.arriva(coiModelli, righe: [], per: primo.id))
+        let finita = expectation(description: "la prima rilettura è finita")
+        finita.assertForOverFulfill = false
+        libreria.quandoCambia.append { [libreria = libreria!] in if !libreria.inPreparazione.contains(primo.id) { finita.fulfill() } }
+        partiti[0].comincia()
+        await fulfillment(of: [finita], timeout: 120)
+        XCTAssertEqual(libreria.offerte.inAttesa(primo.id)?.lettura, coiModelli)
+        XCTAssertEqual(partiti.count, 2, "poi il seguente")
+        libreria.eliminaDefinitivamente(altri[0].id)
+        XCTAssertEqual(libreria.inPreparazione, [])
+        XCTAssertEqual(partiti.count, 2)
+    }
+
+    /// Una rilettura in cui tabelle e figure non sono state riconosciute non si offre a un libro che le aveva.
+    func test_cure_riletturaSenzaTabelleEFigure_nonSiOffre() async throws {
+        let doc = try await libroImportato()
+        var nuova = try letturaInUso(doc.id)
+        nuova.content.pages[0].segments[0].role = "INDEX_ENTRY"
+        let offerta = OffertaMac(libreria: libreria)
+        var annunci: [String] = []
+        offerta.annunciPerProva = { annunci.append($0) }
+        let saltate = EtichettaLettura.adesso(senzaModelli: true, risorseSaltate: "memoria")
+        XCTAssertFalse(offerta.arriva(nuova, righe: [], per: doc.id, etichetta: saltate))
+        XCTAssertEqual(annunci, [ParoleLetturaMigliore.nonRiuscita(doc.title, ParoleLetturaMigliore.senzaTabelleEFigure)])
+        XCTAssertFalse(libreria.offerte.libri.contains(doc.id))
+        // Un libro che era già senza non perde niente.
+        libreria.service.store.recordProcessed(id: doc.id, systemVersion: SystemGeneration.current, appBuild: "13",
+                                               visualResourcesSkipped: "memoria")
+        XCTAssertTrue(offerta.arriva(nuova, righe: [], per: doc.id, etichetta: saltate))
+    }
+
+    /// Il libro si è rielaborato da sé aprendosi (è cambiata la granularità): la rilettura pronta da prima non si offre più, quella dei modelli
+    /// sì.
+    func test_cure_ilLibroSiRielaboraAprendosi_laRiletturaProntaNonSiOffrePiu() async throws {
+        let doc = try await libroImportato()
+        let inUso = try letturaInUso(doc.id)
+        var nuova = inUso
+        nuova.content.pages[0].segments[0].role = "INDEX_ENTRY"
+        for senzaModelli in [true, false] {
+            XCTAssertTrue(libreria.service.writeCache(inUso.content, pageMap: inUso.pageMap, doctrineContent: inUso.doctrineContent,
+                                                      quickConsultTree: inUso.quickConsultTree, contentTarget: 800, forDocumentId: doc.id))
+            XCTAssertTrue(libreria.offerte.salva(LetturaMiglioreInAttesa(creata: Date(), righe: [], lettura: nuova,
+                                                                          etichetta: .adesso(senzaModelli: senzaModelli)), per: doc.id))
+            await aspetta { importazione.apri(doc.id) }
+            XCTAssertEqual(try letturaInUso(doc.id).contentTarget, 400, "si è rielaborato")
+            XCTAssertEqual(libreria.offerte.libri.contains(doc.id), !senzaModelli)
+        }
     }
 
     /// Una lettura pronta preparata da una build che non scriveva con quali cure: usandola non si dà per aggiornata.

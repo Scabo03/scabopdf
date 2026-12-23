@@ -95,4 +95,17 @@ final class CureOfferTests: XCTestCase {
         XCTAssertTrue(says("78", origin: ReadingOrigin.mac).contains(cure79))
         XCTAssertFalse(says("78", origin: ReadingOrigin.mac).contains("arrivata dal Mac"), "il libro è già sul Mac")
     }
+
+    /// Il Mac non ha il comando che estrae le figure come immagine: da nessuna sua build l'offerta ne parla.
+    func test_cosaCambia_leParoleDelMac() throws {
+        for (label, level) in [("2", 66), ("4", 67), (build, 79)] {
+            let text = CureOffer.whatChanges(CureOffer.asOnTheIPad(book(label), macBuild: build), reason: .cure,
+                                             currentAppBuild: CureOffer.currentBuildOnTheMac, onTheMac: true)
+            XCTAssertFalse(text.contains("immagin"), label)
+            XCTAssertEqual(text.contains("pagine di quesiti"), level < 67, label)
+        }
+        let onTheIPad = CureOffer.whatChanges(CureOffer.asOnTheIPad(book("2"), macBuild: build), reason: .cure,
+                                              currentAppBuild: CureOffer.currentBuildOnTheMac)
+        XCTAssertTrue(onTheIPad.contains("estratte come immagine"))
+    }
 }
