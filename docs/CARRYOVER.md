@@ -91,8 +91,9 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
 - **Se curare quattro difetti di VoiceOver nella lettura di iPhone e iPad** (dal 22 dicembre, misurati nel giro «verifiche e rifiniture»; sezione
   4, prima voce): girando lo schermo il cursore finisce su un altro paragrafo; aprendo due libri affiancati si parte dall'inizio, perdendo il
   punto salvato; con due libri collegati, passare all'altro sposta quello che si lascia; dopo una ricerca nel libro qualche elemento non dice il
-  numero del risultato. Le cure sono scritte e provate, ma cambiano dove va VoiceOver e che cosa dice: il giro non poteva farle da sé.
-  Raccomandazione: sì, in una build subito dopo la 77.
+  numero del risultato. Le cure sono scritte e provate, ma cambiano dove va VoiceOver e che cosa dice: il giro non poteva farle da sé. **E, con loro, le
+  quattro note che non si leggono mai e la frase sbagliata di «Modelli e officina»** (sezione 4, trovate il 23 dicembre), per lo stesso motivo.
+  Raccomandazione: sì, tutte insieme in una build subito dopo la 77.
 - **Il nome dell'app sull'iPhone e sull'iPad** (dal 22 dicembre): sotto l'icona, nelle Impostazioni di iOS e in VoiceOver si chiama
   «ScaboApp», il nome interno del progetto, perché manca il nome mostrato; sul Mac e su App Store Connect è «ScaboPDF». Raccomandazione:
   metterci «ScaboPDF».
@@ -128,11 +129,12 @@ decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazio
   - *Aprendo due libri affiancati*: le due metà partono dall'inizio del libro, e quell'inizio si salva al posto del punto vero. Misurato dopo tre
     passi; dal codice succede già quando il cursore si posa, senza nessun passo.
     Cura provata: posare il fuoco quando lo split si vede, sull'elemento del punto salvato. Senza VoiceOver è già a posto (sezione 8).
-  - *Passando all'altro di due libri collegati*: quello che si lascia si sposta, e il suo punto si salva dov'è finito. Con «Segui livello» e il
-    primo libro letto dal quinto al ventesimo elemento, due titoli, passare al secondo lo porta al quarantesimo; con «Segui pagina» lo riporta
-    all'inizio della pagina (dedotto dal codice). La metà che segue si sposta senza che il conto degli spostamenti lo sappia
+  - *Passando all'altro di due libri collegati*: quello che si lascia si sposta, e il suo punto si salva dov'è finito. Letto il primo libro dal
+    quinto al ventitreesimo elemento, due titoli, passare al secondo lo porta al quarantesimo con «Segui livello», e lo riporta al ventesimo,
+    l'inizio della pagina, con «Segui pagina». La metà che segue si sposta senza che il conto degli spostamenti lo sappia
     (`lastLeaderIndex`, in `SplitScreenViewController`), e il passaggio del cursore vale come uno spostamento. Cura provata: aggiornare il conto
-    quando la metà segue. Toglie anche un resto per chi, spento VoiceOver, scorre col dito proprio quella metà.
+    quando la metà segue; resta al ventitreesimo in tutti e due i modi. Toglie anche un resto per chi, spento VoiceOver, scorre col dito proprio
+    quella metà.
   - *Dopo una ricerca nel libro*: gli elementi che la collezione aveva preparato prima che si vedessero non dicono «risultato N di M», né hanno
     l'evidenza. Con 67 risultati sono rimasti senza sette paragrafi di fila sull'iPhone e almeno cinque elementi sull'iPad, undici e ventotto
     passi dopo la partenza. Senza VoiceOver è curato: la cella si rifà quando compare
@@ -140,6 +142,20 @@ decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazio
   - Le modifiche provate, ciascuna con la prova che la misura, sono nel laboratorio `giro_verifiche_20261222_2478644/materiali/`
     (`esperimento_rotazione_con_voiceover.patch`, `esperimento_split_con_voiceover.patch`,
     `esperimento_split_collegate_con_voiceover.patch`, `esperimento_ricerca_con_voiceover.patch`).
+- **Quattro note che non si leggono mai** (trovate il 23 dicembre nei 52 volumi del banco, uguali su iOS 27, su iOS 26.5 e nel parlato del Mac; difetto di
+  prima, che sta anche nella linea di base delle reti). In due volumi una nota prende il testo di un altro elemento della pagina, e il suo non si
+  sente. In v04, alle pagine 921 e 1794, manca ogni volta una riga di nota, e quella accanto si sente due volte; in v08, a pagina 146, mancano due note
+  intere, la numero uno e la numero tre di un articolo: chi ascolta sente invece la testatina del genere e, ripetuti, i dati di fonte.
+  La causa è in `bindAndPlaceNotes` (`NoteBinding.swift`, passo 1): i nodi del documento e gli elementi della pagina si accoppiano per posizione,
+  senza guardare se il testo è lo stesso, e dove una foglia ha unito, diviso o spostato dei nodi le due file non coincidono.
+  - *Cura provata* (`materiali/cura_note_perse.patch`, nello stesso laboratorio): se il testo dell'elemento non è il suo, la nota resta com'è nel
+    documento. Su ciascuna delle due generazioni cambiano quattro elementi su 224.000, tutti note, e cinquanta volumi restano identici al byte; le
+    prove di ScaboCore sono verdi. Quel giro non poteva cambiare ciò che l'app legge.
+  - *Chi la applica*: alza `ProcessingChain.cureLevel`, mette fra i libri che la cura lascia com'erano (`booksUnchangedByCure`) quelli misurati, e
+    toglie le due voci da `letto_contro_estratto_noti.json`: il passo 7 della rete delle generazioni, che sorveglia il difetto, altrimenti è rosso.
+    I libri fuori dal banco riceveranno l'offerta anche se non cambiano (LAYER2 § 12.13).
+  - *Da guardare insieme*: per lo stesso accoppiamento quattordici capoversi (tredici in v04, uno in v05) cercano i richiami nelle righe di un
+    altro capoverso, e una loro nota può finire nel posto sbagliato (dedotto).
 - **Il testo grande nei libri** (decisione 50, 21 dicembre), due giri distinti. *Su iPhone e iPad*: scegliendo «Testo grande, contrasto
   massimo» il testo dei libri parte più grande (`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 4.2: il tema dà un punto di partenza alla
   dimensione), sempre regolabile coi tasti A; chi l'ha già scelto non cambia. *Sul Mac*: il testo dei libri va a capo invece di tagliarsi; un
@@ -176,6 +192,12 @@ decisioni sulle domande dei due giri al 20; quelle delle prove, delle Impostazio
   dicono, e non quando le mette in coda; la regola le conta già (`timesSaid`). Fa sentire spiegazioni in più: vuole la persona a caso prima e
   dopo, e una regola del giudice. Vicino a questo, un caso visto una volta (seme 1391): chi esce dall'app mentre risente l'istruzione al turno di
   una spiegazione già detta, al ritorno sente «Riprendiamo» e poi niente fino al promemoria.
+- **«Modelli e officina» dice che gli strumenti di Apple mancano, finché non li controlla** (visto il 23 dicembre, sull'app vera; difetto di prima):
+  all'apertura le due letture di Vision e il modello di linguaggio hanno lo stato «non disponibile su questo Mac», e solo «Verifica se è disponibile» lo
+  corregge. Sul Mac di sviluppo le due letture ci sono (33 lingue ciascuna). Lo stato di partenza è scritto in `RealModelService.init` senza chiedere
+  niente al sistema. Cura: chiedere ad `AppleSystemTools.isAvailable` mentre il pannello si apre. Non curato in quel giro perché cambia ciò che VoiceOver
+  dice; la prova `test_pannello_ruoliEVoci_nellOrdineDiVoiceOver` accetta qualunque stato, quindi dopo la cura non cambia. Nello stesso file,
+  `ModelsPanelView.swift`, la vista `MainWindowView` non la mostra più nessuno: la usa solo una prova che si salta in ogni corsa. Si tolgono insieme.
 - **VoiceOver al ritorno nell'app, sull'iPad** (visto il 15 e il 19 dicembre nel simulatore, iPadOS 27): tornando da un'altra app si posa sulla
   maniglia di sistema «Ridimensiona» invece che sull'elemento di prima. Scelta del sistema, non toccata.
 - **Ciò che VoiceOver dice senza avvisare l'app** (dal 15 dicembre, limite di iOS): i nomi delle azioni sfogliate col rotore; una frase della
@@ -754,7 +776,7 @@ Laboratorio: `giro_verifiche_20261222_2478644` (brief, diario, revisioni, guasti
   uscite dallo schermo. *Girando lo schermo e tornando nell'app* (`9de153a`) si resta sullo stesso passo. *Lo split* (`8384b4a`) apre le due metà
   al loro punto. *La ricerca nella libreria* (`2ee48a4`, anche con VoiceOver): una ricerca fatta in silenzio cancellava l'annuncio di quella
   chiesta. *La guida di lettura* (`147cc60`) attenuava tutto quando non c'era un elemento in lettura. *«Modelli e officina»* (`e980c9e`) non
-  lascia più la sua misura con la libreria di prova. **Con VoiceOver restano quattro difetti, misurati e con la cura pronta** (sezioni 3 e 4).
+  lascia più la sua misura con la libreria di prova. **Con VoiceOver restano quattro difetti, misurati e con la cura provata** (sezioni 3 e 4).
 - **La regola della posizione, per chi tocca la lettura** (`da463c7`). Senza VoiceOver il punto è ciò che si vede: l'elemento dell'ultimo salto
   finché non si scorre, poi il primo sullo schermo. Con VoiceOver è il suo cursore, con le formule della build 76. Da qui le altre cure, venute
   dalla revisione indipendente: «Annulla» dopo «Cerca nel libro» e Comando G partono da ciò che si vede; un salto sposta anche il numero di
@@ -773,11 +795,17 @@ Laboratorio: `giro_verifiche_20261222_2478644` (brief, diario, revisioni, guasti
   memoria indicata il 19 dicembre ne toglieva 40 dovute su 6.000 guide piene di errori). La scena con l'errore previsto è una prova normale.
 - **Le reti e le prove, verificate con guasti voluti** (patch nel laboratorio, mai pubblicate). Ogni rete è stata vista rossa. *Deboli e
   rinforzate*: la vista del Mac, che elencava le letture diverse dell'app senza accendersi (`785cc9a`); le annotazioni, verdi con un'ancora sul
-  passo gemello sbagliato (`8ed6a9a`); una ventina di prove dell'app, dei pacchetti e del Mac (elenco nel referto). Tre errori di metodo da non
-  rifare: un guasto che non cambia niente fa sembrare debole una rete buona, quindi l'effetto si misura prima; le finestre delle prove
-  nate fuori dalla scena dell'app nascondevano due dei difetti qui sopra (`TestWindows.swift`, `2171743`); un salto può nascondere un difetto (ora
-  chi dichiara i prerequisiti, con `SCABO_FINESTRE_VERE=1`, vuole prove rosse al posto dei salti). `validate.sh` lancia i cinque pacchetti e l'app,
-  e un passo senza prove è rosso.
+  passo gemello sbagliato (`8ed6a9a`); le generazioni, che confrontano due letture fra loro e non vedono un difetto che sta anche nella linea di
+  base: il passo nuovo, *il letto contro l'estratto* (`b3b8be9`), controlla che tutto il testo estratto, salvo ciò che l'app salta per scelta, si legga
+  una volta sola, e ha trovato quattro note che non si leggono mai (sezione 4); una ventina di prove dell'app, dei pacchetti e del Mac (elenco nel
+  referto). Tre errori di metodo da non rifare: un guasto che non cambia niente fa sembrare debole una rete buona, quindi l'effetto si misura prima;
+  le finestre delle prove nate fuori dalla scena dell'app nascondevano due dei difetti qui sopra (`TestWindows.swift`, `2171743`); un salto può
+  nascondere un difetto (ora chi dichiara i prerequisiti, con `SCABO_FINESTRE_VERE=1`, vuole prove rosse al posto dei salti, e il salto dice che cosa
+  è mancato). `validate.sh` lancia i cinque pacchetti e l'app, e un passo senza prove è rosso. *Due prove del Mac mai girate*. Quella della schermata
+  iniziale con finestre vere non leggeva gli eventi con cui macOS avvisa il processo che sta davanti (`4488157`); e macOS lascia sempre dietro le prove
+  lanciate staccate dal Terminale: lì, unica eccezione alla regola qui sopra, si salta e dice il motivo (`1a50d6a`). Per farla verificare si lancia da
+  un Terminale che sta davanti. Ciò che VoiceOver trova in «Modelli e officina» si guardava solo dentro il processo delle prove, dove l'albero
+  d'accessibilità non c'è: ora lo legge una prova d'interfaccia, dall'app vera (`398e7c3`).
 - **Comando + e Comando − che ogni tanto cadevano**: sull'iPad con iOS 27 il sistema interpreta ogni battuta ora con la disposizione italiana, ora
   con l'americana, e il tasto premuto dalla prova diventa un altro carattere. Le prove riconoscono il carattere arrivato e contano le battute
   (60 volte su 60). Il difetto era dell'ambiente di prova, non dell'app.
@@ -789,6 +817,6 @@ Laboratorio: `giro_verifiche_20261222_2478644` (brief, diario, revisioni, guasti
   ferma anche sotto un foglio che non la copre tutta; la parola cercata resta leggibile dentro un elemento attenuato. Misurate 2.880 combinazioni di
   contrasto. I documenti confrontati col codice e corretti (`83eec15` e seguenti).
 - **Gli ultimi residui della decisione 42** (`4c942fb`, `1e34957`): documenti, archivio, commenti e dati di prova.
-- **Revisioni**: cinque passate indipendenti, il massimo del giro, una sull'overhaul e quattro sulle cure. Nessuna pulita: i rilievi calano (cinque;
-  tredici; sei; due; due) e quelli delle ultime due riguardano solo lo split quando si spegne VoiceOver. Le cure dell'ultima (`084e13d`) non hanno
-  avuto una revisione propria: le provano quattro prove nuove, viste rosse, e tutte le reti.
+- **Revisioni**: cinque passate indipendenti, il massimo del giro. Nessuna pulita: cinque rilievi sull'overhaul, poi tredici, sei, due e due sulle
+  cure. Quelli delle ultime due passate riguardano solo lo split quando si spegne VoiceOver. Le cure dell'ultima (`084e13d`) non hanno avuto una
+  revisione propria: le provano quattro prove nuove, viste rosse, e tutte le reti.

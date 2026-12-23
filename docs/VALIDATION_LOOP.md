@@ -24,7 +24,8 @@ quindi non dipende da dove punta `xcode-select` né dalla shell chiamante.
 
 ## Cosa esegue
 
-Sei passi, uno dopo l'altro, circa venti minuti in tutto:
+Sei passi, uno dopo l'altro, fra venti e trenta minuti in tutto (trenta il 23
+dicembre 2026):
 
 1. i cinque pacchetti di `app/ios` via `swift test`: **ScaboCore**,
    **ScaboChain**, **ScaboPageStructure**, **ScaboGuide**, **ScaboAtmosphere**;
@@ -52,6 +53,11 @@ VERDETTO
 I «test» sono quelli eseguiti: i saltati si contano a parte. Le prove saltate
 hanno sempre un motivo, scritto nel log: vogliono un'altra generazione di iOS, un
 file di richiesta in `/tmp`, o un simulatore iPad.
+
+**Con VoiceOver vero questo scudo non prova niente**: il servizio che lo accende
+nelle prove c'è solo da iOS 27, e qui il simulatore ha iOS 26.5. Quelle prove
+girano nella stessa suite lanciata sui simulatori con iOS 27, prima di ogni
+rilascio.
 
 Se rosso, il riepilogo elenca **quali** test sono caduti e **in quale** passo,
 senza dover scavare nel log. È rosso anche un passo che finisce senza aver eseguito
@@ -86,8 +92,8 @@ passaggio di generazione a Xcode 27 è raccontato in
 ## Perché NON è agganciato a un hook git
 
 Scelta deliberata: il loop è **separato e invocabile a mano** (o da CI), non
-auto-eseguito a ogni commit. Le prove sul Simulator prendono una ventina di
-minuti; legarle a ogni commit lo renderebbe penoso.
+auto-eseguito a ogni commit. Le prove sul Simulator prendono fino a mezz'ora;
+legarle a ogni commit lo renderebbe penoso.
 L'unico hook configurato nel repo è il `.pre-commit-config.yaml` del **pipeline
 Python** (`files: ^pipeline/`), orthogonale al lavoro Swift e non toccato da
 questo loop.
