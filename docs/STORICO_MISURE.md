@@ -865,6 +865,11 @@ L'ultima riga dice che col VoiceOver del simulatore quel difetto non si riproduc
 |---|---|---|
 | v08 | 2,3 s | 20 su 20 e 20 su 20 |
 | v26 | 11,5 s | 20 su 20 e 20 su 20 |
-| v04 (2.697 pagine) | 64,5 s | 20 su 20 e 19 su 20 (una da ricollocare: il suo testo è cambiato) |
+| v04 (2.697 pagine) | 64,5 s | 20 su 20 e 19 su 20 |
+
+La sottolineatura non ritrovata in v04 (verificata il 24 dicembre 2026, `5ce40a0`) non dipende dalla cura: il suo testo è identico nella lettura nuova.
+Cominciava da una virgoletta staccata, e una sottolineatura che comincia o finisce con una parola di soli segni non riceve l'ancora per contenuto
+(`ContentAnchorIndex.quoteAnchor`, dal 7 ottobre 2026): a ogni rilettura si perde di vista. Nei 52 volumi comincia così l'1,5 per cento degli elementi
+e finisce così il 2,6. *[Fino al 24 dicembre qui c'era scritto che il suo testo era cambiato: era una deduzione, sbagliata.]*
 
 v07, che la cura non cambia, non riceve l'offerta. Togliendo e reimportando v04 si perdono segnalibri, sottolineature e punto di lettura; restano i tag.

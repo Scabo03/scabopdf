@@ -111,6 +111,13 @@ Solo ciò che è aperto, dal più importante (stato al 24 dicembre 2026). Le voc
   rapporto, 0,87, sta sopra la soglia con cui l'estrattore riconosce una nota (0,85), e diventano nota solo le righe che cominciano col loro
   numero. La cura 79 rimette quei pezzi al loro posto dopo; la causa resta. Una foglia che riconosca le note dalla loro misura darebbe note intere
   dall'inizio e titoli più puliti: cambia la lettura dei codici in migliaia di punti, quindi vuole un giro suo, con le sue misure e un ascolto.
+- **Una sottolineatura che comincia o finisce con soli segni si perde di vista a ogni rilettura** (trovato il 24 dicembre guardando la prova del Mac su
+  v04; c'è dal 7 ottobre, `d8230db`, su iPhone, iPad e Mac). Se la prima o l'ultima parola scelta è un segno staccato (una virgoletta, una lineetta),
+  `ContentAnchorIndex.quoteAnchor` non conia l'ancora, e dopo una rilettura la sottolineatura resta salvata ma non si vede, anche se il testo è identico;
+  tornando alla lettura di prima riappare. Nei 52 volumi comincia così l'1,5 per cento degli elementi e finisce così il 2,6. In più, sul Mac il
+  messaggio finale (`ParoleLetturaMigliore.esito`) conta solo le «non ritrovate» e non quelle senza ancora, e dice che sono tutte al loro posto; iPhone e
+  iPad le contano. Cura: l'ancora si prende dalla prima e dall'ultima parola con una lettera o una cifra, e il Mac conta come l'iPad. Le ancore che mancano
+  si coniano già all'apertura del libro e prima di una rilettura, quindi la cura salva anche le sottolineature già fatte e ancora visibili (dedotto).
 - **Il testo grande nei libri** (decisione 50, 21 dicembre), due giri distinti. *Su iPhone e iPad*: scegliendo «Testo grande, contrasto
   massimo» il testo dei libri parte più grande (`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 4.2: il tema dà un punto di partenza alla
   dimensione), sempre regolabile coi tasti A; chi l'ha già scelto non cambia. *Sul Mac*: il testo dei libri va a capo invece di tagliarsi; un
