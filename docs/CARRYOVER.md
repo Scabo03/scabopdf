@@ -112,12 +112,32 @@ Solo ciò che è aperto, dal più importante (stato al 24 dicembre 2026). Le voc
   numero. La cura 79 rimette quei pezzi al loro posto dopo; la causa resta. Una foglia che riconosca le note dalla loro misura darebbe note intere
   dall'inizio e titoli più puliti: cambia la lettura dei codici in migliaia di punti, quindi vuole un giro suo, con le sue misure e un ascolto.
 - **Una sottolineatura che comincia o finisce con soli segni si perde di vista a ogni rilettura** (trovato il 24 dicembre guardando la prova del Mac su
-  v04; c'è dal 7 ottobre, `d8230db`, su iPhone, iPad e Mac). Se la prima o l'ultima parola scelta è un segno staccato (una virgoletta, una lineetta),
-  `ContentAnchorIndex.quoteAnchor` non conia l'ancora, e dopo una rilettura la sottolineatura resta salvata ma non si vede, anche se il testo è identico;
-  tornando alla lettura di prima riappare. Nei 52 volumi comincia così l'1,5 per cento degli elementi e finisce così il 2,6. In più, sul Mac il
-  messaggio finale (`ParoleLetturaMigliore.esito`) conta solo le «non ritrovate» e non quelle senza ancora, e dice che sono tutte al loro posto; iPhone e
-  iPad le contano. Cura: l'ancora si prende dalla prima e dall'ultima parola con una lettera o una cifra, e il Mac conta come l'iPad. Le ancore che mancano
-  si coniano già all'apertura del libro e prima di una rilettura, quindi la cura salva anche le sottolineature già fatte e ancora visibili (dedotto).
+  v04; difetto di prima, dal 7 ottobre, `d8230db`; c'è ancora nelle build 79 e 15). **Deciso dal maintainer il 24 dicembre**: si cura nel primo giro
+  dopo il rinnovo della quota di sabato 26 dicembre, e comunque prima della prossima build che porta cure ai tester (sono le cure a proporre la
+  rilettura dei libri, ed è la rilettura che perde le sottolineature).
+  - *La causa* (campo, su v04). Per ritrovare una sottolineatura dopo una rilettura l'app conserva l'impronta delle parole scelte, fatta di sole lettere
+    e cifre (`ContentAnchorIndex.quoteAnchor`, in `ContentAnchor.swift`). Se la prima o l'ultima parola è di soli segni (una virgoletta o una lineetta
+    staccata) la funzione non trova dove cominciare o finire e l'impronta non nasce; `AnnotationReanchoring.reanchor` dà allora per persa la
+    sottolineatura, anche se il testo è identico. Vale per ogni suo tratto: in una sottolineatura su più elementi (paragrafi, note) contano anche la fine
+    del primo, l'inizio dell'ultimo e gli estremi di quelli in mezzo, e basta un tratto senza impronta per perderla tutta (letto nel codice, non provato).
+  - *Che cosa vede chi legge*. La sottolineatura resta salvata ma dopo la rilettura non si vede; tornando alla lettura precedente riappare (campo: 20 su
+    20). Con «Tieni la nuova lettura» quella di prima si cancella e il ritorno è chiuso. I segnalibri non c'entrano: 20 su 20 al loro posto.
+  - *Il messaggio del Mac* (letto nel codice, non provato). `ParoleLetturaMigliore.esito`, in `LetturaMigliore.swift`, conta solo `underlinesOrphaned` e
+    non `underlinesWithoutAnchor`: di una sottolineatura persa così dice che sono tutte al loro posto. Per i segnalibri fa lo stesso conto. iPhone e iPad
+    contano tutte e due le voci (`ReprocessOffer.resultText`, `ReadingFromMac`). Oggi l'app del Mac non crea sottolineature e non le mostra nella lettura:
+    quelle della prova le ha messe il programma, quindi il difetto si sente su iPhone e iPad.
+  - *Le misure* (campo, 24 dicembre, `5ce40a0`). v04: 19 sottolineature su 20; la ventesima, su una nota di pagina 9 del file, cominciava da una
+    virgoletta staccata, e la nota è identica nella lettura nuova. Nei 52 volumi (linea di base `mn1223_4099eb6_1`, iOS 27, le due letture di ogni volume
+    insieme: 450.013 elementi, 19,7 milioni di parole) è di soli segni l'1,14 per cento delle parole; comincia così l'1,51 per cento degli elementi e finisce
+    così il 2,64. Dicono quanto è comune il testo fatto così, non quante sottolineature vere si perdono, che non è misurato. Strumenti nel laboratorio del
+    giro: `strumenti/campo_mac/quale.py` e `strumenti/parole_di_soli_segni.py`.
+  - *Come evitarlo intanto*. Cominciare e finire la sottolineatura su una parola con lettere o cifre, e tenerla dentro un paragrafo solo. Dopo una
+    rilettura, se ne manca una, tornare alla lettura precedente invece di tenere la nuova.
+  - *La cura proposta*. L'impronta si prende dalla prima e dall'ultima parola del tratto che hanno una lettera o una cifra, e i segni agli estremi si
+    rimettono quando la sottolineatura si ritrova; un tratto di soli segni, fra altri che si ritrovano, non fa perdere gli altri. Il Mac conta come l'iPad.
+    Prima una prova rossa per ciascun caso: inizio, fine, più elementi, messaggio del Mac. Le impronte che mancano si coniano già all'apertura del libro e
+    prima di una rilettura, quindi la cura salva anche le sottolineature già fatte e ancora visibili; quelle già nascoste, con la lettura di prima
+    cancellata, no (dedotto).
 - **Il testo grande nei libri** (decisione 50, 21 dicembre), due giri distinti. *Su iPhone e iPad*: scegliendo «Testo grande, contrasto
   massimo» il testo dei libri parte più grande (`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 4.2: il tema dà un punto di partenza alla
   dimensione), sempre regolabile coi tasti A; chi l'ha già scelto non cambia. *Sul Mac*: il testo dei libri va a capo invece di tagliarsi; un
