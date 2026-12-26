@@ -1,10 +1,10 @@
-# ScaboPDF — CARRYOVER 3.11
+# ScaboPDF — CARRYOVER 3.12
 
-> Versione **3.11**, 23 dicembre 2026: il giro «correzioni, residui e pulizia» (la 3.10, dello stesso giorno, è il giro «manutenzione: i sei
-> difetti e il nome»; la 3.9, anche lei del 23, è il giro «verifiche e rifiniture»; la 3.6, la 3.7 e la 3.8, del 21 e 22 dicembre, sono le tre tappe
-> dell'overhaul grafico; la 3.5, del 20 dicembre, sono le decisioni sulle domande dei due giri del 19-20 dicembre e la regola «Chi decide che
-> cosa»; la 3.4 è la manutenzione dello stesso giorno). Il documento dice **lo stato vero di oggi**:
-> le app e le build, le decisioni del maintainer, le domande aperte, la coda dei lavori, i laboratori e le regole fisse. La storia
+> Versione **3.12**, 27 dicembre 2026: il giro «banco banking & finance», di sola misura (la 3.11, del 23, è il giro «correzioni, residui e
+> pulizia»; la 3.10, dello stesso giorno, è il giro «manutenzione: i sei difetti e il nome»; la 3.9, anche lei del 23, è il giro «verifiche e
+> rifiniture»; la 3.6, la 3.7 e la 3.8, del 21 e 22 dicembre, sono le tre tappe dell'overhaul grafico; la 3.5, del 20 dicembre, sono le
+> decisioni sulle domande dei due giri del 19-20 dicembre e la regola «Chi decide che cosa»; la 3.4 è la manutenzione dello stesso giorno).
+> Il documento dice **lo stato vero di oggi**: le app e le build, le decisioni del maintainer, le domande aperte, la coda dei lavori, i laboratori e le regole fisse. La storia
 > (gli stati dalla versione 2.84 del 9 dicembre 2026 fino a maggio, la cronologia delle sessioni, i tipi di documento analizzati, le
 > note operative) è passata **com'era** in [`docs/archivio/CARRYOVER_STORICO.md`](archivio/CARRYOVER_STORICO.md): vedi la sezione 7.
 >
@@ -21,6 +21,7 @@
 
 ## 1. Le app e le build (23 dicembre 2026)
 
+- Dal 23 dicembre il codice delle app non cambia: il giro del 26-27 dicembre ha pubblicato solo documenti.
 - **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **79** (main `275d784`, 23 dicembre 2026, correzioni e residui: le note
   dei codici, la posizione di lettura, i libri collegati), prossima **80**. Su App Store Connect (campo, 23 dicembre alle 21:33): VALID, tester
   interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build); **anche agli esterni**, gruppo «ScaboPDF Prova
@@ -91,8 +92,19 @@ ottobre 2026 nel **§ 12.16** (da 1 a **54**, l'ultima del 23 dicembre). Le più
 
 Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o può fare danni (sezione 6, «Chi decide che cosa»).
 
+- **Come vuole sentire una tabella** quando l'app ne riconosce righe e colonne (dal 27 dicembre; oggi vale LAYER2 § 7.9: annunciata, non letta cella per
+  cella). Nella prova la griglia era tutta giusta in 36-39 tabelle su 45: nelle altre un valore può finire sotto il nome della colonna accanto. Proposta:
+  lasciare il flusso com'è e aggiungere l'azione «Leggi la tabella», riga per riga, ogni valore col nome della sua colonna; per le tabelle che nel file
+  sono solo un'immagine, la stessa azione con un avviso in testa. Serve prima del giro 6 di `BANCO_FINANZA.md` § 12.
+- **Come vuole sentire il testo barrato** (dal 27 dicembre): un avviso in testa al capoverso con le parole barrate dette più basse; un avviso prima e dopo
+  ogni tratto, una trentina a pagina; oppure saltarle, e allora si sente il testo in vigore. Proposta: la prima, da provare all'orecchio, col salto a
+  scelta. Serve prima del giro 3.
+- **Se dichiarare a VoiceOver la lingua dei capoversi interi in un'altra lingua**, sull'iPad (dal 27 dicembre; finora rimandata all'ascolto, WCAG 3.1.2).
+  Proposta: sì, solo per i capoversi del testo, non per le parole né per le note. Nel banco cambierebbero voce 1.136 capoversi, quasi tutti gli articoli
+  spagnoli e inglesi di v28 e v29; nei 91 degli altri volumi, guardati uno per uno, non c'è nessun brano italiano o latino scambiato, che era la ragione del
+  vecchio no (`BANCO_FINANZA.md` § 5). Può entrare nel giro 1.
 - Quando fare il giro della regola generale della decisione 44 nei documenti normali, con le sue foglie e col contrasto al posto della
-  classe di colore (dal 9 dicembre).
+  classe di colore (dal 9 dicembre). Il giro 3 proposto da `BANCO_FINANZA.md` § 12 è questo.
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
 - Se all'avvio l'app debba riaprire l'ultimo libro: fino alla fine del test esterno si parte dalla Home (decisione 53), e se ne riparla se lo
@@ -104,17 +116,35 @@ Le domande chiuse fino al 23 dicembre stanno nella sezione 8 («Le voci chiuse d
 
 ## 4. La coda dei lavori
 
-Solo ciò che è aperto, dal più importante (stato al 24 dicembre 2026). Le voci chiuse fino al 23 dicembre stanno, com'erano, nella sezione 8
+Solo ciò che è aperto, dal più importante (stato al 27 dicembre 2026). Le voci chiuse fino al 23 dicembre stanno, com'erano, nella sezione 8
 («Le voci chiuse della coda e delle domande»).
 
+- **I giri proposti dal banco di banca e finanza** (27 dicembre; `BANCO_FINANZA.md` § 12, col guadagno e il rischio di ciascuno; sono proposte). In ordine:
+  1. tabelle e figure annunciate, con le loro scritte fuori da note e titoli; la lingua del documento per voto; la cura delle sottolineature qui sotto;
+  2. le note grandi quasi come il testo, insieme ai titoli numerati; poi, a parte, le note dei codici (voce qui sotto);
+  3. quello che dice il disegno della pagina: testo chiaro che si vede, seconda colonna, pagine dell'editore, righe che ricorrono, testo barrato;
+  4. gli altri titoli di questi documenti: copertine su più righe, titoli in linea e falsi, segnalibri e indice stampato, livelli;
+  5. i titoli isolati, che servono ai manuali: prima si annota qualche pagina di v12, v32 e v38;
+  6. le tabelle cella per cella, con la griglia che dà il sistema;
+  7. il grappolo «articolo»: bibliografia voce per voce col suo salto in blocco, sommario iniziale, citazioni;
+  8. Heron come testimone per titoli e note, dopo averne misurato il costo su un iPad vero;
+  9. i valori dei grafici letti da un modello, solo se servono.
+
+  Ogni giro che tocca titoli, note o tabelle guarda anche quattro cose che le reti di oggi non guardano: le lettere perse, i livelli dei titoli che c'erano
+  già, la distanza delle note dal loro richiamo e la lunghezza degli elementi. Prima di cominciare servono documenti nuovi di questa specie, mai usati, per
+  annotarne una trentina di pagine: li può dare solo il maintainer.
 - **Una foglia per le note dei codici** (dal 23 dicembre; v04 e v05). Nei codici le note sono stampate a 6,49 punti contro i 7,48 del corpo: il
   rapporto, 0,87, sta sopra la soglia con cui l'estrattore riconosce una nota (0,85), e diventano nota solo le righe che cominciano col loro
   numero. La cura 79 rimette quei pezzi al loro posto dopo; la causa resta. Una foglia che riconosca le note dalla loro misura darebbe note intere
   dall'inizio e titoli più puliti: cambia la lettura dei codici in migliaia di punti, quindi vuole un giro suo, con le sue misure e un ascolto.
+  **Dal 27 dicembre**: la stessa causa fa leggere come testo le note di v23 (102 pagine su 206, 66 volte in mezzo a una frase), di v38 (16 pagine) e di cinque
+  documenti di finanza. In v23 il rapporto è 0,86. La regola provata in laboratorio (riga che comincia col numero, in fondo alla pagina o di seguito alla nota di
+  prima, più piccola del corpo) non tocca i codici: `BANCO_FINANZA.md` §§ 9.1 e 12.
 - **Una sottolineatura che comincia o finisce con soli segni si perde di vista a ogni rilettura** (trovato il 24 dicembre guardando la prova del Mac su
   v04; difetto di prima, dal 7 ottobre, `d8230db`; c'è ancora nelle build 79 e 15). **Deciso dal maintainer il 24 dicembre**: si cura nel primo giro
   dopo il rinnovo della quota di sabato 26 dicembre, e comunque prima della prossima build che porta cure ai tester (sono le cure a proporre la
-  rilettura dei libri, ed è la rilettura che perde le sottolineature).
+  rilettura dei libri, ed è la rilettura che perde le sottolineature). Il giro del 26-27 dicembre vietava le modifiche al codice, quindi non l'ha fatta: è
+  la prima cosa del prossimo giro che lo tocca.
   - *La causa* (campo, su v04). Per ritrovare una sottolineatura dopo una rilettura l'app conserva l'impronta delle parole scelte, fatta di sole lettere
     e cifre (`ContentAnchorIndex.quoteAnchor`, in `ContentAnchor.swift`). Se la prima o l'ultima parola è di soli segni (una virgoletta o una lineetta
     staccata) la funzione non trova dove cominciare o finire e l'impronta non nasce; `AnnotationReanchoring.reanchor` dà allora per persa la
@@ -149,7 +179,13 @@ Solo ciò che è aperto, dal più importante (stato al 24 dicembre 2026). Le voc
 - **La regola generale della decisione 44** nei documenti normali, con le foglie: le linguette dei codici (patch pronta nel laboratorio,
   `giro_build7_build70_20261209_5db10b2/elenchi/foglia_linguette_codici_20261209.patch`), le copertine, le cifre bianche nei cerchietti,
   le pagine promozionali, la riga bianca di una tabella della famiglia DPC; il contrasto al posto della classe di colore; lo sfondo per
-  gruppi di caratteri.
+  gruppi di caratteri. Misurata il 26 dicembre: nei documenti di finanza il testo chiaro che si vede si perde in tredici su trentuno. Una guardia sola,
+  la riga che ricorre non si tocca, lascia com'è il banco: cambia solo l'ultima pagina di v06 e v26, che è pubblicità dell'editore (`BANCO_FINANZA.md`
+  § 9.1; giro 3 della proposta).
+- **Le scansioni: la catena perde quello che GLM-OCR legge bene** (27 dicembre, campo). Sulle 158 pagine del banco di finanza date come immagini il testo di
+  GLM-OCR ne ha buone 139, dentro l'app 79: frasi spezzate, note incollate, testo tolto. Sui documenti interi è lo stesso (82 e 56 su cento). Vuole un giro suo.
+- **I commenti a margine di Word non si leggono** (27 dicembre, campo): in v21 diciotto commenti, 52 righe su 11 pagine, passano per glosse e spariscono
+  dalla lettura. Da decidere con le glosse.
 - **Il paragrafo più alto dello schermo, cambiando verso** (dal 19 dicembre; violazione residua del § 2.2 di LAYER2, rilievo importante della
   seconda revisione, preesistente): col testo molto grande (misurato; sull'iPhone in orizzontale, dove la zona visibile è bassa, dedotto),
   «avanti» e «indietro» ora passano da un paragrafo all'altro fino in fondo (prima del 19 dicembre «avanti» restava fermo sul primo, anche
@@ -250,6 +286,12 @@ Solo ciò che è aperto, dal più importante (stato al 24 dicembre 2026). Le voc
   una patch, col suo effetto e l'esito in `registri/guasti_indice.log`) e `strumenti/` (`guasto_rete.sh` e `guasti_app.sh` lo applicano in un
   albero di lavoro a parte e lanciano la rete o le prove in un laboratorio isolato, coi dati veri solo collegati; `effetto_di_un_guasto.py`
   misura prima se il guasto cambia davvero qualcosa; `costruisci_e_prova.sh` costruisce una volta e prova su più simulatori insieme).
+- **Il banco di banca e finanza** (dal 26 dicembre): nel laboratorio `giro_banco_finanza_20261226_09c5c73/`. `riferimento/` (177 pagine annotate a occhio e
+  sigillate, sola lettura), `controllo/` (altre sessanta, di controllo), `strumenti/rimisura.sh <nome> [officina]` (rilegge i 31 documenti con un'officina
+  del Mac, li misura e dice quali pagine cambiano; due minuti), `uscite/` (tutte le letture, dell'app e degli altri strumenti), `misure/m14/` (il metro da
+  usare), `strumenti/simula.sh` (prova una regola nella catena vera, su copie dell'estrazione), `strumenti/prosa_intera.py` (la prosa persa su tutte le
+  pagine, anche dei 52 volumi) e `strumenti/controllo_testo_nuovi.py`, da lanciare prima di ogni push che parli di questi documenti: il controllo di sempre
+  conosce solo i 52 volumi.
 
 ## 6. Regole fisse del lavoro (valgono per ogni giro)
 
@@ -896,6 +938,32 @@ anche ai tester esterni.
   interni alle 21:13, VALID, ultima del Mac invariata (14); **Mac 15** validata alle 21:16, caricata alle 21:19, data ai tester interni alle 21:22,
   VALID, «Cosa testare» identico al file, ultima dell'iPad invariata (79). **Agli esterni**: la revisione beta di Apple ha approvato la 79
   subito e la 15 fra le 21:33 e le 21:38. Il gruppo esterno non ha ancora tester.
+
+### Giro «banco banking & finance» — 26-27 dicembre 2026
+
+Main `09c5c73`, laboratorio `giro_banco_finanza_20261226_09c5c73`. Sola misura: nessuna modifica al codice, nessuna build. Il documento è `BANCO_FINANZA.md`.
+
+- **Il banco.** Trentuno documenti di banca e finanza, 3.267 pagine, più di metà in inglese: v53-v83 (v65 è v14, di controllo). Verità: 177 pagine lette a
+  occhio e sigillate prima di aprire qualunque uscita, più i segnalibri e gli indici stampati; altre sessanta di controllo. Metro unico per l'app e per sette
+  strumenti, in undici configurazioni.
+- **L'app oggi.** Testo e ordine a una colonna reggono (97,3 lettere su cento, 95,6 pagine su cento in ordine); titoli, note, tabelle e le due colonne no.
+  Pagine buone 78,5, contro 83,5-93 degli altri, GROBID a parte; con titoli e note giusti 39,2 contro 70-87. I modelli dell'app, su PDF col testo, aggiungono
+  solo gli annunci.
+- **Trovato anche nei 52 volumi**: le note di v23 e v38 lette come testo; 13 tabelle vere di v04 e v05 non annunciate; titoli letti come testo, soprattutto
+  in v38, v32, v25, v30 e v12; i commenti a margine di v21 non letti. La prosa invece c'è: 99,87 righe su cento, su tutte le pagine.
+- **La lingua.** L'iPad dichiara italiani quattro documenti inglesi su diciotto, perché il riconoscitore di sistema guarda solo i primi cento caratteri del
+  campione. Contare i voti dei pezzi li dà giusti tutti, e lascia italiani i 52 volumi.
+- **La griglia delle tabelle c'è già nel sistema** (`RecognizeDocumentsRequest`), su ogni dispositivo col minimo 26: tutta giusta in 36-39 tabelle su 45,
+  come i migliori modelli di laboratorio.
+- **L'albero.** Nessun ramo nuovo: un tronco un po' più largo e due segnali, «articolo» e «rapporto», che accendono foglie a grappolo. Le regole candidate,
+  tutte insieme, portano le pagine buone da 78,5 a 87,3 (da 75,9 a 84,5 sulle pagine di controllo); i primi due giri proposti lasciano identici 42 volumi del
+  banco su 52, senza perdere una lettera.
+- **Che cosa ha insegnato sul metodo.** Le cure si toccano: riconoscere più note, da sola, ne allontana 237 dal richiamo in v57; riconoscere i titoli le
+  riavvicina. Un titolo nuovo sposta il livello di quelli dopo. Una riga di tabella che smette di essere nota dentro la catena si fonde con la vicina: il ruolo
+  va cambiato dopo la divisione in elementi. Un metro va fatto controllare da chi cerca dove favorisce l'app, e un conto va rifatto da chi non l'ha scritto:
+  l'ultima passata ha trovato sbagliato quello delle note lontane.
+- **Revisioni**: tre passate, dodici revisori: cinque sul riferimento prima del sigillo, quattro sulle metriche, tre sui testi e sulle conclusioni.
+- **Incidenti**: uno, senza danni. Un secondo modello avviato mentre un altro lavorava ha portato lo swap a 1,9 GB; la guardia ha fermato le corse.
 
 ### Le voci chiuse della coda e delle domande (dal 19 al 23 dicembre 2026)
 

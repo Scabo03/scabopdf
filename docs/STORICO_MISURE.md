@@ -38,6 +38,7 @@
 | iPad build 77, Mac build 13 | `97c6e6a` (main; il codice delle app da `084e13d`) | 2026-12-23 | le spiegazioni delle Impostazioni riscritte, il punto di lettura e il numero di pagina per chi non usa VoiceOver, «Ascolta» sul Mac (le spiegazioni sono la decisione 52, la regola del punto sta in LAYER2 § 2.5; le misure nella sezione 22): la lettura dei PDF e il parlato non cambiano (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192, generazioni 52 su 52, banco delle scansioni 234 su 234) |
 | iPad build 78, Mac build 14 | `9d5539e` (main; il codice delle app da `7742275`) | 2026-12-23 | i sei difetti della manutenzione e il nome «ScaboPDF» sotto l'icona (decisione 53; le misure nella sezione 23): la lettura dei PDF cambia solo per la cura 78, in due volumi del banco su 52 (50 identici sui due sistemi); il parlato non cambia (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192) |
 | iPad build 79, Mac build 15 | `275d784` (main; il codice delle app da `c498abb`) | 2026-12-23 | le note e le cifre dei codici, i residui della posizione di lettura, i libri collegati, «Lettura migliore disponibile» sul Mac (decisione 54; le misure nella sezione 24): la lettura dei PDF cambia solo per la cura 79, in cinque volumi del banco su 52 (47 identici sui due sistemi), e «letto contro estratto» torna verde su 52; il parlato non cambia (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192); banco delle scansioni 230 letture identiche su 234, le altre 4 giudicate |
+| (laboratorio) | `09c5c73` | 2026-12-26/27 | stessa catena delle build 79 dell'iPad e 15 del Mac (solo documenti dopo `275d784`): banco di banca e finanza (sezione 25) |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -873,3 +874,49 @@ Cominciava da una virgoletta staccata, e una sottolineatura che comincia o finis
 e finisce così il 2,6. *[Fino al 24 dicembre qui c'era scritto che il suo testo era cambiato: era una deduzione, sbagliata.]*
 
 v07, che la cura non cambia, non riceve l'offerta. Togliendo e reimportando v04 si perdono segnalibri, sottolineature e punto di lettura; restano i tag.
+
+## 25. Il banco di banca e finanza (laboratorio, 26-27 dicembre 2026, codice delle build 79 dell'iPad e 15 del Mac)
+
+Trentuno documenti nuovi, v53-v83 (v65 è v14, di controllo), 3.267 pagine; codice `09c5c73`, identico a `275d784` nelle app. La verità sono 177 pagine
+lette a occhio e sigillate prima di aprire qualunque uscita (impronta `788eae33…`), più sessanta di controllo lette dopo da chi non aveva visto le uscite
+(impronta `ab4a0713…`); il metro è l'`m14`, descritto in `BANCO_FINANZA.md` § 2. Non è omogeneo con nessuna sezione qui sopra. Grezzi nel laboratorio, giro
+«banco banking & finance».
+
+**La riga di partenza dell'app**, da confrontare con le build che verranno (`strumenti/rimisura.sh`). iPad e Mac danno gli stessi valori, tranne una figura
+(sull'iPad 73,7); senza modelli cambiano solo le due colonne degli annunci, che vanno a zero.
+
+| versione | commit | pagine | pagine buone | con titoli e note giusti | regola severa | testo principale | titoli giusti | note riconosciute | tabelle annunciate | figure annunciate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| iPad build 79, Mac build 15 | `275d784` | le 177 | 78,5 | 39,2 | 50 | 97,3 | 53,8 | 66,1 | 61,7 | 76,3 |
+| iPad build 79, Mac build 15 | `275d784` | le 60 di controllo | 75,9 | 25,9 | 50 | 98,8 | 47,2 | 74,7 | 69,2 | – |
+
+| versione | titoli dei segnalibri | titoli degli indici stampati | note a dieci o più pagine dal richiamo | righe di prosa lette, su tutte le pagine | documenti inglesi dichiarati italiani (iPad) |
+|---|---|---|---|---|---|
+| iPad build 79, Mac build 15 | 638 su 705 | 106 su 189 | 250 su 1.500 | 99,58 su 100 | 4 su 18 |
+
+**Gli altri strumenti**, stesse pagine e stesso metro (valori su cento; l'ultima colonna è sulle 60 pagine di controllo):
+
+| strumento | versione | pagine buone | con titoli e note giusti | testo principale | titoli giusti | note riconosciute | tabelle riconosciute | pagine buone, controllo |
+|---|---|---|---|---|---|---|---|---|
+| Surya (MLX) | 0.24.1 | 93 | 86,7 | 99,9 | 93,3 | 81,4 | 97,9 | – |
+| MinerU | 4.5.4 | 91,1 | 78,5 | 99,1 | 73,1 | 83,1 | 97,9 | 89,7 |
+| marker, bilanciato | 2.2.1 | 90,5 | 76,6 | 99,9 | 73,1 | 81,4 | 97,9 | 91,4 |
+| docling, lettore pdfium | 2.159.2 | 89,2 | 79,7 | 99,9 | 87,5 | 82,2 | 95,7 | 94,8 |
+| Granite Docling 2B | v2 | 88,6 | 77,2 | 99,2 | 89,4 | 76,3 | 97,9 | – |
+| marker, veloce | 2.2.1 | 87,3 | 72,8 | 99,9 | 71,2 | 78,8 | 100 | 87,9 |
+| PyMuPDF4LLM | 2.3 | 86,7 | 70,3 | 99,8 | 74 | 66,1 | 93,6 | 91,4 |
+| docling, lettore di fabbrica | 2.159.2 | 83,5 | 72,8 | 96,6 | 83,7 | 75,4 | 95,7 | 84,5 |
+| GROBID | 0.9.1 | 67,7 | 43,7 | 97 | 30,8 | 28,8 | 25,5 | 69 |
+
+**L'app che legge le stesse pagine come immagini** (via delle scansioni del Mac): col lettore di Apple 55,7 pagine buone sui documenti interi e 41,1 sulle
+pagine isolate; con GLM-OCR 50 sulle pagine isolate. Su undici documenti interi (45 pagine col testo principale) GLM-OCR dà 55,6 e il lettore di Apple 53,3;
+GLM-OCR da solo, senza la catena, 82,2.
+
+**I 52 volumi**, letture della build 79: note lette come testo su 102 pagine di 206 in v23, 16 in v38 e una in v51; 673 note su 13.210 legate al richiamo si
+sentono dieci o più pagine dopo (al massimo 29), quasi sempre in sezioni lunghe davvero, per la scelta del 18 ottobre; 13 tabelle vere non annunciate in v04 e
+v05; 99,87 righe di prosa lette su 100 (485.440 righe), e fra quelle che mancano sono testo vero solo le 52 dei commenti a margine di v21.
+
+**Tempi e memoria**, i 31 documenti interi (3.267 pagine), Mac M5 Pro da 24 GB, 26 dicembre dopo le 23, Mac quieto: l'app senza modelli 41 s e 0,4 GB, con
+Heron 97 s e 0,9 GB; GROBID 92 s e 7,7 GB; PyMuPDF4LLM 233 s e 1,0 GB. La sera, col Mac poco occupato da altro: marker veloce 387 s e 4,8 GB, docling 741 s e
+15,7 GB (col lettore pdfium 675 s e 5,0 GB), MinerU 1.716 s e 9,8 GB, marker bilanciato 4.826 s e 15,0 GB. iPad simulato (il modello gira sul processore): 46 s
+senza modelli e 493 s con Heron, 104 e 400 MB di picco.

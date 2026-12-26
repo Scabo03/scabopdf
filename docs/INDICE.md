@@ -17,7 +17,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 ## 1. Stato e regole del progetto
 
 - **`INDICE.md`** — attivo, nuovo il 12 dicembre 2026. Questo indice.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.11 del 23 dicembre 2026 (giro «correzioni, residui e pulizia»). Lo stato vero di
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.12 del 27 dicembre 2026 (giro «banco banking & finance»). Lo stato vero di
   oggi, da avere davanti all'apertura di ogni giro: le app e le build, le decisioni del maintainer (rimando a LAYER2 § 12.16), le domande aperte, la coda
   dei lavori, i laboratori, le regole fisse del lavoro, e in fondo un blocco breve per ogni giro dopo la 3.0.
 - **`archivio/`** (cartella, 1 file: `CARRYOVER_STORICO.md`) — storico per natura, dal 12 dicembre 2026. Il CARRYOVER fino alla
@@ -139,7 +139,10 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
   modelli dentro le app, metodo, misure, controllo semantico, scansioni, tempi ed energia, giro per giro (§ 0-54, fino a
   Qwen 4 come arbitro, 8-9 dicembre). Dal suo § 50.4 viene la regola dei documenti scritti solo con gli strumenti per i
   file (fonte: `CLAUDE.md`).
-- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-23. Il registro storico delle misure che contano per
+- **`BANCO_FINANZA.md`** — attivo, nuovo — 2026-12-27. Il banco di banca e finanza: come l'app, i suoi modelli e sette strumenti di laboratorio leggono
+  trentuno documenti nuovi (v53-v83), contro una verità letta a occhio. Metodo e metriche, risultati per dimensione e per famiglia, lingua, tabelle e
+  grafici, tempi, la riflessione sull'albero con le regole candidate, la proposta di giri futuri, come si rimisura.
+- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-27. Il registro storico delle misure che contano per
   lo speciale radiofonico: una riga per ogni versione misurata, col commit, la correzione che ha causato il cambiamento e il
   paragrafo d'origine (regola «i dati di misura non si buttano», `CLAUDE.md`).
 - **`BANCO_CORRETTORE.md`** — attivo — 2026-12-09. Il banco del correttore semantico: un modello locale usato come
@@ -304,7 +307,7 @@ ordine di data.
 
 ## Riepilogo
 
-82 voci: le 80 di prima del 12 dicembre più `INDICE.md` e la cartella `archivio/`. Attive 26: 2 nello stato del progetto
-(`INDICE.md`, `CARRYOVER.md`), 10 nel prodotto, 3 nel Mac, 3 nel rilascio, 5 nei banchi, 3 nello schema. Storiche 56: 1 nello
+83 voci: le 80 di prima del 12 dicembre più `INDICE.md`, la cartella `archivio/` e `BANCO_FINANZA.md`. Attive 27: 2 nello stato del progetto
+(`INDICE.md`, `CARRYOVER.md`), 10 nel prodotto, 3 nel Mac, 3 nel rilascio, 6 nei banchi, 3 nello schema. Storiche 56: 1 nello
 stato del progetto (`archivio/`), 1 nel prodotto, 6 nel Mac, 3 nel rilascio, 15 nella pipeline e nello schema, 19 fra analisi e
 diagnosi, 11 nella storia.
