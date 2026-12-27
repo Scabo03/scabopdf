@@ -90,7 +90,8 @@ public enum AnnotationReanchoring {
 
         var newUnderlines: [Underline] = []
         for var u in underlines {
-            if u.spans.contains(where: { $0.anchor == nil }) {
+            // Un tratto di soli segni fra gli altri non conta: non ha lettere da ritrovare (28 dicembre 2026).
+            if u.spans.contains(where: { $0.anchor == nil && $0.onlySigns != true }) || !u.spans.contains(where: { $0.anchor != nil }) {
                 report.underlinesWithoutAnchor += 1
                 report.details.append("underline \(u.id): span senza ancora → orfana")
                 u.isOrphan = true
@@ -99,11 +100,27 @@ public enum AnnotationReanchoring {
             }
             var spans: [UnderlineSpan] = []
             var failed: String?
+            // I tratti di soli segni in attesa del vicino: ognuno torna sull'elemento di soli segni attaccato a un tratto ritrovato, se c'è.
+            var signsAhead: [UnderlineSpan] = []
+            var lastIndex: Int?
             for span in u.spans {
+                if span.anchor == nil {
+                    if let l = lastIndex {
+                        if let s = signsSpan(span, at: l + 1, in: index) { spans.append(s); lastIndex = l + 1 }
+                    } else { signsAhead.append(span) }
+                    continue
+                }
                 // Uno span può tornare in più span (il suo segmento diviso in pezzi, la citazione a cavallo di due).
                 guard let q = span.anchor, let rs = index.resolveSpans(q), !rs.isEmpty else {
                     failed = "citazione non ritrovata o ambigua"; break
                 }
+                if lastIndex == nil, let first = rs.first {
+                    for (k, s) in signsAhead.reversed().enumerated() {
+                        guard let restored = signsSpan(s, at: first.segmentIndex - 1 - k, in: index) else { break }
+                        spans.insert(restored, at: 0)
+                    }
+                }
+                lastIndex = rs.last?.segmentIndex
                 for r in rs {
                     // Span contigui nello stesso segmento (le parti di una nota tornate una nota sola) diventano uno; contigui anche
                     // se fra loro ci sono solo parole senza lettere né cifre (una lineetta, una virgoletta sola), che la citazione
@@ -184,6 +201,15 @@ public enum AnnotationReanchoring {
         return index.anchor(forIndex: i) ?? anchor
     }
 
+    /// Il tratto di soli segni rimesso sull'elemento `i`, se quell'elemento è anch'esso di soli segni; `nil` se lì c'è del testo o niente.
+    private static func signsSpan(_ span: UnderlineSpan, at i: Int, in index: ContentAnchorIndex) -> UnderlineSpan? {
+        guard index.segments.indices.contains(i) else { return nil }
+        let count = WordTokenizer.wordRanges(index.segments[i].text).count
+        guard count > 0, index.isOnlySigns(i, 0, count - 1) else { return nil }
+        let end = min(max(span.endWord, 0), count - 1)
+        return UnderlineSpan(segmentId: index.segments[i].id, startWord: min(max(span.startWord, 0), end), endWord: end, onlySigns: true)
+    }
+
     /// Vero se le parole `from..<to` di `text` (indici `WordTokenizer`) non hanno né lettere né cifre (e ce n'è almeno una).
     static func onlyLetterlessWords(_ text: String, from: Int, to: Int) -> Bool {
         guard from < to else { return false }
@@ -236,10 +262,11 @@ public enum AnnotationReanchoring {
             guard u.isOrphan != true else { return u }
             var c = u
             c.spans = u.spans.map { span in
-                guard span.anchor == nil, let i = idToIndex[span.segmentId],
-                      let q = index.quoteAnchor(forIndex: i, startWord: span.startWord, endWord: span.endWord)
-                else { return span }
-                var s = span; s.anchor = q; minted += 1; return s
+                guard span.anchor == nil, span.onlySigns != true, let i = idToIndex[span.segmentId] else { return span }
+                let s = index.underlineSpan(forIndex: i, startWord: span.startWord, endWord: span.endWord)
+                guard s.anchor != nil || s.onlySigns == true else { return span }
+                minted += 1
+                return s
             }
             return c
         }

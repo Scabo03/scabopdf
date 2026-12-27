@@ -439,9 +439,9 @@ final class LetturaMacTests: XCTestCase {
         XCTAssertNotEqual(try dallaVistaVoce.encoded(), try dallaVista.encoded(), "le due impostazioni sono due letture diverse")
         PreferenzeLettura.impostaNoteAVoce(libreria.prefs, false)
         f.aggiornaImpostazioni(voiceOver: false)
-        // Nessuna azione delle tappe successive.
+        // Nessuna azione delle tappe successive («Estrai come immagine» c'è dalla build 16, e solo sulle risorse visive: qui non ce ne sono).
         let nomi = Set(dallaVista.elements.flatMap(\.actions))
-        XCTAssertTrue(nomi.isDisjoint(with: ["Strumenti elemento", "Aggiungi segnalibro", "Estrai come immagine"]), "\(nomi)")
+        XCTAssertTrue(nomi.isDisjoint(with: ["Strumenti elemento", "Aggiungi segnalibro", "Estrai come immagine", "Leggi la tabella"]), "\(nomi)")
         // La posizione: il fuoco su un elemento si registra con la sua ancora.
         v.riceviFuoco(3, origine: .tastiera)
         XCTAssertEqual(libreria.service.store.document(id: doc.id)?.readingPosition, 3)
@@ -518,6 +518,74 @@ final class LetturaMacTests: XCTestCase {
         XCTAssertEqual(v.fuoco, v.modello.nextHeadingIndex(from: titolo, level: nil, forward: true))
     }
 
+    /// Le risorse visive sul Mac (decisione 56): la tabella è un elemento solo, il menu e le azioni la aprono, il foglio dice le sue righe e
+    /// alla chiusura si torna sull'elemento; le voci del menu sono attive solo dove servono.
+    func test_risorsaVisiva_siLeggeDalMenuEDallAzione_eSiTornaLi() async throws {
+        await aspetta { importazione.importa(pdf) }
+        let (doc, lettura) = try XCTUnwrap(presentatore.aperte.first)
+        var segmenti = lettura.content.pages.flatMap(\.segments)
+        func risorsa(_ id: String, _ tipo: VisualResourceKind, _ testo: String, _ righe: [[String]]?) -> ContentSegment {
+            ContentSegment(id: id, role: VISUAL_RESOURCE_ROLE, text: testo, lengthCategory: "", acousticIntro: "", memoryRefresh: "", sourcePage: 1,
+                           visualResource: VisualResourcePayload(kind: tipo, pageIndex: 0, bbox: [60, 200, 360, 320], containedElements: 0,
+                                                                 content: righe.map { VisualResourceContent(rows: $0) }))
+        }
+        segmenti.insert(risorsa("vr_p0_0", .table, "Tabella: Il raccolto per stagione", [["Stagione", "Raccolto"], ["Primavera", "Grano"]]), at: 2)
+        segmenti.insert(risorsa("vr_p0_1", .figure, "Figura", nil), at: 4)
+        let conRisorse = LibraryReading(content: PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segmenti)], totalSegments: segmenti.count),
+                                        pageMap: lettura.pageMap, doctrineContent: nil, quickConsultTree: nil)
+        let f = FinestraLettura(documento: doc, lettura: conRisorse, libreria: libreria, voiceOver: false)
+        let v = f.vista, w = try XCTUnwrap(f.window)
+        w.makeKeyAndOrderFront(nil)
+        defer { w.orderOut(nil) }
+        XCTAssertEqual(v.elemento(2).accessibilityValue() as? String, "Tabella: Il raccolto per stagione")
+        XCTAssertEqual(v.elemento(2).accessibilityLabel(), "pagina 1 del file originale, 1 di 2")
+        XCTAssertEqual(v.azioni(2).map(\.name).prefix(2), ["Leggi la tabella", "Estrai come immagine"])
+        XCTAssertEqual(v.azioni(4).map(\.name).first, "Estrai come immagine")
+        func voce(_ s: Selector) -> NSMenuItem { NSMenuItem(title: "", action: s, keyEquivalent: "") }
+        let leggi = voce(#selector(FinestraLettura.leggiRisorsa(_:))), estrai = voce(#selector(FinestraLettura.estraiRisorsa(_:)))
+        v.impostaFuocoIniziale(1)
+        XCTAssertFalse(f.validateMenuItem(leggi)); XCTAssertFalse(f.validateMenuItem(estrai))
+        XCTAssertFalse(v.eseguiInLettura(v.letturaRisorsa), "su un paragrafo non fa niente")
+        v.impostaFuocoIniziale(4)
+        XCTAssertFalse(f.validateMenuItem(leggi), "una figura senza scritte non ha niente da leggere"); XCTAssertTrue(f.validateMenuItem(estrai))
+        v.impostaFuocoIniziale(2)
+        XCTAssertTrue(f.validateMenuItem(leggi)); XCTAssertTrue(f.validateMenuItem(estrai))
+        XCTAssertEqual(leggi.title, "Leggi la tabella")
+
+        f.leggiRisorsa(nil)
+        let foglio = try XCTUnwrap(f.foglioRisorsa)
+        XCTAssertEqual(foglio.righe, ["Stagione, Raccolto", "Primavera, Grano"])
+        XCTAssertEqual(foglio.window?.title, "Tabella")
+        XCTAssertTrue(w.attachedSheet === foglio.window)
+        XCTAssertEqual(foglio.elenco.numberOfRows, 2)
+        let cella = foglio.tableView(foglio.elenco, viewFor: nil, row: 1) as? NSTableCellView
+        XCTAssertEqual(cella?.textField?.stringValue, "Primavera, Grano")
+        XCTAssertEqual(foglio.elenco.accessibilityLabel(), "Tabella")
+        f.leggiRisorsa(nil)
+        XCTAssertTrue(f.foglioRisorsa === foglio, "col foglio aperto non se ne apre un altro")
+        foglio.chiudi(nil)
+        let chiuso = expectation(description: "foglio chiuso")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { chiuso.fulfill() }
+        await fulfillment(of: [chiuso], timeout: 10)
+        XCTAssertNil(f.foglioRisorsa)
+        XCTAssertNil(w.attachedSheet)
+        XCTAssertEqual(v.fuoco, 2)
+    }
+
+    /// Il messaggio dopo il cambio di lettura conta anche le annotazioni senza ancora: prima diceva che erano tutte al loro posto.
+    func test_esitoDellaLetturaMigliore_contaAncheQuelleSenzaAncora() {
+        var r = ReanchorReport()
+        r.bookmarksRelocated = 2; r.bookmarksWithoutAnchor = 1
+        r.underlinesRelocated = 3; r.underlinesOrphaned = 1; r.underlinesWithoutAnchor = 1
+        let t = ParoleLetturaMigliore.esito(r, segnalibri: 3, sottolineature: 5)
+        XCTAssertTrue(t.contains("Segnalibri al loro posto: 2 su 3."), t)
+        XCTAssertTrue(t.contains("Sottolineature al loro posto: 3 su 5. 2 non sono state ritrovate"), t)
+        r = ReanchorReport(); r.bookmarksRelocated = 1; r.underlinesRelocated = 1
+        let tutte = ParoleLetturaMigliore.esito(r, segnalibri: 1, sottolineature: 1)
+        XCTAssertTrue(tutte.contains("Tutti i segnalibri sono al loro posto (1)."), tutte)
+        XCTAssertTrue(tutte.contains("Tutte le sottolineature sono al loro posto (1)."), tutte)
+    }
+
     func test_menu_vociEScorciatoie_senzaTastoVO() {
         let barra = MenuPrincipale.barra(comandi: ComandiFinti())
         let titoli = barra.items.compactMap { $0.submenu?.title }
@@ -531,7 +599,8 @@ final class LetturaMacTests: XCTestCase {
         XCTAssertEqual(voci.first?.keyEquivalent, "j")
         // I nomi dei comandi dell'iPad e dell'azione del modulo: le stesse parole sui due prodotti.
         XCTAssertEqual(voci.map(\.title), [ReadingCommandsWording.noteJump, ReadingCommandsWording.nextHeading,
-                                            ReadingCommandsWording.previousHeading, ReadingAction.skipVisualResource(target: 0).name])
+                                            ReadingCommandsWording.previousHeading, ReadingAction.readVisualResource(.table).name,
+                                            ReadingAction.extractVisualResource.name, ReadingAction.skipVisualResource(target: 0).name])
         for m in barra.items.compactMap(\.submenu) {
             for i in m.items where !i.isSeparatorItem {
                 XCTAssertFalse(i.keyEquivalentModifierMask.contains([.control, .option]), "nessun tasto VO: \(i.title)")

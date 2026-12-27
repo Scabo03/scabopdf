@@ -214,10 +214,12 @@ public enum AnnotationMerge {
             guard words > 0 else { continue }
             let s = seg == start.0 ? start.1 : 0
             let e = seg == end.0 ? min(end.1, words - 1) : words - 1
-            guard s <= e, let q = index.quoteAnchor(forIndex: seg, startWord: s, endWord: e) else { return nil }
-            spans.append(UnderlineSpan(segmentId: index.segments[seg].id, startWord: s, endWord: e, anchor: q))
+            guard s <= e else { return nil }
+            let span = index.underlineSpan(forIndex: seg, startWord: s, endWord: e)
+            guard span.anchor != nil || span.onlySigns == true else { return nil }
+            spans.append(span)
         }
-        guard !spans.isEmpty else { return nil }
+        guard spans.contains(where: { $0.anchor != nil }) else { return nil }
         return Underline(id: keepId, spans: spans, preview: preview(of: spans, in: index), createdAt: createdAt)
     }
 

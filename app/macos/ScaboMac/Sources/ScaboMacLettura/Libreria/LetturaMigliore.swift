@@ -215,12 +215,14 @@ public enum ParoleLetturaMigliore {
     public static func esito(_ r: ReanchorReport, segnalibri: Int, sottolineature: Int) -> String {
         var t = "Il libro usa la lettura migliore."
         if segnalibri > 0 {
-            let persi = r.bookmarksOrphaned
+            // Anche quelli senza ancora, come su iPhone e iPad (`ReprocessOffer.resultText`): fino alla build 15 il messaggio non li contava e
+            // diceva che erano tutti al loro posto.
+            let persi = r.bookmarksOrphaned + r.bookmarksWithoutAnchor
             t += persi == 0 ? " Tutti i segnalibri sono al loro posto (\(segnalibri))."
                 : " Segnalibri al loro posto: \(segnalibri - persi) su \(segnalibri). Da ricollocare: \(persi); li trovi in fondo alla lista dei segnalibri."
         }
         if sottolineature > 0 {
-            let perse = r.underlinesOrphaned
+            let perse = r.underlinesOrphaned + r.underlinesWithoutAnchor
             t += perse == 0 ? " Tutte le sottolineature sono al loro posto (\(sottolineature))."
                 : " Sottolineature al loro posto: \(sottolineature - perse) su \(sottolineature). \(perse) non sono state ritrovate: restano salvate ma non si vedono; tornando alla lettura precedente riappaiono."
         }

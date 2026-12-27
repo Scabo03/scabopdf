@@ -279,12 +279,16 @@ public struct UnderlineSpan: Codable, Equatable, Sendable {
     /// Ancora per contenuto della citazione (segmento + impronta delle parole sottolineate con
     /// contesto): fa sopravvivere lo span a una rielaborazione (ContentAnchor.swift).
     public var anchor: QuoteAnchor?
+    /// Il tratto è di soli segni (un fregio, una riga di puntini in mezzo a una sottolineatura su più elementi): non ha lettere da cui
+    /// prendere un'impronta, quindi non ha ancora, e non fa perdere gli altri tratti quando si riancorano. `nil` negli altri casi.
+    public var onlySigns: Bool?
 
-    public init(segmentId: String, startWord: Int, endWord: Int, anchor: QuoteAnchor? = nil) {
+    public init(segmentId: String, startWord: Int, endWord: Int, anchor: QuoteAnchor? = nil, onlySigns: Bool? = nil) {
         self.segmentId = segmentId
         self.startWord = startWord
         self.endWord = endWord
         self.anchor = anchor
+        self.onlySigns = onlySigns
     }
 }
 
@@ -1198,7 +1202,7 @@ extension LibraryStore {
             let lo = min(span.startWord, span.endWord)
             let hi = max(span.startWord, span.endWord)
             guard lo >= 0 else { return nil }
-            return UnderlineSpan(segmentId: span.segmentId, startWord: lo, endWord: hi, anchor: span.anchor)
+            return UnderlineSpan(segmentId: span.segmentId, startWord: lo, endWord: hi, anchor: span.anchor, onlySigns: span.onlySigns)
         }
     }
 

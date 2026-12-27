@@ -1464,11 +1464,8 @@ final class ContinuousReadingViewController: UIViewController {
         var idToIndex: [String: Int] = [:]
         for (i, s) in index.segments.enumerated() where idToIndex[s.id] == nil { idToIndex[s.id] = i }
         return spans.map { span in
-            var out = span
-            if let i = idToIndex[span.segmentId] {
-                out.anchor = index.quoteAnchor(forIndex: i, startWord: span.startWord, endWord: span.endWord)
-            }
-            return out
+            guard let i = idToIndex[span.segmentId] else { return span }
+            return index.underlineSpan(forIndex: i, startWord: span.startWord, endWord: span.endWord)
         }
     }
 

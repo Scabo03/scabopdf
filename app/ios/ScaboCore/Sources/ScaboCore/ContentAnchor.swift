@@ -195,13 +195,21 @@ public struct QuoteAnchor: Codable, Equatable, Sendable {
     /// Impronte delle `contextLength` lettere prima e dopo la citazione (nil se non ce ne sono).
     public var prefix: String?
     public var suffix: String?
+    /// Le parole di soli segni (una virgoletta o una lineetta staccata) con cui la sottolineatura cominciava prima della sua prima parola
+    /// con lettere o cifre, e quelle con cui finiva dopo l'ultima: l'impronta non le conta, e si rimettono quando la citazione si ritrova
+    /// (`resolveSpans`). `nil` se non ce n'erano, e nelle ancore coniate prima del 28 dicembre 2026.
+    public var signsBefore: Int?
+    public var signsAfter: Int?
 
-    public init(segment: ContentAnchor, quote: String, quoteLength: Int, prefix: String?, suffix: String?) {
+    public init(segment: ContentAnchor, quote: String, quoteLength: Int, prefix: String?, suffix: String?,
+                signsBefore: Int? = nil, signsAfter: Int? = nil) {
         self.segment = segment
         self.quote = quote
         self.quoteLength = quoteLength
         self.prefix = prefix
         self.suffix = suffix
+        self.signsBefore = signsBefore
+        self.signsAfter = signsAfter
     }
 }
 
@@ -252,8 +260,8 @@ public struct AnchorResolution: Equatable, Sendable {
 
 public struct QuoteResolution: Equatable, Sendable {
     public let segmentIndex: Int
-    public let startWord: Int
-    public let endWord: Int
+    public internal(set) var startWord: Int
+    public internal(set) var endWord: Int
     public let level: AnchorMatchLevel
 }
 
@@ -426,19 +434,38 @@ public final class ContentAnchorIndex {
     }
 
     /// L'ancora di una citazione: le parole `startWord...endWord` (indici `WordTokenizer`) del segmento.
-    /// `nil` se gli indici non cadono nel segmento o la citazione non ha lettere né cifre.
+    /// `nil` se gli indici non cadono nel segmento o la citazione non ha lettere né cifre. L'impronta va dalla prima all'ultima parola che
+    /// ne ha: fino al 28 dicembre 2026 una citazione che cominciava o finiva con una parola di soli segni non aveva impronta, e la
+    /// sottolineatura si perdeva di vista a ogni rilettura, anche col testo identico.
     public func quoteAnchor(forIndex index: Int, startWord: Int, endWord: Int) -> QuoteAnchor? {
-        guard let segmentAnchor = anchor(forIndex: index), startWord <= endWord else { return nil }
+        guard let segmentAnchor = anchor(forIndex: index), startWord >= 0, startWord <= endWord,
+              endWord < WordTokenizer.wordRanges(segments[index].text).count else { return nil }
         let (chars, words) = TextFingerprint.normalizeWithWordMap(segments[index].text)
-        guard let start = words.firstIndex(of: startWord), let end = words.lastIndex(of: endWord),
+        guard let start = words.firstIndex(where: { $0 >= startWord }), let end = words.lastIndex(where: { $0 <= endWord }),
               start <= end else { return nil }
+        let signsBefore = words[start] - startWord, signsAfter = endWord - words[end]
         let quote = chars[start...end]
         let before = chars[max(0, start - TextFingerprint.contextLength)..<start]
         let after = chars[(end + 1)..<min(chars.count, end + 1 + TextFingerprint.contextLength)]
         return QuoteAnchor(
             segment: segmentAnchor, quote: TextFingerprint.digest(quote), quoteLength: quote.count,
             prefix: before.isEmpty ? nil : TextFingerprint.digest(before),
-            suffix: after.isEmpty ? nil : TextFingerprint.digest(after))
+            suffix: after.isEmpty ? nil : TextFingerprint.digest(after),
+            signsBefore: signsBefore > 0 ? signsBefore : nil, signsAfter: signsAfter > 0 ? signsAfter : nil)
+    }
+
+    /// Il tratto di una sottolineatura sulle parole `startWord...endWord` del segmento, con la sua ancora; un tratto di soli segni (un
+    /// fregio, una riga di puntini fra due paragrafi) non può averne una, e lo dice (`UnderlineSpan.onlySigns`).
+    public func underlineSpan(forIndex index: Int, startWord: Int, endWord: Int) -> UnderlineSpan {
+        let q = quoteAnchor(forIndex: index, startWord: startWord, endWord: endWord)
+        return UnderlineSpan(segmentId: segments[index].id, startWord: startWord, endWord: endWord, anchor: q,
+                             onlySigns: q == nil && isOnlySigns(index, startWord, endWord) ? true : nil)
+    }
+
+    /// Vero se le parole `startWord...endWord` cadono nel segmento e non hanno né lettere né cifre.
+    func isOnlySigns(_ index: Int, _ startWord: Int, _ endWord: Int) -> Bool {
+        guard segments.indices.contains(index), startWord >= 0, startWord <= endWord else { return false }
+        return AnnotationReanchoring.onlyLetterlessWords(segments[index].text, from: startWord, to: endWord + 1)
     }
 
     // MARK: Risolvere
@@ -571,8 +598,29 @@ public final class ContentAnchorIndex {
 
     /// Come `resolve(_:)`, ma la citazione può tornare in PIÙ span quando il suo segmento è stato diviso in pezzi
     /// consecutivi e la citazione attraversa il confine fra due pezzi (una sottolineatura su più blocchi, § 6.2):
-    /// uno span per pezzo toccato, in ordine. `nil` se la citazione non c'è o è ambigua.
+    /// uno span per pezzo toccato, in ordine. `nil` se la citazione non c'è o è ambigua. Le parole di soli segni con cui la
+    /// sottolineatura cominciava e finiva si rimettono qui, quante erano e solo se ci sono ancora.
     public func resolveSpans(_ quote: QuoteAnchor) -> [QuoteResolution]? {
+        guard var spans = locateSpans(quote), let first = spans.first, let last = spans.last else { return nil }
+        if let n = quote.signsBefore, n > 0 {
+            let words = WordTokenizer.words(segments[first.segmentIndex].text)
+            var s = first.startWord
+            while s > 0, first.startWord - s < n, Self.isLetterless(words[s - 1]) { s -= 1 }
+            spans[0].startWord = s
+        }
+        if let n = quote.signsAfter, n > 0 {
+            let words = WordTokenizer.words(segments[last.segmentIndex].text)
+            var e = last.endWord
+            while e + 1 < words.count, e - last.endWord < n, Self.isLetterless(words[e + 1]) { e += 1 }
+            spans[spans.count - 1].endWord = e
+        }
+        return spans
+    }
+
+    /// Vero se la parola non ha né lettere né cifre.
+    static func isLetterless(_ word: String) -> Bool { !word.contains { $0.isLetter || $0.isNumber } }
+
+    private func locateSpans(_ quote: QuoteAnchor) -> [QuoteResolution]? {
         let seg = resolve(quote.segment)
         guard let idx = seg.index else { return nil }
         // Il segmento è stato diviso in pezzi consecutivi che lo ricompongono esattamente: la citazione si cerca nel
