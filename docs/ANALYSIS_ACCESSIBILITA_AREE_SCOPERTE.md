@@ -56,6 +56,8 @@
 > - **3.1.2 Language of Parts (AA) — non conforme, dichiarato.** Le parti in un'altra lingua dentro un libro non si
 >   marcano: sui 52 volumi il riconoscitore di sistema dà per straniere anche parti italiane o latine, e cambiare voce a metà
 >   lettura è una scelta d'orecchio (decisione del maintainer). Eccezione già presente: «Workspaces», dichiarato inglese.
+>   **Deciso il 27 dicembre 2026** (decisione 55): sull'iPad i capoversi interi in un'altra lingua cambieranno voce, le singole parole e le
+>   note no. Da attuare: finché non lo è, la non conformità resta.
 > - **2.4.3 Focus Order (A) — rafforzato e verificato.** Nelle schermate con le schede l'ordine segue l'importanza
 >   (`LAYER2_PRODUCT_DECISIONS.md` § 12.1): titolo, schede, comandi, contenuto; VoiceOver vero su iOS 27, albero su 26.5,
 >   iPad e iPhone.

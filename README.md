@@ -31,10 +31,11 @@ Pipeline e app per iPad, iPhone e Mac per leggere PDF giuridici complessi con Vo
 ## Documents
 
 - `docs/INDICE.md` — the map of every document, active or historical
-- `docs/CARRYOVER.md` — the current project state (3.11); the history is in `docs/archivio/CARRYOVER_STORICO.md`
+- `docs/CARRYOVER.md` — the current project state (3.13); the history is in `docs/archivio/CARRYOVER_STORICO.md`
 - `docs/LAYER2_PRODUCT_DECISIONS.md` — the product document and the maintainer's decisions
 - `docs/RELEASE_TESTFLIGHT.md` — the TestFlight release procedure for iPad and Mac
-- `CLAUDE.md` — the rules for Claude Code sessions
+- `CLAUDE.md` — the rules for Claude Code sessions; `docs/REGOLE_DEI_GIRI.md` — the rules of every work session
+- `docs/ARCHITECTURAL_NOTES.md` — the architectural notes of the Layer 1 pipeline
 - `docs/VALIDATION_LOOP.md` — the app tests (`validate.sh`); `docs/DEVELOPMENT.md` — the Layer 1 (Python) bootstrap
 
 ## License

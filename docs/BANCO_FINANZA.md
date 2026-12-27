@@ -532,6 +532,8 @@ giusto. Ma la regola va scelta bene:
 
 A ottobre si era scelto di non farlo perché il riconoscitore poteva dare per stranieri anche brani italiani o latini: con questa regola, nei 91 casi guardati, non succede mai.
 
+**Deciso dal maintainer il 27 dicembre 2026** (LAYER2 § 12.16, decisione 55): sull'iPad la voce cambia lingua per un capoverso intero in un'altra lingua, non per le singole parole né per le note. Si attua nel giro 1 del § 12.
+
 ## 6. Tabelle, grafici e testo barrato
 
 ### 6.1 Che cosa succede oggi
@@ -975,7 +977,7 @@ chiede un modello in più o serve ad altri materiali.
 titoli che c'erano già (un titolo in più sposta quelli dopo), la distanza delle note dal loro richiamo e la lunghezza degli elementi. Prima del primo giro servono una decina di documenti nuovi di questa specie, mai usati, per
 annotarne una trentina di pagine: le regole sono nate guardando questi 31. Li può dare solo il maintainer.
 
-**1. Tabelle e figure annunciate, con le loro scritte fuori da note e titoli; la lingua per voto; le sottolineature.** Dentro una griglia via le due guardie; agli elementi che stanno dentro una regione riconosciuta si toglie
+**1. Tabelle e figure annunciate, con le loro scritte fuori da note e titoli; la lingua per voto; le sottolineature.** *(Con la decisione 55 del 27 dicembre il giro comprende anche la lingua dei capoversi interi, § 5; la riga «1» della tavola qui sopra non la misura.)* Dentro una griglia via le due guardie; agli elementi che stanno dentro una regione riconosciuta si toglie
 il ruolo di nota o di titolo, dopo la divisione in elementi, senza spostare né unire niente. Più le poche righe della lingua, e la cura delle sottolineature con soli segni, già decisa il 24 dicembre. *Guadagno*: tabelle
 annunciate da 62 a 85 su 100, note false in tabelle e grafici da 132 a 51 ogni 100 pagine, titoli falsi lì dentro da 30 a 20, quattro documenti inglesi su diciotto non più letti con la voce italiana; nel banco 13 tabelle vere
 in più. Sulle pagine di controllo, che hanno meno tabelle, rende meno: annunciate da 9 a 10 su 13, note false lì dentro da 22 a 14. *Rischio*: basso; cambiano ruolo 208 elementi in cinque volumi, e uno, in v34, è una nota vera da proteggere. *Che cosa cambia di scritto*: per quelle 13 tabelle di v04 e v05 `RISORSE_VISIVE.md` § 3 dice che «restano

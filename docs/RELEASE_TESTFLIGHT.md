@@ -1025,6 +1025,10 @@ caricata col riuso (sotto, «Storia delle build del Mac»).
   che trova già scaricato, e comunque non si lancia senza chiedere dopo l'installazione da TestFlight; (3) i test che lanciano l'app
   (da fuori e d'interfaccia) usano già `--libreria-di-prova`. Separare i due contenitori vorrebbe un identificativo di sviluppo
   distinto: allora la build dei test non sarebbe più la stessa app di TestFlight (decisione per il maintainer nel referto del giro).
+- **Anche le preferenze di sistema dell'app sono in comune**, libreria di prova compresa *[dal CARRYOVER, 21 dicembre 2026; corregge il
+  «a parte» della voce qui sopra per le preferenze che scrive il sistema]*: una prova d'interfaccia aveva lasciato larga 97 punti la finestra
+  principale di chi usa l'app (rimessa com'era). Da allora con la libreria di prova la finestra principale non ricorda la sua misura; una
+  prova che cambia altro di condiviso lo rimette a posto da sé, come quella delle altezze di «Modelli e officina».
 
 ## Il diario della diagnostica
 

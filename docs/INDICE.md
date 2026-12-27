@@ -11,28 +11,32 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 > vengono dall'inizio e dalle intestazioni di ogni documento (fonte). Lo stato è un giudizio (dedotto) dalle note in testa ai
 > documenti, dalle citazioni nei documenti vivi e nel codice; dove è incerto, la voce lo dice.
 >
-> **Da leggere per primi:** `CARRYOVER.md` (lo stato), `LAYER2_PRODUCT_DECISIONS.md` (il prodotto), `RELEASE_TESTFLIGHT.md`
-> (il rilascio). **Si aggiorna** quando un documento nasce, cambia stato o cambia posto.
+> **Da leggere per primi:** `REGOLE_DEI_GIRI.md` (le regole di ogni giro), `CARRYOVER.md` (lo stato), `LAYER2_PRODUCT_DECISIONS.md`
+> (il prodotto), `RELEASE_TESTFLIGHT.md` (il rilascio). **Si aggiorna** quando un documento nasce, cambia stato o cambia posto.
 
 ## 1. Stato e regole del progetto
 
 - **`INDICE.md`** — attivo, nuovo il 12 dicembre 2026. Questo indice.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.12 del 27 dicembre 2026 (giro «banco banking & finance»). Lo stato vero di
-  oggi, da avere davanti all'apertura di ogni giro: le app e le build, le decisioni del maintainer (rimando a LAYER2 § 12.16), le domande aperte, la coda
-  dei lavori, i laboratori, le regole fisse del lavoro, e in fondo un blocco breve per ogni giro dopo la 3.0.
+- **`REGOLE_DEI_GIRI.md`** — attivo, nuovo — 2026-12-27. Le regole di ogni giro di lavoro (apertura e permessi, fermarsi e
+  chiedere, Mac e simulatori, codice e lettura, git e pubblicazione, reti, TestFlight, chiusura e referto), con i rimandi a quelle che
+  stanno altrove. I prompt dei giri le richiamano per nome.
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.13 del 27 dicembre 2026 (giro «riordino dei documenti»). Lo stato vero di
+  oggi, da avere davanti all'apertura di ogni giro: le app e le build, le decisioni che pesano (rimando a LAYER2 § 12.16), le domande aperte,
+  la coda dei lavori, i laboratori, e una riga per ciascuno degli ultimi giri.
 - **`archivio/`** (cartella, 1 file: `CARRYOVER_STORICO.md`) — storico per natura, dal 12 dicembre 2026. Il CARRYOVER fino alla
   versione 2.84 (9 dicembre 2026) com'era: la testata con le righe di versione, il contesto, le regole fisse di allora, gli STATI dei
-  giri dal più recente a maggio, l'avanzamento del Layer 1, la cronologia delle sessioni, le note operative. Un riferimento a
-  «CARRYOVER 2.xx» o a uno «STATO» di un giro porta qui.
+  giri dal più recente a maggio, l'avanzamento del Layer 1, la cronologia delle sessioni, le note operative. Dal 27 dicembre in fondo
+  stanno anche i blocchi dei giri dal 12 dicembre, le voci chiuse e le regole della 3.12, e il blocco di ogni giro nuovo. Un riferimento
+  a «CARRYOVER 2.xx» o 3.xx, o a uno «STATO» di un giro, porta qui.
 
 ## 2. Prodotto e app dell'iPad (Layer 2)
 
 ### Attivi
 
-- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-23. Il comportamento dell'app e il
+- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-27. Il comportamento dell'app e il
   perché: principi d'accessibilità inderogabili, architettura dell'interfaccia, i tre Layout, note, segnalibri e tag,
   sottolineature, split screen, libreria e importazione, ricerca, cornice legale, e le decisioni numerate del maintainer
-  (§ 12.16, fino alla 52 del 22 dicembre: le spiegazioni delle Impostazioni). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione
+  (§ 12.16, fino alla 55 del 27 dicembre: la lingua dei capoversi). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione
   a Swift (fonte: `CLAUDE.md`).
 - **`CURE_MIRATE.md`** — attivo, registro delle cure mirate — 2026-11-21. Il metodo e il registro delle cure mirate:
   regole accese solo su un documento preciso, riconosciuto dall'impronta del contenuto, per lo studio del maintainer;
@@ -110,10 +114,10 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`RELEASE_TESTFLIGHT.md`** — attivo, aggiornato a ogni caricamento — 2026-12-23. La procedura di pubblicazione su
+- **`RELEASE_TESTFLIGHT.md`** — attivo, aggiornato a ogni caricamento — 2026-12-27. La procedura di pubblicazione su
   TestFlight dell'iPad e del Mac (stesso record App Store): parte comune (chiavi, tester, note «Cosa testare», lezioni dei
-  caricamenti), corsie `fastlane`, numeri di build (iPad ultima 77, Mac ultima 13), controlli prima e dopo, storia delle
-  build.
+  caricamenti), corsie `fastlane`, numeri di build (iPad ultima 79, Mac ultima 15), controlli prima e dopo, storia delle
+  build; nella parte del Mac il contenitore in comune e il diario della diagnostica.
 - **`VALIDATION_LOOP.md`** — attivo, riferimento dello script dei test — 2026-12-23. Come si lancia
   `app/ios/scripts/validate.sh` (i test dei cinque pacchetti di `app/ios` e dell'app per iPhone e iPad, con un verdetto verde o
   rosso; quelli del Mac si lanciano a parte), che cosa significano l'uscita e i codici d'uscita, i prerequisiti.
@@ -164,6 +168,9 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
+- **`ARCHITECTURAL_NOTES.md`** — attivo, riferimento da leggere prima di toccare `pipeline/` o lo schema — 2026-12-27. Le note architetturali
+  della pipeline (tier di classificazione, interfaccia dei plugin, i plugin dei corpora, backend XML ed EPUB, i pattern da (a) a (ffff)) e
+  la decisione E rinviata, passate il 27 dicembre dal `CLAUDE.md`, identiche.
 - **`SCHEMA_v0.7.0.md`** — attivo, riferimento del contratto in vigore (incerto) — 2026-05-25. La descrizione narrativa
   dello schema 0.7.0, il contratto fra il Layer 1 e l'app: riferimento campo per campo, le quattro categorie nuove per le
   modificazioni Akoma Ntoso, invarianti, compatibilità con la 0.6.0, disciplina dello schema.
@@ -176,8 +183,8 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 - **`ARCHITECTURE.md`** — storico: bozza di maggio, superata in più punti (lo dice la sua nota del 13 giugno) — 2026-10-18
   (contenuto 2026-06-13). La guida operativa a liste di controllo del Layer 1 (profilazione, estrazione, classificazione,
-  ricostruzione, apparato, schema, emissione) e del vecchio Layer 2 React Native. Il `CLAUDE.md` cita ancora il suo § 2.4
-  per l'interfaccia dei plugin.
+  ricostruzione, apparato, schema, emissione) e del vecchio Layer 2 React Native. `ARCHITECTURAL_NOTES.md` cita ancora il suo
+  § 2.4 per l'interfaccia dei plugin.
 - **`AUDIT_2026-05-13.md`** — storico: fotografia del 13 maggio — 2026-05-13. L'audit del Layer 1 generico prima della
   fase dei plugin di corpus: rilievi minori, otto rilievi sostanziali, raccomandazioni.
 - **`DEVELOPMENT.md`** — storico: fase della pipeline Python, oggi dormiente — 2026-06-13. L'avvio locale della pipeline
@@ -307,7 +314,8 @@ ordine di data.
 
 ## Riepilogo
 
-83 voci: le 80 di prima del 12 dicembre più `INDICE.md`, la cartella `archivio/` e `BANCO_FINANZA.md`. Attive 27: 2 nello stato del progetto
-(`INDICE.md`, `CARRYOVER.md`), 10 nel prodotto, 3 nel Mac, 3 nel rilascio, 6 nei banchi, 3 nello schema. Storiche 56: 1 nello
+85 voci: le 80 di prima del 12 dicembre più `INDICE.md`, la cartella `archivio/`, `BANCO_FINANZA.md`, `REGOLE_DEI_GIRI.md` e
+`ARCHITECTURAL_NOTES.md`. Attive 29: 3 nello stato del progetto
+(`INDICE.md`, `REGOLE_DEI_GIRI.md`, `CARRYOVER.md`), 10 nel prodotto, 3 nel Mac, 3 nel rilascio, 6 nei banchi, 4 nella pipeline e nello schema. Storiche 56: 1 nello
 stato del progetto (`archivio/`), 1 nel prodotto, 6 nel Mac, 3 nel rilascio, 15 nella pipeline e nello schema, 19 fra analisi e
 diagnosi, 11 nella storia.

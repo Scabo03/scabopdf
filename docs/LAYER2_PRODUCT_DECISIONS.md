@@ -2217,6 +2217,13 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     com'è fatta e dove è diversa dall'iPad sta nel § 12.13. Verificato prima, come chiesto: «Prepara una lettura migliore…» portava già le cure a un
     libro già importato, ma niente lo diceva; togliere il libro e importarlo di nuovo perde segnalibri, sottolineature e punto di lettura (restano
     i tag). La frase della guida è costata 381 crediti.]*
+55. **La voce cambia lingua per i capoversi interi in un'altra lingua, sull'iPad.** *27 dicembre 2026*, dal brief del giro «riordino dei
+    documenti», sulla proposta del banco di banca e finanza (`BANCO_FINANZA.md` § 5). La decisione del maintainer: **sull'iPad la voce cambia
+    lingua quando un capoverso intero è in un'altra lingua, ma non per le singole parole né per le note.** Si attua nel prossimo giro, il primo
+    dei nove proposti (`BANCO_FINANZA.md` § 12), con la regola prudente del § 5 per riconoscere quei capoversi. «iPad» è l'app di iPhone e
+    iPad, che ha una vista di lettura sola (lettura di chi lavora); sul Mac l'app non dichiara nessuna lingua e resta com'è. Supera, per i
+    capoversi interi, la non conformità dichiarata al criterio 3.1.2 delle WCAG (`ANALYSIS_ACCESSIBILITA_AREE_SCOPERTE.md`).
+    *[Da attuare: CARRYOVER § 4.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta
