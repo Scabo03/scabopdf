@@ -10,6 +10,7 @@
 //  un segnalibro) e lascia in `tmp` una copia identica del suo PDF: la Home la «importa» al primo
 //  apparire, così il test UI percorre la schermata «Libro già presente» (DuplicateImport.swift).
 //  `-uiTestSeedVisualResource` crea un libro con una tabella già riconosciuta come risorsa visiva (giro 2026-10-12);
+//  `-uiTestSeedVisualResourceInside` crea lo stesso libro col testo della tabella dentro la risorsa (decisione 56);
 //  `-uiTestSeedVisualResourceControl` crea lo stesso libro SENZA l'elemento «risorsa visiva» (stesso titolo, stessi
 //  paragrafi): il termine di paragone dell'audit di accessibilità.
 //  Letture dal Mac (giro «costruzione della linea Mac», 2026-10-16): `-uiTestSeedMacReading` crea il libro sintetico in
@@ -70,6 +71,7 @@ enum UITestSeeding {
         if args.contains("-uiTestSeedMacReading") { seedMacReading(.one); return }
         if args.contains("-uiTestSeedDuplicateImport") { seedDuplicateImport(); return }
         if args.contains("-uiTestSeedVisualResourceControl") { seedVisualResource(withResource: false); return }
+        if args.contains("-uiTestSeedVisualResourceInside") { seedVisualResource(withResource: true, inside: true); return }
         if args.contains("-uiTestSeedVisualResource") { seedVisualResource(withResource: true); return }
         if args.contains("-uiTestSeedReprocessKinds") { seedReprocessKinds(); return }
         if args.contains("-uiTestSeedHomeOrder") { seedHomeOrder(); return }
@@ -328,8 +330,9 @@ enum UITestSeeding {
     /// Un libro con una TABELLA già riconosciuta (giro risorse visive, 2026-10-12): PDF sintetico con una tabella
     /// disegnata (filetti e parole neutre) e una cache il cui flusso porta l'elemento «risorsa visiva» seguito dal testo
     /// della tabella, come lo produce l'elaborazione. Elaborato da QUESTA build: nessuna offerta di rielaborazione.
-    /// Con `withResource == false` il flusso è lo stesso senza l'elemento «risorsa visiva» (controllo dell'audit).
-    private static func seedVisualResource(withResource: Bool) {
+    /// Con `withResource == false` il flusso è lo stesso senza l'elemento «risorsa visiva» (controllo dell'audit). Con `inside` il testo della
+    /// tabella sta dentro la risorsa, fuori dal flusso, come nelle letture dalla cura 80 (decisione 56 del § 12.16).
+    private static func seedVisualResource(withResource: Bool, inside: Bool = false) {
         let service = LibraryService.shared
         for d in service.store.allDocuments() {
             service.store.deleteDocumentFromArchive(id: d.id)
@@ -345,16 +348,18 @@ enum UITestSeeding {
         }
         let table = ContentSegment(
             id: "vr_p0_0", role: VISUAL_RESOURCE_ROLE, text: "Tabella: Il raccolto per stagione", lengthCategory: "",
-            acousticIntro: acousticIntroFor(VISUAL_RESOURCE_ROLE, ""), memoryRefresh: "", sourcePage: page,
-            visualResource: VisualResourcePayload(kind: .table, pageIndex: 0, bbox: [60, 200, 360, 320], containedElements: 2))
+            acousticIntro: inside ? "" : acousticIntroFor(VISUAL_RESOURCE_ROLE, ""), memoryRefresh: "", sourcePage: page,
+            visualResource: VisualResourcePayload(
+                kind: .table, pageIndex: 0, bbox: [60, 200, 360, 320], containedElements: inside ? 0 : 2,
+                content: inside ? VisualResourceContent(rows: [["Stagione", "Raccolto"], ["Primavera", "Grano"], ["Estate", "Orzo"]]) : nil))
+        let cells = inside ? [] : [
+            seg("node_2", "BODY", "Stagione Raccolto Primavera Grano"),
+            seg("node_3", "BODY", "Estate Orzo Autunno Uva"),
+        ]
         let segments = [
             seg("node_0", "HEADING_1", "Capitolo primo"),
             seg("node_1", "BODY", "Il paragrafo che precede la tabella del raccolto."),
-        ] + (withResource ? [table] : []) + [
-            seg("node_2", "BODY", "Stagione Raccolto Primavera Grano"),
-            seg("node_3", "BODY", "Estate Orzo Autunno Uva"),
-            seg("node_4", "BODY", "Il paragrafo che segue la tabella."),
-        ]
+        ] + (withResource ? [table] : []) + cells + [seg("node_4", "BODY", "Il paragrafo che segue la tabella.")]
         service.writeCache(PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count),
                            pageMap: [:], doctrineContent: nil, quickConsultTree: nil,
                            contentTarget: DEFAULT_GRANULARITY_TARGET, forDocumentId: doc.id)

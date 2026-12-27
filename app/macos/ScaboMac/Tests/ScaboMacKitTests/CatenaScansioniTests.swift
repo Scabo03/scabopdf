@@ -28,8 +28,25 @@ final class CatenaScansioniTests: XCTestCase {
                                          in: FileManager.default.temporaryDirectory.appendingPathComponent("catena-\(UUID().uuidString).pdf"))
     }
 
+    /// Come le fa l'estrattore delle scansioni: il riquadro `[l, t, r, b]` con origine in alto, e la sicurezza non misurata.
     private func candidata(pagina: Int, bbox: [Double], etichetta: String = "table") -> VisualRegionCandidate {
-        VisualRegionCandidate(pageIndex: pagina, label: etichetta, bbox: bbox, confidence: 1, pageWidth: 420, pageHeight: 595)
+        EstrattoreScansioni.candidata(BBox(x: bbox[0], y: 595 - bbox[3], width: bbox[2] - bbox[0], height: bbox[3] - bbox[1]),
+                                      etichetta: etichetta, pagina: pagina, W: 420, H: 595)
+    }
+
+    /// Il testo di una tabella esce dal flusso solo se la sicurezza è misurata (decisione 56): la stessa regione, vista dal modello su una
+    /// pagina col testo, esce; vista sulla scansione, si annuncia e il testo resta.
+    func test_sicurezzaNonMisurata_ilTestoDellaScansioneResta() throws {
+        let url = try pdf(); defer { try? FileManager.default.removeItem(at: url) }
+        var c = candidata(pagina: 0, bbox: [30, 70, 400, 130])
+        XCTAssertEqual(c.confidenceUnmeasured, true)
+        func corsa() throws -> [ContentSegment] {
+            try segmenti(CatenaScansioni.run(fileURL: url, sourceName: "p.pdf", extractor: PdfKitExtractor(), fonte: FonteFinta([c], lette: [0]),
+                                             options: ChainOptions(granularityTarget: 400), onProgress: { _ in }, isCancelled: { false }))
+        }
+        XCTAssertNil(try corsa().first { $0.visualResource != nil }?.visualResource?.content)
+        c.confidenceUnmeasured = nil
+        XCTAssertEqual(try corsa().first { $0.visualResource != nil }?.visualResource?.content?.rows.count, 3)
     }
 
     private func segmenti(_ esito: ChainOutcome) throws -> [ContentSegment] {

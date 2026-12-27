@@ -526,10 +526,11 @@ public final class EstrattoreScansioni: BackgroundCheckReportingPdfExtractor, Fo
     }
 
     /// Una regione (riquadro con origine in basso a sinistra) come candidata delle risorse visive della catena (origine in alto a
-    /// sinistra, `[l, t, r, b]`). Solo laboratorio, variante D: il punteggio del modello non arriva fin qui (la guardia non lo usa).
+    /// sinistra, `[l, t, r, b]`). Il punteggio del modello non arriva fin qui, e si dice (`confidenceUnmeasured`): la tabella di una scansione si
+    /// annuncia, ma il suo testo resta nel flusso (decisione 56: esce solo quando l'app è sicura, e sulle scansioni non è misurato).
     static func candidata(_ b: BBox, etichetta: String, pagina: Int, W: Double, H: Double) -> VisualRegionCandidate {
         VisualRegionCandidate(pageIndex: pagina, label: etichetta, bbox: [b.x, H - (b.y + b.height), b.x + b.width, H - b.y],
-                              confidence: 1, pageWidth: W, pageHeight: H)
+                              confidence: 1, pageWidth: W, pageHeight: H, confidenceUnmeasured: true)
     }
 
     private func leggi(doc: PDFDocument, indice: Int, heron: HeronLayoutModel?, isCancelled: () -> Bool,

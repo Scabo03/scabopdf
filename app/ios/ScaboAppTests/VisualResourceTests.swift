@@ -93,6 +93,102 @@ final class VisualResourceTests: XCTestCase {
         XCTAssertEqual(view.currentSegments.filter { $0.visualResource == nil }.map { $0.id }, ["n0", "n1", "n2", "n3", "n4", "n5"])
     }
 
+    // MARK: - Il testo dentro la risorsa (decisione 56)
+
+    /// Titolo, paragrafo, TABELLA che porta dentro di sé le sue scritte, paragrafo, GRAFICO con le sue scritte, FIGURA senza scritte.
+    private func isolatedFlow() -> [ContentSegment] {
+        func inside(_ kind: VisualResourceKind, _ id: String, _ text: String, _ rows: [[String]]?) -> ContentSegment {
+            ContentSegment(id: id, role: VISUAL_RESOURCE_ROLE, text: text, lengthCategory: "", acousticIntro: "", memoryRefresh: "", sourcePage: 1,
+                           visualResource: VisualResourcePayload(kind: kind, pageIndex: 0, bbox: [60, 200, 360, 320], containedElements: 0,
+                                                                 content: rows.map { VisualResourceContent(rows: $0) }))
+        }
+        return [seg("n0", "Capitolo primo", role: "HEADING_1"),
+                seg("n1", "Il paragrafo che precede la tabella del raccolto."),
+                inside(.table, "vr_p0_0", "Tabella: Il raccolto per stagione", [["Stagione", "Raccolto"], ["Primavera", "Grano"], ["Estate", "Orzo"]]),
+                seg("n2", "Il paragrafo che segue la tabella."),
+                inside(.figure, "vr_p0_1", "Grafico", [["10", "20", "30"], ["Primavera", "Estate"]]),
+                inside(.figure, "vr_p0_2", "Figura", nil)]
+    }
+
+    /// La tabella è un elemento solo: si annuncia col suo tipo e la sua didascalia, e lo swipe porta al paragrafo dopo.
+    func test_isolatedResource_isOneElement_andTheNextOneIsTheText() {
+        let view = renderedView(isolatedFlow())
+        XCTAssertEqual((1...5).map { view.makeConfiguredCellForTesting(at: $0)?.accessibilityLabel },
+                       ["Il paragrafo che precede la tabella del raccolto.", "Tabella: Il raccolto per stagione",
+                        "Il paragrafo che segue la tabella.", "Grafico", "Figura"])
+        XCTAssertEqual(actionNames(view, 2).prefix(2), ["Leggi la tabella", "Estrai come immagine"])
+        XCTAssertEqual(actionNames(view, 4).prefix(2), ["Leggi le scritte", "Estrai come immagine"])
+        XCTAssertEqual(actionNames(view, 5).first, "Estrai come immagine", "senza scritte niente lettura")
+        for i in [2, 4, 5] { XCTAssertFalse(actionNames(view, i).contains("Salta la risorsa"), "un elemento solo: lo swipe la supera") }
+    }
+
+    /// L'azione arriva alla lettura con la risorsa giusta e il posto a cui tornare.
+    func test_readAction_reachesTheReading_withTheResourceAndThePlace() throws {
+        final class Spy: ReadingElementCoordinator {
+            var read: [(VisualResourcePayload, String, Int, String)] = []
+            func existingBookmark(forSegmentId id: String) -> Bookmark? { nil }
+            func addBookmark(segmentId: String, orderIndex: Int, segmentText: String) {}
+            func editBookmark(_ bookmark: Bookmark) {}
+            func removeBookmark(_ bookmark: Bookmark) {}
+            func presentElementMenu(segmentId: String, orderIndex: Int, segmentText: String, sourcePoint: CGPoint) {}
+            func readVisualResource(_ payload: VisualResourcePayload, segmentId: String, orderIndex: Int, label: String) {
+                read.append((payload, segmentId, orderIndex, label))
+            }
+        }
+        let view = renderedView(isolatedFlow())
+        let spy = Spy()
+        view.elementCoordinator = spy
+        let action = try XCTUnwrap(view.makeConfiguredCellForTesting(at: 2)?.accessibilityCustomActions?.first)
+        XCTAssertEqual(action.actionHandler?(action), true)
+        XCTAssertEqual(spy.read.count, 1)
+        XCTAssertEqual(spy.read.first?.0.content?.rows.count, 3)
+        XCTAssertEqual(spy.read.first?.1, "vr_p0_0")
+        XCTAssertEqual(spy.read.first?.2, 2)
+        XCTAssertEqual(spy.read.first?.3, "Tabella: Il raccolto per stagione")
+    }
+
+    /// La finestra: la testata con tipo, didascalia e pagina, poi una riga stampata per riga; chiusa, avvisa una volta sola.
+    func test_reader_saysHeadingPageAndRows_andClosesOnce() throws {
+        let resource = isolatedFlow()[2]
+        var closed = 0
+        let reader = VisualResourceReaderViewController(payload: try XCTUnwrap(resource.visualResource), heading: resource.text, language: "en") { closed += 1 }
+        let window = sceneWindow(width: 393, height: 852)
+        let nav = UINavigationController(rootViewController: reader)
+        window.rootViewController = nav; window.makeKeyAndVisible(); reader.loadViewIfNeeded(); nav.view.layoutIfNeeded()
+        defer { window.isHidden = true }
+        XCTAssertEqual(reader.title, "Tabella")
+        XCTAssertEqual(reader.rowsForTesting, ["Stagione, Raccolto", "Primavera, Grano", "Estate, Orzo"])
+        let table = try XCTUnwrap(reader.view.subviews.compactMap { $0 as? UITableView }.first)
+        let head = reader.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0))
+        XCTAssertEqual(head.accessibilityLabel, "Tabella: Il raccolto per stagione")
+        XCTAssertEqual(head.accessibilityValue, "pagina 1 del file originale")
+        XCTAssertTrue(head.accessibilityTraits.contains(.header))
+        let row = reader.tableView(table, cellForRowAt: IndexPath(row: 1, section: 1))
+        XCTAssertEqual(row.accessibilityLabel, "Primavera, Grano")
+        XCTAssertEqual(row.accessibilityLanguage, "en", "la voce è quella del libro")
+        XCTAssertNil(row.accessibilityValue)
+        XCTAssertEqual(table.numberOfRows(inSection: 1), 3)
+        XCTAssertTrue(reader.accessibilityPerformEscape())
+        let done = expectation(description: "chiusa")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { done.fulfill() }
+        wait(for: [done], timeout: 5)
+        XCTAssertLessThanOrEqual(closed, 1)
+    }
+
+    /// Nella Consultazione Rapida la risorsa ha la stessa azione.
+    func test_quickConsult_offersToReadTheResource() {
+        let leaf = QuickConsultNode(role: "HEADING_1", depth: 1, title: "Capitolo primo", headingId: "n0",
+                                    firstPage: 0, lastPage: 0, children: [], contentIds: ["n1", "n2"])
+        let segs = isolatedFlow()
+        let placement = QuickVisualPlacement.build(segments: segs, tree: [leaf])
+        XCTAssertEqual(placement.placedCount, 3)
+        let tree = QuickConsultView(roots: [leaf], nodeText: ["n1": segs[1].text, "n2": segs[3].text], documentTitle: "Libro", visual: placement)
+        tree.expandForTesting(headingId: "n0")
+        let labels = tree.rowLabelsForTesting
+        XCTAssertTrue(labels.contains("Tabella: Il raccolto per stagione"), "\(labels)")
+        XCTAssertTrue(labels.contains("Grafico"), "\(labels)")
+    }
+
     // MARK: - Azioni
 
     func test_actions_extractAlways_skipOnlyWithText() {

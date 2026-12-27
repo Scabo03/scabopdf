@@ -107,6 +107,29 @@ final class VisualResourceIsolationTests: XCTestCase {
         for s in segs where s.role == VISUAL_RESOURCE_ROLE { XCTAssertEqual(s.text, "Risorsa visiva") }
     }
 
+    /// Il marchio dell'editore con sotto la sua riga, che ricorre in fondo a ogni pagina: è arredo, il flusso non lo legge, e una risorsa lì
+    /// sarebbe un passo in più. Con una scritta sua, la figura è una risorsa.
+    func test_soloArredoDiPagina_nonÈUnaRisorsa() {
+        func pages(_ inside: [PdfTextLine]) -> PdfExtraction {
+            var out: [[PdfTextLine]] = []
+            for p in 0..<12 {
+                var lines: [PdfTextLine] = []
+                for k in 0..<20 {
+                    let t = 100 + Double(k) * 14
+                    lines.append(line("La riga \(k) della pagina \(p) parla dei campi della valle e del suo mulino.", l: 50, t: t, r: 550, b: t + 11))
+                }
+                lines.append(line("Edizioni della Valle", l: 60, t: 760, r: 200, b: 770, size: 8))
+                if p == 4 { lines += inside }
+                out.append(lines)
+            }
+            return extraction(out)
+        }
+        let mark = candidate("picture", page: 4, [50, 600, 300, 775])
+        XCTAssertEqual(doubt(mark, pages([])), .noText)
+        let own = isolatingSureVisualResources([mark], extraction: pages([line("Il mulino", l: 60, t: 640, r: 140, b: 652)]))
+        XCTAssertEqual(own.resources[0]?.content.rows.first, ["Il mulino"])
+    }
+
     func test_quasiSoloProsa_restaNelFlusso() {
         // Una tavola di legge a fronte: due colonne di capoversi lunghi, che il modello potrebbe dare per sicura.
         let words = "Il regolamento dei campi comuni stabilisce le regole della semina e del raccolto per tutti"
@@ -229,6 +252,14 @@ final class VisualResourceIsolationTests: XCTestCase {
         }
         XCTAssertEqual(word("table", 0.95, "", []), "Tabella")
         XCTAssertEqual(word("picture", 0.95, "", ["10", "20", "30 40", "2019"]), "Grafico", "i numeri degli assi")
+        XCTAssertEqual(word("picture", 0.95, "", ["2015 2016 2017 2018"]), "Grafico", "gli anni")
+        XCTAssertEqual(word("picture", 0.95, "", ["0,5%", "1,0%", "1,5%", "2,0%"]), "Grafico")
+        XCTAssertEqual(word("picture", 0.95, "", ["–10", "0", "10", "20"]), "Grafico")
+        XCTAssertEqual(word("picture", 0.95, "", ["0", "1", "2", "3"]), "Grafico", "una scala comincia da zero, una legenda no")
+        // Una carta e uno schema: i numeri della legenda, le consistenze, le quote. Contarli soltanto li faceva «Grafico».
+        XCTAssertEqual(word("picture", 0.95, "", ["1 mulino", "2 ponte", "3 chiusa", "4 forno", "5 pozzo", "6 aia"]), "Figura")
+        XCTAssertEqual(word("picture", 0.95, "", ["15.000", "11.500", "3.500", "3.600", "5.000"]), "Figura")
+        XCTAssertEqual(word("picture", 0.95, "", ["1.a", "2.a", "2/3", "3.", "4.", "(12)"]), "Figura")
         XCTAssertEqual(word("picture", 0.95, "Grafico 2 – Il raccolto", []), "Grafico", "lo dice la didascalia")
         XCTAssertEqual(word("picture", 0.95, "Figura 2 – Il raccolto", ["semina", "raccolto"]), "Figura")
         XCTAssertEqual(word("table", 0.7, "", []), "Risorsa visiva")

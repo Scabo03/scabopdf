@@ -65,10 +65,15 @@ public struct VisualRegionCandidate: Codable, Equatable, Sendable {
     /// toccano la regione, secondo la sonda grafica della pagina. `nil` = non misurato (la regola che lo usa
     /// allora non si applica).
     public var graphicsInside: Int?
+    /// Vero se `confidence` non è una misura del modello su questa pagina (le tabelle viste sulle scansioni lette dal Mac: lì il punteggio non
+    /// arriva, e la soglia è stata tarata sui PDF col testo). La regione si annuncia come sempre, ma il suo testo resta nel flusso: la
+    /// decisione 56 lo fa uscire solo quando l'app è sicura. `nil` = misurata.
+    public var confidenceUnmeasured: Bool?
 
     public init(pageIndex: Int, label: String, bbox: [Double], confidence: Double, captionBBox: [Double]? = nil,
                 pageWidth: Double, pageHeight: Double, previousTextBBox: [Double]? = nil, nextTextBBox: [Double]? = nil,
-                graphicsInside: Int? = nil) {
+                graphicsInside: Int? = nil, confidenceUnmeasured: Bool? = nil) {
+        self.confidenceUnmeasured = confidenceUnmeasured
         self.pageIndex = pageIndex; self.label = label; self.bbox = bbox; self.confidence = confidence
         self.captionBBox = captionBBox; self.pageWidth = pageWidth; self.pageHeight = pageHeight
         self.previousTextBBox = previousTextBBox; self.nextTextBBox = nextTextBBox; self.graphicsInside = graphicsInside

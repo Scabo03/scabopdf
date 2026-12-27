@@ -39,8 +39,8 @@ let VISUAL_LINE_MAX_OVERHANG = 20.0
 /// La didascalia esce dal flusso solo se l'annuncio la dice per intero e se sta a ridosso della risorsa.
 let VISUAL_CAPTION_MAX_CHARS = 400
 let VISUAL_CAPTION_MAX_DISTANCE = 60.0
-/// Quante scritte di sole cifre fanno di una figura un grafico (i valori e gli assi).
-let VISUAL_CHART_MIN_NUMBERS = 4
+/// Quanti valori a passo costante fanno la scala di un asse, e quindi di una figura un grafico (`hasAxisScale`).
+let VISUAL_AXIS_MIN_MARKS = 4
 
 /// Il testo di una risorsa uscita dal flusso: le righe stampate, dall'alto in basso; ogni riga coi suoi pezzi, da sinistra a destra. Le parole
 /// sono quelle del PDF, senza cambiarle.
@@ -145,7 +145,7 @@ public func isolatingSureVisualResources(_ candidates: [VisualRegionCandidate], 
         let c = candidates[ci]
         func doubt(_ d: VisualDoubt) { out.doubts[ci] = d }
         guard c.bbox.count == 4, c.label == "table" || c.label == "picture" else { doubt(.notVisual); continue }
-        guard c.confidence >= VISUAL_SURE_CONFIDENCE else { doubt(.lowConfidence); continue }
+        guard c.confidence >= VISUAL_SURE_CONFIDENCE, c.confidenceUnmeasured != true else { doubt(.lowConfidence); continue }
         let isTable = c.label == "table"
         if recurring.contains(ci) { doubt(.recurring); continue }
         let pageArea = c.pageWidth * c.pageHeight
@@ -177,6 +177,8 @@ public func isolatingSureVisualResources(_ candidates: [VisualRegionCandidate], 
         guard !own.isEmpty else { doubt(.noText); continue }
         if isTable, own.count >= 2, c.graphicsInside == 0 { doubt(.plainText); continue }
         if unread.contains(c.pageIndex) { doubt(.unreadPage); continue }
+        // Solo arredo di pagina (il marchio dell'editore con la sua riga ricorrente): l'app non lo legge, e una risorsa lì sarebbe un passo in più.
+        if own.allSatisfy({ unread.isFurniture(page: c.pageIndex, line: $0) }) { doubt(.noText); continue }
         let texts = own.map { summarizeLine(page.lines[$0]).text }
         let letters = texts.reduce(0) { $0 + $1.reduce(0) { $0 + ($1.isLetter ? 1 : 0) } }
         let prose = texts.reduce(0) { $0 + proseLetters($1) }
@@ -249,12 +251,21 @@ private final class UnreadPages {
 
     init(_ extraction: PdfExtraction) { self.extraction = extraction }
 
+    private func prepare() {
+        guard ready == nil else { return }
+        let furniture = detectFurniture(extraction)
+        ready = (estimateProfile(extraction), furniture, frontMatterRegionLimit(extraction.pageCount), detectApparatus(extraction, furniture))
+    }
+
+    /// Vero se la riga è arredo di pagina (testatine, piè di pagina, timbri): il flusso la salta.
+    func isFurniture(page: Int, line: Int) -> Bool {
+        prepare()
+        return ready?.furniture.contains("\(page):\(line)") ?? false
+    }
+
     func contains(_ pageIndex: Int) -> Bool {
         if let k = known[pageIndex] { return k }
-        if ready == nil {
-            let furniture = detectFurniture(extraction)
-            ready = (estimateProfile(extraction), furniture, frontMatterRegionLimit(extraction.pageCount), detectApparatus(extraction, furniture))
-        }
+        prepare()
         var unread = false
         if let r = ready, let page = extraction.pages.first(where: { $0.pageIndex == pageIndex }) {
             let items = pageItems(page, r.profile, r.furniture, r.limit, r.apparatus)
@@ -268,19 +279,60 @@ private final class UnreadPages {
 // MARK: - Come si annuncia
 
 /// La parola con cui la risorsa si annuncia: il suo tipo se il modello è sicuro, altrimenti la dizione generica. «Grafico» solo se lo dice la
-/// didascalia o se dentro ci sono abbastanza scritte di sole cifre; le altre figure (schemi, fotografie, grafici che sono soltanto
-/// un'immagine) sono «Figura».
+/// didascalia o se dentro c'è la scala di un asse (`hasAxisScale`); le altre figure (schemi, carte, fotografie, grafici che sono soltanto
+/// un'immagine) sono «Figura», che è vero di tutte.
 func visualResourceWord(_ c: VisualRegionCandidate, caption: String, lines: [String]) -> String {
     guard c.confidence >= VISUAL_SURE_CONFIDENCE else { return VISUAL_GENERIC_WORD }
     if c.label == "table" { return VisualResourceKind.table.word }
     if CHART_WORD_RE.firstMatch(in: caption, range: NSRange(caption.startIndex..<caption.endIndex, in: caption)) != nil { return VISUAL_CHART_WORD }
-    var numbers = 0
+    return hasAxisScale(lines) ? VISUAL_CHART_WORD : VisualResourceKind.figure.word
+}
+
+/// Vero se fra i numeri scritti c'è la scala di un asse: almeno `VISUAL_AXIS_MIN_MARKS` valori a passo costante (0, 10, 20, 30; 2015, 2016,
+/// 2017, 2018). I numeri di una legenda o di un elenco (da uno in su) e le cifre sparse su una carta o in uno schema non lo sono: contandole
+/// soltanto, una carta con le consistenze degli eserciti si annunciava «Grafico».
+func hasAxisScale(_ lines: [String]) -> Bool {
+    var values = Set<Int>()   // in millesimi, per confrontare senza errori di virgola
     for l in lines {
-        for token in l.split(whereSeparator: { $0.isWhitespace }) where token.contains(where: { $0.isNumber }) && !token.contains(where: { $0.isLetter }) {
-            numbers += 1
+        for token in l.split(whereSeparator: { $0.isWhitespace }) {
+            if let v = plainNumber(token) { values.insert(v) }
         }
     }
-    return numbers >= VISUAL_CHART_MIN_NUMBERS ? VISUAL_CHART_WORD : VisualResourceKind.figure.word
+    guard values.count >= VISUAL_AXIS_MIN_MARKS else { return false }
+    let legend = values.contains(1000) && values.contains(2000) && values.contains(3000)
+    let sorted = values.sorted()
+    for (i, a) in sorted.enumerated() {
+        for b in sorted[(i + 1)...] {
+            let step = b - a
+            guard (2..<VISUAL_AXIS_MIN_MARKS).allSatisfy({ values.contains(a + $0 * step) }) else { continue }
+            if (0..<VISUAL_AXIS_MIN_MARKS).contains(where: { a + $0 * step == 0 }) { return true }
+            if step == 1000 ? a >= 100_000 : !legend { return true }
+        }
+    }
+    return false
+}
+
+/// Il valore, in millesimi, di una scritta che è soltanto un numero, con la virgola o il punto, il segno, «%» o «€»; `nil` per ogni altra
+/// («3.» di un elenco, «(15.000)», una data). Tre cifre dopo un separatore sono migliaia.
+private func plainNumber(_ token: Substring) -> Int? {
+    var t = token
+    var negative = false
+    if let f = t.first, "-–−+".contains(f) { negative = f != "+"; t = t.dropFirst() }
+    if let f = t.first, "€$£".contains(f) { t = t.dropFirst() }
+    while let l = t.last, "%€".contains(l) { t = t.dropLast() }
+    guard !t.isEmpty, t.count <= 12, t.allSatisfy({ ($0.isASCII && $0.isNumber) || $0 == "." || $0 == "," }),
+          t.first!.isNumber, t.last!.isNumber else { return nil }
+    let parts = t.split(omittingEmptySubsequences: false) { $0 == "." || $0 == "," }.map(String.init)
+    guard parts.allSatisfy({ !$0.isEmpty }) else { return nil }
+    let value: Int?
+    if parts.count == 1 {
+        value = Int(parts[0]).map { $0 * 1000 }
+    } else if parts.dropFirst().allSatisfy({ $0.count == 3 }), parts[0] != "0" {
+        value = Int(parts.joined()).map { $0 * 1000 }
+    } else if parts.count == 2, parts[1].count <= 3 {
+        value = Int(parts[0] + parts[1] + String(repeating: "0", count: 3 - parts[1].count))
+    } else { value = nil }
+    return value.map { negative ? -$0 : $0 }
 }
 
 /// La dizione generica, quando il tipo non è sicuro.

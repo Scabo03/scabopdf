@@ -67,11 +67,45 @@ final class VisualResourceUITests: XCTestCase {
                       + extra.map { "• \($0.key) ×\($0.value)" }.sorted().joined(separator: "\n"))
     }
 
+    /// La tabella il cui testo sta dentro la risorsa (decisione 56): nel flusso c'è un elemento solo, e il paragrafo dopo viene subito
+    /// dopo. La finestra si apre dal menù dell'elemento (le azioni di VoiceOver da qui non si leggono: stanno nelle prove d'unità), dice
+    /// tipo, didascalia, pagina e righe, supera l'audit, e «Chiudi» riporta alla lettura.
+    func testVisualResourceInside_isOneElement_opensReadsAndCloses() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedVisualResourceInside"]
+        app.launch()
+        let book = app.cells.containing(NSPredicate(format: "label CONTAINS %@", "Libro con tabella")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 15), "il libro è nei Recenti")
+        book.tap()
+
+        let resource = element(app, "label == %@", "Tabella: Il raccolto per stagione")
+        XCTAssertTrue(resource.waitForExistence(timeout: 15), "la tabella è un elemento solo, annunciato col suo tipo")
+        XCTAssertTrue(element(app, "label == %@", "Il paragrafo che segue la tabella.").exists)
+        XCTAssertFalse(element(app, "label CONTAINS %@", "Primavera").exists, "le scritte della tabella non sono nel flusso")
+
+        resource.press(forDuration: 1.2)
+        let read = app.buttons["Leggi la tabella"].firstMatch
+        XCTAssertTrue(read.waitForExistence(timeout: 10), "il menù dell'elemento offre di leggere la tabella")
+        read.tap()
+        XCTAssertTrue(app.navigationBars["Tabella"].waitForExistence(timeout: 10), "si apre la finestra della tabella")
+        for row in ["Stagione, Raccolto", "Primavera, Grano", "Estate, Orzo"] {
+            XCTAssertTrue(element(app, "label == %@", row).waitForExistence(timeout: 5), row)
+        }
+        // Sull'iPad il foglio lascia vedere ai lati la lettura, che è fuori da VoiceOver: il rilievo di sistema numero 2 (`SystemAuditRule`).
+        let issues = auditIssues(app, accepting: SystemAuditRule(app: app, screen: "Tabella aperta"))
+        attach("Rilievi audit della tabella aperta", issues)
+        XCTAssertTrue(issues.isEmpty, issues.map { "• \($0.key) ×\($0.value)" }.sorted().joined(separator: "\n"))
+        app.buttons["Chiudi"].firstMatch.tap()
+        XCTAssertTrue(resource.waitForExistence(timeout: 10), "si torna alla lettura")
+        XCTAssertFalse(element(app, "label == %@", "Primavera, Grano").exists)
+    }
+
     /// I rilievi dell'audit sulla schermata, contati per (tipo, descrizione completa, etichetta dell'elemento).
-    private func auditIssues(_ app: XCUIApplication) -> [String: Int] {
+    private func auditIssues(_ app: XCUIApplication, accepting rule: SystemAuditRule? = nil) -> [String: Int] {
         var issues: [String: Int] = [:]
         do {
             try app.performAccessibilityAudit { issue in
+                if rule?.accept(issue) == true { return true }
                 let key = "[\(issue.auditType.rawValue)] \(issue.detailedDescription) — «\(issue.element?.label ?? "?")»"
                 issues[key, default: 0] += 1
                 return true  // raccolto qui: il confronto con la vista di controllo decide

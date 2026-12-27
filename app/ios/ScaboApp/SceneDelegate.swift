@@ -44,6 +44,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             || CommandLine.arguments.contains("-uiTestSeedReprocessKinds")
             || CommandLine.arguments.contains("-uiTestSeedDuplicateImport")
             || CommandLine.arguments.contains("-uiTestSeedVisualResource")
+            || CommandLine.arguments.contains("-uiTestSeedVisualResourceInside")
             || CommandLine.arguments.contains("-uiTestSeedVisualResourceControl")
             || CommandLine.arguments.contains("-uiTestSeedHomeOrder")
             || CommandLine.arguments.contains("-uiTestSeedKeyboardBooks")
