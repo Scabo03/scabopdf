@@ -1,6 +1,6 @@
 //
 //  VisualResourceExport.swift
-//  ScaboApp
+//  ScaboChain (fino al 28 dicembre 2026 nel bersaglio ScaboApp; condiviso con l'app Mac, logica invariata)
 //
 //  «ESTRAI COME IMMAGINE» (`LAYER2_PRODUCT_DECISIONS.md` § 7.9 e § 14.2, `docs/RISORSE_VISIVE.md`): il ritaglio della
 //  SOLA regione della risorsa visiva (mai la pagina intera) dal PDF d'archivio, a 300 punti per pollice (lato lungo
@@ -11,28 +11,27 @@
 
 import Foundation
 import PDFKit
-import ScaboChain
 import ScaboCore
 import ScaboPageStructure
 
 /// Fuori dal main actor per costruzione: il ritaglio si prepara su una coda di fondo.
-nonisolated enum VisualResourceExport {
+nonisolated public enum VisualResourceExport {
 
     /// Cartella temporanea dei ritagli: ogni ritaglio in una sottocartella sua, così due estrazioni ravvicinate non si
     /// tolgono il file a vicenda mentre un foglio di condivisione è ancora aperto.
-    static var directory: URL {
+    public static var directory: URL {
         FileManager.default.temporaryDirectory.appendingPathComponent("RisorseVisive", isDirectory: true)
     }
 
     /// I ritagli rimasti da più di tanto (un foglio chiuso senza completamento, un'interruzione) si tolgono al ritaglio dopo.
-    static let staleAfter: TimeInterval = 3600
+    public static let staleAfter: TimeInterval = 3600
 
     /// Il nome del file: tipo e pagina del file originale, mai testo del libro.
-    static func fileName(for payload: VisualResourcePayload) -> String {
+    public static func fileName(for payload: VisualResourcePayload) -> String {
         "\(payload.kind.word) pagina \(payload.pageIndex + 1).png"
     }
 
-    enum Failure: Error, Equatable {
+    public enum Failure: Error, Equatable, Sendable {
         case missingSource
         case unreadablePage
         case notCroppable
@@ -40,7 +39,7 @@ nonisolated enum VisualResourceExport {
         case writeFailed
 
         /// Spiegazione in prosa (§ 12.10), annunciata a VoiceOver.
-        var prose: String {
+        public var prose: String {
             switch self {
             case .missingSource: return "Il file originale di questo libro non è più sul dispositivo: l'immagine non si può ritagliare."
             case .unreadablePage: return "La pagina della risorsa non si legge nel file originale: l'immagine non si può ritagliare."
@@ -57,13 +56,13 @@ nonisolated enum VisualResourceExport {
     /// di prima, che il ritaglio di prima compensava: una lettura di prima, finché l'utente non la rielabora (o se torna alla lettura
     /// precedente), si ritaglia come prima, sempre nel punto giusto (giro «modulo e sommario», 2026-11-21). Una lettura preparata da
     /// questa stessa build è nello spazio nuovo, qualunque numero porti (le build di sviluppo hanno un numero fittizio).
-    static func regionSpace(processedAppBuild: String?, currentAppBuild: String? = SystemGeneration.appBuild) -> RegionCropper.RegionSpace {
+    public static func regionSpace(processedAppBuild: String?, currentAppBuild: String? = SystemGeneration.appBuild) -> RegionCropper.RegionSpace {
         savedByTheEarlierRender(processedAppBuild: processedAppBuild, currentAppBuild: currentAppBuild)
             ? .cropBoxOfTheEarlierRender : .displayedPage
     }
 
     /// Vero se i riquadri della lettura stanno nello spazio della resa di prima (vedi `regionSpace`).
-    static func savedByTheEarlierRender(processedAppBuild: String?, currentAppBuild: String? = SystemGeneration.appBuild) -> Bool {
+    public static func savedByTheEarlierRender(processedAppBuild: String?, currentAppBuild: String? = SystemGeneration.appBuild) -> Bool {
         if let p = processedAppBuild, p == currentAppBuild { return false }
         guard let p = processedAppBuild, let build = Int(p) else { return true }
         return build < ProcessingChain.displayedPageRegionsCure
@@ -71,7 +70,7 @@ nonisolated enum VisualResourceExport {
 
     /// Prepara il PNG del ritaglio (fuori dal thread principale). Ritorna l'URL del file temporaneo. `space`: lo spazio dei riquadri
     /// della lettura in uso (`regionSpace(processedAppBuild:)`).
-    static func makePNG(sourcePDF url: URL, payload: VisualResourcePayload,
+    public static func makePNG(sourcePDF url: URL, payload: VisualResourcePayload,
                         space: RegionCropper.RegionSpace = .displayedPage) -> Result<URL, Failure> {
         guard FileManager.default.fileExists(atPath: url.path) else { return .failure(.missingSource) }
         guard let doc = PDFDocument(url: url), let page = doc.page(at: payload.pageIndex) else { return .failure(.unreadablePage) }
@@ -94,14 +93,14 @@ nonisolated enum VisualResourceExport {
     }
 
     /// Toglie il ritaglio di una condivisione conclusa (la sua sottocartella).
-    static func cleanUp(_ file: URL) {
+    public static func cleanUp(_ file: URL) {
         let folder = file.deletingLastPathComponent()
         guard folder.deletingLastPathComponent().standardizedFileURL == directory.standardizedFileURL else { return }
         try? FileManager.default.removeItem(at: folder)
     }
 
     /// Toglie tutti i ritagli temporanei.
-    static func cleanUp() {
+    public static func cleanUp() {
         try? FileManager.default.removeItem(at: directory)
     }
 

@@ -24,7 +24,10 @@ public enum ReadingAssembly {
 
     /// Il formato della lettura in cache che l'app scrive (e che il pacchetto del Mac porta: § 12.12), e il più basso che
     /// sa ancora leggere. Fino al 2026-10-16 vivevano privati in `LibraryService`; la storia dei valori è lì.
-    public static let cacheFormatVersion = 6
+    /// 7 dal 28 dicembre 2026 (decisione 56): il testo delle risorse visive sicure sta dentro il loro elemento e non più nel flusso. Le letture
+    /// col formato 6 si leggono come prima; un'app che conosce solo il 6 non apre una lettura col 7, perché quel testo non lo saprebbe
+    /// mostrare e lo perderebbe in silenzio.
+    public static let cacheFormatVersion = 7
     public static let minReadableCacheFormatVersion = 6
 
     /// Vero se un volume di `pageCount` pagine si apre alleggerito.

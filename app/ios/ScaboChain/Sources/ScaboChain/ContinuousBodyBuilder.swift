@@ -50,10 +50,13 @@ import ScaboCore
 public struct VisualInput {
     public let candidates: [VisualRegionCandidate]
     public let extraction: PdfExtraction
+    /// Le risorse sicure, uscite dal flusso prima della classificazione (decisione 56); `nil` = nessuna.
+    public let isolation: VisualIsolation?
 
-    public init(candidates: [VisualRegionCandidate], extraction: PdfExtraction) {
+    public init(candidates: [VisualRegionCandidate], extraction: PdfExtraction, isolation: VisualIsolation? = nil) {
         self.candidates = candidates
         self.extraction = extraction
+        self.isolation = isolation
     }
 }
 
@@ -90,7 +93,8 @@ public enum ContinuousBodyBuilder {
 
     /// Come `bodyPaginatedContent`, con le RISORSE VISIVE: ultimo passo prima dell'impaginazione, la guardia di
     /// ScaboCore decide quali regioni del modello diventano risorse e ne inserisce l'elemento nel flusso (additivo:
-    /// il testo resta dov'era). `visual == nil` → identico a `bodyPaginatedContent`.
+    /// il testo resta dov'era; quello delle risorse sicure è già uscito, `VisualInput.isolation`). `visual == nil` → identico a
+    /// `bodyPaginatedContent`.
     ///
     /// `fractionLongNotes`: il frazionamento delle note lunghe (§ 10.6, `fractionLongNoteSegments`, il meccanismo degli
     /// atti AKN; decisioni di prodotto del 2026-08-10 e del 2026-10-16), applicato come negli atti AKN, nella porta
@@ -116,7 +120,7 @@ public enum ContinuousBodyBuilder {
         }
         var report: VisualResourcesReport?
         if let visual {
-            let out = insertingVisualResources(segments, candidates: visual.candidates, extraction: visual.extraction)
+            let out = insertingVisualResources(segments, candidates: visual.candidates, extraction: visual.extraction, isolation: visual.isolation)
             segments = out.segments
             report = out.report
         }

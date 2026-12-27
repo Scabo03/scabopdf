@@ -10,9 +10,11 @@
 //
 //  Il testo della LETTURA, cioè ciò che VoiceOver legge, non lo strato di testo del PDF: i segmenti del flusso di Lettura
 //  Continua (corpo, titoli, note e pezzi delle note frazionate, testi normativi), con le sillabazioni già ricomposte dalla
-//  catena. Restano fuori i ruoli di sola presentazione — `VISUAL_RESOURCE` (l'annuncio di una tabella o figura: il testo
-//  della regione resta comunque nel flusso, subito dopo) e `SECTION_DIVIDER` (contenitore sintetico degli atti AKN) — e ciò
-//  che l'app aggiunge a voce (intro acustici, rinfresco di memoria prima delle note differite: testo RIPETUTO).
+//  catena. Restano fuori i ruoli di sola presentazione — `VISUAL_RESOURCE` quando il testo della regione è rimasto nel flusso, subito
+//  dopo l'annuncio, e `SECTION_DIVIDER` (contenitore sintetico degli atti AKN) — e ciò che l'app aggiunge a voce (intro acustici,
+//  rinfresco di memoria prima delle note differite: testo RIPETUTO). Dal 28 dicembre 2026 (decisione 56) il testo di una risorsa sicura
+//  sta dentro il suo elemento: si cerca lì (`ContentSegment.searchableText`), in un flusso suo come le note, e il risultato porta
+//  all'elemento della risorsa.
 //
 //  Il testo si dispone in FLUSSI. Il flusso del CORPO: tutti i segmenti che non sono note, nell'ordine di lettura, uniti da
 //  uno spazio — una frase a cavallo di due blocchi dello stesso paragrafo, o di un salto di pagina ricucito, si trova; una
@@ -493,7 +495,7 @@ public final class BookSearchCorpus: @unchecked Sendable {
         numbered = NumberedHeadings(segments: segments)
         segmentCount = segments.count
         var buffer: [UInt8] = []
-        buffer.reserveCapacity(segments.reduce(0) { $0 + $1.text.utf8.count } + segments.count + 16)
+        buffer.reserveCapacity(segments.reduce(0) { $0 + $1.searchableText.utf8.count } + segments.count + 16)
         var start = [Int32](repeating: -1, count: segments.count)
         var length = [Int32](repeating: 0, count: segments.count)
         var isNote = [Bool](repeating: false, count: segments.count)
@@ -506,7 +508,7 @@ public final class BookSearchCorpus: @unchecked Sendable {
 
         func normalized(_ i: Int) -> [UInt8] {
             var sink = PlainSink()
-            SearchNormalizer.feed(segments[i].text, cache: &cache, sink: &sink)
+            SearchNormalizer.feed(segments[i].searchableText, cache: &cache, sink: &sink)
             return sink.bytes
         }
 
@@ -571,6 +573,18 @@ public final class BookSearchCorpus: @unchecked Sendable {
             noteHasText = true
         }
         if openNote { buffer.append(0) }
+
+        // 3. Un flusso per risorsa visiva il cui testo è uscito dal flusso (decisione 56).
+        for (i, s) in segments.enumerated() where s.visualResource?.content != nil {
+            let bytes = normalized(i)
+            guard !bytes.isEmpty else { continue }
+            start[i] = Int32(buffer.count)
+            length[i] = Int32(bytes.count)
+            oStarts.append(Int32(buffer.count))
+            oSegs.append(Int32(i))
+            buffer.append(contentsOf: bytes)
+            buffer.append(0)
+        }
 
         self.buffer = buffer
         self.segmentStart = start
@@ -803,7 +817,7 @@ public final class BookSearchCorpus: @unchecked Sendable {
     /// taglia), e l'intervallo dell'occorrenza dentro il contesto (per renderla visibile).
     public func snippet(for hit: BookSearchHit, segments: [ContentSegment], radius: Int = 60) -> (text: String, match: NSRange) {
         guard hit.segmentIndex < segments.count else { return ("", NSRange(location: 0, length: 0)) }
-        let startText = segments[hit.segmentIndex].text as NSString
+        let startText = segments[hit.segmentIndex].searchableText as NSString
         let startLen = Int(segmentLength[hit.segmentIndex])
         let inFirst = min(hit.length, startLen - hit.startInSegment)
         guard let first = Self.originalRange(ofNormalized: hit.startInSegment..<(hit.startInSegment + max(1, inFirst)),
@@ -993,6 +1007,14 @@ public enum BookSearchWording {
         var cut = String(collapsed.prefix(limit))
         if let space = cut.lastIndex(of: " ") { cut = String(cut[..<space]) }
         return cut + "…"
+    }
+
+    /// Dove sta un risultato dentro una risorsa visiva: «nella tabella» o «nelle scritte di una figura», poi la sua sezione. Per ogni altro
+    /// segmento la sezione com'è.
+    public static func place(of segment: ContentSegment, section: String?) -> String? {
+        guard let resource = segment.visualResource else { return section }
+        let place = resource.kind == .table ? "nella tabella" : "nelle scritte di una figura"
+        return [place, section ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     /// La frase parlata di una riga di risultato: il contesto, poi dove sta — nella nota, la sezione (o «nel titolo» se

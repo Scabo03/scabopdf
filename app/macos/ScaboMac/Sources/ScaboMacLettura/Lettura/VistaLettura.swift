@@ -308,7 +308,14 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
                 if case .goToCall = a { NotificationCenter.default.post(name: GuidaEventi.richiamo, object: self) }
             }
             return true
-        case .addBookmark, .editBookmark, .removeBookmark, .extractVisualResource, .elementTools:
+        case .readVisualResource, .extractVisualResource:
+            guard provaASecco || quandoSiApreUnaRisorsa != nil else { return false }
+            if !provaASecco {
+                diario.registra(i, "azione:\(Self.codiceDiario(a))")
+                quandoSiApreUnaRisorsa?(i, a)
+            }
+            return true
+        case .addBookmark, .editBookmark, .removeBookmark, .elementTools:
             // Non offerte nella prima tappa del Mac (le impostazioni le tolgono dal modulo): qui non arrivano.
             return false
         }
@@ -321,6 +328,7 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         case .goToNote: return "vai-alla-nota"
         case .skipVisualResource: return "salta-risorsa"
         case .addBookmark, .editBookmark, .removeBookmark: return "segnalibro"
+        case .readVisualResource: return "leggi-risorsa"
         case .extractVisualResource: return "estrai-immagine"
         case .elementTools: return "strumenti-elemento"
         }
@@ -503,6 +511,23 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         guard let f = fuoco else { return false }
         return azioni(f).contains { if case .skipVisualResource = $0 { return true } else { return false } }
     }
+    /// «Leggi la tabella» o «Leggi le scritte», se l'elemento in lettura la offre (decisione 56): l'azione porta il nome giusto per il menu.
+    public var letturaRisorsa: ReadingAction? {
+        guard let f = fuoco else { return nil }
+        return azioni(f).first { if case .readVisualResource = $0 { return true } else { return false } }
+    }
+    /// «Estrai come immagine», se l'elemento in lettura è una risorsa visiva.
+    public var estrazioneRisorsa: ReadingAction? {
+        guard let f = fuoco else { return nil }
+        return azioni(f).first { $0 == .extractVisualResource }
+    }
+    /// Esegue dal menu un'azione dell'elemento in lettura.
+    @discardableResult public func eseguiInLettura(_ a: ReadingAction?) -> Bool {
+        guard let a, let f = fuoco else { return false }
+        return esegui(a, da: f)
+    }
+    /// Apre la risorsa dell'elemento `i` o ne estrae l'immagine: lo fa la finestra, che ha la libreria.
+    public var quandoSiApreUnaRisorsa: ((Int, ReadingAction) -> Void)?
 
     // MARK: Geometria
 

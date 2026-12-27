@@ -171,7 +171,7 @@ final class BookSearchSession {
         }
         let headingIndex = corpus.headingIndex(for: hit)
         let isHeadingItself = headingIndex == hit.segmentIndex
-        let section = headingIndex.map { BookSearchWording.sectionTitle(segments[$0].text) }
+        let section = BookSearchWording.place(of: segments[hit.segmentIndex], section: headingIndex.map { BookSearchWording.sectionTitle(segments[$0].text) })
         let page = pageProvider?(segments[hit.segmentIndex].id)
         let announcement = result?.settings.announcement ?? .brief
         var label = BookSearchWording.exactRowLabel(snippet: sn.text, inNote: hit.isInNote, noteNumber: noteNumber,
@@ -206,7 +206,7 @@ final class BookSearchSession {
         let headingIndex = passage.isJump ? BookSearchCorpus.enclosingSection(of: entry.segmentIndex, segments: segments)
             : corpus.headingIndex(for: entry)
         let isHeadingItself = !passage.isJump && headingIndex == entry.segmentIndex
-        let section = headingIndex.map { BookSearchWording.sectionTitle(segments[$0].text) }
+        let section = BookSearchWording.place(of: segments[entry.segmentIndex], section: headingIndex.map { BookSearchWording.sectionTitle(segments[$0].text) })
         let page = pageProvider?(segments[entry.segmentIndex].id)
         // Decisione 36 (28 novembre 2026): con l'annuncio breve, il segnale solo sulla prima riga dei passi per parole.
         let isFirstWordPassage = !passage.isJump && r.passages.first(where: { !$0.isJump })?.segmentIndex == passage.segmentIndex

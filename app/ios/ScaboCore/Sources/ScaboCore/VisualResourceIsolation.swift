@@ -1,0 +1,295 @@
+//
+//  VisualResourceIsolation.swift
+//  ScaboCore
+//
+//  LE RISORSE VISIVE SICURE ESCONO DAL FLUSSO (LAYER2 § 12.16, decisione 56 del maintainer, 28 dicembre 2026; `docs/RISORSE_VISIVE.md` § 8).
+//
+//  Una tabella, una figura o un grafico è UN elemento solo nella lettura: lo swipe avanti porta al testo dopo. Le sue scritte si leggono
+//  entrando nella risorsa («Leggi la tabella», «Leggi le scritte»), non più nel flusso. La salvaguardia: il testo esce dal flusso solo
+//  quando l'app è SICURA che la regione sia una risorsa; nel dubbio resta dov'è, con l'annuncio in più di prima (`insertingVisualResources`).
+//
+//  PRIMA della classificazione, non dopo. Fino alla build 79 le scritte di una tabella passavano dalla catena come testo: le celle piccole
+//  diventavano note, le righe di testa titoli, e una tabella alla taglia del corpo un capoverso solo di migliaia di caratteri. Qui le righe
+//  della risorsa si segnano nell'estrazione (`PdfTextLine.insideVisualResource`), `pageItems` le salta, e il loro testo va, com'è stampato,
+//  dentro l'elemento. Profilo, arredo e apparato si calcolano sull'estrazione intera, quindi il resto del libro non si muove.
+//
+//  QUANDO È SICURA. La sicurezza che il modello d'impaginazione dà alla regione è almeno `VISUAL_SURE_CONFIDENCE`, la regione passa le
+//  guardie di geometria (le stesse di prima: pagina intera, arredo che ricorre, fregi, copertina, colonne di testo senza un disegno, righe
+//  che la attraversano), la pagina non è di quelle che l'app non legge (indici, colophon) e il contenuto non è quasi solo prosa. Misura
+//  del 28 dicembre 2026 sulle 237 pagine lette a occhio del banco di finanza: sopra 0,90 le regioni grandi sono 49 tabelle vere su 49 e 27
+//  figure vere su 27; le false (una bibliografia, un indice, un frontespizio) stanno sotto. La tavola di una legge con le modifiche in
+//  vista, che è testo vero disposto in due colonne, sta sotto 0,78.
+//
+
+import Foundation
+
+/// La sicurezza minima del modello perché il testo di una regione esca dal flusso, e perché la risorsa si annunci col suo tipo.
+public let VISUAL_SURE_CONFIDENCE = 0.90
+/// Una regione fatta quasi solo di prosa resta nel flusso: almeno tante lettere in righe di prosa (circa mezza pagina) e almeno questa quota
+/// delle lettere della regione. È la guardia della tavola di legge a fronte, che un giorno il modello potrebbe dare per sicura.
+let VISUAL_PROSE_MIN_LETTERS = 1_500
+let VISUAL_PROSE_MIN_SHARE = 0.70
+/// Una riga di prosa: almeno tante parole, tante lettere e al più tante cifre.
+let VISUAL_PROSE_LINE_WORDS = 6
+let VISUAL_PROSE_LINE_LETTERS = 40
+let VISUAL_PROSE_LINE_DIGITS = 6
+/// Una riga che esce dal riquadro di più di tanti punti, a destra o a sinistra, non è della risorsa: resta nel flusso (il titolo di una
+/// sezione stampato appena sopra un grafico).
+let VISUAL_LINE_MAX_OVERHANG = 20.0
+/// La didascalia esce dal flusso solo se l'annuncio la dice per intero e se sta a ridosso della risorsa.
+let VISUAL_CAPTION_MAX_CHARS = 400
+let VISUAL_CAPTION_MAX_DISTANCE = 60.0
+/// Quante scritte di sole cifre fanno di una figura un grafico (i valori e gli assi).
+let VISUAL_CHART_MIN_NUMBERS = 4
+
+/// Il testo di una risorsa uscita dal flusso: le righe stampate, dall'alto in basso; ogni riga coi suoi pezzi, da sinistra a destra. Le parole
+/// sono quelle del PDF, senza cambiarle.
+public struct VisualResourceContent: Codable, Equatable, Sendable {
+    public var rows: [[String]]
+    /// La didascalia uscita dal flusso con la risorsa (l'annuncio la dice intera); `nil` se è rimasta nel flusso o non c'è.
+    public var caption: String?
+    public init(rows: [[String]], caption: String? = nil) { self.rows = rows; self.caption = caption }
+
+    /// Tutto ciò che è uscito dal flusso, una riga stampata per riga: per la ricerca e per le reti.
+    public var plainText: String { ((caption.map { [$0] } ?? []) + rows.map { $0.joined(separator: " ") }).joined(separator: "\n") }
+}
+
+extension ContentSegment {
+    /// Il testo in cui la ricerca cerca: quello del segmento o, per una risorsa il cui testo è uscito dal flusso, quel testo (non la parola con
+    /// cui si annuncia: cercando «tabella» non si fermerebbe su ogni tabella). Un risultato lì porta all'elemento della risorsa.
+    public var searchableText: String { visualResource?.content?.plainText ?? text }
+}
+
+/// Perché una regione NON è sicura (per il referto e per le reti; nessun testo).
+public enum VisualDoubt: String, Codable, Sendable {
+    case notVisual, lowConfidence, recurring, wholePage, ornament, cover, overlap, plainText, crossedByText, noText, unreadPage, prose
+}
+
+/// Una risorsa sicura, con ciò che esce dal flusso.
+public struct IsolatedVisualResource: Equatable, Sendable {
+    public var content: VisualResourceContent
+    /// Il riquadro della didascalia, corretto dalla geometria (`captionBoxesBySide`); `nil` se non ce n'è una sua.
+    public var captionBox: [Double]?
+    /// Le righe della pagina (indici nell'estrazione) uscite dal flusso, didascalia compresa.
+    public var lineIndices: Set<Int>
+}
+
+/// L'esito: l'estrazione con le righe segnate, le risorse sicure per indice del candidato, e il perché delle altre.
+public struct VisualIsolation {
+    public var extraction: PdfExtraction
+    public var resources: [Int: IsolatedVisualResource]
+    public var doubts: [Int: VisualDoubt]
+}
+
+/// L'etichetta vale con maiuscole o minuscole («TABELLA A», «Fig. 2»); il suo numero o la sua lettera no, se no «Figure di campi» ne avrebbe una.
+private let CAPTION_LABEL_RE = try! NSRegularExpression(
+    pattern: "^\\s*(?i:(?:segue|cont\\.?|continua|annex|appendix|allegato|appendice)\\s+)?"
+        + "(?i:tabella|tab\\.?|table|tavola|tav\\.?|figura|fig\\.?|figure|grafico|graf\\.?|chart|graph|schema|scheme|diagramma|diagram"
+        + "|prospetto|box|riquadro|exhibit|panel|pannello)\\s*(?i:n\\.?\\s*)?(?:[A-Z]?[0-9]+|[IVXLC]+|[A-Z])(?:[.\\-\u{2013}][0-9A-Za-z]+)*"
+        + "\\s*(?:[.:\u{2013}\u{2014}\\-|)]|$|\\s*[\"\u{201C}\u{00AB}]?\\p{Lu}|\\s*\\()")
+private let CHART_WORD_RE = try! NSRegularExpression(
+    pattern: "^\\s*(?:grafico|graf\\.|chart|graph)\\b", options: [.caseInsensitive])
+
+/// Vero se il testo comincia come l'etichetta di una tabella o di una figura («Tabella 3 – …», «Chart B …», «Segue Tab. 8»).
+func opensWithResourceLabel(_ text: String) -> Bool {
+    CAPTION_LABEL_RE.firstMatch(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text)) != nil
+}
+
+/// Una riga di prosa (vedi `VISUAL_PROSE_LINE_WORDS`): le lettere che porta, o zero se non lo è.
+func proseLetters(_ text: String) -> Int {
+    var letters = 0, digits = 0, words = 0, run = 0
+    for ch in text {
+        if ch.isLetter { letters += 1; run += 1; if run == 2 { words += 1 } } else { run = 0; if ch.isNumber { digits += 1 } }
+    }
+    return words >= VISUAL_PROSE_LINE_WORDS && letters >= VISUAL_PROSE_LINE_LETTERS && digits <= VISUAL_PROSE_LINE_DIGITS ? letters : 0
+}
+
+/// Le righe stampate di una regione: i pezzi alla stessa altezza stanno insieme, da sinistra a destra. `boxes` in alto-sinistra.
+func printedRows(_ pieces: [(text: String, box: [Double])]) -> [[String]] {
+    let sorted = pieces.enumerated().sorted { a, b in
+        let ca = (a.element.box[1] + a.element.box[3]) / 2, cb = (b.element.box[1] + b.element.box[3]) / 2
+        return ca != cb ? ca < cb : a.offset < b.offset
+    }.map { $0.element }
+    var rows: [(top: Double, bottom: Double, pieces: [(text: String, box: [Double])])] = []
+    for p in sorted {
+        let top = p.box[1], bottom = p.box[3], center = (top + bottom) / 2
+        // Sta nella riga aperta se il suo centro cade nella fascia di quella riga e viceversa: una cella alta non si prende le righe sotto.
+        if let last = rows.last, center <= last.bottom, (last.top + last.bottom) / 2 >= top {
+            rows[rows.count - 1].pieces.append(p)
+        } else {
+            rows.append((top, bottom, [p]))
+        }
+    }
+    return rows.map { row in
+        row.pieces.enumerated().sorted { a, b in
+            a.element.box[0] != b.element.box[0] ? a.element.box[0] < b.element.box[0] : a.offset < b.offset
+        }.map { $0.element.text }
+    }
+}
+
+/// Decide quali regioni sono risorse SICURE e segna le loro righe nell'estrazione. Puro: stesso ingresso, stessa uscita; non guarda il
+/// flusso, perché gira prima che ci sia. Le regioni non sicure restano a `insertingVisualResources`, con le sue guardie di sempre.
+public func isolatingSureVisualResources(_ candidates: [VisualRegionCandidate], extraction: PdfExtraction) -> VisualIsolation {
+    var out = VisualIsolation(extraction: extraction, resources: [:], doubts: [:])
+    guard !candidates.isEmpty else { return out }
+    var arrayIndex: [Int: Int] = [:]
+    for (i, p) in extraction.pages.enumerated() { arrayIndex[p.pageIndex] = i }
+    let recurring = recurringCandidateIndices(candidates) { i in
+        arrayIndex[candidates[i].pageIndex].map { visualRegionLetters(candidates[i], extraction.pages[$0]) }
+    }
+    let unread = UnreadPages(extraction)
+    let captions = captionBoxesBySide(candidates)
+    var taken: [Int: [[Double]]] = [:]   // riquadri delle risorse sicure già accettate, per pagina
+
+    for ci in orderedCandidateIndices(candidates) {
+        let c = candidates[ci]
+        func doubt(_ d: VisualDoubt) { out.doubts[ci] = d }
+        guard c.bbox.count == 4, c.label == "table" || c.label == "picture" else { doubt(.notVisual); continue }
+        guard c.confidence >= VISUAL_SURE_CONFIDENCE else { doubt(.lowConfidence); continue }
+        let isTable = c.label == "table"
+        if recurring.contains(ci) { doubt(.recurring); continue }
+        let pageArea = c.pageWidth * c.pageHeight
+        guard pageArea > 0, area(c.bbox) < VISUAL_MAX_PAGE_FRACTION * pageArea else { doubt(.wholePage); continue }
+        if !isTable {
+            if area(c.bbox) < VISUAL_MIN_FIGURE_FRACTION * pageArea { doubt(.ornament); continue }
+            let n = extraction.pageCount
+            if n >= VISUAL_COVER_MIN_PAGES && (c.pageIndex == 0 || c.pageIndex >= n - 2) { doubt(.cover); continue }
+        }
+        if let prev = taken[c.pageIndex], prev.contains(where: { intersection($0, c.bbox) > 0.5 * min(area($0), area(c.bbox)) }) {
+            doubt(.overlap); continue
+        }
+        guard let pi = arrayIndex[c.pageIndex] else { doubt(.noText); continue }
+        let page = out.extraction.pages[pi]
+        let boxes = page.lines.map { topLeftBox($0.bbox, pageHeight: page.height) }
+        if !isTable, boxes.contains(where: { lineCrossesRegion($0, c.bbox) }) { doubt(.crossedByText); continue }
+
+        // Le righe della risorsa: il centro nel riquadro, senza sporgere oltre `VISUAL_LINE_MAX_OVERHANG`, con del testo che l'app legge
+        // (il testo invisibile resta invisibile) e non già prese da un'altra risorsa.
+        let lightOnDark = extraction.lightTextOnDarkDocument == true
+        var own: [Int] = []
+        for (i, line) in page.lines.enumerated()
+        where line.insideVisualResource != true && lineCenterInside(boxes[i], c.bbox)
+            && boxes[i][0] >= c.bbox[0] - VISUAL_LINE_MAX_OVERHANG && boxes[i][2] <= c.bbox[2] + VISUAL_LINE_MAX_OVERHANG {
+            let sm = summarizeLine(line)
+            if sm.text.isEmpty || isInvisibleLine(sm, lightTextOnDarkDocument: lightOnDark) { continue }
+            own.append(i)
+        }
+        guard !own.isEmpty else { doubt(.noText); continue }
+        if isTable, own.count >= 2, c.graphicsInside == 0 { doubt(.plainText); continue }
+        if unread.contains(c.pageIndex) { doubt(.unreadPage); continue }
+        let texts = own.map { summarizeLine(page.lines[$0]).text }
+        let letters = texts.reduce(0) { $0 + $1.reduce(0) { $0 + ($1.isLetter ? 1 : 0) } }
+        let prose = texts.reduce(0) { $0 + proseLetters($1) }
+        if prose >= VISUAL_PROSE_MIN_LETTERS, Double(prose) >= VISUAL_PROSE_MIN_SHARE * Double(letters) { doubt(.prose); continue }
+
+        var lines = Set(own)
+        let caption = captions[ci].flatMap { sureCaption(c, $0, page: page, boxes: boxes, excluding: lines, lightOnDark: lightOnDark) }
+        if let caption { lines.formUnion(caption.lines) }
+        out.resources[ci] = IsolatedVisualResource(
+            content: VisualResourceContent(rows: printedRows(zip(texts, own).map { (text: $0.0, box: boxes[$0.1]) }), caption: caption?.text),
+            captionBox: captions[ci], lineIndices: lines)
+        taken[c.pageIndex, default: []].append(c.bbox)
+        for i in lines { out.extraction.pages[pi].lines[i].insideVisualResource = true }
+    }
+    return out
+}
+
+/// Vero se la didascalia sta a ridosso della regione: sopra o sotto, nella stessa colonna.
+private func captionTouches(_ cap: [Double], _ region: [Double]) -> Bool {
+    min(cap[2], region[2]) - max(cap[0], region[0]) > 0
+        && max(region[1] - cap[3], cap[1] - region[3]) <= VISUAL_CAPTION_MAX_DISTANCE
+}
+
+/// La didascalia di ogni candidato, corretta dalla geometria. Il modello a volte lega la didascalia alla regione sbagliata della pagina (la
+/// seconda metà di una tabella, in cima all'altra colonna): una didascalia che non tocca la sua regione passa a quella che tocca, se ne è
+/// priva; se non tocca nessuna non è di nessuna.
+private func captionBoxesBySide(_ candidates: [VisualRegionCandidate]) -> [Int: [Double]] {
+    var out: [Int: [Double]] = [:]
+    var orphans: [(page: Int, box: [Double])] = []
+    for (i, c) in candidates.enumerated() where c.bbox.count == 4 {
+        guard let cap = c.captionBBox, cap.count == 4 else { continue }
+        if captionTouches(cap, c.bbox) { out[i] = cap } else { orphans.append((c.pageIndex, cap)) }
+    }
+    for o in orphans {
+        let near = candidates.indices.filter {
+            candidates[$0].pageIndex == o.page && candidates[$0].bbox.count == 4 && out[$0] == nil && captionTouches(o.box, candidates[$0].bbox)
+        }
+        if near.count == 1 { out[near[0]] = o.box }
+    }
+    return out
+}
+
+/// La didascalia che può uscire dal flusso con la sua risorsa: comincia con un'etichetta («Tabella 3») e l'annuncio la dice intera. Se no
+/// resta nel flusso, e l'annuncio la ripete come prima.
+private func sureCaption(
+    _ c: VisualRegionCandidate, _ cap: [Double], page: PdfPageExtraction, boxes: [[Double]], excluding own: Set<Int>, lightOnDark: Bool
+) -> (text: String, lines: Set<Int>)? {
+    var found: [Int] = []
+    var parts: [String] = []
+    for (i, line) in page.lines.enumerated() where !own.contains(i) && lineCenterInside(boxes[i], cap) {
+        let sm = summarizeLine(line)
+        if sm.text.isEmpty { continue }
+        // Una riga già di un'altra risorsa, invisibile o che sporge dal riquadro della didascalia: non è certo che sia sua.
+        guard line.insideVisualResource != true, !isInvisibleLine(sm, lightTextOnDarkDocument: lightOnDark),
+              boxes[i][0] >= cap[0] - VISUAL_LINE_MAX_OVERHANG, boxes[i][2] <= cap[2] + VISUAL_LINE_MAX_OVERHANG else { return nil }
+        found.append(i)
+        parts.append(sm.text)
+    }
+    let text = joinLines(parts)
+    guard !found.isEmpty, text.count <= VISUAL_CAPTION_MAX_CHARS, opensWithResourceLabel(text) else { return nil }
+    return (text, Set(found))
+}
+
+/// Le pagine che l'app non legge per scelta (indici, sommari, colophon): lì una regione non diventa una risorsa. Si calcolano una volta sola, e
+/// solo se una regione è arrivata fin lì.
+private final class UnreadPages {
+    private let extraction: PdfExtraction
+    private var ready: (profile: Profile, furniture: Set<String>, limit: Int, apparatus: [Int: SemanticCategory])?
+    private var known: [Int: Bool] = [:]
+
+    init(_ extraction: PdfExtraction) { self.extraction = extraction }
+
+    func contains(_ pageIndex: Int) -> Bool {
+        if let k = known[pageIndex] { return k }
+        if ready == nil {
+            let furniture = detectFurniture(extraction)
+            ready = (estimateProfile(extraction), furniture, frontMatterRegionLimit(extraction.pageCount), detectApparatus(extraction, furniture))
+        }
+        var unread = false
+        if let r = ready, let page = extraction.pages.first(where: { $0.pageIndex == pageIndex }) {
+            let items = pageItems(page, r.profile, r.furniture, r.limit, r.apparatus)
+            if items.count == 1, case .apparatus = items[0] { unread = true }
+        }
+        known[pageIndex] = unread
+        return unread
+    }
+}
+
+// MARK: - Come si annuncia
+
+/// La parola con cui la risorsa si annuncia: il suo tipo se il modello è sicuro, altrimenti la dizione generica. «Grafico» solo se lo dice la
+/// didascalia o se dentro ci sono abbastanza scritte di sole cifre; le altre figure (schemi, fotografie, grafici che sono soltanto
+/// un'immagine) sono «Figura».
+func visualResourceWord(_ c: VisualRegionCandidate, caption: String, lines: [String]) -> String {
+    guard c.confidence >= VISUAL_SURE_CONFIDENCE else { return VISUAL_GENERIC_WORD }
+    if c.label == "table" { return VisualResourceKind.table.word }
+    if CHART_WORD_RE.firstMatch(in: caption, range: NSRange(caption.startIndex..<caption.endIndex, in: caption)) != nil { return VISUAL_CHART_WORD }
+    var numbers = 0
+    for l in lines {
+        for token in l.split(whereSeparator: { $0.isWhitespace }) where token.contains(where: { $0.isNumber }) && !token.contains(where: { $0.isLetter }) {
+            numbers += 1
+        }
+    }
+    return numbers >= VISUAL_CHART_MIN_NUMBERS ? VISUAL_CHART_WORD : VisualResourceKind.figure.word
+}
+
+/// La dizione generica, quando il tipo non è sicuro.
+let VISUAL_GENERIC_WORD = "Risorsa visiva"
+let VISUAL_CHART_WORD = "Grafico"
+
+/// Il testo dell'elemento: «Tabella: <didascalia>». Se la didascalia comincia già con la stessa parola la parola non si ripete («Tabella 3. …»).
+func visualResourceText(word: String, caption: String) -> String {
+    if caption.isEmpty { return word }
+    if caption.lowercased().hasPrefix(word.lowercased()) { return caption }
+    return "\(word): \(caption)"
+}

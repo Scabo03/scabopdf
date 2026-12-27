@@ -76,18 +76,23 @@ public struct VisualRegionCandidate: Codable, Equatable, Sendable {
 }
 
 /// Ciò che il segmento di una risorsa visiva porta con sé (in cache, campo additivo): quanto basta per il
-/// ritaglio e per «Salta la risorsa». Nessun testo.
+/// ritaglio, per «Salta la risorsa» e, dalla cura 80, il testo della risorsa quando è uscito dal flusso.
 public struct VisualResourcePayload: Codable, Equatable, Sendable {
     public var kind: VisualResourceKind
     /// Pagina (0-based) e riquadro `[l, t, r, b]` (punti, alto-sinistra) da ritagliare, nello spazio della lettura che lo porta
     /// (la pagina come si mostra dalla cura 67; vedi `RegionCropper.RegionSpace`).
     public var pageIndex: Int
     public var bbox: [Double]
-    /// Quanti elementi, subito dopo questo, portano il testo della regione (0 per una figura senza testo).
+    /// Quanti elementi, subito dopo questo, portano il testo della regione (0 per una figura senza testo, e per una risorsa sicura, il cui
+    /// testo sta in `content`).
     public var containedElements: Int
+    /// Il testo della risorsa, uscito dal flusso perché l'app è sicura che sia una risorsa (decisione 56, `VisualResourceIsolation.swift`): si
+    /// legge entrando nella risorsa. `nil` se la risorsa non ha testo o se il suo testo è rimasto nel flusso, e nelle letture di prima.
+    public var content: VisualResourceContent?
 
-    public init(kind: VisualResourceKind, pageIndex: Int, bbox: [Double], containedElements: Int) {
+    public init(kind: VisualResourceKind, pageIndex: Int, bbox: [Double], containedElements: Int, content: VisualResourceContent? = nil) {
         self.kind = kind; self.pageIndex = pageIndex; self.bbox = bbox; self.containedElements = containedElements
+        self.content = content
     }
 }
 
@@ -133,6 +138,9 @@ public struct VisualResourceDecision: Codable, Equatable, Sendable {
     public var containedElements: Int
     /// Ruoli dei segmenti che portano il testo della regione (solo diagnostica).
     public var coveredRoles: [String: Int]
+    /// Vero se il testo della risorsa è uscito dal flusso (risorsa sicura); se no, perché non lo è (`VisualResourceIsolation.swift`).
+    public var isolated: Bool?
+    public var doubt: VisualDoubt?
 }
 
 /// Il riepilogo di un documento.
@@ -229,7 +237,17 @@ func lineCenterInside(_ line: [Double], _ region: [Double], tolerance: Double = 
     return cx >= region[0] - tolerance && cx <= region[2] + tolerance && cy >= region[1] - tolerance && cy <= region[3] + tolerance
 }
 
-private func area(_ b: [Double]) -> Double { max(0, b[2] - b[0]) * max(0, b[3] - b[1]) }
+func area(_ b: [Double]) -> Double { max(0, b[2] - b[0]) * max(0, b[3] - b[1]) }
+
+/// Gli indici dei candidati, ordinati per il giudizio: pagina, alto, sinistra. Un candidato malformato (riquadro senza quattro valori)
+/// non fa cadere l'ordinamento: la guardia lo scarta subito dopo.
+func orderedCandidateIndices(_ candidates: [VisualRegionCandidate]) -> [Int] {
+    func topLeft(_ c: VisualRegionCandidate) -> (Double, Double) { c.bbox.count == 4 ? (c.bbox[1], c.bbox[0]) : (0, 0) }
+    return candidates.enumerated().sorted { a, b in
+        a.element.pageIndex != b.element.pageIndex ? a.element.pageIndex < b.element.pageIndex
+            : (topLeft(a.element).0, topLeft(a.element).1, a.offset) < (topLeft(b.element).0, topLeft(b.element).1, b.offset)
+    }.map { $0.offset }
+}
 
 /// Vero se una riga di testo ATTRAVERSA la regione: le si sovrappone per almeno metà della propria altezza e
 /// per almeno un terzo della larghezza della regione, ed esce dal suo riquadro di oltre 10 punti a destra o a
@@ -300,7 +318,7 @@ func visualRegionLetters(_ c: VisualRegionCandidate, _ page: PdfPageExtraction) 
     }
     return out
 }
-private func intersection(_ a: [Double], _ b: [Double]) -> Double {
+func intersection(_ a: [Double], _ b: [Double]) -> Double {
     let w = min(a[2], b[2]) - max(a[0], b[0]), h = min(a[3], b[3]) - max(a[1], b[1])
     return w > 0 && h > 0 ? w * h : 0
 }
@@ -471,12 +489,18 @@ final class FlowIndex {
 /// Valuta le regioni proposte dal modello e inserisce nel flusso un elemento per ciascuna risorsa accettata.
 /// `segments` è il flusso finale (granularizzato) della Lettura Continua o della Dottrina Inline; `extraction`
 /// è l'estrazione da cui è nato. Puro: stesso ingresso, stessa uscita.
+///
+/// `isolation`: le risorse sicure (`isolatingSureVisualResources`), le cui righe la classificazione ha già saltato. Per loro non c'è altro da
+/// giudicare: l'elemento porta il loro testo e si colloca fra le righe che gli stanno sopra e sotto sulla pagina. Le altre regioni passano
+/// dalle guardie di sempre e restano additive. `nil` (le prove e le reti di prima) = nessuna risorsa sicura.
 public func insertingVisualResources(
     _ segments: [ContentSegment],
     candidates: [VisualRegionCandidate],
-    extraction: PdfExtraction
+    extraction: PdfExtraction,
+    isolation: VisualIsolation? = nil
 ) -> (segments: [ContentSegment], report: VisualResourcesReport) {
-    guard !candidates.isEmpty, !segments.isEmpty else { return (segments, VisualResourcesReport()) }
+    let sure = isolation?.resources ?? [:]
+    guard !candidates.isEmpty, !segments.isEmpty || !sure.isEmpty else { return (segments, VisualResourcesReport()) }
     // La taglia del corpo serve solo alla guardia-marcatore: si stima alla prima regione che ne ha bisogno.
     var bodySizeCache: Double?
     func bodySize() -> Double {
@@ -534,20 +558,115 @@ public func insertingVisualResources(
     var acceptedBoxes: [Int: [[Double]]] = [:]
     var perPageCount: [Int: Int] = [:]
 
+    /// La didascalia che il modello lega alla regione, com'è stampata (al più 400 caratteri).
+    func captionText(_ cap: [Double]?, _ page: PdfPageExtraction?) -> String {
+        guard let cap, cap.count == 4 else { return "" }
+        let H = page?.height ?? 0
+        let caption = (page?.lines ?? []).filter { lineCenterInside(topLeftBox($0.bbox, pageHeight: H), cap) }
+            .map { summarizeLine($0).text }.joined(separator: " ")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return caption.count > 400 ? String(caption.prefix(400)) + "…" : caption
+    }
+
+    /// Mette in fila l'elemento della risorsa al posto `at` del flusso.
+    func append(_ c: VisualRegionCandidate, at: Int, kind: VisualResourceKind, text: String, contained: Int, content: VisualResourceContent?) {
+        let k = perPageCount[c.pageIndex, default: 0]
+        perPageCount[c.pageIndex] = k + 1
+        // La pagina dell'elemento NEL FLUSSO: quella della regione, ma chiusa fra le pagine dei segmenti vicini, così le
+        // pagine restano monotone (un elemento inserito prima di un segmento fuso che comincia pagine prima non riporta
+        // indietro l'indicatore né gli stacchi; rilievo della revisione indipendente). La pagina vera della regione resta
+        // nel payload (ritaglio, valore annunciato).
+        var flowPage = c.pageIndex + 1
+        if at < segments.count, let next = segments[at].sourcePage { flowPage = min(flowPage, next) }
+        if at > 0, let prev = segments[at - 1].sourcePage { flowPage = max(flowPage, prev) }
+        // Dalla decisione 56 l'elemento dice da sé che cos'è («Tabella», «Grafico», «Figura», o la dizione generica «Risorsa visiva»): nessuna
+        // introduzione davanti.
+        let segment = ContentSegment(
+            id: "vr_p\(c.pageIndex)_\(k)", role: VISUAL_RESOURCE_ROLE, text: text, lengthCategory: "",
+            acousticIntro: "", memoryRefresh: "", sourcePage: flowPage,
+            visualResource: VisualResourcePayload(kind: kind, pageIndex: c.pageIndex, bbox: c.bbox, containedElements: contained, content: content))
+        pending.append(Pending(at: at, order: pending.count, segment: segment))
+    }
+
     let recurring = recurringCandidateIndices(candidates) { i in
         pages[candidates[i].pageIndex].map { visualRegionLetters(candidates[i], $0) }
     }
-    // Ordine (pagina, alto, sinistra); un candidato malformato (riquadro senza quattro valori) non fa cadere l'ordinamento:
-    // la guardia lo scarta subito dopo.
-    func topLeft(_ c: VisualRegionCandidate) -> (Double, Double) { c.bbox.count == 4 ? (c.bbox[1], c.bbox[0]) : (0, 0) }
-    let ordered = candidates.enumerated().sorted { a, b in
-        a.element.pageIndex != b.element.pageIndex ? a.element.pageIndex < b.element.pageIndex
-            : (topLeft(a.element).0, topLeft(a.element).1, a.offset) < (topLeft(b.element).0, topLeft(b.element).1, b.offset)
+    // Le risorse sicure sono già accettate, tutte: una regione dubbia che si sovrappone a una di loro è un doppione, prima o dopo che venga.
+    for ci in sure.keys.sorted() { acceptedBoxes[candidates[ci].pageIndex, default: []].append(candidates[ci].bbox) }
+    // Il posto dell'ultima risorsa sicura, e la sua pagina: quelle delle pagine dopo non la scavalcano.
+    var lastSure: (page: Int, at: Int)?
+    // Per pagina, i posti in fila delle risorse sicure e il loro candidato: i candidati arrivano nell'ordine di lettura del modello.
+    var sureSlots: [Int: [(pending: Int, candidate: Int)]] = [:]
+
+    /// Il posto di una risorsa sicura. La riga leggibile più vicina SOPRA la regione nella stessa colonna, e quella più vicina SOTTO: la risorsa
+    /// segue il segmento della prima, con le note che gli stanno attaccate, e precede quello della seconda. Se la riga di sotto sta in un
+    /// segmento cominciato prima (un capoverso che la risorsa interrompe) la risorsa viene dopo quel segmento: nessuna frase si spezza.
+    /// In una pagina a due colonne la risorsa in cima alla colonna destra viene dopo l'ultima riga della sinistra.
+    func placeOfSure(_ ci: Int) -> Int {
+        let c = candidates[ci], page1 = c.pageIndex + 1
+        guard let page = pages[c.pageIndex] else { return flow.firstSegment(onOrAfter: page1, count: segments.count) ?? segments.count }
+        var above: (distance: Double, segment: Int, left: Double, y: Double)?, below: (distance: Double, segment: Int)?
+        var leftColumn: (y: Double, segment: Int)?   // l'ultima riga leggibile della colonna a sinistra della regione
+        for (k, line) in page.lines.enumerated() where line.insideVisualResource != true {
+            let b = topLeftBox(line.bbox, pageHeight: page.height), y = (b[1] + b[3]) / 2
+            func segment() -> Int? {
+                segmentFor(pageIndex: c.pageIndex, lineIndex: k, text: summarizeLine(line).text)
+                    .flatMap { VISUAL_NOTE_ROLES.contains(segments[$0].role) ? nil : $0 }
+            }
+            if b[2] <= c.bbox[0] + 2 {
+                if y > leftColumn?.y ?? 0, let s = segment() { leftColumn = (y, s) }
+                continue
+            }
+            guard min(b[2], c.bbox[2]) - max(b[0], c.bbox[0]) > 0 else { continue }
+            let up = c.bbox[1] - y, down = y - c.bbox[3]
+            guard up >= 0 || down >= 0 else { continue }
+            if up >= 0, let a = above, a.distance <= up { continue }
+            if down >= 0, let a = below, a.distance <= down { continue }
+            guard let s = segment() else { continue }
+            if up >= 0 { above = (up, s, b[0], y) } else { below = (down, s) }
+        }
+        // Le note che seguono il segmento gli stanno attaccate (la nota breve si legge dopo la sua frase); quelle delle pagine dopo no.
+        func afterNotes(_ i: Int, before limit: Int) -> Int {
+            var k = i + 1
+            while k < limit, VISUAL_NOTE_ROLES.contains(segments[k].role), (segments[k].sourcePage ?? page1) <= page1 { k += 1 }
+            return k
+        }
+        // Niente sopra di lei nella sua colonna (o soltanto una riga che attraversa le due colonne, sopra la colonna sinistra): si arriva da lì.
+        if let left = leftColumn, above.map({ $0.left < c.bbox[0] - VISUAL_LINE_MAX_OVERHANG && $0.y < left.y }) ?? true {
+            return afterNotes(left.segment, before: segments.count)
+        }
+        if let above {
+            let limit = below.map { $0.segment > above.segment ? $0.segment : segments.count } ?? segments.count
+            return afterNotes(above.segment, before: limit)
+        }
+        if let below {
+            let startsEarlier = (segments[below.segment].sourcePage ?? page1) < page1
+            return startsEarlier ? afterNotes(below.segment, before: segments.count) : below.segment
+        }
+        return flow.firstSegment(onOrAfter: page1, count: segments.count) ?? segments.count
     }
-    for (ci, c) in ordered {
+
+    for ci in orderedCandidateIndices(candidates) {
+        let c = candidates[ci]
         var d = VisualResourceDecision(candidate: c, outcome: .accepted, containedLines: 0, matchedLines: 0,
-                                       insertedAt: nil, containedElements: 0, coveredRoles: [:])
+                                       insertedAt: nil, containedElements: 0, coveredRoles: [:],
+                                       isolated: isolation == nil ? nil : sure[ci] != nil, doubt: isolation?.doubts[ci])
         func reject(_ o: VisualGuardOutcome) { d.outcome = o; decisions.append(d) }
+        if let resource = sure[ci] {
+            let kind: VisualResourceKind = c.label == "table" ? .table : .figure
+            var at = placeOfSure(ci)
+            if let last = lastSure, last.page < c.pageIndex { at = max(at, last.at) }
+            lastSure = (c.pageIndex, max(at, lastSure?.at ?? 0))
+            let page = pages[c.pageIndex]
+            // La didascalia rimasta nel flusso si ripete nell'annuncio, come sempre.
+            let caption = resource.content.caption ?? captionText(resource.captionBox, page)
+            let word = visualResourceWord(c, caption: caption, lines: resource.content.rows.flatMap { $0 })
+            d.containedLines = resource.lineIndices.count
+            sureSlots[c.pageIndex, default: []].append((pending.count, ci))
+            append(c, at: at, kind: kind, text: visualResourceText(word: word, caption: caption), contained: 0, content: resource.content)
+            decisions.append(d)
+            continue
+        }
         guard c.bbox.count == 4, c.label == "table" || c.label == "picture" else { reject(.notVisualLabel); continue }
         if recurring.contains(ci) { reject(.recurring); continue }
         let kind: VisualResourceKind = c.label == "table" ? .table : .figure
@@ -705,33 +824,19 @@ public func insertingVisualResources(
             else if let a = follow.max() { at = a + 1 }
             else { at = flow.firstSegment(onOrAfter: page1, count: segments.count) ?? segments.count }
         }
-        let k = perPageCount[c.pageIndex, default: 0]
-        perPageCount[c.pageIndex] = k + 1
         acceptedBoxes[c.pageIndex, default: []].append(c.bbox)
-        var caption = ""
-        if let cap = c.captionBBox, cap.count == 4 {
-            caption = (page?.lines ?? []).filter { lineCenterInside(topLeftBox($0.bbox, pageHeight: H), cap) }
-                .map { summarizeLine($0).text }.joined(separator: " ")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            if caption.count > 400 { caption = String(caption.prefix(400)) + "…" }
-        }
-        let text = caption.isEmpty ? kind.word : "\(kind.word): \(caption)"
-        // La pagina dell'elemento NEL FLUSSO: quella della regione, ma chiusa fra le pagine dei segmenti vicini, così le
-        // pagine restano monotone (un elemento inserito prima di un segmento fuso che comincia pagine prima non riporta
-        // indietro l'indicatore né gli stacchi; rilievo della revisione indipendente). La pagina vera della regione resta
-        // nel payload (ritaglio, valore annunciato).
-        var flowPage = page1
-        if let a = at, a < segments.count, let next = segments[a].sourcePage { flowPage = min(flowPage, next) }
-        if let a = at, a > 0, let prev = segments[a - 1].sourcePage { flowPage = max(flowPage, prev) }
-        let segment = ContentSegment(
-            id: "vr_p\(c.pageIndex)_\(k)", role: VISUAL_RESOURCE_ROLE, text: text, lengthCategory: "",
-            acousticIntro: acousticIntroFor(VISUAL_RESOURCE_ROLE, ""), memoryRefresh: "", sourcePage: flowPage,
-            visualResource: VisualResourcePayload(kind: kind, pageIndex: c.pageIndex, bbox: c.bbox, containedElements: contained))
-        pending.append(Pending(at: at!, order: pending.count, segment: segment))
+        let caption = captionText(c.captionBBox, page)
+        let word = visualResourceWord(c, caption: caption, lines: lines.map { summarizeLine($0).text })
+        append(c, at: at!, kind: kind, text: visualResourceText(word: word, caption: caption), contained: contained, content: nil)
         d.containedElements = contained
         decisions.append(d)
     }
     guard !pending.isEmpty else { return (segments, VisualResourcesReport(decisions: decisions)) }
+    // Due risorse sicure della stessa pagina nello stesso punto del flusso vanno nell'ordine di lettura del modello, non dall'alto in basso:
+    // la tabella che comincia in fondo alla colonna sinistra viene prima del suo seguito in cima alla destra.
+    for slots in sureSlots.values where slots.count > 1 {
+        for (slot, candidate) in zip(slots.map(\.pending), slots.sorted { $0.candidate < $1.candidate }) { pending[candidate.pending].order = slot }
+    }
     // Inserimento stabile: a parità di posizione, nell'ordine (pagina, alto) delle regioni.
     let sortedPending = pending.sorted { ($0.at, $0.order) < ($1.at, $1.order) }
     var out: [ContentSegment] = []

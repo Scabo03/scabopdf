@@ -93,7 +93,10 @@ private func segmentFor(_ node: NodeDict, _ text: String) -> ContentSegment {
     )
     // La nota che precede subito questa nell'ordine d'origine (per la ricucitura nel flusso), come il rinfresco: solo
     // per il testo proprio del nodo.
-    if text == (node.text ?? "") { segment.noteOriginPrevious = node.noteOriginPrevious }
+    if text == (node.text ?? "") {
+        segment.noteOriginPrevious = node.noteOriginPrevious
+        segment.followsVisualResource = node.followsVisualResource
+    }
     return segment
 }
 
@@ -279,15 +282,22 @@ public func buildBaseSegments(_ doc: ScabopdfDocument) -> [ContentSegment] {
             pushReversed(expand(node))
         }
     }
+    // Dopo una risorsa visiva uscita dal flusso (decisione 56): se il corpo di prima ha chiuso la frase, il blocco si chiude lì e la
+    // risorsa trova il suo posto fra i due; se la frase è aperta si ricuce, e la risorsa viene dopo.
+    for i in out.indices.dropFirst()
+    where out[i].followsVisualResource && out[i].role == SemanticCategory.BODY.rawValue
+        && out[i - 1].role == SemanticCategory.BODY.rawValue && !bodyRunOpens(out[i - 1].text) && !bodyContinues(out[i].text) {
+        out[i].opensParagraph = true
+    }
     // Documento MONOTIPOGRAFICO (dispense): un corpo che segue un corpo della STESSA pagina apre un
     // paragrafo dell'editor — sulla pagina il canale di MonoTitles.swift crea confini corpo|corpo solo agli
     // stacchi di paragrafo a frase chiusa. La granularità li rispetta (`opensParagraph`). Altrove no-op.
     // Lo stesso per i documenti con la cura mirata dei capoversi rientrati (TargetedRules.swift): lì i corpi consecutivi
-    // della stessa pagina nascono solo dai capoversi.
+    // della stessa pagina nascono solo dai capoversi. Dopo una risorsa uscita dal flusso il confine l'ha già deciso la frase (qui sopra).
     if doc.profile.editorial_family == MONOTYPOGRAPHIC_FAMILY || doc.profile.editorial_family == TARGETED_PARAGRAPHS_FAMILY {
         let bodyRole = SemanticCategory.BODY.rawValue
         for i in out.indices.dropFirst()
-        where out[i].role == bodyRole && out[i - 1].role == bodyRole
+        where out[i].role == bodyRole && out[i - 1].role == bodyRole && !out[i].followsVisualResource
             && out[i].sourcePage != nil && out[i].sourcePage == out[i - 1].sourcePage {
             out[i].opensParagraph = true
         }

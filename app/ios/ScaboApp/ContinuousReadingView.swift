@@ -74,10 +74,13 @@ protocol ReadingElementCoordinator: AnyObject {
     /// «Estrai come immagine» (§ 7.9): ritaglia la regione della risorsa visiva e la offre al foglio di
     /// condivisione di sistema (che comprende «Salva su File»). `sourceRect` è nella reading view (popover iPad).
     func extractVisualResource(_ payload: VisualResourcePayload, label: String, sourceRect: CGRect)
+    /// «Leggi la tabella» / «Leggi le scritte» (decisione 56 del § 12.16): apre la risorsa il cui testo è uscito dal flusso.
+    func readVisualResource(_ payload: VisualResourcePayload, segmentId: String, orderIndex: Int, label: String)
 }
 
 extension ReadingElementCoordinator {
     func extractVisualResource(_ payload: VisualResourcePayload, label: String, sourceRect: CGRect) {}
+    func readVisualResource(_ payload: VisualResourcePayload, segmentId: String, orderIndex: Int, label: String) {}
 }
 
 // MARK: - Marcatore di pagina originale (Opzione A): stacco visivo, MUTO per VoiceOver
@@ -957,8 +960,9 @@ final class ContinuousReadingView: UIView {
         return true
     }
 
-    /// Le azioni della RISORSA VISIVA per l'elemento di indice dato (§ 7.9, `docs/RISORSE_VISIVE.md`): «Estrai come
-    /// immagine» sempre; «Salta la risorsa» solo se la regione contiene testo, che resta comunque nel flusso subito dopo.
+    /// Le azioni della RISORSA VISIVA per l'elemento di indice dato (§ 7.9 e decisione 56, `docs/RISORSE_VISIVE.md`): «Leggi la
+    /// tabella» o «Leggi le scritte» se il suo testo è uscito dal flusso; «Estrai come immagine» sempre; «Salta la risorsa» solo se il
+    /// suo testo è rimasto nel flusso, subito dopo.
     func visualResourceActions(forIndex index: Int, sourceRect: CGRect) -> [UIAccessibilityCustomAction] {
         speech.visualResourceActions(forIndex: index).map {
             uiAction($0, index: index, segment: nil, coordinator: nil, bookmark: nil, sourceRect: sourceRect,
@@ -985,6 +989,13 @@ final class ContinuousReadingView: UIView {
         bookmark: Bookmark?, sourceRect: CGRect, toolsSourcePoint: CGPoint
     ) -> UIAccessibilityCustomAction {
         switch action {
+        case .readVisualResource:
+            let resource = index >= 0 && index < segments.count ? segments[index] : nil
+            return UIAccessibilityCustomAction(name: action.name) { [weak self] _ in
+                guard let self, let resource, let payload = resource.visualResource, let coordinator = self.elementCoordinator else { return false }
+                coordinator.readVisualResource(payload, segmentId: resource.id, orderIndex: index, label: resource.text)
+                return true
+            }
         case .extractVisualResource:
             let inRange = index >= 0 && index < segments.count
             let payload = inRange ? segments[index].visualResource : nil

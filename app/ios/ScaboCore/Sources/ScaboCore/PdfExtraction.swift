@@ -101,10 +101,15 @@ public struct PdfSpan: Codable, Equatable, Sendable {
 public struct PdfTextLine: Codable, Equatable, Sendable {
     public var spans: [PdfSpan]
     public var bbox: BBox
+    /// La riga sta DENTRO una risorsa visiva di cui l'app è sicura (LAYER2 § 12.16, decisione 56): si legge entrando nella risorsa, e la
+    /// classificazione la salta (`pageItems`). Lo scrive solo `isolatingSureVisualResources`, su una copia dell'estrazione, in memoria;
+    /// l'estrattore non lo scrive mai. `nil` ovunque altrove, e un `nil` non si scrive nel JSON: le estrazioni restano identiche al byte.
+    public var insideVisualResource: Bool?
 
-    public init(spans: [PdfSpan], bbox: BBox) {
+    public init(spans: [PdfSpan], bbox: BBox, insideVisualResource: Bool? = nil) {
         self.spans = spans
         self.bbox = bbox
+        self.insideVisualResource = insideVisualResource
     }
 }
 

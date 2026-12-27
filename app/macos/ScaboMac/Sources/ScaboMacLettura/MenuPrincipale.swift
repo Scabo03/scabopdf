@@ -38,8 +38,8 @@ public enum MenuPrincipale {
     static let frecciaSu = String(UnicodeScalar(NSUpArrowFunctionKey)!)
     static let cancella = String(UnicodeScalar(NSBackspaceCharacter)!)
 
-    /// Le voci del menu «Lettura» della tappa A, nell'ordine. Segnalibro (⌘B), ricerca (⌘F, ⌘G, ⇧⌘G), «Strumenti elemento»
-    /// (⌘E) ed «Estrai come immagine» arrivano con le loro tappe (DISEGNO § 9).
+    /// Le voci del menu «Lettura», nell'ordine. Segnalibro (⌘B), ricerca (⌘F, ⌘G, ⇧⌘G) e «Strumenti elemento» (⌘E) arrivano con le loro
+    /// tappe (DISEGNO § 9); «Leggi la tabella» ed «Estrai come immagine» dalla build 16 (decisione 56).
     public static let vociLettura: [Voce] = [
         Voce(titolo: Parole.vaiNotaRichiamo, tasto: "j", modificatori: [.command],
              selettore: #selector(FinestraLettura.saltaNotaRichiamo(_:))),
@@ -47,6 +47,8 @@ public enum MenuPrincipale {
              selettore: #selector(FinestraLettura.titoloSuccessivo(_:))),
         Voce(titolo: Parole.titoloPrecedente, tasto: frecciaSu, modificatori: [.command, .option],
              selettore: #selector(FinestraLettura.titoloPrecedente(_:))),
+        Voce(titolo: Parole.leggiRisorsa, tasto: "", modificatori: [], selettore: #selector(FinestraLettura.leggiRisorsa(_:))),
+        Voce(titolo: Parole.estraiRisorsa, tasto: "", modificatori: [], selettore: #selector(FinestraLettura.estraiRisorsa(_:))),
         Voce(titolo: Parole.saltaRisorsa, tasto: "", modificatori: [],
              selettore: #selector(FinestraLettura.saltaRisorsa(_:))),
     ]

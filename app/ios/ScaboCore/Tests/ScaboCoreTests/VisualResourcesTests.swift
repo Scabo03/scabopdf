@@ -57,7 +57,7 @@ final class VisualResourcesTests: XCTestCase {
         XCTAssertEqual(out.count, 4)
         XCTAssertEqual(out[1].role, VISUAL_RESOURCE_ROLE)
         XCTAssertEqual(out[1].text, "Tabella")
-        XCTAssertEqual(out[1].acousticIntro, "Risorsa visiva.")
+        XCTAssertEqual(out[1].acousticIntro, "", "dalla decisione 56 l'elemento dice da sé che cos'è, senza introduzione")
         XCTAssertEqual(out[1].sourcePage, 1)
         XCTAssertEqual(out[1].visualResource, VisualResourcePayload(kind: .table, pageIndex: 0, bbox: [55, 195, 545, 240], containedElements: 1))
         // Nessun testo perso, spostato o cambiato: tolto l'elemento nuovo il flusso è identico.

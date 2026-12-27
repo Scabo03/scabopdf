@@ -197,6 +197,10 @@ public struct NodeDict: Codable, Equatable, Sendable {
     /// La ricucitura nel flusso (`mergeNoteContinuations`) unisce due pezzi di nota solo se l'uno segue così l'altro.
     /// Campo INTERNO di Layer 2 come `memoryRefresh`: assente da `CodingKeys`, mai serializzato. `nil` altrove.
     public var noteOriginPrevious: String? = nil
+    /// Il nodo comincia subito dopo una risorsa visiva uscita dal flusso (decisione 56): se il corpo di prima ha chiuso la sua
+    /// frase, la granularità non ricuce i due blocchi (`buildBaseSegments`), e la risorsa sta in mezzo. Campo INTERNO di
+    /// Layer 2 come `memoryRefresh`: assente da `CodingKeys`, mai serializzato.
+    public var followsVisualResource: Bool = false
 
     public init(
         id: String,

@@ -139,6 +139,8 @@ public enum ReadingRotor: Hashable, Sendable {
 /// Un'azione disponibile su un elemento della lettura. Il NOME è ciò che VoiceOver pronuncia; il bersaglio, dove c'è, è
 /// l'indice dell'elemento in cui l'azione porta. I gestori vivono nella vista.
 public enum ReadingAction: Equatable, Sendable {
+    /// «Leggi la tabella» / «Leggi le scritte» (risorsa visiva il cui testo è uscito dal flusso, decisione 56 del § 12.16): apre la risorsa.
+    case readVisualResource(VisualResourceKind)
     /// «Estrai come immagine» (risorsa visiva, § 7.9).
     case extractVisualResource
     /// «Salta la risorsa»: porta all'elemento dopo il testo della risorsa.
@@ -162,13 +164,14 @@ public enum ReadingAction: Equatable, Sendable {
         switch self {
         case .skipVisualResource(let t), .goToCall(let t): return t
         case .goToNote(let t, _): return t
-        case .extractVisualResource, .addBookmark, .editBookmark, .removeBookmark, .elementTools: return nil
+        case .readVisualResource, .extractVisualResource, .addBookmark, .editBookmark, .removeBookmark, .elementTools: return nil
         }
     }
 
     /// Il nome pronunciato.
     public var name: String {
         switch self {
+        case .readVisualResource(let kind): return kind == .table ? "Leggi la tabella" : "Leggi le scritte"
         case .extractVisualResource: return "Estrai come immagine"
         case .skipVisualResource: return "Salta la risorsa"
         case .goToCall: return "Vai al testo del richiamo"
@@ -450,11 +453,13 @@ public struct ReadingSpeechModel: Sendable {
         return min(i, max(0, segments.count - 1))
     }
 
-    /// Le azioni della risorsa visiva (§ 7.9): «Estrai come immagine» sempre; «Salta la risorsa» solo se la regione
-    /// contiene testo, che resta comunque nel flusso subito dopo (saltarlo è una scelta, non un obbligo).
+    /// Le azioni della risorsa visiva (§ 7.9 e decisione 56 del § 12.16): «Leggi la tabella» (o «Leggi le scritte») se il suo testo è uscito
+    /// dal flusso; «Estrai come immagine» sempre; «Salta la risorsa» solo se il suo testo è rimasto nel flusso, subito dopo di lei.
     public func visualResourceActions(forIndex index: Int) -> [ReadingAction] {
         guard index >= 0, index < segments.count, let payload = segments[index].visualResource else { return [] }
-        var actions: [ReadingAction] = [.extractVisualResource]
+        var actions: [ReadingAction] = []
+        if let content = payload.content, !content.rows.isEmpty { actions.append(.readVisualResource(payload.kind)) }
+        actions.append(.extractVisualResource)
         if payload.containedElements > 0 { actions.append(.skipVisualResource(target: indexAfterVisualResource(at: index))) }
         return actions
     }

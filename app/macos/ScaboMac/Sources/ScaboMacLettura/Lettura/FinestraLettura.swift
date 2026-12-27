@@ -46,11 +46,11 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
     /// le parole dell'iPad; `nil` altrimenti.
     public let annuncioPosizione: String?
 
-    /// Le impostazioni del parlato per il Mac nella tappa A: niente «Strumenti elemento» né «Estrai come immagine» (tappe
-    /// successive), le note a voce secondo le preferenze, VoiceOver come lo dice il sistema.
+    /// Le impostazioni del parlato per il Mac: niente «Strumenti elemento» (una tappa successiva), le note a voce secondo le preferenze,
+    /// VoiceOver come lo dice il sistema. «Estrai come immagine» c'è dalla build 16 (decisione 56).
     public static func impostazioni(prefs: KeyValueStore, voiceOver: Bool) -> ReadingSpeechSettings {
         ReadingSpeechSettings(noteSpokenLabels: PreferenzeLettura.noteAVoce(prefs), voiceOverRunning: voiceOver,
-                              elementToolsAvailable: false, visualExtractionAvailable: false)
+                              elementToolsAvailable: false)
     }
 
     /// `preparazione`: il modello e l'indice già calcolati fuori dal filo principale (l'app); senza, si calcolano qui (i test).
@@ -98,6 +98,7 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
         // I segnali acustici al gancio del fuoco, sempre, come sull'iPad (dal 12 novembre 2026, decisione 13): con «Annuncia le
         // note a voce» il modulo non chiede il segnale della nota (resta quello della bibliografia, come sull'iPad).
         vista.suonatore = { segnali in SegnaliMac.shared.suona(segnali) }
+        vista.quandoSiApreUnaRisorsa = { [weak self] i, azione in self?.apriRisorsa(i, azione) }
         vista.impostaFuocoIniziale(doc.readingPosition)
         w.makeFirstResponder(vista)
         // La ripetizione dell'avviso di un salto parte solo con questa finestra in primo piano e l'app attiva (rilievo della
@@ -169,6 +170,34 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
     @objc public func titoloSuccessivo(_ sender: Any?) { notaComando("titolo-successivo", sender); vista.titolo(avanti: true) }
     @objc public func titoloPrecedente(_ sender: Any?) { notaComando("titolo-precedente", sender); vista.titolo(avanti: false) }
     @objc public func saltaRisorsa(_ sender: Any?) { notaComando("salta-risorsa", sender); vista.saltaRisorsa() }
+    @objc public func leggiRisorsa(_ sender: Any?) { notaComando("leggi-risorsa", sender); vista.eseguiInLettura(vista.letturaRisorsa) }
+    @objc public func estraiRisorsa(_ sender: Any?) { notaComando("estrai-immagine", sender); vista.eseguiInLettura(vista.estrazioneRisorsa) }
+
+    // MARK: Le risorse visive (decisione 56 del § 12.16)
+
+    /// Il foglio della risorsa aperta, tenuto finché è aperto.
+    public private(set) var foglioRisorsa: FoglioRisorsa?
+
+    /// «Leggi la tabella», «Leggi le scritte» o «Estrai come immagine» sull'elemento `i`; alla fine il cursore torna lì.
+    private func apriRisorsa(_ i: Int, _ azione: ReadingAction) {
+        guard let w = window, w.attachedSheet == nil, let risorsa = vista.segmento(i).visualResource else { return }
+        let ritorno: () -> Void = { [weak self] in
+            guard let self else { return }
+            self.foglioRisorsa = nil
+            self.window?.makeFirstResponder(self.vista)
+            self.vista.spostaFuoco(a: i)
+        }
+        switch azione {
+        case .readVisualResource:
+            let foglio = FoglioRisorsa(risorsa: risorsa, testo: vista.segmento(i).text, prefs: libreria.prefs)
+            foglioRisorsa = foglio
+            foglio.mostra(sopra: w, poi: ritorno)
+        case .extractVisualResource:
+            guard let doc = libreria.service.store.document(id: documentId) else { return }
+            EstrazioneRisorsa.estrai(risorsa, documento: doc, service: libreria.service, sopra: w, poi: ritorno)
+        default: break
+        }
+    }
 
     /// Il comando del menu «Lettura» nel diario delle prove: se è arrivato dalla scorciatoia (un tasto) o dalla voce del menu
     /// (VO+M, un clic). Il diario della T3 rifatta non sapeva dire se ⌘J e ⌥⌘↓ fossero arrivati all'app (giro «prove rifatte»).
@@ -190,6 +219,12 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
 
     public func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(saltaRisorsa(_:)) { return vista.risorsaInLettura }
+        if menuItem.action == #selector(leggiRisorsa(_:)) {
+            // Il nome è quello dell'azione sull'elemento: «Leggi la tabella» o «Leggi le scritte».
+            menuItem.title = vista.letturaRisorsa?.name ?? Parole.leggiRisorsa
+            return vista.letturaRisorsa != nil
+        }
+        if menuItem.action == #selector(estraiRisorsa(_:)) { return vista.estrazioneRisorsa != nil }
         return true
     }
 }

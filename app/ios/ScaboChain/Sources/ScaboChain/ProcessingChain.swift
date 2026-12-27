@@ -135,16 +135,20 @@ public struct ChainOptions {
     /// Solo reti: i candidati delle risorse visive già catturati (per esempio nel simulatore di una generazione) al
     /// posto del riconoscimento dal vivo. `nil` = riconoscimento dal vivo (se `detectVisualResources`).
     public var visualCandidatesOverride: [VisualRegionCandidate]?
+    /// Il testo delle risorse visive sicure esce dal flusso ed entra nella risorsa (decisione 56). Acceso per iPad e Mac; spento solo dalle
+    /// reti, che confrontano la lettura con e senza.
+    public var isolateSureResources: Bool
 
     public init(granularityTarget: Int = DEFAULT_GRANULARITY_TARGET, buildDoctrine: Bool = true,
                 detectVisualResources: Bool = true, fractionLongNotes: Bool = true, graft: ChainGraft? = nil,
-                visualCandidatesOverride: [VisualRegionCandidate]? = nil) {
+                visualCandidatesOverride: [VisualRegionCandidate]? = nil, isolateSureResources: Bool = true) {
         self.granularityTarget = granularityTarget
         self.buildDoctrine = buildDoctrine
         self.detectVisualResources = detectVisualResources
         self.fractionLongNotes = fractionLongNotes
         self.graft = graft
         self.visualCandidatesOverride = visualCandidatesOverride
+        self.isolateSureResources = isolateSureResources
     }
 }
 
@@ -336,6 +340,12 @@ public enum ProcessingChain {
         }
         if isCancelled() { return .cancelled }
 
+        // Le risorse SICURE escono dal flusso (decisione 56, ScaboCore `VisualResourceIsolation.swift`): le loro righe si segnano qui, prima
+        // della classificazione, che le salta; il loro testo sta dentro l'elemento della risorsa. Senza candidati non cambia niente.
+        let isolation = options.isolateSureResources && !visualCandidates.isEmpty
+            ? isolatingSureVisualResources(visualCandidates, extraction: extraction) : nil
+        if let isolation { extraction = isolation.extraction }
+
         // ── Fase 2: classificazione (per pagina) ─────────────────────────────────────────────────────────────────
         guard var rawDocument = buildDocumentFromPdf(
             extraction,
@@ -390,7 +400,8 @@ public enum ProcessingChain {
         var doctrineContent: PaginatedContent?
         let visualReport: VisualResourcesReport?
         do {
-            let visual = visualCandidates.isEmpty ? nil : VisualInput(candidates: visualCandidates, extraction: extraction)
+            let visual = visualCandidates.isEmpty ? nil
+                : VisualInput(candidates: visualCandidates, extraction: extraction, isolation: isolation)
             let (built, report) = try TargetedSentenceRules.with(targeted) {
                 try ContinuousBodyBuilder.bodyPaginatedContentWithVisual(
                     from: document, target: options.granularityTarget, visual: visual,
@@ -418,7 +429,8 @@ public enum ProcessingChain {
         // vuoto ingannerebbe l'utente. La frase dice che cosa è successo (giro «build 7 del Mac e 70 dell'iPad», 9 dicembre 2026):
         // la scansione solo se il PDF non ha testo; se il testo c'era ed è stato scartato tutto, quante righe e perché
         // (`EmptyReadingCause`, ScaboCore).
-        if pageCount > 0 && document.structure.isEmpty {
+        // Un documento fatto di sole tabelle ha la struttura vuota, ma le sue risorse si leggono (decisione 56).
+        if pageCount > 0 && document.structure.isEmpty && !content.pages.contains(where: { !$0.segments.isEmpty }) {
             return .failure(message: EmptyReadingCause.of(extraction).message)
         }
 

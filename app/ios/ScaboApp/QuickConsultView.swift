@@ -32,6 +32,8 @@ import ScaboCore
 struct QuickVisualItem {
     /// «Tabella» o «Figura», con la didascalia se c'è (il testo dell'elemento nel flusso).
     let label: String
+    /// Ciò che VoiceOver ne dice nel flusso (con l'introduzione, nelle letture di prima della cura 80).
+    let spoken: String
     let payload: VisualResourcePayload
 }
 
@@ -71,7 +73,7 @@ struct QuickVisualPlacement {
                 continue
             }
             guard let unit else { out.outside += 1; continue }
-            let item = QuickVisualItem(label: seg.text, payload: payload)
+            let item = QuickVisualItem(label: seg.text, spoken: ReadingSpeech.spokenText(for: seg), payload: payload)
             let next = segments[(i + 1)...].first { $0.visualResource == nil }.map { baseId($0.id) }
             if let next, owner[next] == unit, isLeaf[unit] == true {
                 out.before[next, default: []].append(item)
@@ -118,6 +120,8 @@ final class QuickConsultView: UIView {
     /// «Estrai come immagine» su una risorsa visiva: il controller ritaglia e offre il foglio di condivisione.
     /// Il riquadro è nel sistema di coordinate dell'albero (popover iPad).
     var onExtractVisual: ((QuickVisualItem, CGRect) -> Void)?
+    /// «Leggi la tabella» / «Leggi le scritte» (decisione 56): il controller apre la risorsa; `restore` riporta il cursore sulla riga.
+    var onReadVisual: ((QuickVisualItem, _ restore: @escaping () -> Void) -> Void)?
     /// Dove mostrare le risorse visive (prima di un contenuto, o nell'unità).
     private let visual: QuickVisualPlacement
 
@@ -297,7 +301,7 @@ final class QuickConsultView: UIView {
             switch row.kind {
             case let .heading(node, _, _): return headingLabel(node)
             case let .content(text): return text
-            case let .visual(item): return "Risorsa visiva. \(item.label)"
+            case let .visual(item): return item.spoken
             }
         }
     }
@@ -374,23 +378,30 @@ extension QuickConsultView: UITableViewDataSource, UITableViewDelegate {
             cell.accessibilityValue = nil
             cell.accessibilityHint = nil
         case let .visual(item):
-            // Come nel flusso: annunciata come risorsa visiva, con l'estrazione come azione (§ 7.9). Il testo che la
-            // regione contiene segue nella riga di contenuto, invariato.
-            config.text = "Risorsa visiva. \(item.label)"
+            // Come nel flusso: annunciata col suo tipo, con le stesse azioni (§ 7.9, decisione 56). Il testo rimasto nel flusso segue nella
+            // riga di contenuto, invariato; quello uscito dal flusso si legge aprendo la risorsa.
+            config.text = item.spoken
             config.image = UIImage(systemName: item.payload.kind == .table ? "tablecells" : "photo")
             config.textProperties.font = UIFont.preferredFont(forTextStyle: .body)
             cell.contentConfiguration = config
-            cell.accessibilityLabel = "Risorsa visiva. \(item.label)"
+            cell.accessibilityLabel = item.spoken
             cell.accessibilityTraits = .staticText
-            cell.accessibilityValue = "pagina \(item.payload.pageIndex + 1) del file originale"
+            cell.accessibilityValue = VisualResourceReading.page(of: item.payload)
             cell.accessibilityHint = nil
-            cell.accessibilityCustomActions = [
-                UIAccessibilityCustomAction(name: "Estrai come immagine") { [weak self, weak cell] _ in
+            var actions = [
+                UIAccessibilityCustomAction(name: ReadingAction.extractVisualResource.name) { [weak self, weak cell] _ in
                     guard let self, let cell else { return false }
                     self.onExtractVisual?(item, cell.convert(cell.bounds, to: self))
                     return self.onExtractVisual != nil
                 },
             ]
+            if let content = item.payload.content, !content.rows.isEmpty {
+                let number = indexPath.row
+                actions.insert(UIAccessibilityCustomAction(name: ReadingAction.readVisualResource(item.payload.kind).name) { [weak self] _ in
+                    self?.readVisual(item, row: number) ?? false
+                }, at: 0)
+            }
+            cell.accessibilityCustomActions = actions
             return cell
         }
         cell.accessibilityCustomActions = nil
@@ -398,15 +409,25 @@ extension QuickConsultView: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        // Tocco su una risorsa visiva: per chi non usa VoiceOver, la stessa estrazione dell'azione. Con VoiceOver la riga
-        // è testo (il doppio tocco non apre nulla di inatteso): l'estrazione è l'azione dichiarata «Estrai come immagine».
+        // Tocco su una risorsa visiva: per chi non usa VoiceOver, si apre la risorsa se ha un testo suo, altrimenti la stessa estrazione
+        // dell'azione. Con VoiceOver la riga è testo (il doppio tocco non apre nulla di inatteso): le azioni sono quelle dichiarate.
         if indexPath.row < rows.count, case let .visual(item) = rows[indexPath.row].kind {
             if !UIAccessibility.isVoiceOverRunning, let cell = tableView.cellForRow(at: indexPath) {
-                onExtractVisual?(item, cell.convert(cell.bounds, to: self))
+                if item.payload.content?.rows.isEmpty == false { _ = readVisual(item, row: indexPath.row) }
+                else { onExtractVisual?(item, cell.convert(cell.bounds, to: self)) }
             }
             return
         }
         toggle(at: indexPath.row)
+    }
+
+    /// Apre la risorsa della riga data; alla chiusura il cursore torna lì.
+    private func readVisual(_ item: QuickVisualItem, row: Int) -> Bool {
+        guard let onReadVisual else { return false }
+        onReadVisual(item) { [weak self] in
+            if let element = self?.rowElement(row) { UIAccessibility.post(notification: .screenChanged, argument: element) }
+        }
+        return true
     }
 
     /// Font del titolo per profondità: livelli alti più grandi (gerarchia visiva + Dynamic Type).

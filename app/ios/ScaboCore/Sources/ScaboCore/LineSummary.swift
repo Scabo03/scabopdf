@@ -51,6 +51,9 @@ public struct LineSummary: Equatable, Sendable {
     public var width: Double
     public var height: Double
     public var spans: [PdfSpan]
+    /// La riga viene subito dopo una risorsa visiva uscita dal flusso (`PdfTextLine.insideVisualResource`): lì il capoverso si
+    /// divide in due nodi, così l'elemento della risorsa trova il suo posto. Lo scrive solo `pageItems`; falso ovunque altrove.
+    public var followsVisualResource: Bool = false
 
     public init(
         text: String, fontSize: Double, bold: Bool, italic: Bool, color: String,

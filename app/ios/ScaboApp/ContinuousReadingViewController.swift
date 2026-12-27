@@ -712,6 +712,11 @@ final class ContinuousReadingViewController: UIViewController {
             guard let self, let tree else { return }
             self.extractVisualResource(item.payload, sourceView: tree, sourceRect: rect)
         }
+        tree.onReadVisual = { [weak self] item, restore in
+            guard let self else { return }
+            VisualResourceReaderViewController.present(from: self, payload: item.payload, heading: item.label,
+                                                       language: self.readingView.contentLanguage, onClose: restore)
+        }
         tree.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tree)
         NSLayoutConstraint.activate([
@@ -1618,9 +1623,14 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
         sheet.view.accessibilityIdentifier = "lettore.menuElemento"
         if fromKeyboard { keyboardTools = sheet }
 
-        // Risorsa visiva (§ 7.9): l'estrazione come immagine anche per chi non usa VoiceOver.
+        // Risorsa visiva (§ 7.9): la lettura della risorsa e l'estrazione come immagine anche per chi non usa VoiceOver.
         let segments = readingView.currentSegments
         if orderIndex >= 0, orderIndex < segments.count, let payload = segments[orderIndex].visualResource {
+            if let content = payload.content, !content.rows.isEmpty {
+                sheet.addAction(UIAlertAction(title: ReadingAction.readVisualResource(payload.kind).name, style: .default) { [weak self] _ in
+                    self?.readVisualResource(payload, segmentId: segmentId, orderIndex: orderIndex, label: segmentText)
+                })
+            }
             sheet.addAction(UIAlertAction(title: "Estrai come immagine", style: .default) { [weak self] _ in
                 self?.extractVisualResource(payload, label: segmentText, sourceRect: CGRect(origin: sourcePoint, size: CGSize(width: 1, height: 1)))
             })
@@ -1662,6 +1672,15 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
             popover.sourceRect = CGRect(origin: sourcePoint, size: CGSize(width: 1, height: 1))
         }
         present(sheet, animated: true)
+    }
+
+    // MARK: Risorse visive — «Leggi la tabella», «Leggi le scritte» (decisione 56 del § 12.16)
+
+    /// Apre la risorsa sopra la lettura; alla chiusura il cursore torna sul suo elemento.
+    func readVisualResource(_ payload: VisualResourcePayload, segmentId: String, orderIndex: Int, label: String) {
+        VisualResourceReaderViewController.present(from: self, payload: payload, heading: label, language: readingView.contentLanguage) { [weak self] in
+            self?.returnFocus(toSegmentId: segmentId, hint: orderIndex)
+        }
     }
 
     // MARK: Risorse visive — «Estrai come immagine» (§ 7.9)

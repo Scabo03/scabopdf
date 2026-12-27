@@ -79,6 +79,9 @@ public struct ContentSegment: Codable, Equatable, Sendable {
     /// `mergeNoteContinuations`, che non unisce due pezzi di nota se la coda non segue subito la testa. `nil` (nessuna
     /// informazione, per esempio segmenti costruiti a mano nelle prove) lascia la regola di prima.
     public var noteOriginPrevious: String? = nil
+    /// Il segmento comincia subito dopo una risorsa visiva uscita dal flusso (`NodeDict.followsVisualResource`). Campo INTERNO e
+    /// TRANSITORIO come `opensParagraph`: assente da `CodingKeys` e dall'uguaglianza.
+    public var followsVisualResource: Bool = false
     /// Solo per il ruolo `VISUAL_RESOURCE`: tipo, pagina e riquadro della risorsa (per «Estrai come immagine»)
     /// e quanti elementi seguenti portano il suo testo (per «Salta la risorsa»). Campo ADDITIVO e opzionale:
     /// assente nelle cache scritte prima (decodifica a `nil`), nessun cambio del formato della cache.

@@ -1835,15 +1835,20 @@ func pageItems(
 ) -> [GenItem] {
     // Righe di CONTENUTO della pagina: furniture e anchor invisibili tolti subito.
     var content: [LineSummary] = []
+    // Le righe dentro una risorsa visiva sicura non sono testo del flusso: si leggono entrando nella risorsa (decisione 56,
+    // `isolatingSureVisualResources`). Profilo, arredo e apparato si calcolano comunque su tutte le righe.
+    var afterResource = false
     for (lineIndex, line) in page.lines.enumerated() {
+        if line.insideVisualResource == true { afterResource = true; continue }
         if furniture.contains("\(page.pageIndex):\(lineIndex)") { continue }
-        let sm = summarizeLine(line)
+        var sm = summarizeLine(line)
         // Testo invisibile (decisione 44, `isInvisibleText`). Nei documenti a testo chiaro su sfondo scuro si toglie solo il testo chiaro
         // su uno sfondo chiaro come lui; il testo chiaro su un fondo scuro o colorato si legge. Negli altri documenti la regola di prima:
         // il testo bianco (ancore invisibili, bianco su bianco) si toglie; nella DPC il bianco è il testo della fascia verde (titoli, autori,
         // gerenza) e si legge (foglia struttura DPC, RivistaDpcStructure.swift).
         if isInvisibleLine(sm, lightTextOnDarkDocument: profile.lightTextOnDarkDocument),
            !(profile.isRivistaDpc && sm.fontSize >= DPC_WHITE_MIN_SIZE) { continue }
+        if afterResource { sm.followsVisualResource = true; afterResource = false }
         content.append(sm)
     }
     // CURE MIRATE sulle righe, prima della classificazione (TargetedRules.swift): solo sui documenti del registro. Dove il
@@ -1925,7 +1930,7 @@ func pageItems(
         runKeepsHyphens = false
     }
     func appendToRun(_ role: RunRole, _ sm: LineSummary, block: Int = 0, keepHyphens: Bool = false) {
-        if let r = runRole, r != role || runBlock != block { flushRun() }
+        if let r = runRole, r != role || runBlock != block || sm.followsVisualResource { flushRun() }
         runRole = role
         runBlock = block
         runKeepsHyphens = keepHyphens
@@ -2164,6 +2169,7 @@ func appendPageNodes(
                 text: text
             )
             if role == .note { node.length_category = lengthCategoryFor(text) }
+            node.followsVisualResource = lines.first?.followsVisualResource == true
             out.append(node)
         case .apparatus(let category, let lines):
             out.append(NodeDict(
