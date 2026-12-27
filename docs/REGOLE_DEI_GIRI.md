@@ -79,6 +79,11 @@
   3.2: una variabile seguita da un carattere non ASCII va fra graffe).
 - **ScaboPDF per Mac.** Quando il maintainer sta usando l'app di TestFlight (lo dice il brief): non aprirla né chiuderla, non compilare né
   lanciare la build di sviluppo, niente prove che aprono l'app, contenitore intoccato.
+- **Le build di sviluppo si aprono solo con `--libreria-di-prova` (2026-12-27)**, mai sulla libreria vera, che è la stessa dell'app di
+  TestFlight: il perché e ciò che resta in comune stanno in `RELEASE_TESTFLIGHT.md`, «Un contenitore per due build».
+- **L'audio della guida (2026-12-27).** Nei giri che lo toccano si usano la voce Giulia (`7itfebRFmfmZSBSR31JR`) ed Eleven v4, con le impostazioni
+  di sempre (quelle di `elevenlabs.py`, CARRYOVER § 5), entro il tetto di crediti scritto nel brief e rifacendo solo le frasi che cambiano. La
+  chiave si legge dal suo file e non si scrive mai in chiaro.
 - **Modelli pesanti in locale**: una corsa per volta, con le guardie di swap e disco che il brief fissa (nel banco di finanza: fermarsi se
   lo swap cresce di più di 1 GB al minuto o se il disco libero scende sotto i 100 GB).
 
