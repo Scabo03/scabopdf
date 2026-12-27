@@ -299,8 +299,8 @@ final class SegmentCell: UICollectionViewCell {
             for: segment, restoreNoteIntro: style?.noteSpokenLabels ?? false)
         accessibilityTraits = ContinuousReadingView.traits(for: ReadingSpeech.role(for: segment))
         accessibilityValue = host.elementValue(forIndex: index)
-        // La lingua del documento (WCAG 3.1.1): l'italiano, o la lingua di un libro chiaramente in un'altra lingua.
-        accessibilityLanguage = host.contentLanguage
+        // La lingua del documento (WCAG 3.1.1), o quella di un capoverso intero in un'altra lingua (3.1.2, decisione 55): la voce cambia lì.
+        accessibilityLanguage = host.language(ofElementAt: index)
 
         // Stacco di pagina originale (Opzione A): visivo, muto per VoiceOver. Scala con la leva.
         pageMarker.isHidden = !pageStart
@@ -387,6 +387,18 @@ final class ContinuousReadingView: UIView {
     /// La lingua del contenuto (WCAG 3.1.1, `DocumentLanguage`): l'italiano, salvo un documento chiaramente in un'altra
     /// lingua. Ogni cella la dichiara a VoiceOver e al display braille.
     private(set) var contentLanguage = DocumentLanguage.defaultCode
+    /// La lingua dei capoversi già guardati, per indice: si decide quando la cella serve, e si ricorda finché il flusso è questo.
+    private var paragraphLanguages: [Int: String] = [:]
+
+    /// La lingua da dichiarare sull'elemento di indice dato (decisione 55): quella del documento, o quella di un capoverso intero in un'altra
+    /// lingua. Mai per le note, i titoli e gli annunci.
+    func language(ofElementAt index: Int) -> String {
+        guard index >= 0, index < segments.count else { return contentLanguage }
+        if let known = paragraphLanguages[index] { return known }
+        let code = DocumentLanguage.paragraphCode(for: segments[index], in: contentLanguage) ?? contentLanguage
+        paragraphLanguages[index] = code
+        return code
+    }
 
     /// Legami nota ↔ segmento del richiamo (§ 7.12), calcolati a ogni render (`noteCallLinks`, nel parlato del flusso).
     var noteLinks: NoteCallLinks { speech.noteLinks }
@@ -625,6 +637,7 @@ final class ContinuousReadingView: UIView {
         speech = ReadingSpeechModel(segments: segments, noteJumpOptions: noteJumpOptions)
         rebuildHeadingIndexAndRotors()
         contentLanguage = DocumentLanguage.code(for: segments)
+        paragraphLanguages = [:]
         resetHeightCache()  // nuovo contenuto → nuove altezze da misurare
         collectionView.reloadData()
         onPaginationChanged?()

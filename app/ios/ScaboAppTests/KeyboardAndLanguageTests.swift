@@ -203,8 +203,59 @@ final class KeyboardAndLanguageTests: XCTestCase {
         XCTAssertEqual(DocumentLanguage.code(for: segments(Self.englishText, times: 1)), "it")
     }
 
+    /// La prima riga stampata non decide più per tutto il libro: una riga italiana di copertina davanti a un libro inglese, e il contrario.
+    /// Fino alla build 79 il riconoscitore, davanti al campione intero, ne guardava solo i primi cento caratteri.
+    func test_language_theFirstLineDoesNotDecide() {
+        func book(_ opening: String, _ text: String) -> [ContentSegment] {
+            [ContentSegment(id: "c", role: "HEADING_1", text: opening, lengthCategory: "", acousticIntro: "")] + segments(text, times: 12)
+        }
+        let italian = "Quaderni della scuola del mulino, collana di studi sulla vita della pianura e dei suoi fiumi, numero quattordici, dicembre"
+        let english = "Notes of the lighthouse school, a series of studies on the life of the coast and of its harbours, number fourteen, December"
+        XCTAssertEqual(DocumentLanguage.code(for: book(italian, Self.englishText)), "en")
+        XCTAssertEqual(DocumentLanguage.code(for: book(english, Self.italianText)), "it")
+        // Una copertina di soli nomi, che non dice nessuna lingua.
+        XCTAssertEqual(DocumentLanguage.code(for: book("A. Brambilla, C. Dubois, E. Fischer, G. Hansen, I. Jansen, K. Larsen, M. Novak, O. Petrov, R. Silva", Self.englishText)), "en")
+    }
+
+    // MARK: - I capoversi interi in un'altra lingua (WCAG 3.1.2, decisione 55)
+
+    private func paragraph(_ text: String, role: String = "BODY") -> ContentSegment {
+        ContentSegment(id: "p", role: role, text: text, lengthCategory: "", acousticIntro: "")
+    }
+
+    func test_paragraphLanguage_wholeParagraphOnly() {
+        XCTAssertEqual(DocumentLanguage.paragraphCode(for: paragraph(Self.englishText), in: "it"), "en")
+        XCTAssertEqual(DocumentLanguage.paragraphCode(for: paragraph(Self.italianText), in: "en"), "it", "vale anche al contrario")
+        XCTAssertNil(DocumentLanguage.paragraphCode(for: paragraph(Self.italianText), in: "it"))
+        // Una frase italiana con dentro una frase inglese: la voce non cambia.
+        XCTAssertNil(DocumentLanguage.paragraphCode(for: paragraph(Self.italianText + " " + Self.englishText), in: "it"))
+        XCTAssertNil(DocumentLanguage.paragraphCode(for: paragraph("Il mugnaio lesse ad alta voce la vecchia insegna del faro, che diceva così: "
+            + "«the keeper of the lighthouse walks the narrow road twice a day in every season», e poi tornò alla sua ruota."), in: "it"))
+        // Poche parole: non c'è abbastanza testo per decidere.
+        XCTAssertNil(DocumentLanguage.paragraphCode(for: paragraph("The lighthouse stood near our little harbour."), in: "it"))
+    }
+
+    func test_paragraphLanguage_neverForNotesHeadingsAndResources() {
+        for role in ["NOTE", "NOTE_CONTINUATION", "EDITORIAL_NOTE", "HEADING_2", VISUAL_RESOURCE_ROLE] {
+            XCTAssertNil(DocumentLanguage.paragraphCode(for: paragraph(Self.englishText, role: role), in: "it"), role)
+        }
+    }
+
+    func test_paragraphLanguage_theCellDeclaresIt_theNeighboursKeepTheBookLanguage() {
+        let view = ContinuousReadingView(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        var segs = segments(Self.italianText, times: 12)
+        segs.insert(paragraph(Self.englishText), at: 1)
+        segs.insert(ContentSegment(id: "n", role: "NOTE", text: "1 " + Self.englishText, lengthCategory: "LONG", acousticIntro: "Nota lunga."), at: 2)
+        view.render(segs)
+        view.layoutIfNeeded()
+        XCTAssertEqual((0..<4).map { view.makeConfiguredCellForTesting(at: $0)?.accessibilityLanguage }, ["it", "en", "it", "it"])
+        // Un flusso nuovo non eredita le lingue di quello di prima.
+        view.render(segments(Self.italianText, times: 12))
+        XCTAssertEqual(view.makeConfiguredCellForTesting(at: 1)?.accessibilityLanguage, "it")
+    }
+
     func test_language_uncertainMix_staysItalian() {
-        // metà e metà: il riconoscitore non è sicuro, resta l'italiano
+        // metà e metà: nessuna lingua ha più della metà delle lettere, resta l'italiano
         let mixed = (0..<12).map { i in
             ContentSegment(id: "m\(i)", role: "BODY", text: i % 2 == 0 ? Self.italianText : Self.englishText,
                            lengthCategory: "", acousticIntro: "")

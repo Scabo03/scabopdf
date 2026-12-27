@@ -1556,7 +1556,7 @@ extension RealPdfBenchTests {
         var seen: [Seen] = []
         seen.reserveCapacity(n)
         var next = 0, screens = 0, orderOK = true, lastMaxY = -CGFloat.infinity, stuck = false
-        var otherLanguage = 0, withHint = 0, attributedDiffers = 0
+        var otherLanguage = 0, foreignParagraphs = 0, withHint = 0, attributedDiffers = 0
         while next < n {
             screens += 1
             if screens > 4 * n + 100 { stuck = true; break }
@@ -1570,7 +1570,10 @@ extension RealPdfBenchTests {
                 lastMaxY = cell.frame.maxY
                 spy.played.removeAll()
                 cell.accessibilityElementDidBecomeFocused()
-                if cell.accessibilityLanguage != text.contentLanguage { otherLanguage += 1 }
+                // La lingua attesa: quella del libro, o quella di un capoverso intero in un'altra lingua (decisione 55).
+                let expectedLanguage = text.language(ofElementAt: next)
+                if cell.accessibilityLanguage != expectedLanguage { otherLanguage += 1 }
+                if expectedLanguage != text.contentLanguage { foreignParagraphs += 1 }
                 if cell.accessibilityHint != nil { withHint += 1 }
                 if let attributed = cell.accessibilityAttributedLabel, attributed.string != (cell.accessibilityLabel ?? "") {
                     attributedDiffers += 1
@@ -1621,7 +1624,7 @@ extension RealPdfBenchTests {
             "libro": book, "flusso": flow, "elementi": n, "descritti": elements.count, "schermate": screens,
             "bloccato": stuck, "ordineVerticale": orderOK, "contenitoriSigillati": containersOK,
             "rotoriPercorsi": rotorCounts, "rotoriAttesi": expected, "rotoriInterrotti": rotorIncomplete,
-            "linguaDellaVista": text.contentLanguage, "elementiInAltraLingua": otherLanguage,
+            "linguaDellaVista": text.contentLanguage, "elementiInAltraLingua": otherLanguage, "capoversiInAltraLingua": foreignParagraphs,
             "elementiConSuggerimento": withHint, "etichetteAttribuiteDiverse": attributedDiffers,
             "azioniDiNavigazioneEseguite": executed, "layoutAttivo": activeLayout.rawValue, "layoutChiesto": wanted.rawValue,
         ]
