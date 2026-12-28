@@ -1198,9 +1198,12 @@ func noteColumnLeft(_ nodes: [[LineSummary]]) -> Double? {
 ///   • il nodo finisce lì (la glossa da sola) e le altre note della pagina hanno la loro colonna (`noteColumnLeft`, misurata
 ///     fuori dal nodo) più a destra di quell'ascissa, oltre la tolleranza. Senza quella misura non si ferma nulla: la coda
 ///     di una nota che sporge a sinistra del corpo (Rivista DPC) sta alla stessa ascissa delle altre note della pagina.
+/// Una riga che comincia fuori dalla pagina e arriva oltre la colonna non è una glossa: è una riga della nota a cui PDFKit ha dato un riquadro sbagliato
+/// (v23 p. 147, due righe fuse in una larga più della pagina, 28 dicembre 2026).
 func tailStartsWithMarginGloss(_ lines: [LineSummary], bodyLeft: Double?, noteColumnLeft: Double?) -> Bool {
     guard let first = lines.first, let left = bodyLeft, first.x0 < left - NOTE_COLUMN_OUTSIDE_TOLERANCE else { return false }
     let x = first.x0
+    if x < 0, first.x1 > left + NOTE_COLUMN_OUTSIDE_TOLERANCE { return false }
     guard let end = lines.firstIndex(where: { abs($0.x0 - x) > NOTE_MARGIN_SAME_X }) else {
         guard let column = noteColumnLeft else { return false }
         return x < column - NOTE_COLUMN_OUTSIDE_TOLERANCE

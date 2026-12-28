@@ -803,9 +803,10 @@ final class RealPdfBenchTests: XCTestCase {
         // Aggancio: qualche legame nella stessa pagina, nessun cross-page sospetto in eccesso.
         XCTAssertGreaterThan(stats.boundSamePage, 0, "su v23 alcuni richiami si agganciano alla nota della pagina")
         XCTAssertGreaterThan(stats.footnotes, 0, "le note vengono spezzate in voci individuali")
-        // Contabilità: ogni nota o è piazzata (breve/lunga) o resta in posizione.
-        XCTAssertEqual(stats.placedShort + stats.placedLong + stats.unboundNotes, stats.footnotes,
-                       "ogni nota è contabilizzata: piazzata o in-loco")
+        // Contabilità: ogni nota o è piazzata (breve/lunga), o resta in posizione, o è la coda di un'altra a cui è stata ricucita (dal 28 dicembre 2026
+        // qui le note a cavallo di pagina si riconoscono come note, e si ricuciono).
+        XCTAssertEqual(stats.placedShort + stats.placedLong + stats.unboundNotes + stats.stitchedAdjacentPage + stats.stitchedCrossPage, stats.footnotes,
+                       "ogni nota è contabilizzata: piazzata, in-loco o ricucita alla sua testa")
         // Le note restano LETTE (presenti nella struttura piazzata).
         XCTAssertTrue(placed.structure.contains { $0.type == .NOTE || $0.type == .EDITORIAL_NOTE },
                       "le note sono lette (presenti), non escluse")

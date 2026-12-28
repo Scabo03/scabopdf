@@ -173,6 +173,15 @@ final class AdjacentPageSuccessionTests: XCTestCase {
                                                  bodyLeft: 60, noteColumnLeft: nil))
     }
 
+    func test_tailStartsWithMarginGloss_lineAcrossTheColumn_isNotAGloss() {
+        // due righe fuse in una col riquadro sbagliato, da fuori pagina a oltre la colonna: è la nota che continua, non una glossa
+        var node = lines([(40, "torna al molo la barca del pastore, legata"), (60, "la ruota del mulino gira piano fino a sera."), (74, "14 Nota nuova che si apre"), (60, "e prosegue su due righe.")])
+        XCTAssertTrue(tailStartsWithMarginGloss(lines([(40, "molo"), (60, "la ruota del mulino gira piano fino a sera.")]), bodyLeft: 60, noteColumnLeft: nil))
+        node[0].x0 = -150; node[0].x1 = 660
+        XCTAssertFalse(tailStartsWithMarginGloss(node, bodyLeft: 60, noteColumnLeft: nil))
+        XCTAssertFalse(tailStartsWithMarginGloss(Array(node.prefix(1)), bodyLeft: 60, noteColumnLeft: 60))
+    }
+
     func test_tailStartsWithMarginGloss_noteWiderThanTheBody_isNotAGloss() {
         // le note sporgono a sinistra del corpo e tornano al loro margine nelle righe che seguono: non è una glossa
         let node = lines([(40, "continua la nota"), (54, "14 Nota nuova"), (40, "che prosegue al margine delle note.")])
