@@ -7184,3 +7184,81 @@ Ramo `giro/riordino-documenti` da main `29ce032`. Soli documenti: niente codice,
 - **Revisione** (una passata, solo sulle perdite): negli spostamenti niente di perso; nella raccolta delle regole ne mancavano alcune, tutte
   rimesse. Resta fuori, perché superata dal 18 novembre, la ricerca che faceva scattare le regole di permesso (vorrebbe in un comando il
   nome di una cartella protetta).
+
+<!-- Voce della coda chiusa il 28 dicembre 2026 dal giro 1 del banco di finanza, identica -->
+
+- **Una sottolineatura che comincia o finisce con soli segni si perde di vista a ogni rilettura** (trovato il 24 dicembre guardando la prova del Mac su
+  v04; difetto di prima, dal 7 ottobre, `d8230db`; c'è ancora nelle build 79 e 15). **Deciso dal maintainer il 24 dicembre**: si cura nel primo giro
+  dopo il rinnovo della quota di sabato 26 dicembre, e comunque prima della prossima build che porta cure ai tester (sono le cure a proporre la
+  rilettura dei libri, ed è la rilettura che perde le sottolineature). Il giro del 26-27 dicembre vietava le modifiche al codice, quindi non l'ha fatta: è
+  la prima cosa del prossimo giro che lo tocca.
+  - *La causa* (campo, su v04). Per ritrovare una sottolineatura dopo una rilettura l'app conserva l'impronta delle parole scelte, fatta di sole lettere
+    e cifre (`ContentAnchorIndex.quoteAnchor`, in `ContentAnchor.swift`). Se la prima o l'ultima parola è di soli segni (una virgoletta o una lineetta
+    staccata) la funzione non trova dove cominciare o finire e l'impronta non nasce; `AnnotationReanchoring.reanchor` dà allora per persa la
+    sottolineatura, anche se il testo è identico. Vale per ogni suo tratto: in una sottolineatura su più elementi (paragrafi, note) contano anche la fine
+    del primo, l'inizio dell'ultimo e gli estremi di quelli in mezzo, e basta un tratto senza impronta per perderla tutta (letto nel codice, non provato).
+  - *Che cosa vede chi legge*. La sottolineatura resta salvata ma dopo la rilettura non si vede; tornando alla lettura precedente riappare (campo: 20 su
+    20). Con «Tieni la nuova lettura» quella di prima si cancella e il ritorno è chiuso. I segnalibri non c'entrano: 20 su 20 al loro posto.
+  - *Il messaggio del Mac* (letto nel codice, non provato). `ParoleLetturaMigliore.esito`, in `LetturaMigliore.swift`, conta solo `underlinesOrphaned` e
+    non `underlinesWithoutAnchor`: di una sottolineatura persa così dice che sono tutte al loro posto. Per i segnalibri fa lo stesso conto. iPhone e iPad
+    contano tutte e due le voci (`ReprocessOffer.resultText`, `ReadingFromMac`). Oggi l'app del Mac non crea sottolineature e non le mostra nella lettura:
+    quelle della prova le ha messe il programma, quindi il difetto si sente su iPhone e iPad.
+  - *Le misure* (campo, 24 dicembre, `5ce40a0`). v04: 19 sottolineature su 20; la ventesima, su una nota di pagina 9 del file, cominciava da una
+    virgoletta staccata, e la nota è identica nella lettura nuova. Nei 52 volumi (linea di base `mn1223_4099eb6_1`, iOS 27, le due letture di ogni volume
+    insieme: 450.013 elementi, 19,7 milioni di parole) è di soli segni l'1,14 per cento delle parole; comincia così l'1,51 per cento degli elementi e finisce
+    così il 2,64. Dicono quanto è comune il testo fatto così, non quante sottolineature vere si perdono, che non è misurato. Strumenti nel laboratorio del
+    giro: `strumenti/campo_mac/quale.py` e `strumenti/parole_di_soli_segni.py`.
+  - *Come evitarlo intanto*. Cominciare e finire la sottolineatura su una parola con lettere o cifre, e tenerla dentro un paragrafo solo. Dopo una
+    rilettura, se ne manca una, tornare alla lettura precedente invece di tenere la nuova.
+  - *La cura proposta*. L'impronta si prende dalla prima e dall'ultima parola del tratto che hanno una lettera o una cifra, e i segni agli estremi si
+    rimettono quando la sottolineatura si ritrova; un tratto di soli segni, fra altri che si ritrovano, non fa perdere gli altri. Il Mac conta come l'iPad.
+    Prima una prova rossa per ciascun caso: inizio, fine, più elementi, messaggio del Mac. Le impronte che mancano si coniano già all'apertura del libro e
+    prima di una rilettura, quindi la cura salva anche le sottolineature già fatte e ancora visibili; quelle già nascoste, con la lettura di prima
+    cancellata, no (dedotto).
+
+---
+
+### Giro «banco finanza, 1: risorse, lingua, sottolineature» — 28 dicembre 2026
+
+Il primo dei cinque giri in coda dal brief del 27 dicembre (`BANCO_FINANZA.md` § 12). Ramo `giro/finanza-1-risorse-lingua` da main `4dfd4e9`, fuso in
+avanti veloce. Nessuna build da solo: esce con la 80 e la 16, insieme al giro 2. Laboratorio `giro_finanza_cinque_20261227_4dfd4e9`.
+
+**Fatto.**
+
+- **Tabelle, figure e grafici sono un elemento solo** (decisione 56). Dove l'app è sicura il loro testo esce dal flusso e si legge aprendoli, con «Leggi la
+  tabella» o «Leggi le scritte», su iPhone, iPad e Mac; «Estrai come immagine» c'è anche sul Mac. Dove non è sicura tutto resta com'era. Com'è fatto:
+  `RISORSE_VISIVE.md` § 8.
+- **La lingua** (decisione 55): il libro si riconosce a voti su tutto il testo, e un capoverso intero in un'altra lingua cambia voce (iPhone e iPad).
+- **Le sottolineature** che cominciano o finiscono con soli segni si ritrovano dopo una rilettura, e il messaggio del Mac conta anche quelle senza ancora.
+- **In più, dalla revisione**: un segnalibro su una tabella si ritrova per la regione della pagina e non per la parola «Tabella», che molte dicono uguale.
+
+**Le misure** (campo, catture della build 79). Banco dei 52: cambiano otto volumi (v04 v05 v28 v29 v34 v35 v38 v39), gli stessi ai quattro livelli e sulle due
+generazioni, guardati uno per uno; 124 risorse contro 111, 49 col testo dentro. Finanza: 1.062 risorse contro 840, 783 col testo dentro; note da 4.278 a 3.518
+e titoli da 3.691 a 2.954, perché le celle non lo sono più; elementi oltre 1.500 caratteri da 79 a 26. In 86 documenti nessuna lettera né cifra persa, fra flusso e
+risorse annunciate. Lingua giusta in 83 documenti su 83 (erano 79: quattro inglesi si leggevano in italiano).
+
+**Le reti** (campo). Generazioni: verde in 15 passi, coi 124 posti delle risorse registrati di nuovo dopo averli giudicati contro la pagina, e la prova al
+contrario che vede 229 spostamenti su 229. Annotazioni: verde, 52 volumi su 52 sulle due generazioni; il giudice guarda ora anche la regione delle risorse.
+Parlato: verde, 192 descrizioni su 192 al byte. Confronto delle letture di iPad e Mac: verde, 192 su 192. App del Mac: 37 prove d'interfaccia, nessuna caduta (12 saltate, quelle che
+girano solo a richiesta). Cure mirate e vista del Mac sono state rosse alla prima corsa, soltanto sui libri che cambiano di proposito: un documento di studio, con le scritte di tre carte
+geografiche passate dalle note alla loro figura, e per il Mac quel documento più gli otto volumi. Giudicati contro la pagina e contro le letture di prima (nessuna lettera persa), i riferimenti sono stati aggiornati
+conservando quelli vecchi; cure mirate ripetuta, verde, e vista del Mac verde sulle uscite della stessa corsa.
+
+**La revisione** (indipendente, due passate): dieci difetti la prima, quattro minori la seconda, tutti curati. Altri tre li hanno trovati le misure dopo:
+tre titoletti letti in fila lontano dalle loro tabelle (v04), una didascalia stampata dentro la figura che si sentiva solo aprendola (v78), e una lingua inventata
+sulle sigle, che cadeva solo su iPhone.
+
+**Decisioni prese da me, coi motivi.**
+
+- «Sicura» vuol dire almeno 0,90 di sicurezza del modello: sulle pagine lette a occhio, sopra quella soglia le regioni vere sono 76 su 76.
+- «Grafico» si dice solo se lo dice la didascalia o se dentro c'è la scala di un asse; se no «Figura», che è vero di tutte.
+- Sulle scansioni lette dal Mac la sicurezza non arriva: la tabella si annuncia e il testo resta nel flusso.
+- Il formato della lettura salvata passa a 7, perché un'app di prima non apra una lettura col testo dentro le risorse, che non saprebbe mostrare.
+- Le suite complete dell'app sui quattro simulatori si fanno sul codice che va in build, cioè su questo giro e il secondo insieme: l'esito sta nel referto del giro 2.
+
+**Che cosa non è andato come doveva.** Il numero dei volumi del banco che sarebbero cambiati non era dichiarato prima della prima lettura, come vuole il brief:
+è scritto nel diario dopo. Le prime modifiche al codice sono state scritte con uno script passato al terminale, contro la regola dei documenti; da lì in avanti il
+testo dei documenti è passato sempre dagli strumenti per i file, gli script soltanto per spostare o sostituire righe di codice. La prima corsa delle suite è
+stata fermata a metà da me, per curare quello che aveva trovato.
+
+**Resta.** I libri già importati lo ricevono con l'offerta della cura 80 (giro 2). Le celle delle tabelle arrivano col giro 6.
