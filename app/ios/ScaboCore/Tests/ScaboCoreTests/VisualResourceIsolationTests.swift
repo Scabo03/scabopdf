@@ -160,11 +160,16 @@ final class VisualResourceIsolationTests: XCTestCase {
         XCTAssertFalse(r.resources[0]?.content.rows.flatMap { $0 }.contains("Appendice dei campi") ?? true)
     }
 
-    func test_ilTestoInvisibile_nonEntra() {
+    /// Il testo chiaro non si sa se si vede: nel flusso si scarta, dentro la tabella si legge (la testata bianca su fondo scuro). Da solo non fa una
+    /// risorsa sicura, e fuori dalla regione resta scartato.
+    func test_ilTestoChiaro_siLeggeSoloDentro() {
         var lines = page()
-        lines.append(line("ancora nascosta", l: 200, t: 214, r: 280, b: 224, size: 8, color: "#ffffff"))
+        lines.append(line("testata chiara", l: 200, t: 214, r: 280, b: 224, size: 8, color: "#ffffff"))
+        lines.append(line("ancora nascosta", l: 200, t: 700, r: 280, b: 710, size: 8, color: "#ffffff"))
         let r = isolatingSureVisualResources([candidate("table", table)], extraction: extraction([lines]))
-        XCTAssertFalse(r.resources[0]?.content.plainText.contains("nascosta") ?? true)
+        XCTAssertTrue(r.resources[0]?.content.plainText.contains("testata chiara") ?? false)
+        let doc = buildDocumentFromPdf(r.extraction, sourceName: "prova.pdf")
+        XCTAssertFalse(doc.structure.contains { ($0.text ?? "").contains("nascosta") || ($0.text ?? "").contains("testata chiara") })
     }
 
     // MARK: La didascalia

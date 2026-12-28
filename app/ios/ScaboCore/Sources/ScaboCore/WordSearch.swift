@@ -260,6 +260,8 @@ final class BookWordIndex {
         var next: Int32 = -1
         for s in stride(from: n - 1, through: 0, by: -1) {
             guard corpus.segmentStart[s] >= 0 else { continue }
+            // Una risorsa visiva vale sé stessa: un titolo corto davanti a una tabella porta al testo dopo, non alla tabella.
+            if corpus.segmentIsResource[s] { rep[s] = Int32(s); continue }
             if Int(corpus.segmentLength[s]) < Self.shortSegment {
                 rep[s] = next >= 0 ? next : Int32(s)
             } else {

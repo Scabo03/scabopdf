@@ -39,6 +39,8 @@ let VISUAL_LINE_MAX_OVERHANG = 20.0
 /// La didascalia esce dal flusso solo se l'annuncio la dice per intero e se sta a ridosso della risorsa.
 let VISUAL_CAPTION_MAX_CHARS = 400
 let VISUAL_CAPTION_MAX_DISTANCE = 60.0
+/// Una didascalia di fianco dev'essere attaccata: fra due colonne lo spazio è di solito maggiore.
+let VISUAL_SIDE_CAPTION_MAX_DISTANCE = 12.0
 /// Quanti valori a passo costante fanno la scala di un asse, e quindi di una figura un grafico (`hasAxisScale`).
 let VISUAL_AXIS_MIN_MARKS = 4
 
@@ -79,6 +81,9 @@ public struct VisualIsolation {
     public var extraction: PdfExtraction
     public var resources: [Int: IsolatedVisualResource]
     public var doubts: [Int: VisualDoubt]
+    /// Le righe che il flusso non legge (arredo di pagina, `pagina:riga`), se c'è almeno una risorsa sicura: non dicono dove sta la risorsa. Una
+    /// testatina che ripete le parole del testo la portava pagine prima.
+    var furniture: Set<String> = []
 }
 
 /// L'etichetta vale con maiuscole o minuscole («TABELLA A», «Fig. 2»); il suo numero o la sua lettera no, se no «Figure di campi» ne avrebbe una.
@@ -120,11 +125,26 @@ func printedRows(_ pieces: [(text: String, box: [Double])]) -> [[String]] {
             rows.append((top, bottom, [p]))
         }
     }
-    return rows.map { row in
+    var cells = rows.map { row in
         row.pieces.enumerated().sorted { a, b in
             a.element.box[0] != b.element.box[0] ? a.element.box[0] < b.element.box[0] : a.offset < b.offset
-        }.map { $0.element.text }
+        }.map { $0.element }
     }
+    // Una parola spezzata a capo dentro la sua colonna torna intera, com'è nel flusso (`joinLines`): se no si sentirebbe «raccol-», poi «to», e
+    // la ricerca non la troverebbe. Il seguito è il pezzo che comincia in minuscolo nella riga sotto, nella stessa colonna.
+    for r in cells.indices.dropLast() {
+        for p in cells[r].indices {
+            let piece = cells[r][p]
+            guard endsWithLetterHyphen(piece.text), let q = cells[r + 1].firstIndex(where: {
+                min($0.box[2], piece.box[2]) - max($0.box[0], piece.box[0]) > 0 && ($0.text.first?.isLowercase ?? false)
+            }) else { continue }
+            let words = cells[r + 1][q].text.split(maxSplits: 1, whereSeparator: { $0.isWhitespace })
+            guard let head = words.first else { continue }
+            cells[r][p].text = joinLines([piece.text, String(head)])
+            cells[r + 1][q].text = words.count > 1 ? String(words[1]) : ""
+        }
+    }
+    return cells.map { $0.map(\.text).filter { !$0.isEmpty } }.filter { !$0.isEmpty }
 }
 
 /// Decide quali regioni sono risorse SICURE e segna le loro righe nell'estrazione. Puro: stesso ingresso, stessa uscita; non guarda il
@@ -163,16 +183,19 @@ public func isolatingSureVisualResources(_ candidates: [VisualRegionCandidate], 
         let boxes = page.lines.map { topLeftBox($0.bbox, pageHeight: page.height) }
         if !isTable, boxes.contains(where: { lineCrossesRegion($0, c.bbox) }) { doubt(.crossedByText); continue }
 
-        // Le righe della risorsa: il centro nel riquadro, senza sporgere oltre `VISUAL_LINE_MAX_OVERHANG`, con del testo che l'app legge
-        // (il testo invisibile resta invisibile) e non già prese da un'altra risorsa.
+        // Le righe della risorsa: il centro nel riquadro, senza sporgere oltre `VISUAL_LINE_MAX_OVERHANG`, con del testo, e non già prese da
+        // un'altra risorsa.
         let lightOnDark = extraction.lightTextOnDarkDocument == true
         var own: [Int] = []
+        // Le scritte chiare (l'intestazione bianca su fondo scuro, il valore dentro una barra): il flusso le scarta, perché non sa se si vedono; dentro la
+        // risorsa si leggono, se no la finestra le tacerebbe. Non contano per decidere se la regione è sicura.
+        var light: [Int] = []
         for (i, line) in page.lines.enumerated()
         where line.insideVisualResource != true && lineCenterInside(boxes[i], c.bbox)
             && boxes[i][0] >= c.bbox[0] - VISUAL_LINE_MAX_OVERHANG && boxes[i][2] <= c.bbox[2] + VISUAL_LINE_MAX_OVERHANG {
             let sm = summarizeLine(line)
-            if sm.text.isEmpty || isInvisibleLine(sm, lightTextOnDarkDocument: lightOnDark) { continue }
-            own.append(i)
+            if sm.text.isEmpty { continue }
+            if isInvisibleLine(sm, lightTextOnDarkDocument: lightOnDark) { light.append(i) } else { own.append(i) }
         }
         guard !own.isEmpty else { doubt(.noText); continue }
         if isTable, own.count >= 2, c.graphicsInside == 0 { doubt(.plainText); continue }
@@ -184,22 +207,25 @@ public func isolatingSureVisualResources(_ candidates: [VisualRegionCandidate], 
         let prose = texts.reduce(0) { $0 + proseLetters($1) }
         if prose >= VISUAL_PROSE_MIN_LETTERS, Double(prose) >= VISUAL_PROSE_MIN_SHARE * Double(letters) { doubt(.prose); continue }
 
-        var lines = Set(own)
+        let inside = (own + light.filter { !TextFingerprint.normalize(summarizeLine(page.lines[$0]).text).isEmpty }).sorted()
+        var lines = Set(inside)
         let caption = captions[ci].flatMap { sureCaption(c, $0, page: page, boxes: boxes, excluding: lines, lightOnDark: lightOnDark) }
         if let caption { lines.formUnion(caption.lines) }
         out.resources[ci] = IsolatedVisualResource(
-            content: VisualResourceContent(rows: printedRows(zip(texts, own).map { (text: $0.0, box: boxes[$0.1]) }), caption: caption?.text),
+            content: VisualResourceContent(rows: printedRows(inside.map { (text: summarizeLine(page.lines[$0]).text, box: boxes[$0]) }), caption: caption?.text),
             captionBox: captions[ci], lineIndices: lines)
         taken[c.pageIndex, default: []].append(c.bbox)
         for i in lines { out.extraction.pages[pi].lines[i].insideVisualResource = true }
     }
+    if !out.resources.isEmpty { out.furniture = unread.furniture }
     return out
 }
 
-/// Vero se la didascalia sta a ridosso della regione: sopra o sotto, nella stessa colonna.
+/// Vero se la didascalia sta a ridosso della regione: sopra o sotto, nella stessa colonna, oppure di fianco, alla sua altezza.
 private func captionTouches(_ cap: [Double], _ region: [Double]) -> Bool {
-    min(cap[2], region[2]) - max(cap[0], region[0]) > 0
-        && max(region[1] - cap[3], cap[1] - region[3]) <= VISUAL_CAPTION_MAX_DISTANCE
+    let across = min(cap[2], region[2]) - max(cap[0], region[0]), along = min(cap[3], region[3]) - max(cap[1], region[1])
+    if across > 0 { return -along <= VISUAL_CAPTION_MAX_DISTANCE }
+    return along > 0 && -across <= VISUAL_SIDE_CAPTION_MAX_DISTANCE
 }
 
 /// La didascalia di ogni candidato, corretta dalla geometria. Il modello a volte lega la didascalia alla regione sbagliata della pagina (la
@@ -257,11 +283,13 @@ private final class UnreadPages {
         ready = (estimateProfile(extraction), furniture, frontMatterRegionLimit(extraction.pageCount), detectApparatus(extraction, furniture))
     }
 
-    /// Vero se la riga è arredo di pagina (testatine, piè di pagina, timbri): il flusso la salta.
-    func isFurniture(page: Int, line: Int) -> Bool {
+    /// L'arredo di pagina (testatine, piè di pagina, timbri), per `pagina:riga`: il flusso lo salta.
+    var furniture: Set<String> {
         prepare()
-        return ready?.furniture.contains("\(page):\(line)") ?? false
+        return ready?.furniture ?? []
     }
+
+    func isFurniture(page: Int, line: Int) -> Bool { furniture.contains("\(page):\(line)") }
 
     func contains(_ pageIndex: Int) -> Bool {
         if let k = known[pageIndex] { return k }

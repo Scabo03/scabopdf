@@ -2514,7 +2514,7 @@ func joinLines(_ lines: [String]) -> String {
 
 /// True when `s` ends with a `[A-Za-zÀ-ÿ]` letter immediately followed by `-`
 /// (the TS regex `/[A-Za-zÀ-ÿ]-$/`).
-private func endsWithLetterHyphen(_ s: String) -> Bool {
+func endsWithLetterHyphen(_ s: String) -> Bool {
     let scalars = Array(s.unicodeScalars)
     guard scalars.count >= 2, scalars[scalars.count - 1] == "-" else { return false }
     return isLetterScalar(scalars[scalars.count - 2])

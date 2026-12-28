@@ -194,12 +194,16 @@ public final class UserNotesPlugin: ExtractionPlugin {
                     sm, keywordLevel: keywordLevel, page: page.pageIndex, preceding: out, id: nextId()))
             case .run(.body, let lines):
                 var bodyAcc: [String] = []
+                var afterResource = lines.first?.followsVisualResource == true
                 func flushBody() {
                     guard !bodyAcc.isEmpty else { return }
-                    out.append(NodeDict(
+                    var node = NodeDict(
                         id: nextId(), type: .BODY, page_index: page.pageIndex,
-                        text: joinLines(bodyAcc)))
+                        text: joinLines(bodyAcc))
+                    node.followsVisualResource = afterResource
+                    out.append(node)
                     bodyAcc = []
+                    afterResource = false
                 }
                 for line in lines {
                     if let level = userNotesHeadingLevel(line.text) {

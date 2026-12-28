@@ -7,9 +7,11 @@ l'elemento «risorsa visiva» era solo ADDITIVO; dalla decisione 56 (LAYER2 § 1
 flusso e sta DENTRO la risorsa (`visual.content`), e la rete verifica che niente si perda, si ripeta o cambi altrove:
 
   1. NIENTE DI PERSO: ogni lettera e ogni cifra della lettura senza regioni sta nel flusso o dentro una risorsa annunciata
-     (righe e didascalia), per volume;
-  2. NIENTE DI RIPETUTO: una scritta di una risorsa (almeno 20 fra lettere e cifre) non sta, fra flusso e risorse, più volte
-     di quante è stampata lì vicino e più di quante la portava la lettura senza regioni (con `--estrazioni <dir>`);
+     (righe e didascalia), per volume; e, con `--estrazioni <dir>`, ogni riga stampata che la lettura senza regioni portava si
+     ritrova nelle pagine vicine, nel flusso o in una risorsa (il conto per volume da solo ha un punto cieco: le scritte che ora
+     si leggono in più coprono quelle perse altrove);
+  2. NIENTE DI RIPETUTO: una riga stampata (almeno 20 fra lettere e cifre) non sta, fra flusso e risorse, più volte di quante è
+     stampata lì vicino e più di quante la portava la lettura senza regioni;
   2-bis. ALTROVE TUTTO UGUALE: senza risorse col testo dentro, la lettura tolti gli elementi è identica, segmento per segmento
      (ruolo, testo, regime, intro, pagina); con quelle, un segmento che cambia sta entro due pagine da una di loro, e gli
      altri sono nello stesso ordine;
@@ -99,29 +101,46 @@ def elsewhere(a, b, pages):
     both = {k for k in ca if ca[k] == 1 and cb[k] == 1 and k not in near}
     return far, int([k for k in ka if k in both] != [k for k in kb if k in both])
 
-RIPETUTA_MIN, VICINE = 20, 2
-def doubled(a, b, stem):
-    """Quante scritte delle risorse stanno, fra flusso e risorse, più volte di quante sono stampate nelle pagine vicine e di quante le portava la
-    lettura senza regioni."""
-    if estrazioni is None: return 0
+RIPETUTA_MIN, VICINE, RIGA_MIN = 20, 4, 4
+def line_by_line(a, b, stem):
+    """Riga stampata per riga stampata, nelle pagine vicine: (righe che la lettura senza regioni portava e questa non porta più, né nel flusso né
+    dentro una risorsa; scritte che ora stanno più volte di quante sono stampate e di quante la lettura senza regioni le portava). Il conto per
+    volume da solo non basta: le scritte in più di una pagina coprono quelle perse di un'altra (revisione del 28 dicembre 2026)."""
+    if estrazioni is None: return 0, 0
     path = f"{estrazioni}/{stem}.extraction.json"
     if not os.path.exists(path): return None
-    rows = defaultdict(list)
-    for s in b:
-        for x in inside(s): rows[s["visual"]["pageIndex"] + 1].append(normalized(x))
-    printed = {p["pageIndex"] + 1: "|".join(normalized("".join(x["text"] for x in l["spans"])) for l in p["lines"]) for p in json.load(open(path))["pages"]}
     def per_page(segs):
-        out = defaultdict(str)
-        for s in segs: out[s.get("page") or 0] += normalized(s["text"])
-        return out
-    fa, fb = per_page(a), per_page(strip_visual(b))
-    def near(d, p): return [d[q] for q in range(p - VICINE, p + VICINE + 1) if q in d]
-    n = 0
-    for p, rr in rows.items():
-        for t in {r for r in rr if len(r) >= RIPETUTA_MIN}:
-            now = "".join(near(fb, p)).count(t) + sum(r.count(t) for q in range(p - VICINE, p + VICINE + 1) for r in rows.get(q, []))
-            if now > sum(x.count(t) for x in near(printed, p)) and now > "".join(near(fa, p)).count(t): n += 1
-    return n
+        # Il flusso intero, il solo corpo e le sole note: una nota letta in mezzo non deve nascondere la riga che le sta a cavallo.
+        whole, body, notes, res = defaultdict(str), defaultdict(str), defaultdict(str), defaultdict(str)
+        for s in segs:
+            if s.get("role") == VR:
+                for x in inside(s): res[s["visual"]["pageIndex"] + 1] += "|" + normalized(x)
+            else:
+                t, p = normalized(s["text"]), s.get("page") or 0
+                whole[p] += t; (notes if s["role"].startswith("NOTE") else body)[p] += t
+        return whole, body, notes, res
+    da, db = per_page(a), per_page(b)
+    raw = {p["pageIndex"] + 1: ["".join(x["text"] for x in l["spans"]).strip() for l in p["lines"]] for p in json.load(open(path))["pages"]}
+    printed = {p: [normalized(t) for t in rr] for p, rr in raw.items()}
+    # Dentro una risorsa la parola spezzata a capo torna intera nella riga sopra: la riga dopo comincia dalla sua seconda parola.
+    def tails(p):
+        if not any(t.endswith("-") for t in raw[p]): return {}
+        return {normalized(t): normalized(t.split(None, 1)[1]) for t in raw[p] if t[:1].islower() and len(t.split(None, 1)) > 1}
+    def near(d, p): return "".join(d[q] for q in range(p - VICINE, p + VICINE + 1) if q in d)
+    lost = twice = 0
+    for p, rr in printed.items():
+        wa, wb = [near(d, p) for d in da], [near(d, p) for d in db]
+        if wa == wb: continue
+        code = tails(p)
+        for t, stampate in Counter(rr).items():
+            if len(t) < RIGA_MIN: continue
+            prima = max(wa[0].count(t), wa[1].count(t) + wa[2].count(t))
+            ora = max(wb[0].count(t), wb[1].count(t) + wb[2].count(t)) + wb[3].count(t)
+            if ora < min(prima, stampate):
+                lost += ora + (wb[3].count(code[t]) if code.get(t) else 0) < min(prima, stampate)
+            elif ora > prima and len(t) >= RIPETUTA_MIN and ora > sum(q.count(t) for k in range(p - VICINE, p + VICINE + 1) for q in printed.get(k, [])):
+                twice += 1
+    return lost, twice
 
 def iou(a, b):
     w = min(a[2], b[2]) - max(a[0], b[0]); h = min(a[3], b[3]) - max(a[1], b[1])
@@ -224,9 +243,10 @@ for v in vols:
     dl, piu = sum((la - lb).values()), sum((lb - la).values())   # perse, e in più (scritte che la lettura senza regioni non portava)
     lontani, ordine = elsewhere(A, Bt, [s["visual"]["pageIndex"] + 1 for s in dentro]) if dentro else (0, 0)
     ident = not lontani and not ordine if dentro else len(A) == len(Bt) and all(same(x, y) for x, y in zip(A, Bt)) and not piu
-    doppie = doubled(A, B, stem) if dentro else 0
-    if doppie is None:
+    righe = line_by_line(A, B, stem) if dentro else (0, 0)
+    if righe is None:
         rows.append((v, None)); rc = 1; continue
+    righe_perse, doppie = righe
     kinds = Counter(s["visual"]["kind"] for s in elems)
     pages = sorted({s["visual"]["pageIndex"] + 1 for s in elems})
     contained = sum(s["visual"]["containedElements"] for s in elems)
@@ -287,12 +307,13 @@ for v in vols:
             tot["posto_" + k_] += posto[k_]
         if posto["spostati"] or posto["mancanti"] or posto["non_registrati"] or posto["prove_non_viste"]:
             rc = 1
-    if not ident or dl or doppie: rc = 1
+    if not ident or dl or righe_perse or doppie: rc = 1
+    tot["righe_perse"] += righe_perse
     tot["volumi"] += 1; tot["identici"] += int(ident); tot["tabelle"] += kinds["table"]; tot["figure"] += kinds["figure"]
     tot["perse"] += dl; tot["in_piu"] += piu; tot["doppie"] += doppie; tot["contenuti"] += contained
     tot["dentro"] += len(dentro); tot["lettere_dentro"] += sum(len(normalized(x)) for s in dentro for x in inside(s))
     if gj is not None: tot["giudicate"] += gj
-    rows.append((v, dict(ident=ident, dl=dl, piu=piu, doppie=doppie, dentro=len(dentro), n=len(elems), t=kinds["table"], f=kinds["figure"], pages=pages,
+    rows.append((v, dict(ident=ident, dl=dl, piu=piu, righe_perse=righe_perse, doppie=doppie, dentro=len(dentro), n=len(elems), t=kinds["table"], f=kinds["figure"], pages=pages,
                          contained=contained, seg_a=len(A), seg_b=len(B), gj=gj, mancanti=mancanti, posto=posto)))
 
 if write_path:
@@ -323,7 +344,8 @@ if write_path:
 
 L = [f"# Rete delle risorse visive — {os.path.basename(letture.rstrip('/'))}\n\n",
      f"Volumi {tot['volumi']}; altrove tutto uguale su {tot['identici']}/{tot['volumi']}; lettere e cifre perse fra flusso e risorse "
-     f"{tot['perse']}, in più {tot['in_piu']}; scritte ripetute {tot['doppie']}{'' if estrazioni else ' (non guardate: manca --estrazioni)'}; elementi "
+     f"{tot['perse']}, in più {tot['in_piu']}; righe stampate perse {tot['righe_perse']}, ripetute {tot['doppie']}"
+     f"{'' if estrazioni else ' (non guardate: manca --estrazioni)'}; elementi "
      f"inseriti {tot['tabelle'] + tot['figure']} (tabelle {tot['tabelle']}, figure {tot['figure']}): {tot['dentro']} col testo dentro "
      f"({tot['lettere_dentro']} lettere e cifre), gli altri con {tot['contenuti']} elementi di testo rimasti nel flusso.\n\n"]
 if judged_dir is not None:
@@ -337,7 +359,7 @@ if truth is not None:
              f"spostamenti visti"
              + (" — ROSSO" if tot['posto_spostati'] or tot['posto_mancanti'] or tot['posto_non_registrati']
                 or tot['posto_prove_non_viste'] else "") + ".\n\n")
-L.append("| volume | altrove uguale | lettere e cifre perse/in più | ripetute | segmenti senza/con | tabelle | figure | col testo dentro | testo nel flusso | pagine (1-based) |"
+L.append("| volume | altrove uguale | lettere e cifre perse/in più | righe perse/ripetute | segmenti senza/con | tabelle | figure | col testo dentro | testo nel flusso | pagine (1-based) |"
          + (" già giudicate |" if judged_dir else "") + "\n|---|---|---|---|---|---|---|---|---|---|" + ("---|" if judged_dir else "") + "\n")
 for v, r in rows:
     if r is None:
@@ -345,7 +367,7 @@ for v, r in rows:
     if r["n"] == 0 and r["ident"] and not r["dl"]:
         continue
     pg = " ".join(str(p) for p in r["pages"][:30]) + (" …" if len(r["pages"]) > 30 else "")
-    L.append(f"| {os.path.basename(v)[:40]} | {'sì' if r['ident'] else 'NO'} | {r['dl']}/{r['piu']} | {r['doppie']} | {r['seg_a']}/{r['seg_b']} | {r['t']} | {r['f']} | {r['dentro']} | {r['contained']} | {pg} |"
+    L.append(f"| {os.path.basename(v)[:40]} | {'sì' if r['ident'] else 'NO'} | {r['dl']}/{r['piu']} | {r['righe_perse']}/{r['doppie']} | {r['seg_a']}/{r['seg_b']} | {r['t']} | {r['f']} | {r['dentro']} | {r['contained']} | {pg} |"
              + (f" {r['gj']}/{r['n']} |" if judged_dir else "") + "\n")
 L.append(f"\nVolumi senza elementi e identici: {sum(1 for _, r in rows if r and r['n'] == 0 and r['ident'] and not r['dl'])} (non elencati).\n")
 if truth is not None and posto_righe:

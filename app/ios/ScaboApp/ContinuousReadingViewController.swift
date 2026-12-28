@@ -1260,7 +1260,7 @@ final class ContinuousReadingViewController: UIViewController {
 
     private func setUpSearch() {
         searchAvailable = content.pages.contains { page in
-            page.segments.contains { !$0.text.isEmpty && $0.role != VISUAL_RESOURCE_ROLE }
+            page.segments.contains { $0.role == VISUAL_RESOURCE_ROLE ? $0.visualResource?.content != nil : !$0.text.isEmpty }
         }
         interfaceBar.setSearchControls(available: searchAvailable, activeSummary: nil)
         interfaceBar.onSearch = { [weak self] in self?.openSearch() }

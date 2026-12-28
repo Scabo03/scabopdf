@@ -613,6 +613,8 @@ public func insertingVisualResources(
         var above: (distance: Double, segment: Int, left: Double, y: Double)?, below: (distance: Double, segment: Int)?
         var leftColumn: (y: Double, segment: Int)?   // l'ultima riga leggibile della colonna a sinistra della regione
         for (k, line) in page.lines.enumerated() where line.insideVisualResource != true {
+            // Le righe che il flusso non legge (testatine) non dicono dove sta la risorsa.
+            if isolation?.furniture.contains("\(c.pageIndex):\(k)") == true { continue }
             let b = topLeftBox(line.bbox, pageHeight: page.height), y = (b[1] + b[3]) / 2
             func segment() -> Int? {
                 segmentFor(pageIndex: c.pageIndex, lineIndex: k, text: summarizeLine(line).text)

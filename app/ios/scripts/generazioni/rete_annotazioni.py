@@ -36,6 +36,21 @@ def crosses(sa_seg, sb_seg) -> bool:
     return (sa_seg.get("role") == VR) != (sb_seg.get("role") == VR)
 
 
+def another_resource(sa_seg, sb_seg) -> bool:
+    """Vero se tutte e due sono risorse visive e non mostrano la stessa regione della pagina. Il testo non basta: molte dicono solo «Tabella», e un
+    segnalibro passato da una all'altra sembrava giusto (revisione del 28 dicembre 2026)."""
+    a, b = sa_seg.get("visual"), sb_seg.get("visual")
+    if not a or not b:
+        return False
+    if a["pageIndex"] != b["pageIndex"]:
+        return True
+    p, q = a["bbox"], b["bbox"]
+    w, h = min(p[2], q[2]) - max(p[0], q[0]), min(p[3], q[3]) - max(p[1], q[1])
+    common = w * h if w > 0 and h > 0 else 0
+    whole = (p[2] - p[0]) * (p[3] - p[1]) + (q[2] - q[0]) * (q[3] - q[1]) - common
+    return whole <= 0 or common / whole < 0.5
+
+
 def ns(t: str) -> str:
     return "".join(c for c in t.lower() if c.isalpha() or c.isnumeric())
 
@@ -248,6 +263,11 @@ def giudica(a_path, anchors_path, b_path, results_path, label, atteso=None, out_
                 continue
         if crosses(sa[b["index"]], sb[bi]):
             wrong.append((b["id"], role, f"ricollocata a {bi}: attraversa il confine testo / risorsa visiva"))
+            continue
+        if sa[b["index"]].get("visual") and sb[bi].get("visual"):
+            # Una risorsa si giudica per la regione che mostra, non per la parola con cui si annuncia (che può cambiare).
+            if another_resource(sa[b["index"]], sb[bi]):
+                wrong.append((b["id"], role, f"ricollocata a {bi}: è un'altra risorsa visiva"))
             continue
         if flusso_uguale and nsa[b["index"]]:
             g = giusto(b["index"])

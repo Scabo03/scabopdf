@@ -217,6 +217,22 @@ final class KeyboardAndLanguageTests: XCTestCase {
         XCTAssertEqual(DocumentLanguage.code(for: book("A. Brambilla, C. Dubois, E. Fischer, G. Hansen, I. Jansen, K. Larsen, M. Novak, O. Petrov, R. Silva", Self.englishText)), "en")
     }
 
+    /// Sigle, numeri e formule somigliano a lingue qualunque: i pezzi incerti non danno la voce al libro. E un documento di sole tabelle prende la
+    /// lingua delle sue scritte, mai quella della parola con cui l'app le annuncia.
+    func test_language_codesAndFormulasStayItalian_tablesOnlySpeakTheirLanguage() {
+        let codes = "QX 14-B, DKR 7/2, SUP 33 — KLM/88 TR.4, IND 5-07; PAK 19, RAN 2-C, MEN 61/4, KAL 8, DAR 13-D, SIN 40, BUK 6/9, LAN 77-E, TUR 3."
+        XCTAssertEqual(DocumentLanguage.code(for: segments(codes, times: 40)), "it")
+        let formulas = "x² + y² = z²; ∫ f(x) dx = F(b) − F(a); σ = √(p(1−p)/n); w·K(t) ≤ λ·max(0, S−K); dz/dt = μ·z + σ·W; Σ a_i·b_i = c; k_w = 1/n"
+        XCTAssertEqual(DocumentLanguage.code(for: segments(formulas, times: 40)), "it")
+        func table(_ text: String) -> ContentSegment {
+            ContentSegment(id: "vr", role: VISUAL_RESOURCE_ROLE, text: "Tabella", lengthCategory: "", acousticIntro: "",
+                           visualResource: VisualResourcePayload(kind: .table, pageIndex: 0, bbox: [0, 0, 100, 100], containedElements: 0,
+                                                                 content: VisualResourceContent(rows: [[text]])))
+        }
+        XCTAssertEqual(DocumentLanguage.code(for: (0..<12).map { _ in table(Self.englishText) }), "en")
+        XCTAssertEqual(DocumentLanguage.code(for: (0..<12).map { _ in table(Self.italianText) }), "it")
+    }
+
     // MARK: - I capoversi interi in un'altra lingua (WCAG 3.1.2, decisione 55)
 
     private func paragraph(_ text: String, role: String = "BODY") -> ContentSegment {

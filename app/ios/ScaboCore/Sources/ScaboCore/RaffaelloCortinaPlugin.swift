@@ -206,6 +206,7 @@ public final class RaffaelloCortinaPlugin: ExtractionPlugin {
                     var node = NodeDict(
                         id: nextId(), type: category, page_index: page.pageIndex, text: text)
                     if role == .note { node.length_category = lengthCategoryFor(text) }
+                    node.followsVisualResource = lines.first?.followsVisualResource == true
                     out.append(node)
                 }
             case .apparatus(let category, let lines):

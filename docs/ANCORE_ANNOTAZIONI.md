@@ -81,6 +81,18 @@ sul corpus, mediana ~70 ms, massimo ~1,4 s (codici, ~47.000 segmenti), misurati 
 tre impronte per segmento più il testo normalizzato di ogni segmento (l'indice lo tiene per le fusioni): dell'ordine della
 dimensione del testo del libro. Sul dispositivo né tempo né memoria sono misurati (4).
 
+**I segni agli estremi (28 dicembre 2026).** L'impronta di una citazione è fatta di sole lettere e cifre, e fino alla build 79 una sottolineatura che
+cominciava o finiva con una parola di soli segni (una virgoletta o una lineetta staccata) non ne aveva nessuna: a ogni rilettura si perdeva di vista, anche
+col testo identico. Ora l'impronta va dalla prima all'ultima parola con una lettera o una cifra, e l'ancora conta quante parole di soli segni stavano prima e
+dopo (`signsBefore`, `signsAfter`): si rimettono quando la citazione si ritrova, al più tante quante erano e solo se ci sono ancora. Un tratto di soli segni in
+mezzo a una sottolineatura su più elementi (un fregio) non ha ancora e lo dice (`UnderlineSpan.onlySigns`): non fa perdere gli altri tratti, e torna se accanto
+a loro c'è ancora un elemento di soli segni. Una sottolineatura di soli segni resta da ricollocare: non ha niente da cui ritrovarsi.
+
+**Le risorse visive si ritrovano per dove stanno (28 dicembre 2026).** Molte dicono la stessa parola («Tabella»), e per testo si distinguevano solo per rango:
+se fra due letture ne nasceva una e ne spariva un'altra, un segnalibro passava in silenzio alla vicina. L'ancora di una risorsa porta adesso la sua regione
+(`ContentAnchor.region`: pagina e riquadro) e si risolve solo con quella: stessa pagina e riquadri che si coprono almeno per metà, se no è da ricollocare. Le
+ancore di prima la prendono alla prima apertura. Un segnalibro messo su una cella, quando il testo della tabella esce dal flusso (decisione 56), è da ricollocare.
+
 **Alternative scartate.** (a) Id stabili nel Layer 1 (hash del contenuto come id del nodo): cambierebbe il formato della
 cache e i confronti byte-identici delle reti, e non risolve fusioni e spezzature. (b) Ancora a testo pieno (W3C puro, con
 ricerca sfocata): più robusta, ma porta testo dei volumi, vietato per ciò che viaggia. (c) Pagina + offset: fragile a ogni

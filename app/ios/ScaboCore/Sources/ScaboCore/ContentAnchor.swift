@@ -120,6 +120,23 @@ public enum TextFingerprint {
 
 // MARK: - Ancore
 
+/// La regione di pagina di una risorsa visiva: la pagina (0-based) e il riquadro `[l, t, r, b]`.
+public struct VisualRegionAnchor: Codable, Equatable, Sendable {
+    public var pageIndex: Int
+    public var bbox: [Double]
+    public init(pageIndex: Int, bbox: [Double]) { self.pageIndex = pageIndex; self.bbox = bbox }
+
+    /// La stessa regione, a meno di qualche punto: stessa pagina e riquadri che si coprono almeno per metà.
+    func matches(_ payload: VisualResourcePayload) -> Bool { overlap(payload) >= 0.5 }
+
+    /// Quanto le due regioni si coprono (area comune su area complessiva), da 0 a 1; 0 su un'altra pagina.
+    func overlap(_ payload: VisualResourcePayload) -> Double {
+        guard payload.pageIndex == pageIndex, bbox.count == 4, payload.bbox.count == 4 else { return 0 }
+        let common = intersection(bbox, payload.bbox), all = area(bbox) + area(payload.bbox) - common
+        return all > 0 ? common / all : 0
+    }
+}
+
 /// L'ancora per contenuto di un SEGMENTO (un elemento del flusso di lettura).
 public struct ContentAnchor: Codable, Equatable, Sendable {
     /// Versione del disegno dell'ancora (per riconoscere, un giorno, ancore di una forma precedente).
@@ -161,13 +178,18 @@ public struct ContentAnchor: Codable, Equatable, Sendable {
     /// perché quel testo non è unico e un riscontro lì potrebbe essere l'altro (giro «prova 4, segnalibri e sigle»,
     /// 2026-11-11). `nil` nelle ancore coniate prima: si ritrovano per contenuto con la sola condizione dell'unicità.
     public var interiorElsewhere: Bool?
+    /// Solo per un elemento «risorsa visiva»: la regione della pagina che mostra. Molte risorse dicono la stessa parola («Tabella») e per testo
+    /// si distinguono solo per rango: bastava che ne nascesse una e ne sparisse un'altra perché un segnalibro passasse in silenzio alla vicina.
+    /// Con la regione si ritrovano per dove stanno. `nil` altrove, e nelle ancore coniate prima del 28 dicembre 2026 (si riconiano all'apertura).
+    public var region: VisualRegionAnchor?
 
     public static let currentVersion = 1
 
     public init(version: Int = ContentAnchor.currentVersion, role: String, sourcePage: Int?, length: Int,
                 whole: String, head: String, tail: String, prefixLadder: [String] = [], windowRank: Int, windowCount: Int,
                 orderIndexHint: Int, containedElsewhere: Bool? = nil, familyTwins: Bool? = nil,
-                interiorElsewhere: Bool? = nil) {
+                interiorElsewhere: Bool? = nil, region: VisualRegionAnchor? = nil) {
+        self.region = region
         self.version = version
         self.role = role
         self.sourcePage = sourcePage
@@ -337,6 +359,7 @@ public final class ContentAnchorIndex {
     /// un'altra impronta non è al suo posto (rielaborazione interrotta, id riusati) e va riancorata.
     public func anchor(_ anchor: ContentAnchor, matchesSegmentId segmentId: String) -> Bool {
         guard let i = indexById[segmentId] else { return false }
+        if let region = anchor.region, let payload = segments[i].visualResource { return region.matches(payload) }
         return wholeDigests[i] == anchor.whole
     }
 
@@ -408,7 +431,8 @@ public final class ContentAnchorIndex {
             whole: wholeDigests[index], head: headDigests[index], tail: tailDigests[index], prefixLadder: ladder,
             windowRank: rank, windowCount: max(1, twins.count), orderIndexHint: index,
             containedElsewhere: containedElsewhere ? true : nil, familyTwins: familyTwins ? true : nil,
-            interiorElsewhere: interiorElsewhere ? true : nil)
+            interiorElsewhere: interiorElsewhere ? true : nil,
+            region: segments[index].visualResource.map { VisualRegionAnchor(pageIndex: $0.pageIndex, bbox: $0.bbox) })
     }
 
     /// Il «mondo» di un ruolo per le ancore: l'elemento «risorsa visiva» (additivo, con l'annuncio e la didascalia) da
@@ -474,6 +498,13 @@ public final class ContentAnchorIndex {
     /// soglia, o con più candidati equivalenti, l'esito è `orphan` con la ragione.
     public func resolve(_ anchor: ContentAnchor) -> AnchorResolution {
         guard anchor.length > 0 else { return .orphan("ancora inerte: il segmento non aveva lettere") }
+        // 0. Una risorsa visiva si ritrova per dove sta sulla pagina, qualunque cosa dica il suo annuncio.
+        if let region = anchor.region {
+            let near = segments.indices.compactMap { i in segments[i].visualResource.map { (index: i, overlap: region.overlap($0)) } }
+                .filter { $0.overlap >= 0.5 }.max { $0.overlap < $1.overlap }
+            guard let near else { return .orphan("risorsa visiva: nessuna in quella regione della pagina") }
+            return AnchorResolution(index: near.index, level: .exact, reason: "risorsa visiva: stessa regione")
+        }
         let world = Self.isVisualWorld(anchor.role)
         let sameWorld: (Int) -> Bool = { Self.isVisualWorld(self.segments[$0].role) == world }
 

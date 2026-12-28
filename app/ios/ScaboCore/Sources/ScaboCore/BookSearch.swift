@@ -452,6 +452,8 @@ public final class BookSearchCorpus: @unchecked Sendable {
     let segmentLength: [Int32]
     /// Vero per i segmenti di nota.
     let segmentIsNote: [Bool]
+    /// Le risorse visive col testo dentro: ognuna è un flusso suo.
+    let segmentIsResource: [Bool]
     /// Per segmento: l'indice del titolo più vicino all'indietro (compreso il segmento stesso), -1 se nessuno.
     let headingAtOrBefore: [Int32]
     /// Inizi dei segmenti nell'ordine del buffer (crescenti) e i loro indici, per risalire da un byte al segmento.
@@ -590,6 +592,7 @@ public final class BookSearchCorpus: @unchecked Sendable {
         self.segmentStart = start
         self.segmentLength = length
         self.segmentIsNote = isNote
+        self.segmentIsResource = segments.map { $0.visualResource?.content != nil }
         self.headingAtOrBefore = heading
         self.orderedStarts = oStarts
         self.orderedSegments = oSegs
@@ -831,7 +834,9 @@ public final class BookSearchCorpus: @unchecked Sendable {
             var k = hit.segmentIndex + 1
             after = ""
             while k <= hit.endSegmentIndex, k < segments.count {
-                guard segmentStart[k] >= 0, segmentIsNote[k] == segmentIsNote[hit.segmentIndex] else { k += 1; continue }
+                // Una risorsa visiva in mezzo alla frase ha un flusso suo: il seguito è nel capoverso dopo di lei.
+                guard segmentStart[k] >= 0, segments[k].visualResource == nil,
+                      segmentIsNote[k] == segmentIsNote[hit.segmentIndex] else { k += 1; continue }
                 let text = segments[k].text
                 let len = Int(segmentLength[k])
                 let take = min(remaining, len)

@@ -63,10 +63,11 @@ enum DocumentLanguage {
         let pieces = self.pieces(of: sample)
         let step = max(1, Int((Double(pieces.count) / Double(maximumPieces)).rounded(.up)))
         for piece in stride(from: 0, to: pieces.count, by: step).map({ pieces[$0] }) {
-            guard let best = recognize(piece) else { continue }
             let letters = piece.reduce(0) { $0 + ($1.isLetter ? 1 : 0) }
-            votes[best.code, default: 0] += letters
+            // Le lettere dei pezzi incerti contano nel totale ma non votano: sigle, numeri e formule somigliano a lingue qualunque (l'indonesiano, il
+            // polacco), e non devono dare la voce al libro.
             total += letters
+            if let best = recognize(piece), best.confidence >= foreignConfidence { votes[best.code, default: 0] += letters }
         }
         guard let winner = votes.max(by: { ($0.value, $1.key) < ($1.value, $0.key) }), winner.key != defaultCode,
               Double(winner.value) > minimumShare * Double(total) else { return defaultCode }
@@ -124,11 +125,13 @@ enum DocumentLanguage {
         return out
     }
 
-    /// Il testo da riconoscere: i segmenti di lettura (non gli elementi «risorsa visiva»), presi a passo costante su tutto
+    /// Il testo da riconoscere: i segmenti di lettura (di un elemento «risorsa visiva» le scritte che porta dentro, mai la parola con cui si
+    /// annuncia, che è dell'app; e solo se di testo non ce n'è altro: un documento di sole tabelle), presi a passo costante su tutto
     /// il documento fino a circa `maximumSample` caratteri. Si contano i byte (immediato) e non i caratteri: nei codici i
     /// segmenti sono decine di migliaia e la lettura si apre sul thread principale.
     static func sample(_ segments: [ContentSegment]) -> String {
-        let texts = segments.filter { $0.role != VISUAL_RESOURCE_ROLE && !$0.text.isEmpty }.map(\.text)
+        var texts = segments.filter { $0.role != VISUAL_RESOURCE_ROLE && !$0.text.isEmpty }.map(\.text)
+        if texts.isEmpty { texts = segments.compactMap { $0.visualResource?.content?.plainText } }
         let total = texts.reduce(0) { $0 + $1.utf8.count }
         let step = max(1, Int((Double(total) / Double(maximumSample)).rounded(.up)))
         var out = ""

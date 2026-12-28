@@ -254,15 +254,22 @@ public enum AnnotationReanchoring {
         var minted = 0
         // Mai su un'ORFANA: il suo id non porta più il suo contenuto, un'ancora coniata lì la «ricollocherebbe»
         // sul passo sbagliato alla prossima rielaborazione.
+        // Un'ancora messa su una risorsa visiva prima che portasse la sua regione si riconia, finché l'id è ancora il suo.
+        func lacksRegion(_ a: ContentAnchor?, _ i: Int) -> Bool {
+            guard let a, a.role == VISUAL_RESOURCE_ROLE, a.region == nil else { return false }
+            return index.segments[i].visualResource != nil && index.anchor(a, matchesSegmentId: index.segments[i].id)
+        }
         let newBookmarks = bookmarks.map { b -> Bookmark in
-            guard b.anchor == nil, b.isOrphan != true, let i = idToIndex[b.anchorSegmentId], let a = index.anchor(forIndex: i) else { return b }
+            guard b.isOrphan != true, let i = idToIndex[b.anchorSegmentId], b.anchor == nil || lacksRegion(b.anchor, i),
+                  let a = index.anchor(forIndex: i) else { return b }
             var c = b; c.anchor = a; minted += 1; return c
         }
         let newUnderlines = underlines.map { u -> Underline in
             guard u.isOrphan != true else { return u }
             var c = u
             c.spans = u.spans.map { span in
-                guard span.anchor == nil, span.onlySigns != true, let i = idToIndex[span.segmentId] else { return span }
+                guard span.onlySigns != true, let i = idToIndex[span.segmentId],
+                      span.anchor == nil || lacksRegion(span.anchor?.segment, i) else { return span }
                 let s = index.underlineSpan(forIndex: i, startWord: span.startWord, endWord: span.endWord)
                 guard s.anchor != nil || s.onlySigns == true else { return span }
                 minted += 1
@@ -271,7 +278,7 @@ public enum AnnotationReanchoring {
             return c
         }
         var position = readingAnchor
-        if position == nil, index.segments.indices.contains(readingPosition) {
+        if index.segments.indices.contains(readingPosition), position == nil || lacksRegion(position, readingPosition) {
             position = index.anchor(forIndex: readingPosition); minted += 1
         }
         return (newBookmarks, newUnderlines, position, minted)
