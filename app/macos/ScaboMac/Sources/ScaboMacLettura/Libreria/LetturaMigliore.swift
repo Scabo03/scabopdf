@@ -161,6 +161,11 @@ public enum ParoleLetturaMigliore {
     /// Una rilettura senza tabelle e figure non si offre a un libro che le aveva: chi la usasse ascolterebbe meno di prima.
     public static let senzaTabelleEFigure = "Il riconoscimento di tabelle e figure non è riuscito. Il libro resta com'è; puoi riprovare più tardi."
     public static let nonSalvata = "Il salvataggio non è riuscito: forse lo spazio sul disco è finito. Il libro resta com'è; puoi riprovare più tardi."
+    /// Il file di una lettura pronta non si legge più.
+    public static func rovinata(_ titolo: String) -> String {
+        "La lettura migliore preparata per «\(titolo)» non si può più aprire, perché il suo file è rovinato. Il libro resta com'è; se la vuoi, "
+            + "preparala di nuovo."
+    }
     public static let apriOra = "Apri ora"
     public static func titoloOfferta(_ titolo: String) -> String { "Lettura migliore disponibile per «\(titolo)»" }
     /// La voce «Lettura migliore disponibile…» di un libro letto prima di una cura: cosa cambia e quanto ci vuole, con le parole
@@ -249,8 +254,11 @@ public final class OffertaMac {
     public weak var fornitore: FornitoreLetturaMigliore?
     /// La finestra su cui si aprono i fogli (la Home).
     public weak var finestra: NSWindow?
-    /// Avvisa la Home che c'è una lettura arrivata (mostra «Apri ora» per quel libro); nil = nessuna.
-    public var quandoArriva: ((String?) -> Void)?
+    /// Avvisa la Home che c'è una lettura arrivata (mostra «Apri ora» per quel libro).
+    public var quandoArriva: ((String) -> Void)?
+    /// La lettura pronta di questo libro si sta guardando: il suo «Apri ora» non serve più. Quello di un altro libro resta (28 dicembre 2026:
+    /// con due letture pronte, guardarne una dal menu lo toglieva anche all'altra).
+    public var quandoSiGuarda: ((String) -> Void)?
     /// Una preparazione è finita senza una lettura da offrire (il libro, la frase): la Home mostra la stessa frase dell'annuncio.
     public var quandoNienteDaOffrire: ((String, String) -> Void)?
     /// Solo prove: gli annunci, invece di VoiceOver.
@@ -503,8 +511,19 @@ public final class OffertaMac {
     /// averne una migliore, la proposta di prepararla.
     public func apriOfferta(_ id: String) {
         guard let d = service.store.document(id: id) else { return }
-        guard let l = libreria.offerte.inAttesa(id) else { chiediRilettura(d); return }
-        quandoArriva?(nil)
+        guard let l = libreria.offerte.inAttesa(id) else {
+            // Il file di una lettura pronta si è rovinato: non è più un'offerta. Se il libro si può rileggere lo si propone; se no lo si dice, e
+            // la riga smette di prometterla (28 dicembre 2026: diceva «lettura migliore disponibile», e premendo non succedeva niente).
+            if libreria.offerte.libri.contains(id) {
+                libreria.offerte.togli(id)
+                guard libreria.motivoRilettura(d) != nil, !libreria.inPreparazione.contains(id) else {
+                    return nienteDaOffrire(ParoleLetturaMigliore.rovinata(d.title), per: id)
+                }
+                libreria.avvisa()
+            }
+            return chiediRilettura(d)
+        }
+        quandoSiGuarda?(id)
         let a = NSAlert()
         a.messageText = ParoleLetturaMigliore.titoloOfferta(d.title)
         a.informativeText = ParoleLetturaMigliore.cosaArriva(d.title, data: l.creata, righe: l.righe,

@@ -170,6 +170,57 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor, "il libro non c'è più")
     }
 
+    /// Con due letture pronte «Apri ora» è dell'ultima arrivata: guardare dal menu quella dell'altro libro non glielo toglie, guardare la sua sì
+    /// (28 dicembre 2026).
+    func test_home_dueLetturePronte_guardarneUna_lasciaApriOraAllAltra() throws {
+        let h = home(libri: ["Libro di prova", "Altro libro"])
+        let offerta = OffertaMac(libreria: libreria)
+        offerta.annunciPerProva = { _ in }
+        var fogli: [String] = []
+        offerta.scelteDiProva = { fogli.append($0); return 1 }      // «Non ora»
+        h.offerta = offerta
+        let avviso = try XCTUnwrap(discendenti(h.pila).first { $0.accessibilityIdentifier() == "home.avviso" } as? NSTextField)
+        let id = try XCTUnwrap(libreria.libri().first { $0.title == "Libro di prova" }).id
+        let altro = try XCTUnwrap(libreria.libri().first { $0.title == "Altro libro" }).id
+        let vuota = PackagedReading(content: PaginatedContent(pages: [], totalSegments: 0), pageMap: [:], doctrineContent: nil,
+                                    quickConsultTree: nil, contentTarget: 400)
+        for libro in [id, altro] { XCTAssertTrue(offerta.arriva(vuota, righe: ["una voce dell'indice"], per: libro)) }
+        XCTAssertEqual(avviso.stringValue, ParoleLetturaMigliore.arrivata("Altro libro"))
+        offerta.apriOfferta(id)
+        XCTAssertEqual(fogli, ["offerta"])
+        XCTAssertEqual(avviso.stringValue, ParoleLetturaMigliore.arrivata("Altro libro"))
+        XCTAssertFalse(avviso.isHiddenOrHasHiddenAncestor, "«Apri ora» dell'altro libro resta")
+        offerta.apriOfferta(altro)
+        XCTAssertTrue(avviso.isHiddenOrHasHiddenAncestor, "guardata la sua, va via")
+        XCTAssertEqual(libreria.offerte.libri, [id, altro], "le offerte restano, e le righe dei libri le dicono")
+    }
+
+    /// Il file di una lettura pronta si rovina, e il libro non ha niente da rileggere: chi preme la voce del menu lo sente e lo vede, e la riga
+    /// smette di prometterla. Prima la riga la diceva ancora, e premendo non succedeva niente (28 dicembre 2026).
+    func test_home_unaLetturaProntaRovinata_siDice_eLaRigaTornaVera() throws {
+        let h = home(libri: ["Libro di prova"])
+        let offerta = OffertaMac(libreria: libreria)
+        var annunci: [String] = []
+        offerta.annunciPerProva = { annunci.append($0) }
+        offerta.scelteDiProva = { XCTFail("nessun foglio: \($0)"); return 1 }
+        h.offerta = offerta
+        let avviso = try XCTUnwrap(discendenti(h.pila).first { $0.accessibilityIdentifier() == "home.avviso" } as? NSTextField)
+        let libro = try XCTUnwrap(libreria.libri().first)
+        let vuota = PackagedReading(content: PaginatedContent(pages: [], totalSegments: 0), pageMap: [:], doctrineContent: nil,
+                                    quickConsultTree: nil, contentTarget: 400)
+        XCTAssertTrue(offerta.arriva(vuota, righe: ["una voce dell'indice"], per: libro.id))
+        let cartella = libreria.service.archivedPDFURL(forDocumentId: "_").deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("ScaboMac/Migliori")
+        try Data("rovinata".utf8).write(to: cartella.appendingPathComponent(libro.id + ".json"))
+        XCTAssertTrue(libreria.rigaDelLibro(libro).contains(ParoleLetturaMigliore.segnoRiga))
+        offerta.apriOfferta(libro.id)
+        XCTAssertEqual(annunci.last, ParoleLetturaMigliore.rovinata("Libro di prova"))
+        XCTAssertEqual(avviso.stringValue, ParoleLetturaMigliore.rovinata("Libro di prova"))
+        XCTAssertFalse(avviso.isHiddenOrHasHiddenAncestor)
+        XCTAssertFalse(libreria.rigaDelLibro(libro).contains(ParoleLetturaMigliore.segnoRiga))
+        XCTAssertFalse(libreria.offertaAperta(libro))
+    }
+
     /// Chiusa (cioè nascosta), la Home lascia la memoria del disegno, e un cambio d'aspetto nel frattempo non lo rifà.
     func test_home_chiusa_liberaIlDisegno() throws {
         let h = home()

@@ -168,6 +168,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
         didSet {
             tabella.menu = menuDelLibro()
             offerta?.quandoArriva = { [weak self] id in self?.mostraArrivo(id) }
+            offerta?.quandoSiGuarda = { [weak self] id in if self?.libroArrivato == id { self?.mostraArrivo(nil) } }
             offerta?.quandoNienteDaOffrire = { [weak self] id, testo in self?.mostraEsito(testo, di: id) }
         }
     }
