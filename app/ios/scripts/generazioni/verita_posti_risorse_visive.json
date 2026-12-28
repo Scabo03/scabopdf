@@ -2330,10 +2330,10 @@
      "lettere_contenute": 0,
      "lettere_dentro": 0,
      "parola": "Risorsa visiva",
-     "prima": "72f28bff3c48de28",
-     "dopo": "e7afa3338ce4c9dc",
-     "fine_prima": "72f28bff3c48de28",
-     "fine_dopo": "e7afa3338ce4c9dc"
+     "prima": "cb01b23ec6433742",
+     "dopo": "9e853fc8f9e481e9",
+     "fine_prima": "cb01b23ec6433742",
+     "fine_dopo": "9e853fc8f9e481e9"
     },
     {
      "pagina": 167,
@@ -4828,10 +4828,10 @@
      "lettere_contenute": 0,
      "lettere_dentro": 0,
      "parola": "Risorsa visiva",
-     "prima": "72f28bff3c48de28",
-     "dopo": "e7afa3338ce4c9dc",
-     "fine_prima": "72f28bff3c48de28",
-     "fine_dopo": "e7afa3338ce4c9dc"
+     "prima": "cb01b23ec6433742",
+     "dopo": "9e853fc8f9e481e9",
+     "fine_prima": "cb01b23ec6433742",
+     "fine_dopo": "9e853fc8f9e481e9"
     },
     {
      "pagina": 167,
@@ -5046,6 +5046,22 @@
    "letture": "mn1228_3070d35_1_ios27",
    "elementi": 124,
    "nota": "giro 1 del banco di finanza, 28 dicembre 2026: posti giudicati contro la pagina, risorsa per risorsa (124), col testo delle risorse sicure uscito dal flusso (decisione 56)"
+  },
+  {
+   "generazione": "ios265",
+   "data": "2026-12-29",
+   "codice": "58a00efb",
+   "letture": "mn1229_58a00efb_1_ios265",
+   "elementi": 124,
+   "nota": "v38 p. 27: la figura è dov'era; il numero «9.1.» sta ora col capoverso che apre, dopo l'annuncio, e non in fondo all'elemento prima (cura 82, giudicato contro la pagina)"
+  },
+  {
+   "generazione": "ios27",
+   "data": "2026-12-29",
+   "codice": "58a00efb",
+   "letture": "mn1229_58a00efb_1_ios27",
+   "elementi": 124,
+   "nota": "v38 p. 27: la figura è dov'era; il numero «9.1.» sta ora col capoverso che apre, dopo l'annuncio, e non in fondo all'elemento prima (cura 82, giudicato contro la pagina)"
   }
  ]
 }
