@@ -57,12 +57,13 @@ public enum AppearanceThemes {
                 subtitle: "Sfondo color crema e più spazio fra le righe: per chi fatica a leggere o si stanca col contrasto forte."),
             Theme(
                 preset: .ipovisione, title: "Testo grande, contrasto massimo",
-                // Sul Mac il tema ingrandisce le scritte; su iPhone e iPad oggi no (lo farà: decisione 50, e allora questa frase cambia).
+                // Sul Mac il tema ingrandisce le scritte finché è scelto; su iPhone e iPad ingrandisce il testo dei libri una volta, alla
+                // scelta (decisione 50), e chi lo aveva già non cambia: per questo la frase dice «quando lo scegli».
                 subtitle: device == "Mac"
                     ? "Sfondo nero e testo bianco, più grande nei libri, nell'elenco dei libri e nei pulsanti, con una riga sottile fra un "
                         + "elemento e l'altro: per chi vede poco."
-                    : "Sfondo nero, testo bianco e più spazio fra le righe: per chi vede poco. Quanto è grande il testo lo scegli mentre "
-                        + "leggi, con «Testo più grande» e «Testo più piccolo»."),
+                    : "Sfondo nero, testo bianco e più spazio fra le righe; quando lo scegli, nei libri il testo cresce: per chi vede poco. "
+                        + "Lo regoli con «Testo più grande» e «Testo più piccolo»."),
             Theme(
                 preset: .calma, title: "Calma, poche distrazioni",
                 // «L'elemento in lettura»: il cursore di VoiceOver o, per chi legge con gli occhi, il punto a cui si è arrivati con un salto.
@@ -71,9 +72,23 @@ public enum AppearanceThemes {
         ]
     }
 
+    /// La dimensione del testo di sistema su iPhone e iPad: il suo gradino nella scala, e l'ultimo gradino.
+    public struct SystemTextSize: Sendable {
+        public let step: Int, lastStep: Int
+        public init(step: Int, lastStep: Int) { (self.step, self.lastStep) = (step, lastStep) }
+    }
+
     /// Applica il tema alle preferenze: la Fonte dell'aspetto, il preset e i suoi valori di partenza. L'atmosfera non cambia.
-    public static func apply(_ theme: Theme, to store: KeyValueStore) {
+    /// `textSize`: su iPhone e iPad «Testo grande» muove anche la dimensione del testo dei libri, e gli altri temi la rimettono com'era
+    /// (decisione 50). Il Mac non ha quella leva, e non la passa.
+    public static func apply(_ theme: Theme, to store: KeyValueStore, textSize: SystemTextSize? = nil) {
         if let preset = theme.preset { applyReadingPreset(store, preset) } else { applyFollowSystem(store) }
+        guard let textSize else { return }
+        if theme.preset == .ipovisione {
+            applyLargeTextStart(store, systemStep: textSize.step, lastStep: textSize.lastStep)
+        } else {
+            leaveLargeTextStart(store)
+        }
     }
 
     /// Il tema è quello scelto adesso?

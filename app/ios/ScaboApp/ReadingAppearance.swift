@@ -58,7 +58,14 @@ let readingAppearanceTraitNotifications: [Notification.Name] = [
 /// logica sono quelle comuni al Mac (ScaboChain `AppearanceThemes`).
 enum AppearanceOptions {
     static let all = AppearanceThemes.all(device: SystemGeneration.deviceName)
-    static func apply(_ option: AppearanceThemes.Theme, to prefs: KeyValueStore) { AppearanceThemes.apply(option, to: prefs) }
+    /// `systemTextSize`: la dimensione del testo del sistema, da cui parte quella dei libri (decisione 50).
+    static func apply(
+        _ option: AppearanceThemes.Theme, to prefs: KeyValueStore,
+        systemTextSize: UIContentSizeCategory = UIApplication.shared.preferredContentSizeCategory
+    ) {
+        let (step, last) = ContinuousReadingView.textSizeStep(of: systemTextSize)
+        AppearanceThemes.apply(option, to: prefs, textSize: .init(step: step, lastStep: last))
+    }
     static func isSelected(_ option: AppearanceThemes.Theme, prefs: KeyValueStore) -> Bool { AppearanceThemes.isSelected(option, in: prefs) }
 }
 

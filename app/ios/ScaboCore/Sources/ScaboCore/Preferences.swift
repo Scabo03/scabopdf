@@ -85,6 +85,8 @@ public enum PreferenceKeys {
     /// Offset GLOBALE della dimensione del testo di lettura (Fase 0 accessibilità visiva): passi sulla
     /// scala Dynamic Type a partire dalla dimensione di sistema (0 = come il sistema, >0 più grande).
     public static let readingTextSizeOffset = "@scabopdf/reading/textSizeOffset"
+    /// L'offset di prima e quello messo dal tema «Testo grande» alla scelta («0 4»), per rimetterlo com'era. Vuota: il tema non l'ha mosso.
+    public static let largeTextStart = "@scabopdf/reading/largeTextStart"
 
     // Sistema di accessibilità visiva (design DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md).
     /// Fonte dell'aspetto: `followSystem` (A) o `appTheme` (B).
@@ -157,6 +159,38 @@ public func getStoredReadingTextSizeOffset(_ store: KeyValueStore) -> Int {
 public func setStoredReadingTextSizeOffset(_ store: KeyValueStore, _ offset: Int) {
     let clamped = min(max(READING_TEXT_SIZE_OFFSET_MIN, offset), READING_TEXT_SIZE_OFFSET_MAX)
     store.setItem(PreferenceKeys.readingTextSizeOffset, String(clamped))
+}
+
+// MARK: - Il testo grande dei libri, su iPhone e iPad (decisione 50)
+
+/// Dove il tema «Testo grande, contrasto massimo» porta il testo dei libri quando lo si sceglie: la prima delle taglie che il sistema
+/// chiama «di accessibilità», l'ottava della scala (28 punti contro i 17 di serie, 1,65 volte: sul Mac lo stesso tema va da 16 a 26).
+public let LARGE_TEXT_START_STEP = 7
+
+/// L'offset da cui parte il testo dei libri. `systemStep` e `lastStep`: il gradino della dimensione di sistema e l'ultimo della scala. Chi
+/// ha già il sistema a una taglia di accessibilità sale di un gradino solo, e chi col tasto A è già più su resta dov'è.
+func largeTextStartingOffset(systemStep: Int, lastStep: Int, current: Int) -> Int {
+    let start = max(LARGE_TEXT_START_STEP - systemStep, 1)
+    return max(current, min(start, max(0, lastStep - systemStep)))
+}
+
+/// Si è appena scelto «Testo grande»: il testo dei libri parte più grande, e ci si ricorda com'era. Si chiama solo alla scelta: chi aveva
+/// già il tema tiene la dimensione che ha.
+public func applyLargeTextStart(_ store: KeyValueStore, systemStep: Int, lastStep: Int) {
+    let current = getStoredReadingTextSizeOffset(store)
+    let start = largeTextStartingOffset(systemStep: systemStep, lastStep: lastStep, current: current)
+    guard start != current else { return }
+    setStoredReadingTextSizeOffset(store, start)
+    store.setItem(PreferenceKeys.largeTextStart, "\(current) \(start)")
+}
+
+/// Si è scelto un altro tema: la dimensione torna com'era prima di «Testo grande», se da allora nessuno l'ha cambiata coi tasti A. Quella
+/// scelta dalla persona resta.
+public func leaveLargeTextStart(_ store: KeyValueStore) {
+    let noted = (store.getItem(PreferenceKeys.largeTextStart) ?? "").split(separator: " ").compactMap { Int($0) }
+    guard noted.count == 2 else { return }
+    if getStoredReadingTextSizeOffset(store) == noted[1] { setStoredReadingTextSizeOffset(store, noted[0]) }
+    store.setItem(PreferenceKeys.largeTextStart, "")
 }
 
 // MARK: - Sistema di accessibilità visiva (Fonte dell'aspetto, preset, assi)

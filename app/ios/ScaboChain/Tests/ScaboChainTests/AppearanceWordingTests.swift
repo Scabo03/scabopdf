@@ -24,8 +24,8 @@ final class AppearanceWordingTests: XCTestCase {
             "Scuro ad alto contrasto. Sfondo scuro e testo chiaro, anche quando il sistema è chiaro: per chi legge meglio su fondo scuro.",
             "Chiaro e caldo, lettura riposante. Sfondo color crema e più spazio fra le righe: per chi fatica a leggere o si stanca col contrasto "
                 + "forte.",
-            "Testo grande, contrasto massimo. Sfondo nero, testo bianco e più spazio fra le righe: per chi vede poco. Quanto è grande il testo lo "
-                + "scegli mentre leggi, con «Testo più grande» e «Testo più piccolo».",
+            "Testo grande, contrasto massimo. Sfondo nero, testo bianco e più spazio fra le righe; quando lo scegli, nei libri il testo cresce: "
+                + "per chi vede poco. Lo regoli con «Testo più grande» e «Testo più piccolo».",
             "Calma, poche distrazioni. Sfondo scuro, colori smorzati e nessuna decorazione. Nei libri l'elemento in lettura risalta finché resta "
                 + "sullo schermo, e gli altri sono attenuati: per chi vuole concentrarsi.",
         ])
@@ -39,7 +39,7 @@ final class AppearanceWordingTests: XCTestCase {
     }
 
     /// Dove l'iPhone, l'iPad e il Mac fanno la stessa cosa, la frase è una sola. Cambia il nome dell'apparecchio, e «Testo grande», che sul Mac
-    /// ingrandisce le scritte e sull'iPad no.
+    /// ingrandisce tutte le scritte finché è scelto, e su iPhone e iPad il testo dei libri, una volta, alla scelta.
     func test_iTemi_unaFraseSola_doveFannoLaStessaCosa() {
         let mac = AppearanceThemes.all(device: "Mac"), iPad = AppearanceThemes.all(device: "iPad"), iPhone = AppearanceThemes.all(device: "iPhone")
         for other in [mac, iPhone] {
@@ -210,6 +210,34 @@ final class AppearanceWordingTests: XCTestCase {
                 XCTAssertEqual(getStoredReadingGuide(store), k == 1 || theme.preset == .calma, theme.title)
             }
         }
+    }
+
+    /// «Testo grande» su iPhone e iPad (decisione 50): scelto, il testo dei libri parte più grande; gli altri temi non lo toccano, e lasciarlo
+    /// rimette la dimensione di prima, se la persona non l'ha cambiata nel frattempo. Il Mac non passa la dimensione, e non muove niente.
+    func test_ilVero_testoGrande_muoveLaDimensioneDeiLibri() throws {
+        let iPad = AppearanceThemes.all(device: "iPad")
+        let large = try XCTUnwrap(iPad.first { $0.preset == .ipovisione })
+        let size = AppearanceThemes.SystemTextSize(step: 3, lastStep: 11)
+        for before in [0, 2] {
+            for other in iPad where other.preset != .ipovisione {
+                let store = InMemoryKeyValueStore()
+                setStoredReadingTextSizeOffset(store, before)
+                AppearanceThemes.apply(other, to: store, textSize: size)
+                XCTAssertEqual(getStoredReadingTextSizeOffset(store), before, other.title)
+                AppearanceThemes.apply(large, to: store, textSize: size)
+                XCTAssertEqual(getStoredReadingTextSizeOffset(store), 4, other.title)
+                AppearanceThemes.apply(other, to: store, textSize: size)
+                XCTAssertEqual(getStoredReadingTextSizeOffset(store), before, other.title)
+                // La dimensione scelta coi tasti A è della persona, e resta.
+                AppearanceThemes.apply(large, to: store, textSize: size)
+                setStoredReadingTextSizeOffset(store, 5)
+                AppearanceThemes.apply(other, to: store, textSize: size)
+                XCTAssertEqual(getStoredReadingTextSizeOffset(store), 5, other.title)
+            }
+        }
+        let mac = InMemoryKeyValueStore()
+        AppearanceThemes.apply(try XCTUnwrap(AppearanceThemes.all(device: "Mac").first { $0.preset == .ipovisione }), to: mac)
+        XCTAssertNil(mac.getItem(PreferenceKeys.readingTextSizeOffset))
     }
 
     /// Lo stile che ha un libro quando si è appena scelto quel tema, con quell'atmosfera e quel sistema.

@@ -467,6 +467,12 @@ final class ContinuousReadingView: UIView {
         Self.categoryLadder.firstIndex(of: category) ?? 3  // 3 = .large
     }
 
+    /// Il gradino di una dimensione di sistema nella scala, e l'ultimo gradino: da qui il tema «Testo grande» sa di quanto far salire i
+    /// libri (decisione 50).
+    static func textSizeStep(of category: UIContentSizeCategory) -> (step: Int, last: Int) {
+        (categoryLadder.firstIndex(of: category) ?? 3, categoryLadder.count - 1)
+    }
+
     /// L'indice sul ladder della dimensione di sistema risolta (mai `.unspecified`).
     private var resolvedBaselineIndex: Int {
         ladderIndex(of: systemBaselineCategory == .unspecified ? .large : systemBaselineCategory)

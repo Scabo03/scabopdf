@@ -56,6 +56,28 @@ final class AppearanceWiringTests: XCTestCase {
         XCTAssertFalse(AppearanceOptions.isSelected(AppearanceOptions.all[0], prefs: store))
     }
 
+    /// «Testo grande» (decisione 50): scelto dalla lista dei temi, il libro che si apre parte alla prima taglia di accessibilità, e il tasto A
+    /// lo cambia in su e in giù. Chi aveva il tema da prima apre alla dimensione che aveva.
+    @MainActor func test_largeTextTheme_theBookStartsLarger_andTheKeysStillWork() throws {
+        let large = try XCTUnwrap(AppearanceOptions.all.first { $0.preset == .ipovisione })
+        let store = InMemoryKeyValueStore()
+        AppearanceOptions.apply(large, to: store, systemTextSize: .large)
+        XCTAssertEqual(getStoredReadingTextSizeOffset(store), 4)
+        XCTAssertEqual(ContinuousReadingView.textSizeStep(of: .accessibilityMedium).step, LARGE_TEXT_START_STEP)
+        let view = ContinuousReadingView(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        view.setTextSizeCategoryForTesting(.large)
+        view.setInitialTextSizeOffset(getStoredReadingTextSizeOffset(store))
+        XCTAssertEqual(view.changeTextSize(by: 1), 5)
+        XCTAssertEqual(view.changeTextSize(by: -1), 4)
+
+        AppearanceOptions.apply(large, to: store, systemTextSize: .accessibilityExtraExtraExtraLarge)
+        XCTAssertEqual(getStoredReadingTextSizeOffset(store), 4, "già in cima: la dimensione non scende")
+
+        let old = InMemoryKeyValueStore()
+        applyReadingPreset(old, .ipovisione)
+        XCTAssertEqual(getStoredReadingTextSizeOffset(old), 0, "chi aveva già il tema non cambia")
+    }
+
     func test_uiColorFromHex() {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         let c = UIColor(hex: "#0A0A0A")
