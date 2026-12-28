@@ -573,7 +573,9 @@ final class VisualResourceTests: XCTestCase {
         XCTAssertFalse(olderText.contains(cure70), "misurato identico per la 70: la frase non la promette")
         XCTAssertNil(reason70(pdf(unchanged, build: "69")), "misurato identico per la 70: nessuna offerta")
         XCTAssertTrue(by70.isSuperset(of: by67) && by70.contains(changedBy67), "la 70 non cambia nessun libro misurato")
-        XCTAssertNil(reason70(pdf(changedBy67, build: "69")), "cambiato dalla 67 ma identico per la 70: niente")
+        // Cambiato dalla 67 ma identico per la 70: la 70 non gli si promette; l'offerta c'è solo se lo cambia una cura più nuova.
+        XCTAssertEqual(reason70(pdf(changedBy67, build: "69")), by78.contains(changedBy67) && by79.contains(changedBy67) && by80.contains(changedBy67) ? nil : .cure)
+        XCTAssertFalse(ReprocessOffer.whatChanges(pdf(changedBy67, build: "69"), reason: .cure).contains(cure70))
         let unknown69 = pdf(String(repeating: "d", count: 64), build: "69")
         XCTAssertEqual(reason70(unknown69), .cure, "sconosciuto: l'offerta c'è")
         let unknown69Text = ReprocessOffer.whatChanges(unknown69, reason: .cure)
