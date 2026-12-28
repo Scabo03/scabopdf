@@ -1,25 +1,25 @@
-Build 79 — l'aspetto nuovo, e tante correzioni
+Build 80 — tabelle e figure un elemento solo, note e titoli riconosciuti meglio, la voce che cambia lingua
 
-Se hai provato la build 73, da allora è cambiato soprattutto l'aspetto. I comandi per leggere sono dove li avevi lasciati, e con VoiceOver si chiamano come prima.
+Che cosa è cambiato dalla 79
+- Le tabelle, i grafici e le figure. Quando l'app li riconosce con sicurezza, nel testo li incontri una volta sola: «Tabella», «Grafico» o «Figura», con la didascalia e la pagina. I numeri e le scritte che contengono non si mescolano più al resto. Per leggerli scegli l'azione «Leggi la tabella», oppure «Leggi le scritte» per grafici e figure: si apre una finestra che li dice riga per riga. «Estrai come immagine» c'è ancora. Dove l'app non è sicura, tutto resta com'era.
+- Le note. In molti documenti di lavoro e articoli le note sono stampate grandi quasi come il testo, e si leggevano in mezzo alle frasi. Ora si leggono come note, col loro richiamo.
+- I titoli. Quelli numerati, stampati grandi come il testo, ora sono titoli: li trovi col rotore, nelle intestazioni.
+- La lingua. L'app capisce meglio in che lingua è scritto un libro. Se un capoverso intero è in un'altra lingua, lo legge la voce di quella lingua. Le parole straniere dentro una frase, e le note, restano con la voce del libro.
+- Le sottolineature che cominciavano o finivano con una virgoletta o una lineetta potevano sparire quando accettavi una lettura nuova. Ora si ritrovano.
 
-Che cosa è cambiato dalla 73
-- L'aspetto. Ci sono tre atmosfere: Elettrico, blu e con piccoli fulmini; Ambra, oro e arancio; Acido, verde e lime. Le decorazioni sono nella schermata iniziale e, più leggere, nelle altre. Nel testo dei libri non ce ne sono, e VoiceOver non le incontra. I pulsanti hanno un fondo colorato, per trovarli prima.
-- Le Impostazioni. Ci sono le voci «Atmosfera», «Decorazioni», «Pulsanti» e «Luminosità del testo». Ogni scelta spiega in poche parole a che cosa serve.
-- Il punto di lettura. Se scorri col dito, giri lo schermo o lasci l'app e torni, ti ritrovi dov'eri, anche con due libri affiancati e anche con VoiceOver.
-- Le note. Alcune non si leggevano mai, e nei codici tante finivano sotto l'articolo sbagliato: ora sono al loro posto. Alcuni numeri che perdevano una cifra si leggono interi. Per i libri che hai già, l'app propone «Lettura migliore disponibile» quando può servire: la lettura nuova arriva solo se accetti. Segnalibri e sottolineature restano; se il testo di un punto è cambiato, l'app lo segna «da ricollocare».
-- Sotto l'icona ora c'è scritto «ScaboPDF».
+I libri che hai già
+L'app propone «Lettura migliore disponibile» quando la lettura può cambiare. La lettura nuova arriva solo se accetti, e puoi tornare a quella di prima. Segnalibri e sottolineature restano. Quelli messi dentro una tabella possono risultare «da ricollocare», perché il testo della tabella ora sta nella sua finestra. Se importi di nuovo lo stesso file si apre «Libro già presente»: solo «Importa come copia a parte» fa una copia, senza le tue annotazioni.
 
 Che cosa provare
-1. L'aspetto. Apri le Impostazioni e prova le tre atmosfere. I pulsanti si trovano bene? Qualcosa ti abbaglia o ti distrae? Per avere meno segni scegli «Discrete» o «Nessuna» in «Decorazioni».
-2. Le Impostazioni. Leggi o ascolta le spiegazioni. Ce n'è una poco chiara?
-3. La lettura. Apri un libro tuo, vai avanti, gira lo schermo, esci e torna: devi ritrovarti nello stesso punto. Se una nota è nel posto sbagliato o manca, dicci a che pagina.
-4. I libri affiancati, sull'iPad. Nella schermata iniziale tocca «Affianca due documenti». Prova «Collegate» e «Parallele»: quando vai avanti in un libro, l'altro ti segue; con «Collegate» si muove quando cambi pagina o titolo. Se passi all'altro libro senza muoverti, quello che lasci deve restare fermo.
-5. La guida con la voce. È in fondo alle Impostazioni: «Apri la guida di ScaboPDF». Ti accompagna passo per passo, con e senza VoiceOver. Dicci dove ti sei perso.
+1. Un articolo o una relazione con tabelle e grafici. Fermati su una tabella e scegli «Leggi la tabella». È annunciata nel punto giusto? Manca qualcosa? Dopo averla chiusa sei tornato dov'eri?
+2. Un documento pieno di note. Se una nota si legge ancora in mezzo a una frase, dicci a che pagina.
+3. I titoli. Scorri le intestazioni col rotore: ne manca qualcuna? Ne trovi qualcuna che titolo non è?
+4. Un libro in italiano con capoversi interi in inglese, o in francese. La voce cambia quando deve? Cambia quando non dovrebbe?
 
 Limiti che conosciamo
+- Le tabelle si leggono riga per riga, non ancora cella per cella.
 - Un paragrafo più alto dello schermo, con VoiceOver. Se vai avanti e subito dopo torni indietro, il cursore può fermarsi lì. Per sbloccarlo fai un passo avanti e poi due indietro.
 - Il tema «Testo grande, contrasto massimo» non ingrandisce ancora il testo dei libri. Per ora ingrandiscilo mentre leggi, col pulsante «Testo più grande».
-- All'avvio l'app apre sempre la schermata iniziale. Il tuo libro è fra i recenti, e si riapre dov'eri.
 
 Come scriverci
 Da TestFlight, con «Invia feedback beta». Bastano poche parole: che cosa stavi facendo, che cosa ti aspettavi e che cosa è successo.
