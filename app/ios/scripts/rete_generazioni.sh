@@ -19,8 +19,8 @@
 #   5. giudica i CONFINI DI PAROLA contro l'oracolo PyMuPDF (parole con lettere), per generazione;
 #   6. con `--risorse-visive` (giro 2026-10-12): cattura anche le REGIONI del modello d'impaginazione nello stesso
 #      passaggio (banco `test_visualRegionsDump_fromRequest`, la catena dell'app), produce una seconda lettura CON le
-#      regioni (`<stem>.rv.reading.json`, decisioni della guardia in `<stem>.visual.json`) e giudica che l'elemento
-#      «risorsa visiva» sia additivo: tolti gli elementi, la lettura è identica (`rete_risorse_visive.py`). Con
+#      regioni (`<stem>.rv.reading.json`, decisioni della guardia in `<stem>.visual.json`) e giudica che niente si perda, si
+#      ripeta o cambi altrove quando il testo di una risorsa sicura esce dal flusso (decisione 56, `rete_risorse_visive.py`). Con
 #      SCABO_RV_GIUDICATE=<dir con le letture giudicate> ogni elemento è confrontato con quelli già giudicati. Dal giro
 #      «chiusura del capitolo note» (2026-10-18) giudica anche il POSTO di ogni elemento nel flusso contro la verità
 #      registrata in `generazioni/verita_posti_risorse_visive.json` (per generazione; altro file con SCABO_RV_POSTI=<file>,
@@ -300,7 +300,7 @@ else
   non_previsto "oracolo" "una generazione sola: l'oracolo giudica le pagine che cambiano fra 26.5 e 27"
 fi
 
-# ── 6. risorse visive: additive (identità tolti gli elementi), per generazione ──────────────────
+# ── 6. risorse visive: niente perso, ripetuto o cambiato altrove, per generazione ───────────────
 if [ "$RV" = 1 ]; then
   for g in "${GENS[@]}"; do
     GEN="${g##*:}"; GIUD=(); MD="$LAB/reti/risorse_visive_${TAG}_$GEN.md"
@@ -317,7 +317,7 @@ if [ "$RV" = 1 ]; then
       GIUD+=(--posti "$POSTI" --gen "$GEN")
     fi
     # ${GIUD[@]+…}: con «set -u» la bash 3.2 di macOS tratta l'array vuoto come variabile non definita.
-    esegui_passo "risorse visive $GEN" "$PY" "$SCRIPT_DIR/generazioni/rete_risorse_visive.py" "$LAB/letture/${TAG}_$GEN" "$LISTA" "$LAB/reti/risorse_visive_${TAG}_$GEN" ${GIUD[@]+"${GIUD[@]}"} > /dev/null; rc=$?
+    esegui_passo "risorse visive $GEN" "$PY" "$SCRIPT_DIR/generazioni/rete_risorse_visive.py" "$LAB/letture/${TAG}_$GEN" "$LISTA" "$LAB/reti/risorse_visive_${TAG}_$GEN" --estrazioni "$LAB/estrazioni/${TAG}_$GEN" ${GIUD[@]+"${GIUD[@]}"} > /dev/null; rc=$?
     say "[6] risorse visive $GEN: exit=$rc → $MD"
     [ -f "$MD" ] && grep -E '^(Volumi [0-9]|Giudizio|POSTO)' "$MD" | sed 's/^/      /'
     [ "$rc" = 0 ] && rc=$rc_posti

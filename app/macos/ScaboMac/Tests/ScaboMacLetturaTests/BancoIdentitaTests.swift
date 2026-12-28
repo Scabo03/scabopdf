@@ -9,7 +9,7 @@
 //   (V) LA VISTA. La vista vera del Mac (`FinestraLettura`, finestra non mostrata) sulla lettura CONGELATA dell'iPad (la stessa
 //       che ha prodotto i riferimenti), descritta da sé, contro la vista dell'iPad (`riferimento/`, VoiceOver spento, e
 //       `riferimento_vo/`, VoiceOver acceso), «note a voce» spenta e accesa. Il riferimento si confronta senza le azioni che la
-//       tappa A non ha ancora (segnalibro, «Strumenti elemento», «Estrai come immagine»); che il filtro tolga esattamente quelle
+//       tappa A non ha ancora (segnalibro, «Strumenti elemento»; «Estrai come immagine» c'è dalla build 16); che il filtro tolga esattamente quelle
 //       e nient'altro lo prova il terzo confronto: il modulo con le impostazioni del Mac contro il riferimento filtrato.
 //   (A) L'APP. Il PDF importato dall'app Mac col percorso vero (`ImportazioneMac`: impronta, elaborazione con l'estrattore del
 //       Mac, registrazione, cache), riaperto come l'app lo riapre (per i volumi enormi: rielaborato a 1.200), descritto dalla
@@ -46,7 +46,7 @@ final class BancoIdentitaTests: XCTestCase {
     struct LetturaCongelata: Decodable { var content: PaginatedContent; var contentTarget: Int? }
 
     static let azioniDelleTappeDopo: Set<String> = ["Aggiungi segnalibro", "Modifica segnalibro", "Rimuovi segnalibro",
-                                                    "Strumenti elemento", "Estrai come immagine"]
+                                                    "Strumenti elemento"]
 
     /// Il riferimento dell'iPad senza le azioni che la tappa A non ha (con i loro bersagli, posizione per posizione).
     static func filtra(_ d: ReadingDescription) -> ReadingDescription {

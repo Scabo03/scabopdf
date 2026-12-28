@@ -2,13 +2,17 @@
 """Rete delle RISORSE VISIVE (giro 2026-10-12, `docs/RISORSE_VISIVE.md`), per una generazione del lettore di sistema.
 
 Per ogni volume della lista confronta la lettura SENZA regioni (`<stem>.reading.json`) con la lettura CON le regioni del
-modello (`<stem>.rv.reading.json`), entrambe prodotte dal runner a HEAD sulla stessa estrazione, e verifica il vincolo
-del giro: l'elemento «risorsa visiva» è ADDITIVO.
+modello (`<stem>.rv.reading.json`), entrambe prodotte dal runner a HEAD sulla stessa estrazione. Fino al 27 dicembre 2026
+l'elemento «risorsa visiva» era solo ADDITIVO; dalla decisione 56 (LAYER2 § 12.16) il testo di una risorsa sicura esce dal
+flusso e sta DENTRO la risorsa (`visual.content`), e la rete verifica che niente si perda, si ripeta o cambi altrove:
 
-  1. IDENTITÀ: tolti gli elementi di ruolo VISUAL_RESOURCE, la lettura con le regioni è identica, segmento per segmento
-     (ruolo, testo, regime, intro, pagina), a quella senza: nessuna parola persa, spostata o fabbricata;
-  2. LETTERE E CIFRE: il multinsieme delle lettere e cifre del flusso, tolti gli elementi, è identico (ridondante con 1,
-     riportato per volume perché è la misura dichiarata del giro);
+  1. NIENTE DI PERSO: ogni lettera e ogni cifra della lettura senza regioni sta nel flusso o dentro una risorsa annunciata
+     (righe e didascalia), per volume;
+  2. NIENTE DI RIPETUTO: una scritta di una risorsa (almeno 20 fra lettere e cifre) non sta, fra flusso e risorse, più volte
+     di quante è stampata lì vicino e più di quante la portava la lettura senza regioni (con `--estrazioni <dir>`);
+  2-bis. ALTROVE TUTTO UGUALE: senza risorse col testo dentro, la lettura tolti gli elementi è identica, segmento per segmento
+     (ruolo, testo, regime, intro, pagina); con quelle, un segmento che cambia sta entro due pagine da una di loro, e gli
+     altri sono nello stesso ordine;
   3. ELEMENTI: per volume, quanti elementi (tabelle, figure), su quali pagine, quanti elementi di testo contengono;
   4. GIUDIZIO: con `--giudicate <dir>` (letture di una rete precedente con le decisioni della guardia `*.visual.json`
      già giudicate contro la pagina stampata), ogni elemento è «già giudicato» se una risorsa accettata là ha stesso
@@ -20,7 +24,8 @@ del giro: l'elemento «risorsa visiva» è ADDITIVO.
      (lettere e cifre in minuscolo, NFC), concatenato attraverso i segmenti e senza gli elementi, così non dipende da come
      il flusso è tagliato in segmenti: impronte (SHA-256, 16 cifre esadecimali; nessun testo) delle 64 lettere subito
      prima e subito dopo l'annuncio, e di quelle attorno alla FINE del testo contenuto (dove porta «Salta la risorsa»);
-     quanti elementi e quante lettere contiene; la pagina dell'elemento nel flusso; la posizione fra gli elementi annunciati
+     quanti elementi e quante lettere contiene nel flusso, quante lettere e cifre porta dentro di sé, con che parola si
+     annuncia («Tabella», «Grafico», «Figura», «Risorsa visiva»); la pagina dell'elemento nel flusso; la posizione fra gli elementi annunciati
      nello stesso punto. Ogni differenza fa ROSSO e si elenca senza testo (volume, pagina, tipo, che cosa è cambiato): un
      elemento spostato, un salto che finisce altrove, un elemento nuovo non registrato o uno registrato che manca. Un
      cambiamento voluto si giudica contro la pagina e si registra di nuovo (`--scrivi-posti`, con una nota).
@@ -30,15 +35,15 @@ del giro: l'elemento «risorsa visiva» è ADDITIVO.
 
 Scrive `<out>.md` (privo di contenuto: nessun testo dei volumi) e `<out>_da_giudicare.json` (senza testo: volume,
 pagina, tipo, riquadro). Uso:
-  rete_risorse_visive.py <dir_letture> <lista.json> <out> [--giudicate <dir_letture_giudicate>] [--posti <verità.json> --gen <g>]
+  rete_risorse_visive.py <dir_letture> <lista.json> <out> [--estrazioni <dir>] [--giudicate <dir_letture_giudicate>] [--posti <verità.json> --gen <g>]
   rete_risorse_visive.py <dir_letture> <lista.json> --scrivi-posti <verità.json> --gen <g> --nota "<come è stata giudicata>"
   (dal 2026-11-10 la verità del repo parla per ETICHETTE del banco: le reti la traducono in percorsi nel laboratorio con
    `banco.py posti-a-percorsi`; una verità scritta qui con --scrivi-posti ha i percorsi, e prima di entrare nel repo si traduce
    con `banco.py posti-a-etichette` — mai nomi di file nel repo)
-Codici d'uscita: 0 identità (e posto, con --posti) verde su tutti i volumi, 1 almeno un volume viola l'identità o il
-posto, o manca una lettura."""
+Codici d'uscita: 0 i conti da 1 a 2-bis (e il posto, con --posti) verdi su tutti i volumi, 1 almeno un volume ne viola uno, o
+manca una lettura."""
 import datetime, hashlib, json, os, subprocess, sys, unicodedata
-from collections import Counter
+from collections import Counter, defaultdict
 
 args = sys.argv[1:]
 def option(name):
@@ -46,6 +51,7 @@ def option(name):
         k = args.index(name); v = args[k + 1]; del args[k:k + 2]; return v
     return None
 judged_dir = option("--giudicate")
+estrazioni = option("--estrazioni")
 posti_path = option("--posti")
 write_path = option("--scrivi-posti")
 gen = option("--gen")
@@ -69,6 +75,54 @@ def same(a, b):
 def alnum(segs):
     return Counter(ch for s in segs for ch in s["text"] if ch.isalnum())
 
+def inside(s):
+    """Le scritte dentro una risorsa: la didascalia uscita con lei e le righe stampate; vuoto se il suo testo è rimasto nel flusso."""
+    c = (s.get("visual") or {}).get("content") or {}
+    return ([c["caption"]] if c.get("caption") else []) + [x for r in c.get("rows", []) for x in r]
+
+def key(s):
+    return tuple(s.get(k) for k in KEYS)
+
+LONTANO = 2
+def elsewhere(a, b, pages):
+    """I segmenti della lettura senza regioni che sono cambiati o spariti a più di LONTANO pagine da una risorsa col testo dentro,
+    più uno se quelli lontani rimasti uguali (e unici nel volume) hanno cambiato ordine. Un segmento copre le pagine dalla sua a quella del
+    segmento che lo segue: un capoverso lungo comincia anche tre pagine prima della tabella che ha in mezzo."""
+    ka, kb = [key(s) for s in a], [key(s) for s in b]
+    ca, cb = Counter(ka), Counter(kb)
+    near = set()
+    for i, k in enumerate(ka):
+        if k[-1] is None: continue
+        last = max(k[-1], ka[i + 1][-1] or 0) if i + 1 < len(ka) else k[-1]
+        if any(k[-1] - LONTANO <= p <= last + LONTANO for p in pages): near.add(k)
+    far = sum(1 for k in ca - cb if k not in near)
+    both = {k for k in ca if ca[k] == 1 and cb[k] == 1 and k not in near}
+    return far, int([k for k in ka if k in both] != [k for k in kb if k in both])
+
+RIPETUTA_MIN, VICINE = 20, 2
+def doubled(a, b, stem):
+    """Quante scritte delle risorse stanno, fra flusso e risorse, più volte di quante sono stampate nelle pagine vicine e di quante le portava la
+    lettura senza regioni."""
+    if estrazioni is None: return 0
+    path = f"{estrazioni}/{stem}.extraction.json"
+    if not os.path.exists(path): return None
+    rows = defaultdict(list)
+    for s in b:
+        for x in inside(s): rows[s["visual"]["pageIndex"] + 1].append(normalized(x))
+    printed = {p["pageIndex"] + 1: "|".join(normalized("".join(x["text"] for x in l["spans"])) for l in p["lines"]) for p in json.load(open(path))["pages"]}
+    def per_page(segs):
+        out = defaultdict(str)
+        for s in segs: out[s.get("page") or 0] += normalized(s["text"])
+        return out
+    fa, fb = per_page(a), per_page(strip_visual(b))
+    def near(d, p): return [d[q] for q in range(p - VICINE, p + VICINE + 1) if q in d]
+    n = 0
+    for p, rr in rows.items():
+        for t in {r for r in rr if len(r) >= RIPETUTA_MIN}:
+            now = "".join(near(fb, p)).count(t) + sum(r.count(t) for q in range(p - VICINE, p + VICINE + 1) for r in rows.get(q, []))
+            if now > sum(x.count(t) for x in near(printed, p)) and now > "".join(near(fa, p)).count(t): n += 1
+    return n
+
 def iou(a, b):
     w = min(a[2], b[2]) - max(a[0], b[0]); h = min(a[3], b[3]) - max(a[1], b[1])
     inter = w * h if w > 0 and h > 0 else 0
@@ -77,10 +131,11 @@ def iou(a, b):
 
 # ── POSTO nel flusso (punto 5) ──────────────────────────────────────────────────────────────────────────────
 POSTO_N = 64
-POSTO_KEYS = ("prima", "dopo", "fine_prima", "fine_dopo", "contenuti", "lettere_contenute", "pagina_flusso", "gruppo")
+PAROLE = ("Tabella", "Grafico", "Figura", "Risorsa visiva")
+POSTO_KEYS = ("prima", "dopo", "fine_prima", "fine_dopo", "contenuti", "lettere_contenute", "lettere_dentro", "parola", "pagina_flusso", "gruppo")
 POSTO_NOMI = {"prima": "testo prima dell'annuncio", "dopo": "testo dopo l'annuncio", "fine_prima": "fine del salto",
               "fine_dopo": "dove porta il salto", "contenuti": "elementi contenuti", "lettere_contenute": "lettere contenute",
-              "pagina_flusso": "pagina nel flusso", "gruppo": "ordine fra gli elementi dello stesso punto"}
+              "lettere_dentro": "lettere dentro la risorsa", "parola": "parola dell'annuncio", "pagina_flusso": "pagina nel flusso", "gruppo": "ordine fra gli elementi dello stesso punto"}
 
 def normalized(s):
     return "".join(ch for ch in unicodedata.normalize("NFC", s or "").lower() if ch.isalnum())
@@ -107,6 +162,8 @@ def placements(segs):
         e = p + letters
         out.append({"pagina": v["pageIndex"] + 1, "tipo": v["kind"], "bbox": [round(x, 1) for x in v["bbox"]],
                     "gruppo": group[p], "pagina_flusso": segs[i].get("page"), "contenuti": k, "lettere_contenute": letters,
+                    "lettere_dentro": sum(len(normalized(x)) for x in inside(segs[i])),
+                    "parola": next((w for w in PAROLE if segs[i]["text"].lower().startswith(w.lower())), "didascalia"),
                     "prima": fingerprint(ft[max(0, p - POSTO_N):p]), "dopo": fingerprint(ft[p:p + POSTO_N]),
                     "fine_prima": fingerprint(ft[max(0, e - POSTO_N):e]), "fine_dopo": fingerprint(ft[e:e + POSTO_N])})
         group[p] += 1
@@ -161,9 +218,15 @@ for v in vols:
         rows.append((v, None)); rc = 1; continue
     A = json.load(open(pa))["segments"]; B = json.load(open(pb))["segments"]
     Bt = strip_visual(B)
-    ident = len(A) == len(Bt) and all(same(x, y) for x, y in zip(A, Bt))
-    dl = sum(((alnum(A) - alnum(Bt)) + (alnum(Bt) - alnum(A))).values())
     elems = [s for s in B if s.get("role") == VR]
+    dentro = [s for s in elems if inside(s)]
+    la, lb = alnum(A), alnum(Bt) + Counter(ch for s in dentro for x in inside(s) for ch in x if ch.isalnum())
+    dl, piu = sum((la - lb).values()), sum((lb - la).values())   # perse, e in più (scritte che la lettura senza regioni non portava)
+    lontani, ordine = elsewhere(A, Bt, [s["visual"]["pageIndex"] + 1 for s in dentro]) if dentro else (0, 0)
+    ident = not lontani and not ordine if dentro else len(A) == len(Bt) and all(same(x, y) for x, y in zip(A, Bt)) and not piu
+    doppie = doubled(A, B, stem) if dentro else 0
+    if doppie is None:
+        rows.append((v, None)); rc = 1; continue
     kinds = Counter(s["visual"]["kind"] for s in elems)
     pages = sorted({s["visual"]["pageIndex"] + 1 for s in elems})
     contained = sum(s["visual"]["containedElements"] for s in elems)
@@ -224,11 +287,12 @@ for v in vols:
             tot["posto_" + k_] += posto[k_]
         if posto["spostati"] or posto["mancanti"] or posto["non_registrati"] or posto["prove_non_viste"]:
             rc = 1
-    if not ident or dl: rc = 1
+    if not ident or dl or doppie: rc = 1
     tot["volumi"] += 1; tot["identici"] += int(ident); tot["tabelle"] += kinds["table"]; tot["figure"] += kinds["figure"]
-    tot["Δlettere"] += dl; tot["contenuti"] += contained
+    tot["perse"] += dl; tot["in_piu"] += piu; tot["doppie"] += doppie; tot["contenuti"] += contained
+    tot["dentro"] += len(dentro); tot["lettere_dentro"] += sum(len(normalized(x)) for s in dentro for x in inside(s))
     if gj is not None: tot["giudicate"] += gj
-    rows.append((v, dict(ident=ident, dl=dl, n=len(elems), t=kinds["table"], f=kinds["figure"], pages=pages,
+    rows.append((v, dict(ident=ident, dl=dl, piu=piu, doppie=doppie, dentro=len(dentro), n=len(elems), t=kinds["table"], f=kinds["figure"], pages=pages,
                          contained=contained, seg_a=len(A), seg_b=len(B), gj=gj, mancanti=mancanti, posto=posto)))
 
 if write_path:
@@ -258,9 +322,10 @@ if write_path:
     sys.exit(rc)
 
 L = [f"# Rete delle risorse visive — {os.path.basename(letture.rstrip('/'))}\n\n",
-     f"Volumi {tot['volumi']}; IDENTITÀ (tolti gli elementi «risorsa visiva» la lettura è identica, segmento per segmento) "
-     f"su {tot['identici']}/{tot['volumi']}; Δ lettere e cifre complessivo {tot['Δlettere']}; elementi inseriti {tot['tabelle'] + tot['figure']} "
-     f"(tabelle {tot['tabelle']}, figure {tot['figure']}), con {tot['contenuti']} elementi di testo contenuti (restano nel flusso).\n\n"]
+     f"Volumi {tot['volumi']}; altrove tutto uguale su {tot['identici']}/{tot['volumi']}; lettere e cifre perse fra flusso e risorse "
+     f"{tot['perse']}, in più {tot['in_piu']}; scritte ripetute {tot['doppie']}{'' if estrazioni else ' (non guardate: manca --estrazioni)'}; elementi "
+     f"inseriti {tot['tabelle'] + tot['figure']} (tabelle {tot['tabelle']}, figure {tot['figure']}): {tot['dentro']} col testo dentro "
+     f"({tot['lettere_dentro']} lettere e cifre), gli altri con {tot['contenuti']} elementi di testo rimasti nel flusso.\n\n"]
 if judged_dir is not None:
     L.append(f"Giudizio: {tot['giudicate']} elementi già giudicati contro la pagina in `{os.path.basename(judged_dir.rstrip('/'))}`, "
              f"{len(nuove)} da giudicare; risorse giudicate non ritrovate da questa generazione: {tot['mancanti']}.\n\n")
@@ -272,15 +337,15 @@ if truth is not None:
              f"spostamenti visti"
              + (" — ROSSO" if tot['posto_spostati'] or tot['posto_mancanti'] or tot['posto_non_registrati']
                 or tot['posto_prove_non_viste'] else "") + ".\n\n")
-L.append("| volume | identità | Δ lettere e cifre | segmenti senza/con | tabelle | figure | testo contenuto | pagine (1-based) |"
-         + (" già giudicate |" if judged_dir else "") + "\n|---|---|---|---|---|---|---|---|" + ("---|" if judged_dir else "") + "\n")
+L.append("| volume | altrove uguale | lettere e cifre perse/in più | ripetute | segmenti senza/con | tabelle | figure | col testo dentro | testo nel flusso | pagine (1-based) |"
+         + (" già giudicate |" if judged_dir else "") + "\n|---|---|---|---|---|---|---|---|---|---|" + ("---|" if judged_dir else "") + "\n")
 for v, r in rows:
     if r is None:
-        L.append(f"| {os.path.basename(v)[:40]} | LETTURA MANCANTE | | | | | | |" + (" |" if judged_dir else "") + "\n"); continue
+        L.append(f"| {os.path.basename(v)[:40]} | LETTURA O ESTRAZIONE MANCANTE | | | | | | | | |" + (" |" if judged_dir else "") + "\n"); continue
     if r["n"] == 0 and r["ident"] and not r["dl"]:
         continue
     pg = " ".join(str(p) for p in r["pages"][:30]) + (" …" if len(r["pages"]) > 30 else "")
-    L.append(f"| {os.path.basename(v)[:40]} | {'sì' if r['ident'] else 'NO'} | {r['dl']} | {r['seg_a']}/{r['seg_b']} | {r['t']} | {r['f']} | {r['contained']} | {pg} |"
+    L.append(f"| {os.path.basename(v)[:40]} | {'sì' if r['ident'] else 'NO'} | {r['dl']}/{r['piu']} | {r['doppie']} | {r['seg_a']}/{r['seg_b']} | {r['t']} | {r['f']} | {r['dentro']} | {r['contained']} | {pg} |"
              + (f" {r['gj']}/{r['n']} |" if judged_dir else "") + "\n")
 L.append(f"\nVolumi senza elementi e identici: {sum(1 for _, r in rows if r and r['n'] == 0 and r['ident'] and not r['dl'])} (non elencati).\n")
 if truth is not None and posto_righe:

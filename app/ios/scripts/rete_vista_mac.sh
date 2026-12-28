@@ -5,8 +5,8 @@
 # parlato (i 52 volumi del banco e i tre documenti di studio), dentro il processo (banco `BancoIdentitaTests` del pacchetto
 # ScaboMac, compilato in release). Per ogni libro due misure separate, perché si sappia da dove viene una differenza:
 #   (V) la VISTA del Mac sulla lettura congelata dell'iPad, descritta da sé, contro i riferimenti dell'iPad (VoiceOver spento e
-#       acceso, «note a voce» spenta e accesa), senza le azioni che la tappa A non ha (segnalibro, «Strumenti elemento»,
-#       «Estrai come immagine»): una differenza qui è della vista;
+#       acceso, «note a voce» spenta e accesa), senza le azioni che l'app del Mac non ha ancora (segnalibro, «Strumenti
+#       elemento»; «Estrai come immagine» c'è dalla build 16): una differenza qui è della vista;
 #   (A) l'APP: il PDF importato dall'app Mac col percorso vero (estrattore del Mac), riaperto come l'app lo riapre, descritto
 #       dalla vista; e la sua lettura contro quella congelata dell'iPad: una differenza che (V) non ha è dell'ESTRATTORE.
 # Le letture del Mac restano nel laboratorio (`<uscite>/letture_mac/`) per il confronto con le due generazioni di iOS.

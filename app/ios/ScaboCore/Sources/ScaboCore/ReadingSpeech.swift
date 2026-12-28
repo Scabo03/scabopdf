@@ -204,9 +204,8 @@ public struct ReadingSpeechSettings: Equatable, Sendable {
     /// per Mac, tappa A», 2026-11-08), non l'ha ancora: lì è falso e l'azione non si offre. Il predefinito lascia l'iPad
     /// com'era.
     public var elementToolsAvailable: Bool
-    /// «Estrai come immagine» esiste nell'app (vero sull'iPad). L'app Mac lo avrà con il PDF d'archivio in una tappa
-    /// successiva: nella prima è falso e l'azione non si offre («Salta la risorsa» resta). Il predefinito lascia l'iPad
-    /// com'era.
+    /// «Estrai come immagine» esiste nell'app: vero su iPad e iPhone, e dalla build 16 anche sul Mac (decisione 56; fino alla 15 era falso e
+    /// l'azione non si offriva).
     public var visualExtractionAvailable: Bool
 
     public init(noteSpokenLabels: Bool = false, voiceOverRunning: Bool = false, elementToolsAvailable: Bool = true,

@@ -9,7 +9,8 @@ Uso:
   rete_annotazioni.py conio <A.reading.json> <anchors.json> <etichetta> <segnalibri per ruolo> <citazioni>
       le annotazioni sintetiche sono nate tutte? exit 1 se ne manca anche una sola senza un motivo giusto. Una citazione si può
       scartare solo se è davvero ambigua (il segmento contiene un altro passo uguale, con le stesse 16 lettere di contesto ai due
-      lati) o se la prima o l'ultima parola non ha né lettere né cifre: qui lo si ricontrolla sul testo.
+      lati) o se nessuna delle sue parole ha lettere o cifre: qui lo si ricontrolla sul testo. Fino al 28 dicembre 2026 bastava che la
+      prima o l'ultima parola fosse di soli segni, ed era un difetto dell'app (quelle sottolineature si perdevano a ogni rilettura).
   rete_annotazioni.py giudica <A.reading.json> <anchors.json> <B.reading.json> <results.json> <etichetta> [--atteso identita|orfana|scambio|scorri] [--out riga.json]
       stampa il verdetto per il volume; exit 1 se c'è anche una sola RICOLLOCAZIONE SBAGLIATA (o, nella prova d'identità e nelle
       prove al contrario, un esito diverso dall'atteso), o se mancano campioni o risposte. Le orfane sono contate, mai un errore; nella
@@ -100,7 +101,7 @@ def conio(a_path, anchors_path, label, per_role, quotes):
         ws, a, b = words(segs[q["index"]]["text"]), q["startWord"], q["endWord"]
         where = f"segmento {q['index']}, parole {a}-{b}"
         if not q["minted"]:
-            if ns(ws[a]) and ns(ws[b]):
+            if any(ns(w) for w in ws[a:b + 1]):
                 errors.append(f"citazione mai nata ({where})")
         elif repeats(ws, a, b) < 2:
             errors.append(f"citazione che non si ritrova nella sua stessa lettura, e non è ambigua ({where})")
@@ -299,6 +300,10 @@ def giudica(a_path, anchors_path, b_path, results_path, label, atteso=None, out_
             continue
         b_words = words(sb[r["segmentIndex"]]["text"])[r["startWord"]:r["endWord"] + 1]
         b_norm = ns(" ".join(b_words))
+        # Nella sua stessa lettura una citazione torna con gli stessi estremi, segni compresi (una virgoletta o una lineetta staccata).
+        if atteso == "identita" and (r["startWord"], r["endWord"]) != (q["startWord"], q["endWord"]):
+            q_wrong.append((q["id"], f"estremi {r['startWord']}-{r['endWord']}, erano {q['startWord']}-{q['endWord']}"))
+            continue
         if b_norm == a_norm:
             q_ok += 1
         elif a_norm in b_norm and len(b_norm) - len(a_norm) <= 24:
