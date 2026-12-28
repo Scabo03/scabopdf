@@ -400,6 +400,12 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   caricata al secondo tentativo dopo l'accordo accettato. I rami delle 39-41 sono stati poi fusi in main (CARRYOVER). Nessuna
   voce registrata per la 42.
 
+- **Build 81 — 2026-12-28, commit `3b5863d4` di main (giri 7, 6 e 3 del banco di banca e finanza, decisioni 44, 56 e 57 in LAYER2 § 12.16;
+  `docs/CARRYOVER.md` 3.16, sezione 8).** Xcode 27.3. Lanciata dallo script del laboratorio (`strumenti/build_81_17.sh`), con la verifica in sola lettura prima
+  (iPad 80, Mac 16). `fastlane note_tester` exit 0; `fastlane beta` da main, exit 0: «Latest upload for version 1.0 on ios platform is build: 80», EXPORT
+  SUCCEEDED alle 14:41, altool «UPLOAD SUCCEEDED with no errors» alle 14:43 (Delivery UUID nel registro della corsia); build data ai tester interni alle 14:46.
+  Verifica con la chiave API: build 81 IOS 1.0, VALID, tester interni IN_BETA_TESTING, «Cosa testare» (it) di 2.669 caratteri; ultima build del Mac invariata
+  (16). **Niente agli esterni**, per scelta del maintainer. I due `log stream` nati durante i caricamenti fermati per PID.
 - **Build 80 — 2026-12-28, commit `2da152e4` di main (giri 1 e 2 del banco di banca e finanza, decisioni 55-57 in LAYER2 § 12.16; `docs/CARRYOVER.md`
   3.15, sezione 8).** Xcode 27.3. Lanciata dallo script del laboratorio (`strumenti/build_80_16.sh`), con la verifica in sola lettura prima (iPad 79, Mac 15).
   `fastlane note_tester` exit 0; `fastlane beta` da main, exit 0: «Latest upload for version 1.0 on ios platform is build: 79», EXPORT SUCCEEDED alle 11:57,
@@ -1050,6 +1056,12 @@ usa «Esporta il diario…» e lo salva nella cartella Download, che è libera.
 
 ## Storia delle build del Mac
 
+- **Build 17 del Mac (versione 1.0) — 2026-12-28, commit `3b5863d4` di main** (giri 7, 6 e 3 del banco di banca e finanza, decisioni 44, 56 e 57 in LAYER2
+  § 12.16; `docs/CARRYOVER.md` 3.16, sezione 8). Firma di prova del pacchetto prima della corsia: nessuna finestra del portachiavi (1 s). `fastlane mac
+  note_tester` exit 0; `fastlane mac valida` exit 0, «VERIFY SUCCEEDED with no errors» alle 14:49; `SCABOMAC_RIUSA_PACCHETTO=1 fastlane mac beta` da main, exit
+  0, dopo la build 81 dell'iPad: «Latest upload for version 1.0 on osx platform is build: 16», altool «UPLOAD SUCCEEDED with no errors» alle 14:52 (Delivery
+  UUID nel registro della corsia); build data ai tester interni alle 14:54. Verifica con la chiave API: build 17 MAC_OS 1.0, VALID, tester interni
+  IN_BETA_TESTING, «Cosa testare» (it) identico al file (3.014 caratteri); ultima build dell'iPad invariata (81). **Niente agli esterni.**
 - **Build 16 del Mac (versione 1.0) — 2026-12-28, commit `2da152e4` di main** (giri 1 e 2 del banco di banca e finanza, decisioni 55-57 in LAYER2 § 12.16;
   `docs/CARRYOVER.md` 3.15, sezione 8). Firma di prova del pacchetto prima della corsia: nessuna finestra del portachiavi (1 s). `fastlane mac note_tester` exit
   0; `fastlane mac valida` exit 0, «VERIFY SUCCEEDED with no errors» alle 12:05; `SCABOMAC_RIUSA_PACCHETTO=1 fastlane mac beta` da main, exit 0, dopo la build 80

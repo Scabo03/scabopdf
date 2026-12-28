@@ -1,6 +1,6 @@
-# ScaboPDF — CARRYOVER 3.15
+# ScaboPDF — CARRYOVER 3.16
 
-> Versione **3.15**, 28 dicembre 2026: i primi due dei cinque giri in coda sul banco di banca e finanza, con le build 80 e 16. Il documento dice **lo stato vero di oggi**: le app
+> Versione **3.16**, 28 dicembre 2026: finiti i cinque giri in coda sul banco di banca e finanza, con le build 81 e 17. Il documento dice **lo stato vero di oggi**: le app
 > e le build, le decisioni che pesano, le domande aperte, la coda dei lavori e i laboratori. I giri passati, le voci chiuse e le testate di
 > prima stanno, com'erano, in [`docs/archivio/CARRYOVER_STORICO.md`](archivio/CARRYOVER_STORICO.md) (sezione 7).
 >
@@ -16,11 +16,12 @@
 
 ## 1. Le app e le build (28 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **80** (main `2da152e4`, 28 dicembre 2026: tabelle e figure un elemento solo,
-  lingua, note e titoli alla taglia del testo), prossima **81**. Su App Store Connect (campo, 28 dicembre alle 12:13): VALID, tester interni
-  IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build). Scade verso il 28 marzo 2027 (novanta giorni, dedotto).
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **16** (main `2da152e4`, 28 dicembre 2026), prossima **17**; VALID, tester interni
-  IN_BETA_TESTING (campo, 28 dicembre alle 12:13). Scade verso il 28 marzo 2027 (dedotto).
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **81** (main `3b5863d4`, 28 dicembre 2026: bibliografie voce per voce, tabelle cella
+  per cella, scritte chiare, testo barrato), prossima **82**. Su App Store Connect (campo, 28 dicembre alle 14:54): VALID, tester interni IN_BETA_TESTING
+  (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build). Scade verso il 28 marzo 2027 (novanta giorni, dedotto). La **80** (main
+  `2da152e4`, stesso giorno) porta i primi due giri del banco di finanza.
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **17** (main `3b5863d4`, 28 dicembre 2026), prossima **18**; VALID, tester interni
+  IN_BETA_TESTING (campo, 28 dicembre alle 14:54). Scade verso il 28 marzo 2027 (dedotto). La **16** corrisponde alla 80 dell'iPad.
 - **Agli esterni**, gruppo «ScaboPDF Prova esterna» (decisione 54), le ultime sono la **79** dell'iPad e la **15** del Mac (main `275d784`, 23 dicembre 2026:
   le note dei codici, la posizione di lettura, i libri collegati): BETA_APPROVED tutt'e due la sera del 23 dicembre (campo). Scadono verso il 23
   marzo 2027 (dedotto). Prima, per il Mac, c'era la build **2**, che scade il 16 febbraio 2027.
@@ -45,21 +46,22 @@ Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, l
 LAYER2):
 
 - 43: sistema minimo 26.
-- 44-46: la regola del testo chiaro su sfondo scuro vale per ora solo nei documenti a testo chiaro; la cura delle legature resta spenta.
+- 44-46: il testo chiaro che si vede si legge, dal 28 dicembre in ogni documento; la cura delle legature resta spenta.
 - 47: la guida con la voce. 48-52: l'aspetto (atmosfere, temi) e le spiegazioni delle Impostazioni, che cambiano insieme alle voci.
 - 50: il testo grande nei libri, due giri da fare.
 - 53: all'avvio si parte dalla Home fino alla fine del test esterno.
 - 55: su iPhone e iPad la voce cambia lingua per i capoversi interi in un'altra lingua, non per le parole né per le note. Attuata il 28 dicembre.
 - 56: tabelle, figure e grafici sono un elemento solo, che si annuncia e si apre; il testo esce dal flusso solo quando l'app è sicura. Attuata il 28
-  dicembre con le righe stampate; le celle vengono dopo, nella stessa coda di giri.
-- 57: il testo barrato fra «inizio testo barrato» e «fine testo barrato», in blocchi suoi dove si può.
+  dicembre, riga per riga e cella per cella.
+- 57: il testo barrato fra «inizio testo barrato» e «fine testo barrato», in blocchi suoi dove si può. Attuata il 28 dicembre.
 
 ## 3. Domande aperte per il maintainer
 
 Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o può fare danni (`CLAUDE.md`, «Mandatory interaction rules»).
 
-- Quando fare il giro della regola generale della decisione 44 nei documenti normali, con le sue foglie e col contrasto al posto della
-  classe di colore (dal 9 dicembre). Il giro 3 proposto da `BANCO_FINANZA.md` § 12 è questo.
+- Se dire il **testo aggiunto** dei documenti a confronto, come si fa ora col barrato (dal 28 dicembre). In v56 le parole nuove sono in rosso scuro e
+  grassetto e si leggono senza dirlo. La proposta: «inizio testo aggiunto» e «fine testo aggiunto», solo nei documenti che hanno anche dei tratti
+  barrati, e un avviso solo in testa quando il blocco è tutto nuovo (`BANCO_FINANZA.md` § 12.1).
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
 - Se all'avvio l'app debba riaprire l'ultimo libro: fino alla fine del test esterno si parte dalla Home (decisione 53), e se ne riparla se lo
@@ -73,17 +75,24 @@ Le domande chiuse stanno nell'archivio (sezione 7).
 
 Solo ciò che è aperto, dal più importante (stato al 28 dicembre 2026). Le voci chiuse stanno nell'archivio (sezione 7).
 
-- **I giri proposti dal banco di banca e finanza** (27 dicembre; `BANCO_FINANZA.md` § 12, col guadagno e il rischio di ciascuno). Il maintainer ha messo in
-  coda, per il 28 dicembre, i giri 1, 2, 7, 6 e 3, in quest'ordine. In ordine di numero:
+- **Pagine di contenuto che non si leggono affatto** (28 dicembre, campo; già così nella build 79): v69 pp. 5, 7, 8 e 11, v58 p. 37, v75 p. 1. In testa al
+  documento basta una riga con un ISBN o con «copyright» perché l'app salti la pagina intera, come fosse una pagina dell'editore (`isFrontMatterColophon`). La
+  cura più semplice è chiedere anche che la pagina abbia poche righe, come si fa già in coda al volume, dopo aver guardato le pagine dense che nel banco si
+  saltano a ragione. È la più urgente: qui il testo si perde.
+- **I giri proposti dal banco di banca e finanza** (27 dicembre; `BANCO_FINANZA.md` § 12, col guadagno e il rischio di ciascuno). Il 28 dicembre sono stati
+  fatti i giri 1, 2, 7, 6 e 3. In ordine di numero:
   1. *fatto il 28 dicembre*: tabelle, figure e grafici come un elemento solo (decisione 56), la lingua per voto e quella dei capoversi interi
      (decisione 55), le sottolineature coi soli segni agli estremi;
   2. *fatto il 28 dicembre*: le note grandi quasi come il testo, insieme ai titoli numerati; a parte restano le note dei codici (voce qui sotto), i titoli numerati lunghi due
      righe e il numero in apice chiesto anche per dividere le note normali (`BANCO_FINANZA.md` § 12.1);
-  3. quello che dice il disegno della pagina: testo chiaro che si vede, seconda colonna, pagine dell'editore, righe che ricorrono, testo barrato;
+  3. *fatto il 28 dicembre* per il testo chiaro che si vede, la seconda colonna e il testo barrato (decisioni 44 e 57); restano le pagine dell'editore (voce qui
+     sopra), le righe che ricorrono e il barrato sulle pagine ruotate;
   4. gli altri titoli di questi documenti: copertine su più righe, titoli in linea e falsi, segnalibri e indice stampato, livelli;
   5. i titoli isolati, che servono ai manuali: prima si annota qualche pagina di v12, v32 e v38;
-  6. le tabelle cella per cella, con la griglia che dà il sistema;
-  7. il grappolo «articolo»: bibliografia voce per voce col suo salto in blocco, sommario iniziale, citazioni;
+  6. *fatto il 28 dicembre*: le tabelle cella per cella, con la griglia che dà il sistema (`RISORSE_VISIVE.md` § 9); restano le tabelle che nel file sono
+     un'immagine, e una prova con VoiceOver vero e coi tempi su un iPhone e un iPad;
+  7. *fatto il 28 dicembre* per la bibliografia, voce per voce e col suo salto; restano il sommario iniziale, le affiliazioni e il salto dalla citazione alla
+     voce;
   8. Heron come testimone per titoli e note, dopo averne misurato il costo su un iPad vero;
   9. i valori dei grafici letti da un modello, solo se servono.
 
@@ -103,12 +112,10 @@ Solo ciò che è aperto, dal più importante (stato al 28 dicembre 2026). Le voc
   quanto è grande il testo si sceglie mentre si legge. Con la seconda si rivede la posizione di lettura del Mac per chi non usa VoiceOver: oggi è
   quella del fuoco, una riga per elemento, e scorrere col mouse o col trackpad non la cambia (guardato il 22 dicembre e lasciato così).
 
-- **La regola generale della decisione 44** nei documenti normali, con le foglie: le linguette dei codici (patch pronta nel laboratorio,
-  `giro_build7_build70_20261209_5db10b2/elenchi/foglia_linguette_codici_20261209.patch`), le copertine, le cifre bianche nei cerchietti,
-  le pagine promozionali, la riga bianca di una tabella della famiglia DPC; il contrasto al posto della classe di colore; lo sfondo per
-  gruppi di caratteri. Misurata il 26 dicembre: nei documenti di finanza il testo chiaro che si vede si perde in tredici su trentuno. Una guardia sola,
-  la riga che ricorre non si tocca, lascia com'è il banco: cambia solo l'ultima pagina di v06 e v26, che è pubblicità dell'editore (`BANCO_FINANZA.md`
-  § 9.1; giro 3 della proposta).
+- **Quel che resta della decisione 44** (la regola generale è attuata dal 28 dicembre, con quattro esclusioni al posto delle foglie: LAYER2 § 12.16): il
+  contrasto al posto della classe di colore, e lo sfondo guardato per gruppi di caratteri. Solo se un documento vero ne mostra il bisogno.
+- **Un arresto dentro Core ML, da tenere d'occhio** (28 dicembre, campo, una volta): l'officina del laboratorio si è fermata in MPSGraph alla prima chiamata
+  del modello d'impaginazione, con due processi partiti nello stesso istante. Lo stesso documento, riletto diciotto volte, è sempre andato a posto.
 - **Le scansioni: la catena perde quello che GLM-OCR legge bene** (27 dicembre, campo). Sulle 158 pagine del banco di finanza date come immagini il testo di
   GLM-OCR ne ha buone 139, dentro l'app 79: frasi spezzate, note incollate, testo tolto. Sui documenti interi è lo stesso (82 e 56 su cento). Vuole un giro suo.
 - **I commenti a margine di Word non si leggono** (27 dicembre, campo): in v21 diciotto commenti, 52 righe su 11 pagine, passano per glosse e spariscono
@@ -252,6 +259,8 @@ sezione del vecchio CARRYOVER porta lì: si cerca nell'archivio il numero di ver
 
 Una riga per giro, dal più recente; il blocco intero di ciascuno sta in fondo all'archivio.
 
+- 28 dicembre — «banco finanza, giri 7, 6 e 3»: bibliografia voce per voce, tabelle cella per cella, scritte chiare, seconda colonna, testo barrato, cura 81;
+  build 81 e 17, solo ai tester interni.
 - 28 dicembre — «banco finanza, giro 2»: note e titoli stampati alla taglia del testo, cura 80; build 80 e 16, solo ai tester interni.
 - 28 dicembre — «banco finanza, giro 1»: tabelle e figure un elemento solo, lingua a voti e per capoverso, sottolineature; decisioni 56 e 57.
 - 27 dicembre — «riordino dei documenti»: soli documenti; decisione 55.

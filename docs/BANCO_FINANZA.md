@@ -1046,6 +1046,10 @@ I referti stanno nell'archivio del CARRYOVER.
 
 Coi giri 7, 6 e 3 sette pagine diventano buone e nessuna smette di esserlo.
 
+**Sulle sessanta pagine di controllo** (§ 2), misurate una volta sola a codice chiuso: pagine buone da 75,9 a 84,5 per cento, con la regola mite da 69 a 81, con la severa da 50 a 70,7; titoli giusti da 47,2 a 65,3, note riconosciute da 74,7 a 85,3. Cinque pagine
+diventano buone, nessuna smette. Il guadagno è quello del campione grande, ma 58 pagine sono poche: ricampionando i documenti sta fra 0 e 19 punti, ed è certo soltanto se si guardano anche titoli e note (da 25,9 a 39,7). Le celle vicine lette di seguito scendono da 82,9 a 78,1: dove una
+cella va a capo, la riga stampata la separa dalla sua vicina; la lettura cella per cella serve a questo, e la misura non la guarda. Su documenti nuovi davvero non c'è ancora una prova.
+
 **Dove resta sotto la prova di laboratorio.** Le pagine buone dopo il giro 2 dovevano essere 81,6: sono 80,4. Le copertine riunite e il ruolo delle scritte di tabella, che la tavola di sopra contava, stanno in altri giri.
 
 **Che cosa scende, e perché.** «Didascalia che arriva» delle figure passa da 26 a 23 su 27: una è un falso della misura (in v55 l'annuncio la dice, dopo «Risorsa visiva»); una è un titolo senza etichetta stampato dentro la figura (v76 p. 59), che si sente

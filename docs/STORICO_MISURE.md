@@ -40,6 +40,7 @@
 | iPad build 79, Mac build 15 | `275d784` (main; il codice delle app da `c498abb`) | 2026-12-23 | le note e le cifre dei codici, i residui della posizione di lettura, i libri collegati, «Lettura migliore disponibile» sul Mac (decisione 54; le misure nella sezione 24): la lettura dei PDF cambia solo per la cura 79, in cinque volumi del banco su 52 (47 identici sui due sistemi), e «letto contro estratto» torna verde su 52; il parlato non cambia (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192); banco delle scansioni 230 letture identiche su 234, le altre 4 giudicate |
 | (laboratorio) | `09c5c73` | 2026-12-26/27 | stessa catena delle build 79 dell'iPad e 15 del Mac (solo documenti dopo `275d784`): banco di banca e finanza (sezione 25) |
 | iPad build 80, Mac build 16 | `2da152e4` (main) | 2026-12-28 | tabelle, figure e grafici un elemento solo, lingua a voti e per capoverso, note e titoli alla taglia del testo (decisioni 55 e 56, cura 80; le misure nella sezione 26): cambiano tredici volumi del banco su 52, nessuna lettera persa |
+| iPad build 81, Mac build 17 | `3b5863d4` (main) | 2026-12-28 | bibliografie voce per voce, tabelle cella per cella, scritte chiare che si vedono, seconda colonna, testo barrato (decisioni 44, 56 e 57, cura 81; le misure nella sezione 27): cambiano otto volumi del banco su 52, nessuna lettera persa; parlato e confronto iPad-Mac 192 su 192 |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -941,3 +942,27 @@ v29 v34 v35 v38 v39), sei per note e titoli (v23 v25 v30 v31 v38 v51; v38 sta in
 
 **Le scansioni del Mac** (banco ed estratti, lettore di Apple e GLM, due qualità; contro la build 15): 234 letture, 57 diverse. In 26 cambia solo un campo interno dell'annuncio; nelle altre 31 una sessantina di titoli
 veri che si leggevano come testo diventano titoli, nessuno sparisce, sette cambiano livello. Nessuna lettera persa, nessuna nota in più.
+
+## 27. Bibliografia, celle e disegno della pagina (28 dicembre 2026, build 81 dell'iPad e 17 del Mac)
+
+Prima = `2da152e4` (build 80 e 16); dopo = `3b5863d4` (nel laboratorio si chiama `f7fc2e3b`, prima del riallineamento a main: la cartella `app` è identica).
+Stesse pagine, stesso metro e stesso riferimento delle sezioni 25 e 26.
+
+| versione | commit | pagine | pagine buone | con titoli e note giusti | regola severa | testo principale | titoli giusti | note riconosciute | tabelle annunciate | figure annunciate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| iPad build 81, Mac build 17 | `3b5863d4` | le 177 | 84,8 | 51,9 | 70,9 | 99,5 | 68,3 | 89 | 87,2 | 81,6 |
+| iPad build 81, Mac build 17 | `3b5863d4` | le 60 di controllo | 84,5 | 39,7 | 70,7 | 99,9 | 65,3 | 85,3 | 76,9 | – |
+
+| versione | titoli dei segnalibri | titoli degli indici stampati | note a dieci o più pagine dal richiamo | voci di bibliografia lette una a una |
+|---|---|---|---|---|
+| iPad build 81, Mac build 17 | 678 su 705 | 171 su 189 | 151 su 2.266 | 96,7 su 100 (erano 2) |
+
+Ricampionando i 31 documenti, il guadagno delle pagine buone rispetto alla build 79 sta fra 1,2 e 12,3 punti sulle 177, con una fiducia del 95 per cento; sulle 60 di controllo, fra 0 e 19.
+
+**I 52 volumi** (contro la build 80, quattro livelli, due generazioni): cambiano otto volumi, nessuna lettera persa: v01 v12 v26 v34 v37 v51 v52 per la bibliografia (1.822 voci), v05 per il titolo della copertina.
+
+**Il testo barrato** (v56, contato a carattere con PyMuPDF): 25.791 lettere barrate su 25.793 hanno l'avviso, e nessuna delle 290.589 valide. Aperture e chiusure 368 e 368.
+
+**Le celle delle tabelle**: griglia in 671 tabelle su 724; cento confrontate a occhio con la pagina: sbagliate senza avviso 4, giuste con un avviso di troppo 4 su 64. Mediana 0,17-0,26 secondi a tabella (Mac M5 Pro).
+
+**Le scansioni del Mac** (234 letture, contro la build 16): cambiano tre letture, tutte per la bibliografia di v01, da nove blocchi di note a 24 voci.

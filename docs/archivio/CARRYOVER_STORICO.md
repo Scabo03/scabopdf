@@ -7306,3 +7306,108 @@ si è messo a scrivere: faceva parlare il VoiceOver del simulatore dagli altopar
 - Il numero in apice per dividere anche le note normali migliorerebbe altri otto volumi: non era dichiarato, quindi resta proposto in `BANCO_FINANZA.md`.
 
 **Resta**, visto dalla revisione e piccolo: note ancora attaccate o lontane in v57 (pp. 115-116, 197-210, 338) e v71 (p. 140).
+
+### Giro «banco finanza, 7: la bibliografia voce per voce» — 28 dicembre 2026
+
+Il terzo dei cinque giri in coda. Ramo `giro/finanza-7-bibliografia`, dal risultato del giro 2. Esce con le build 81 e 17. Laboratorio
+`giro_finanza_cinque_20261227_4dfd4e9`.
+
+**Fatto.** Dove un titolo dice «Bibliografia», «Riferimenti bibliografici», «References»…, ogni voce è un elemento suo, anche a cavallo di due colonne o di due pagine. Sulla prima si
+sente quante sono; su ognuna c'è «Salta la bibliografia» (iPhone, iPad e Mac, dove sta anche nel menu «Lettura»). Una bibliografia scritta come un discorso, un elenco senza date e meno di
+cinque voci restano com'erano. LAYER2 § 7.11, `BANCO_FINANZA.md` § 12.1.
+
+**Le misure** (campo). Voci annotate lette da sole: da 3 a 184 su 184. Volumi del banco che cambiano: sette (v01 v12 v26 v34 v37 v51 v52), 1.822 voci, gli stessi ai quattro livelli e sulle due
+generazioni; nella finanza quattordici documenti. Nessuna lettera persa; nel banco nessun titolo cambiato.
+
+**Le reti** (campo). Girate sul codice finale dei giri 7, 6 e 3 insieme, che escono nella stessa build: l'elenco sta nel referto del giro 3. Una ha trovato un errore nel proprio strumento: rileggeva il documento da un file,
+dove il segno che unisce le due metà di una voce a cavallo di pagina non si salva, e quattro voci (una in v34, tre in v52) restavano spezzate soltanto lì. L'app tiene il documento in memoria e le legge intere: controllato
+elemento per elemento su quattro volumi. Corretto lo strumento, fuori dal repo.
+
+**La revisione** (indipendente): tredici difetti, quattro sentiti nei volumi e gli altri su casi costruiti, tutti curati, ciascuno con una prova rossa sul codice di prima. I più seri: gli autori in
+maiuscoletto presi per note, due bibliografie intere rimaste fuori, le due colonne dell'ultima pagina mescolate, la prosa dopo le voci inghiottita.
+
+**Decisioni prese da me, coi motivi.**
+
+- Il salto è un'azione e non il doppio tocco, perché così sono già i salti di tabelle e note.
+- «Letteratura» da sola non apre una bibliografia: è anche il titolo di un capitolo che discute gli studi.
+- Un elenco di leggi sotto «Riferimenti» diventa una bibliografia: ogni legge si sente da sola, e si può saltare tutto.
+- Sommario iniziale, affiliazioni e salto dalla citazione alla voce non erano nel brief: restano in coda.
+
+**Che cosa non è andato come doveva.** Il numero dei volumi che sarebbero cambiati (al più dieci) l'ho dichiarato dopo la prima lettura e non prima.
+
+### Giro «banco finanza, 6: le tabelle cella per cella» — 28 dicembre 2026
+
+Il quarto dei cinque giri in coda. Ramo `giro/finanza-6-celle`, dal risultato del giro 7. Esce con le build 81 e 17. Laboratorio
+`giro_finanza_cinque_20261227_4dfd4e9`.
+
+**Fatto.** «Leggi la tabella» apre la tabella divisa in celle, con la navigazione di tabella del sistema su iPhone, iPad e Mac. Prima si sente quanto fidarsi; «Riga per riga» torna a com'è stampata.
+Le celle si preparano quando la tabella si apre, quindi valgono subito anche per i libri già importati. Com'è fatto, dubbi, misure e limiti: `RISORSE_VISIVE.md` § 9.
+
+**Le misure** (campo). Griglia in 671 tabelle su 724; le altre si leggono riga per riga, dicendo perché. Su cento tabelle confrontate con la pagina, quattro restano sbagliate senza che l'app avverta (v64 p. 5,
+v70 p. 26, v74 pp. 60 e 109), e quattro giuste su 64 ricevono un avviso di troppo. La lettura dei libri non cambia: nessun volume, a nessun livello.
+
+**Le reti** (campo). Girate sul codice finale dei tre giri insieme: l'elenco sta nel referto del giro 3. Le prove della tabella passano su iPhone e iPad, con iOS 27 e 26.5, e sul Mac.
+
+**La revisione** (indipendente, due passate). La prima ha guardato le cento tabelle: 36 avevano un errore e soltanto 6 lo dicevano. La frase che prometteva «una su dieci» era sbagliata: l'ho tolta. Curati i dubbi che
+mancavano, l'ordine delle parole nelle celle fitte, le intestazioni su due righe, i nomi delle righe, la memoria del disegno. La seconda, sulle cure, non ha trovato griglie peggiorate.
+
+**Decisioni prese da me, coi motivi.**
+
+- La griglia la dà il lettore del sistema, le parole sempre il PDF: il sistema legge bene la forma, ma le sue parole possono essere sbagliate e chi ascolta non lo saprebbe.
+- Se nella griglia non ci sono tutte e sole le lettere della tabella, si legge riga per riga: meglio senza celle che con un valore in meno.
+- L'affidabilità si dice sempre, senza una percentuale: quella misurata vale per questi documenti.
+
+**Resta.** Tempi e memoria su un iPhone e un iPad veri; VoiceOver vero sulle celle (provate le strutture di accessibilità, non l'ascolto); le tabelle che nel file sono un'immagine.
+
+### Giro «banco finanza, 3: quello che dice il disegno della pagina» — 28 dicembre 2026
+
+L'ultimo dei cinque giri in coda. Ramo `giro/finanza-3-disegno`, dal risultato del giro 6. Esce con la build 81 dell'iPad e la 17 del Mac, solo ai tester interni. Laboratorio
+`giro_finanza_cinque_20261227_4dfd4e9`.
+
+**Fatto.**
+
+- **Il testo barrato** (decisione 57) sta fra «inizio testo barrato» e «fine testo barrato», in un blocco suo quando è una frase intera. Si riconosce dai filetti disegnati, solo se nel documento il barrato c'è davvero,
+  o dalle annotazioni del PDF.
+- **Le scritte chiare che si vedono** si leggono in ogni documento: è la regola generale della decisione 44, che aspettava dal 9 dicembre.
+- **La seconda colonna** non è più presa per glosse.
+- **La cura 81** offre ai libri già importati i giri 7 e 3.
+
+**Le misure** (campo). Nel banco cambia un volume, v05, col titolo della copertina; coi giri 7 e 3 insieme sono otto, gli stessi ai quattro livelli e sulle due generazioni. In v02 si recupera una scritta chiara della copertina, che la lettura salta: cambia il
+documento interno, non quello che si sente. Nessuna lettera persa. In v56, contate a
+carattere con uno strumento indipendente, 25.791 lettere barrate su 25.793 hanno l'avviso e nessuna delle 290.589 valide. Finanza, con tutti e cinque i giri: pagine buone da 78,5 a 84,8 per cento (con la regola
+severa da 50 a 70,9), testo principale da 97,3 a 99,5, titoli giusti da 53,8 a 68,3, note riconosciute da 66,1 a 89. Nessuna pagina peggiora. `BANCO_FINANZA.md` § 12.1.
+
+**La prova sulle pagine di controllo** (campo). Documenti nuovi non ce n'erano: la cartella prevista per loro non esiste. Restavano le sessanta pagine di controllo, prese dagli stessi 31 documenti: le regole non sono nate da lì,
+anche se il giro di misura le aveva già provate, in simulazione, su quelle pagine. Misurate qui una volta sola, a codice chiuso, contro la build 79. Pagine buone da 75,9 a 84,5 per cento (58 pagine con testo: cinque diventano buone, nessuna smette di esserlo), con la regola severa da 50 a 70,7, con
+titoli e note giusti da 25,9 a 39,7; titoli giusti da 47,2 a 65,3, note riconosciute da 74,7 a 85,3. Il guadagno somiglia a quello del campione grande, ma le pagine sono poche: ricampionando i documenti sta fra 0 e 19
+punti, ed è certo solo con titoli e note. Scende una voce: le celle vicine lette di seguito, da 82,9 a 78,1, perché in quattro tabelle una cella va a capo e la riga stampata la separa dalla sua vicina; la misura
+guarda la lettura riga per riga, non quella cella per cella. Come vada su un documento mai visto resta non verificato.
+
+**Le reti** (campo), sul codice finale dei giri 7, 6 e 3 (`3b5863d4`, provato come `f7fc2e3b` prima del riallineamento a main: la cartella `app` è identica). *Letture*: generazioni verde, 44 volumi identici e gli otto dichiarati
+diversi sulle due generazioni, «letto contro estratto» a posto su 52; annotazioni, cure mirate, parlato (192 su 192) e confronto fra iPad e Mac (192 su 192) verdi; vista del Mac, 46 su 55 identiche, le altre nove
+giudicate (gli otto volumi, più v28, dove cambiano soltanto i numeri interni dei nodi), nessuna lettera persa, riferimento congelato di nuovo; scansioni, 234 letture, cambia solo la bibliografia di v01. *Suite dell'app*:
+iPad iOS 27 519 prove passate, iPad iOS 26.5 495, iPhone iOS 27 493, `validate` con l'iPhone iOS 26.5: nessuna rossa. Sull'iPhone iOS 27 mancano le due classi della guida, che questi giri non toccano: passate lì col codice
+del giro 2, e qui per intero sull'iPad. *Mac*: prove d'interfaccia (37, 12 saltate perché a richiesta o legate a un'impostazione), finestre vere e sei pacchetti verdi.
+
+**Due rossi che non erano dell'app.** Una cattura mai partita, perché il simulatore dell'iPad iOS 26.5 non apriva l'app: ripulito e rifatta. E un arresto dell'officina del laboratorio dentro Core ML, alla prima chiamata, con
+due processi partiti insieme: mai visto prima, e in diciotto riletture dello stesso documento non è tornato. È nel CARRYOVER, da tenere d'occhio.
+
+**La revisione** (indipendente, due passate). La prima: dieci difetti. Il più serio nei due versi: l'estratto di una rivista coi collegamenti sottolineati e le frazioni di v53 diventavano barrati, mentre pochi tratti, o
+di una parola sola, tacevano. La seconda, sulle cure: sei casi laterali. Tutti curati, con le loro prove. Un altro l'hanno trovato le **scansioni** del Mac: la fine di un capoverso, che lì sembra più piccola,
+diventava una nota; la regola della seconda colonna adesso non vale per le pagine lette da una scansione.
+
+**Le build** (campo). Da main `3b5863d4`, il 28 dicembre: iPad **81** (caricata alle 14:43) e Mac **17** (alle 14:52), VALID e in prova ai soli tester interni alla verifica delle 14:54. Agli esterni non è andato niente. I simboli
+delle quattro build del giorno sono nel laboratorio.
+
+**Decisioni prese da me, coi motivi.**
+
+- Un tratto barrato dentro una frase resta al suo posto fra i due avvisi: staccarlo spezzerebbe la frase che vale.
+- Il numero del comma si legge col suo tratto barrato, perché da solo non dice niente.
+- Gli avvisi non contano nell'impronta di segnalibri e sottolineature: così quelli già messi ritrovano il loro posto.
+- Una tabella con righe barrate resta nel flusso, perché dentro la tabella gli avvisi andrebbero persi.
+
+**Proposta: il testo aggiunto.** In v56 le parole nuove sono in rosso scuro e grassetto, mai sottolineate: circa 53.000 lettere nelle pagine del confronto. Oggi si leggono senza dirlo. Si potrebbero dire con «inizio testo
+aggiunto» e «fine testo aggiunto», solo nei documenti che hanno anche dei tratti barrati, e con un avviso solo in testa quando il blocco aggiunto è intero. Decide il maintainer: è fra le domande aperte.
+
+**Resta.** Il barrato sulle pagine ruotate. Alcune pagine di contenuto che l'app scambia per pagine dell'editore e non legge, già nella build 79 (v69 pp. 5, 7, 8 e 11; v58 p. 37; v75 p. 1): in testa al documento basta una riga con un ISBN perché la pagina intera si salti. È la cosa più urgente da fare. I
+titoli finti in rosso e grassetto di v56.

@@ -2,14 +2,14 @@
 
 Pipeline e app per iPad, iPhone e Mac per leggere PDF giuridici complessi con VoiceOver, in modo accessibile e strutturato.
 
-## Status (23 December 2026)
+## Status (28 December 2026)
 
 - **ScaboPDF for iPad and iPhone** — a pure Swift/UIKit app (`app/ios`): import → processing chain → reading views (Lettura
   Continua and the other layouts of the product document), with a single continuous VoiceOver container over the body. On
-  TestFlight: last build 79 (internal and external testers), next 80.
+  TestFlight: last build 81 (internal testers; external testers have 79), next 82.
 - **ScaboPDF for Mac** — in the same App Store record (`app/macos/ScaboMac`): the same processing chain as the iPad, a native
-  reading view, and the «Modelli e officina» window with local models for scanned pages. On TestFlight: last build 15 (internal
-  and external testers), next 16.
+  reading view, and the «Modelli e officina» window with local models for scanned pages. On TestFlight: last build 17 (internal
+  testers; external testers have 15), next 18.
 - **Minimum system** — iOS and iPadOS 26, macOS 26.
 - **Layer 1** (`pipeline/`, Python) — 13 PDF corpus plugins and three backends (PDF-native, Akoma Ntoso XML, EPUB IPZS) emitting
   the schema 0.7.0 contract. Largely dormant since May 2026: the apps read the PDFs on device with the Swift processing chain.
