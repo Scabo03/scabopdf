@@ -242,6 +242,16 @@ func lineCenterInside(_ line: [Double], _ region: [Double], tolerance: Double = 
     return cx >= region[0] - tolerance && cx <= region[2] + tolerance && cy >= region[1] - tolerance && cy <= region[3] + tolerance
 }
 
+/// La didascalia che il modello lega alla regione, com'è stampata (al più 400 caratteri).
+func captionText(_ cap: [Double]?, _ page: PdfPageExtraction?) -> String {
+    guard let cap, cap.count == 4 else { return "" }
+    let H = page?.height ?? 0
+    let caption = (page?.lines ?? []).filter { lineCenterInside(topLeftBox($0.bbox, pageHeight: H), cap) }
+        .map { summarizeLine($0).text }.joined(separator: " ")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+    return caption.count > 400 ? String(caption.prefix(400)) + "…" : caption
+}
+
 func area(_ b: [Double]) -> Double { max(0, b[2] - b[0]) * max(0, b[3] - b[1]) }
 
 /// Gli indici dei candidati, ordinati per il giudizio: pagina, alto, sinistra. Un candidato malformato (riquadro senza quattro valori)
@@ -562,16 +572,6 @@ public func insertingVisualResources(
     var decisions: [VisualResourceDecision] = []
     var acceptedBoxes: [Int: [[Double]]] = [:]
     var perPageCount: [Int: Int] = [:]
-
-    /// La didascalia che il modello lega alla regione, com'è stampata (al più 400 caratteri).
-    func captionText(_ cap: [Double]?, _ page: PdfPageExtraction?) -> String {
-        guard let cap, cap.count == 4 else { return "" }
-        let H = page?.height ?? 0
-        let caption = (page?.lines ?? []).filter { lineCenterInside(topLeftBox($0.bbox, pageHeight: H), cap) }
-            .map { summarizeLine($0).text }.joined(separator: " ")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return caption.count > 400 ? String(caption.prefix(400)) + "…" : caption
-    }
 
     /// Mette in fila l'elemento della risorsa al posto `at` del flusso.
     func append(_ c: VisualRegionCandidate, at: Int, kind: VisualResourceKind, text: String, contained: Int, content: VisualResourceContent?) {

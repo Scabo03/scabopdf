@@ -188,6 +188,19 @@ final class VisualResourceReviewTests: XCTestCase {
         XCTAssertEqual(text([380, 445, 545, 465]), "Figura", "lontana di fianco: non è a ridosso")
     }
 
+    /// La didascalia stampata dentro il riquadro si sente nell'annuncio, non solo aprendo la figura; e non si legge due volte.
+    func test_laDidascaliaDentroIlRiquadro_siAnnuncia() throws {
+        let inner = [line("Figura 4. Le acque del fiume", l: 80, t: 505, r: 300, b: 515, size: 8), line("nei mesi di piena", l: 80, t: 518, r: 200, b: 528, size: 8)]
+            + (0..<3).map { line("Marzo \($0)", l: 90 + Double($0) * 120, t: 560, r: 150 + Double($0) * 120, b: 568, size: 8) }
+        let segs = flow(extraction([prose(0) + inner, prose(1)]), [candidate("picture", [55, 500, 545, 580])])
+        let resource = try XCTUnwrap(segs.first { $0.role == VISUAL_RESOURCE_ROLE })
+        XCTAssertEqual(resource.text, "Figura 4. Le acque del fiume nei mesi di piena")
+        XCTAssertEqual(resource.visualResource?.content?.rows, [["Marzo 0", "Marzo 1", "Marzo 2"]])
+        // Una riga qualunque in cima al riquadro non è una didascalia.
+        let plain = flow(extraction([prose(0) + inner.dropFirst(), prose(1)]), [candidate("picture", [55, 500, 545, 580])])
+        XCTAssertEqual(plain.first { $0.role == VISUAL_RESOURCE_ROLE }?.text, "Figura")
+    }
+
     /// 10. Anche negli appunti e nei Cortina il testo dopo la tabella sa di venire dopo di lei.
     func test_gliAltriPlugin_dividonoIlTestoDopoLaTabella() {
         var page = prose(0, count: 10) + cells([["Stagione", "Raccolto"], ["Primavera", "Grano"], ["Estate", "Orzo"]]) + prose(9, from: 600, count: 10)

@@ -213,9 +213,12 @@ public func isolatingSureVisualResources(_ candidates: [VisualRegionCandidate], 
         var lines = Set(inside)
         let caption = captions[ci].flatMap { sureCaption(c, $0, page: page, boxes: boxes, excluding: lines, lightOnDark: lightOnDark) }
         if let caption { lines.formUnion(caption.lines) }
+        var rows = printedRows(inside.map { (text: summarizeLine(page.lines[$0]).text, box: boxes[$0]) })
+        // Quella che il modello ha trovato fuori vale solo se è una didascalia: a volte è la riga della fonte.
+        let labelledOutside = caption != nil || opensWithResourceLabel(captionText(captions[ci], page))
+        let printedInside = labelledOutside ? nil : takeInnerCaption(&rows)
         out.resources[ci] = IsolatedVisualResource(
-            content: VisualResourceContent(rows: printedRows(inside.map { (text: summarizeLine(page.lines[$0]).text, box: boxes[$0]) }), caption: caption?.text),
-            captionBox: captions[ci], lineIndices: lines)
+            content: VisualResourceContent(rows: rows, caption: caption?.text ?? printedInside), captionBox: captions[ci], lineIndices: lines)
         taken[c.pageIndex, default: []].append(c.bbox)
         for i in lines { out.extraction.pages[pi].lines[i].insideVisualResource = true }
     }
@@ -268,6 +271,29 @@ private func sureCaption(
     let text = joinLines(parts)
     guard !found.isEmpty, text.count <= VISUAL_CAPTION_MAX_CHARS, opensWithResourceLabel(text) else { return nil }
     return (text, Set(found))
+}
+
+/// La didascalia stampata dentro il riquadro, quando il modello non ne ha trovata una fuori: la prima riga, o l'ultima, se comincia con la sua
+/// etichetta («Figura 4 – …»). Passa dalle righe all'annuncio: se no si sentirebbe solo «Figura», e il resto soltanto aprendola.
+private func takeInnerCaption(_ rows: inout [[String]]) -> String? {
+    guard rows.count >= 2 else { return nil }
+    func label(_ i: Int) -> String? {
+        let text = rows[i].joined(separator: " ")
+        return text.count <= VISUAL_CAPTION_MAX_CHARS && opensWithResourceLabel(text) ? text : nil
+    }
+    if let first = label(0) {
+        // A capo: la riga dopo continua in minuscolo.
+        if rows.count >= 3, rows[1].count == 1, rows[1][0].first?.isLowercase == true, first.count + rows[1][0].count < VISUAL_CAPTION_MAX_CHARS {
+            let text = joinLines([first, rows[1][0]])
+            rows.removeFirst(2)
+            return text
+        }
+        rows.removeFirst()
+        return first
+    }
+    guard let last = label(rows.count - 1) else { return nil }
+    rows.removeLast()
+    return last
 }
 
 /// Le pagine che l'app non legge per scelta (indici, sommari, colophon): lì una regione non diventa una risorsa. Si calcolano una volta sola, e
