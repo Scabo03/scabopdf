@@ -120,35 +120,14 @@ final class GuideEngineTests: XCTestCase {
         XCTAssertNotEqual(b.speaker.currentId, "lettore.zeta.scorrimento", "al più due volte")
     }
 
-    /// Una spiegazione che l'ospite non ha detto (per lui non era un errore) non conta fra le due del passo, e non fa riposare il motore
-    /// (prima revisione del giro del 19 dicembre 2026).
-    func testAnExplanationTheHostDidNotSay_doesNotCount() throws {
+    /// Quante volte si è detta una spiegazione lo sa l'ospite, che cambia e salta le frasi della coda. Una mai detta (per lui non era un errore)
+    /// non conta fra le due del passo, e non fa riposare il motore; quelle dette contano, anche al posto di un'altra frase (19, 22 e 28 dicembre
+    /// 2026).
+    func testTheHostCountsTheExplanationsItSays() throws {
         let b = try goTo("lettore.zeta")
         let clip = "lettore.zeta.scorrimento"
-        b.change { $0.readerFocusMoves += 1 }
-        XCTAssertEqual(b.speaker.currentId, clip)
-        b.drain()
-        b.engine.mistakeNotExplained(clip, timesSaid: 0)        // l'ospite non l'aveva detta
-        b.change { $0.readerFocusMoves += 1 }
-        XCTAssertEqual(b.speaker.currentId, clip, "non conta, e il riposo non vale")
-        b.drain()
-        b.clock.advance(21)
-        b.drain()
-        b.change { $0.readerFocusMoves += 1 }
-        XCTAssertEqual(b.speaker.currentId, clip, "la seconda spiegazione vera")
-        b.drain()
-        b.clock.advance(30)
-        b.drain()
-        b.engine.mistakeNotExplained("lettore.segnalibro.annullato", timesSaid: 0)       // un errore di un altro passo non tocca niente
-        b.change { $0.readerFocusMoves += 1 }
-        XCTAssertNotEqual(b.speaker.currentId, clip, "al più due volte")
-    }
-
-    /// Se l'ospite salta la voce di una spiegazione che aveva già detto, al posto di un'altra frase, quella resta nel conto; ma se il motore ne ha
-    /// contate più di quante l'ospite ne ha dette, una esce (22 dicembre 2026).
-    func testAnExplanationTheHostHasSaid_staysInTheCount() throws {
-        let b = try goTo("lettore.zeta")
-        let clip = "lettore.zeta.scorrimento"
+        var said = 0
+        b.engine.timesExplained = { $0 == clip ? said : 9 }
         func err() -> Int {
             b.drain()
             let before = b.speaker.played.filter { $0 == clip }.count
@@ -156,17 +135,65 @@ final class GuideEngineTests: XCTestCase {
             b.drain()
             return b.speaker.played.filter { $0 == clip }.count - before
         }
-        XCTAssertEqual(err(), 1)
-        b.engine.mistakeNotExplained(clip, timesSaid: 1)
-        XCTAssertEqual(err(), 0, "è nel conto, e il riposo vale")
+        XCTAssertEqual(err(), 1)        // l'ospite l'ha saltata
+        XCTAssertEqual(err(), 1, "non conta, e il riposo non vale")
+        said = 1
+        XCTAssertEqual(err(), 0, "detta: il riposo vale")
         b.clock.advance(21)
         XCTAssertEqual(err(), 1)
-        b.engine.mistakeNotExplained(clip, timesSaid: 2)
         b.clock.advance(30)
-        XCTAssertEqual(err(), 0, "due contate, due dette")
-        b.engine.mistakeNotExplained(clip, timesSaid: 1)
+        XCTAssertEqual(err(), 1, "tre messe in coda, una sola detta")
+        said = 2
         b.clock.advance(30)
-        XCTAssertEqual(err(), 1, "due contate, una sola detta")
+        XCTAssertEqual(err(), 0, "al più due volte")
+    }
+
+    /// Una spiegazione persa prima del suo turno («Ripeti» svuota la coda, un altro avviso ne prende il posto) non conta e non fa riposare: il
+    /// prossimo errore ha la sua, subito, e il passo ne ha ancora due (28 dicembre 2026). Quella ancora in coda invece non si raddoppia.
+    func testAnExplanationLostInTheQueue_doesNotCount() throws {
+        let b = try goTo("lettore.zeta")
+        let clip = "lettore.zeta.scorrimento"
+        for _ in 0..<2 {
+            b.gate.automatic = false
+            b.change { $0.readerFocusMoves += 1 }
+            b.change { $0.readerFocusMoves += 1 }
+            XCTAssertEqual(b.engine.queuedClipIds.filter { $0 == clip }.count, 1, "in coda, una volta sola")
+            b.engine.handle(.repeatRequested)
+            XCTAssertFalse(b.engine.queuedClipIds.contains(clip))
+            b.gate.automatic = true
+            b.gate.open()
+            b.drain()
+        }
+        XCTAssertFalse(b.speaker.played.contains(clip))
+        for n in 1...3 {
+            b.change { $0.readerFocusMoves += 1 }
+            b.drain()
+            XCTAssertEqual(b.speaker.played.filter { $0 == clip }.count, min(n, 2))
+            b.clock.advance(30)
+            b.drain()
+        }
+    }
+
+    /// La spiegazione fermata da una pausa riparte da capo, e conta una volta sola anche per il motore da solo.
+    func testAnExplanationPausedAndRestarted_countsOnce() throws {
+        let b = try goTo("lettore.zeta")
+        let clip = "lettore.zeta.scorrimento"
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertEqual(b.speaker.currentId, clip)
+        b.engine.handle(.magicTap)
+        b.engine.handle(.magicTap)
+        XCTAssertEqual(b.speaker.currentId, clip)
+        b.drain()
+        b.clock.advance(30)
+        b.drain()
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertEqual(b.speaker.currentId, clip, "la seconda")
+        b.drain()
+        XCTAssertEqual(b.speaker.played.filter { $0 == clip }.count, 3)
+        b.clock.advance(30)
+        b.drain()
+        b.change { $0.readerFocusMoves += 1 }
+        XCTAssertNotEqual(b.speaker.currentId, clip, "al più due")
     }
 
     /// L'ospite sa di ogni errore fatto passato il riposo: anche del terzo, che il motore non spiega più, perché può darsi che lui ne abbia dette

@@ -164,6 +164,8 @@ public struct GuideFloor {
     private var errors: Set<String> = []
     /// Le spiegazioni dette al posto dell'istruzione che l'errore aveva interrotto, e quell'istruzione.
     private var swapped: [String: String] = [:]
+    /// La frase di adesso è un'istruzione, detta al turno della voce di una spiegazione già detta: quella voce, e l'istruzione.
+    private var atTheTurnOfAnExplanation: (voice: String, instruction: String)?
     /// Le spiegazioni già dette, che un errore fatto passato il riposo non ha ancora reso di nuovo dovute. Lo scambio decade quando si dice
     /// l'istruzione, ma la loro voce resta nella coda del motore: non si ridice (22 dicembre 2026: detta al posto dei contenitori, passava davanti
     /// a ogni errore, e in un passo se ne sentivano fino a quattro).
@@ -263,6 +265,7 @@ public struct GuideFloor {
             passed.insert(clip)
             instructions.insert(clip)
         }
+        atTheTurnOfAnExplanation = said == nil ? nil : swapped[clip].map { (clip, $0) }
         swapped[clip] = nil
         if let said {
             let isAnError = explained.contains { $0.mistakes.contains(said) }
@@ -316,14 +319,22 @@ public struct GuideFloor {
             alreadySaid.remove(clip)
             timesSaid[clip, default: 1] -= 1
         }
+        // L'istruzione detta al turno di una spiegazione: nella coda del motore torna quella voce, che è già detta, e senza lo scambio non
+        // direbbe più niente. Chi usciva dall'app in quel momento al ritorno sentiva «Riprendiamo la guida», e poi silenzio fino al promemoria
+        // (seme 1391 del 22 dicembre 2026, curato il 28).
+        if let now = atTheTurnOfAnExplanation, stoppedByVoiceOver != clip { swapped[now.voice] = now.instruction }
+        atTheTurnOfAnExplanation = nil
         stoppedByVoiceOver = nil
     }
 
     /// Un errore fatto quando il riposo da quello di prima è passato (lo misura il motore): la sua spiegazione si può ridire, se nel passo non si
-    /// è già detta tutte le volte. Contano quelle dette, e non quelle messe in coda: il motore può averne contata una mai detta, per uno
-    /// spostamento fatto prima dell'istruzione, e allora la voce già in coda è l'unica che resta.
+    /// è già detta tutte le volte. Contano quelle dette (`timesSaid`), qui e nel motore. La voce in coda da qui è la sua: lo scambio di quella di
+    /// prima non vale più (28 dicembre 2026: al suo turno si ridiceva l'istruzione, e la seconda spiegazione andava persa).
     public mutating func mistakeHappened(_ mistake: GuideMistake) {
-        if timesSaid[mistake.clip, default: 0] < mistake.maxTimes { alreadySaid.remove(mistake.clip) }
+        guard timesSaid[mistake.clip, default: 0] < mistake.maxTimes else { return }
+        alreadySaid.remove(mistake.clip)
+        swapped[mistake.clip] = nil
+        if atTheTurnOfAnExplanation?.voice == mistake.clip { atTheTurnOfAnExplanation = nil }
     }
 
     /// La persona è passata in un altro contenitore: un fatto nuovo, e la frase che lo conferma ha di nuovo la sua precedenza.
@@ -443,13 +454,6 @@ public struct GuideFloor {
 
     /// Saltata, la frase di un traguardo non torna in coda.
     public func isOfAMilestone(_ clip: String) -> Bool { milestones.contains(clip) }
-
-    /// La spiegazione di un errore che, saltata adesso, non è mai stata detta nemmeno al posto dell'istruzione: per la guida non era un
-    /// errore, e il motore non la conti fra le spiegazioni del passo. Se lo scambio è decaduto può essere stata detta: il motore guarda anche
-    /// `timesSaid`.
-    public func isAnUnexplainedMistake(_ clip: String) -> Bool {
-        explained.contains { $0.mistakes.contains(clip) } && swapped[clip] == nil
-    }
 
     /// La prossima frase della coda che si dirà davvero: com'è in coda, e com'è quando si dice.
     public func next(in queue: [String], now: () -> GuideObservation) -> (clip: String, said: String)? {

@@ -42,10 +42,10 @@ public final class GuideTurnConversation {
         self.engine = engine
         self.host = host
         engine.onMistake = { [weak self] in self?.floor.mistakeHappened($0) }
+        engine.timesExplained = { [weak self] in self?.floor.timesSaid[$0] ?? 0 }
         speaker.turn = { [weak self] clip in
             guard let self else { return .say(clip) }
             let id = Self.queueId(of: clip.clipId), said = self.said(for: clip.clipId)
-            if said == nil, self.floor.isAnUnexplainedMistake(id) { self.engine?.mistakeNotExplained(id, timesSaid: self.floor.timesSaid[id] ?? 0) }
             self.floor.tookItsTurn(id, saying: said.map { Self.queueId(of: $0.clipId) })
             // La frase di un traguardo passato il motore la dia per detta, se no la rimette in coda.
             return said.map { .say($0) } ?? .skip(countsAsSaid: self.floor.isOfAMilestone(id))

@@ -62,9 +62,11 @@ public final class GuideEngine {
     /// La frase che sta suonando (per le prove).
     public var playingClipId: String? { playing?.clipId }
     /// Un errore fatto quando il riposo da quello di prima è passato: la sua spiegazione è di nuovo dovuta. Serve all'ospite, che può averla già
-    /// detta al posto di un'altra frase mentre la sua voce è ancora in coda; e arriva anche quando il motore ne ha già contate abbastanza, e in
-    /// coda non la rimette (22 dicembre 2026).
+    /// detta al posto di un'altra frase mentre la sua voce è ancora in coda (22 dicembre 2026).
     public var onMistake: ((GuideMistake) -> Void)?
+    /// Quante volte la spiegazione `clipId` si è DETTA nel passo. La dà l'ospite che cambia o salta le frasi della coda (`GuideFloor`): solo lui
+    /// lo sa. Senza, conta il motore.
+    public var timesExplained: ((_ clipId: String) -> Int)?
 
     private let copione: Copione
     private let steps: [GuideStep]
@@ -97,7 +99,10 @@ public final class GuideEngine {
     private var instruction: [String] = []
     private var reminderClip: String?
     private var milestonesReached: Set<String> = []
-    private var mistakeTimes: [String: [TimeInterval]] = [:]
+    /// L'ultimo errore di ogni specie messo in coda: quando, e quante volte la sua spiegazione si era già detta.
+    private var lastMistake: [String: (at: TimeInterval, said: Int)] = [:]
+    /// Le spiegazioni dette nel passo, per chi non ha `timesExplained`.
+    private var explanationsSaid: [String: Int] = [:]
     /// A turni: il promemoria mostrato nel riquadro, da far sentire al prossimo «Ascolta».
     private var pendingTurnReminder: String?
     /// Cresce a ogni passo: un controllo rimandato (assestamento di un errore) di un passo vecchio non vale più.
@@ -390,7 +395,8 @@ public final class GuideEngine {
         base = obs
         previous = obs
         milestonesReached = []
-        mistakeTimes = [:]
+        lastMistake = [:]
+        explanationsSaid = [:]
         pendingTurnReminder = nil
         stepGeneration += 1
         settleTimers.forEach { $0.cancel() }
@@ -543,27 +549,26 @@ public final class GuideEngine {
     }
 
     /// Un errore riconosciuto: la spiegazione, al più `maxTimes` volte e non più spesso di `cooldown`.
+    ///
+    /// Le spiegazioni si contano quando si DICONO, non quando si mettono in coda (28 dicembre 2026). Fra le due cose la voce può sparire: un
+    /// altro avviso ne prende il posto, «Ripeti» svuota la coda, o per l'ospite non era un errore (il cursore che si posa da sé sul documento
+    /// riaperto, un passo fatto prima che l'istruzione cominciasse). Contandole in coda, la persona ne sentiva una sola invece di due, o
+    /// nessuna. E una spiegazione mai detta non fa riposare: il riposo vale da un errore spiegato, o che sta per esserlo.
     private func noteMistake(_ m: GuideMistake) {
-        let times = mistakeTimes[m.id] ?? []
-        guard times.last.map({ clock.now - $0 >= m.cooldown }) ?? true else { return }
-        if times.count < m.maxTimes {
-            mistakeTimes[m.id] = times + [clock.now]
+        let said = timesExplained?(m.clip) ?? explanationsSaid[m.clip, default: 0]
+        let isPending = queue.contains { $0.clipId == m.clip }      // quella che suona è già nel conto, se è la spiegazione che dice
+        if let last = lastMistake[m.id], clock.now - last.at < m.cooldown, isPending || said > last.said { return }
+        if said < m.maxTimes {
+            lastMistake[m.id] = (clock.now, said)
             deliverNotice(m.clip)
         }
         onMistake?(m)
     }
 
-    /// L'ospite non ha detto la spiegazione dell'errore `clipId`, e non l'ha detta nemmeno al posto di un'istruzione: per lui non era un
-    /// errore (il cursore che si posa da sé sul documento riaperto, un passo fatto prima che l'istruzione cominciasse). Non conta fra le
-    /// spiegazioni del passo, che sono al più `maxTimes` (prima revisione del giro del 19 dicembre 2026: in una guida ripresa allo scrub
-    /// se ne spiegava al più una vera). `timesSaid`: quante volte l'ospite l'ha detta nel passo; se il motore non ne ha contate di più, quella
-    /// saltata era già stata detta, e resta nel conto (22 dicembre 2026).
-    public func mistakeNotExplained(_ clipId: String, timesSaid: Int) {
-        guard state == .running, stepIndex < steps.count,
-              let m = steps[stepIndex].mistakes.first(where: { $0.clip == clipId }), var times = mistakeTimes[m.id], times.count > timesSaid
-        else { return }
-        times.removeLast()
-        mistakeTimes[m.id] = times
+    /// Il conto del motore: la frase `clip`, se è la spiegazione di un errore del passo, comincia adesso (`by` 1), o tornerà da capo (-1).
+    private func countExplanation(_ clip: String, by n: Int) {
+        guard stepIndex < steps.count, steps[stepIndex].mistakes.contains(where: { $0.clip == clip }) else { return }
+        explanationsSaid[clip, default: 0] += n
     }
 
     /// Un errore con assestamento, passato il suo tempo: vale solo se lo stesso passo è ancora in corso, non è fatto, nessuna
@@ -646,6 +651,7 @@ public final class GuideEngine {
     private func deliverNotice(_ clipId: String) {
         if isTurnBased && !turnGranted {
             if let text = copione.resolve(clipId, for: variant)?.displayText {
+                countExplanation(clipId, by: 1)
                 host?.announceForTurn(text)
             }
             return
@@ -710,6 +716,7 @@ public final class GuideEngine {
         }
         guard let resolved = copione.resolve(playId, for: variant) else { pump(); return }
         playing = next
+        countExplanation(next.clipId, by: 1)
         playSerial += 1
         let serial = playSerial
         show(resolved.displayText, clipId: resolved.clipId)
@@ -775,6 +782,7 @@ public final class GuideEngine {
             if isPaused || interrupted || held {
                 // Pausa o interruzione: la frase resta in testa, si ridice per intero alla ripresa.
                 queue.insert(clip, at: 0)
+                countExplanation(clip.clipId, by: -1)
             } else if clip.kind == .instruction && !stepDone && !replayedThisStep.contains(clip.clipId) {
                 // Un'istruzione interrotta da VoiceOver si ridice una volta, quando il cancello si riapre.
                 replayedThisStep.insert(clip.clipId)
