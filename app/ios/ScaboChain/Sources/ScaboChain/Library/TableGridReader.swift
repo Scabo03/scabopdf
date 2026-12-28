@@ -59,7 +59,7 @@ nonisolated public enum TableGridReader {
     static func without(_ caption: String?, _ words: [PrintedWord]) -> [PrintedWord]? {
         func bare(_ s: String) -> String { String(s.filter { $0.isLetter || $0.isNumber }) }
         guard let caption, case let wanted = bare(caption), !wanted.isEmpty else { return nil }
-        for start in words.indices {
+        for start in words.indices where !bare(words[start].text).isEmpty {
             var read = ""
             for end in start..<words.count {
                 read += bare(words[end].text)
@@ -96,7 +96,7 @@ nonisolated public enum TableGridReader {
             let r = selection.bounds(for: page)
             guard r.width > 0, r.height > 0 else { return }
             let b = [Double(r.minX - crop.minX), Double(crop.maxY - r.maxY), Double(r.maxX - crop.minX), Double(crop.maxY - r.minY)]
-            out.append(PrintedWord(text: text.substring(with: NSRange(location: from, length: end - from)), box: b))
+            out.append(PrintedWord(text: text.substring(with: NSRange(location: from, length: end - from)), box: b, location: from))
         }
         var i = 0
         while i < text.length {

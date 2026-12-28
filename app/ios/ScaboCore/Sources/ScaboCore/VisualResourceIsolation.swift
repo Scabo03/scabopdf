@@ -204,6 +204,8 @@ public func isolatingSureVisualResources(_ candidates: [VisualRegionCandidate], 
         if unread.contains(c.pageIndex) { doubt(.unreadPage); continue }
         // Solo arredo di pagina (il marchio dell'editore con la sua riga ricorrente): l'app non lo legge, e una risorsa lì sarebbe un passo in più.
         if own.allSatisfy({ unread.isFurniture(page: c.pageIndex, line: $0) }) { doubt(.noText); continue }
+        // Un testo di legge con le modifiche in vista: gli avvisi del barrato si dicono solo nel flusso (`StruckText.swift`), e il testo resta lì.
+        if own.contains(where: { page.lines[$0].spans.contains { $0.struck == true } }) { doubt(.prose); continue }
         let texts = own.map { summarizeLine(page.lines[$0]).text }
         let letters = texts.reduce(0) { $0 + $1.reduce(0) { $0 + ($1.isLetter ? 1 : 0) } }
         let prose = texts.reduce(0) { $0 + proseLetters($1) }

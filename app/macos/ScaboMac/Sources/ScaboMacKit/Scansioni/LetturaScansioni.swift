@@ -909,7 +909,7 @@ public enum LetturaScansioni {
                                          note: corpo >= corpoTesto ? note : []),
                             bbox: r.bbox)
             }
-            uscita[p.pagina] = PdfPageExtraction(pageIndex: p.pagina, width: p.larghezza, height: p.altezza, lines: linee)
+            uscita[p.pagina] = PdfPageExtraction(pageIndex: p.pagina, width: p.larghezza, height: p.altezza, lines: linee, recognized: true)
         }
         return uscita
     }

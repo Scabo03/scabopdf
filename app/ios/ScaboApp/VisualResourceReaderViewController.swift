@@ -152,7 +152,8 @@ final class VisualResourceReaderViewController: UIViewController, UITableViewDat
             case .noPage: VisualResourceReading.noPage
             default: VisualResourceReading.noCells
             }
-            if waiting { show(.rows, moveCursor: true) } else { updateToggle(); tableView.reloadData() }
+            // Chi sta già leggendo le righe lo sente, senza che l'elenco si rifaccia sotto il cursore.
+            if waiting { show(.rows, moveCursor: true) } else { UIAccessibility.post(notification: .announcement, argument: note) }
         }
     }
 

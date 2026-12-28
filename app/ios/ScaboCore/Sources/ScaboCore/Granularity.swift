@@ -716,9 +716,8 @@ public func granularizeBody(
     let withLetteratura = reclassifyBibliographyEntries(out)
     // Trattenimento della bibliografia di sezione fino a fine sezione — abilitato solo per la
     // famiglia Giappichelli/Photoshop (v16), no-op altrove. Permutazione pura (rete A).
-    return holdSectionBibliography
-        ? holdGiappichelliSectionBibliography(withLetteratura)
-        : withLetteratura
+    // I tratti barrati che sono una frase intera stanno in un blocco loro (StruckText.swift, decisione 57); senza barrato non cambia niente.
+    return separatingStruckText(holdSectionBibliography ? holdGiappichelliSectionBibliography(withLetteratura) : withLetteratura)
 }
 
 /// Ruoli che aprono una sezione/capitolo (confine strutturale): i quattro livelli di heading

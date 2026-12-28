@@ -1168,6 +1168,11 @@ func isLateralGloss(_ sm: LineSummary, colX0: Double, colX1: Double, columnKnown
     return true
 }
 
+/// Vero se la riga sta sopra o sotto almeno cinque righe di testo, per almeno metà della sua larghezza: è dentro una colonna, quindi non è una glossa.
+func standsInTextColumn(_ sm: LineSummary, _ bodyX0s: [Double], _ bodyX1s: [Double]) -> Bool {
+    zip(bodyX0s, bodyX1s).filter { min($1, sm.x1) - max($0, sm.x0) >= 0.5 * max(1, sm.x1 - sm.x0) }.count >= 5
+}
+
 /// Mediana di un vettore (robusta agli outlier). 0 su vettore vuoto. Per pari
 /// restituisce l'elemento superiore-mediano (sufficiente per la stima di colonna).
 func median(_ xs: [Double]) -> Double {
@@ -1995,7 +2000,10 @@ func pageItems(
                sm.yTop < bottom {
                 role = .note
             } else {
-                role = isLateralGloss(sm, colX0: colX0, colX1: colX1, columnKnown: columnKnown)
+                // In una pagina a due colonne la colonna del testo è stimata su una sola: le note dell'altra stanno sotto il suo testo, non a margine. Non nelle
+                // scansioni: lì le taglie sono stimate, le righe piccole in mezzo al testo sono quasi tutte testo, e a rimetterle nel corpo pensa l'innesto del Mac.
+                role = isLateralGloss(sm, colX0: colX0, colX1: colX1, columnKnown: columnKnown) 
+                    && (page.recognized == true || !standsInTextColumn(sm, bodyX0s, bodyX1s))
                     ? .gloss : .note
             }
             // Già nota per la sua taglia: il suggerimento non serve, e le regole di prima restano le sue (`splitFootnotes`).
@@ -2632,18 +2640,15 @@ public func isNearWhite(_ color: String) -> Bool {
 /// disegna le pagine: solo se il testo chiaro, per colore, è almeno questa quota.
 public let LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE = 0.10
 
-/// IL TESTO INVISIBILE (decisione 44 del maintainer, 9 dicembre 2026, LAYER2 § 12.16: un testo si considera invisibile solo quando il suo
-/// colore è vicino a quello dello sfondo che ha davvero sotto). Attuata per ora, per scelta del maintainer (la «terza strada»), nei soli
-/// documenti a testo chiaro su sfondo scuro (`PdfExtraction.lightTextOnDarkDocument`): lì il testo chiaro (`isNearWhite`) su uno sfondo
-/// chiaro come lui è invisibile, quello su uno sfondo scuro o colorato si legge (lo sfondo lo scrive l'estrattore, `PdfSpan.background`;
-/// senza sfondo vale la carta bianca). Negli altri documenti resta la regola di prima: il testo chiaro è invisibile, qualunque sfondo
-/// abbia sotto; così il banco dei 52 volumi resta identico, perché il testo bianco su fondo colorato che vi si trova (linguette dei codici,
-/// copertine, pagine promozionali, cerchietti di rimando) aspetta le sue foglie in un giro dedicato alla regola generale. Il testo che non
-/// è chiaro non è mai invisibile, come prima. È la regola unica di tutti i punti che scartano il testo invisibile: righe di contenuto della
-/// pagina, ricerca delle pagine d'indice e di sommario, censimento e calibrazione dei monotipografici, separazione delle righe fuse.
+/// IL TESTO INVISIBILE (decisione 44 del maintainer, LAYER2 § 12.16: un testo si considera invisibile solo quando il suo colore è vicino a quello dello
+/// sfondo che ha davvero sotto). Dal 28 dicembre 2026 vale in ogni documento: il testo chiaro (`isNearWhite`) si legge se l'estrattore gli ha trovato sotto
+/// uno sfondo che chiaro non è (`PdfSpan.background`: TextBackground.swift nei documenti a testo chiaro, PageDrawing.swift negli altri, che non guarda le
+/// scritte che ricorrono, le cifre sole e la quarta di copertina); senza sfondo vale la carta bianca, ed è invisibile come prima. Il testo che non è chiaro
+/// non è mai invisibile. È la regola unica di tutti i punti che scartano il testo invisibile: righe di contenuto della pagina, ricerca delle pagine
+/// d'indice e di sommario, censimento e calibrazione dei monotipografici, separazione delle righe fuse. `lightTextOnDarkDocument` resta per chi chiama: la
+/// decisione è già nello sfondo.
 public func isInvisibleText(color: String, background: String?, lightTextOnDarkDocument: Bool) -> Bool {
     guard isNearWhite(color) else { return false }
-    guard lightTextOnDarkDocument else { return true }
     return isNearWhite(background ?? "#FFFFFF")
 }
 

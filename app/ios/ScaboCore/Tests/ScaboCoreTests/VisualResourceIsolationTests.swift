@@ -151,6 +151,16 @@ final class VisualResourceIsolationTests: XCTestCase {
         XCTAssertEqual(doubt(candidate("picture", [100, 350, 500, 500]), extraction([crossed])), .crossedByText)
     }
 
+    /// Una tabella con del testo barrato resta nel flusso: gli avvisi del barrato si dicono lì (`StruckText.swift`), e dentro la risorsa andrebbero persi.
+    func test_laTabellaBarrata_restaNelFlusso() {
+        var lines = page()
+        XCTAssertEqual(isolatingSureVisualResources([candidate("table", table)], extraction: extraction([lines])).resources.count, 1)
+        lines[4].spans[0].struck = true
+        let r = reading(extraction([lines]), [candidate("table", table)])
+        XCTAssertTrue(r.segments.contains { $0.text.contains("nizio testo barrato, Primavera, fine testo barrato") }, r.segments.map(\.text).joined(separator: " | "))
+        XCTAssertFalse(r.segments.contains { $0.visualResource?.content != nil })
+    }
+
     /// Un titolo stampato a cavallo del riquadro di un grafico non è una sua scritta: resta nel flusso.
     func test_laRigaCheSporge_restaNelFlusso() {
         var lines = page()

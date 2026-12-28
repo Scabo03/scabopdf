@@ -51,6 +51,17 @@ public enum PageGraphicsProbe {
     /// Profilo grafico della pagina. Una pagina illeggibile dà il profilo vuoto. Con `collectBoxes` raccoglie
     /// anche i riquadri di ciò che è dipinto (`paintedBoxes`).
     public static func profile(of page: CGPDFPage, collectBoxes: Bool = false) -> PageGraphicsProfile {
+        scan(page, collectBoxes: collectBoxes).profile
+    }
+
+    /// I filetti orizzontali dipinti (linee, o rettangoli alti meno di due punti) lunghi almeno tre punti, uno per uno, nelle coordinate della pagina. Quelli
+    /// bianchi stanno a parte: sulla carta non si vedono, sopra una fascia scura sì.
+    public static func horizontalRules(of page: CGPDFPage) -> (inked: [CGRect], white: [CGRect]) {
+        let seen = scan(page, collectBoxes: false)
+        return (seen.rules, seen.whiteRules)
+    }
+
+    private static func scan(_ page: CGPDFPage, collectBoxes: Bool) -> ProbeContext {
         let box = page.getBoxRect(.cropBox)
         let ctx = ProbeContext(pageArea: max(1, Double(box.width * box.height)))
         ctx.collect = collectBoxes; ctx.cropBox = box
@@ -65,7 +76,7 @@ public enum PageGraphicsProbe {
         CGPDFScannerRelease(scanner)
         CGPDFContentStreamRelease(stream)
         ctx.profile.imageAreaFraction = min(1, ctx.profile.imageAreaFraction)
-        return ctx.profile
+        return ctx
     }
 
     // MARK: - Stato
@@ -74,7 +85,12 @@ public enum PageGraphicsProbe {
         let pageArea: Double
         var profile = PageGraphicsProfile()
         var ctm = CGAffineTransform.identity
-        var stack: [CGAffineTransform] = []
+        /// Lo stato che `q` e `Q` salvano e rimettono: la matrice, e se si sta dipingendo di bianco (riempimento e linea).
+        struct Saved { var ctm: CGAffineTransform, whiteFill: Bool, whiteStroke: Bool, grayFill: Bool, grayStroke: Bool }
+        var stack: [Saved] = []
+        var whiteFill = false, whiteStroke = false
+        /// Lo spazio scelto con `cs` ha una tinta sola ed è un grigio: lì 1 è bianco (in una tinta piatta no).
+        var grayFill = false, grayStroke = false
         var resources: [CGPDFDictionaryRef] = []
         var parentStreams: [CGPDFContentStreamRef] = []
         var depth = 0
@@ -89,6 +105,8 @@ public enum PageGraphicsProbe {
         var collect = false
         var cropBox = CGRect.zero
         var pendingBounds: CGRect? = nil
+        /// I filetti orizzontali, uno per uno, nelle coordinate della pagina (`horizontalRules(of:)`).
+        var rules: [CGRect] = [], whiteRules: [CGRect] = [], pendingRules: [CGRect] = []
 
         init(pageArea: Double) { self.pageArea = pageArea }
 
@@ -113,6 +131,7 @@ public enum PageGraphicsProbe {
         }
         func classify(_ a: CGPoint, _ b: CGPoint) {
             let dx = abs(b.x - a.x), dy = abs(b.y - a.y)
+            if dy < 0.75 && dx >= 3 { pendingRules.append(CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: dx, height: dy)) }
             if dy < 0.75 && dx >= 15 { pendingH += 1 }
             else if dx < 0.75 && dy >= 15 { pendingV += 1 }
             else if dx >= 15 || dy >= 15 { pendingDiag += 1 }
@@ -120,14 +139,16 @@ public enum PageGraphicsProbe {
         func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) {
             let r = CGRect(x: x, y: y, width: w, height: h).standardized.applying(ctm)
             let W = r.width, H = r.height
+            if H < 2 && W >= 3 { pendingRules.append(r) }
             if H < 2 && W >= 15 { pendingH += 1 }
             else if W < 2 && H >= 15 { pendingV += 1 }
             else if W >= 15 && H >= 15 && Double(W * H) < 0.85 * pageArea { pendingRects += 1 }
             if collect, Double(W * H) < 0.85 * pageArea { pendingBounds = pendingBounds.map { $0.union(r) } ?? r }
             current = r.origin; subpathStart = r.origin
         }
-        func paint() {
+        func paint(fill: Bool, stroke: Bool) {
             profile.paintOps += 1
+            if fill && !whiteFill || stroke && !whiteStroke { rules += pendingRules } else { whiteRules += pendingRules }
             if let b = pendingBounds, b.width >= 1 || b.height >= 1 { record(b) }
             profile.hRules += pendingH; profile.vRules += pendingV; profile.rects += pendingRects
             profile.curves += pendingCurves; profile.diagonals += pendingDiag
@@ -136,6 +157,7 @@ public enum PageGraphicsProbe {
         func discard() {
             pendingH = 0; pendingV = 0; pendingRects = 0; pendingCurves = 0; pendingDiag = 0
             current = nil; subpathStart = nil; pendingBounds = nil
+            pendingRules = []
         }
         func image() {
             let unit = CGRect(x: 0, y: 0, width: 1, height: 1).applying(ctm)
@@ -163,12 +185,56 @@ public enum PageGraphicsProbe {
         return out
     }
 
+    /// Il colore in cima alla pila è bianco. `n`: quante componenti; `nil` se dipende dallo spazio (tre sono rosso, verde e blu, quattro gli inchiostri).
+    private static func isWhite(_ sc: CGPDFScannerRef, _ n: Int?, gray: Bool = false) -> Bool {
+        var v: [CGFloat] = []
+        if let n { guard let own = pop(sc, n) else { return false }; v = own } else {
+            var x: CGPDFReal = 0
+            while v.count < 5, CGPDFScannerPopNumber(sc, &x) { v.append(x) }
+            guard v.count == 3 || v.count == 4 || v.count == 1 && gray else { return false }
+        }
+        return v.count == 4 ? v.allSatisfy { $0 <= 0.05 } : v.allSatisfy { $0 >= 0.95 }
+    }
+
+    /// Vero se lo spazio nominato in cima alla pila è un grigio: DeviceGray, CalGray, o un profilo con una componente.
+    private static func isGray(_ sc: CGPDFScannerRef, _ c: ProbeContext) -> Bool {
+        var name: UnsafePointer<Int8>? = nil
+        guard CGPDFScannerPopName(sc, &name), let n = name else { return false }
+        if String(cString: n) == "DeviceGray" { return true }
+        for res in c.resources.reversed() {
+            var spaces: CGPDFDictionaryRef? = nil, array: CGPDFArrayRef? = nil, plain: UnsafePointer<Int8>? = nil, kind: UnsafePointer<Int8>? = nil
+            guard CGPDFDictionaryGetDictionary(res, "ColorSpace", &spaces), let d = spaces else { continue }
+            if CGPDFDictionaryGetName(d, n, &plain), let q = plain { return String(cString: q) == "DeviceGray" }
+            guard CGPDFDictionaryGetArray(d, n, &array), let a = array, CGPDFArrayGetName(a, 0, &kind), let k = kind else { continue }
+            if String(cString: k) == "CalGray" { return true }
+            var profile: CGPDFStreamRef? = nil, components: CGPDFInteger = 0
+            guard String(cString: k) == "ICCBased", CGPDFArrayGetStream(a, 1, &profile), let s = profile, let pd = CGPDFStreamGetDictionary(s) else { return false }
+            return CGPDFDictionaryGetInteger(pd, "N", &components) && components == 1
+        }
+        return false
+    }
+
     // MARK: - Tabella degli operatori
 
     static let operatorTable: CGPDFOperatorTableRef = {
         let table = CGPDFOperatorTableCreate()!
-        CGPDFOperatorTableSetCallback(table, "q") { _, info in let c = context(info); c.stack.append(c.ctm) }
-        CGPDFOperatorTableSetCallback(table, "Q") { _, info in let c = context(info); if let m = c.stack.popLast() { c.ctm = m } }
+        CGPDFOperatorTableSetCallback(table, "q") { _, info in
+            let c = context(info); c.stack.append(ProbeContext.Saved(ctm: c.ctm, whiteFill: c.whiteFill, whiteStroke: c.whiteStroke, grayFill: c.grayFill, grayStroke: c.grayStroke))
+        }
+        CGPDFOperatorTableSetCallback(table, "Q") { _, info in
+            let c = context(info); if let m = c.stack.popLast() { c.ctm = m.ctm; c.whiteFill = m.whiteFill; c.whiteStroke = m.whiteStroke; c.grayFill = m.grayFill; c.grayStroke = m.grayStroke }
+        }
+        // Il colore: bianco, o no. Uno spazio nuovo comincia dal nero; una tinta sola non dice se è bianca, e vale come colore.
+        CGPDFOperatorTableSetCallback(table, "g") { sc, info in context(info).whiteFill = isWhite(sc, 1) }
+        CGPDFOperatorTableSetCallback(table, "G") { sc, info in context(info).whiteStroke = isWhite(sc, 1) }
+        CGPDFOperatorTableSetCallback(table, "rg") { sc, info in context(info).whiteFill = isWhite(sc, 3) }
+        CGPDFOperatorTableSetCallback(table, "RG") { sc, info in context(info).whiteStroke = isWhite(sc, 3) }
+        CGPDFOperatorTableSetCallback(table, "k") { sc, info in context(info).whiteFill = isWhite(sc, 4) }
+        CGPDFOperatorTableSetCallback(table, "K") { sc, info in context(info).whiteStroke = isWhite(sc, 4) }
+        CGPDFOperatorTableSetCallback(table, "cs") { sc, info in let c = context(info); c.whiteFill = false; c.grayFill = isGray(sc, c) }
+        CGPDFOperatorTableSetCallback(table, "CS") { sc, info in let c = context(info); c.whiteStroke = false; c.grayStroke = isGray(sc, c) }
+        for op in ["sc", "scn"] { CGPDFOperatorTableSetCallback(table, op) { sc, info in let c = context(info); c.whiteFill = isWhite(sc, nil, gray: c.grayFill) } }
+        for op in ["SC", "SCN"] { CGPDFOperatorTableSetCallback(table, op) { sc, info in let c = context(info); c.whiteStroke = isWhite(sc, nil, gray: c.grayStroke) } }
         CGPDFOperatorTableSetCallback(table, "cm") { sc, info in
             guard let v = pop(sc, 6) else { return }
             let c = context(info)
@@ -199,15 +265,20 @@ public enum PageGraphicsProbe {
             guard let v = pop(sc, 4) else { return }
             context(info).rect(v[0], v[1], v[2], v[3])
         }
-        for op in ["S", "f", "F", "f*", "B", "B*"] {
-            CGPDFOperatorTableSetCallback(table, op) { _, info in context(info).paint() }
-        }
+        CGPDFOperatorTableSetCallback(table, "S") { _, info in context(info).paint(fill: false, stroke: true) }
+        for op in ["f", "F", "f*"] { CGPDFOperatorTableSetCallback(table, op) { _, info in context(info).paint(fill: true, stroke: false) } }
+        for op in ["B", "B*"] { CGPDFOperatorTableSetCallback(table, op) { _, info in context(info).paint(fill: true, stroke: true) } }
         // `s`, `b`, `b*` chiudono il sotto-tracciato prima di dipingere.
-        for op in ["s", "b", "b*"] {
+        CGPDFOperatorTableSetCallback(table, "s") { _, info in
+            let c = context(info)
+            if let s = c.subpathStart { c.segment(to: s) }
+            c.paint(fill: false, stroke: true)
+        }
+        for op in ["b", "b*"] {
             CGPDFOperatorTableSetCallback(table, op) { _, info in
                 let c = context(info)
                 if let s = c.subpathStart { c.segment(to: s) }
-                c.paint()
+                c.paint(fill: true, stroke: true)
             }
         }
         CGPDFOperatorTableSetCallback(table, "n") { _, info in context(info).discard() }
@@ -232,7 +303,7 @@ public enum PageGraphicsProbe {
                 var formRes: CGPDFDictionaryRef? = nil
                 let pushed = CGPDFDictionaryGetDictionary(d, "Resources", &formRes)
                 if pushed, let fr = formRes { c.resources.append(fr) }
-                let savedCTM = c.ctm, savedStack = c.stack
+                let savedCTM = c.ctm, savedStack = c.stack, savedFill = c.whiteFill, savedStroke = c.whiteStroke
                 var matrix: CGPDFArrayRef? = nil
                 if CGPDFDictionaryGetArray(d, "Matrix", &matrix), let m = matrix, CGPDFArrayGetCount(m) == 6 {
                     var v = [CGFloat](repeating: 0, count: 6)
@@ -248,7 +319,7 @@ public enum PageGraphicsProbe {
                 c.parentStreams.removeLast()
                 CGPDFContentStreamRelease(cs)
                 c.depth -= 1
-                c.ctm = savedCTM; c.stack = savedStack
+                c.ctm = savedCTM; c.stack = savedStack; c.whiteFill = savedFill; c.whiteStroke = savedStroke
                 if pushed { c.resources.removeLast() }
                 return
             }

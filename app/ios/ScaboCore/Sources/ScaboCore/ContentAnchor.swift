@@ -82,7 +82,8 @@ public enum TextFingerprint {
     public static func normalize(_ text: String) -> String {
         var out = ""
         out.reserveCapacity(text.utf8.count)
-        for ch in text where ch.isLetter || ch.isNumber {
+        // Gli avvisi del barrato (StruckText.swift) non sono parole del libro: un segnalibro messo prima che ci fossero ritrova il suo posto.
+        for ch in withoutStruckNotices(text) where ch.isLetter || ch.isNumber {
             out.append(contentsOf: String(ch).lowercased())
         }
         return out
@@ -94,7 +95,9 @@ public enum TextFingerprint {
     public static func normalizeWithWordMap(_ text: String) -> (chars: [Character], wordIndex: [Int]) {
         var chars: [Character] = []
         var words: [Int] = []
+        let notices = struckNoticeRanges(text)
         for (w, range) in WordTokenizer.wordRanges(text).enumerated() {
+            if notices.contains(where: { $0.overlaps(range) }) { continue }
             for ch in text[range] where ch.isLetter || ch.isNumber {
                 for lower in String(ch).lowercased() {
                     chars.append(lower)
@@ -634,16 +637,21 @@ public final class ContentAnchorIndex {
     /// sottolineatura cominciava e finiva si rimettono qui, quante erano e solo se ci sono ancora.
     public func resolveSpans(_ quote: QuoteAnchor) -> [QuoteResolution]? {
         guard var spans = locateSpans(quote), let first = spans.first, let last = spans.last else { return nil }
+        // Gli avvisi del barrato contano come segni: non hanno impronta, e una sottolineatura che li comprendeva li riprende.
+        func quiet(_ i: Int) -> [Bool] {
+            let t = segments[i].text, notices = struckNoticeRanges(t)
+            return WordTokenizer.wordRanges(t).map { r in Self.isLetterless(String(t[r])) || notices.contains { $0.overlaps(r) } }
+        }
         if let n = quote.signsBefore, n > 0 {
-            let words = WordTokenizer.words(segments[first.segmentIndex].text)
+            let words = quiet(first.segmentIndex)
             var s = first.startWord
-            while s > 0, first.startWord - s < n, Self.isLetterless(words[s - 1]) { s -= 1 }
+            while s > 0, first.startWord - s < n, words[s - 1] { s -= 1 }
             spans[0].startWord = s
         }
         if let n = quote.signsAfter, n > 0 {
-            let words = WordTokenizer.words(segments[last.segmentIndex].text)
+            let words = quiet(last.segmentIndex)
             var e = last.endWord
-            while e + 1 < words.count, e - last.endWord < n, Self.isLetterless(words[e + 1]) { e += 1 }
+            while e + 1 < words.count, e - last.endWord < n, words[e + 1] { e += 1 }
             spans[spans.count - 1].endWord = e
         }
         return spans

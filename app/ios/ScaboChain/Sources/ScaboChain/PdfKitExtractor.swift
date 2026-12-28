@@ -251,6 +251,27 @@ public struct PdfKitExtractor: PdfExtracting {
         }
         if isCancelled() { return nil }
 
+        // (4-bis) QUELLO CHE DICE IL DISEGNO DELLA PAGINA (PageDrawing.swift, 28 dicembre 2026): le scritte chiare che si vedono, dove il documento non è tutto a
+        // testo chiaro, e il testo barrato. Le pagine si riaprono a gruppi, come nell'estrazione, per non tenere in memoria il volume.
+        let light = lightTextOnDark ? Array(repeating: Set<Int>(), count: pending.count) : PageDrawing.lightLinesToCheck(pending.map(\.lines))
+        var opened: (group: Int, document: PDFDocument)?, strikes = PageDrawing.Strikes(), struck: [Int: [Int: [PdfSpan]]] = [:], annotated: [Int: [Int: [PdfSpan]]] = [:]
+        for i in pending.indices {
+            if isCancelled() { return nil }
+            autoreleasepool {
+                let group = pending[i].index / step
+                if opened?.group != group { opened = PDFDocument(url: url).map { (group, $0) } }
+                guard let page = opened?.document.page(at: pending[i].index) else { return }
+                let seen = PageDrawing.annotating(pending[i].lines, light: light[i], page: page)
+                pending[i].lines = seen.lines
+                strikes += seen.strikes
+                if !seen.struck.isEmpty { struck[i] = seen.struck }
+                if !seen.annotated.isEmpty { annotated[i] = seen.annotated }
+            }
+        }
+        opened = nil
+        for (i, marks) in annotated { for (l, spans) in marks { pending[i].lines[l].spans = spans } }
+        if strikes.areReal { for (i, marks) in struck { for (l, spans) in marks { pending[i].lines[l].spans = spans } } }
+
         // (5) La riga che PDFKit fonde con la testatina o il piè torna alle sue righe fisiche (RowSplit.swift), con la regola del testo
         // invisibile del documento; poi la cura delle legature, SPENTA (LigatureExpansion.swift: decide il maintainer).
         let pages = pending.map { p -> PdfPageExtraction in

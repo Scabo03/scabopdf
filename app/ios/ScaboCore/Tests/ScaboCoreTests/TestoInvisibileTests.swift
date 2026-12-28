@@ -33,10 +33,10 @@ final class TestoInvisibileTests: XCTestCase {
         XCTAssertTrue(isInvisibleText(color: "#FFFFFF", background: nil, lightTextOnDarkDocument: true), "senza sfondo vale la carta")
     }
 
-    func test_regola_negliAltriDocumenti_comePrima() {
-        // La terza strada scelta dal maintainer: fuori dai documenti a testo chiaro su sfondo scuro, la regola di prima.
-        XCTAssertTrue(isInvisibleText(color: "#FFFFFF", background: "#000000", lightTextOnDarkDocument: false),
-                      "in un documento normale il bianco resta invisibile anche su nero, come prima (banco identico)")
+    func test_regola_negliAltriDocumenti_laStessa() {
+        // La regola generale (decisione 44, dal 28 dicembre 2026): vale lo sfondo, in ogni documento. Senza sfondo, cioè dove l'estrattore non l'ha visto o non
+        // l'ha guardato (le linguette, le ancore), il bianco resta invisibile come prima.
+        XCTAssertFalse(isInvisibleText(color: "#FFFFFF", background: "#000000", lightTextOnDarkDocument: false), "si vede")
         XCTAssertTrue(isInvisibleText(color: "#FFFFFF", background: nil, lightTextOnDarkDocument: false))
         XCTAssertFalse(isInvisibleText(color: "#000000", background: nil, lightTextOnDarkDocument: false))
     }
@@ -49,10 +49,10 @@ final class TestoInvisibileTests: XCTestCase {
     }
 
     func test_riga_coloreDominanteESfondoDominanteSottoQuelColore() {
-        // riga bianca su nero: si vede nel documento a testo chiaro su sfondo scuro; negli altri no, come prima
+        // riga bianca su nero: si vede, in ogni documento
         let suNero = summarizeLine(line([span("Riga bianca di prova", color: "#FFFFFF", background: "#000000")]))
         XCTAssertFalse(isInvisibleLine(suNero, lightTextOnDarkDocument: true))
-        XCTAssertTrue(isInvisibleLine(suNero, lightTextOnDarkDocument: false))
+        XCTAssertFalse(isInvisibleLine(suNero, lightTextOnDarkDocument: false))
         // riga bianca su bianco: invisibile sempre
         XCTAssertTrue(isInvisibleLine(summarizeLine(line([span("Riga bianca di prova", color: "#FFFFFF", background: "#FFFFFF")])),
                                       lightTextOnDarkDocument: true))

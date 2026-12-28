@@ -162,12 +162,13 @@ public final class FoglioRisorsa: NSWindowController, NSTableViewDataSource, NST
             default: VisualResourceReading.noCells
             }
         }
-        passa(a: aspettava ? (griglia == nil ? .righe : .celle) : modo)
-        guard let w = window, aspettava || griglia != nil else { return }
+        // A chi legge già le righe l'elenco non si rifà sotto il cursore: cambiano solo l'avviso e il comando.
+        if aspettava { passa(a: griglia == nil ? .righe : .celle) } else { aggiornaAvvisi() }
+        guard let w = window else { return }
         if aspettava { mettiIlFuoco() }
         // Il foglio si era aperto dicendo che la tabella si stava dividendo: adesso si dice com'è andata, anche a chi intanto legge le righe.
         NSAccessibility.post(element: w, notification: .announcementRequested, userInfo: [
-            .announcement: aspettava ? avviso.stringValue : VisualResourceReading.cellsReady,
+            .announcement: aspettava ? avviso.stringValue : perche ?? VisualResourceReading.cellsReady,
             .priority: (aspettava ? NSAccessibilityPriorityLevel.high : .medium).rawValue,
         ])
     }
@@ -177,14 +178,18 @@ public final class FoglioRisorsa: NSWindowController, NSTableViewDataSource, NST
         scorriCelle.isHidden = nuovo != .celle
         scorriRighe.isHidden = nuovo == .celle
         elenco.reloadData()
-        avviso.stringValue = switch nuovo {
+        aggiornaAvvisi()
+    }
+
+    private func aggiornaAvvisi() {
+        avviso.stringValue = switch modo {
         case .preparo: VisualResourceReading.preparingCells
         case .celle: griglia.map { g in ([VisualResourceReading.cellsSummary(g), VisualResourceReading.cellsReliability(g)] + g.above + g.below).joined(separator: "\n") } ?? ""
         case .righe: perche ?? ""
         }
         avviso.isHidden = avviso.stringValue.isEmpty
-        cambia.title = nuovo == .righe ? VisualResourceReading.byCells : VisualResourceReading.byRows
-        cambia.isHidden = nuovo == .righe && griglia == nil
+        cambia.title = modo == .righe ? VisualResourceReading.byCells : VisualResourceReading.byRows
+        cambia.isHidden = modo == .righe && griglia == nil
     }
 
     @objc func cambiaModo(_ sender: Any?) {

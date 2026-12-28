@@ -597,7 +597,7 @@ final class LetturaMacTests: XCTestCase {
         func cella(_ r: Int, _ c: Int) -> NSTextField? { (f.tableView(f.tabella, viewFor: f.tabella.tableColumns[c], row: r) as? NSTableCellView)?.textField }
         XCTAssertEqual([cella(0, 0)?.stringValue, cella(0, 1)?.stringValue, cella(1, 1)?.stringValue], ["Primavera", "Grano", ""])
         XCTAssertEqual(cella(1, 1)?.accessibilityLabel(), "vuota")
-        XCTAssertTrue(f.avviso.stringValue.contains("una tabella su dieci"))
+        XCTAssertTrue(f.avviso.stringValue.contains("può sbagliare lo stesso"))
         XCTAssertEqual(f.cambia.title, "Riga per riga")
         f.cambiaModo(nil)
         XCTAssertEqual(f.modo, .righe)
@@ -609,6 +609,19 @@ final class LetturaMacTests: XCTestCase {
         XCTAssertEqual(senza.modo, .righe)
         XCTAssertEqual(senza.avviso.stringValue, VisualResourceReading.noCells)
         XCTAssertTrue(senza.cambia.isHidden)
+        // Chi ha già scelto le righe ci resta quando arriva la risposta: cambiano solo l'avviso e il comando.
+        for (esito, avviso, nascosto) in [(TableGridReader.Outcome.grid(griglia([])), "", false), (.late, VisualResourceReading.lateCells, true)] {
+            let g = FoglioRisorsa(risorsa: risorsa, testo: "Tabella: Il raccolto", prefs: libreria.prefs, celle: { try? await Task.sleep(for: .milliseconds(200)); return esito })
+            g.prepara()
+            g.cambiaModo(nil)
+            XCTAssertEqual(g.modo, .righe)
+            g.elenco.selectRowIndexes([1], byExtendingSelection: false)
+            try await Task.sleep(for: .milliseconds(600))
+            XCTAssertEqual(g.modo, .righe)
+            XCTAssertEqual(g.elenco.selectedRow, 1, "il punto di chi legge non si sposta")
+            XCTAssertEqual(g.avviso.stringValue, avviso)
+            XCTAssertEqual(g.cambia.isHidden, nascosto)
+        }
     }
 
     /// Il messaggio dopo il cambio di lettura conta anche le annotazioni senza ancora: prima diceva che erano tutte al loro posto.

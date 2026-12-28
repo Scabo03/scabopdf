@@ -283,6 +283,11 @@ public func buildBaseSegments(_ doc: ScabopdfDocument) -> [ContentSegment] {
             pushReversed(expand(node))
         }
     }
+    // I segni del testo barrato diventano le parole che si sentono (StruckText.swift).
+    for i in out.indices where carriesStruckText(out[i].text) || carriesStruckText(out[i].memoryRefresh) {
+        out[i].text = spokenStruckText(out[i].text)
+        out[i].memoryRefresh = spokenStruckText(out[i].memoryRefresh)
+    }
     // Le voci di bibliografia a cavallo di due pagine tornano intere (BibliographyEntries.swift).
     out = mergedReferences(out)
     // Dopo una risorsa visiva uscita dal flusso (decisione 56): se il corpo di prima ha chiuso la frase, il blocco si chiude lì e la

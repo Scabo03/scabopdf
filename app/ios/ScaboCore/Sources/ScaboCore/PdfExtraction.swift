@@ -77,16 +77,16 @@ public struct PdfSpan: Codable, Equatable, Sendable {
     /// Resolved fill colour as "#rrggbb" (PDF default → "#000000").
     public var color: String
     public var bbox: BBox
-    /// LO SFONDO CHE IL TESTO HA DAVVERO SOTTO (decisione 44 del maintainer, 9 dicembre 2026, LAYER2 § 12.16): "#rrggbb", il colore che sta
-    /// sotto lo span nella pagina disegnata (`TextBackground`), oppure `nil`. L'estrattore lo guarda solo per il testo chiaro (`isNearWhite`),
-    /// il solo che può confondersi con la carta, solo nei documenti in cui il testo chiaro per colore arriva a un decimo dei caratteri, e lo
-    /// tiene solo se il documento risulta a testo chiaro su sfondo scuro (la terza strada scelta dal maintainer: vedi
-    /// `PdfExtraction.lightTextOnDarkDocument`); per ogni altro span, e in ogni altro documento, resta `nil`, e un `nil` non si scrive nel
-    /// JSON: l'estrazione di un documento non segnato resta identica al byte a quella di prima. Le catture di prima e le costruzioni
-    /// sintetiche non l'hanno: `nil` vale come la carta bianca.
+    /// LO SFONDO CHE IL TESTO HA DAVVERO SOTTO (decisione 44 del maintainer, LAYER2 § 12.16): "#rrggbb" del colore sotto lo span nella pagina disegnata, oppure
+    /// `nil`. L'estrattore lo guarda solo per il testo chiaro, il solo che può confondersi con la carta: per tutto nei documenti a testo chiaro su sfondo
+    /// scuro (`PdfExtraction.lightTextOnDarkDocument`, `TextBackground`), e negli altri solo per le scritte che non ricorrono, tenendolo solo se le fa
+    /// vedere (`PageDrawing`, dal 28 dicembre 2026). Per ogni altro span resta `nil`, e un `nil` non si scrive nel JSON: una pagina senza scritte chiare che
+    /// si vedono resta identica al byte. Le catture di prima e le estrazioni sintetiche non l'hanno: `nil` vale come la carta bianca.
     public var background: String?
+    /// Una riga sottile attraversa queste parole: testo tolto (decisione 57, ScaboChain `PageDrawing`). `nil` ovunque altrove, e un `nil` non si scrive.
+    public var struck: Bool?
 
-    public init(text: String, fontSize: Double, bold: Bool, italic: Bool, color: String, bbox: BBox, background: String? = nil) {
+    public init(text: String, fontSize: Double, bold: Bool, italic: Bool, color: String, bbox: BBox, background: String? = nil, struck: Bool? = nil) {
         self.text = text
         self.fontSize = fontSize
         self.bold = bold
@@ -94,6 +94,7 @@ public struct PdfSpan: Codable, Equatable, Sendable {
         self.color = color
         self.bbox = bbox
         self.background = background
+        self.struck = struck
     }
 }
 
@@ -121,12 +122,16 @@ public struct PdfPageExtraction: Codable, Equatable, Sendable {
     public var width: Double
     public var height: Double
     public var lines: [PdfTextLine]
+    /// `true` se le righe le ha lette un lettore di scansioni dall'immagine della pagina: le taglie sono stimate dall'altezza delle parole, e la riga corta che
+    /// chiude un capoverso può sembrare più piccola delle altre. `nil` per il testo del PDF, e un `nil` non si scrive nel JSON.
+    public var recognized: Bool?
 
-    public init(pageIndex: Int, width: Double, height: Double, lines: [PdfTextLine]) {
+    public init(pageIndex: Int, width: Double, height: Double, lines: [PdfTextLine], recognized: Bool? = nil) {
         self.pageIndex = pageIndex
         self.width = width
         self.height = height
         self.lines = lines
+        self.recognized = recognized
     }
 }
 
@@ -158,8 +163,8 @@ public struct PdfExtraction: Codable, Equatable, Sendable {
     /// terza strada): `true` se almeno un decimo dei caratteri del documento (`LIGHT_TEXT_ON_DARK_DOCUMENT_MIN_SHARE`) è testo chiaro
     /// su uno sfondo che chiaro non è, come un PDF esportato da Pages con ogni pagina dipinta di nero e il testo bianco; `nil` altrimenti, e
     /// un `nil` non si scrive nel JSON (le estrazioni dei documenti non segnati restano identiche al byte, sfondi compresi: non ne hanno).
-    /// Solo in questi documenti vale per ora la regola nuova del testo invisibile (lo sfondo che il testo ha sotto, `isInvisibleText`);
-    /// negli altri resta quella di prima. Lo scrive l'estrattore (`PdfKitExtractor`), che solo per i documenti col testo chiaro per colore
+    /// In questi documenti si guarda lo sfondo di tutto il testo chiaro; negli altri, dal 28 dicembre 2026, solo delle scritte che non ricorrono
+    /// (`PageDrawing`). Lo scrive l'estrattore (`PdfKitExtractor`), che solo per i documenti col testo chiaro per colore
     /// sopra la stessa soglia disegna le pagine e guarda lo sfondo. Le catture di prima del 9 dicembre 2026 e le costruzioni sintetiche non
     /// l'hanno: `nil`, la regola di prima.
     public var lightTextOnDarkDocument: Bool?

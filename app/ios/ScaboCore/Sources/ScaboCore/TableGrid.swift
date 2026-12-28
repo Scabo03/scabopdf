@@ -23,7 +23,9 @@ import Foundation
 public struct PrintedWord: Hashable, Sendable {
     public let text: String
     public let box: [Double]
-    public init(text: String, box: [Double]) { self.text = text; self.box = box }
+    /// Dove comincia nel testo della pagina (`PDFPage.string`), se viene da lì.
+    public let location: Int?
+    public init(text: String, box: [Double], location: Int? = nil) { self.text = text; self.box = box; self.location = location }
     var midX: Double { (box[0] + box[2]) / 2 }
     var midY: Double { (box[1] + box[3]) / 2 }
     var height: Double { box[3] - box[1] }

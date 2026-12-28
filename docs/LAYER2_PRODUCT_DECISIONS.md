@@ -2045,6 +2045,11 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     copertine, le cifre bianche nei cerchietti neri, le pagine promozionali), spetta a un giro dedicato. *9 dicembre 2026*, la «terza strada»
     proposta dal giro, dopo la misura: applicata alla lettera, la regola cambiava la lettura di 6 volumi su 52 nei segmenti e di 7 al byte (oltre
     1.300 segmenti in più in ciascuno dei due codici tascabili, dalle linguette).
+    *[La regola generale è attuata dal 28 dicembre 2026, nel giro sul disegno della pagina (`PageDrawing.swift`), con quattro esclusioni al posto delle
+    foglie: una scritta chiara che ricorre nello stesso posto in più di tre pagine, o in moltissime (linguette, ancore), una sotto i quattro punti, una con meno di
+    due lettere e senza una scritta accanto (le cifre nei cerchietti), e le ultime due pagine di un volume di almeno cinquanta (la quarta di copertina e la pubblicità). Per il resto il bianco su un fondo che bianco non
+    è si legge, in ogni documento. Nel banco dei 52 cambia un volume, v05, dove si legge il titolo della copertina; nella finanza tornano le scritte di dodici
+    documenti, quasi tutte titoli.]*
 46. **La cura del testo chiaro entra come cura 70, con l'offerta di rielaborazione; la cura che scrive con le lettere i segni di legatura «ff»,
     «ffi» e «ffl» entra spenta.** Accesa cambierebbe la lettura di 5 volumi del banco; «fi» esce già con le due lettere. *9 dicembre 2026.*
 47. **Una guida con la voce, dentro l'app, su iPhone, iPad e Mac.** *14 dicembre 2026*, dal brief del giro «tutorial guidato con voce». Parte
@@ -2273,7 +2278,15 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
 57. **Il testo barrato si legge a parte, fra due avvisi.** *27 dicembre 2026*, stesso brief, sulla domanda di `BANCO_FINANZA.md` § 10. Il testo che nel
     PDF è barrato sta, dove si può, in **blocchi suoi**, e comunque è sempre preceduto da **«inizio testo barrato»** e seguito da **«fine testo
     barrato»**, su iPhone, iPad e Mac.
-    *[Da attuare col terzo giro della coda, quello che legge il disegno della pagina.]*
+    *[Attuata il 28 dicembre 2026 (ScaboChain `PageDrawing.swift`, ScaboCore `StruckText.swift`). Il segno viene dal disegno della pagina: un filetto
+    orizzontale che attraversa la parola a metà altezza, per almeno sei decimi; o un'annotazione «barrato» messa sul PDF, che vale sempre. Se il documento
+    ha davvero dei tratti barrati lo dicono i filetti che cominciano e finiscono con le parole che coprono: almeno tre, e almeno sette su dieci di
+    quelli che attraversano una parola. Su 83 documenti si accende in uno solo, v56: riga per riga, 25.791 lettere barrate su 25.793 hanno il loro avviso, e delle
+    290.589 che valgono nessuna. I filetti di tabelle, frazioni e collegamenti, che negli altri attraversano parole per caso, no. Dove parola vecchia e parola nuova sono
+    stampate attaccate si guarda lettera per lettera. Una frase intera barrata sta in un blocco suo, col numero del comma se ce l'ha; un tratto dentro una frase resta
+    al suo posto fra i due avvisi, perché staccarlo spezzerebbe la frase che vale; un tratto lungo diviso fra più elementi, anche di una nota, ha i suoi avvisi in
+    tutti. Una tabella con righe barrate resta nel flusso, dove gli avvisi si dicono. Gli avvisi fanno parte del testo (si vedono, si cercano, arrivano al
+    display braille), ma non dell'impronta di segnalibri e sottolineature, che così ritrovano il loro posto. *Limite*: sulle pagine ruotate il barrato non si vede.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

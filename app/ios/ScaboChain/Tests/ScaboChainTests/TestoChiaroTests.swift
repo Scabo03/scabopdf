@@ -123,9 +123,9 @@ final class TestoChiaroTests: XCTestCase {
 
     // ── 3. Testo bianco su una fascia colorata ─────────────────────────────────────────────────────────────────────────────
 
-    /// In un documento NORMALE (il testo chiaro sotto un decimo dei caratteri), il titolo bianco su una fascia colorata resta non letto, come
-    /// prima: è il prezzo dichiarato della terza strada scelta dal maintainer (la regola generale arriverà in un giro dedicato).
-    func test_testoBiancoSuFasciaColorata_inUnDocumentoNormale_restaComePrima() throws {
+    /// Anche in un documento NORMALE (il testo chiaro sotto un decimo dei caratteri) il titolo bianco su una fascia colorata si legge: è la regola
+    /// generale della decisione 44, attuata il 28 dicembre 2026 (PageDrawing.swift). Fino alla build 80 restava non letto.
+    func test_testoBiancoSuFasciaColorata_inUnDocumentoNormale_siLegge() throws {
         let url = SyntheticPDF.make(pages: 2) { ctx, p in
             ctx.setFillColor(CGColor(red: 0.34, green: 0.49, blue: 0.2, alpha: 1))   // una fascia verde in alto
             ctx.fill(CGRect(x: 40, y: 700, width: 515, height: 80))
@@ -140,9 +140,9 @@ final class TestoChiaroTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: url) }
         let ex = try PdfKitExtractor().extract(fromUri: url.absoluteString)
         XCTAssertNil(ex.lightTextOnDarkDocument, "il testo chiaro è sotto un decimo dei caratteri: documento normale")
-        XCTAssertTrue(spans(ex, "della fascia verde").allSatisfy { $0.background == nil }, "nessuna pagina disegnata")
+        XCTAssertTrue(spans(ex, "della fascia verde").allSatisfy { $0.background != nil }, "lo sfondo verde è scritto sullo span")
         let testo = try XCTUnwrap(letti(run(url)))
-        XCTAssertFalse(testo.contains("della fascia verde"), "in un documento normale il bianco sulla fascia resta non letto, come prima")
+        XCTAssertTrue(testo.contains("Quarzo della fascia verde") && testo.contains("Vertice della fascia verde"))
         XCTAssertTrue(testo.contains("Riga nera 10 sotto la fascia della pagina 2"))
     }
 

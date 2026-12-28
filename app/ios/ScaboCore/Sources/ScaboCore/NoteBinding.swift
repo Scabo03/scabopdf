@@ -1390,12 +1390,9 @@ func joinedLineStarts(_ lines: [LineSummary]) -> [Int] {
 /// lo span a cavallo del taglio comincia prima del testo (inizio negativo).
 func spanCharStarts(_ line: LineSummary) -> [Int?] {
     var startsInConcat: [Int] = []
-    var acc = 0
-    for span in line.spans {
-        startsInConcat.append(acc)
-        acc += span.text.count
-    }
-    let concat = line.spans.map { $0.text }.joined()
+    // I segni del barrato (StruckText.swift) stanno nel testo della riga: contano, se no il richiamo dopo un tratto barrato cade due caratteri prima.
+    for k in line.spans.indices { startsInConcat.append(lineTextMarkingStruck(Array(line.spans[...k])).droppingLastMark(line.spans[k]).count - line.spans[k].text.count) }
+    let concat = lineTextMarkingStruck(line.spans)
     let leading = concat.prefix { $0.isWhitespace }.count
     let whole = jsTrim(concat)
     if whole.count > line.text.count, !line.text.isEmpty, whole.hasSuffix(line.text) {

@@ -387,7 +387,7 @@ public enum ProcessingChain {
         // Cure mirate (LAYER2 § 0-ter): le regole dell'impronta del file (vuote per ogni documento non registrato). Le regole
         // di frase (abbreviazioni delle citazioni, date spezzate) valgono durante l'aggancio delle note e l'impaginazione.
         let targeted = TargetedCures.rules(forFingerprint: extraction.sourceSha256)
-        let document = TargetedSentenceRules.with(targeted) { bindAndPlaceNotes(rawDocument, extraction).document }
+        let document = speakingStruckText(TargetedSentenceRules.with(targeted) { bindAndPlaceNotes(rawDocument, extraction).document })
         // Il documento ha note? (decide se Dottrina Inline è disponibile, § 10.3.)
         let hasNotes = rawDocument.structure.contains {
             $0.type == .NOTE || $0.type == .EDITORIAL_NOTE

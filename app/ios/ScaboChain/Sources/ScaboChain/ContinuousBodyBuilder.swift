@@ -111,7 +111,7 @@ public enum ContinuousBodyBuilder {
     ) throws -> (content: PaginatedContent, report: VisualResourcesReport?) {
         var segments = bodySegments(from: document, target: target)
         if fractionLongNotes {
-            segments = fractionLongNoteSegments(segments, target: target)
+            segments = balancingStruckNotes(fractionLongNoteSegments(segments, target: target))
         }
         // CURE MIRATE sui segmenti (TargetedRules.swift, LAYER2 § 0-ter): le regole dell'impronta del file; insieme vuoto
         // per ogni documento non registrato, e allora il flusso resta invariato.

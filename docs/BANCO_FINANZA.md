@@ -1065,6 +1065,18 @@ dopo la rilettura spesso va ricollocato (236 su 743 nel banco), perché l'elemen
 contro la pagina, e in 36 c'era un errore (una colonna fusa, due righe di intestazione, parole in ordine sbagliato in una cella fitta), quasi sempre senza avviso. Dopo le cure quattro su cento restano sbagliate senza che l'app avverta. La previsione, «in una tabella su cinque qualche valore sotto il
 nome della colonna accanto», era giusta. Il lavoro si fa quando la tabella si apre, quindi vale per i libri già importati e la lettura non cambia. Com'è fatto, i dubbi e i limiti: `RISORSE_VISIVE.md` § 9. Le tabelle che sono soltanto immagine restano da estrarre.
 
+**Giro 3, il disegno della pagina.** Tre cose: le scritte chiare che si vedono, la seconda colonna, i tratti barrati. Sono la regola generale della decisione 44 e la decisione 57 (LAYER2 § 12.16). Cambiano quattordici documenti di finanza: tornano i titoli e le testate bianche su fondo
+colorato (in v63 sono 2.555 lettere, in v74 1.502), in v64 il testo della colonna presa per glossa (4.380 lettere), in v56 una copertina intera. Nel banco cambia solo v05, col titolo della copertina; il paragrafo qui sopra ne prevedeva quattro. Nessuna lettera persa.
+In v56 i tratti barrati si distinguono, uno per uno. La revisione indipendente ha trovato la soglia fragile nei due versi: un estratto di rivista coi collegamenti sottolineati e le frazioni di v53 diventavano barrati, mentre pochi tratti, o di una parola sola, tacevano. Curato, con le
+prove sui suoi stessi casi.
+
+*Il testo aggiunto* in v56 è segnato anche lui: rosso scuro e grassetto, mai sottolineato, circa 53.000 lettere nelle pagine del confronto. Oggi si legge senza dirlo. *Proposta*: «inizio testo aggiunto» e «fine testo aggiunto», solo nei documenti che hanno dei tratti barrati e dove un colore
+col grassetto li accompagna; i blocchi interi aggiunti con un avviso solo in testa, perché sono molti e lunghi. È una scelta di prodotto: decide il maintainer.
+
+*Restano*, visti dalla revisione e già così nella build 79: alcune pagine di contenuto scambiate per pagine dell'editore non si leggono affatto (v69 pp. 5, 7, 8 e 11; v58 p. 37; v75 p. 1). La causa: nelle prime trenta pagine, o nel primo quarto del documento, basta **una riga**
+con un ISBN o con «copyright» perché la pagina intera non si legga (`isFrontMatterColophon`, in `GenericPlugin.swift`); in v69 sono diapositive che parlano di libri. In coda al volume la stessa regola chiede anche che la pagina abbia poche righe: la cura più semplice è chiederlo
+pure in testa, dopo aver guardato le pagine dense che nel banco oggi si saltano a ragione. È la voce «pagine dell'editore» di questo giro, che il brief non comprendeva, e la più urgente da fare. In v63 certi titoli su due righe diventano due titoli. In v56, dove i titoli finti in rosso e grassetto sono tanti, la navigazione per intestazioni è ancora affollata.
+
 ## 13. Che cosa resta incerto, e come si rimisura
 
 ### 13.1 Che cosa resta incerto
