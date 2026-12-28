@@ -291,7 +291,7 @@ func normalizeManualLevels(_ nodes: inout [NodeDict]) -> Int {
         let depth = manualNumberedDepthAny(t)
         // Un titolo alla taglia del testo senza numero («A) Il raccolto», o in grassetto) sta accanto al titolo numerato aperto, o subito sotto
         // l'unità: non fa da genitore e non chiude niente, così i titoli che c'erano già tengono il loro livello.
-        if nodes[i].textSizedTitle, depth == nil {
+        if nodes[i].textSizedTitle, depth == nil, unitClass[i] == nil {
             logical[i] = stack.last.map { $0.depth != nil ? $0.level : $0.level + 1 } ?? current
             previousNode = i
             continue

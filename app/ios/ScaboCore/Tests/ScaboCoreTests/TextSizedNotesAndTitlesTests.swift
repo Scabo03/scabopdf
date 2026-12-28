@@ -193,6 +193,29 @@ final class TextSizedNotesAndTitlesTests: XCTestCase {
         XCTAssertEqual(titles([p, body(20), body(21)]), ["2.1 LE BARCHE DEL LAGO E IL LAVORO DEI PESCATORI"])
     }
 
+    /// Un blocco a sé di due righe corte sullo stesso asse è un titolo solo, anche se la seconda ha un altro carattere (le scansioni). Un titolo col testo
+    /// sotto, allineato a sinistra, resta la prima riga.
+    func test_ilBloccoCentrato_eUnTitoloSolo() {
+        func items(_ second: PdfTextLine) -> [String] {
+            var head = summarizeLine(line([("TITOLO II", 12)], x: 270, t: 200, bold: true))
+            head.hint = .title(depth: nil, group: 1, first: true)
+            var profile = estimateProfile(extraction([body(0)]))
+            profile.lineHints = ["0:0": .title(depth: nil, group: 1, first: true)]
+            return recognizeTextSizedTitles([.run(.body, [head, summarizeLine(second)])], profile).map {
+                switch $0 {
+                case let .heading(sm, _): return "titolo: " + sm.text
+                case let .run(_, lines): return "testo: " + joinLines(lines.map(\.text))
+                default: return "altro"
+                }
+            }
+        }
+        let axis = 270.0 + Double("TITOLO II".count) * 12 * 0.45 / 2
+        func centred(_ t: String) -> PdfTextLine { line([(t, 11)], x: axis - Double(t.count) * 11 * 0.45 / 2, t: 214) }
+        XCTAssertEqual(items(centred("Dei mugnai della valle")), ["titolo: TITOLO II Dei mugnai della valle"])
+        XCTAssertEqual(items(centred("I mugnai della valle.")), ["titolo: TITOLO II", "testo: I mugnai della valle."])
+        XCTAssertEqual(items(line([("Il mugnaio ripara la ruota", 11)], x: 270, t: 214)), ["titolo: TITOLO II", "testo: Il mugnaio ripara la ruota"])
+    }
+
     /// L'elenco delle tavole è un indice come gli altri.
     func test_lElencoDelleTavole_nonApreTitoli() {
         XCTAssertEqual(hinted([[line([("Elenco delle tavole", 12)], t: 60)] + page(0, titles: [("1.1 Il lago", false), ("1.2 Il fiume", false)]), body(20), body(21)]), [])

@@ -31,6 +31,18 @@ final class ManualLevelsTests: XCTestCase {
         XCTAssertEqual(levels(nodes), [1, 2, 3, 2], "capitolo, paragrafo, sotto-paragrafo, paragrafo (compattati)")
     }
 
+    /// «TITOLO» e «CAPO» sono unità anche quando il titolo è stampato alla taglia del testo: tengono il loro livello e aprono quello sotto. Un titolo in
+    /// grassetto qualunque, invece, sta accanto agli altri e non sposta niente.
+    func test_textSizedUnits_keepTheirLevel() {
+        func sized(_ text: String) -> NodeDict { var n = h(4, text); n.textSizedTitle = true; return n }
+        var nodes = [sized("TITOLO II Dei mugnai"), body(), sized("CAPO I - Della ruota"), body(), h(3, "12. Le reti"), body(), sized("Il raccolto"), body(), h(3, "13. Il molo")]
+        normalizeManualLevels(&nodes)
+        let l = levels(nodes)
+        XCTAssertLessThan(l[0], l[1])
+        XCTAssertLessThan(l[1], l[2])
+        XCTAssertEqual(l[2], l[4], "il titolo in grassetto non sposta quello dopo")
+    }
+
     func test_unitStaysParent_evenAtTheSameLevelOfTheNumbered() {
         // prova al contrario della regola del fratello: un'UNITÀ allo stesso livello del numerato resta genitore
         var nodes = [h(1, "PARTE I Parte di prova"), h(2, "CAPITOLO I Capitolo di prova"), body(),

@@ -443,6 +443,14 @@ private func titleBlock(_ lines: [HintLine], from i: Int) -> [Int]? {
 
 // MARK: - Dentro la pagina
 
+/// Un tratto a sé di due o tre righe corte sullo stesso asse, che comincia con un titolo, è un titolo solo: «TITOLO II» e sotto il suo nome. Capita nelle
+/// scansioni, dove il carattere della seconda riga è un altro. Righe allineate a sinistra non lo sono: lì sotto un titolo comincia il testo.
+private func isCentredTitle(_ lines: [LineSummary]) -> Bool {
+    guard (2...3).contains(lines.count), let first = lines.first, let last = lines.last?.text.last, !".,;:".contains(last) else { return false }
+    let axis = first.x0 + first.x1
+    return lines.allSatisfy { abs($0.x0 + $0.x1 - axis) <= 8 && $0.text.count <= 60 } && lines.dropFirst().allSatisfy { abs($0.x0 - first.x0) > 3 }
+}
+
 /// I titoli alla taglia del testo rimasti nei tratti di corpo, dopo gli altri canali: il titolo spezza il tratto. Se la sua prima riga l'ha già presa un
 /// altro canale, il seguito resta com'è: da solo non è un titolo.
 func recognizeTextSizedTitles(_ items: [GenItem], _ profile: Profile) -> [GenItem] {
@@ -456,6 +464,7 @@ func recognizeTextSizedTitles(_ items: [GenItem], _ profile: Profile) -> [GenIte
             guard case let .title(depth, group, true)? = lines[i].hint else { buf.append(lines[i]); i += 1; continue }
             var parts = [lines[i]]
             while i + parts.count < lines.count, case let .title(_, g, _)? = lines[i + parts.count].hint, g == group { parts.append(lines[i + parts.count]) }
+            if i == 0, isCentredTitle(lines) { parts = lines }
             if !buf.isEmpty { out.append(.run(.body, buf)); buf = [] }
             var line = parts.count == 1 ? parts[0] : mergedLine(parts)
             line.textSizedTitle = depth == nil
