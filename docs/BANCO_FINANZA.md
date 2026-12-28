@@ -1053,6 +1053,14 @@ era il posto giusto; ora sono note vere e l'app le dice in fondo alla sezione, p
 **Restano dal giro 2, per un altro giro.** I titoli numerati lunghi due righe, che cambierebbero anche v21, v25, v38 e v39. Le 151 note ancora lontane dieci pagine o più: 116 sono di v57, dove prima se ne legava una sola. Il numero in apice chiesto anche per dividere le note normali: ricuce
 note spezzate in otto volumi (v33 v36 v37 v39 v41 v42 v43 v52), a occhio tutte in meglio, nessuna lettera persa; non era dichiarato e non è stato acceso.
 
+**Giro 7, la bibliografia voce per voce** (del grappolo «articolo» è la parte che c'era nel brief: sommario iniziale, affiliazioni e salto dalla citazione alla voce restano). Delle 184 voci annotate se ne leggevano da sole 3, ora tutte. La previsione
+diceva che nel banco il segnale non si sarebbe acceso mai: si accende invece in sette manuali con una bibliografia vera, che adesso si legge a voci (v01 v12 v26 v34 v37 v51 v52, 1.822 voci). Nella finanza cambiano quattordici documenti; in v55 e v74 le voci
+non passano più per titoli. Nessuna lettera persa, nessun titolo cambiato nel banco. Undici difetti li ha trovati la revisione, su casi veri e costruiti: gli autori in maiuscoletto presi per note, due bibliografie intere rimaste fuori per colpa di una nota lunga al
+piede, voci fuse, le colonne dell'ultima pagina mescolate, la prosa dopo le voci inghiottita. Tutti curati, ciascuno con la sua prova.
+
+*Restano.* In v26 e v51 la parola «Bibliografia» sta in coda al capoverso di prima, perché l'app non la riconosce come titolo; in v26 dodici etichette contano come voci, quindi il numero annunciato è un po' alto. Un segnalibro messo in una bibliografia di prima
+dopo la rilettura spesso va ricollocato (236 su 743 nel banco), perché l'elemento che lo portava si è diviso; nessuno finisce in un punto sbagliato.
+
 ## 13. Che cosa resta incerto, e come si rimisura
 
 ### 13.1 Che cosa resta incerto

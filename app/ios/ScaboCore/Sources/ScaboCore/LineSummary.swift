@@ -56,6 +56,7 @@ public struct LineSummary: Equatable, Sendable {
     public var followsVisualResource: Bool = false
     /// Nota o titolo stampati alla taglia del testo (`TextSizedNotesAndTitles.swift`). Lo scrive solo `pageItems`; `nil` ovunque altrove.
     var hint: LineHint? = nil
+    var referenceGroup: Int? { if case .reference(let g, _)? = hint { return g } else { return nil } }
     var opensHintedTitle: Bool { if case .title(_, _, true)? = hint { return true } else { return false } }
     /// Titolo senza numero nato da quel suggerimento, non da un altro canale (`recognizeTextSizedTitles`): non sposta i livelli degli altri.
     var textSizedTitle: Bool = false

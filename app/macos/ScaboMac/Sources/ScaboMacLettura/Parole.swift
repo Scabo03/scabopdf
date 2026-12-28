@@ -22,6 +22,7 @@ public enum Parole {
     public static let titoloSuccessivo = ReadingCommandsWording.nextHeading
     public static let titoloPrecedente = ReadingCommandsWording.previousHeading
     public static let saltaRisorsa = ReadingAction.skipVisualResource(target: 0).name
+    public static let saltaBibliografia = ReadingAction.skipBibliography(target: 0).name
     public static let leggiRisorsa = ReadingAction.readVisualResource(.table).name
     public static let estraiRisorsa = ReadingAction.extractVisualResource.name
 
@@ -114,7 +115,7 @@ public enum Parole {
 
     /// Tutte le frasi fisse di questo file (per il test anti-gergo).
     public static var tutteLeFrasiFisse: [String] {
-        [gruppoTesto, menuLettura, vaiNotaRichiamo, titoloSuccessivo, titoloPrecedente, saltaRisorsa, leggiRisorsa, estraiRisorsa, elencoLibri,
+        [gruppoTesto, menuLettura, vaiNotaRichiamo, titoloSuccessivo, titoloPrecedente, saltaRisorsa, saltaBibliografia, leggiRisorsa, estraiRisorsa, elencoLibri,
          libreriaVuota, menuArchivio, importaConPuntini, menuLibro, apri, eliminaConPuntini, modelliEOfficina,
          schedaModelli, schedaOfficina, menuFinestra, home, impostazioni, impostazioniConPuntini, granularitaSpiegazione,
          noteAVoceSpiegazione, impostazioniAspetto, impostazioniTema, impostazioniTemaSpiegazione, impostazioniAspettoSpiegazione,

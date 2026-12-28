@@ -1712,7 +1712,7 @@ func estrattoItemText(_ item: GenItem) -> String {
     case .numberedTitle(let sm, _): return sm.text
     case .monoTitle(let sm, _): return sm.text
     case .run(_, let lines): return joinLines(lines.map { $0.text })
-    case .apparatus(_, let lines): return joinLines(lines.map { $0.text })
+    case .apparatus(_, let lines): return apparatusText(lines)
     }
 }
 func estrattoIsCapitoloMarker(_ text: String) -> Bool {
@@ -1961,6 +1961,18 @@ func pageItems(
             }
             continue
         }
+        // Una voce di bibliografia è un elemento suo, qualunque taglia o colore abbiano le sue righe (BibliographyEntries.swift). Un numero
+        // stampato a margine arriva dopo: torna alla sua voce.
+        if let group = sm.referenceGroup {
+            flushRun()
+            if let k = items.lastIndex(where: { if case .apparatus(.LETTERATURA, let own) = $0 { return own.first?.referenceGroup == group } else { return false } }),
+               case .apparatus(let category, let own) = items[k] {
+                items[k] = .apparatus(category, own + [sm])
+            } else {
+                items.append(.apparatus(.LETTERATURA, [sm]))
+            }
+            continue
+        }
         switch coloredParagraph.contains(lineIndex) ? .body : classify(sm, profile) {
         case .heading(let level):
             flushRun()
@@ -2188,8 +2200,9 @@ func appendPageNodes(
                 id: nextId(),
                 type: category,
                 page_index: page.pageIndex,
-                text: joinLines(lines.map { $0.text })
+                text: apparatusText(lines)
             ))
+            out[out.count - 1].referenceGroup = lines.first?.referenceGroup
         }
     }
 }

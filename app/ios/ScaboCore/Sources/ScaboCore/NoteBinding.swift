@@ -202,7 +202,8 @@ func itemIndices(ofNodes nodes: [NodeDict], in items: [GenItem]) -> [Int?] {
     let itemTexts = items.map { item -> String in
         switch item {
         case .heading(let line, _), .numberedTitle(let line, _), .monoTitle(let line, _): return line.text
-        case .run(_, let lines), .apparatus(_, let lines): return joinLines(lines.map { $0.text })
+        case .run(_, let lines): return joinLines(lines.map { $0.text })
+        case .apparatus(_, let lines): return apparatusText(lines)
         }
     }
     if nodeTexts == itemTexts { return nodes.indices.map { $0 } }

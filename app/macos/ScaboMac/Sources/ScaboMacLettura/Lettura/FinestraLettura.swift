@@ -170,6 +170,7 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
     @objc public func titoloSuccessivo(_ sender: Any?) { notaComando("titolo-successivo", sender); vista.titolo(avanti: true) }
     @objc public func titoloPrecedente(_ sender: Any?) { notaComando("titolo-precedente", sender); vista.titolo(avanti: false) }
     @objc public func saltaRisorsa(_ sender: Any?) { notaComando("salta-risorsa", sender); vista.saltaRisorsa() }
+    @objc public func saltaBibliografia(_ sender: Any?) { notaComando("salta-bibliografia", sender); vista.eseguiInLettura(vista.saltoBibliografia) }
     @objc public func leggiRisorsa(_ sender: Any?) { notaComando("leggi-risorsa", sender); vista.eseguiInLettura(vista.letturaRisorsa) }
     @objc public func estraiRisorsa(_ sender: Any?) { notaComando("estrai-immagine", sender); vista.eseguiInLettura(vista.estrazioneRisorsa) }
 
@@ -219,6 +220,7 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
 
     public func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(saltaRisorsa(_:)) { return vista.risorsaInLettura }
+        if menuItem.action == #selector(saltaBibliografia(_:)) { return vista.saltoBibliografia != nil }
         if menuItem.action == #selector(leggiRisorsa(_:)) {
             // Il nome è quello dell'azione sull'elemento: «Leggi la tabella» o «Leggi le scritte».
             menuItem.title = vista.letturaRisorsa?.name ?? Parole.leggiRisorsa

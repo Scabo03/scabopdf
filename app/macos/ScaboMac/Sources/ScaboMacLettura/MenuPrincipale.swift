@@ -51,6 +51,7 @@ public enum MenuPrincipale {
         Voce(titolo: Parole.estraiRisorsa, tasto: "", modificatori: [], selettore: #selector(FinestraLettura.estraiRisorsa(_:))),
         Voce(titolo: Parole.saltaRisorsa, tasto: "", modificatori: [],
              selettore: #selector(FinestraLettura.saltaRisorsa(_:))),
+        Voce(titolo: Parole.saltaBibliografia, tasto: "", modificatori: [], selettore: #selector(FinestraLettura.saltaBibliografia(_:))),
     ]
 
     public static let vociLibro: [Voce] = [

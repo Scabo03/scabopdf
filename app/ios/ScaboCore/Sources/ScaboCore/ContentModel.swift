@@ -82,6 +82,8 @@ public struct ContentSegment: Codable, Equatable, Sendable {
     /// Il segmento comincia subito dopo una risorsa visiva uscita dal flusso (`NodeDict.followsVisualResource`). Campo INTERNO e
     /// TRANSITORIO come `opensParagraph`: assente da `CodingKeys` e dall'uguaglianza.
     public var followsVisualResource: Bool = false
+    /// La voce di bibliografia (`NodeDict.referenceGroup`). Campo INTERNO e TRANSITORIO come sopra.
+    var referenceGroup: Int? = nil
     /// Solo per il ruolo `VISUAL_RESOURCE`: tipo, pagina e riquadro della risorsa (per «Estrai come immagine»)
     /// e quanti elementi seguenti portano il suo testo (per «Salta la risorsa»). Campo ADDITIVO e opzionale:
     /// assente nelle cache scritte prima (decodifica a `nil`), nessun cambio del formato della cache.

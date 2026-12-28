@@ -662,6 +662,10 @@ Oltre a corpo, note, blocchi procedurali e risorse visive, il Layer 1 produce al
 
 - **Bibliografia generale, indice analitico, glossario, appendici**: tutti elementi consultabili-non-sequenziali. Annunciati come unità saltabili in blocco (per esempio *"Bibliografia generale, doppio tap per saltare"*). L'utente che vuole consultarli vi accede attraverso la Consultazione Rapida.
 
+  *[Attuata per la bibliografia il 28 dicembre 2026 (ScaboCore `BibliographyEntries.swift`, `ReadingSpeech.swift`), su iPhone, iPad e Mac. Ogni voce è un elemento suo; sulla prima si sente quante sono («prima di 40 voci di bibliografia»), e su ogni voce
+  c'è l'azione «Salta la bibliografia», che porta all'elemento dopo l'ultima. Il salto è un'azione e non il doppio tocco, come per tabelle e note. Vale dove c'è un titolo che lo dice («Bibliografia», «Riferimenti bibliografici», «References»…) e almeno
+  cinque voci riconoscibili; una bibliografia scritta come un discorso resta com'è. «Letteratura» da sola non basta, perché è anche il titolo di un capitolo. Indice analitico, glossario e appendici restano da fare.]*
+
 Per i documenti normativi, gli **apparati bibliografici staccati** delle voci EdD (FONTI, LETTERATURA) sono posizionati a **fine voce** (o equivalente terminale del documento). Per i manuali, le **bibliografie a fine capitolo** sono posizionate **a fine capitolo**, secondo il principio della loro natura editoriale.
 
 ### 7.12 Gesti e azioni personalizzate

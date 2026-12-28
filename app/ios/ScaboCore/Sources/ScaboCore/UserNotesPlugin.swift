@@ -235,7 +235,8 @@ public final class UserNotesPlugin: ExtractionPlugin {
             case .apparatus(let category, let lines):
                 out.append(NodeDict(
                     id: nextId(), type: category, page_index: page.pageIndex,
-                    text: joinLines(lines.map { $0.text })))
+                    text: apparatusText(lines)))
+                out[out.count - 1].referenceGroup = lines.first?.referenceGroup
             }
         }
         return promoted

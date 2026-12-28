@@ -41,6 +41,8 @@ enum LineHint: Equatable, Sendable {
     /// Riga di un titolo alla taglia del testo. `depth`: la profondità della numerazione, `nil` per i titoli con lettera, romano o solo grassetto.
     /// `group`: le righe dello stesso titolo; `first`: quella con cui comincia.
     case title(depth: Int?, group: Int, first: Bool)
+    /// Riga di una voce di bibliografia (`bibliographyHints`). `group`: la voce; `order`: il posto della riga nella voce.
+    case reference(group: Int, order: Int)
 }
 
 /// Il profilo coi suggerimenti di riga di questo documento. Si calcola una volta, dopo l'arredo, in ogni punto che poi scompone le pagine.
@@ -51,19 +53,22 @@ func withLineHints(_ profile: Profile, _ extraction: PdfExtraction, _ furniture:
     var out = profile
     for key in textSizedNotes(doc) { out.lineHints[key] = .note }
     for (key, hint) in textSizedTitles(doc) where out.lineHints[key] == nil { out.lineHints[key] = hint }
+    out.lineHints.merge(bibliographyHints(doc)) { $1 }
     return out
 }
 
 // MARK: - Le righe con le loro misure
 
-private struct HintSpan {
+struct HintSpan {
     let text: String
     let size: Double
     let bold: Bool
 }
 
-private struct HintLine {
+struct HintLine {
     let key: String
+    /// Indice (da zero) della pagina.
+    let page: Int
     let text: String
     let norm: String
     let spans: [HintSpan]
@@ -86,12 +91,12 @@ private struct HintLine {
     var short = false
 }
 
-private struct HintPage {
+struct HintPage {
     let width: Double
     var lines: [HintLine]
 }
 
-private struct HintDocument {
+struct HintDocument {
     var pages: [HintPage] = []
     /// La taglia che porta più caratteri nel documento.
     var body = 0.0
@@ -122,7 +127,7 @@ private struct HintDocument {
                 let key = "\(page.pageIndex):\(i)"
                 let y1 = spans.map { $0.bbox.y + $0.bbox.height }.max()!
                 lines.append(HintLine(
-                    key: key, text: text, norm: TextFingerprint.normalize(text),
+                    key: key, page: page.pageIndex, text: text, norm: TextFingerprint.normalize(text),
                     spans: spans.map { HintSpan(text: $0.text, size: $0.fontSize, bold: $0.bold) }, count: total,
                     x0: spans.map { $0.bbox.x }.min()!, x1: spans.map { $0.bbox.x + $0.bbox.width }.max()!,
                     y0: spans.map { $0.bbox.y }.min()!, y1: y1,
@@ -198,7 +203,7 @@ private let NOTE_SENTENCE_END_RE = try! NSRegularExpression(pattern: "[.!?][»�
 private let NOTE_SIGN_RE = try! NSRegularExpression(pattern: "^\\(?(\\d{1,4}|\\*{1,4}|[†‡§¹²³⁴-⁹⁰]+)[).]?$")
 
 /// Il numero (o il segno) di nota in testa alla riga, se il primo tratto è un apice.
-private func noteSign(_ l: HintLine) -> String? {
+func noteSign(_ l: HintLine) -> String? {
     guard l.spans.count >= 2, let m = matches(NOTE_SIGN_RE, jsTrim(l.spans[0].text)) else { return nil }
     let rest = l.spans.dropFirst().map(\.size).max() ?? 0
     return rest > 0 && l.spans[0].size <= 0.93 * rest ? group(m, 1, jsTrim(l.spans[0].text)) : nil

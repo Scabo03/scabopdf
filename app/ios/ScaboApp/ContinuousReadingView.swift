@@ -1025,6 +1025,11 @@ final class ContinuousReadingView: UIView {
                 self.goToElement(atIndex: self.speech.indexAfterVisualResource(at: index), focus: true)
                 return true
             }
+        case .skipBibliography(let target):
+            return UIAccessibilityCustomAction(name: action.name) { [weak self] _ in
+                self?.goToElement(atIndex: target, focus: true)
+                return self != nil
+            }
         case .goToCall(let target):
             return UIAccessibilityCustomAction(name: action.name) { [weak self] _ in
                 self?.goToElement(atIndex: target, focus: true)

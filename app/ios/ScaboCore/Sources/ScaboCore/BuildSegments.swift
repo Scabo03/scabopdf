@@ -96,6 +96,7 @@ private func segmentFor(_ node: NodeDict, _ text: String) -> ContentSegment {
     if text == (node.text ?? "") {
         segment.noteOriginPrevious = node.noteOriginPrevious
         segment.followsVisualResource = node.followsVisualResource
+        segment.referenceGroup = node.referenceGroup
     }
     return segment
 }
@@ -282,6 +283,8 @@ public func buildBaseSegments(_ doc: ScabopdfDocument) -> [ContentSegment] {
             pushReversed(expand(node))
         }
     }
+    // Le voci di bibliografia a cavallo di due pagine tornano intere (BibliographyEntries.swift).
+    out = mergedReferences(out)
     // Dopo una risorsa visiva uscita dal flusso (decisione 56): se il corpo di prima ha chiuso la frase, il blocco si chiude lì e la
     // risorsa trova il suo posto fra i due; se la frase è aperta si ricuce, e la risorsa viene dopo. Un titoletto sopra la tabella non ha il
     // punto, ma non è una frase aperta: davanti a una maiuscola la frase continua solo se si era fermata a metà di un'espressione.

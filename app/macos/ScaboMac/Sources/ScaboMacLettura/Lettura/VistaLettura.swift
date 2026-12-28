@@ -301,7 +301,7 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
     @discardableResult
     public func esegui(_ a: ReadingAction, da i: Int) -> Bool {
         switch a {
-        case .goToCall(let t), .skipVisualResource(let t), .goToNote(let t, _):
+        case .goToCall(let t), .skipVisualResource(let t), .skipBibliography(let t), .goToNote(let t, _):
             if provaASecco { ultimoBersaglioProva = t } else {
                 diario.registra(i, "azione:\(Self.codiceDiario(a))")
                 spostaFuoco(a: t)
@@ -327,6 +327,7 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         case .goToCall: return "vai-al-richiamo"
         case .goToNote: return "vai-alla-nota"
         case .skipVisualResource: return "salta-risorsa"
+        case .skipBibliography: return "salta-bibliografia"
         case .addBookmark, .editBookmark, .removeBookmark: return "segnalibro"
         case .readVisualResource: return "leggi-risorsa"
         case .extractVisualResource: return "estrai-immagine"
@@ -510,6 +511,11 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
     public var risorsaInLettura: Bool {
         guard let f = fuoco else { return false }
         return azioni(f).contains { if case .skipVisualResource = $0 { return true } else { return false } }
+    }
+    /// «Salta la bibliografia», se l'elemento in lettura è una sua voce.
+    public var saltoBibliografia: ReadingAction? {
+        guard let f = fuoco else { return nil }
+        return azioni(f).first { if case .skipBibliography = $0 { return true } else { return false } }
     }
     /// «Leggi la tabella» o «Leggi le scritte», se l'elemento in lettura la offre (decisione 56): l'azione porta il nome giusto per il menu.
     public var letturaRisorsa: ReadingAction? {

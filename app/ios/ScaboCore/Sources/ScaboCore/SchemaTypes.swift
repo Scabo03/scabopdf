@@ -204,6 +204,9 @@ public struct NodeDict: Codable, Equatable, Sendable {
     /// Titolo senza numero stampato alla taglia del testo («A) Il raccolto», o solo in grassetto; TextSizedNotesAndTitles.swift): sta accanto
     /// ai titoli numerati vicini e non ne sposta il livello (`normalizeManualLevels`). Campo INTERNO come sopra, mai serializzato.
     var textSizedTitle: Bool = false
+    /// La voce di bibliografia a cui il nodo appartiene (`BibliographyEntries.swift`): una voce a cavallo di due pagine nasce in due nodi, e si
+    /// riunisce quando nascono i segmenti. Campo INTERNO come sopra, mai serializzato.
+    var referenceGroup: Int? = nil
 
     public init(
         id: String,

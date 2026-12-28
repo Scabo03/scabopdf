@@ -600,7 +600,8 @@ final class LetturaMacTests: XCTestCase {
         // I nomi dei comandi dell'iPad e dell'azione del modulo: le stesse parole sui due prodotti.
         XCTAssertEqual(voci.map(\.title), [ReadingCommandsWording.noteJump, ReadingCommandsWording.nextHeading,
                                             ReadingCommandsWording.previousHeading, ReadingAction.readVisualResource(.table).name,
-                                            ReadingAction.extractVisualResource.name, ReadingAction.skipVisualResource(target: 0).name])
+                                            ReadingAction.extractVisualResource.name, ReadingAction.skipVisualResource(target: 0).name,
+                                            ReadingAction.skipBibliography(target: 0).name])
         for m in barra.items.compactMap(\.submenu) {
             for i in m.items where !i.isSeparatorItem {
                 XCTAssertFalse(i.keyEquivalentModifierMask.contains([.control, .option]), "nessun tasto VO: \(i.title)")

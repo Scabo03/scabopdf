@@ -145,6 +145,8 @@ public enum ReadingAction: Equatable, Sendable {
     case extractVisualResource
     /// «Salta la risorsa»: porta all'elemento dopo il testo della risorsa.
     case skipVisualResource(target: Int)
+    /// «Salta la bibliografia» (su ogni sua voce, § 7.11): porta all'elemento dopo l'ultima voce.
+    case skipBibliography(target: Int)
     /// «Vai al testo del richiamo» (sulla nota, § 7.12).
     case goToCall(target: Int)
     /// «Vai alla nota N» (sul testo che richiama la nota; «Vai alla nota» se il numero non si legge).
@@ -162,7 +164,7 @@ public enum ReadingAction: Equatable, Sendable {
     /// Dove porta l'azione (l'indice dell'elemento d'arrivo) per le azioni di navigazione; `nil` per le altre.
     public var target: Int? {
         switch self {
-        case .skipVisualResource(let t), .goToCall(let t): return t
+        case .skipVisualResource(let t), .skipBibliography(let t), .goToCall(let t): return t
         case .goToNote(let t, _): return t
         case .readVisualResource, .extractVisualResource, .addBookmark, .editBookmark, .removeBookmark, .elementTools: return nil
         }
@@ -174,6 +176,7 @@ public enum ReadingAction: Equatable, Sendable {
         case .readVisualResource(let kind): return kind == .table ? "Leggi la tabella" : "Leggi le scritte"
         case .extractVisualResource: return "Estrai come immagine"
         case .skipVisualResource: return "Salta la risorsa"
+        case .skipBibliography: return "Salta la bibliografia"
         case .goToCall: return "Vai al testo del richiamo"
         case .goToNote(_, let number): return number.isEmpty ? "Vai alla nota" : "Vai alla nota \(number)"
         case .addBookmark: return "Aggiungi segnalibro"
@@ -332,6 +335,37 @@ public struct ReadingVisualEntry: Equatable, Sendable {
     public let kind: VisualResourceKind
 }
 
+/// Una bibliografia nel flusso: gli indici della prima e dell'ultima voce, e quante voci ha.
+public struct ReadingBibliography: Equatable, Sendable {
+    public let first: Int
+    public let last: Int
+    public let count: Int
+}
+
+/// Le voci di fila (`LETTERATURA`) sono una bibliografia se sono almeno `REFERENCES_MIN_ENTRIES`. In mezzo possono stare le note della pagina, quante sono,
+/// e uno o due elementi che voci non sono («Manuali», una testatina); mai un titolo.
+func readingBibliographies(_ segments: [ContentSegment]) -> [ReadingBibliography] {
+    var out: [ReadingBibliography] = []
+    var first = -1, last = -1, count = 0, others = 0
+    func close() {
+        if count >= REFERENCES_MIN_ENTRIES { out.append(ReadingBibliography(first: first, last: last, count: count)) }
+        count = 0
+    }
+    for (i, s) in segments.enumerated() {
+        if s.role == SemanticCategory.LETTERATURA.rawValue {
+            if count == 0 { first = i }
+            last = i
+            count += 1
+            others = 0
+        } else if count > 0 {
+            if s.role != SemanticCategory.NOTE.rawValue, s.role != SemanticCategory.NOTE_CONTINUATION.rawValue { others += 1 }
+            if others > 2 || ReadingSpeech.isHeadingRole(s.role) { close(); others = 0 }
+        }
+    }
+    close()
+    return out
+}
+
 /// Il parlato di un flusso di lettura (Lettura Continua o Dottrina Inline): gli indici leggeri dei titoli e delle risorse
 /// visive, i legami nota↔richiamo, e per ogni elemento valore, rotori e azioni. Lo costruisce la vista a ogni resa (e lo
 /// costruirà la vista del Mac); costa una passata sui segmenti più il calcolo dei legami, come prima nella vista.
@@ -343,6 +377,8 @@ public struct ReadingSpeechModel: Sendable {
     public let headingIndex: [ReadingHeadingEntry]
     /// Le risorse visive in ordine di lettura: ciò che i rotori Tabelle e Immagini percorrono.
     public let visualIndex: [ReadingVisualEntry]
+    /// Le bibliografie lette voce per voce (BibliographyEntries.swift): dalla prima all'ultima voce, con quante sono.
+    public let bibliographies: [ReadingBibliography]
 
     public init(segments: [ContentSegment], noteJumpOptions: NoteJumpOptions = NoteJumpOptions()) {
         self.segments = segments
@@ -353,6 +389,7 @@ public struct ReadingSpeechModel: Sendable {
         self.visualIndex = segments.enumerated().compactMap { i, s in
             s.visualResource.map { ReadingVisualEntry(index: i, kind: $0.kind) }
         }
+        self.bibliographies = readingBibliographies(segments)
     }
 
     /// Il modello vuoto (nessun segmento).
@@ -431,10 +468,17 @@ public struct ReadingSpeechModel: Sendable {
         return BookSearchWording.positionValue(ordinals: ordinals, total: r.totalCount)
     }
 
-    /// Il valore annunciato dall'elemento: quello della ricerca, altrimenti quello della risorsa visiva (le risorse visive
-    /// non si cercano, quindi i due non si incontrano), altrimenti nessuno.
+    /// Il valore annunciato dall'elemento: quello della ricerca, altrimenti quello della risorsa visiva; e quello della bibliografia, che si dice anche
+    /// quando la sua prima voce è un risultato («risultato 3 di 25, prima di 40 voci di bibliografia»).
     public func value(forIndex index: Int, search: BookSearchResult? = nil) -> String? {
-        searchValue(forIndex: index, search: search) ?? visualResourceValue(forIndex: index)
+        let found = searchValue(forIndex: index, search: search) ?? visualResourceValue(forIndex: index)
+        let all = [found, bibliographyValue(forIndex: index)].compactMap { $0 }
+        return all.isEmpty ? nil : all.joined(separator: ", ")
+    }
+
+    /// Sulla prima voce di una bibliografia, quante sono: chi ascolta sa quanto è lunga prima di decidere se saltarla.
+    public func bibliographyValue(forIndex index: Int) -> String? {
+        bibliographies.first { $0.first == index }.map { "prima di \($0.count) voci di bibliografia" }
     }
 
     // MARK: Azioni
@@ -461,6 +505,12 @@ public struct ReadingSpeechModel: Sendable {
         actions.append(.extractVisualResource)
         if payload.containedElements > 0 { actions.append(.skipVisualResource(target: indexAfterVisualResource(at: index))) }
         return actions
+    }
+
+    /// «Salta la bibliografia» su ogni sua voce (§ 7.11), se dopo c'è ancora qualcosa da leggere.
+    public func bibliographyActions(forIndex index: Int) -> [ReadingAction] {
+        guard let b = bibliographies.first(where: { $0.first <= index && index <= $0.last }), b.last + 1 < segments.count else { return [] }
+        return [.skipBibliography(target: b.last + 1)]
     }
 
     /// Le azioni di salto nota ↔ testo (§ 7.12): sulla nota «Vai al testo del richiamo»; sul blocco che richiama note
@@ -494,8 +544,8 @@ public struct ReadingSpeechModel: Sendable {
         }
     }
 
-    /// Tutte le azioni dell'elemento, nell'ordine in cui VoiceOver le offre: risorsa visiva, salti nota↔richiamo,
-    /// segnalibro, e «Strumenti elemento» solo a VoiceOver spento (e dove la finestra esiste). La sottolineatura è dichiarata solo-vedenti (§ 6):
+    /// Tutte le azioni dell'elemento, nell'ordine in cui VoiceOver le offre: risorsa visiva, bibliografia, salti
+    /// nota↔richiamo, segnalibro, e «Strumenti elemento» solo a VoiceOver spento (e dove la finestra esiste). La sottolineatura è dichiarata solo-vedenti (§ 6):
     /// VoiceOver non la offre fra le sue azioni.
     public func actions(
         forIndex index: Int, bookmark: ReadingBookmarkState, settings: ReadingSpeechSettings
@@ -504,6 +554,7 @@ public struct ReadingSpeechModel: Sendable {
         // dipendono dall'indice; quelle della risorsa visiva e dei salti si controllano da sé.
         var actions = visualResourceActions(forIndex: index)
         if !settings.visualExtractionAvailable { actions.removeAll { $0 == .extractVisualResource } }
+        actions += bibliographyActions(forIndex: index)
         actions += noteJumpActions(forIndex: index)
         actions += Self.bookmarkActions(bookmark)
         if !settings.voiceOverRunning && settings.elementToolsAvailable { actions.append(.elementTools) }
