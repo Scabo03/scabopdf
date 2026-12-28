@@ -488,6 +488,7 @@ final class SplitScreenViewController: UIViewController {
         /// col cursore per spostare la metà appena lasciata, e il suo punto si salvava dov'era finita.
         func follow(to target: Int) {
             follower.revealElement(atIndex: target, byThePerson: byThePerson)
+            if VoiceOver.isRunning { childVC(side.other).followed(to: target, byThePerson: byThePerson) }
             lastLeaderIndex[side.other] = target
             broughtTo[side.other] = target
         }

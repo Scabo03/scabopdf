@@ -417,6 +417,91 @@ final class FocusRestoreTests: XCTestCase {
         XCTAssertGreaterThan(rv.topVisibleElementIndexForTesting ?? 0, 0)
     }
 
+    // MARK: - Lo zero della persona e quello di VoiceOver (revisione del 29 dicembre 2026)
+
+    /// Il libro si riapre sul secondo elemento, si scorre col dito fino al 20, e mentre il testo corre ancora si accende VoiceOver, che posa il
+    /// cursore all'inizio PRIMA della notifica: vale il 20. Il secondo elemento non era del cursore, e lo zero non è un passo indietro.
+    func test_voiceOverWhileTheTextStillRuns_fromTheSecondElement() {
+        for start in [2, 1] {
+            let reader = sightedReader(initial: start), text = reader.text
+            reader.scroll(into: 20, stop: { _, _ in text.onUserScroll?(20) })
+            XCTAssertEqual(reader.vc.stickyReadingPositionForTesting, 20)
+            assumeVoiceOverIsOn()
+            text.cellDidBecomeFocused(index: 0, segment: text.currentSegments[0])
+            NotificationCenter.default.post(name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
+            spinMainLoop()
+            text.layoutIfNeeded()
+            XCTAssertEqual(text.topVisibleElementIndexForTesting, 20, "partiti da \(start)")
+            XCTAssertEqual(text.currentReadingElementIndex, 20, "partiti da \(start)")
+            VoiceOver.assumedByTests = nil
+        }
+    }
+
+    /// Chi è sul secondo elemento e accende VoiceOver ci resta, che il cursore cada all'inizio prima o dopo la notifica.
+    func test_voiceOverTurnedOn_onTheSecondElement_staysThere() {
+        for cursorFirst in [false, true] {
+            let reader = sightedReader(initial: 1), text = reader.text
+            assumeVoiceOverIsOn()
+            func land() { text.cellDidBecomeFocused(index: 0, segment: text.currentSegments[0]) }
+            if cursorFirst { land() }
+            NotificationCenter.default.post(name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
+            if !cursorFirst { land() }
+            spinMainLoop()
+            text.layoutIfNeeded()
+            XCTAssertEqual(text.currentReadingElementIndex, 1, "cursore prima: \(cursorFirst); salvati \(reader.saved())")
+            VoiceOver.assumedByTests = nil
+        }
+    }
+
+    /// Il cursore cade all'inizio da sé, da lontano; la persona passa ai comandi e torna al testo, o chiude la ricerca: non è andata all'inizio
+    /// lei, e il suo punto resta quello di prima.
+    func test_theCursorFellByItself_thenToTheControlsAndBack_theAnchorStays() {
+        assumeVoiceOverIsOn()
+        for way in ["niente", "scrub", "ricerca chiusa"] {
+            let reader = sightedReader(initial: 30), text = reader.text, vc = reader.vc
+            func land(on index: Int) { text.cellDidBecomeFocused(index: index, segment: text.currentSegments[index]) }
+            land(on: 20)
+            land(on: 0)
+            if way == "scrub" {
+                _ = text.accessibilityPerformEscape()
+                _ = vc.interfaceContainerForTesting.accessibilityPerformEscape()
+            } else if way == "ricerca chiusa" { vc.endSearchForTesting() }
+            XCTAssertEqual(vc.stickyReadingPositionForTesting, 20, way)
+        }
+    }
+
+    /// Il rotore Intestazioni è un comando: chi con lui va al titolo del libro, dopo un'interruzione è ancora lì.
+    func test_theHeadingRotorToTheBookTitle_thenAnInterruption_staysThere() throws {
+        assumeVoiceOverIsOn()
+        var segments = manySegments(40)
+        segments[0] = ContentSegment(id: "n0", role: "HEADING_1", text: "Il mulino", lengthCategory: "", acousticIntro: "")
+        let content = PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: 40)
+        let vc = ContinuousReadingViewController(content: content, documentId: "", initialReadingPosition: 20, signalPlayer: SilentSignals())
+        let window = sceneWindow(width: 320, height: 300)
+        window.rootViewController = vc
+        window.makeKeyAndVisible()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        let text = vc.textContainerForTesting, collection = text.subviews.compactMap { $0 as? UICollectionView }[0]
+        text.cellDidBecomeFocused(index: 20, segment: text.currentSegments[20])
+        let rotor = try XCTUnwrap((collection.accessibilityCustomRotors ?? []).first { $0.systemRotorType == .heading })
+        let predicate = UIAccessibilityCustomRotorSearchPredicate()
+        predicate.searchDirection = .previous
+        predicate.currentItem = UIAccessibilityCustomRotorItemResult(targetElement: try XCTUnwrap(text.element(atIndex: 20)), targetRange: nil)
+        let cell = try XCTUnwrap(rotor.itemSearchBlock(predicate)?.targetElement as? SegmentCell)
+        XCTAssertEqual(cell.readingIndex, 0)
+        text.cellDidBecomeFocused(index: 0, segment: text.currentSegments[0])
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        spinMainLoop()
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        spinMainLoop()
+        text.layoutIfNeeded()
+        XCTAssertEqual(text.currentReadingElementIndex, 0)
+        // Da lì scorre lontano con tre dita, e il cursore ricade all'inizio da sé: il comando di prima non vale più.
+        text.onUserScroll?(25)
+        text.cellDidBecomeFocused(index: 0, segment: text.currentSegments[0])
+        XCTAssertEqual(vc.stickyReadingPositionForTesting, 25)
+    }
+
     private func spinMainLoop() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.15))
     }

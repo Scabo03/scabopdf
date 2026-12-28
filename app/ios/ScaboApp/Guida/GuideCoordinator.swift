@@ -430,6 +430,7 @@ final class GuideCoordinator: GuideHost {
             readerController?.guideApplyTextSizeOffset(offset)
             trace("dimensione:rimessa:\(offset)")
         }
+        endTextSizeTrial(prefs)
         // L'ultimo libro aperto: si rimette solo se è ancora il documento della guida (o nessuno).
         let current = service.store.lastOpenDocumentId
         if current == nil || current == imported {
@@ -506,12 +507,23 @@ final class GuideCoordinator: GuideHost {
 
     /// La dimensione del testo l'ha cambiata la guida, e da allora nessuno l'ha toccata: è ancora quella lasciata dalla guida
     /// (`dimensioneGuida`, annotata a ogni cambio applicato durante la guida) e diversa da quella di prima. Solo allora la si
-    /// offre fra le scelte e, se non la si tiene, la si rimette.
+    /// offre fra le scelte e, se non la si tiene, la si rimette. Un tema scelto nel frattempo può averla già sistemata: allora la prova è
+    /// finita (`endTextSizeTrial`).
     private func textSizeChanged(snapshot: GuideSnapshot) -> Bool {
-        guard let raw = snapshot["dimensioneTesto"], let offset = Int(raw),
+        guard let raw = snapshot["dimensioneTesto"], let offset = Int(raw), prefs.getItem(PreferenceKeys.textSizeOnTrial) != "",
               let guided = snapshot["dimensioneGuida"].flatMap(Int.init) else { return false }
         let current = getStoredReadingTextSizeOffset(prefs)
         return current != offset && current == guided
+    }
+
+    var snapshotForTesting: GuideSnapshot { snapshot }
+
+    /// La guida ha fatto cambiare la dimensione del testo.
+    func noteTextSizeTried(from old: Int, to new: Int) {
+        for (key, value) in [("dimensioneTesto", tryTextSize(prefs, from: old, to: new)), ("dimensioneGuida", new)] {
+            snapshot[key] = String(value)
+            engine?.noteSnapshot(key, String(value))
+        }
     }
 
     private func makeChoicesScreen(snapshot: GuideSnapshot, onDone: @escaping (GuideFinalChoices) -> Void) -> GuideChoicesScreen {
@@ -685,9 +697,10 @@ final class GuideCoordinator: GuideHost {
             guard let self else { return }
             self.textSizeChangesApplied += 1
             // La dimensione lasciata dalla guida: alla fine si rimette quella di prima solo se è ancora questa.
-            if let passi = note.userInfo?["passi"] as? Int {
-                self.snapshot["dimensioneGuida"] = String(passi)
-                self.engine?.noteSnapshot("dimensioneGuida", String(passi))
+            // Quella di prima è quella che c'era quando la guida l'ha fatta cambiare: fra l'inizio della guida e questo passo la persona può
+            // avere scelto un altro tema.
+            if let passi = note.userInfo?["passi"] as? Int, let prima = note.userInfo?["prima"] as? Int {
+                self.noteTextSizeTried(from: prima, to: passi)
             }
             // Dopo il tocco su «Testo più grande» VoiceOver non dice niente di nuovo (finisce il suggerimento del pulsante: misurato nel
             // simulatore, 15 dicembre 2026); se il cursore si sposta, arriva con la sua notifica.

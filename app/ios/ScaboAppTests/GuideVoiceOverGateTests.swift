@@ -1429,6 +1429,26 @@ final class GuideVoiceOverGateTests: XCTestCase {
         }
     }
 
+    /// La spiegazione si è detta al posto dell'istruzione, e la sua voce è ancora in coda quando la persona sbaglia di nuovo, passato il riposo:
+    /// quella voce adesso è del secondo errore, e al suo turno lo si spiega. Prima lo scambio restava, e la spiegazione dovuta andava persa
+    /// (28 dicembre 2026; la prova è del 29: senza, la cura la vedeva solo lo strumento di laboratorio).
+    func testASecondMistake_whileTheFirstVoiceIsStillInTheQueue_isExplained() throws {
+        let errore = "lettore.zeta.scorrimento", istruzione = "lettore.zeta.istruzione", text = reader(.text)
+        let mistake = try XCTUnwrap(GuideFlows.steps(for: .ipad).flatMap(\.mistakes).first { $0.clip == errore })
+        var floor = answered(GuideFloor(platform: .ipad))
+        floor.tookItsTurn(istruzione, saying: istruzione)
+        floor.guideSpoke(istruzione)
+        floor.voiceOverSpoke(stopping: istruzione, cursorMoved: true, inTheText: true)
+        XCTAssertEqual(floor.sentence(for: istruzione, before: [errore]) { text }, errore)
+        floor.tookItsTurn(istruzione, saying: errore)
+        floor.guideSpoke(errore)
+        floor.wasHeard(errore)
+        floor.voiceOverSpoke(stopping: nil, cursorMoved: true, inTheText: true)
+        XCTAssertNil(floor.sentence(for: errore, before: []) { text }, "nel riposo: è già detta")
+        floor.mistakeHappened(mistake)
+        XCTAssertEqual(floor.sentence(for: errore, before: []) { text }, errore)
+    }
+
     func testWhatHappenedBeforeTheInstruction_wasNotAMistake() {
         // Un elemento avanti prima che lo scrub si chieda, o il cursore che si posa da sé sul documento riaperto: «quello era uno scorrimento»
         // rimproverava chi non aveva fatto niente (revisione del giro).
@@ -1585,12 +1605,13 @@ final class GuideFinalChoicesTests: XCTestCase {
     /// guida l'ha cambiata da sé, resta la sua.
     func testTheTextSize_goesBackToWhatItWas() {
         let prefs = LibraryService.shared.prefs
-        let keys = [PreferenceKeys.readingTextSizeOffset, GuideCoordinator.Keys.completed]
+        let keys = [PreferenceKeys.readingTextSizeOffset, PreferenceKeys.textSizeOnTrial, GuideCoordinator.Keys.completed]
         let before = keys.map { prefs.getItem($0) ?? "" }
         defer { for (key, value) in zip(keys, before) { prefs.setItem(key, value) } }
 
         let snapshot = GuideSnapshot(values: ["dimensioneTesto": "1", "dimensioneGuida": "3"])
         func size(leaving now: Int, _ choices: GuideFinalChoices) -> Int {
+            tryTextSize(prefs, from: 1, to: 3)
             setStoredReadingTextSizeOffset(prefs, now)
             GuideCoordinator.shared.applyFinalChoices(choices, snapshot: snapshot)
             return getStoredReadingTextSizeOffset(prefs)
@@ -1598,5 +1619,40 @@ final class GuideFinalChoicesTests: XCTestCase {
         XCTAssertEqual(size(leaving: 3, .restoreAll), 1, "torna com'era")
         XCTAssertEqual(size(leaving: 3, GuideFinalChoices(keepDocument: false, keepTextSize: true)), 3, "scelta di tenerla")
         XCTAssertEqual(size(leaving: 2, .restoreAll), 2, "cambiata da chi legge dopo la guida")
+    }
+
+    /// Il tema «Testo grande» e la guida non si disfano a vicenda, nei due ordini: la guida rimette la dimensione che c'era quando l'ha fatta
+    /// cambiare, e chi lascia il tema a metà guida ritrova quella di prima del tema.
+    func testTheTextSize_andTheLargeTextTheme() throws {
+        let prefs = LibraryService.shared.prefs, guide = GuideCoordinator.shared
+        let keys = [PreferenceKeys.readingTextSizeOffset, PreferenceKeys.largeTextStart, PreferenceKeys.textSizeOnTrial, PreferenceKeys.readingPreset,
+                    PreferenceKeys.appearanceSource, GuideCoordinator.Keys.completed]
+        let before = keys.map { prefs.getItem($0) ?? "" }
+        defer { for (key, value) in zip(keys, before) { prefs.setItem(key, value) } }
+        let large = try XCTUnwrap(AppearanceOptions.all.first { $0.preset == .ipovisione }), other = AppearanceOptions.all[1]
+        func start() {
+            setStoredReadingTextSizeOffset(prefs, 0)
+            for key in [PreferenceKeys.largeTextStart, PreferenceKeys.textSizeOnTrial] { prefs.setItem(key, "") }
+        }
+        func theGuideTries(from old: Int, to new: Int) {
+            setStoredReadingTextSizeOffset(prefs, new)
+            guide.noteTextSizeTried(from: old, to: new)
+        }
+
+        // La guida è a metà; la persona sceglie il tema; la guida riprende e le fa provare il tasto A.
+        start()
+        AppearanceOptions.apply(large, to: prefs, systemTextSize: .large)
+        XCTAssertEqual(getStoredReadingTextSizeOffset(prefs), 4)
+        theGuideTries(from: 4, to: 5)
+        guide.applyFinalChoices(.restoreAll, snapshot: guide.snapshotForTesting)
+        XCTAssertEqual(getStoredReadingTextSizeOffset(prefs), 4, "col tema «Testo grande» i libri restano grandi")
+
+        // Il tema c'è già, la guida fa provare il tasto A, e prima della fine la persona sceglie un altro tema.
+        start()
+        AppearanceOptions.apply(large, to: prefs, systemTextSize: .large)
+        theGuideTries(from: 4, to: 5)
+        AppearanceOptions.apply(other, to: prefs, systemTextSize: .large)
+        guide.applyFinalChoices(.restoreAll, snapshot: guide.snapshotForTesting)
+        XCTAssertEqual(getStoredReadingTextSizeOffset(prefs), 0, "lasciato il tema, i libri tornano com'erano prima del tema")
     }
 }

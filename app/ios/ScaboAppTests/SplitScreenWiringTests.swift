@@ -478,6 +478,43 @@ final class SplitScreenWiringTests: XCTestCase {
         }
     }
 
+    /// Due libri collegati, e la persona riporta il primo indietro un passo alla volta, col cursore di VoiceOver: il secondo la segue, e quello è
+    /// il suo punto. Spento e riacceso VoiceOver, o usciti dall'app e tornati, sono ancora lì tutti e due, all'inizio o più avanti.
+    func test_linkedHalves_steppingBackWithTheCursor_bothKeepTheirPlace() throws {
+        for (way, last) in [("spento e riacceso", 0), ("spento e riacceso", 2), ("uscita e ritorno", 0)] {
+            assumeVoiceOverIsOn()
+            let halves = showSplit(at: [5, 5]), texts = halves.map(\.textContainer)
+            try XCTUnwrap(halves[0].parent as? SplitScreenViewController).selectRegimeForTesting(.absolute)
+            for i in stride(from: 3, through: last, by: -1) { try voiceOver(reaches: i, in: halves[0], top: i) }
+            XCTAssertEqual(texts.map(\.currentReadingElementIndex), [last, last], way)
+            if way == "uscita e ritorno" {
+                NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+                NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+                RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+            } else {
+                turnVoiceOver(on: false)
+                turnVoiceOver(on: true)
+            }
+            XCTAssertEqual(texts.map(\.currentReadingElementIndex), [last, last], way)
+            turnVoiceOver(on: false)
+        }
+    }
+
+    /// Come a schermo intero: si parte dal secondo elemento, si scorre lontano, e mentre il testo corre ancora VoiceOver si accende e cade
+    /// all'inizio prima di dirlo.
+    func test_voiceOverWhileTheTextStillRuns_fromTheSecondElement() throws {
+        for start in [2, 1] {
+            let halves = showSplit(at: [start, 5]), text = halves[0].textContainer
+            try scroll(halves[0], to: 40, stopping: false)
+            assumeVoiceOverIsOn()
+            text.cellDidBecomeFocused(index: 0, segment: text.currentSegments[0])
+            NotificationCenter.default.post(name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+            XCTAssertEqual(text.currentReadingElementIndex, 40, "partiti da \(start)")
+            VoiceOver.assumedByTests = nil
+        }
+    }
+
     /// VoiceOver, accendendosi, può riportare all'inizio una metà prima di dirlo all'app, e la metà collegata la segue: ritrovano tutte e due il
     /// loro punto. Quello zero alla metà che segue non l'ha chiesto la persona.
     func test_voiceOverTurnedOn_afterTheLeaderWentBackByItself_bothLinkedHalvesAreAtTheirPlace() throws {

@@ -700,6 +700,12 @@ final class ContinuousReadingView: UIView {
         updateReadingGuide()
     }
 
+    /// Un rotore ha portato a `index`: è un comando della persona, anche quando porta al primo elemento (il titolo del libro).
+    private func rotorArrived(at index: Int) {
+        presetReadingPosition(toIndex: index)
+        if index == 0, VoiceOver.isRunning { onJumpToTheBeginning?() }
+    }
+
     /// Come sopra, e la prima volta che si dispone la vista comincia da lì, col passo in cima: per chi lo chiede prima che si veda, quando
     /// un salto non avrebbe ancora una misura su cui contare.
     func startReading(atIndex index: Int) {
@@ -1259,7 +1265,7 @@ final class ContinuousReadingView: UIView {
             let ip = IndexPath(item: t, section: 0)
             self.collectionView.scrollToItem(at: ip, at: .top, animated: false)
             self.collectionView.layoutIfNeeded()
-            self.presetReadingPosition(toIndex: t)
+            self.rotorArrived(at: t)
             guard let cell = self.collectionView.cellForItem(at: ip) else { return nil }
             return UIAccessibilityCustomRotorItemResult(targetElement: cell, targetRange: nil)
         }
@@ -1297,7 +1303,7 @@ final class ContinuousReadingView: UIView {
             let ip = IndexPath(item: t, section: 0)
             self.collectionView.scrollToItem(at: ip, at: .top, animated: false)
             self.collectionView.layoutIfNeeded()
-            self.presetReadingPosition(toIndex: t)
+            self.rotorArrived(at: t)
             guard let cell = self.collectionView.cellForItem(at: ip) else { return nil }
             return UIAccessibilityCustomRotorItemResult(targetElement: cell, targetRange: nil)
         }
@@ -1347,7 +1353,7 @@ final class ContinuousReadingView: UIView {
         let ip = IndexPath(item: t, section: 0)
         collectionView.scrollToItem(at: ip, at: .top, animated: false)
         collectionView.layoutIfNeeded()
-        presetReadingPosition(toIndex: t)  // ricorda la posizione: lo swipe da qui è continuo
+        rotorArrived(at: t)  // ricorda la posizione: lo swipe da qui è continuo
         // Nota: su un salto LONTANO con celle auto-dimensionanti l'offset è stimato e la cella può non
         // essere ancora materializzata (piccolo stagger + eventuale suono di "fine" al primo swipe).
         // È il residuo della rifinitura perf "primo scroll sui giganti" (stima/cache delle altezze),

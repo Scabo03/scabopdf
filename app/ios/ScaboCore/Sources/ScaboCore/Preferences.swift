@@ -87,6 +87,9 @@ public enum PreferenceKeys {
     public static let readingTextSizeOffset = "@scabopdf/reading/textSizeOffset"
     /// L'offset di prima e quello messo dal tema «Testo grande» alla scelta («0 4»), per rimetterlo com'era. Vuota: il tema non l'ha mosso.
     public static let largeTextStart = "@scabopdf/reading/largeTextStart"
+    /// L'offset di prima e quello che la guida ha fatto provare («0 1»): finché la guida non finisce, quello vero della persona è il primo.
+    /// Vuota: la prova è finita.
+    public static let textSizeOnTrial = "@scabopdf/reading/textSizeOnTrial"
 
     // Sistema di accessibilità visiva (design DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md).
     /// Fonte dell'aspetto: `followSystem` (A) o `appTheme` (B).
@@ -174,22 +177,51 @@ func largeTextStartingOffset(systemStep: Int, lastStep: Int, current: Int) -> In
     return max(current, min(start, max(0, lastStep - systemStep)))
 }
 
-/// Si è appena scelto «Testo grande»: il testo dei libri parte più grande, e ci si ricorda com'era. Si chiama solo alla scelta: chi aveva
-/// già il tema tiene la dimensione che ha.
-public func applyLargeTextStart(_ store: KeyValueStore, systemStep: Int, lastStep: Int) {
+/// Una nota di due offset, quello di prima e quello messo al suo posto.
+private func notedSizes(_ store: KeyValueStore, _ key: String) -> (before: Int, after: Int)? {
+    let noted = (store.getItem(key) ?? "").split(separator: " ").compactMap { Int($0) }
+    return noted.count == 2 ? (noted[0], noted[1]) : nil
+}
+
+/// L'offset della persona: quello di adesso, o quello di prima se adesso c'è ancora la dimensione che la guida ha fatto provare.
+private func sizeOutsideTheTrial(_ store: KeyValueStore) -> Int {
     let current = getStoredReadingTextSizeOffset(store)
-    let start = largeTextStartingOffset(systemStep: systemStep, lastStep: lastStep, current: current)
-    guard start != current else { return }
+    return notedSizes(store, PreferenceKeys.textSizeOnTrial).flatMap { $0.after == current ? $0.before : nil } ?? current
+}
+
+/// La guida ha fatto provare un'altra dimensione. Più prove di fila sono una sola: prima di tutte c'era quella della persona, che torna.
+@discardableResult
+public func tryTextSize(_ store: KeyValueStore, from old: Int, to new: Int) -> Int {
+    let before = notedSizes(store, PreferenceKeys.textSizeOnTrial).flatMap { $0.after == old ? $0.before : nil } ?? old
+    store.setItem(PreferenceKeys.textSizeOnTrial, "\(before) \(new)")
+    return before
+}
+
+/// La prova è finita: la guida è arrivata in fondo, o il tema ha già messo la dimensione giusta.
+public func endTextSizeTrial(_ store: KeyValueStore) {
+    if notedSizes(store, PreferenceKeys.textSizeOnTrial) != nil { store.setItem(PreferenceKeys.textSizeOnTrial, "") }
+}
+
+/// Si è appena scelto «Testo grande»: il testo dei libri parte più grande, e ci si ricorda com'era. Si chiama solo alla scelta: chi aveva
+/// già il tema tiene la dimensione che ha. Scelto due volte di fila, «com'era» è prima della prima.
+public func applyLargeTextStart(_ store: KeyValueStore, systemStep: Int, lastStep: Int) {
+    var own = sizeOutsideTheTrial(store)
+    if let noted = notedSizes(store, PreferenceKeys.largeTextStart), noted.after == own { own = noted.before }
+    let start = largeTextStartingOffset(systemStep: systemStep, lastStep: lastStep, current: own)
+    guard start != own else { return }
+    endTextSizeTrial(store)
     setStoredReadingTextSizeOffset(store, start)
-    store.setItem(PreferenceKeys.largeTextStart, "\(current) \(start)")
+    store.setItem(PreferenceKeys.largeTextStart, "\(own) \(start)")
 }
 
 /// Si è scelto un altro tema: la dimensione torna com'era prima di «Testo grande», se da allora nessuno l'ha cambiata coi tasti A. Quella
-/// scelta dalla persona resta.
+/// scelta dalla persona resta; quella che la guida ha fatto provare no.
 public func leaveLargeTextStart(_ store: KeyValueStore) {
-    let noted = (store.getItem(PreferenceKeys.largeTextStart) ?? "").split(separator: " ").compactMap { Int($0) }
-    guard noted.count == 2 else { return }
-    if getStoredReadingTextSizeOffset(store) == noted[1] { setStoredReadingTextSizeOffset(store, noted[0]) }
+    guard let noted = notedSizes(store, PreferenceKeys.largeTextStart) else { return }
+    if sizeOutsideTheTrial(store) == noted.after {
+        endTextSizeTrial(store)
+        setStoredReadingTextSizeOffset(store, noted.before)
+    }
     store.setItem(PreferenceKeys.largeTextStart, "")
 }
 

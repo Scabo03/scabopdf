@@ -74,6 +74,41 @@ final class ReadingTextSizePreferenceTests: XCTestCase {
         XCTAssertEqual(getStoredReadingTextSizeOffset(store), 4)
     }
 
+    /// Scelto due volte con la dimensione di sistema cambiata in mezzo: «com'era» resta quella di prima della prima scelta.
+    func test_largeText_chosenTwice_withAnotherSystemSize() {
+        let store = InMemoryKeyValueStore()
+        applyLargeTextStart(store, systemStep: 9, lastStep: 11)
+        XCTAssertEqual(getStoredReadingTextSizeOffset(store), 1)
+        applyLargeTextStart(store, systemStep: 3, lastStep: 11)
+        XCTAssertEqual(getStoredReadingTextSizeOffset(store), 4)
+        leaveLargeTextStart(store)
+        XCTAssertEqual(getStoredReadingTextSizeOffset(store), 0)
+    }
+
+    /// La guida fa provare una dimensione, e a metà la persona cambia tema: vale la dimensione della persona, non quella provata.
+    func test_largeText_andTheSizeTriedByTheGuide() {
+        let store = InMemoryKeyValueStore()
+        func size() -> Int { getStoredReadingTextSizeOffset(store) }
+        func tried(_ from: Int, _ to: Int) -> Int { setStoredReadingTextSizeOffset(store, to); return tryTextSize(store, from: from, to: to) }
+        // Due prove di fila sono una: prima c'era 0. Il tema parte da lì, e lasciandolo si torna lì.
+        XCTAssertEqual(tried(0, 1), 0)
+        XCTAssertEqual(tried(1, 2), 0)
+        applyLargeTextStart(store, systemStep: 3, lastStep: 11)
+        XCTAssertEqual(size(), 4)
+        XCTAssertEqual(store.getItem(PreferenceKeys.textSizeOnTrial), "", "la prova è finita: la guida non rimette più niente")
+        // Col tema scelto, la guida ne fa provare un'altra; il tema si lascia prima che la guida finisca.
+        XCTAssertEqual(tried(4, 5), 4)
+        leaveLargeTextStart(store)
+        XCTAssertEqual(size(), 0)
+        XCTAssertEqual(store.getItem(PreferenceKeys.textSizeOnTrial), "")
+        // Una dimensione scelta coi tasti A dopo la prova è della persona, e il tema la lascia stare.
+        applyLargeTextStart(store, systemStep: 3, lastStep: 11)
+        XCTAssertEqual(tried(4, 5), 4)
+        setStoredReadingTextSizeOffset(store, 6)
+        leaveLargeTextStart(store)
+        XCTAssertEqual(size(), 6)
+    }
+
     func test_clampsOnRead_forDirtyStoredValue() {
         let dirty = InMemoryKeyValueStore([PreferenceKeys.readingTextSizeOffset: "500"])
         XCTAssertEqual(getStoredReadingTextSizeOffset(dirty), READING_TEXT_SIZE_OFFSET_MAX)
