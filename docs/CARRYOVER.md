@@ -1,6 +1,6 @@
-# ScaboPDF — CARRYOVER 3.14
+# ScaboPDF — CARRYOVER 3.15
 
-> Versione **3.14**, 28 dicembre 2026: il primo dei cinque giri in coda sul banco di banca e finanza. Il documento dice **lo stato vero di oggi**: le app
+> Versione **3.15**, 28 dicembre 2026: i primi due dei cinque giri in coda sul banco di banca e finanza, con le build 80 e 16. Il documento dice **lo stato vero di oggi**: le app
 > e le build, le decisioni che pesano, le domande aperte, la coda dei lavori e i laboratori. I giri passati, le voci chiuse e le testate di
 > prima stanno, com'erano, in [`docs/archivio/CARRYOVER_STORICO.md`](archivio/CARRYOVER_STORICO.md) (sezione 7).
 >
@@ -16,14 +16,14 @@
 
 ## 1. Le app e le build (28 dicembre 2026)
 
-- Dal 28 dicembre su main c'è codice nuovo che nessuna build porta ancora (giro 1 del banco di finanza): esce con le build 80 e 16.
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **79** (main `275d784`, 23 dicembre 2026, correzioni e residui: le note
-  dei codici, la posizione di lettura, i libri collegati), prossima **80**. Su App Store Connect (campo, 23 dicembre alle 21:33): VALID, tester
-  interni IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build); **anche agli esterni**, gruppo «ScaboPDF Prova
-  esterna» (decisione 54): revisione beta approvata subito, BETA_APPROVED. Scade verso il 23 marzo 2027 (novanta giorni, dedotto).
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **15** (main `275d784`, 23 dicembre 2026), prossima **16**; VALID, tester interni
-  IN_BETA_TESTING; **anche agli esterni**, stesso gruppo: revisione beta approvata il 23 dicembre fra le 21:33 e le 21:38 (campo), BETA_APPROVED.
-  Scade verso il 23 marzo 2027 (dedotto). Prima agli esterni c'era la build **2**, che scade il 16 febbraio 2027.
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **80** (main `2da152e4`, 28 dicembre 2026: tabelle e figure un elemento solo,
+  lingua, note e titoli alla taglia del testo), prossima **81**. Su App Store Connect (campo, 28 dicembre alle 12:13): VALID, tester interni
+  IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build). Scade verso il 28 marzo 2027 (novanta giorni, dedotto).
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **16** (main `2da152e4`, 28 dicembre 2026), prossima **17**; VALID, tester interni
+  IN_BETA_TESTING (campo, 28 dicembre alle 12:13). Scade verso il 28 marzo 2027 (dedotto).
+- **Agli esterni**, gruppo «ScaboPDF Prova esterna» (decisione 54), le ultime sono la **79** dell'iPad e la **15** del Mac (main `275d784`, 23 dicembre 2026:
+  le note dei codici, la posizione di lettura, i libri collegati): BETA_APPROVED tutt'e due la sera del 23 dicembre (campo). Scadono verso il 23
+  marzo 2027 (dedotto). Prima, per il Mac, c'era la build **2**, che scade il 16 febbraio 2027.
 - **Il gruppo esterno oggi non ha tester** (campo, 23 dicembre alle 21:33), e il suo link pubblico è acceso. Le corsie caricano con l'avviso automatico
   ai tester spento, e allora una build approvata va anche distribuita a mano: per la 79 si è fatto; per la 15 si è acceso l'avviso mentre era in
   revisione (`docs/RELEASE_TESTFLIGHT.md`, «La prova esterna»). Per la 73 quel passo non si era fatto.
@@ -77,7 +77,8 @@ Solo ciò che è aperto, dal più importante (stato al 28 dicembre 2026). Le voc
   coda, per il 28 dicembre, i giri 1, 2, 7, 6 e 3, in quest'ordine. In ordine di numero:
   1. *fatto il 28 dicembre*: tabelle, figure e grafici come un elemento solo (decisione 56), la lingua per voto e quella dei capoversi interi
      (decisione 55), le sottolineature coi soli segni agli estremi;
-  2. le note grandi quasi come il testo, insieme ai titoli numerati; poi, a parte, le note dei codici (voce qui sotto);
+  2. *fatto il 28 dicembre*: le note grandi quasi come il testo, insieme ai titoli numerati; a parte restano le note dei codici (voce qui sotto), i titoli numerati lunghi due
+     righe e il numero in apice chiesto anche per dividere le note normali (`BANCO_FINANZA.md` § 12.1);
   3. quello che dice il disegno della pagina: testo chiaro che si vede, seconda colonna, pagine dell'editore, righe che ricorrono, testo barrato;
   4. gli altri titoli di questi documenti: copertine su più righe, titoli in linea e falsi, segnalibri e indice stampato, livelli;
   5. i titoli isolati, che servono ai manuali: prima si annota qualche pagina di v12, v32 e v38;
@@ -93,9 +94,7 @@ Solo ciò che è aperto, dal più importante (stato al 28 dicembre 2026). Le voc
   rapporto, 0,87, sta sopra la soglia con cui l'estrattore riconosce una nota (0,85), e diventano nota solo le righe che cominciano col loro
   numero. La cura 79 rimette quei pezzi al loro posto dopo; la causa resta. Una foglia che riconosca le note dalla loro misura darebbe note intere
   dall'inizio e titoli più puliti: cambia la lettura dei codici in migliaia di punti, quindi vuole un giro suo, con le sue misure e un ascolto.
-  **Dal 27 dicembre**: la stessa causa fa leggere come testo le note di v23 (102 pagine su 206, 66 volte in mezzo a una frase), di v38 (16 pagine) e di cinque
-  documenti di finanza. In v23 il rapporto è 0,86. La regola provata in laboratorio (riga che comincia col numero, in fondo alla pagina o di seguito alla nota di
-  prima, più piccola del corpo) non tocca i codici: `BANCO_FINANZA.md` §§ 9.1 e 12.
+  La stessa causa in v23, v38 e in cinque documenti di finanza è curata dal 28 dicembre (cura 80, giro 2): quella regola, apposta, non tocca i codici.
 - **Il testo grande nei libri** (decisione 50, 21 dicembre), due giri distinti. *Su iPhone e iPad*: scegliendo «Testo grande, contrasto
   massimo» il testo dei libri parte più grande (`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 4.2: il tema dà un punto di partenza alla
   dimensione), sempre regolabile coi tasti A; chi l'ha già scelto non cambia. *Sul Mac*: il testo dei libri va a capo invece di tagliarsi; un
@@ -253,6 +252,7 @@ sezione del vecchio CARRYOVER porta lì: si cerca nell'archivio il numero di ver
 
 Una riga per giro, dal più recente; il blocco intero di ciascuno sta in fondo all'archivio.
 
+- 28 dicembre — «banco finanza, giro 2»: note e titoli stampati alla taglia del testo, cura 80; build 80 e 16, solo ai tester interni.
 - 28 dicembre — «banco finanza, giro 1»: tabelle e figure un elemento solo, lingua a voti e per capoverso, sottolineature; decisioni 56 e 57.
 - 27 dicembre — «riordino dei documenti»: soli documenti; decisione 55.
 - 26-27 dicembre — «banco banking & finance»: sola misura, `BANCO_FINANZA.md`.

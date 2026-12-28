@@ -7262,3 +7262,47 @@ testo dei documenti è passato sempre dagli strumenti per i file, gli script sol
 stata fermata a metà da me, per curare quello che aveva trovato.
 
 **Resta.** I libri già importati lo ricevono con l'offerta della cura 80 (giro 2). Le celle delle tabelle arrivano col giro 6.
+
+### Giro «banco finanza, 2: note grandi quasi come il testo, titoli numerati» — 28 dicembre 2026
+
+Il secondo dei cinque giri in coda. Ramo `giro/finanza-2-note-titoli`, cominciato dal risultato del giro 1. Esce con la build 80 dell'iPad e la 16 del Mac, solo ai
+tester interni. Laboratorio `giro_finanza_cinque_20261227_4dfd4e9`.
+
+**Fatto.**
+
+- **Le note stampate quasi alla taglia del testo** si leggono come note: in fondo alla pagina, col numero in apice più piccolo del corpo, in progressione, o di
+  seguito alla nota di prima. Una riga di soli segni fra due note non le divide più.
+- **I titoli numerati alla taglia del testo** («3.2 …») sono titoli, se sono staccati e in progressione; anche quelli centrati in maiuscolo su due righe. Non lo sono
+  le voci degli indici, le ore («10.30») e le citazioni («40.7.9.2 (»). Un titolo senza numero non sposta più i livelli degli altri.
+- **La cura 80** offre ai libri già importati i giri 1 e 2, su iPhone, iPad e Mac.
+
+**Le misure** (campo). Volumi del banco dichiarati prima della prima corsa: sei (v23 v38 v51 per le note, v25 v30 v31 per i titoli); trovati quei sei, alle due
+generazioni; coi risultati del giro 1 sono tredici ai quattro livelli (v38 è in tutti e due). Nessuna lettera persa. Finanza, prima e dopo i due giri: note riconosciute
+da 66,1 a 83,1 per cento, richiami che portano alla nota da 70,1 a 80,4, note dentro una frase da 3,4 a 0,6 ogni cento pagine, titoli giusti da 53,8 a 61,5, pagine
+buone da 78,5 a 80,4 (con la regola severa da 50 a 66,5). La tavola intera, con quello che scende e perché, sta in `BANCO_FINANZA.md` § 12.1.
+
+**Le reti** (campo), tutte verdi o rosse soltanto dove il giro cambia di proposito. Sul codice finale (`2da152e4`, provato come `9853138f` prima del riallineamento a main: la cartella `app` è identica): rete delle
+generazioni, con il volume di controllo v23 dichiarato diverso; annotazioni; cure mirate; vista del Mac, 54 letture su 55 identiche e la cinquantacinquesima è v23, giudicata e congelata. Suite dell'app: iPad iOS 27
+514 prove passate, iPad iOS 26.5 490, iPhone iOS 27 in due riprese (parti a e b, poi c e d: il maintainer usava il Mac e la suite fa parlare VoiceOver), nessuna rossa. Le prove di v23 passano anche sull'iPhone iOS 26.5.
+Sul codice di una cura prima (`3f948aaa`), e non ripetuti per una nota sola: parlato, confronto fra iPad e Mac (192 su 192), prove d'interfaccia del Mac, pacchetti, `validate` (489 prove, una rossa: quella di v23, che
+ha trovato il difetto qui sotto ed è poi verde sui tre simulatori). Le reti più larghe tornano sul codice dei giri dopo.
+
+**Le scansioni del Mac**, che passano dalla stessa catena: 57 letture su 234 diverse dalla build 15; una sessantina di titoli veri in più, nessuno sparito, nessuna lettera persa. Rileggerle ha trovato un
+peggioramento: un titolo su due righe con due caratteri perdeva la seconda e scendeva di livello. Curato.
+
+**La revisione** (indipendente): quattro difetti veri e due rischi, tutti curati tranne i titoli numerati lunghi due righe, che cambierebbero quattro volumi non
+dichiarati. Un quinto difetto l'ha trovato una prova che c'era già, sui conti delle note di v23: una nota a cavallo di pagina si leggeva senza il suo pezzo di mezzo (pp. 146-147), perché PDFKit fonde due righe in
+una più larga della pagina e la regola la prendeva per una glossa. La revisione l'aveva visto e io l'avevo messo fra i residui minori: era da curare. Cambia solo quella nota.
+
+**Le build** (campo). Da main `2da152e4`, il 28 dicembre: iPad **80** (caricata alle 11:59) e Mac **16** (alle 12:08), VALID e in prova ai soli tester interni alla verifica delle 12:13. Agli esterni non è andato niente.
+
+**Che cosa non è andato come doveva.** Nella prima coda le suite complete non sono partite, perché avevo scritto male il nome del blocco: rifatte sul codice finale. Una suite è stata fermata a metà quando il maintainer
+si è messo a scrivere: faceva parlare il VoiceOver del simulatore dagli altoparlanti del Mac, e non l'avevo detto prima.
+
+**Decisioni prese da me, coi motivi.**
+
+- La cura si chiama 80 su tutti e due i sistemi, anche se la build del Mac è la 16: il livello delle cure è uno solo, e il Mac lo traduce (`macCureLevels`).
+- I libri del banco che la cura 80 non cambia sono elencati per impronta, come per la 70: a loro l'offerta non arriva.
+- Il numero in apice per dividere anche le note normali migliorerebbe altri otto volumi: non era dichiarato, quindi resta proposto in `BANCO_FINANZA.md`.
+
+**Resta**, visto dalla revisione e piccolo: note ancora attaccate o lontane in v57 (pp. 115-116, 197-210, 338) e v71 (p. 140).

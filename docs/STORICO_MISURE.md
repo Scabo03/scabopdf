@@ -39,6 +39,7 @@
 | iPad build 78, Mac build 14 | `9d5539e` (main; il codice delle app da `7742275`) | 2026-12-23 | i sei difetti della manutenzione e il nome «ScaboPDF» sotto l'icona (decisione 53; le misure nella sezione 23): la lettura dei PDF cambia solo per la cura 78, in due volumi del banco su 52 (50 identici sui due sistemi); il parlato non cambia (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192) |
 | iPad build 79, Mac build 15 | `275d784` (main; il codice delle app da `c498abb`) | 2026-12-23 | le note e le cifre dei codici, i residui della posizione di lettura, i libri collegati, «Lettura migliore disponibile» sul Mac (decisione 54; le misure nella sezione 24): la lettura dei PDF cambia solo per la cura 79, in cinque volumi del banco su 52 (47 identici sui due sistemi), e «letto contro estratto» torna verde su 52; il parlato non cambia (parlato con la vista identico al byte su 192 descrizioni, confronto iPad-Mac 192 su 192); banco delle scansioni 230 letture identiche su 234, le altre 4 giudicate |
 | (laboratorio) | `09c5c73` | 2026-12-26/27 | stessa catena delle build 79 dell'iPad e 15 del Mac (solo documenti dopo `275d784`): banco di banca e finanza (sezione 25) |
+| iPad build 80, Mac build 16 | `2da152e4` (main) | 2026-12-28 | tabelle, figure e grafici un elemento solo, lingua a voti e per capoverso, note e titoli alla taglia del testo (decisioni 55 e 56, cura 80; le misure nella sezione 26): cambiano tredici volumi del banco su 52, nessuna lettera persa |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -920,3 +921,23 @@ v05; 99,87 righe di prosa lette su 100 (485.440 righe), e fra quelle che mancano
 Heron 97 s e 0,9 GB; GROBID 92 s e 7,7 GB; PyMuPDF4LLM 233 s e 1,0 GB. La sera, col Mac poco occupato da altro: marker veloce 387 s e 4,8 GB, docling 741 s e
 15,7 GB (col lettore pdfium 675 s e 5,0 GB), MinerU 1.716 s e 9,8 GB, marker bilanciato 4.826 s e 15,0 GB. iPad simulato (il modello gira sul processore): 46 s
 senza modelli e 493 s con Heron, 104 e 400 MB di picco.
+
+## 26. I primi due giri del banco di finanza (28 dicembre 2026, build 80 dell'iPad e 16 del Mac)
+
+Prima = `275d784` (build 79 e 15); dopo = `2da152e4` (nel laboratorio si chiama
+`9853138f`, prima del riallineamento a main: la cartella `app` è identica). Stesse 177 pagine, stesso metro `m14` e stesso riferimento sigillato della sezione 25: i numeri si possono confrontare riga per riga.
+Grezzi nel laboratorio, giro «cinque giri in coda».
+
+| versione | commit | pagine | pagine buone | con titoli e note giusti | regola severa | testo principale | titoli giusti | note riconosciute | tabelle annunciate | figure annunciate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| iPad build 80, Mac build 16 | `2da152e4` | le 177 | 80,4 | 48,7 | 66,5 | 97,3 | 61,5 | 83,1 | 87,2 | 81,6 |
+
+| versione | titoli dei segnalibri | titoli degli indici stampati | note a dieci o più pagine dal richiamo | documenti inglesi dichiarati italiani (iPad) |
+|---|---|---|---|---|
+| iPad build 80, Mac build 16 | 651 su 705 | 167 su 189 | 151 su 2.253 | 0 su 18 |
+
+**I 52 volumi** (contro la build 79, quattro livelli di spezzettamento, due generazioni): cambiano tredici volumi, sempre gli stessi, e nessuna lettera né cifra si perde. Otto per le tabelle e le figure (v04 v05 v28
+v29 v34 v35 v38 v39), sei per note e titoli (v23 v25 v30 v31 v38 v51; v38 sta in entrambi). Risorse annunciate 124 (erano 111), 49 col testo dentro.
+
+**Le scansioni del Mac** (banco ed estratti, lettore di Apple e GLM, due qualità; contro la build 15): 234 letture, 57 diverse. In 26 cambia solo un campo interno dell'annuncio; nelle altre 31 una sessantina di titoli
+veri che si leggevano come testo diventano titoli, nessuno sparisce, sette cambiano livello. Nessuna lettera persa, nessuna nota in più.
