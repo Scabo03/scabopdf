@@ -224,6 +224,9 @@ final class KeyboardAndLanguageTests: XCTestCase {
         XCTAssertEqual(DocumentLanguage.code(for: segments(codes, times: 40)), "it")
         let formulas = "x² + y² = z²; ∫ f(x) dx = F(b) − F(a); σ = √(p(1−p)/n); w·K(t) ≤ λ·max(0, S−K); dz/dt = μ·z + σ·W; Σ a_i·b_i = c; k_w = 1/n"
         XCTAssertEqual(DocumentLanguage.code(for: segments(formulas, times: 40)), "it")
+        for (text, words) in [(codes, false), (formulas, false), (Self.englishText, true), (Self.italianText, true), ("灯台の番人は毎日二回狭い道を歩きます。", true), ("", false)] {
+            XCTAssertEqual(DocumentLanguage.isMadeOfWords(text), words, text)
+        }
         func table(_ text: String) -> ContentSegment {
             ContentSegment(id: "vr", role: VISUAL_RESOURCE_ROLE, text: "Tabella", lengthCategory: "", acousticIntro: "",
                            visualResource: VisualResourcePayload(kind: .table, pageIndex: 0, bbox: [0, 0, 100, 100], containedElements: 0,

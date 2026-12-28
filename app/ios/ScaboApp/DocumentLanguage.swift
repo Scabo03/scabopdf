@@ -102,8 +102,22 @@ enum DocumentLanguage {
         }
     }
 
-    /// La lingua più probabile di un pezzo, con la sua sicurezza.
+    /// Vero se il pezzo è fatto di parole: almeno metà delle sue lettere sta in parole di quattro lettere o più. Le sigle («DKR 7/2, SUP 33») e le
+    /// formule non lo sono, e il riconoscitore le dà per indonesiano o polacco anche con grande sicurezza (iPhone, iOS 27).
+    static func isMadeOfWords(_ piece: String) -> Bool {
+        var letters = 0, inWords = 0, run = 0
+        for ch in piece + " " {
+            if ch.isLetter { run += 1; continue }
+            letters += run
+            if run >= 4 { inWords += run }
+            run = 0
+        }
+        return letters > 0 && 2 * inWords >= letters
+    }
+
+    /// La lingua più probabile di un pezzo, con la sua sicurezza; `nil` se il pezzo non è fatto di parole.
     private static func recognize(_ piece: String) -> (code: String, confidence: Double)? {
+        guard isMadeOfWords(piece) else { return nil }
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(piece)
         guard let best = recognizer.languageHypotheses(withMaximum: 1).first, best.key != .undetermined else { return nil }
