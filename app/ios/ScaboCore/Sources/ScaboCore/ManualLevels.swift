@@ -307,6 +307,7 @@ func normalizeManualLevels(_ nodes: inout [NodeDict]) -> Int {
                     // allo STESSO livello tipografico è un suo FRATELLO, non il genitore: è il titolo numerato a cui il
                     // lettore di sistema ha staccato il numero (iOS 26.5, visto in rete). Le unità (CAPITOLO, SEZIONE…)
                     // restano sempre genitori.
+                    if d >= 2, !top.unit, stack.dropLast().contains(where: { $0.depth == d && $0.level < top.level }) { stack.removeLast(); continue }
                     if !top.unit, top.level == current { assigned = top.level; stack.removeLast(); break }
                     // un'intestazione non numerata più profonda di un numerato aperto che la precede (sottotitolo dentro
                     // il paragrafo) non è genitore del numerato seguente
@@ -315,6 +316,7 @@ func normalizeManualLevels(_ nodes: inout [NodeDict]) -> Int {
                     }
                     assigned = top.level + 1; break
                 }
+                if top.depth! > d, top.level < current, !stack.dropLast().contains(where: { $0.depth != nil && $0.depth! <= d }) { assigned = top.level + 1; break }
                 if top.depth! > d { stack.removeLast(); continue }
                 if top.depth! == d { assigned = top.level; stack.removeLast(); break }
                 assigned = top.level + (d - top.depth!); break
@@ -339,14 +341,15 @@ func normalizeManualLevels(_ nodes: inout [NodeDict]) -> Int {
     }
 
     // 3. Compattazione: dalla prima unità o dal primo titolo numerato in poi, se il primo livello resta vuoto.
-    let structured = headingIdx.filter { unitClass[$0] != nil || manualNumberedDepthStrict(nodes[$0].text ?? "") != nil }
+    let structured = headingIdx.filter { unitClass[$0] != nil || manualNumberedDepthAny(nodes[$0].text ?? "") != nil }
     // Nessuna unità, nessun numerato: niente struttura da manuale, i livelli tipografici restano com'erano.
     guard !structured.isEmpty else { return 0 }
     let firstBody = structured.map { nodes[$0].page_index }.min() ?? 0
     let after = headingIdx.filter { i in
         nodes[i].page_index >= firstBody && (nodes[i].text ?? "").filter({ $0.isLetter }).count >= 2
     }.compactMap { logical[$0] }
-    let shift = (after.min() ?? 1) > 1 ? after.min()! - 1 : 0
+    let strict = headingIdx.contains { unitClass[$0] != nil || manualNumberedDepthStrict(nodes[$0].text ?? "") != nil }
+    let shift = strict && (after.min() ?? 1) > 1 ? after.min()! - 1 : 0
 
     // 4. Tetto a quattro livelli.
     var changed = 0

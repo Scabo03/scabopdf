@@ -338,7 +338,7 @@ func numberedTitleLevel(depth: Int, preceding: [NodeDict]) -> Int {
         case .HEADING_4: level = 4
         default: continue
         }
-        if let d = numberedTitleDepth(node.text ?? "") {
+        if let d = manualNumberedDepthAny(node.text ?? "") {
             if d == depth { return level }
             if d < depth { return min(4, level + depth - d) }
             continue

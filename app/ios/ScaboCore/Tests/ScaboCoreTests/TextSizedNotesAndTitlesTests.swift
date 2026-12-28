@@ -92,6 +92,21 @@ final class TextSizedNotesAndTitlesTests: XCTestCase {
         XCTAssertEqual(texts(d, [.NOTE]), ["1Lo dice il registro della chiusa, pagina 202. Il mugnaio lo teneva in casa."])
     }
 
+    /// Una riga di soli segni dentro la nota resta nella nota, e non la divide.
+    func test_laRigaDiSoliSegni_restaNellaNota() {
+        let d = document([body(0, calls: [3: "1"]) + [note("1", "Così comincia il diario della chiusa", t: 640), note(nil, "(…)", t: 654), note(nil, "e così finisce, molti anni dopo.", t: 668)],
+                          body(1), body(2)])
+        XCTAssertEqual(texts(d, [.NOTE]), ["1Così comincia il diario della chiusa (…) e così finisce, molti anni dopo."])
+    }
+
+    /// Una pagina aperta da un riquadro più grande del testo, con un richiamo a inizio riga: la colonna resta testo.
+    func test_ilRiquadroPiuGrande_nonFaDellaColonnaUnaNota() {
+        let box = (0..<4).map { line([("Un riquadro sul lavoro dei mugnai della valle numero \($0)", 13)], t: 60 + Double($0) * 17) }
+        var column = body(4, from: 140, count: 20, calls: [2: "1"])
+        column[8] = line([("1", 7), (" Il mugnaio del paese ripara la ruota del vecchio mulino", 12)], t: 260)
+        XCTAssertTrue(texts(document([box + column, body(1), body(2)]), [.NOTE]).isEmpty)
+    }
+
     /// La coda di una nota sulla pagina dopo: solo se era rimasta a metà frase. Se era finita, le righe piccole della pagina dopo sono testo.
     func test_laCodaSullaPaginaDopo_soloAMetàFrase() {
         func pages(_ end: String) -> [[PdfTextLine]] {
@@ -130,6 +145,9 @@ final class TextSizedNotesAndTitlesTests: XCTestCase {
     /// «2.1 Il raccolto», senza il punto dopo il numero.
     func test_numeroAPiuLivelliSenzaPunto_eUnTitolo() {
         XCTAssertEqual(titles([page(0, titles: [("2.1 Il raccolto", false), ("2.1.1 Le annate buone", false)]), body(20), body(21)]), ["2.1 Il raccolto", "2.1.1 Le annate buone"])
+        // Gli orari di un programma non sono paragrafi; «2.10» dopo «2.9» sì.
+        XCTAssertEqual(hinted([page(0, titles: [("10.30 Apertura dei lavori", false), ("11.05 La visita al mulino", false)]), body(20), body(21)]), [])
+        XCTAssertEqual(hinted([page(0, titles: [("2.9 Le reti", false), ("2.10 Le barche", false)]), body(20), body(21)]), ["2.9 Le reti", "2.10 Le barche"])
         // La citazione di un frammento non è un paragrafo.
         XCTAssertEqual(hinted([page(0, titles: [("40.7.9.2 (Dal registro) 16", false)]), body(20), body(21)]), [])
     }
@@ -168,7 +186,27 @@ final class TextSizedNotesAndTitlesTests: XCTestCase {
         XCTAssertEqual(hinted(pages(["2.1 Il raccolto del grano nella", "valle del mulino, che dura", "molte settimane e chiede", "tutte le braccia"], gap: 10)), [])
     }
 
+    /// Un titolo in maiuscolo centrato va a capo in maiuscolo: è un titolo solo, non mezzo titolo e mezzo testo.
+    func test_titoloMaiuscoloCentrato_suDueRighe() {
+        func centred(_ text: String, t: Double) -> PdfTextLine { line([(text, 12)], x: 300 - Double(text.count) * 2.7, t: t) }
+        let p = body(0, count: 6) + [centred("2.1 LE BARCHE DEL LAGO E IL LAVORO", t: 215), centred("DEI PESCATORI", t: 230)] + body(9, from: 260, count: 10)
+        XCTAssertEqual(titles([p, body(20), body(21)]), ["2.1 LE BARCHE DEL LAGO E IL LAVORO DEI PESCATORI"])
+    }
+
+    /// L'elenco delle tavole è un indice come gli altri.
+    func test_lElencoDelleTavole_nonApreTitoli() {
+        XCTAssertEqual(hinted([[line([("Elenco delle tavole", 12)], t: 60)] + page(0, titles: [("1.1 Il lago", false), ("1.2 Il fiume", false)]), body(20), body(21)]), [])
+    }
+
     // MARK: I livelli
+
+    /// I paragrafi senza il punto finale stanno tutti allo stesso livello, e i loro figli uno sotto.
+    func test_livelli_iFratelliSenzaPunto() {
+        let doc = document([page(0, titles: [("2.1 Il lago", false), ("2.2 Il fiume", false)]), page(1, titles: [("2.2.1 Le sponde", false), ("2.3 Il canale", false)]), body(20), body(21)])
+        let l = Dictionary(doc.structure.compactMap { n in n.level.map { (n.text ?? "", $0) } }, uniquingKeysWith: { a, _ in a })
+        XCTAssertEqual(Set([l["2.1 Il lago"], l["2.2 Il fiume"], l["2.3 Il canale"]]).count, 1, "\(l)")
+        XCTAssertEqual(l["2.2.1 Le sponde"], l["2.2 Il fiume"].map { $0 + 1 })
+    }
 
     /// «2.1» sta sotto «2.», e un titolo con la lettera non sposta il livello dei titoli numerati che c'erano già.
     func test_livelli_ilFiglioSottoIlPadre_laLetteraNonSposta() {

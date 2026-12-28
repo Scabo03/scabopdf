@@ -1499,8 +1499,9 @@ generazioni. Le letture arrivate dal Mac la ricevono dal Mac; i testi normativi 
 **La cura 80 (2026-12-28, decisione 56 del § 12.16 e giri 1 e 2 di `BANCO_FINANZA.md` § 12):** le tabelle, i grafici e le figure riconosciuti con
 sicurezza sono un elemento solo, che si annuncia una volta e si apre, e il loro testo non sta più anche nel flusso; le note stampate appena più
 piccole del testo si leggono come note, e non più in mezzo alle frasi; i titoli stampati alla taglia del testo si trovano nella navigazione per
-intestazioni. Si offre con la stessa regola: la ricevono i volumi del banco che cambiano e ogni libro sconosciuto; non la ricevono i volumi e i tre
-documenti della rete delle cure mirate misurati identici ai quattro livelli e sulle due generazioni. Un segnalibro o una sottolineatura messi su una
+intestazioni. Si offre con la stessa regola: la ricevono i tredici volumi del banco che cambiano, un documento
+della rete delle cure mirate e ogni libro sconosciuto; non la ricevono gli altri trentanove volumi e gli altri due documenti, misurati identici ai
+quattro livelli e sulle due generazioni. Un segnalibro o una sottolineatura messi su una
 cella di una tabella, il cui testo è uscito dal flusso, sono da ricollocare, e l'app lo dice (§ 12.14). Le letture arrivate dal Mac la ricevono dal
 Mac; i testi normativi non la ricevono.
 

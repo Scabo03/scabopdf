@@ -246,7 +246,8 @@ private func textSizedNotes(_ doc: HintDocument) -> [String] {
     var midSentence = false   // e la sua ultima riga non chiudeva la frase
     var openSize: Double?
     for page in doc.pages {
-        let lines = page.lines.filter { $0.read && !$0.norm.isEmpty }
+        // Anche le righe di soli segni (puntini fra parentesi, una virgola): lasciate fuori resterebbero nel testo, e la nota si dividerebbe lì.
+        let lines = page.lines.filter { $0.read }
         let body = pageBody(lines, doc)
         let big = lines.filter { $0.size >= 0.97 * body && $0.count >= 4 }
         var foot = lines.filter { r in
@@ -259,7 +260,11 @@ private func textSizedNotes(_ doc: HintDocument) -> [String] {
             let ca = column(a), cb = column(b)
             return ca != cb ? ca < cb : a.y0 != b.y0 ? a.y0 > b.y0 : a.x0 < b.x0
         }
-        let signs = foot.enumerated().compactMap { i, l in noteSign(l).map { (index: i, sign: $0) } }
+        // Il segno vale solo su una riga più piccola anche del testo del documento: in una pagina aperta da un riquadro più grande, un richiamo a
+        // inizio riga farebbe nota tutta la colonna sotto.
+        let signs = foot.enumerated().compactMap { i, l in
+            l.norm.isEmpty || l.size > TEXT_SIZED_NOTE_MAX * doc.body ? nil : noteSign(l).map { (index: i, sign: $0) }
+        }
         var accepted: [HintLine] = []
         if let first = signs.first {
             let numbers = signs.compactMap { number($0.sign) }
@@ -301,7 +306,8 @@ private let TITLE_CAPTION_RE = try! NSRegularExpression(
     pattern: "^\\s*(?:grafico|grafici|figura|figure|fig\\.|tabella|tabelle|table|tab\\.|tavola|chart|exhibit|panel|box|riquadro|fonte|source|nota|notes?)(?![\\p{L}\\p{N}])",
     options: [.caseInsensitive])
 private let TITLE_INDEX_PAGE_RE = try! NSRegularExpression(
-    pattern: "^\\W*(?:indice|sommario|contents|table of contents|index)\\b[\\W\\divxlc]*$", options: [.caseInsensitive])
+    pattern: "^\\W*(?:indice|sommario|contents|table of contents|index|(?:indice|elenco) delle (?:tavole|figure|tabelle)|list of (?:tables|figures))\\b[\\W\\divxlc]*$",
+    options: [.caseInsensitive])
 private let TITLE_DOTS_RE = try! NSRegularExpression(pattern: "(?:[.\u{2026}\u{00B7}_]\\s?){4,}")
 private let TITLE_PAGE_NUMBER_RE = try! NSRegularExpression(pattern: "\\s\\d{1,4}\\s*$")
 private let TITLE_BLOCK_END_RE = try! NSRegularExpression(pattern: "[.!?:;»”)\\]]\\s*$")
@@ -335,6 +341,8 @@ private func textSizedTitles(_ doc: HintDocument) -> [String: LineHint] {
 
     struct Series: Hashable { let form: Character; let sign: String; let margin: Int; let size: Int; let bold: Bool }
     struct Found { let page: Int; let line: Int; var depth: Int? }
+    /// I numeri a più livelli in testa a una riga staccata, e quelli che chiedono di trovare il numero prima di loro.
+    var levelNumbers = Set<String>(), wanting: [(found: Found, previous: String)] = []
     var a: [Found] = [], b: [(found: Found, series: Series, value: Int)] = [], c: [Found] = []
 
     for (pi, p) in doc.pages.enumerated() {
@@ -352,7 +360,12 @@ private func textSizedTitles(_ doc: HintDocument) -> [String: LineHint] {
                 let opens = dotted ? detached(1.3) || matches(TITLE_BLOCK_END_RE, p.lines[l.above!].text) != nil
                     : detached(1.3) && l.text.first { !$0.isNumber && $0 != "." && !$0.isWhitespace } != "("
                 if opens, l.spans[0].size >= 1.03 * doc.body || (l.short && !",;:".contains(end)) {
-                    a.append(Found(page: pi, line: i, depth: n.split(separator: ".").count))
+                    let found = Found(page: pi, line: i, depth: n.split(separator: ".").count), parts = n.split(separator: ".")
+                    levelNumbers.insert(n)
+                    // «10.30 Apertura» è un orario: un numero alto dopo il punto vale solo se nel documento c'è quello prima («2.10» dopo «2.9»).
+                    if let last = parts.last, !dotted, last.count == 2, let v = Int(last) {
+                        if v >= 10 { wanting.append((found, (parts.dropLast().map(String.init) + [String(v - 1)]).joined(separator: "."))) }
+                    } else { a.append(found) }
                     continue
                 }
             }
@@ -376,6 +389,8 @@ private func textSizedTitles(_ doc: HintDocument) -> [String: LineHint] {
             }
         }
     }
+
+    a += wanting.filter { levelNumbers.contains($0.previous) }.map(\.found)
 
     // La progressione: la serie comincia da uno, e si accetta fino al numero dopo l'ultimo della fila (uno può mancare all'appello).
     var bySeries: [Series: [Int]] = [:]
@@ -416,7 +431,10 @@ private func titleBlock(_ lines: [HintLine], from i: Int) -> [Int]? {
     while true {
         let l = lines[block.last!]
         guard let b = l.below, (l.gapBelow ?? 9) <= 1.3, abs(lines[b].size - lines[i].size) <= 0.3 else { return block }
-        let next = lines[b].text.first?.isLowercase == true || "-\u{2010}\u{00AD}".contains(l.text.last ?? " ")
+        // Un titolo in maiuscolo centrato va a capo in maiuscolo: la riga sotto, centrata come lui, è il suo seguito.
+        func caps(_ s: String) -> Bool { let k = s.filter(\.isLetter); return k.count >= 3 && k.allSatisfy(\.isUppercase) }
+        let centred = caps(lines[i].text) && caps(lines[b].text) && abs((lines[b].x0 + lines[b].x1) - (l.x0 + l.x1)) <= 12
+        let next = centred || lines[b].text.first?.isLowercase == true || "-\u{2010}\u{00AD}".contains(l.text.last ?? " ")
         if !next { return block }
         if block.count == 3 || block.contains(b) { return nil }
         block.append(b)
