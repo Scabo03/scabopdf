@@ -1509,6 +1509,13 @@ quattro livelli e sulle due generazioni. Un segnalibro o una sottolineatura mess
 cella di una tabella, il cui testo è uscito dal flusso, sono da ricollocare, e l'app lo dice (§ 12.14). Le letture arrivate dal Mac la ricevono dal
 Mac; i testi normativi non la ricevono.
 
+**La cura 81 (2026-12-28, decisioni 44 e 57 del § 12.16, § 7.11, e giri 7 e 3 di `BANCO_FINANZA.md` § 12):** le bibliografie si leggono una voce alla volta e si
+saltano con un'azione; le scritte bianche su un fondo colorato si leggono; in qualche pagina a due colonne torna quella che restava fuori; il testo barrato sta fra i
+suoi due avvisi. Si offre con la stessa regola: la ricevono gli otto volumi del banco che cambiano e ogni libro sconosciuto; non la ricevono gli altri quarantaquattro
+e i tre documenti della rete delle cure mirate, misurati identici ai quattro livelli e sulle due generazioni. In una bibliografia letta a voci un segnalibro di prima può
+essere da ricollocare, perché l'elemento che lo portava si è diviso, e l'app lo dice. Le letture arrivate dal Mac la ricevono dal Mac; i testi normativi non la ricevono.
+Le tabelle cella per cella (giro 6) non hanno bisogno di una cura: si preparano quando la tabella si apre, anche nei libri già importati.
+
 ### 12.14 Un'annotazione non si sposta mai in silenzio (principio, 2026-10-07)
 
 Segnalibri, sottolineature e posizione di lettura sono ancorati al **contenuto** (impronte del testo normalizzato, mai il

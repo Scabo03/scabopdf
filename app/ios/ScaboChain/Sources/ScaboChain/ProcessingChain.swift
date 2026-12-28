@@ -234,7 +234,10 @@ public enum ProcessingChain {
     /// 80: le risorse visive riconosciute con sicurezza sono un elemento solo, col loro testo dentro e non nel flusso (decisione 56), e le note e
     /// i titoli stampati alla taglia del testo si riconoscono (giri 1 e 2 del banco di finanza, 2026-12-28, `docs/BANCO_FINANZA.md` § 12). Stessa
     /// regola della 78, per tutto.
-    public static let cureLevel = 80
+    /// 81: le bibliografie si leggono voce per voce, e il disegno della pagina dice le scritte chiare che si vedono, la seconda colonna e il testo barrato
+    /// (giri 7 e 3 dello stesso banco, 2026-12-28; il giro 6, le celle delle tabelle, si fa all'apertura e non vuole riletture). Stessa regola della 78,
+    /// per tutto.
+    public static let cureLevel = 81
 
     /// Il livello delle cure da cui i riquadri delle risorse visive di una lettura stanno sulla pagina COME SI MOSTRA (la resa
     /// corretta del modulo dell'impaginazione, cura 67). Una lettura preparata prima ha i riquadri nello spazio della resa di prima,
@@ -262,7 +265,8 @@ public enum ProcessingChain {
     /// sfondo scuro (giro «build 7 del Mac e 70 dell'iPad», 2026-12-09), con la stessa regola (stessa catena: la lettura nuova del
     /// Mac la contiene). 78: le note che non si leggevano mai (2026-12-23), con la stessa regola. 79: le note nel posto sbagliato
     /// (2026-12-23), con la stessa regola. 80: risorse visive, note e titoli alla taglia del testo (2026-12-28), con la stessa regola.
-    public static let curesFromTheMacOnly: Set<Int> = [56, 57, 58, 64, 66, 67, 70, 78, 79, 80]
+    /// 81: bibliografie voce per voce e disegno della pagina (2026-12-28), con la stessa regola.
+    public static let curesFromTheMacOnly: Set<Int> = [56, 57, 58, 64, 66, 67, 70, 78, 79, 80, 81]
 
     /// Le cure che cambiano anche la lettura dei TESTI NORMATIVI (AKN): solo queste si offrono a un testo normativo già
     /// importato (decisione 1 del maintainer, 2026-10-17). La catena AKN non passa dall'estrazione dei PDF; la tocca solo

@@ -39,6 +39,9 @@ extension ProcessingChain {
     /// 80 (giri 1 e 2 del banco di finanza, 2026-12-28, risorse visive col testo dentro, note e titoli alla taglia del testo): 39 volumi del
     /// banco su 52 identici e due documenti su tre della rete delle cure mirate, gli stessi con iOS 26.5 e con iOS 27; misurati sulle cinque
     /// forme della lettura a TUTTE e quattro le granularità, fra la catena della build 79 e questa, sulle stesse catture.
+    /// 81 (giri 7 e 3 dello stesso banco, 2026-12-28, bibliografie voce per voce, scritte chiare, seconda colonna, barrato): 44 volumi del banco su 52
+    /// identici e i tre documenti della rete delle cure mirate, gli stessi con iOS 26.5 e con iOS 27; misurati allo stesso modo contro la catena della 80,
+    /// sulle stesse catture con in più quello che dice il disegno della pagina.
     public static let booksUnchangedByCure: [Int: [Int: Set<String>]] = [
         64: [26: unchangedByCure64Common, 27: unchangedByCure64Common.union(unchangedByCure64OnlyOn27)],
         66: [26: unchangedByCure66, 27: unchangedByCure66],
@@ -47,6 +50,7 @@ extension ProcessingChain {
         78: [26: unchangedByCure78, 27: unchangedByCure78],
         79: [26: unchangedByCure79, 27: unchangedByCure79],
         80: [26: unchangedByCure80, 27: unchangedByCure80],
+        81: [26: unchangedByCure81, 27: unchangedByCure81],
     ]
 
     /// Cura → impronte (SHA-256 del file XML archiviato) dei TESTI NORMATIVI misurati che la cura lascia identici: la loro
@@ -225,6 +229,18 @@ private let unchangedByCure80 = unchangedByCure70.subtracting([
     "c35a79271f2cadefaebdea928905ce5cad8c957483a5b02c73f7cf1f9596e875",
     "d301c63e306a83aff75713e20dac24eaed960b33c06d7d9698e097ed642cbe90",
     "e33d7fc840fce15be4927d1dc1187d5c6c8665883b4d00e569b2786a31032f32",
+])
+
+/// Cura 81: tutti i misurati meno gli otto volumi che cambiano.
+private let unchangedByCure81 = unchangedByCure70.subtracting([
+    "0f1a1e5612a3d8edb24c01ce31e09e83189101c7506fca65f63049399752a6e6",
+    "4cb8a060505bef2fb8330ad529e4d72609e605c398d6d23b436d05b9733712e4",
+    "67e5148ce0e09ad54587e32accc276b925eb06a97d137bfc2c852eb10d3cee9d",
+    "9b685b1052da2a795f9fc9d1174289c7e4c25955870d260a70a85bd0d826d802",
+    "ae5ab0bf66f345a26327767a6361964052af1d46083dbea4f27d3b6a19c23da9",
+    "c4b93886c2b04658bafb6d93e725334e667c16ba48031b1b82a5c18fd225fec1",
+    "d1c76b81f8deb2a022f056d6953644fb8157ba57a725fca4c1111b7639ff24be",
+    "f3842fbd1973d73ae186d615cd87a9f5274649cee96a76939de5934268468b62",
 ])
 
 /// Cura 70: identici su iOS 26.5 e su iOS 27 (55 impronte: i 52 volumi del banco e i tre documenti della rete delle cure mirate).

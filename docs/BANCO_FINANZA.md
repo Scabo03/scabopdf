@@ -1030,18 +1030,21 @@ senza numeri. *Rischio*: alto, perché inventa le serie lunghe e chi ascolta non
 Il maintainer ne ha messi in coda cinque: 1, 2, 7, 6 e 3, in quest'ordine. Qui la misura del codice vero, non delle prove di laboratorio della tavola qui sopra: 177 pagine, lettura del Mac con i modelli, stesso riferimento sigillato.
 I referti stanno nell'archivio del CARRYOVER.
 
-| | build 79 e 15 | giri 1 e 2 (build 80 e 16) |
-|---|---|---|
-| pagine buone % / mite / severa | 78,5 / 68,4 / 50 | 80,4 / 75,3 / 66,5 |
-| testo principale % | 97,3 | 97,3 |
-| titoli giusti % | 53,8 | 61,5 |
-| note riconosciute %; elementi «nota» che non lo sono % | 66,1; 72 | 83,1; 52 |
-| richiami che portano alla nota % | 70,1 | 80,4 |
-| note incollate dentro una frase, per 100 pagine | 3,4 | 0,6 |
-| note false in tabelle, figure e didascalie, per 100 pagine | 132 | 59 |
-| frasi tagliate al cambio di pagina % | 17,5 | 5 |
-| tabelle annunciate %; figure % | 61,7; 76,3 | 87,2; 81,6 |
-| note a dieci o più pagine dal richiamo | 250 su 1.500 | 151 su 2.253 (la più lontana da 123 a 24) |
+| | build 79 e 15 | giri 1 e 2 (build 80 e 16) | anche i giri 7, 6 e 3 (build 81 e 17) |
+|---|---|---|---|
+| pagine buone % / mite / severa | 78,5 / 68,4 / 50 | 80,4 / 75,3 / 66,5 | 84,8 / 79,7 / 70,9 |
+| testo principale % | 97,3 | 97,3 | 99,5 |
+| titoli giusti % | 53,8 | 61,5 | 68,3 |
+| note riconosciute %; elementi «nota» che non lo sono % | 66,1; 72 | 83,1; 52 | 89; 50,3 |
+| richiami che portano alla nota % | 70,1 | 80,4 | 79,8 (83 su 104, erano 78 su 97) |
+| note incollate dentro una frase, per 100 pagine | 3,4 | 0,6 | 0,6 |
+| note false in tabelle, figure e didascalie, per 100 pagine | 132 | 59 | 59 |
+| frasi tagliate al cambio di pagina % | 17,5 | 5 | 5 |
+| tabelle annunciate %; figure % | 61,7; 76,3 | 87,2; 81,6 | 87,2; 81,6 |
+| note a dieci o più pagine dal richiamo | 250 su 1.500 | 151 su 2.253 (la più lontana da 123 a 24) | 151 su 2.266 |
+| voci di bibliografia lette una a una % | 2 | 2 | 96,7 |
+
+Coi giri 7, 6 e 3 sette pagine diventano buone e nessuna smette di esserlo.
 
 **Dove resta sotto la prova di laboratorio.** Le pagine buone dopo il giro 2 dovevano essere 81,6: sono 80,4. Le copertine riunite e il ruolo delle scritte di tabella, che la tavola di sopra contava, stanno in altri giri.
 
