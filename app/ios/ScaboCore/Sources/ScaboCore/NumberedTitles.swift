@@ -46,7 +46,9 @@
 //   • GATE: spento sui codici (commi «1.», «2.» e articoli sono del ramo codici) e sulla
 //     Rivista DPC (abstract e paragrafi numerati di prosa; esclusa come per la fusione titoli).
 //  Le righe di corpo con numero alla taglia del corpo e profondità 1 («1. Ai fini…»,
-//  enumerazioni, rinvii a capo) restano SEMPRE corpo: nel dubbio non si promuove.
+//  enumerazioni, rinvii a capo) per QUESTO canale restano sempre corpo: nel dubbio non si promuove.
+//  Dal 28 dicembre 2026 le guarda, dopo, `TextSizedNotesAndTitles.swift`: solo se staccate, corte e in
+//  progressione nel documento. Lì stanno anche i numeri a più livelli senza il punto finale.
 //
 //  ── Il livello ──────────────────────────────────────────────────────────────────
 //

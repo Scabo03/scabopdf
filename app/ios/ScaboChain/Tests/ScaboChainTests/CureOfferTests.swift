@@ -15,7 +15,7 @@ import XCTest
 final class CureOfferTests: XCTestCase {
 
     private let system = "macOS 27.0.1"
-    private let build = "15"
+    private let build = "16"
 
     private func book(_ label: String?, origin: String? = nil, sha: String = String(repeating: "a", count: 64), kind: String? = nil,
                       read: String = "macOS 27.0.1", skipped: String? = nil) -> ArchivedDocument {
@@ -38,16 +38,17 @@ final class CureOfferTests: XCTestCase {
         }
     }
 
-    /// I livelli delle quattordici build già uscite, letti dal commit di ognuna.
+    /// I livelli delle quindici build già uscite, letti dal commit di ognuna.
     func test_livelloDelleBuildDelMacUscite() {
-        let expected = [66, 66, 66, 67, 67, 67, 70, 70, 70, 70, 70, 70, 70, 78]
-        XCTAssertEqual((1...14).map { CureOffer.cureLevel(ofMacBuild: $0) }, expected)
+        let expected = [66, 66, 66, 67, 67, 67, 70, 70, 70, 70, 70, 70, 70, 78, 79]
+        XCTAssertEqual((1...15).map { CureOffer.cureLevel(ofMacBuild: $0) }, expected)
         XCTAssertNil(CureOffer.cureLevel(ofMacBuild: 0))
     }
 
     func test_offerta_aChiMancaUnaCura_nonAChiLeHaTutte() {
         XCTAssertEqual(reason(book("13")), .cure)
         XCTAssertEqual(reason(book("14")), .cure, "alla build 14 manca la cura 79")
+        XCTAssertEqual(reason(book("15")), .cure, "alla build 15 manca la cura 80")
         XCTAssertNil(reason(book(build)), "letto dalla build in uso")
         XCTAssertEqual(reason(book(nil)), .cure, "senza etichetta non si sa: si offre, come sull'iPad")
         // Una lettura coi modelli porta il livello delle cure, non la build del Mac.
@@ -87,8 +88,10 @@ final class CureOfferTests: XCTestCase {
             CureOffer.whatChanges(CureOffer.asOnTheIPad(book(label, origin: origin), macBuild: build), reason: .cure,
                                   currentAppBuild: CureOffer.currentBuildOnTheMac)
         }
-        let cure70 = try text(70), cure78 = try text(78), cure79 = try text(79)
-        XCTAssertTrue(says("14").contains(cure79))
+        let cure70 = try text(70), cure78 = try text(78), cure79 = try text(79), cure80 = try text(80)
+        XCTAssertTrue(says("15").contains(cure80))
+        XCTAssertFalse(says("15").contains(cure79), "la build 15 aveva già la 79")
+        XCTAssertTrue(says("14").contains(cure79) && says("14").contains(cure80))
         XCTAssertFalse(says("14").contains(cure78), "la build 14 aveva già la 78")
         XCTAssertTrue(says("13").contains(cure78) && says("13").contains(cure79))
         XCTAssertFalse(says("13").contains(cure70))
@@ -96,16 +99,16 @@ final class CureOfferTests: XCTestCase {
         XCTAssertFalse(says("78", origin: ReadingOrigin.mac).contains("arrivata dal Mac"), "il libro è già sul Mac")
     }
 
-    /// Il Mac non ha il comando che estrae le figure come immagine: da nessuna sua build l'offerta ne parla.
+    /// Dalla build 16 anche il Mac estrae le figure come immagine: l'offerta dice le stesse parole dell'iPad, e solo le cure che mancano.
     func test_cosaCambia_leParoleDelMac() throws {
-        for (label, level) in [("2", 66), ("4", 67), (build, 79)] {
+        for (label, level) in [("2", 66), ("4", 67), ("15", 79), (build, 80)] {
             let text = CureOffer.whatChanges(CureOffer.asOnTheIPad(book(label), macBuild: build), reason: .cure,
-                                             currentAppBuild: CureOffer.currentBuildOnTheMac, onTheMac: true)
-            XCTAssertFalse(text.contains("immagin"), label)
+                                             currentAppBuild: CureOffer.currentBuildOnTheMac)
+            XCTAssertEqual(text.contains("estratte come immagine"), level < 67, label)
             XCTAssertEqual(text.contains("pagine di quesiti"), level < 67, label)
+            XCTAssertEqual(text.contains("il testo che contengono si legge aprendoli"), level < 80, label)
         }
-        let onTheIPad = CureOffer.whatChanges(CureOffer.asOnTheIPad(book("2"), macBuild: build), reason: .cure,
-                                              currentAppBuild: CureOffer.currentBuildOnTheMac)
-        XCTAssertTrue(onTheIPad.contains("estratte come immagine"))
+        // Chi viene da prima delle risorse visive non sente due frasi che si contraddicono sul testo delle tabelle.
+        XCTAssertFalse(CureOffer.cures.contains { $0.text.contains("resta leggibile come prima") })
     }
 }

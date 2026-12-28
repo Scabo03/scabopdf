@@ -81,7 +81,7 @@ public enum CureOffer {
             + "pagina degli export brevi si legge; la testatina che il lettore di sistema incollava a una riga di testo "
             + "non viene più letta"),
         (53, "le tabelle e le figure sono riconosciute e annunciate come risorse visive, e si possono estrarre come "
-            + "immagine per farle descrivere; il testo che contengono resta leggibile come prima"),
+            + "immagine per farle descrivere"),
         (55, "le note lunghe si leggono a pezzi, da ascoltare uno alla volta: si annuncia solo il primo pezzo e gli altri "
             + "seguono, come già avveniva per i testi normativi"),
         (56, "molte note che si interrompevano a fine pagina e riprendevano più avanti si leggono intere, e le note lunghe "
@@ -112,6 +112,9 @@ public enum CureOffer {
             + "si leggono"),
         (79, "nei codici, e in qualche altro libro, le note che si leggevano sotto un articolo o un capoverso non loro, o staccate dal "
             + "loro seguito, si leggono al loro posto; alcuni numeri che perdevano una o più cifre si leggono interi"),
+        (80, "le tabelle, i grafici e le figure riconosciuti con sicurezza si annunciano una volta sola, e il testo che contengono si "
+            + "legge aprendoli, invece di mescolarsi al resto; le note stampate grandi quasi come il testo si leggono come note, e non "
+            + "più in mezzo alle frasi; i titoli stampati grandi come il testo si trovano nella navigazione per intestazioni"),
     ]
 
     /// Le cure che cambiano la lettura dei testi normativi, in parole semplici (la parte che li riguarda).
@@ -122,17 +125,10 @@ public enum CureOffer {
             + "comma e la sua indicazione fra parentesi, come «(abrogato)»"),
     ]
 
-    /// Le cure dette diversamente sul Mac, dove le figure non si estraggono come immagine.
-    static let curesOnTheMac: [Int: String] = [
-        67: "nei libri con alcune pagine spostate rispetto al foglio, le tabelle e le figure di quelle pagine sono riconosciute "
-            + "nel punto giusto; qualche figura che prima non era annunciata ora lo è; le pagine di quesiti con gli spazi da "
-            + "completare fra parentesi non sono più scambiate per un sommario, e si leggono",
-    ]
-
     /// Cosa cambia, per questo libro. `currentAppBuild`: la build in uso, come la vuole `ReprocessingPolicy` (sul Mac il livello delle
-    /// cure, vedi `asOnTheIPad`). `onTheMac`: con le parole del Mac.
+    /// cure, vedi `asOnTheIPad`). Le parole sono le stesse sul Mac: dalla sua build 16 anche lì le figure si estraggono come immagine.
     public static func whatChanges(_ doc: ArchivedDocument, reason: ReprocessingReason,
-                                   currentAppBuild: String? = SystemGeneration.appBuild, onTheMac: Bool = false) -> String {
+                                   currentAppBuild: String? = SystemGeneration.appBuild) -> String {
         let policy = Self.policy
         let since = doc.processedAppBuild.flatMap { Int($0) } ?? 0
         // Un testo normativo riceve solo le cure della sua catena, dette per lui.
@@ -153,7 +149,7 @@ public enum CureOffer {
         let list = cures.filter {
             $0.build > since && $0.build <= policy.latestCureBuild && !(fromMac && isNotOfferedToMacReadings($0.build))
                 && !policy.cureLeavesUnchanged($0.build, doc, currentSystemVersion: SystemGeneration.current)
-        }.map { onTheMac ? curesOnTheMac[$0.build] ?? $0.text : $0.text }
+        }.map { $0.text }
         var text = ""
         if doc.readingOrigin == ReadingOrigin.mac {
             text += "La lettura di adesso è arrivata dal Mac: rielaborando il libro qui, l'\(SystemGeneration.deviceName) la sostituisce con la sua. "
@@ -196,7 +192,7 @@ public enum CureOffer {
     /// Il livello delle cure di ogni build del Mac: da quella build in poi, fino alla riga dopo. Ricavato dal commit di ogni build
     /// (docs/RELEASE_TESTFLIGHT.md). QUANDO CAMBIA `ProcessingChain.cureLevel` si aggiunge una riga con la prossima build del Mac: una
     /// prova (`CureOfferTests`) resta rossa finché l'ultima riga non dice il livello di adesso.
-    public static let macCureLevels: [(fromBuild: Int, level: Int)] = [(1, 66), (4, 67), (7, 70), (14, 78), (15, 79)]
+    public static let macCureLevels: [(fromBuild: Int, level: Int)] = [(1, 66), (4, 67), (7, 70), (14, 78), (15, 79), (16, 80)]
 
     /// Il livello delle cure della build `build` del Mac; `nil` se il numero non è di una build del Mac.
     public static func cureLevel(ofMacBuild build: Int) -> Int? {

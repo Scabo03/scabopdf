@@ -130,6 +130,8 @@ final class TextSizedNotesAndTitlesTests: XCTestCase {
     /// «2.1 Il raccolto», senza il punto dopo il numero.
     func test_numeroAPiuLivelliSenzaPunto_eUnTitolo() {
         XCTAssertEqual(titles([page(0, titles: [("2.1 Il raccolto", false), ("2.1.1 Le annate buone", false)]), body(20), body(21)]), ["2.1 Il raccolto", "2.1.1 Le annate buone"])
+        // La citazione di un frammento non è un paragrafo.
+        XCTAssertEqual(hinted([page(0, titles: [("40.7.9.2 (Dal registro) 16", false)]), body(20), body(21)]), [])
     }
 
     /// Un livello solo vuole la progressione: 1, 2, 3 sì; un «4.» da solo, o una lettera isolata, no.

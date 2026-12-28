@@ -166,8 +166,7 @@ public enum ParoleLetturaMigliore {
     /// La voce «Lettura migliore disponibile…» di un libro letto prima di una cura: cosa cambia e quanto ci vuole, con le parole
     /// dell'iPad (`CureOffer`), e che cosa fa il Mac se si dice di sì.
     public static func cosaCambia(_ d: ArchivedDocument, motivo: ReprocessingReason) -> String {
-        "Cosa cambia. " + CureOffer.whatChanges(CureOffer.asOnTheIPad(d), reason: motivo, currentAppBuild: CureOffer.currentBuildOnTheMac,
-                                                onTheMac: true)
+        "Cosa cambia. " + CureOffer.whatChanges(CureOffer.asOnTheIPad(d), reason: motivo, currentAppBuild: CureOffer.currentBuildOnTheMac)
             + "\n\nQuanto tempo serve. " + CureOffer.howLong(d) + " Il Mac prepara la lettura nuova mentre continui a usare l'app, e te lo "
             + "dice quando è pronta. Se è uguale a quella di adesso, il libro resta com'è."
     }

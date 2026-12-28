@@ -495,10 +495,9 @@ final class VisualResourceTests: XCTestCase {
     /// rielaborarli. Un libro misurato al banco che le cure lasciano identico non la riceve; un libro che solo una delle due
     /// cambia la riceve con la frase di quella sola; un libro sconosciuto sì, con le frasi; le letture del Mac la ricevono dal Mac.
     func test_offer_capabilityCure_reachesAllAndOnlyTheBooksItChanges() {
-        XCTAssertEqual(ProcessingChain.cureLevel, 79)
-        XCTAssertTrue(ProcessingChain.curesFromTheMacOnly.isSuperset(of: [64, 66, 67, 70, 78, 79]))
-        XCTAssertTrue(ReprocessOffer.isNotOfferedToMacReadings(78), "la cura 78 arriva alle letture del Mac dal Mac")
-        XCTAssertTrue(ReprocessOffer.isNotOfferedToMacReadings(79), "la cura 79 arriva alle letture del Mac dal Mac")
+        XCTAssertEqual(ProcessingChain.cureLevel, 80)
+        XCTAssertTrue(ProcessingChain.curesFromTheMacOnly.isSuperset(of: [64, 66, 67, 70, 78, 79, 80]))
+        for cure in 78...80 { XCTAssertTrue(ReprocessOffer.isNotOfferedToMacReadings(cure), "la cura \(cure) arriva alle letture del Mac dal Mac") }
         guard let major = ReprocessingPolicy.major(of: SystemGeneration.current),
               let by64 = ProcessingChain.booksUnchangedByCure[64]?[major],
               let by66 = ProcessingChain.booksUnchangedByCure[66]?[major],
@@ -506,10 +505,11 @@ final class VisualResourceTests: XCTestCase {
               let by70 = ProcessingChain.booksUnchangedByCure[70]?[major],
               let by78 = ProcessingChain.booksUnchangedByCure[78]?[major],
               let by79 = ProcessingChain.booksUnchangedByCure[79]?[major],
-              let unchanged = by64.intersection(by66).intersection(by67).intersection(by70).intersection(by78).intersection(by79).sorted().first,
+              let by80 = ProcessingChain.booksUnchangedByCure[80]?[major],
+              let unchanged = by64.intersection(by66).intersection(by67).intersection(by70).intersection(by78).intersection(by79).intersection(by80).sorted().first,
               let only64 = by64.subtracting(by66).sorted().first,
               let changedBy67 = by66.union(by64).subtracting(by67).sorted().first else {
-            return XCTFail("nessuna misura delle cure 64, 66, 67, 70, 78 e 79 per questa generazione")
+            return XCTFail("nessuna misura delle cure 64, 66, 67, 70, 78, 79 e 80 per questa generazione")
         }
         func pdf(_ sha: String?, build: String, origin: String? = nil) -> ArchivedDocument {
             ArchivedDocument(id: "c", title: "t", sourceFileName: "t.pdf", importedAt: Date(), sourcePageCount: 10,
@@ -615,6 +615,24 @@ final class VisualResourceTests: XCTestCase {
             XCTAssertTrue(text.contains(cure79) && !text.contains(cure78), text)
             XCTAssertNil(reason79(pdf(sha, build: "79")), "già elaborato con la 79: niente")
             XCTAssertNil(reason79(pdf(sha, build: "78", origin: ReadingOrigin.mac)), "lettura arrivata dal Mac: la 79 arriva dal Mac")
+        }
+        // Cura 80 (2026-12-28, risorse visive col testo dentro, note e titoli alla taglia del testo): la stessa regola, con tredici volumi del
+        // banco e un documento della rete delle cure mirate.
+        func reason80(_ d: ArchivedDocument) -> ReprocessingReason? {
+            ReprocessOffer.policy.reason(for: d, currentSystemVersion: SystemGeneration.current, currentAppBuild: "80")
+        }
+        let cure80 = ReprocessOffer.cures.first { $0.build == 80 }?.text ?? ""
+        XCTAssertFalse(cure80.isEmpty)
+        XCTAssertNil(reason80(pdf(unchanged, build: "79")), "misurato identico per la 80: nessuna offerta")
+        XCTAssertFalse(olderText.contains(cure80))
+        let changedBy80 = by70.subtracting(by80).sorted()
+        XCTAssertEqual(changedBy80.count, 14)
+        for sha in changedBy80 + [String(repeating: "a", count: 64)] {
+            let d = pdf(sha, build: "79"), text = ReprocessOffer.whatChanges(d, reason: .cure)
+            XCTAssertEqual(reason80(d), .cure)
+            XCTAssertTrue(text.contains(cure80) && !text.contains(cure79), text)
+            XCTAssertNil(reason80(pdf(sha, build: "80")), "già elaborato con la 80: niente")
+            XCTAssertNil(reason80(pdf(sha, build: "79", origin: ReadingOrigin.mac)), "lettura arrivata dal Mac: la 80 arriva dal Mac")
         }
     }
 

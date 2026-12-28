@@ -347,8 +347,10 @@ private func textSizedTitles(_ doc: HintDocument) -> [String: LineHint] {
             func detached(_ gap: Double) -> Bool { l.gapAbove.map { $0 >= gap } ?? true }
             if let m = matches(TITLE_LEVELS_RE, l.text), let n = group(m, 1, l.text) {
                 let dotted = group(m, 2, l.text) != nil
-                // Senza il punto finale lo stacco è d'obbligo; col punto basta che la riga sopra abbia chiuso il suo blocco.
-                let opens = dotted ? detached(1.3) || matches(TITLE_BLOCK_END_RE, p.lines[l.above!].text) != nil : detached(1.3)
+                // Senza il punto finale lo stacco è d'obbligo, e dopo il numero una lettera: «40.7.9.2 (…)» è una citazione. Col punto basta che la
+                // riga sopra abbia chiuso il suo blocco.
+                let opens = dotted ? detached(1.3) || matches(TITLE_BLOCK_END_RE, p.lines[l.above!].text) != nil
+                    : detached(1.3) && l.text.first { !$0.isNumber && $0 != "." && !$0.isWhitespace } != "("
                 if opens, l.spans[0].size >= 1.03 * doc.body || (l.short && !",;:".contains(end)) {
                     a.append(Found(page: pi, line: i, depth: n.split(separator: ".").count))
                     continue
