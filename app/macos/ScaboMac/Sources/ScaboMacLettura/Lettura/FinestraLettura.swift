@@ -190,7 +190,7 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
         }
         switch azione {
         case .readVisualResource:
-            let foglio = FoglioRisorsa(risorsa: risorsa, testo: vista.segmento(i).text, prefs: libreria.prefs)
+            let foglio = FoglioRisorsa(risorsa: risorsa, testo: vista.segmento(i).text, prefs: libreria.prefs, celle: celle(di: risorsa))
             foglioRisorsa = foglio
             foglio.mostra(sopra: w, poi: ritorno)
         case .extractVisualResource:
@@ -198,6 +198,13 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
             EstrazioneRisorsa.estrai(risorsa, documento: doc, service: libreria.service, sopra: w, poi: ritorno)
         default: break
         }
+    }
+
+    /// Chi divide la tabella in celle, dal PDF d'archivio di questo libro (ScaboChain `TableGridReader`).
+    private func celle(di risorsa: VisualResourcePayload) -> FoglioRisorsa.Celle? {
+        guard let doc = libreria.service.store.document(id: documentId) else { return nil }
+        let sorgente = libreria.service.archivedPDFURL(forDocumentId: doc.id), prima = EstrazioneRisorsa.riquadriDiPrima(doc)
+        return { await TableGridReader.read(sourcePDF: sorgente, payload: risorsa, space: prima ? .cropBoxOfTheEarlierRender : .displayedPage) }
     }
 
     /// Il comando del menu «Lettura» nel diario delle prove: se è arrivato dalla scorciatoia (un tasto) o dalla voce del menu

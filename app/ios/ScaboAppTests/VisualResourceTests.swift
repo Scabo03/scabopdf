@@ -176,6 +176,112 @@ final class VisualResourceTests: XCTestCase {
         XCTAssertLessThanOrEqual(closed, 1)
     }
 
+    // MARK: - Cella per cella (giro 6)
+
+    private func harvestGrid(doubts: Set<TableGridDoubt> = []) -> TableGrid {
+        let rows = [["Stagione", "Raccolto"], ["Primavera", "Grano"], ["Estate", ""]]
+        let cells = rows.enumerated().flatMap { r, row in row.enumerated().map { TableGrid.Cell(row: r, rowCount: 1, column: $0.offset, columnCount: 1, text: $0.element) } }
+        return TableGrid(rows: 3, columns: 2, cells: cells, headerRows: 1, namesRows: true, above: [], below: ["Fonte: il mugnaio"], doubts: doubts)
+    }
+    private func openedReader(_ outcome: TableGridReader.Outcome) throws -> VisualResourceReaderViewController {
+        let resource = isolatedFlow()[2]
+        let reader = VisualResourceReaderViewController(payload: try XCTUnwrap(resource.visualResource), heading: resource.text, language: "en", cells: { outcome }, onClose: {})
+        let nav = UINavigationController(rootViewController: reader)
+        let window = sceneWindow(width: 393, height: 852)
+        window.rootViewController = nav; window.makeKeyAndVisible(); reader.loadViewIfNeeded()
+        addTeardownBlock { @MainActor in window.isHidden = true }
+        XCTAssertNil(reader.gridViewForTesting, "finché le celle non sono pronte non c'è una tabella vuota")
+        let ready = expectation(for: NSPredicate { _, _ in MainActor.assumeIsolated { reader.gridViewForTesting != nil || reader.navigationItem.leftBarButtonItem == nil } }, evaluatedWith: nil)
+        wait(for: [ready], timeout: 5)
+        nav.view.layoutIfNeeded()
+        return reader
+    }
+
+    /// La tabella è una tabella di dati del sistema: righe, colonne, intestazioni, e una cella vuota che si dice.
+    func test_reader_cellByCell_isASystemDataTable() throws {
+        let reader = try openedReader(.grid(harvestGrid()))
+        let grid = try XCTUnwrap(reader.gridViewForTesting), board = grid.boardForTesting
+        XCTAssertEqual(board.accessibilityContainerType, .dataTable)
+        XCTAssertEqual([board.accessibilityRowCount(), board.accessibilityColumnCount()], [3, 2])
+        XCTAssertEqual(grid.cellsForTesting.map(\.accessibilityLabel), ["Stagione", "Raccolto", "Primavera", "Grano", "Estate", "vuota"])
+        XCTAssertEqual(grid.cellsForTesting.map(\.accessibilityLanguage), ["en", "en", "en", "en", "en", "it"])
+        let cell = try XCTUnwrap(board.accessibilityDataTableCellElement(forRow: 1, column: 1))
+        XCTAssertEqual([cell.accessibilityRowRange(), cell.accessibilityColumnRange()], [NSRange(location: 1, length: 1), NSRange(location: 1, length: 1)])
+        XCTAssertEqual(board.accessibilityHeaderElements?(forColumn: 1)?.compactMap { ($0 as? TableCellView)?.cell.text }, ["Raccolto"])
+        XCTAssertEqual(board.accessibilityHeaderElements?(forRow: 1)?.compactMap { ($0 as? TableCellView)?.cell.text }, ["Primavera"])
+        XCTAssertNil(board.accessibilityHeaderElements?(forRow: 0))
+        // Prima della tabella il tipo e l'affidabilità; dopo, la fonte.
+        XCTAssertEqual(reader.textsForTesting.count, 4)
+        XCTAssertTrue(reader.textsForTesting[2].contains("può sbagliare lo stesso"))
+        XCTAssertEqual(reader.textsForTesting.last, "Fonte: il mugnaio")
+        XCTAssertGreaterThan(board.bounds.height, 100)
+        XCTAssertTrue(grid.cellsForTesting.allSatisfy { board.bounds.contains($0.frame) && $0.frame.height > 0 })
+        XCTAssertEqual(reader.otherModeForTesting, "Riga per riga")
+    }
+
+    /// Col testo più grande che c'è ogni cella resta abbastanza grande per il suo testo, e nessuna copre l'altra.
+    func test_reader_cells_fitTheLargestText() throws {
+        let window = sceneWindow(width: 393, height: 852), host = UIViewController()
+        window.rootViewController = host; window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let grid = TableGridView(grid: harvestGrid(), language: "it", name: "Tabella")
+        host.view.addSubview(grid)
+        let before = grid.cellsForTesting.map(\.frame.height).max() ?? 0
+        window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        window.layoutIfNeeded()
+        XCTAssertGreaterThan(grid.cellsForTesting.map(\.frame.height).max() ?? 0, before, "il carattere è cresciuto, e la tabella con lui")
+        for c in grid.cellsForTesting {
+            XCTAssertGreaterThanOrEqual(c.frame.height, c.size(within: c.frame.width, traits: grid.traitCollection).height, c.cell.text)
+            XCTAssertEqual(c.size(within: c.frame.width, traits: grid.traitCollection).width <= c.frame.width + 1, true, c.cell.text)
+        }
+        for (i, a) in grid.cellsForTesting.enumerated() { for b in grid.cellsForTesting[(i + 1)...] { XCTAssertLessThan(a.frame.intersection(b.frame).width * a.frame.intersection(b.frame).height, 1) } }
+    }
+
+    /// Il testo lo disegna il piano, a mattonelle: ogni cella con del testo ha del segno dentro, quella vuota no; e coi colori scuri il segno cambia.
+    func test_reader_cells_areDrawn() throws {
+        let grid = TableGridView(grid: harvestGrid(), language: "it", name: "Tabella")
+        func ink(_ style: UIUserInterfaceStyle) throws -> [Int] {
+            let window = sceneWindow(width: 393, height: 852), host = UIViewController()
+            window.rootViewController = host; window.overrideUserInterfaceStyle = style; window.makeKeyAndVisible()
+            defer { window.isHidden = true }
+            host.view.addSubview(grid)
+            window.layoutIfNeeded()
+            let board = grid.boardForTesting, w = Int(board.bounds.width), h = Int(board.bounds.height)
+            var pixels = [UInt8](repeating: 0, count: w * h * 4)
+            let context = try XCTUnwrap(CGContext(data: &pixels, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.translateBy(x: 0, y: CGFloat(h)); context.scaleBy(x: 1, y: -1)   // dall'alto, come le viste
+            board.layer.draw(in: context)
+            return grid.cellsForTesting.map { c in
+                let inner = c.frame.insetBy(dx: 4, dy: 4)
+                return (Int(inner.minY)..<min(h, Int(inner.maxY))).reduce(0) { n, y in
+                    n + (Int(inner.minX)..<min(w, Int(inner.maxX))).filter { pixels[(y * w + $0) * 4 + 3] > 40 }.count
+                }
+            }
+        }
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let found = try ink(style)
+            XCTAssertTrue(found.dropLast().allSatisfy { $0 > 20 }, "\(found)")
+            XCTAssertEqual(found.last, 0, "la cella vuota non ha segni")
+        }
+    }
+
+    func test_reader_warnsWhenTheCellsAreUncertain() throws {
+        XCTAssertTrue(try openedReader(.grid(harvestGrid(doubts: [.twoValues]))).textsForTesting[2].hasPrefix("Attenzione"))
+    }
+
+    /// Senza celle si leggono le righe, e si dice perché.
+    func test_reader_withoutCells_readsTheRows() throws {
+        let reader = try openedReader(.noGrid)
+        XCTAssertNil(reader.gridViewForTesting)
+        let table = try XCTUnwrap(reader.view.subviews.compactMap { $0 as? UITableView }.first)
+        XCTAssertEqual(table.numberOfRows(inSection: 1), 3)
+        let note = reader.tableView(table, cellForRowAt: IndexPath(row: 1, section: 0))
+        XCTAssertEqual(note.accessibilityLabel, VisualResourceReading.noCells)
+        XCTAssertEqual(note.accessibilityLanguage, "it")
+        XCTAssertNil(reader.navigationItem.leftBarButtonItem)
+    }
+
     /// Nella Consultazione Rapida la risorsa ha la stessa azione.
     func test_quickConsult_offersToReadTheResource() {
         let leaf = QuickConsultNode(role: "HEADING_1", depth: 1, title: "Capitolo primo", headingId: "n0",

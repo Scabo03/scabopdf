@@ -557,6 +557,8 @@ final class LetturaMacTests: XCTestCase {
         XCTAssertEqual(foglio.righe, ["Stagione, Raccolto", "Primavera, Grano"])
         XCTAssertEqual(foglio.window?.title, "Tabella")
         XCTAssertTrue(w.attachedSheet === foglio.window)
+        // La pagina di prova non ha una tabella da dividere: dopo l'attesa si leggono le righe.
+        for _ in 0..<1500 where foglio.modo == .preparo { try await Task.sleep(for: .milliseconds(20)) }
         XCTAssertEqual(foglio.elenco.numberOfRows, 2)
         let cella = foglio.tableView(foglio.elenco, viewFor: nil, row: 1) as? NSTableCellView
         XCTAssertEqual(cella?.textField?.stringValue, "Primavera, Grano")
@@ -570,6 +572,43 @@ final class LetturaMacTests: XCTestCase {
         XCTAssertNil(f.foglioRisorsa)
         XCTAssertNil(w.attachedSheet)
         XCTAssertEqual(v.fuoco, 2)
+    }
+
+    /// La tabella cella per cella (giro 6): una tabella del sistema col nome delle colonne; prima si dice quanto fidarsi; con «Riga per riga» si torna
+    /// alle righe, e senza celle si resta lì.
+    func test_foglioRisorsa_cellaPerCella() async throws {
+        let righe = [["Stagione", "Raccolto"], ["Primavera", "Grano"], ["Estate", ""]]
+        let risorsa = VisualResourcePayload(kind: .table, pageIndex: 0, bbox: [60, 200, 360, 320], containedElements: 0,
+                                            content: VisualResourceContent(rows: righe.map { $0.filter { !$0.isEmpty } }))
+        let celle = righe.enumerated().flatMap { r, riga in riga.enumerated().map { TableGrid.Cell(row: r, rowCount: 1, column: $0.offset, columnCount: 1, text: $0.element) } }
+        func foglio(_ esito: TableGridReader.Outcome) async throws -> FoglioRisorsa {
+            let f = FoglioRisorsa(risorsa: risorsa, testo: "Tabella: Il raccolto", prefs: libreria.prefs, celle: { esito })
+            XCTAssertEqual(f.modo, .preparo)
+            XCTAssertEqual(f.avviso.stringValue, VisualResourceReading.preparingCells)
+            f.prepara()
+            for _ in 0..<100 where f.modo == .preparo { try await Task.sleep(for: .milliseconds(20)) }
+            return f
+        }
+        func griglia(_ dubbi: Set<TableGridDoubt>) -> TableGrid { TableGrid(rows: 3, columns: 2, cells: celle, headerRows: 1, namesRows: true, above: [], below: [], doubts: dubbi) }
+        let f = try await foglio(.grid(griglia([])))
+        XCTAssertEqual(f.modo, .celle)
+        XCTAssertEqual(f.tabella.tableColumns.map(\.title), ["Stagione", "Raccolto"])
+        XCTAssertEqual(f.tabella.numberOfRows, 2, "la riga delle intestazioni sta nei nomi delle colonne")
+        func cella(_ r: Int, _ c: Int) -> NSTextField? { (f.tableView(f.tabella, viewFor: f.tabella.tableColumns[c], row: r) as? NSTableCellView)?.textField }
+        XCTAssertEqual([cella(0, 0)?.stringValue, cella(0, 1)?.stringValue, cella(1, 1)?.stringValue], ["Primavera", "Grano", ""])
+        XCTAssertEqual(cella(1, 1)?.accessibilityLabel(), "vuota")
+        XCTAssertTrue(f.avviso.stringValue.contains("una tabella su dieci"))
+        XCTAssertEqual(f.cambia.title, "Riga per riga")
+        f.cambiaModo(nil)
+        XCTAssertEqual(f.modo, .righe)
+        XCTAssertEqual(f.elenco.numberOfRows, 3)
+        XCTAssertEqual(f.cambia.title, "Cella per cella")
+        let incerto = try await foglio(.grid(griglia([.looseWord])))
+        XCTAssertTrue(incerto.avviso.stringValue.contains("Attenzione"))
+        let senza = try await foglio(.noGrid)
+        XCTAssertEqual(senza.modo, .righe)
+        XCTAssertEqual(senza.avviso.stringValue, VisualResourceReading.noCells)
+        XCTAssertTrue(senza.cambia.isHidden)
     }
 
     /// Il messaggio dopo il cambio di lettura conta anche le annotazioni senza ancora: prima diceva che erano tutte al loro posto.

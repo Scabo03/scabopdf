@@ -2266,6 +2266,10 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     basso; le celle arrivano col sesto giro. «Grafico» si dice se lo dice la didascalia o se dentro c'è la scala di un asse, se no «Figura». Le
     scritte di una figura si leggono con «Leggi le scritte», nella stessa finestra. Sulle scansioni lette dal Mac la sicurezza non è misurata: la tabella si annuncia e il
     testo resta nel flusso.]*
+    *[Seconda parte, le celle (28 dicembre 2026, giro 6; `RISORSE_VISIVE.md` § 9). «Leggi la tabella» apre la tabella divisa in celle, con la navigazione di tabella del
+    sistema su iPhone, iPad e Mac; «Riga per riga» e «Cella per cella» passano dall'uno all'altro modo. Prima della tabella si dice **sempre** quanto fidarsi: «Attenzione»
+    se sulla pagina c'è una traccia di errore, se no che la divisione può sbagliare lo stesso. Se le celle non si trovano, o le loro parole non sono tutte quelle della
+    tabella, si legge riga per riga e si dice perché. Per le tabelle che nel file sono solo un'immagine non c'è ancora niente da leggere.]*
 57. **Il testo barrato si legge a parte, fra due avvisi.** *27 dicembre 2026*, stesso brief, sulla domanda di `BANCO_FINANZA.md` § 10. Il testo che nel
     PDF è barrato sta, dove si può, in **blocchi suoi**, e comunque è sempre preceduto da **«inizio testo barrato»** e seguito da **«fine testo
     barrato»**, su iPhone, iPad e Mac.

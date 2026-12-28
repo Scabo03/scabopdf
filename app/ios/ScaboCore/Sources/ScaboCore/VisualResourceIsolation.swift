@@ -35,7 +35,7 @@ let VISUAL_PROSE_LINE_LETTERS = 40
 let VISUAL_PROSE_LINE_DIGITS = 6
 /// Una riga che esce dal riquadro di più di tanti punti, a destra o a sinistra, non è della risorsa: resta nel flusso (il titolo di una
 /// sezione stampato appena sopra un grafico).
-let VISUAL_LINE_MAX_OVERHANG = 20.0
+public let VISUAL_LINE_MAX_OVERHANG = 20.0
 /// La didascalia esce dal flusso solo se l'annuncio la dice per intero e se sta a ridosso della risorsa.
 let VISUAL_CAPTION_MAX_CHARS = 400
 let VISUAL_CAPTION_MAX_DISTANCE = 60.0

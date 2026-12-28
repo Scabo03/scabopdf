@@ -59,6 +59,17 @@ public enum RegionCropper {
     /// riquadri salvati da una lettura preparata con la resa di prima si ritagliano nel loro spazio (`space`, `RegionSpace`).
     public static func pngData(page: PDFPage, region: [Double], dpi: Double = 300, maxPixels: Int = 3000, margin: Double = 4,
                                space: RegionSpace = .displayedPage) -> Data? {
+        guard let img = image(page: page, region: region, dpi: dpi, maxPixels: maxPixels, margin: margin, space: space)?.image else { return nil }
+        let data = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(data as CFMutableData, "public.png" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, img, nil)
+        return CGImageDestinationFinalize(dest) ? data as Data : nil
+    }
+
+    /// Lo stesso ritaglio come immagine, col suo rettangolo (origine nell'angolo basso di sinistra) e l'altezza della pagina: serve a riportare sulla pagina ciò
+    /// che si riconosce dentro (le celle di una tabella).
+    public static func image(page: PDFPage, region: [Double], dpi: Double = 300, maxPixels: Int = 3000, margin: Double = 4,
+                             space: RegionSpace = .displayedPage) -> (image: CGImage, rect: CGRect, pageHeight: CGFloat)? {
         let crop = space == .displayedPage
             ? CGRect(origin: .zero, size: HeronPageRenderer.displayedSize(of: page)) : page.bounds(for: .cropBox)
         guard let rect = cropRect(region: region, cropBox: crop, margin: margin) else { return nil }
@@ -73,10 +84,6 @@ public enum RegionCropper {
         ctx.translateBy(x: -rect.minX, y: -rect.minY)
         ctx.clip(to: rect)
         page.draw(with: .cropBox, to: ctx)
-        guard let img = ctx.makeImage() else { return nil }
-        let data = NSMutableData()
-        guard let dest = CGImageDestinationCreateWithData(data as CFMutableData, "public.png" as CFString, 1, nil) else { return nil }
-        CGImageDestinationAddImage(dest, img, nil)
-        return CGImageDestinationFinalize(dest) ? data as Data : nil
+        return ctx.makeImage().map { ($0, rect, crop.maxY) }
     }
 }

@@ -266,7 +266,7 @@ ritrovate sull'altra generazione e orfane (come devono) sulla lettura senza riso
 
 ## 7. Limiti dichiarati
 
-- Le tabelle non sono lette cella per cella (TableFormer non convertito): il testo della tabella si legge come
+- *Superato il 28 dicembre 2026 (§ 9):* le tabelle non sono lette cella per cella (TableFormer non convertito): il testo della tabella si legge come
   l'estrazione lo dà, e la struttura si ottiene estraendo l'immagine.
 - iOS anteriore al 17: nessun riconoscimento (il modello Core ML richiede iOS 17); l'offerta della lettura migliore
   non promette la cura sui dispositivi che non la possono fare.
@@ -330,3 +330,26 @@ elementi scambiati, tre capoversi tolti accanto a una tabella, un valore di poch
 **Il titoletto sopra la tabella.** Un testo interrotto da una tabella si ricuce, e la tabella viene dopo; ma un titoletto senza punto non è una frase interrotta.
 Davanti a una maiuscola la frase continua solo se si era fermata a metà di un'espressione (una virgola, una parola spezzata, un articolo, una preposizione). Se
 no, in v04 tre titoletti si leggevano in fila e poi arrivavano tre «Tabella» senza nome.
+
+## 9. Le tabelle cella per cella (dal 28 dicembre 2026, build 81 dell'iPad e 17 del Mac)
+
+**Che cosa sente chi legge.** «Leggi la tabella» apre la tabella divisa in celle. In testa: tipo, didascalia e pagina; quante righe e colonne; quanto fidarsi. Poi le
+celle, con la navigazione di tabella del sistema: VoiceOver dice da sé riga, colonna e intestazioni, e i suoi gesti restano quelli di sempre
+(`UIAccessibilityContainerDataTable` su iPhone e iPad, una tabella di AppKit sul Mac). Una cella senza testo dice «vuota». «Riga per riga» torna alla lettura del § 8, «Cella per cella» riporta
+qui. Finché le celle si preparano si può già leggere riga per riga; quando sono pronte lo si sente, senza che il cursore si sposti.
+
+**Come.** Le celle si calcolano quando la tabella si apre, non all'importazione: la lettura salvata non cambia e i libri già importati le hanno subito
+(`TableGridReader.swift`). Il sistema (`RecognizeDocumentsRequest` di Vision, dalla 26 su ogni apparecchio, dentro l'apparecchio) guarda il ritaglio della tabella e dà solo la **griglia**; le
+**parole** sono quelle del PDF, con la loro posizione, e ognuna va nella cella che la contiene (`TableGrid.swift`). Se nella griglia non ci sono tutte e sole le lettere e cifre della
+tabella, o il sistema non risponde in venti secondi, si legge riga per riga e si dice perché. Le celle che il sistema fonde si dividono sulle fasce delle colonne e delle righe.
+
+**Quanto fidarsi.** Un valore sotto il nome della colonna accanto a orecchio non si scopre. I dubbi (`TableGridDoubt`) sono le tracce che un errore lascia sulla pagina: una parola
+fuori da ogni cella, una frase stampata di seguito divisa fra due colonne, un valore a cavallo, lo stesso stacco ripetuto dentro una cella, due valori insieme. Con un dubbio si dice «Attenzione» prima della
+tabella; senza, si dice lo stesso che la divisione può sbagliare. Nessuna percentuale: quella che c'era, «una su dieci», era ottimista.
+
+**Le misure** (campo, 28 dicembre). Griglia in 671 tabelle su 724 (629 su 676 nella finanza, 42 su 48 nel banco); le altre si leggono riga per riga. Mediana fra 0,17 e 0,26 secondi sul Mac; appena acceso il computer circa 25,
+e allora vale l'attesa di venti secondi. Una revisione indipendente ha confrontato **cento tabelle** con la pagina: 36 avevano un errore, e soltanto 6 lo avvisavano. Dopo le cure, delle altre 30 dieci sono a posto
+(nomi delle colonne e delle righe), 16 avvisano, e quattro restano sbagliate senza avviso (v64 p. 5, v70 p. 26, v74 pp. 60 e 109). Falsi allarmi: 4 su 64 tabelle giuste. «Attenzione» si sente in 76 tabelle su 671.
+
+**Limiti.** Le tabelle che nel file sono solo un'immagine non hanno parole da mettere nelle celle: si estraggono come immagine. Sul Mac una cella larga più colonne si ripete in ognuna, perché la tabella del
+sistema non ha celle unite. La memoria e i tempi su un iPhone e un iPad veri non sono misurati: il disegno è a mattonelle, così in memoria c'è solo la parte in vista.

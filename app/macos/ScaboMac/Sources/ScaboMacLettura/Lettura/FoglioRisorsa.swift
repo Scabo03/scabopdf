@@ -2,7 +2,9 @@
 //  FoglioRisorsa.swift
 //  ScaboMacLettura — la risorsa aperta (giro «banco finanza», 28 dicembre 2026; LAYER2 § 12.16, decisione 56): il foglio di «Leggi la
 //  tabella» e «Leggi le scritte», e l'«Estrai come immagine» del Mac. Nella lettura una tabella o un grafico è un elemento solo; qui se ne
-//  leggono le scritte, riga per riga, con le parole del PDF. «Chiudi» o Esc riportano alla lettura, sull'elemento da cui si è partiti.
+//  leggono le scritte, con le parole del PDF. «Chiudi» o Esc riportano alla lettura, sull'elemento da cui si è partiti.
+//  Una tabella che si divide in celle (ScaboChain `TableGridReader`, all'apertura) è una tabella del sistema: VoiceOver la percorre cella per cella coi
+//  suoi comandi e dice il nome della colonna. Con «Riga per riga» si torna alle righe com'è stampata.
 //  Le parole sono quelle dell'iPad (ScaboCore `VisualResourceReading`).
 //
 import AppKit
@@ -11,74 +13,107 @@ import ScaboCore
 
 @MainActor
 public final class FoglioRisorsa: NSWindowController, NSTableViewDataSource, NSTableViewDelegate {
+    /// Chi divide la tabella in celle; `nil` dove non c'è da dividere (grafici, figure, prove).
+    public typealias Celle = @Sendable () async -> TableGridReader.Outcome
+    enum Modo { case preparo, celle, righe }
+
     public let righe: [String]
-    let elenco = NSTableView()
-    private let intestazione: NSTextField
-    private let pagina: NSTextField
+    /// Le righe com'è stampata, e la tabella cella per cella.
+    let elenco = NSTableView(), tabella = NSTableView()
+    private(set) var griglia: TableGrid?
+    private(set) var modo: Modo
+    private let intestazione: NSTextField, pagina: NSTextField
+    /// Che cos'è la tabella e quanto fidarsi delle sue celle, o perché si legge riga per riga.
+    let avviso = NSTextField(wrappingLabelWithString: "")
     private let chiudi = NSButton(title: "Chiudi", target: nil, action: nil)
+    let cambia = NSButton(title: "", target: nil, action: nil)
+    private let scorriRighe = NSScrollView(), scorriCelle = NSScrollView()
     private let prefs: KeyValueStore
+    private let celle: Celle?
+    private var perche: String?
+    private var lavoro: Task<Void, Never>?
     private var quandoSiChiude: (() -> Void)?
 
     /// `testo`: il testo dell'elemento nella lettura (il tipo e la didascalia).
-    public init(risorsa: VisualResourcePayload, testo: String, prefs: KeyValueStore) {
+    public init(risorsa: VisualResourcePayload, testo: String, prefs: KeyValueStore, celle: Celle? = nil) {
         righe = risorsa.content.map(VisualResourceReading.spokenRows) ?? []
         intestazione = NSTextField(wrappingLabelWithString: testo)
         pagina = NSTextField(labelWithString: VisualResourceReading.page(of: risorsa))
         self.prefs = prefs
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 520), styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        self.celle = risorsa.kind == .table ? celle : nil
+        modo = self.celle == nil ? .righe : .preparo
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 560), styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         w.title = VisualResourceReading.title(for: risorsa)
         w.setAccessibilityIdentifier("risorsa.foglio")
         w.isReleasedWhenClosed = false
-        w.contentMinSize = NSSize(width: 420, height: 300)
+        w.contentMinSize = NSSize(width: 420, height: 320)
         super.init(window: w)
 
         intestazione.font = .boldSystemFont(ofSize: 15)
         intestazione.setAccessibilityIdentifier("risorsa.intestazione")
         pagina.setAccessibilityIdentifier("risorsa.pagina")
+        avviso.setAccessibilityIdentifier("risorsa.affidabilita")
         chiudi.target = self
         chiudi.action = #selector(chiudi(_:))
         chiudi.keyEquivalent = "\u{1b}"
         chiudi.setAccessibilityIdentifier("risorsa.chiudi")
+        cambia.target = self
+        cambia.action = #selector(cambiaModo(_:))
+        cambia.setAccessibilityIdentifier("risorsa.modo")
 
         let colonna = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("riga"))
         colonna.resizingMask = .autoresizingMask
         elenco.addTableColumn(colonna)
         elenco.headerView = nil
-        elenco.usesAutomaticRowHeights = true
-        elenco.style = .fullWidth
-        elenco.intercellSpacing = NSSize(width: 8, height: 6)
-        elenco.dataSource = self
-        elenco.delegate = self
-        elenco.setAccessibilityLabel(VisualResourceReading.title(for: risorsa))
         elenco.setAccessibilityIdentifier("risorsa.elenco")
-        let scorrimento = NSScrollView()
-        scorrimento.documentView = elenco
-        scorrimento.hasVerticalScroller = true
-        scorrimento.borderType = .noBorder
+        tabella.setAccessibilityIdentifier("risorsa.celle")
+        tabella.columnAutoresizingStyle = .noColumnAutoresizing
+        tabella.gridStyleMask = [.solidHorizontalGridLineMask, .solidVerticalGridLineMask]
+        for (t, s) in [(elenco, scorriRighe), (tabella, scorriCelle)] {
+            t.usesAutomaticRowHeights = true
+            t.style = .fullWidth
+            t.intercellSpacing = NSSize(width: 8, height: 6)
+            t.dataSource = self
+            t.delegate = self
+            t.setAccessibilityLabel(VisualResourceReading.title(for: risorsa))
+            s.documentView = t
+            s.hasVerticalScroller = true
+            s.borderType = .noBorder
+        }
+        scorriCelle.hasHorizontalScroller = true
 
+        let testata = NSStackView(views: [intestazione, pagina, avviso])
+        testata.orientation = .vertical
+        testata.alignment = .leading
+        testata.spacing = 4
         let contenuto = NSView()
-        for v in [intestazione, pagina, scorrimento, chiudi] as [NSView] {
+        for v in [testata, scorriRighe, scorriCelle, cambia, chiudi] as [NSView] {
             v.translatesAutoresizingMaskIntoConstraints = false
             contenuto.addSubview(v)
         }
         NSLayoutConstraint.activate([
-            intestazione.topAnchor.constraint(equalTo: contenuto.topAnchor, constant: 18),
-            intestazione.leadingAnchor.constraint(equalTo: contenuto.leadingAnchor, constant: 20),
-            intestazione.trailingAnchor.constraint(equalTo: contenuto.trailingAnchor, constant: -20),
-            pagina.topAnchor.constraint(equalTo: intestazione.bottomAnchor, constant: 4),
-            pagina.leadingAnchor.constraint(equalTo: intestazione.leadingAnchor),
-            scorrimento.topAnchor.constraint(equalTo: pagina.bottomAnchor, constant: 12),
-            scorrimento.leadingAnchor.constraint(equalTo: contenuto.leadingAnchor, constant: 12),
-            scorrimento.trailingAnchor.constraint(equalTo: contenuto.trailingAnchor, constant: -12),
-            chiudi.topAnchor.constraint(equalTo: scorrimento.bottomAnchor, constant: 12),
+            testata.topAnchor.constraint(equalTo: contenuto.topAnchor, constant: 18),
+            testata.leadingAnchor.constraint(equalTo: contenuto.leadingAnchor, constant: 20),
+            testata.trailingAnchor.constraint(equalTo: contenuto.trailingAnchor, constant: -20),
             chiudi.trailingAnchor.constraint(equalTo: contenuto.trailingAnchor, constant: -20),
             chiudi.bottomAnchor.constraint(equalTo: contenuto.bottomAnchor, constant: -16),
+            cambia.leadingAnchor.constraint(equalTo: contenuto.leadingAnchor, constant: 20),
+            cambia.centerYAnchor.constraint(equalTo: chiudi.centerYAnchor),
         ])
-        intestazione.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        for s in [scorriRighe, scorriCelle] {
+            NSLayoutConstraint.activate([
+                s.topAnchor.constraint(equalTo: testata.bottomAnchor, constant: 12),
+                s.leadingAnchor.constraint(equalTo: contenuto.leadingAnchor, constant: 12),
+                s.trailingAnchor.constraint(equalTo: contenuto.trailingAnchor, constant: -12),
+                s.bottomAnchor.constraint(equalTo: chiudi.topAnchor, constant: -12),
+            ])
+        }
+        for t in [intestazione, avviso] { t.setContentCompressionResistancePriority(.defaultLow, for: .horizontal) }
         w.contentView = contenuto
-        w.initialFirstResponder = elenco
-        AspettoMac.vesti(w, prefs, minori: [pagina])
-        elenco.backgroundColor = w.backgroundColor
+        AspettoMac.vesti(w, prefs, minori: [pagina, avviso])
+        for t in [elenco, tabella] { t.backgroundColor = w.backgroundColor }
+        scorriCelle.drawsBackground = false
+        passa(a: modo)
     }
 
     required init?(coder: NSCoder) { fatalError("non si usa") }
@@ -89,19 +124,107 @@ public final class FoglioRisorsa: NSWindowController, NSTableViewDataSource, NST
         guard let w = window else { return }
         genitore.beginSheet(w) { [weak self] _ in
             // Il foglio vive finché è aperto: chi lo mostra può lasciarlo andare.
+            self?.lavoro?.cancel()
             self?.quandoSiChiude?()
             self?.quandoSiChiude = nil
         }
-        if !righe.isEmpty { elenco.selectRowIndexes([0], byExtendingSelection: false) }
-        w.makeFirstResponder(elenco)
+        mettiIlFuoco()
+        prepara()
+    }
+
+    /// Chiede le celle, se c'è chi le sa dare.
+    func prepara() {
+        guard let celle, lavoro == nil else { return }
+        lavoro = Task { [weak self] in
+            let esito = await celle()
+            guard !Task.isCancelled else { return }
+            self?.ricevi(esito)
+        }
     }
 
     @objc func chiudi(_ sender: Any?) {
         guard let w = window else { return }
-        if let genitore = w.sheetParent { genitore.endSheet(w) } else { w.close(); quandoSiChiude?(); quandoSiChiude = nil }
+        if let genitore = w.sheetParent { genitore.endSheet(w) } else { w.close(); lavoro?.cancel(); quandoSiChiude?(); quandoSiChiude = nil }
     }
 
-    public func numberOfRows(in tableView: NSTableView) -> Int { righe.count }
+    // MARK: I due modi
+
+    private func ricevi(_ esito: TableGridReader.Outcome) {
+        // Chi nel frattempo ha scelto le righe ci resta: il comando gli offre le celle, senza spostargli il cursore.
+        let aspettava = modo == .preparo
+        if case .grid(let g) = esito {
+            griglia = g
+            riempi(g)
+        } else {
+            perche = switch esito {
+            case .late: VisualResourceReading.lateCells
+            case .noPage: VisualResourceReading.noPage
+            default: VisualResourceReading.noCells
+            }
+        }
+        passa(a: aspettava ? (griglia == nil ? .righe : .celle) : modo)
+        guard let w = window, aspettava || griglia != nil else { return }
+        if aspettava { mettiIlFuoco() }
+        // Il foglio si era aperto dicendo che la tabella si stava dividendo: adesso si dice com'è andata, anche a chi intanto legge le righe.
+        NSAccessibility.post(element: w, notification: .announcementRequested, userInfo: [
+            .announcement: aspettava ? avviso.stringValue : VisualResourceReading.cellsReady,
+            .priority: (aspettava ? NSAccessibilityPriorityLevel.high : .medium).rawValue,
+        ])
+    }
+
+    func passa(a nuovo: Modo) {
+        modo = nuovo
+        scorriCelle.isHidden = nuovo != .celle
+        scorriRighe.isHidden = nuovo == .celle
+        elenco.reloadData()
+        avviso.stringValue = switch nuovo {
+        case .preparo: VisualResourceReading.preparingCells
+        case .celle: griglia.map { g in ([VisualResourceReading.cellsSummary(g), VisualResourceReading.cellsReliability(g)] + g.above + g.below).joined(separator: "\n") } ?? ""
+        case .righe: perche ?? ""
+        }
+        avviso.isHidden = avviso.stringValue.isEmpty
+        cambia.title = nuovo == .righe ? VisualResourceReading.byCells : VisualResourceReading.byRows
+        cambia.isHidden = nuovo == .righe && griglia == nil
+    }
+
+    @objc func cambiaModo(_ sender: Any?) {
+        passa(a: modo == .righe ? .celle : .righe)
+        mettiIlFuoco()
+    }
+
+    private func mettiIlFuoco() {
+        let t = modo == .celle ? tabella : elenco
+        if t.numberOfRows > 0 { t.selectRowIndexes([0], byExtendingSelection: false) }
+        window?.makeFirstResponder(t)
+    }
+
+    // MARK: La tabella
+
+    private func riempi(_ g: TableGrid) {
+        tabella.tableColumns.forEach(tabella.removeTableColumn)
+        let carattere = NSFont.systemFont(ofSize: AspettoMac.misure(prefs).corpoLibro)
+        func largo(_ s: String) -> CGFloat { (s as NSString).size(withAttributes: [.font: carattere]).width.rounded(.up) + 16 }
+        for c in 0..<g.columns {
+            let colonna = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("\(c)"))
+            let nome = g.columnName(c)
+            colonna.title = nome.isEmpty ? "colonna \(c + 1)" : nome
+            colonna.headerToolTip = nome
+            let testi = g.cells.filter { $0.column == c && $0.columnCount == 1 }.map(\.text)
+            colonna.width = min(280, max(64, testi.map(largo).max() ?? 64))
+            tabella.addTableColumn(colonna)
+        }
+        tabella.reloadData()
+    }
+
+    /// Il testo del posto (riga dopo le intestazioni, colonna). Una cella larga o alta più posti si ripete in ognuno: la tabella del sistema non ha celle
+    /// unite, e il nome di un gruppo serve su ogni sua riga.
+    func testo(riga: Int, colonna: Int) -> String {
+        griglia.flatMap { $0.cell(row: riga + $0.headerRows, column: colonna)?.text } ?? ""
+    }
+
+    public func numberOfRows(in tableView: NSTableView) -> Int {
+        tableView === tabella ? griglia.map { $0.rows - $0.headerRows } ?? 0 : modo == .preparo ? 0 : righe.count
+    }
 
     public func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         let id = NSUserInterfaceItemIdentifier("cella")
@@ -119,7 +242,9 @@ public final class FoglioRisorsa: NSWindowController, NSTableViewDataSource, NST
             ])
             return c
         }()
-        cella.textField?.stringValue = righe[row]
+        let testo = tableView === tabella ? testo(riga: row, colonna: tableColumn.flatMap { Int($0.identifier.rawValue) } ?? 0) : righe[row]
+        cella.textField?.stringValue = testo
+        cella.textField?.setAccessibilityLabel(testo.isEmpty ? VisualResourceReading.emptyCell : nil)
         cella.textField?.font = .systemFont(ofSize: AspettoMac.misure(prefs).corpoLibro)
         cella.textField?.textColor = AspettoMac.lettura(prefs, per: tableView.effectiveAppearance).testo
         return cella

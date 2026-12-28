@@ -1061,6 +1061,10 @@ piede, voci fuse, le colonne dell'ultima pagina mescolate, la prosa dopo le voci
 *Restano.* In v26 e v51 la parola «Bibliografia» sta in coda al capoverso di prima, perché l'app non la riconosce come titolo; in v26 dodici etichette contano come voci, quindi il numero annunciato è un po' alto. Un segnalibro messo in una bibliografia di prima
 dopo la rilettura spesso va ricollocato (236 su 743 nel banco), perché l'elemento che lo portava si è diviso; nessuno finisce in un punto sbagliato.
 
+**Giro 6, le tabelle cella per cella.** La griglia c'è in 36 delle 38 tabelle annotate, con righe e colonne giuste in 31; in tutte le tabelle col testo dentro, in 629 su 676 qui e in 42 su 48 nel banco. Contare righe e colonne però non basta: la revisione ne ha guardate cento
+contro la pagina, e in 36 c'era un errore (una colonna fusa, due righe di intestazione, parole in ordine sbagliato in una cella fitta), quasi sempre senza avviso. Dopo le cure quattro su cento restano sbagliate senza che l'app avverta. La previsione, «in una tabella su cinque qualche valore sotto il
+nome della colonna accanto», era giusta. Il lavoro si fa quando la tabella si apre, quindi vale per i libri già importati e la lettura non cambia. Com'è fatto, i dubbi e i limiti: `RISORSE_VISIVE.md` § 9. Le tabelle che sono soltanto immagine restano da estrarre.
+
 ## 13. Che cosa resta incerto, e come si rimisura
 
 ### 13.1 Che cosa resta incerto

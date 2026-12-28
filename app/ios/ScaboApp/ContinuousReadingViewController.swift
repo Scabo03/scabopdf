@@ -715,7 +715,8 @@ final class ContinuousReadingViewController: UIViewController {
         tree.onReadVisual = { [weak self] item, restore in
             guard let self else { return }
             VisualResourceReaderViewController.present(from: self, payload: item.payload, heading: item.label,
-                                                       language: self.readingView.contentLanguage, onClose: restore)
+                                                       language: self.readingView.contentLanguage, cells: self.cellsProvider(for: item.payload),
+                                                       onClose: restore)
         }
         tree.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tree)
@@ -1675,9 +1676,17 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
 
     /// Apre la risorsa sopra la lettura; alla chiusura il cursore torna sul suo elemento.
     func readVisualResource(_ payload: VisualResourcePayload, segmentId: String, orderIndex: Int, label: String) {
-        VisualResourceReaderViewController.present(from: self, payload: payload, heading: label, language: readingView.contentLanguage) { [weak self] in
+        VisualResourceReaderViewController.present(from: self, payload: payload, heading: label, language: readingView.contentLanguage,
+                                                   cells: cellsProvider(for: payload)) { [weak self] in
             self?.returnFocus(toSegmentId: segmentId, hint: orderIndex)
         }
+    }
+
+    /// Chi divide la tabella in celle, dal PDF d'archivio di questo libro (ScaboChain `TableGridReader`), nello spazio dei riquadri della lettura.
+    private func cellsProvider(for payload: VisualResourcePayload) -> VisualResourceReaderViewController.CellsProvider {
+        let source = LibraryService.shared.archivedPDFURL(forDocumentId: documentId)
+        let space = VisualResourceExport.regionSpace(processedAppBuild: shownReadingProcessedAppBuild)
+        return { await TableGridReader.read(sourcePDF: source, payload: payload, space: space) }
     }
 
     // MARK: Risorse visive — «Estrai come immagine» (§ 7.9)

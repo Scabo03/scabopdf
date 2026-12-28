@@ -88,13 +88,24 @@ final class VisualResourceUITests: XCTestCase {
         XCTAssertTrue(read.waitForExistence(timeout: 10), "il menù dell'elemento offre di leggere la tabella")
         read.tap()
         XCTAssertTrue(app.navigationBars["Tabella"].waitForExistence(timeout: 10), "si apre la finestra della tabella")
-        for row in ["Stagione, Raccolto", "Primavera, Grano", "Estate, Orzo"] {
-            XCTAssertTrue(element(app, "label == %@", row).waitForExistence(timeout: 5), row)
+        // Cella per cella: la divide il lettore di sistema, dal PDF di prova. La prima volta prepara il suo modello, e può metterci di più.
+        for cell in ["Stagione", "Raccolto", "Primavera", "Grano", "Estate", "Orzo"] {
+            XCTAssertTrue(element(app, "label == %@", cell).waitForExistence(timeout: cell == "Stagione" ? 60 : 5), cell)
         }
+        XCTAssertTrue(app.staticTexts["risorsa.affidabilita"].exists, "prima della tabella si dice quanto fidarsi")
         // Sull'iPad il foglio lascia vedere ai lati la lettura, che è fuori da VoiceOver: il rilievo di sistema numero 2 (`SystemAuditRule`).
         let issues = auditIssues(app, accepting: SystemAuditRule(app: app, screen: "Tabella aperta"))
         attach("Rilievi audit della tabella aperta", issues)
         XCTAssertTrue(issues.isEmpty, issues.map { "• \($0.key) ×\($0.value)" }.sorted().joined(separator: "\n"))
+        // E riga per riga, com'è stampata; poi di nuovo le celle.
+        app.buttons["Riga per riga"].firstMatch.tap()
+        for row in ["Stagione, Raccolto", "Primavera, Grano", "Estate, Orzo"] {
+            XCTAssertTrue(element(app, "label == %@", row).waitForExistence(timeout: 5), row)
+        }
+        let rowIssues = auditIssues(app, accepting: SystemAuditRule(app: app, screen: "Tabella aperta, riga per riga"))
+        XCTAssertTrue(rowIssues.isEmpty, rowIssues.map { "• \($0.key) ×\($0.value)" }.sorted().joined(separator: "\n"))
+        app.buttons["Cella per cella"].firstMatch.tap()
+        XCTAssertTrue(element(app, "label == %@", "Primavera").waitForExistence(timeout: 5))
         app.buttons["Chiudi"].firstMatch.tap()
         XCTAssertTrue(resource.waitForExistence(timeout: 10), "si torna alla lettura")
         XCTAssertFalse(element(app, "label == %@", "Primavera, Grano").exists)
