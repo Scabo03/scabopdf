@@ -131,6 +131,15 @@ for pl in "$APP/Contents/Info.plist" "$XPC/Contents/Info.plist"; do
       -c "Add :BuildMachineOSBuild string $(sw_vers -buildVersion)" "$pl"
 done
 echo "    versione $VERSIONE, build $NUMERO_BUILD; Xcode $XC_VER ($XC_BUILD), SDK macOS $SDK_VER"
+# Anche dentro i due eseguibili: SwiftPM vi scrive come SDK il sistema minimo del pacchetto (26.0), non quello con cui compila, e il sistema
+# guarda quello per decidere come trattare un'app. Il sistema minimo resta com'è. (29 dicembre 2026: le due app, prima e dopo, provate a fianco
+# su macOS 27: stesse finestre al punto, stesso albero d'accessibilità.)
+for b in "$APP/Contents/MacOS/ScaboMac" "$XPC/Contents/MacOS/ScaboMacScaricatore"; do
+  MINIMO="$(vtool -show-build "$b" | awk '$1=="minos" {print $2}')"
+  vtool -set-build-version macos "$MINIMO" "$SDK_VER" -replace -output "$TMPD/eseguibile" "$b" 2>/dev/null
+  cp "$TMPD/eseguibile" "$b"
+  vtool -show-build "$b" | awk '$1=="sdk" {print $2}' | grep -qx "$SDK_VER" || { echo "l'SDK dichiarato da $b non è $SDK_VER" >&2; exit 3; }
+done
 
 ENT_APP="scripts/ScaboMac.entitlements"
 if [ "$DISTRIBUZIONE" = "1" ]; then
