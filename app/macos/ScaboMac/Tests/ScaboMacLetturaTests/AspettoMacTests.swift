@@ -221,6 +221,48 @@ final class AspettoMacTests: XCTestCase {
         XCTAssertFalse(libreria.offertaAperta(libro))
     }
 
+    /// I casi intorno al file rovinato (revisione del 29 dicembre 2026), con due letture pronte e «Apri ora» dell'altro libro in vista: la risposta
+    /// a chi preme si vede; un file intero che per un momento non si legge non si cancella; se una lettura nuova è già in preparazione non si
+    /// chiede di prepararla.
+    func test_home_rovinataOIlleggibile_conApriOraDellAltroLibro() throws {
+        for caso in ["rovinata", "non si legge", "rovinata mentre si prepara"] {
+            let h = home(libri: ["Libro di prova", "Altro libro"])
+            let offerta = OffertaMac(libreria: libreria)
+            var annunci: [String] = []
+            offerta.annunciPerProva = { annunci.append($0) }
+            offerta.scelteDiProva = { XCTFail("nessun foglio: \($0)"); return 1 }
+            h.offerta = offerta
+            let avviso = try XCTUnwrap(discendenti(h.pila).first { $0.accessibilityIdentifier() == "home.avviso" } as? NSTextField)
+            let id = try XCTUnwrap(libreria.libri().first { $0.title == "Libro di prova" }).id
+            let altro = try XCTUnwrap(libreria.libri().first { $0.title == "Altro libro" }).id
+            let vuota = PackagedReading(content: PaginatedContent(pages: [], totalSegments: 0), pageMap: [:], doctrineContent: nil,
+                                        quickConsultTree: nil, contentTarget: 400)
+            for libro in [id, altro] { XCTAssertTrue(offerta.arriva(vuota, righe: ["una voce dell'indice"], per: libro)) }
+            annunci = []
+            let file = libreria.service.archivedPDFURL(forDocumentId: "_").deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("ScaboMac/Migliori/\(id).json")
+            if caso == "non si legge" {
+                try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
+            } else { try Data("rovinata".utf8).write(to: file) }
+            if caso == "rovinata mentre si prepara" { libreria.inPreparazione.insert(id) }
+            let frase = [ParoleLetturaMigliore.rovinata, ParoleLetturaMigliore.nonSiLeggeAdesso, ParoleLetturaMigliore.rovinataMaInArrivo][
+                ["rovinata", "non si legge", "rovinata mentre si prepara"].firstIndex(of: caso)!]("Libro di prova")
+            offerta.apriOfferta(id)
+            XCTAssertEqual(annunci, [frase], caso)
+            XCTAssertEqual(avviso.stringValue, ParoleLetturaMigliore.arrivata("Altro libro") + "\n" + frase, caso)
+            XCTAssertFalse(avviso.isHiddenOrHasHiddenAncestor, caso)
+            XCTAssertEqual(FileManager.default.fileExists(atPath: file.path), caso == "non si legge", caso)
+            XCTAssertEqual(libreria.offerte.libri.contains(id), caso == "non si legge", caso)
+            // Tornato leggibile, è un'offerta come prima.
+            if caso == "non si legge" {
+                try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+                XCTAssertNotNil(libreria.offerte.inAttesa(id))
+            }
+            libreria.inPreparazione.remove(id)
+            for libro in [id, altro] { libreria.eliminaDefinitivamente(libro) }
+        }
+    }
+
     /// Chiusa (cioè nascosta), la Home lascia la memoria del disegno, e un cambio d'aspetto nel frattempo non lo rifà.
     func test_home_chiusa_liberaIlDisegno() throws {
         let h = home()

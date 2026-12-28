@@ -169,7 +169,7 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
             tabella.menu = menuDelLibro()
             offerta?.quandoArriva = { [weak self] id in self?.mostraArrivo(id) }
             offerta?.quandoSiGuarda = { [weak self] id in if self?.libroArrivato == id { self?.mostraArrivo(nil) } }
-            offerta?.quandoNienteDaOffrire = { [weak self] id, testo in self?.mostraEsito(testo, di: id) }
+            offerta?.quandoNienteDaOffrire = { [weak self] id, testo, subito in self?.mostraEsito(testo, di: id, subito: subito) }
         }
     }
     /// L'avviso «È pronta una lettura migliore…» con «Apri ora», sopra l'elenco (non ruba il fuoco).
@@ -439,10 +439,12 @@ public final class FinestraHome: NSWindowController, NSTableViewDataSource, NSTa
     }
 
     /// Una preparazione è finita senza una lettura da offrire: la frase dell'annuncio anche per chi guarda, una per libro, le ultime tre. Un
-    /// «Apri ora» già in vista resta, e la frase viene dopo di lui.
-    func mostraEsito(_ testo: String, di id: String) {
+    /// «Apri ora» già in vista resta, e la frase viene dopo di lui; se però è la risposta a un gesto (`subito`), si vede sotto la sua: prima chi
+    /// premeva la voce di un altro libro la sentiva e basta (29 dicembre 2026).
+    func mostraEsito(_ testo: String, di id: String, subito: Bool = false) {
         esiti = (esiti.filter { $0.libro != id } + [(id, testo)]).suffix(3)
-        if libroArrivato == nil { mostraArrivo(nil) }
+        if subito || libroArrivato == nil { mostraArrivo(libroArrivato) }
+        if subito, libroArrivato != nil { avviso.stringValue += "\n" + testo }
     }
 
     @objc private func apriOraPremuto() {

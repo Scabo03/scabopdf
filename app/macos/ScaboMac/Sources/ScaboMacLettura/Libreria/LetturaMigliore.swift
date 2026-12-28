@@ -84,6 +84,12 @@ public final class OfferteMigliori {
         return try? JSONDecoder().decode(LetturaMiglioreInAttesa.self, from: Data(contentsOf: url(id)))
     }
 
+    /// Il file di una lettura in attesa c'è, ma adesso non si legge (un permesso, il disco che non risponde): può essere intero, e non si butta.
+    /// Vero solo quando non si riescono ad avere i suoi dati; dati che si leggono e non si capiscono sono un file rovinato.
+    public func nonSiLeggeAdesso(_ id: String) -> Bool {
+        indice.contains(id) && FileManager.default.fileExists(atPath: url(id).path) && (try? Data(contentsOf: url(id))) == nil
+    }
+
     @discardableResult
     public func salva(_ l: LetturaMiglioreInAttesa, per id: String) -> Bool {
         try? FileManager.default.createDirectory(at: cartella, withIntermediateDirectories: true)
@@ -165,6 +171,15 @@ public enum ParoleLetturaMigliore {
     public static func rovinata(_ titolo: String) -> String {
         "La lettura migliore preparata per «\(titolo)» non si può più aprire, perché il suo file è rovinato. Il libro resta com'è; se la vuoi, "
             + "preparala di nuovo."
+    }
+    /// Lo stesso, mentre se ne prepara già un'altra.
+    public static func rovinataMaInArrivo(_ titolo: String) -> String {
+        "La lettura migliore che era pronta per «\(titolo)» non si può più aprire, perché il suo file è rovinato. Il Mac ne sta già preparando "
+            + "un'altra, e te lo dice quando è pronta."
+    }
+    /// Il file c'è, ma per adesso non si legge.
+    public static func nonSiLeggeAdesso(_ titolo: String) -> String {
+        "La lettura migliore preparata per «\(titolo)» per ora non si riesce ad aprire. Resta da parte: riprova fra poco."
     }
     public static let apriOra = "Apri ora"
     public static func titoloOfferta(_ titolo: String) -> String { "Lettura migliore disponibile per «\(titolo)»" }
@@ -260,7 +275,7 @@ public final class OffertaMac {
     /// con due letture pronte, guardarne una dal menu lo toglieva anche all'altra).
     public var quandoSiGuarda: ((String) -> Void)?
     /// Una preparazione è finita senza una lettura da offrire (il libro, la frase): la Home mostra la stessa frase dell'annuncio.
-    public var quandoNienteDaOffrire: ((String, String) -> Void)?
+    public var quandoNienteDaOffrire: ((_ id: String, _ testo: String, _ subito: Bool) -> Void)?
     /// Solo prove: gli annunci, invece di VoiceOver.
     public var annunciPerProva: ((String) -> Void)?
     /// Solo prove: le scelte dei fogli, invece delle finestre (id del foglio → indice del pulsante).
@@ -293,10 +308,11 @@ public final class OffertaMac {
                              userInfo: [.announcement: testo, .priority: NSAccessibilityPriorityLevel.high.rawValue])
     }
 
-    /// Una preparazione è finita senza una lettura da offrire: la riga del libro torna com'era, e il perché si dice e si vede.
-    private func nienteDaOffrire(_ testo: String, per id: String) {
+    /// Una preparazione è finita senza una lettura da offrire: la riga del libro torna com'era, e il perché si dice e si vede. `subito`: è la
+    /// risposta a un gesto di adesso.
+    private func nienteDaOffrire(_ testo: String, per id: String, subito: Bool = false) {
         libreria.avvisa()
-        quandoNienteDaOffrire?(id, testo)
+        quandoNienteDaOffrire?(id, testo, subito)
         annuncia(testo)
     }
 
@@ -385,7 +401,8 @@ public final class OffertaMac {
             return
         }
         guard !libreria.inPreparazione.contains(d.id), service.hasArchivedSource(forDocumentId: d.id, kind: d.sourceKind) else { return }
-        if libreria.offerte.inAttesa(d.id) == nil { libreria.offerte.togli(d.id) }   // un file rovinato non è un'offerta
+        // Un file rovinato non è un'offerta; uno che per adesso non si legge sì.
+        if libreria.offerte.inAttesa(d.id) == nil, !libreria.offerte.nonSiLeggeAdesso(d.id) { libreria.offerte.togli(d.id) }
         daRileggere.append(d)
         libreria.inPreparazione.insert(d.id)
         libreria.avvisa()
@@ -515,10 +532,12 @@ public final class OffertaMac {
             // Il file di una lettura pronta si è rovinato: non è più un'offerta. Se il libro si può rileggere lo si propone; se no lo si dice, e
             // la riga smette di prometterla (28 dicembre 2026: diceva «lettura migliore disponibile», e premendo non succedeva niente).
             if libreria.offerte.libri.contains(id) {
+                // Un file intero che per un momento non si legge non si butta: può essere costato ore.
+                func rispondi(_ frase: (String) -> String) { nienteDaOffrire(frase(d.title), per: id, subito: true) }
+                if libreria.offerte.nonSiLeggeAdesso(id) { return rispondi(ParoleLetturaMigliore.nonSiLeggeAdesso) }
                 libreria.offerte.togli(id)
-                guard libreria.motivoRilettura(d) != nil, !libreria.inPreparazione.contains(id) else {
-                    return nienteDaOffrire(ParoleLetturaMigliore.rovinata(d.title), per: id)
-                }
+                if libreria.inPreparazione.contains(id) { return rispondi(ParoleLetturaMigliore.rovinataMaInArrivo) }
+                guard libreria.motivoRilettura(d) != nil else { return rispondi(ParoleLetturaMigliore.rovinata) }
                 libreria.avvisa()
             }
             return chiediRilettura(d)
