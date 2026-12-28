@@ -126,12 +126,12 @@ enum DocumentLanguage {
     }
 
     /// Il testo da riconoscere: i segmenti di lettura (di un elemento «risorsa visiva» le scritte che porta dentro, mai la parola con cui si
-    /// annuncia, che è dell'app; e solo se di testo non ce n'è altro: un documento di sole tabelle), presi a passo costante su tutto
+    /// annuncia, che è dell'app; e solo se il testo da solo non basta: un documento di sole tabelle, col suo titolo), presi a passo costante su tutto
     /// il documento fino a circa `maximumSample` caratteri. Si contano i byte (immediato) e non i caratteri: nei codici i
     /// segmenti sono decine di migliaia e la lettura si apre sul thread principale.
     static func sample(_ segments: [ContentSegment]) -> String {
         var texts = segments.filter { $0.role != VISUAL_RESOURCE_ROLE && !$0.text.isEmpty }.map(\.text)
-        if texts.isEmpty { texts = segments.compactMap { $0.visualResource?.content?.plainText } }
+        if texts.reduce(0, { $0 + $1.count }) < minimumSample { texts += segments.compactMap { $0.visualResource?.content?.plainText } }
         let total = texts.reduce(0) { $0 + $1.utf8.count }
         let step = max(1, Int((Double(total) / Double(maximumSample)).rounded(.up)))
         var out = ""

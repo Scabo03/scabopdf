@@ -283,10 +283,12 @@ public func buildBaseSegments(_ doc: ScabopdfDocument) -> [ContentSegment] {
         }
     }
     // Dopo una risorsa visiva uscita dal flusso (decisione 56): se il corpo di prima ha chiuso la frase, il blocco si chiude lì e la
-    // risorsa trova il suo posto fra i due; se la frase è aperta si ricuce, e la risorsa viene dopo.
+    // risorsa trova il suo posto fra i due; se la frase è aperta si ricuce, e la risorsa viene dopo. Un titoletto sopra la tabella non ha il
+    // punto, ma non è una frase aperta: davanti a una maiuscola la frase continua solo se si era fermata a metà di un'espressione.
     for i in out.indices.dropFirst()
     where out[i].followsVisualResource && out[i].role == SemanticCategory.BODY.rawValue
-        && out[i - 1].role == SemanticCategory.BODY.rawValue && !bodyRunOpens(out[i - 1].text) && !bodyContinues(out[i].text) {
+        && out[i - 1].role == SemanticCategory.BODY.rawValue && !bodyContinues(out[i].text)
+        && !(bodyRunOpens(out[i - 1].text) && stopsMidPhrase(out[i - 1].text)) {
         out[i].opensParagraph = true
     }
     // Documento MONOTIPOGRAFICO (dispense): un corpo che segue un corpo della STESSA pagina apre un

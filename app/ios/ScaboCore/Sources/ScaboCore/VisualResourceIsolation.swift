@@ -131,13 +131,15 @@ func printedRows(_ pieces: [(text: String, box: [Double])]) -> [[String]] {
         }.map { $0.element }
     }
     // Una parola spezzata a capo dentro la sua colonna torna intera, com'è nel flusso (`joinLines`): se no si sentirebbe «raccol-», poi «to», e
-    // la ricerca non la troverebbe. Il seguito è il pezzo che comincia in minuscolo nella riga sotto, nella stessa colonna.
+    // la ricerca non la troverebbe. Il seguito è il pezzo che comincia in minuscolo nella riga sotto, nella stessa colonna: quello che le sta più
+    // sotto, e per almeno metà. Se non è lui, la parola resta spezzata.
     for r in cells.indices.dropLast() {
         for p in cells[r].indices {
             let piece = cells[r][p]
-            guard endsWithLetterHyphen(piece.text), let q = cells[r + 1].firstIndex(where: {
-                min($0.box[2], piece.box[2]) - max($0.box[0], piece.box[0]) > 0 && ($0.text.first?.isLowercase ?? false)
-            }) else { continue }
+            func under(_ x: (text: String, box: [Double])) -> Double { min(x.box[2], piece.box[2]) - max(x.box[0], piece.box[0]) }
+            guard endsWithLetterHyphen(piece.text), let q = cells[r + 1].indices.max(by: { under(cells[r + 1][$0]) < under(cells[r + 1][$1]) }),
+                  case let next = cells[r + 1][q], next.text.first?.isLowercase ?? false,
+                  under(next) > 0.5 * min(next.box[2] - next.box[0], piece.box[2] - piece.box[0]) else { continue }
             let words = cells[r + 1][q].text.split(maxSplits: 1, whereSeparator: { $0.isWhitespace })
             guard let head = words.first else { continue }
             cells[r][p].text = joinLines([piece.text, String(head)])

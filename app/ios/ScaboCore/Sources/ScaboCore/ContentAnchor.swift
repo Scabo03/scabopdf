@@ -373,7 +373,8 @@ public final class ContentAnchorIndex {
     /// rifatte e granularità», 2026-11-10).
     public func anchor(_ anchor: ContentAnchor, isAtSegmentId segmentId: String) -> Bool {
         if self.anchor(anchor, matchesSegmentId: segmentId) { return true }
-        guard let i = indexById[segmentId] else { return false }
+        // Una risorsa visiva sta dove dice la sua regione: «Tabella» si ritrova dentro qualunque «Tabella 3. …».
+        guard anchor.region == nil, let i = indexById[segmentId] else { return false }
         // Via breve (revisione indipendente del giro «prova 4, segnalibri e sigle», R3): un'ancora d'origine conservata il cui
         // testo sta INTERO nel segmento puntato, a un inizio di parola, o che ne possiede testa e coda, è al suo posto senza
         // rifare la risoluzione completa, che la verifica d'apertura faceva per ogni ancora conservata sul filo principale (200

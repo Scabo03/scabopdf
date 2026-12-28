@@ -231,6 +231,9 @@ final class KeyboardAndLanguageTests: XCTestCase {
         }
         XCTAssertEqual(DocumentLanguage.code(for: (0..<12).map { _ in table(Self.englishText) }), "en")
         XCTAssertEqual(DocumentLanguage.code(for: (0..<12).map { _ in table(Self.italianText) }), "it")
+        // Con un titolo solo il testo non basta ancora a dirlo: contano le tabelle.
+        let title = ContentSegment(id: "t", role: "HEADING_1", text: "The keeper of the lighthouse", lengthCategory: "", acousticIntro: "")
+        XCTAssertEqual(DocumentLanguage.code(for: [title] + (0..<12).map { _ in table(Self.englishText) }), "en")
     }
 
     // MARK: - I capoversi interi in un'altra lingua (WCAG 3.1.2, decisione 55)

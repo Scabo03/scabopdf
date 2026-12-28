@@ -193,6 +193,25 @@ func bodyRunOpens(_ text: String) -> Bool {
     return last == "," || last.isLetter
 }
 
+/// Le parole con cui una frase non finisce mai (articoli, preposizioni, congiunzioni), nelle lingue dei libri che si leggono di più.
+private let NEVER_LAST_WORDS: Set<String> = Set("""
+    il lo la i gli le un uno una di del dello della dei degli delle a al allo alla ai agli alle da dal dallo dalla dai dagli dalle in nel nello
+    nella nei negli nelle con col su sul sullo sulla sui sugli sulle per tra fra e ed o od che cui né ma se come quale quali presso secondo ex
+    the an of to and or in on at by for from with that which is are as between under
+    der die das den dem des ein eine und oder von zu mit für im am
+    les des du et ou à au aux dans par pour sur avec el los las y con por para
+    """.split(whereSeparator: \.isWhitespace).map(String.init))
+
+/// Vero se il testo si ferma a metà di un'espressione: a una virgola, a una parola spezzata, a un apostrofo, a una parola che non chiude mai una
+/// frase. Un titoletto o una voce senza punto no.
+func stopsMidPhrase(_ text: String) -> Bool {
+    let s = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let last = s.last else { return false }
+    if last == "," || last == "'" || last == "’" || endsWithLetterHyphenG(s) { return true }
+    let word = s.split(whereSeparator: { !$0.isLetter }).last.map { $0.lowercased() } ?? ""
+    return last.isLetter && NEVER_LAST_WORDS.contains(word)
+}
+
 private let CROSS_PAGE_LIST_MARKER = try! NSRegularExpression(
     pattern: "^\\s*([a-z]\\)|[ivxlcdm]{1,4}\\)|[-–—•∙·*]\\s|\\d{1,2}[.)]\\s)")
 

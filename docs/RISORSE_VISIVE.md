@@ -322,6 +322,11 @@ celle non lo sono più; elementi oltre 1.500 caratteri da 79 a 26. Fra flusso e 
 leggono 7.422 che prima l'app scartava come arredo (soprattutto intestazioni di colonna ripetute).
 
 **La rete** (`rete_risorse_visive.py`) non chiede più che il flusso resti identico: chiede che niente si perda fra flusso e risorse, contando le lettere del volume e
-poi una per una le righe stampate, che nessuna riga si ripeta più di quanto è stampata, e che a più di due pagine da una risorsa col testo dentro non cambi
-niente, né il testo né l'ordine. La verità del posto registra anche quante lettere stanno dentro la risorsa e con che parola si annuncia. Provata rossa con cinque
-guasti voluti: una riga tolta, una ripetuta, un elemento cambiato altrove, due elementi scambiati, tre capoversi tolti accanto a una tabella.
+poi una per una le righe stampate, che ogni risorsa porti lettera per lettera ciò che è stampato nel suo riquadro, che nessuna riga si ripeta più di quanto è
+stampata, e che a più di due pagine da una risorsa col testo dentro non cambi niente, né il testo né l'ordine. La verità del posto registra anche quante lettere
+stanno dentro la risorsa e con che parola si annuncia. Provata rossa con sette guasti voluti: una riga tolta, una ripetuta, un elemento cambiato altrove, due
+elementi scambiati, tre capoversi tolti accanto a una tabella, un valore di poche cifre tolto da una cella, due tabelle che si scambiano il contenuto.
+
+**Il titoletto sopra la tabella.** Un testo interrotto da una tabella si ricuce, e la tabella viene dopo; ma un titoletto senza punto non è una frase interrotta.
+Davanti a una maiuscola la frase continua solo se si era fermata a metà di un'espressione (una virgola, una parola spezzata, un articolo, una preposizione). Se
+no, in v04 tre titoletti si leggevano in fila e poi arrivavano tre «Tabella» senza nome.

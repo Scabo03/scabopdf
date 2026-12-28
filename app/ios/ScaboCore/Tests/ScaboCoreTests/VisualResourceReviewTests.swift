@@ -76,6 +76,10 @@ final class VisualResourceReviewTests: XCTestCase {
         XCTAssertEqual(ContentAnchorIndex(segments: [resource("x", page: 0, top: 100), resource("y", page: 0, top: 398, text: "Tabella 3. Il raccolto")])
             .resolve(anchor).index, 1)
         XCTAssertNil(ContentAnchorIndex(segments: [resource("x", page: 0, top: 100), resource("y", page: 0, top: 250)]).resolve(anchor).index)
+        // L'id è finito su un'altra tabella, la cui didascalia contiene la parola: non è al suo posto, e si riancora.
+        let reused = ContentAnchorIndex(segments: [resource("b", page: 0, top: 100, text: "Tabella 3. Il raccolto"), resource("c", page: 0, top: 400)])
+        XCTAssertFalse(reused.anchor(anchor, isAtSegmentId: "b"))
+        XCTAssertEqual(reused.resolve(anchor).index, 1)
         // Un segnalibro di prima, senza la regione, la prende alla prima apertura, e poi si ritrova.
         var old = anchor; old.region = nil
         let b = Bookmark(id: "b1", anchorSegmentId: "b", orderIndexHint: 1, preview: "", createdAt: Date(), anchor: old)
@@ -120,6 +124,38 @@ final class VisualResourceReviewTests: XCTestCase {
         // Un trattino che non spezza una parola, e un pezzo di un'altra colonna, restano com'erano.
         XCTAssertEqual(printedRows([("anni 1990-", [60, 100, 200, 110]), ("2000", [60, 112, 200, 122])]), [["anni 1990-"], ["2000"]])
         XCTAssertEqual(printedRows([("raccol-", [60, 100, 200, 110]), ("to", [300, 112, 400, 122])]), [["raccol-"], ["to"]])
+    }
+
+    /// Il seguito della parola è nella sua cella, non in quella accanto che le sta sotto per un punto.
+    func test_laParolaSpezzata_nonPrendeDallaCellaAccanto() {
+        XCTAssertEqual(printedRows([("il raccol-", [60, 100, 200, 110]), ("anno buono", [199, 112, 300, 122])]), [["il raccol-"], ["anno buono"]])
+        XCTAssertEqual(printedRows([("il raccol-", [60, 100, 200, 110]), ("anno", [199, 112, 300, 122]), ("to", [60, 113, 72, 123])]),
+                       [["il raccolto"], ["anno"]])
+    }
+
+    /// Tre tabelle, ognuna col suo titoletto senza punto: ogni titoletto resta sopra la sua tabella, non si leggono in fila.
+    func test_ilTitolettoSenzaPunto_restaSopraLaSuaTabella() {
+        func small(_ top: Double) -> [PdfTextLine] {
+            [["Stagione", "Raccolto"], ["Primavera", "Grano"], ["Estate", "Orzo"]].enumerated().flatMap { r, row in
+                row.enumerated().map { c, text in
+                    line(text, l: 60 + Double(c) * 240, t: top + 5 + Double(r) * 18, r: 260 + Double(c) * 240, b: top + 15 + Double(r) * 18, size: 8)
+                }
+            }
+        }
+        let page = [line("Il lavoro nei campi della valle alta", l: 50, t: 100, r: 300, b: 111)] + small(120)
+            + [line("La semina e il raccolto della pianura", l: 50, t: 200, r: 300, b: 211)] + small(220)
+            + [line("Le barche e le reti del lago grande", l: 50, t: 300, r: 300, b: 311)] + small(320) + prose(3, from: 420, count: 10)
+        let segs = flow(extraction([page, prose(1), prose(2)]), [120.0, 220, 320].map { candidate("table", [55, $0, 545, $0 + 60]) })
+        XCTAssertEqual(segs.prefix(6).map(\.role), ["BODY", VISUAL_RESOURCE_ROLE, "BODY", VISUAL_RESOURCE_ROLE, "BODY", VISUAL_RESOURCE_ROLE])
+        XCTAssertEqual(segs[2].text, "La semina e il raccolto della pianura")
+    }
+
+    /// Una frase che si ferma a metà di un'espressione continua anche davanti a una maiuscola.
+    func test_laFraseAMetà_siRicuceAncheDavantiAUnaMaiuscola() {
+        for (text, open) in [("il grano della", true), ("il grano, l'orzo,", true), ("il raccol-", true), ("il grano dell’", true), ("the fields of the", true),
+                             ("Il lavoro nei campi", false), ("Tabella B", false), ("Il lavoro nei campi.", false), ("", false)] {
+            XCTAssertEqual(stopsMidPhrase(text), open, text)
+        }
     }
 
     /// 6. Una frase interrotta da una tabella: il contesto del risultato è la frase, non la didascalia; e un titolo corto davanti a una tabella porta

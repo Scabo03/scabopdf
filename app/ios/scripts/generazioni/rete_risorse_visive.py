@@ -101,14 +101,34 @@ def elsewhere(a, b, pages):
     both = {k for k in ca if ca[k] == 1 and cb[k] == 1 and k not in near}
     return far, int([k for k in ka if k in both] != [k for k in kb if k in both])
 
+SPORGE = 20
+def box_by_box(b, pages):
+    """Risorsa per risorsa: quante col testo dentro non portano, lettera per lettera, le righe stampate nel loro riquadro. Vede la cella corta tolta e
+    due tabelle vicine scambiate, che riga per riga non si vedono (seconda passata della revisione, 28 dicembre 2026)."""
+    wrong = 0
+    for s in b:
+        if s.get("role") != VR or not inside(s): continue
+        p = pages[s["visual"]["pageIndex"]]
+        l, t, r, bt = s["visual"]["bbox"]
+        sure, edge = Counter(), Counter()   # le righe dentro di sicuro, e quelle col centro sul bordo (a un punto: conta l'arrotondamento)
+        for x in p["lines"]:
+            text = "".join(q["text"] for q in x["spans"])
+            x0, x1 = x["bbox"][0], x["bbox"][0] + x["bbox"][2]
+            y = p["height"] - x["bbox"][1] - x["bbox"][3] / 2
+            deep = min((x0 + x1) / 2 - l, r - (x0 + x1) / 2, y - t, bt - y, x0 - l + SPORGE, r + SPORGE - x1)
+            if deep >= -1: (sure if deep >= 1 else edge).update(normalized(text))
+        rows = Counter(ch for x in (q for r_ in s["visual"]["content"]["rows"] for q in r_) for ch in normalized(x))
+        said = Counter(normalized(s["visual"]["content"].get("caption") or ""))
+        # Una didascalia stampata dentro il riquadro sta nell'annuncio, non nelle righe.
+        wrong += bool(rows - sure - edge or sure - rows - said)
+    return wrong
+
 RIPETUTA_MIN, VICINE, RIGA_MIN = 20, 4, 4
-def line_by_line(a, b, stem):
+def line_by_line(a, b, pages):
     """Riga stampata per riga stampata, nelle pagine vicine: (righe che la lettura senza regioni portava e questa non porta più, né nel flusso né
     dentro una risorsa; scritte che ora stanno più volte di quante sono stampate e di quante la lettura senza regioni le portava). Il conto per
-    volume da solo non basta: le scritte in più di una pagina coprono quelle perse di un'altra (revisione del 28 dicembre 2026)."""
-    if estrazioni is None: return 0, 0
-    path = f"{estrazioni}/{stem}.extraction.json"
-    if not os.path.exists(path): return None
+    volume da solo non basta: le scritte in più di una pagina coprono quelle perse di un'altra (revisione del 28 dicembre 2026). Una riga di
+    soli numeri si ritrova per caso in due numeri vicini: quelle dentro le risorse le guarda `box_by_box`, le altre il conto per volume."""
     def per_page(segs):
         # Il flusso intero, il solo corpo e le sole note: una nota letta in mezzo non deve nascondere la riga che le sta a cavallo.
         whole, body, notes, res = defaultdict(str), defaultdict(str), defaultdict(str), defaultdict(str)
@@ -120,8 +140,9 @@ def line_by_line(a, b, stem):
                 whole[p] += t; (notes if s["role"].startswith("NOTE") else body)[p] += t
         return whole, body, notes, res
     da, db = per_page(a), per_page(b)
-    raw = {p["pageIndex"] + 1: ["".join(x["text"] for x in l["spans"]).strip() for l in p["lines"]] for p in json.load(open(path))["pages"]}
+    raw = {i + 1: ["".join(x["text"] for x in l["spans"]).strip() for l in p["lines"]] for i, p in pages.items()}
     printed = {p: [normalized(t) for t in rr] for p, rr in raw.items()}
+    whole = {p: "".join(rr) for p, rr in printed.items()}
     # Dentro una risorsa la parola spezzata a capo torna intera nella riga sopra: la riga dopo comincia dalla sua seconda parola.
     def tails(p):
         if not any(t.endswith("-") for t in raw[p]): return {}
@@ -133,12 +154,12 @@ def line_by_line(a, b, stem):
         if wa == wb: continue
         code = tails(p)
         for t, stampate in Counter(rr).items():
-            if len(t) < RIGA_MIN: continue
+            if len(t) < RIGA_MIN or t.isdigit(): continue
             prima = max(wa[0].count(t), wa[1].count(t) + wa[2].count(t))
             ora = max(wb[0].count(t), wb[1].count(t) + wb[2].count(t)) + wb[3].count(t)
             if ora < min(prima, stampate):
                 lost += ora + (wb[3].count(code[t]) if code.get(t) else 0) < min(prima, stampate)
-            elif ora > prima and len(t) >= RIPETUTA_MIN and ora > sum(q.count(t) for k in range(p - VICINE, p + VICINE + 1) for q in printed.get(k, [])):
+            elif ora > prima and len(t) >= RIPETUTA_MIN and ora > near(whole, p).count(t):
                 twice += 1
     return lost, twice
 
@@ -243,10 +264,14 @@ for v in vols:
     dl, piu = sum((la - lb).values()), sum((lb - la).values())   # perse, e in più (scritte che la lettura senza regioni non portava)
     lontani, ordine = elsewhere(A, Bt, [s["visual"]["pageIndex"] + 1 for s in dentro]) if dentro else (0, 0)
     ident = not lontani and not ordine if dentro else len(A) == len(Bt) and all(same(x, y) for x, y in zip(A, Bt)) and not piu
-    righe = line_by_line(A, B, stem) if dentro else (0, 0)
-    if righe is None:
-        rows.append((v, None)); rc = 1; continue
-    righe_perse, doppie = righe
+    righe_perse = doppie = riquadri = 0
+    if dentro and estrazioni is not None:
+        path = f"{estrazioni}/{stem}.extraction.json"
+        if not os.path.exists(path):
+            rows.append((v, None)); rc = 1; continue
+        pages_ = {p["pageIndex"]: p for p in json.load(open(path))["pages"]}
+        righe_perse, doppie = line_by_line(A, B, pages_)
+        riquadri = box_by_box(B, pages_)
     kinds = Counter(s["visual"]["kind"] for s in elems)
     pages = sorted({s["visual"]["pageIndex"] + 1 for s in elems})
     contained = sum(s["visual"]["containedElements"] for s in elems)
@@ -307,13 +332,13 @@ for v in vols:
             tot["posto_" + k_] += posto[k_]
         if posto["spostati"] or posto["mancanti"] or posto["non_registrati"] or posto["prove_non_viste"]:
             rc = 1
-    if not ident or dl or righe_perse or doppie: rc = 1
-    tot["righe_perse"] += righe_perse
+    if not ident or dl or righe_perse or doppie or riquadri: rc = 1
+    tot["righe_perse"] += righe_perse; tot["riquadri"] += riquadri
     tot["volumi"] += 1; tot["identici"] += int(ident); tot["tabelle"] += kinds["table"]; tot["figure"] += kinds["figure"]
     tot["perse"] += dl; tot["in_piu"] += piu; tot["doppie"] += doppie; tot["contenuti"] += contained
     tot["dentro"] += len(dentro); tot["lettere_dentro"] += sum(len(normalized(x)) for s in dentro for x in inside(s))
     if gj is not None: tot["giudicate"] += gj
-    rows.append((v, dict(ident=ident, dl=dl, piu=piu, righe_perse=righe_perse, doppie=doppie, dentro=len(dentro), n=len(elems), t=kinds["table"], f=kinds["figure"], pages=pages,
+    rows.append((v, dict(ident=ident, dl=dl, piu=piu, righe_perse=righe_perse, doppie=doppie, riquadri=riquadri, dentro=len(dentro), n=len(elems), t=kinds["table"], f=kinds["figure"], pages=pages,
                          contained=contained, seg_a=len(A), seg_b=len(B), gj=gj, mancanti=mancanti, posto=posto)))
 
 if write_path:
@@ -344,7 +369,8 @@ if write_path:
 
 L = [f"# Rete delle risorse visive — {os.path.basename(letture.rstrip('/'))}\n\n",
      f"Volumi {tot['volumi']}; altrove tutto uguale su {tot['identici']}/{tot['volumi']}; lettere e cifre perse fra flusso e risorse "
-     f"{tot['perse']}, in più {tot['in_piu']}; righe stampate perse {tot['righe_perse']}, ripetute {tot['doppie']}"
+     f"{tot['perse']}, in più {tot['in_piu']}; righe stampate perse {tot['righe_perse']}, ripetute {tot['doppie']}, risorse diverse dal "
+     f"loro riquadro {tot['riquadri']}"
      f"{'' if estrazioni else ' (non guardate: manca --estrazioni)'}; elementi "
      f"inseriti {tot['tabelle'] + tot['figure']} (tabelle {tot['tabelle']}, figure {tot['figure']}): {tot['dentro']} col testo dentro "
      f"({tot['lettere_dentro']} lettere e cifre), gli altri con {tot['contenuti']} elementi di testo rimasti nel flusso.\n\n"]
@@ -359,7 +385,7 @@ if truth is not None:
              f"spostamenti visti"
              + (" — ROSSO" if tot['posto_spostati'] or tot['posto_mancanti'] or tot['posto_non_registrati']
                 or tot['posto_prove_non_viste'] else "") + ".\n\n")
-L.append("| volume | altrove uguale | lettere e cifre perse/in più | righe perse/ripetute | segmenti senza/con | tabelle | figure | col testo dentro | testo nel flusso | pagine (1-based) |"
+L.append("| volume | altrove uguale | lettere e cifre perse/in più | righe perse/ripetute, riquadri diversi | segmenti senza/con | tabelle | figure | col testo dentro | testo nel flusso | pagine (1-based) |"
          + (" già giudicate |" if judged_dir else "") + "\n|---|---|---|---|---|---|---|---|---|---|" + ("---|" if judged_dir else "") + "\n")
 for v, r in rows:
     if r is None:
@@ -367,7 +393,7 @@ for v, r in rows:
     if r["n"] == 0 and r["ident"] and not r["dl"]:
         continue
     pg = " ".join(str(p) for p in r["pages"][:30]) + (" …" if len(r["pages"]) > 30 else "")
-    L.append(f"| {os.path.basename(v)[:40]} | {'sì' if r['ident'] else 'NO'} | {r['dl']}/{r['piu']} | {r['righe_perse']}/{r['doppie']} | {r['seg_a']}/{r['seg_b']} | {r['t']} | {r['f']} | {r['dentro']} | {r['contained']} | {pg} |"
+    L.append(f"| {os.path.basename(v)[:40]} | {'sì' if r['ident'] else 'NO'} | {r['dl']}/{r['piu']} | {r['righe_perse']}/{r['doppie']}, {r['riquadri']} | {r['seg_a']}/{r['seg_b']} | {r['t']} | {r['f']} | {r['dentro']} | {r['contained']} | {pg} |"
              + (f" {r['gj']}/{r['n']} |" if judged_dir else "") + "\n")
 L.append(f"\nVolumi senza elementi e identici: {sum(1 for _, r in rows if r and r['n'] == 0 and r['ident'] and not r['dl'])} (non elencati).\n")
 if truth is not None and posto_righe:
