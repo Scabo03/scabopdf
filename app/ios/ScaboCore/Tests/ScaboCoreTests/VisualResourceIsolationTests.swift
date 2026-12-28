@@ -151,7 +151,7 @@ final class VisualResourceIsolationTests: XCTestCase {
         XCTAssertEqual(doubt(candidate("picture", [100, 350, 500, 500]), extraction([crossed])), .crossedByText)
     }
 
-    /// Una tabella con del testo barrato resta nel flusso: gli avvisi del barrato si dicono lì (`StruckText.swift`), e dentro la risorsa andrebbero persi.
+    /// Una tabella con del testo barrato resta nel flusso: gli avvisi del barrato si dicono lì (`RevisedText.swift`), e dentro la risorsa andrebbero persi.
     func test_laTabellaBarrata_restaNelFlusso() {
         var lines = page()
         XCTAssertEqual(isolatingSureVisualResources([candidate("table", table)], extraction: extraction([lines])).resources.count, 1)

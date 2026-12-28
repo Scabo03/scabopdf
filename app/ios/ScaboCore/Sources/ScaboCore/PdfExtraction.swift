@@ -85,6 +85,8 @@ public struct PdfSpan: Codable, Equatable, Sendable {
     public var background: String?
     /// Una riga sottile attraversa queste parole: testo tolto (decisione 57, ScaboChain `PageDrawing`). `nil` ovunque altrove, e un `nil` non si scrive.
     public var struck: Bool?
+    /// Parole nuove, in un documento che ha anche parole tolte (decisione 58). Lo scrive solo `markingAddedText`, in memoria, su una copia dell'estrazione.
+    public var added: Bool?
 
     public init(text: String, fontSize: Double, bold: Bool, italic: Bool, color: String, bbox: BBox, background: String? = nil, struck: Bool? = nil) {
         self.text = text

@@ -970,6 +970,9 @@ func detectFurniture(_ extraction: PdfExtraction) -> Set<String> {
             for b in big { furniture.remove(b.key) }
         }
     }
+    // LE RIGHE CHE RICORRONO IN MEZZO AL TESTO SONO TESTO (RecurringContent.swift): prima dei rami, che le loro testatine le riconoscono per altra via.
+    furniture.subtract(contentAmidRecurringLines(
+        extraction, furniture, candidates: generalCandidates.map { ($0.key, $0.norm, $0.page, $0.line) }, pagesOfNorm: { generalPages[$0]?.count ?? 0 }))
     // Ramo Riviste (porta DPC): testatine correnti separate per posizione (additivo).
     // Gated → no-op altrove, byte-identico (v13/manuali non sfiorati).
     if profileForFurniture.isRivistaDpc {
@@ -1227,28 +1230,29 @@ private let frontMatterLeaderRegex =
 private func regexHits(_ re: NSRegularExpression, _ s: String) -> Bool {
     re.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)) != nil
 }
-/// Vero se la pagina (sue righe di contenuto) è una pagina di colophon/legale.
+/// Vero se la pagina (sue righe di contenuto) porta almeno un segno dell'editore. Per saltarla ne serve di più: `isPublisherPage` (SkippedPages.swift).
 func isFrontMatterColophon(_ content: [LineSummary]) -> Bool {
     content.contains { regexHits(frontMatterColophonRegex, $0.text) }
 }
-/// Vero se la pagina è un indice/sommario (≥ `INDEX_MIN_LEADER_LINES` voci a leader).
+/// Vero se la pagina è un indice/sommario (≥ `INDEX_MIN_LEADER_LINES` voci a leader col loro numero di pagina, SkippedPages.swift).
 func isFrontMatterIndex(_ content: [LineSummary]) -> Bool {
-    content.reduce(0) { hasIndexLeader($1.text) ? $0 + 1 : $0 } >= INDEX_MIN_LEADER_LINES
+    indexEntryCount(content) >= INDEX_MIN_LEADER_LINES
 }
+/// Ciò che la riga ha dopo il suo ultimo leader puntinato (le lacune fra parentesi non contano, vedi `hasIndexLeader`); `nil` se non ne ha.
+func textAfterLastIndexLeader(_ s: String) -> String? {
+    let ns = s as NSString
+    return frontMatterLeaderRegex.matches(in: s, range: NSRange(location: 0, length: ns.length))
+        .last { !isBracketedGap(ns, $0.range) }.map { ns.substring(from: $0.range.location + $0.range.length) }
+}
+/// Vero se la riga finisce in un riferimento di pagina, come la voce di un indice senza puntini.
+func endsWithPageReference(_ s: String) -> Bool { regexHits(indexEntryPageRefRegex, s) }
 
 /// Vero se la riga ha almeno un leader puntinato che NON è una lacuna fra parentesi. I puntini chiusi fra parentesi quadre o
 /// tonde dello stesso tipo, anche con spazi dentro («[.....]», «( .... )»), sono gli spazi da completare delle pagine di
 /// quesiti, non la guida che porta al numero di pagina di un indice: contati come leader facevano di una pagina intera di quesiti
 /// un sommario, escluso dalla lettura (giro «modulo e sommario», 2026-11-21, decisione del maintainer; diagnosi e misura nel
 /// § 44.4 di docs/BANCO_OCR.md). Un leader vero fuori dalle parentesi, sulla stessa riga, conta come prima.
-func hasIndexLeader(_ s: String) -> Bool {
-    let ns = s as NSString
-    for m in frontMatterLeaderRegex.matches(in: s, range: NSRange(location: 0, length: ns.length))
-    where !isBracketedGap(ns, m.range) {
-        return true
-    }
-    return false
-}
+func hasIndexLeader(_ s: String) -> Bool { textAfterLastIndexLeader(s) != nil }
 
 /// Vero se il tratto `r` di `ns` sta subito fra due parentesi dello stesso tipo, quadre o tonde, al più con spazi in mezzo.
 private func isBracketedGap(_ ns: NSString, _ r: NSRange) -> Bool {
@@ -1428,7 +1432,7 @@ func detectBackMatterApparatus(
         }
 
         // 1) Colophon finale (sparso) → ARTIFACT_STAMP.
-        if content.count <= COLOPHON_MAX_CONTENT_LINES, isFrontMatterColophon(content) {
+        if isPublisherPage(content, inTail: true) {
             result[pageIndex] = .ARTIFACT_STAMP
             continue
         }
@@ -1869,24 +1873,34 @@ func pageItems(
     // FRONT-MATTER APPARATO (solo regione iniziale): una pagina di colophon/legale
     // → ARTIFACT_STAMP; una pagina d'indice/sommario → TOC_GENERAL. Entrambe
     // scartate dal flusso (vedi BuildSegments) ma conservate. La prefazione è prosa:
-    // non è colophon (nessun ISBN/©) né indice (niente leader) → resta letta.
-    if page.pageIndex < frontMatterMaxPage, !content.isEmpty {
+    // non è colophon (nessun ISBN/©) né indice (niente leader) → resta letta. E una pagina di
+    // contenuto che cita un ISBN o ha i puntini di un modulo si legge (SkippedPages.swift).
+    var category = apparatus[page.pageIndex]
+    let inFront = page.pageIndex < frontMatterMaxPage
+    if inFront, !content.isEmpty {
         // DeJure: il timbro «… © Copyright Giuffrè …» è mobilia che il ramo stacca da sé; da solo non fa della pagina un
         // colophon (negli export brevi l'ultima pagina, che lo porta, spariva intera dalla lettura).
         let colophonProbe = profile.isDejure ? content.filter { !isDejureStampLine($0.text) } : content
-        if isFrontMatterColophon(colophonProbe) { return [.apparatus(.ARTIFACT_STAMP, content)] }
-        if isFrontMatterIndex(content) { return [.apparatus(.TOC_GENERAL, content)] }
+        if isPublisherPage(colophonProbe) { category = .ARTIFACT_STAMP }
+        else if isFrontMatterIndex(content), !isProseWithAFewLeaders(content) || indexLines(in: content, textBelow: true) != nil { category = .TOC_GENERAL }
     }
 
     // BACK-MATTER APPARATO (regione finale): la disposizione di pagina è precalcolata
     // in detectBackMatterApparatus (colophon → ARTIFACT_STAMP, indice/sommario a leader
     // → TOC_GENERAL, indice nomi/fonti/sentenze → INDEX_ENTRY). Scartata dal flusso ma
     // conservata. L'indice analitico recintato e ogni prosa NON sono in mappa → lette.
-    if let category = apparatus[page.pageIndex], !content.isEmpty {
-        return [.apparatus(category, content)]
+    if let category, !content.isEmpty {
+        // In una pagina mista si salta l'indice e si legge il resto.
+        guard category == .TOC_GENERAL, let index = indexLines(in: content, textBelow: inFront) else { return [.apparatus(category, content)] }
+        return flowItems(Array(content[..<index.lowerBound]), page, profile) + [.apparatus(.TOC_GENERAL, Array(content[index]))]
+            + flowItems(Array(content[index.upperBound...]), page, profile)
     }
+    return flowItems(content, page, profile)
+}
 
-    let summaries = content
+/// Gli elementi del testo di una pagina, dalle sue righe di contenuto (`pageItems`).
+private func flowItems(_ summaries: [LineSummary], _ page: PdfPageExtraction, _ profile: Profile) -> [GenItem] {
+    guard !summaries.isEmpty else { return [] }
 
     // Stima della colonna del corpo PER-PAGINA (i margini si alternano recto/verso):
     // bordi sx/dx delle righe alla taglia del corpo e abbastanza larghe. Sotto

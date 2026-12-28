@@ -15,7 +15,7 @@ import XCTest
 final class CureOfferTests: XCTestCase {
 
     private let system = "macOS 27.0.1"
-    private let build = "17"
+    private let build = "18"
 
     private func book(_ label: String?, origin: String? = nil, sha: String = String(repeating: "a", count: 64), kind: String? = nil,
                       read: String = "macOS 27.0.1", skipped: String? = nil) -> ArchivedDocument {
@@ -38,10 +38,10 @@ final class CureOfferTests: XCTestCase {
         }
     }
 
-    /// I livelli delle sedici build già uscite, letti dal commit di ognuna.
+    /// I livelli delle diciassette build già uscite, letti dal commit di ognuna.
     func test_livelloDelleBuildDelMacUscite() {
-        let expected = [66, 66, 66, 67, 67, 67, 70, 70, 70, 70, 70, 70, 70, 78, 79, 80]
-        XCTAssertEqual((1...16).map { CureOffer.cureLevel(ofMacBuild: $0) }, expected)
+        let expected = [66, 66, 66, 67, 67, 67, 70, 70, 70, 70, 70, 70, 70, 78, 79, 80, 81]
+        XCTAssertEqual((1...17).map { CureOffer.cureLevel(ofMacBuild: $0) }, expected)
         XCTAssertNil(CureOffer.cureLevel(ofMacBuild: 0))
     }
 
@@ -50,6 +50,7 @@ final class CureOfferTests: XCTestCase {
         XCTAssertEqual(reason(book("14")), .cure, "alla build 14 manca la cura 79")
         XCTAssertEqual(reason(book("15")), .cure, "alla build 15 manca la cura 80")
         XCTAssertEqual(reason(book("16")), .cure, "alla build 16 manca la cura 81")
+        XCTAssertEqual(reason(book("17")), .cure, "alla build 17 manca la cura 82")
         XCTAssertNil(reason(book(build)), "letto dalla build in uso")
         XCTAssertEqual(reason(book(nil)), .cure, "senza etichetta non si sa: si offre, come sull'iPad")
         // Una lettura coi modelli porta il livello delle cure, non la build del Mac.
@@ -89,8 +90,10 @@ final class CureOfferTests: XCTestCase {
             CureOffer.whatChanges(CureOffer.asOnTheIPad(book(label, origin: origin), macBuild: build), reason: .cure,
                                   currentAppBuild: CureOffer.currentBuildOnTheMac)
         }
-        let cure70 = try text(70), cure78 = try text(78), cure79 = try text(79), cure80 = try text(80), cure81 = try text(81)
-        XCTAssertTrue(says("16").contains(cure81))
+        let cure70 = try text(70), cure78 = try text(78), cure79 = try text(79), cure80 = try text(80), cure81 = try text(81), cure82 = try text(82)
+        XCTAssertTrue(says("17").contains(cure82))
+        XCTAssertFalse(says("17").contains(cure81), "la build 17 aveva già la 81")
+        XCTAssertTrue(says("16").contains(cure81) && says("16").contains(cure82))
         XCTAssertFalse(says("16").contains(cure80), "la build 16 aveva già la 80")
         XCTAssertTrue(says("15").contains(cure80))
         XCTAssertFalse(says("15").contains(cure79), "la build 15 aveva già la 79")
@@ -104,7 +107,7 @@ final class CureOfferTests: XCTestCase {
 
     /// Dalla build 16 anche il Mac estrae le figure come immagine: l'offerta dice le stesse parole dell'iPad, e solo le cure che mancano.
     func test_cosaCambia_leParoleDelMac() throws {
-        for (label, level) in [("2", 66), ("4", 67), ("15", 79), ("16", 80), (build, 81)] {
+        for (label, level) in [("2", 66), ("4", 67), ("15", 79), ("16", 80), ("17", 81), (build, 82)] {
             let text = CureOffer.whatChanges(CureOffer.asOnTheIPad(book(label), macBuild: build), reason: .cure,
                                              currentAppBuild: CureOffer.currentBuildOnTheMac)
             XCTAssertEqual(text.contains("estratte come immagine"), level < 67, label)

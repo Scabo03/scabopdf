@@ -237,7 +237,9 @@ public enum ProcessingChain {
     /// 81: le bibliografie si leggono voce per voce, e il disegno della pagina dice le scritte chiare che si vedono, la seconda colonna e il testo barrato
     /// (giri 7 e 3 dello stesso banco, 2026-12-28; il giro 6, le celle delle tabelle, si fa all'apertura e non vuole riletture). Stessa regola della 78,
     /// per tutto.
-    public static let cureLevel = 81
+    /// 82: le pagine di contenuto che si saltavano perché scambiate per pagine dell'editore o per indici, le righe del libro che sparivano perché uguali su
+    /// poche pagine alla stessa altezza, e il testo aggiunto fra i suoi avvisi (decisione 58; giro «arretrati», 2026-12-28). Stessa regola della 78, per tutto.
+    public static let cureLevel = 82
 
     /// Il livello delle cure da cui i riquadri delle risorse visive di una lettura stanno sulla pagina COME SI MOSTRA (la resa
     /// corretta del modulo dell'impaginazione, cura 67). Una lettura preparata prima ha i riquadri nello spazio della resa di prima,
@@ -265,8 +267,9 @@ public enum ProcessingChain {
     /// sfondo scuro (giro «build 7 del Mac e 70 dell'iPad», 2026-12-09), con la stessa regola (stessa catena: la lettura nuova del
     /// Mac la contiene). 78: le note che non si leggevano mai (2026-12-23), con la stessa regola. 79: le note nel posto sbagliato
     /// (2026-12-23), con la stessa regola. 80: risorse visive, note e titoli alla taglia del testo (2026-12-28), con la stessa regola.
-    /// 81: bibliografie voce per voce e disegno della pagina (2026-12-28), con la stessa regola.
-    public static let curesFromTheMacOnly: Set<Int> = [56, 57, 58, 64, 66, 67, 70, 78, 79, 80, 81]
+    /// 81: bibliografie voce per voce e disegno della pagina (2026-12-28), con la stessa regola. 82: pagine e righe che si perdevano, e testo aggiunto
+    /// (2026-12-28), con la stessa regola.
+    public static let curesFromTheMacOnly: Set<Int> = Set([56, 57, 58, 64, 66, 67, 70]).union(78...82)
 
     /// Le cure che cambiano anche la lettura dei TESTI NORMATIVI (AKN): solo queste si offrono a un testo normativo già
     /// importato (decisione 1 del maintainer, 2026-10-17). La catena AKN non passa dall'estrazione dei PDF; la tocca solo
@@ -347,6 +350,9 @@ public enum ProcessingChain {
         }
         if isCancelled() { return .cancelled }
 
+        // Nei documenti con le modifiche in vista si riconosce anche il testo aggiunto (decisione 58, ScaboCore `RevisedText.swift`). Negli altri non cambia niente.
+        extraction = markingAddedText(extraction)
+
         // Le risorse SICURE escono dal flusso (decisione 56, ScaboCore `VisualResourceIsolation.swift`): le loro righe si segnano qui, prima
         // della classificazione, che le salta; il loro testo sta dentro l'elemento della risorsa. Senza candidati non cambia niente.
         let isolation = options.isolateSureResources && !visualCandidates.isEmpty
@@ -391,7 +397,7 @@ public enum ProcessingChain {
         // Cure mirate (LAYER2 § 0-ter): le regole dell'impronta del file (vuote per ogni documento non registrato). Le regole
         // di frase (abbreviazioni delle citazioni, date spezzate) valgono durante l'aggancio delle note e l'impaginazione.
         let targeted = TargetedCures.rules(forFingerprint: extraction.sourceSha256)
-        let document = speakingStruckText(TargetedSentenceRules.with(targeted) { bindAndPlaceNotes(rawDocument, extraction).document })
+        let document = speakingRevisions(TargetedSentenceRules.with(targeted) { bindAndPlaceNotes(rawDocument, extraction).document })
         // Il documento ha note? (decide se Dottrina Inline è disponibile, § 10.3.)
         let hasNotes = rawDocument.structure.contains {
             $0.type == .NOTE || $0.type == .EDITORIAL_NOTE

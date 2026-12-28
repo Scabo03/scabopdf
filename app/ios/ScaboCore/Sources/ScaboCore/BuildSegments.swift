@@ -283,10 +283,10 @@ public func buildBaseSegments(_ doc: ScabopdfDocument) -> [ContentSegment] {
             pushReversed(expand(node))
         }
     }
-    // I segni del testo barrato diventano le parole che si sentono (StruckText.swift).
-    for i in out.indices where carriesStruckText(out[i].text) || carriesStruckText(out[i].memoryRefresh) {
-        out[i].text = spokenStruckText(out[i].text)
-        out[i].memoryRefresh = spokenStruckText(out[i].memoryRefresh)
+    // I segni del testo barrato e di quello aggiunto diventano le parole che si sentono (RevisedText.swift).
+    for i in out.indices where carriesRevisions(out[i].text) || carriesRevisions(out[i].memoryRefresh) {
+        out[i].text = spokenRevisions(out[i].text)
+        out[i].memoryRefresh = spokenRevisions(out[i].memoryRefresh)
     }
     // Le voci di bibliografia a cavallo di due pagine tornano intere (BibliographyEntries.swift).
     out = mergedReferences(out)

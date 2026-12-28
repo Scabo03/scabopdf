@@ -82,8 +82,8 @@ public enum TextFingerprint {
     public static func normalize(_ text: String) -> String {
         var out = ""
         out.reserveCapacity(text.utf8.count)
-        // Gli avvisi del barrato (StruckText.swift) non sono parole del libro: un segnalibro messo prima che ci fossero ritrova il suo posto.
-        for ch in withoutStruckNotices(text) where ch.isLetter || ch.isNumber {
+        // Gli avvisi del testo barrato e aggiunto (RevisedText.swift) non sono parole del libro: un segnalibro messo prima che ci fossero ritrova il suo posto.
+        for ch in withoutRevisionNotices(text) where ch.isLetter || ch.isNumber {
             out.append(contentsOf: String(ch).lowercased())
         }
         return out
@@ -95,7 +95,7 @@ public enum TextFingerprint {
     public static func normalizeWithWordMap(_ text: String) -> (chars: [Character], wordIndex: [Int]) {
         var chars: [Character] = []
         var words: [Int] = []
-        let notices = struckNoticeRanges(text)
+        let notices = revisionNoticeRanges(text)
         for (w, range) in WordTokenizer.wordRanges(text).enumerated() {
             if notices.contains(where: { $0.overlaps(range) }) { continue }
             for ch in text[range] where ch.isLetter || ch.isNumber {
@@ -637,9 +637,9 @@ public final class ContentAnchorIndex {
     /// sottolineatura cominciava e finiva si rimettono qui, quante erano e solo se ci sono ancora.
     public func resolveSpans(_ quote: QuoteAnchor) -> [QuoteResolution]? {
         guard var spans = locateSpans(quote), let first = spans.first, let last = spans.last else { return nil }
-        // Gli avvisi del barrato contano come segni: non hanno impronta, e una sottolineatura che li comprendeva li riprende.
+        // Gli avvisi del testo barrato e aggiunto contano come segni: non hanno impronta, e una sottolineatura che li comprendeva li riprende.
         func quiet(_ i: Int) -> [Bool] {
-            let t = segments[i].text, notices = struckNoticeRanges(t)
+            let t = segments[i].text, notices = revisionNoticeRanges(t)
             return WordTokenizer.wordRanges(t).map { r in Self.isLetterless(String(t[r])) || notices.contains { $0.overlaps(r) } }
         }
         if let n = quote.signsBefore, n > 0 {

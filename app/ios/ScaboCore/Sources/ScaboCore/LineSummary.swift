@@ -103,7 +103,7 @@ public func summarizeLine(_ line: PdfTextLine) -> LineSummary {
     var colorCounts: [String: Int] = [:]
     var colorOrder: [String] = []
 
-    text = lineTextMarkingStruck(line.spans)
+    text = lineTextMarkingRevisions(line.spans)
     for span in line.spans {
         let n = span.text.utf16.count
         if span.fontSize > 0 {

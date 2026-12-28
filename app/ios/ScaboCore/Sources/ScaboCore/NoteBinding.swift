@@ -1390,9 +1390,9 @@ func joinedLineStarts(_ lines: [LineSummary]) -> [Int] {
 /// lo span a cavallo del taglio comincia prima del testo (inizio negativo).
 func spanCharStarts(_ line: LineSummary) -> [Int?] {
     var startsInConcat: [Int] = []
-    // I segni del barrato (StruckText.swift) stanno nel testo della riga: contano, se no il richiamo dopo un tratto barrato cade due caratteri prima.
-    for k in line.spans.indices { startsInConcat.append(lineTextMarkingStruck(Array(line.spans[...k])).droppingLastMark(line.spans[k]).count - line.spans[k].text.count) }
-    let concat = lineTextMarkingStruck(line.spans)
+    // I segni del testo barrato e aggiunto (RevisedText.swift) stanno nel testo della riga: contano, se no il richiamo dopo un tratto cade due caratteri prima.
+    for k in line.spans.indices { startsInConcat.append(lineTextMarkingRevisions(Array(line.spans[...k])).droppingLastMark(line.spans[k]).count - line.spans[k].text.count) }
+    let concat = lineTextMarkingRevisions(line.spans)
     let leading = concat.prefix { $0.isWhitespace }.count
     let whole = jsTrim(concat)
     if whole.count > line.text.count, !line.text.isEmpty, whole.hasSuffix(line.text) {
@@ -1545,6 +1545,9 @@ func splitBodyWithShortNotes(
         if let note = footnoteNodeById[s.fid] { pieces.append(note) }
     }
     emitPiece(chars.count)
+    // Un tratto barrato o aggiunto a cavallo di due pezzi ha i suoi segni in tutti e due (RevisedText.swift).
+    let bodies = pieces.indices.filter { pieces[$0].type == .BODY }
+    for (i, balanced) in zip(bodies, balancingMarks(bodies.map { pieces[$0].text ?? "" })) { pieces[i].text = balanced }
     // Se per qualunque ragione non si è prodotto nulla, conserva il nodo originale.
     return pieces.isEmpty ? [node] : pieces
 }

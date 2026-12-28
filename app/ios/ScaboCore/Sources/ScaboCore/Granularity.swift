@@ -185,7 +185,7 @@ func endsWithLetterHyphenG(_ s: String) -> Bool {
 /// (trattino) o a metà periodo (lettera/virgola, non punteggiatura forte), ed è prosa
 /// in corso (non maiuscola-schema, non troppo corta). Guardia anti-fusione.
 func bodyRunOpens(_ text: String) -> Bool {
-    let s = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let s = withoutClosingNotice(text.trimmingCharacters(in: .whitespacesAndNewlines))
     guard s.count >= CROSS_PAGE_MIN_OPEN_LEN else { return false }
     if capsRatioCortina(s) >= CROSS_PAGE_MAX_OPEN_CAPS { return false }
     if endsWithLetterHyphenG(s) { return true }
@@ -205,7 +205,7 @@ private let NEVER_LAST_WORDS: Set<String> = Set("""
 /// Vero se il testo si ferma a metà di un'espressione: a una virgola, a una parola spezzata, a un apostrofo, a una parola che non chiude mai una
 /// frase. Un titoletto o una voce senza punto no.
 func stopsMidPhrase(_ text: String) -> Bool {
-    let s = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let s = withoutClosingNotice(text.trimmingCharacters(in: .whitespacesAndNewlines))
     guard let last = s.last else { return false }
     if last == "," || last == "'" || last == "’" || endsWithLetterHyphenG(s) { return true }
     let word = s.split(whereSeparator: { !$0.isLetter }).last.map { $0.lowercased() } ?? ""
@@ -218,7 +218,7 @@ private let CROSS_PAGE_LIST_MARKER = try! NSRegularExpression(
 /// Vero se la metà seguente è una CONTINUAZIONE: inizia in minuscolo (le frasi/
 /// paragrafi/versi nuovi iniziano in maiuscolo) e NON con un marcatore d'elenco.
 func bodyContinues(_ text: String) -> Bool {
-    let s = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let s = withoutOpeningNotice(text.trimmingCharacters(in: .whitespacesAndNewlines))
     if CROSS_PAGE_LIST_MARKER.firstMatch(in: s, range: NSRange(s.startIndex..<s.endIndex, in: s)) != nil {
         return false
     }
@@ -716,8 +716,8 @@ public func granularizeBody(
     let withLetteratura = reclassifyBibliographyEntries(out)
     // Trattenimento della bibliografia di sezione fino a fine sezione — abilitato solo per la
     // famiglia Giappichelli/Photoshop (v16), no-op altrove. Permutazione pura (rete A).
-    // I tratti barrati che sono una frase intera stanno in un blocco loro (StruckText.swift, decisione 57); senza barrato non cambia niente.
-    return separatingStruckText(holdSectionBibliography ? holdGiappichelliSectionBibliography(withLetteratura) : withLetteratura)
+    // I tratti barrati o aggiunti che sono una frase intera stanno in un blocco loro (RevisedText.swift, decisioni 57 e 58); senza, non cambia niente.
+    return separatingRevisions(holdSectionBibliography ? holdGiappichelliSectionBibliography(withLetteratura) : withLetteratura)
 }
 
 /// Ruoli che aprono una sezione/capitolo (confine strutturale): i quattro livelli di heading
@@ -792,6 +792,10 @@ private func granularizeRun(
         if joined.isEmpty {
             partStarts.append((0, page))
             joined = t
+        } else if let halves = joiningRevisedHalves(joined, t) {
+            // Le due metà di un tratto barrato o aggiunto a cavallo di pagina: un avviso solo prima e uno solo dopo.
+            joined = halves.text
+            partStarts.append((halves.offset, page))
         } else if endsWithLetterHyphenG(joined), let first = t.first, first.isLowercase {
             joined = String(joined.dropLast())
             partStarts.append((joined.count, page))   // la coda de-sillabata apre la metà nuova
@@ -869,13 +873,14 @@ public func sentenceBoundaryOffsets(_ text: String) -> [Int] {
     while i < count {
         let ch = chars[i]
         if ch == "." || ch == "!" || ch == "?" {
+            // I segni di un tratto barrato o aggiunto (RevisedText.swift) non sono testo: quello che chiude sta con la frase, quello che apre con la dopo.
             var afterClosings = i + 1
-            while afterClosings < count, CLOSING_CHARS.contains(chars[afterClosings]) {
+            while afterClosings < count, CLOSING_CHARS.contains(chars[afterClosings]) || isRevisionMark(chars[afterClosings], closing: true) {
                 afterClosings += 1
             }
             if afterClosings < count, chars[afterClosings].isWhitespace {
                 var nextStart = afterClosings
-                while nextStart < count, chars[nextStart].isWhitespace { nextStart += 1 }
+                while nextStart < count, chars[nextStart].isWhitespace || isRevisionMark(chars[nextStart], closing: false) { nextStart += 1 }
                 if nextStart < count, startsSentence(chars, nextStart, after: i) {
                     let isBoundary = (ch == ".")
                         ? !isAbbreviationBefore(chars, periodIndex: i) && !targetedSplitDateAt(chars, i, nextStart)
