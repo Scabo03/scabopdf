@@ -58,8 +58,9 @@ for g in "${GENS[@]}"; do
   RT="${g%%:*}"; GEN="${g##*:}"; C="$OUT/catture_$GEN"; mkdir -p "$C/studio"
   UDID="$(xcrun simctl list devices -j | "$PY" -c "import json,sys; d=json.load(sys.stdin)['devices'].get('com.apple.CoreSimulator.SimRuntime.iOS-${RT//./-}',[]); print(next((x['udid'] for x in d if x['name']=='iPad Pro 11-inch (M5)'),''))")"
   [ -n "$UDID" ] || { say "[1] simulatore iOS $RT assente"; chiudi_passo "cattura $GEN" 2; continue; }
-  "$PY" -c "import json; json.dump({'corpusDir': '$SM/corpus', 'outDir': '$C', 'pdfs': json.load(open('$OUT/lista.json'))}, open('/tmp/scabo_extraction_request.json', 'w'))"
-  cp /tmp/scabo_extraction_request.json /tmp/scabo_regions_request.json
+  "$PY" -c "import json; json.dump({'corpusDir': '$SM/corpus', 'outDir': '$C', 'pdfs': json.load(open('$OUT/lista.json'))}, open('$OUT/richiesta_$GEN.json', 'w'))"
+  # Una richiesta per cattura, che la prova riceve per nome: così nessun'altra corsa la può leggere né riscrivere.
+  export TEST_RUNNER_SCABO_EXTRACTION_REQUEST="$OUT/richiesta_$GEN.json" TEST_RUNNER_SCABO_REGIONS_REQUEST="$OUT/richiesta_$GEN.json"
   xcrun simctl shutdown "$UDID" >/dev/null 2>&1
   SEGNO="$OUT/.inizio_cattura_$GEN"; : > "$SEGNO"; /bin/sleep 1
   esegui_passo "cattura $GEN" xcodebuild test -project "$REPO_ROOT/app/ios/ScaboPDF.xcodeproj" -scheme ScaboApp -destination "platform=iOS Simulator,id=$UDID" \
@@ -73,7 +74,7 @@ for g in "${GENS[@]}"; do
   # Spento il proprio simulatore, se ne tolgono le cartelle di lavoro degli sfondi, che crescono a ogni avvio (vedi lo script).
   bash "$SCRIPT_DIR/pulisci_sfondi_simulatore.sh" "$UDID" >> "$OUT/sfondi_simulatore.txt" 2>&1
 done
-rm -f /tmp/scabo_extraction_request.json /tmp/scabo_regions_request.json
+unset TEST_RUNNER_SCABO_EXTRACTION_REQUEST TEST_RUNNER_SCABO_REGIONS_REQUEST
 
 # ── 2. catena dell'iPad contro il codice di questo repo ──────────────────────────────────────────────────────────────
 CAT="$OUT/catena/.build/release/catena-ipad"

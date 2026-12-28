@@ -219,18 +219,22 @@ final class RealPdfBenchTests: XCTestCase {
         return LineDump(pageCount: extraction.pageCount, pages: pages)
     }
 
+    /// La richiesta di una cattura. Il file lo dà la rete che la lancia, uno per cattura (`TEST_RUNNER_<variable>=<file>`), e un percorso fisso non c'è:
+    /// fino al 28 dicembre 2026 era uno solo per tutti, e una suite dell'app lanciata mentre una rete catturava faceva anche lei la cattura, e ne
+    /// riscriveva le uscite.
+    private func captureRequest(_ variable: String) throws -> DumpRequest {
+        guard let path = ProcessInfo.processInfo.environment[variable] else { throw XCTSkip("nessuna richiesta di cattura (\(variable))") }
+        let data = try XCTUnwrap(FileManager.default.contents(atPath: path), "la richiesta c'è, e il suo file no: \(path)")
+        return try JSONDecoder().decode(DumpRequest.self, from: data)
+    }
+
     /// Dump dell'ESTRAZIONE PIENA (`PdfExtraction` Codable, non il vettore-segnale
     /// ridotto di `lineDump`): serve all'officina ultrafocus, che impacchetta la
     /// busta della porta d'import di sviluppo con la STESSA estrazione che l'app
     /// ha prodotto (l'aggancio note della catena a valle la richiede). Additivo,
     /// stesso meccanismo a file-richiesta; `XCTSkip` senza richiesta.
     func test_extractionDump_fromRequest() throws {
-        let reqPath = ProcessInfo.processInfo.environment["SCABO_EXTRACTION_REQUEST"]
-            ?? "/tmp/scabo_extraction_request.json"
-        guard let data = FileManager.default.contents(atPath: reqPath),
-              let req = try? JSONDecoder().decode(DumpRequest.self, from: data) else {
-            throw XCTSkip("nessuna richiesta di dump estrazione in \(reqPath).")
-        }
+        let req = try captureRequest("SCABO_EXTRACTION_REQUEST")
         try? FileManager.default.createDirectory(
             atPath: req.outDir, withIntermediateDirectories: true)
         let extractor = PdfKitExtractor()
@@ -267,12 +271,7 @@ final class RealPdfBenchTests: XCTestCase {
     /// Il rendering del lettore di sistema cambia fra generazioni: le regioni si catturano nel simulatore di ciascuna.
     /// Stesso meccanismo a file-richiesta; `XCTSkip` senza richiesta.
     func test_visualRegionsDump_fromRequest() throws {
-        let reqPath = ProcessInfo.processInfo.environment["SCABO_REGIONS_REQUEST"]
-            ?? "/tmp/scabo_regions_request.json"
-        guard let data = FileManager.default.contents(atPath: reqPath),
-              let req = try? JSONDecoder().decode(DumpRequest.self, from: data) else {
-            throw XCTSkip("nessuna richiesta di regioni in \(reqPath).")
-        }
+        let req = try captureRequest("SCABO_REGIONS_REQUEST")
         try? FileManager.default.createDirectory(atPath: req.outDir, withIntermediateDirectories: true)
         let enc = JSONEncoder()
         enc.outputFormatting = [.sortedKeys]

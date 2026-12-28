@@ -137,10 +137,13 @@ if [ "$CAPTURE" = 1 ]; then
   for g in "${GENS[@]}"; do
     RT="${g%%:*}"; GEN="${g##*:}"
     OUT="$LAB/estrazioni/${TAG}_$GEN"; mkdir -p "$OUT/originals" "$OUT/originals_new" "$OUT/originals_maint"
-    SCABO_REQ_CORPUS="$CORPUS" SCABO_REQ_OUT="$OUT" SCABO_REQ_LISTA="$LISTA" "$PY" -c "import json, os; e = os.environ; print(json.dumps({'corpusDir': e['SCABO_REQ_CORPUS'], 'outDir': e['SCABO_REQ_OUT'], 'pdfs': json.load(open(e['SCABO_REQ_LISTA']))}))" > /tmp/scabo_extraction_request.json
+    # Una richiesta per cattura, che la prova riceve per nome: così nessun'altra corsa la può leggere né riscrivere.
+    RICHIESTA="$LAB/logs/${TAG}_richiesta_$GEN.json"
+    SCABO_REQ_CORPUS="$CORPUS" SCABO_REQ_OUT="$OUT" SCABO_REQ_LISTA="$LISTA" "$PY" -c "import json, os; e = os.environ; print(json.dumps({'corpusDir': e['SCABO_REQ_CORPUS'], 'outDir': e['SCABO_REQ_OUT'], 'pdfs': json.load(open(e['SCABO_REQ_LISTA']))}))" > "$RICHIESTA"
+    export TEST_RUNNER_SCABO_EXTRACTION_REQUEST="$RICHIESTA"
     ONLY=(-only-testing:ScaboAppTests/RealPdfBenchTests/test_extractionDump_fromRequest)
     if [ "$RV" = 1 ]; then
-      cp /tmp/scabo_extraction_request.json /tmp/scabo_regions_request.json
+      export TEST_RUNNER_SCABO_REGIONS_REQUEST="$RICHIESTA"
       ONLY+=(-only-testing:ScaboAppTests/RealPdfBenchTests/test_visualRegionsDump_fromRequest)
     fi
     shutdown_sim "$RT"
@@ -160,7 +163,7 @@ if [ "$CAPTURE" = 1 ]; then
     shutdown_sim "$RT"
     rm -f "$SEGNO"
   done
-  rm -f /tmp/scabo_extraction_request.json /tmp/scabo_regions_request.json
+  unset TEST_RUNNER_SCABO_EXTRACTION_REQUEST TEST_RUNNER_SCABO_REGIONS_REQUEST
 else
   for g in "${GENS[@]}"; do
     GEN="${g##*:}"; n=$(find -L "$LAB/estrazioni/${TAG}_$GEN" -name '*.extraction.json' 2>/dev/null | wc -l | tr -d ' ')
