@@ -1,26 +1,25 @@
-Sedicesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, ma la libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Diciassettesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, ma la libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo in questa versione
-- Le tabelle, i grafici e le figure. Quando l'app li riconosce con sicurezza, nel testo li incontri una volta sola, con la didascalia e la pagina. I numeri e le scritte che contengono non si mescolano più al resto. Per leggerli scegli «Leggi la tabella», oppure «Leggi le scritte» per grafici e figure: è fra le azioni dell'elemento e nel menu «Lettura». Si apre un foglio che li dice riga per riga. Dove l'app non è sicura, tutto resta com'era.
-- «Estrai come immagine» anche sul Mac, negli stessi posti.
-- Le note. In molti documenti di lavoro e articoli le note sono stampate grandi quasi come il testo, e si leggevano in mezzo alle frasi. Ora si leggono come note.
-- I titoli. Quelli numerati, stampati grandi come il testo, ora sono titoli, e li trovi col rotore.
-- La lingua. L'app capisce meglio in che lingua è scritto un libro.
+- Le tabelle. «Leggi la tabella» ora apre la tabella divisa in celle: con VoiceOver ti muovi fra righe e colonne, e senti il nome della colonna. In testa al foglio l'app dice quanto fidarsi: se scrive «Attenzione», un valore può stare sotto il nome sbagliato. Con «Riga per riga» torni alla tabella com'è stampata. Se la divisione in celle non riesce, l'app te lo dice.
+- La bibliografia. Ogni voce è un elemento suo. Sulla prima senti quante sono, e su ognuna c'è l'azione «Salta la bibliografia», anche nel menu «Lettura».
+- Il testo barrato. In certi documenti di legge le parole tolte sono stampate con una riga sopra. Ora le senti fra «inizio testo barrato» e «fine testo barrato».
+- Le scritte bianche su un fondo colorato, che spesso sono titoli, ora si leggono: prima andavano perse.
 
 I libri che hai già
-Quando la lettura può cambiare, la riga del libro nella finestra principale dice «lettura migliore disponibile». Dal menu del libro (clic destro, o VO-Maiuscole-M) scegli «Lettura migliore disponibile…» e poi «Prepara». La lettura nuova la usi solo se accetti, e puoi tornare a quella di prima. Per le scansioni resta «Prepara una lettura migliore…».
+Le tabelle cella per cella ci sono subito, senza fare niente. Per il resto, quando la lettura può cambiare, la riga del libro nella finestra principale dice «lettura migliore disponibile». Dal menu del libro (clic destro, o VO-Maiuscole-M) scegli «Lettura migliore disponibile…» e poi «Prepara». La lettura nuova la usi solo se accetti, e puoi tornare a quella di prima. Per le scansioni resta «Prepara una lettura migliore…».
 
 Che cosa provare
-1. Un articolo o una relazione con tabelle e grafici. Fermati su una tabella e scegli «Leggi la tabella». È annunciata nel punto giusto? Manca qualcosa? Dopo aver chiuso il foglio sei tornato dov'eri?
-2. Un documento pieno di note. Se una nota si legge ancora in mezzo a una frase, dicci a che pagina.
-3. I titoli, col rotore: ne manca uno, o ce n'è uno che non è un titolo?
+1. Una tabella con molti numeri. Muoviti fra le celle: le intestazioni sono quelle giuste? Se un valore è nel posto sbagliato, l'app ti aveva avvisato? Dicci il documento e la pagina.
+2. Un articolo con la bibliografia in fondo. Le voci sono divise bene? «Salta la bibliografia» ti porta subito dopo?
+3. Un testo di legge con le modifiche in vista. Il barrato è annunciato dove deve? Gli avvisi sono troppi?
 4. Se un tuo libro dice «lettura migliore disponibile», preparala e dicci com'è andata.
 
 Limiti che conosciamo
-- Le tabelle si leggono riga per riga, non ancora cella per cella. Nelle scansioni si annunciano, ma il loro testo resta in mezzo al resto.
+- Il testo aggiunto, che di solito è a colori, non si annuncia ancora: solo quello tolto.
+- Le tabelle che nel file sono una fotografia non hanno celle: puoi estrarle come immagine. Nelle scansioni le tabelle si annunciano, ma il loro testo resta in mezzo al resto.
 - Nei libri ogni paragrafo si vede su una riga sola: se è lungo, la fine è tagliata, e col tema «Testo grande, contrasto massimo» si taglia prima. Andrà a capo con un prossimo aggiornamento. Intanto allarga la finestra o scegli un altro tema; VoiceOver legge sempre tutto.
 - Non ci sono ancora la ricerca, i segnalibri, la Consultazione Rapida e la Dottrina Inline.
-- Nelle scansioni qualche titolo, richiamo o tabella può non essere riconosciuto, e qualche nota si legge in mezzo al testo.
 
 Come scriverci
 Da TestFlight, con «Invia feedback». Bastano poche parole: che cosa stavi facendo, che cosa ti aspettavi e che cosa è successo. Se ti chiediamo la diagnostica: nelle Impostazioni, in fondo, accendi «Mostra la diagnostica nel menu Finestra»; poi nel menu Finestra scegli «Diagnostica…», accendi «Tieni il diario» e alla fine premi «Esporta il diario…». Annota solo codici e numeri, mai il testo dei libri.
