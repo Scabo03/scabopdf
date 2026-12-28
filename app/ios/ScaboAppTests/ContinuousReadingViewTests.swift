@@ -334,6 +334,40 @@ final class ContinuousReadingViewTests: XCTestCase {
         }
     }
 
+    /// Alle ultime righe, in verticale, il passo aspetta di tornare in cima anche se intanto si cambia la dimensione del testo; e lasciando l'app
+    /// senza scorrere è lui il punto da ricordare, non l'elemento in cima, che sta prima (28 dicembre 2026).
+    func test_atTheLastLines_theTextSizeAndLeavingTheApp_keepThePlace() throws {
+        let (view, collection, _) = try scrolledView()
+        var reached: [Int] = []
+        view.onReadingPointReached = { index, _ in reached.append(index) }
+        view.frame.size = CGSize(width: 734, height: 305)
+        view.layoutIfNeeded()
+        collection.delegate?.scrollViewWillBeginDragging?(collection)
+        collection.contentOffset.y = collection.contentSize.height + collection.adjustedContentInset.bottom - collection.bounds.height
+        view.layoutIfNeeded()
+        collection.delegate?.scrollViewDidEndDecelerating?(collection)
+        let start = try place(collection)
+        view.frame.size = CGSize(width: 393, height: 852)
+        view.layoutIfNeeded()
+        XCTAssertLessThan(try place(collection).index, start.index, "in verticale si vede anche ciò che sta prima")
+        view.settleReadingPoint()
+        XCTAssertEqual(reached.last, start.index, "lasciata l'app")
+        XCTAssertEqual(view.elementToReturnTo, start.index)
+        view.changeTextSize(by: 1)
+        view.changeTextSize(by: -1)
+        XCTAssertEqual(view.elementToReturnTo, start.index, "cambiata la dimensione del testo")
+        view.frame.size = CGSize(width: 734, height: 305)
+        view.layoutIfNeeded()
+        let now = try place(collection)
+        XCTAssertEqual(now.index, start.index)
+        XCTAssertEqual(now.passed, start.passed, accuracy: 0.02)
+        // Da una scorsa in poi il punto è di nuovo ciò che si vede.
+        view.frame.size = CGSize(width: 393, height: 852)
+        view.layoutIfNeeded()
+        collection.delegate?.scrollViewWillBeginDragging?(collection)
+        XCTAssertEqual(view.elementToReturnTo, try place(collection).index)
+    }
+
     /// Con VoiceOver scorrere a schermate dalla tastiera muove ciò che si vede, non il cursore: il punto resta lui, e girando lo schermo subito
     /// dopo è il suo elemento a tornare in cima. Senza VoiceOver il punto è ciò che si vede.
     func test_keyboardScroll_leavesThePlaceToTheCursor_withVoiceOver() throws {

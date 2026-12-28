@@ -294,6 +294,58 @@ final class FocusRestoreTests: XCTestCase {
         XCTAssertEqual(reader.saved(), [20])
     }
 
+    // MARK: - L'inizio del libro è un punto, quando ci è tornata la persona (28 dicembre 2026)
+
+    /// Chi torna all'inizio toccando la cima dello schermo, e poi accende VoiceOver, riparte dall'inizio; prima ripartiva dal vecchio punto. Il
+    /// sistema, a quel tocco, chiede prima se si può. Senza la domanda può essere VoiceOver che si accende, e il punto resta quello di prima.
+    func test_theTapAtTheTop_thenVoiceOver_startsFromTheBeginning() {
+        for isATap in [true, false] {
+            let reader = sightedReader(initial: 30)
+            reader.scroll(into: 12)
+            if isATap { XCTAssertEqual(reader.collection.delegate?.scrollViewShouldScrollToTop?(reader.collection), true) }
+            reader.collection.contentOffset = .zero
+            reader.text.layoutIfNeeded()
+            reader.collection.delegate?.scrollViewDidScrollToTop?(reader.collection)
+            XCTAssertEqual(reader.saved().last, 0)
+            assumeVoiceOverIsOn()
+            NotificationCenter.default.post(name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
+            spinMainLoop()
+            reader.text.layoutIfNeeded()
+            XCTAssertEqual(reader.text.topVisibleElementIndexForTesting, isATap ? 0 : 12, "col tocco: \(isATap)")
+            VoiceOver.assumedByTests = nil
+        }
+    }
+
+    /// Con VoiceOver, un'interruzione arrivata sul primo elemento del libro lascia lì: ci si arriva un passo indietro alla volta, o con un
+    /// comando. Prima riportava al punto dell'interruzione di prima. Ma se il cursore cade all'inizio da lontano, senza un comando, può essere
+    /// VoiceOver che ci torna da sé: vale ancora il punto di prima.
+    func test_interruption_onTheFirstElement_staysThere_withVoiceOver() {
+        assumeVoiceOverIsOn()
+        let reader = sightedReader(initial: 30), text = reader.text
+        func land(on index: Int) { text.cellDidBecomeFocused(index: index, segment: text.currentSegments[index]) }
+        func leaveAndReturn() -> Int? {
+            NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+            spinMainLoop()
+            NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+            spinMainLoop()
+            text.layoutIfNeeded()
+            if reader.vc.isProtectingReadingPositionForTesting, let here = text.currentReadingElementIndex { land(on: here) }
+            RunLoop.main.run(until: Date().addingTimeInterval(1.6))     // finisce la protezione del punto
+            return text.currentReadingElementIndex
+        }
+        let ways: [(name: String, act: () -> Void, expected: Int)] = [
+            ("un passo indietro alla volta", { [2, 1, 0, 0].forEach(land) }, 0),
+            ("un comando", { text.goToElement(atIndex: 0, focus: true); land(on: 0) }, 0),
+            ("il cursore che cade all'inizio da sé", { land(on: 0) }, 20),
+        ]
+        for way in ways {
+            land(on: 20)
+            XCTAssertEqual(leaveAndReturn(), 20, "prima, da lontano")
+            way.act()
+            XCTAssertEqual(leaveAndReturn(), way.expected, way.name)
+        }
+    }
+
     // MARK: - Bug aperto: spegnere/riaccendere VoiceOver a metà lettura non torna a inizio file
 
     func test_voiceOverReactivation_protectsPosition_notPersistZero_andRestoresScroll() {

@@ -112,8 +112,9 @@ final class ContinuousReadingViewController: UIViewController {
     /// È chiamata DOPO la logica interna della metà (persistenza § 2.5/§ 11.9, ancora, indicatore),
     /// così comporre il lettore dentro lo split non disattiva più il tracciamento della metà — il
     /// vecchio cablaggio sovrascriveva `readingView.onReadingPositionChanged` e la posizione di
-    /// ciascuna metà non veniva più salvata. `nil` a schermo intero → nessun effetto (rete B).
-    var onEmbeddedReadingPositionChanged: ((Int) -> Void)?
+    /// ciascuna metà non veniva più salvata. `nil` a schermo intero → nessun effetto (rete B). `byThePerson`: come in
+    /// `ContinuousReadingView.onReadingPointReached`.
+    var onEmbeddedReadingPositionChanged: ((_ index: Int, _ byThePerson: Bool) -> Void)?
 
     /// Id del documento (per la persistenza della posizione di lettura). Vuoto se non pertinente
     /// (es. test che istanziano il lettore senza libreria).
@@ -339,20 +340,26 @@ final class ContinuousReadingViewController: UIViewController {
             // La posizione si PERSISTE solo in Lettura Continua (l'indice di Dottrina Inline è di
             // un altro flusso e non deve corrompere il punto di lettura salvato, § 2.5).
             if self.currentLayout == .continuous {
+                let previous = self.continuousPosition
                 self.continuousPosition = index
                 self.onPositionChanged?(index)
-                // Ancora reale immune al reset: aggiornata solo per indici > 0 (uno 0 sarebbe il
-                // reset di VoiceOver, mai una navigazione reale all'inizio via fuoco).
-                if index > 0 { self.stickyReadingPosition = index }
+                // Ancora reale immune al reset: lo zero può essere VoiceOver che torna all'inizio da sé. È della persona quando ci arriva dal
+                // secondo elemento, un passo indietro (28 dicembre 2026), o con un comando (`onJumpToTheBeginning`): prima non contava mai, e
+                // un'interruzione arrivata sul primo elemento riportava al punto di quella prima.
+                if index > 0 || previous == 1 { self.stickyReadingPosition = index }
             }
             self.updatePageIndicator()
             // Split embedded (§ 11): notifica il padre PER SINCRONIZZARE la metà che segue, DOPO che
             // questa metà ha aggiornato la propria posizione/ancora/persistenza. Comporre il lettore
             // dentro lo split non disattiva più il tracciamento della metà (§ 11.9: la posizione di
             // ciascun documento è persistente). `nil` a schermo intero → nessun effetto.
-            self.onEmbeddedReadingPositionChanged?(index)
+            self.onEmbeddedReadingPositionChanged?(index, false)
             // La guida (decisione 47) conta i passi nel testo; quando la guida non è in corso nessuno ascolta.
             NotificationCenter.default.post(name: GuideAppEvents.readerFocusMoved, object: self, userInfo: ["indice": index])
+        }
+        readingView.onJumpToTheBeginning = { [weak self] in
+            guard let self, self.currentLayout == .continuous, !self.isProtectingReadingPosition else { return }
+            self.stickyReadingPosition = 0
         }
         // Paging guidato dall'utente (anche a VoiceOver spento): tiene aggiornata l'ancora reale.
         readingView.onUserScroll = { [weak self] index in
@@ -381,7 +388,7 @@ final class ContinuousReadingViewController: UIViewController {
             } else if index > 0 || byThePerson {
                 self.stickyDoctrinePosition = index
             }
-            self.onEmbeddedReadingPositionChanged?(index)   // nello split, la metà collegata segue (§ 11.4)
+            self.onEmbeddedReadingPositionChanged?(index, byThePerson)   // nello split, la metà collegata segue (§ 11.4)
         }
         // Ricalcolo dell'impaginazione visiva (rotazione, Dynamic Type) → aggiorna il totale pagine.
         readingView.onPaginationChanged = { [weak self] in self?.updatePageIndicator() }
@@ -871,9 +878,9 @@ final class ContinuousReadingViewController: UIViewController {
             positionBeforeInterruption = readingView.elementToReturnTo
             return
         }
-        // L'ancora reale (immune ai reset) è la fonte più affidabile; ripiega sull'indice a fuoco.
-        let index = stickyReadingPosition > 0 ? stickyReadingPosition : (readingView.currentReadingElementIndex ?? 0)
-        if index > 0 { positionBeforeInterruption = index }
+        // L'ancora reale (immune ai reset) è la fonte più affidabile; ripiega sull'indice a fuoco. Si fotografa anche l'inizio: altrimenti restava
+        // il punto dell'interruzione prima, e il ritorno portava là.
+        positionBeforeInterruption = stickyReadingPosition > 0 ? stickyReadingPosition : (readingView.currentReadingElementIndex ?? 0)
     }
 
     /// Al ritorno in primo piano (`didBecomeActive`) ripristina la posizione fotografata, con la

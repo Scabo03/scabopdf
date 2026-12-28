@@ -262,6 +262,34 @@ final class ReadingOrderUITests: XCTestCase {
         XCTAssertEqual(try writtenPage(app), try settledTopPage(app), "la pagina scritta è quella del primo paragrafo sullo schermo")
     }
 
+    /// Avanti nel libro col dito, un tocco in cima allo schermo per tornare all'inizio, e poi VoiceOver (vero): il cursore parte dall'inizio.
+    /// Prima ripartiva dal vecchio punto (28 dicembre 2026).
+    func testVoiceOver_afterTheTapAtTheTop_startsFromTheBeginning() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        let vo = XCUIDevice.shared.voiceOverService
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedPagedBook"]
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Libro di molte pagine")).firstMatch.tap()
+        _ = try settledTopPage(app)
+        for _ in 1...6 { app.swipeUp() }
+        XCTAssertGreaterThan(try settledTopPage(app), 5, "si è andati avanti nel libro")
+        // Sull'iPhone accanto all'isola; sull'iPad al centro, fra l'ora e la batteria.
+        let x = UIDevice.current.userInterfaceIdiom == .pad ? 0.4 : 0.2
+        app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0)).withOffset(CGVector(dx: 0, dy: 8)).tap()
+        sleep(2)
+        XCTAssertEqual(try settledTopPage(app), 1, "il tocco in cima riporta all'inizio")
+        try vo.enable()
+        addTeardownBlock { if vo.isEnabled { try? vo.disable() } }
+        sleep(4)
+        func page(_ text: String) -> Int? { text.firstMatch(of: /Pagina ([0-9]+)/).flatMap { Int($0.1) } }
+        let next = (try? vo.moveForward())?.utterance ?? "", back = (try? vo.moveBackward())?.utterance ?? ""
+        print("VOCE|tocco in cima|avanti «\(next.prefix(24))», indietro «\(back.prefix(24))»")
+        XCTAssertEqual(page(next), 2, "avanti c'è il secondo paragrafo: «\(next)»")
+        XCTAssertEqual(page(back), 1, "e indietro il primo: «\(back)»")
+    }
+
     /// Lo stesso con VoiceOver vero: girando lo schermo il cursore resta sul suo paragrafo. Prima restava nello stesso posto dello schermo,
     /// dove intanto era arrivato un altro paragrafo.
     func testVoiceOver_turningTheScreen_keepsTheCursorOnItsParagraph() throws {

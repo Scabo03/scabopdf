@@ -425,6 +425,59 @@ final class SplitScreenWiringTests: XCTestCase {
         turnVoiceOver(on: false)
     }
 
+    /// Lo stesso con due libri collegati: chi riporta il primo all'inizio, col dito o toccando la cima dello schermo, ci porta anche il secondo.
+    /// Prima, acceso VoiceOver, il secondo tornava al suo vecchio punto (28 dicembre 2026).
+    func test_voiceOverTurnedOn_afterTheFingerWentBackToTheBeginning_bothLinkedHalvesAreThere() throws {
+        for isATap in [false, true] {
+            let halves = showSplit(at: [5, 5]), texts = halves.map(\.textContainer)
+            try XCTUnwrap(halves[0].parent as? SplitScreenViewController).selectRegimeForTesting(.absolute)
+            try scroll(halves[0], to: 30)
+            XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [30, 30])
+            if isATap {
+                let leader = texts[0].subviews.compactMap { $0 as? UICollectionView }[0]
+                _ = leader.delegate?.scrollViewShouldScrollToTop?(leader)
+                leader.contentOffset.y = -leader.adjustedContentInset.top
+                texts[0].layoutIfNeeded()
+                leader.delegate?.scrollViewDidScrollToTop?(leader)
+            } else {
+                try scroll(halves[0], to: 0)
+            }
+            turnVoiceOver(on: true)
+            XCTAssertEqual(texts.map(\.topVisibleElementIndexForTesting), [0, 0], "col tocco: \(isATap)")
+            XCTAssertEqual(texts.map(\.currentReadingElementIndex), [0, 0], "col tocco: \(isATap)")
+            turnVoiceOver(on: false)
+        }
+    }
+
+    /// VoiceOver acceso mentre si è fuori dall'app: al ritorno si posa da sé vicino al punto, prima o dopo che l'app sia di nuovo attiva, e la
+    /// metà collegata resta dov'è (28 dicembre 2026).
+    func test_absoluteLink_voiceOverTurnedOnOutsideTheApp_nobodyMoves() throws {
+        for landsBefore in [false, true] {
+            var saved = [Int: Int]()
+            let halves = showSplit(at: [5, 5], counts: [80, 50]) { saved[$0] = $1 }, texts = halves.map(\.textContainer)
+            let split = try XCTUnwrap(halves[0].parent as? SplitScreenViewController)
+            try scroll(halves[1], to: 30)
+            try scroll(halves[0], to: 60)
+            split.selectRegimeForTesting(.absolute)
+            split.selectCommandingSide(.right)
+            NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+            assumeVoiceOverIsOn()
+            NotificationCenter.default.post(name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
+            func land(on index: Int) { texts[1].cellDidBecomeFocused(index: index, segment: texts[1].currentSegments[index]) }
+            if landsBefore { land(on: 28) }
+            NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+            if !landsBefore { land(on: 28) }
+            XCTAssertEqual(texts[0].currentReadingElementIndex, 60, "nessuno si è mosso, prima: \(landsBefore)")
+            RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+            XCTAssertEqual(texts.map(\.currentReadingElementIndex), [60, 30], "prima: \(landsBefore)")
+            land(on: 30)
+            XCTAssertEqual(saved[0], 60)
+            try voiceOver(reaches: 29, in: halves[1], top: 29)
+            XCTAssertEqual(texts[0].currentReadingElementIndex, 29, "se il cursore si muove, l'altra segue, prima: \(landsBefore)")
+            VoiceOver.assumedByTests = nil
+        }
+    }
+
     /// VoiceOver, accendendosi, può riportare all'inizio una metà prima di dirlo all'app, e la metà collegata la segue: ritrovano tutte e due il
     /// loro punto. Quello zero alla metà che segue non l'ha chiesto la persona.
     func test_voiceOverTurnedOn_afterTheLeaderWentBackByItself_bothLinkedHalvesAreAtTheirPlace() throws {

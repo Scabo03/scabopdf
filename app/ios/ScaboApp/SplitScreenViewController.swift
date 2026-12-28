@@ -199,8 +199,10 @@ final class SplitScreenViewController: UIViewController {
             // Il punto è quello che si vede, non l'ultimo fuoco. Prima si fermano tutte e due: se sono collegate, l'altra segue.
             sides.forEach { childVC($0).textContainer.settleReadingPoint() }
             sides.forEach { snapshotBySide[$0] = childVC($0).textContainer.elementToReturnTo }
+            leftWithoutVoiceOver = true
             return
         }
+        leftWithoutVoiceOver = false
         // Lasciata di nuovo l'app prima che il punto sia rimesso, l'elemento letto può essere quello dove VoiceOver si è posato da sé: vale
         // ancora il punto di prima.
         if !isReturning {
@@ -224,11 +226,19 @@ final class SplitScreenViewController: UIViewController {
     private var interruptions = 0
     /// L'app è tornata e il punto non è ancora stato rimesso per l'ultima volta.
     private var isReturning = false
+    /// L'app si è lasciata senza VoiceOver. Se al ritorno è acceso, si posa da sé come quando c'era già (28 dicembre 2026).
+    private var leftWithoutVoiceOver = false
 
     /// Alla ripresa: riallinea lo scroll di entrambe le metà (VoiceOver-indipendente) e riporta il
     /// fuoco nel container ATTIVO (§ 2.3: quello giusto, non sempre testo A), col punto fotografato.
     private func reassertAfterInterruption() {
         guard isViewLoaded, view.window != nil else { comeback = .none; isReturning = false; return }
+        if leftWithoutVoiceOver, VoiceOver.isRunning {
+            interruptions += 1
+            comeback = .away
+            cursorIsBack = false
+        }
+        leftWithoutVoiceOver = false
         isReturning = comeback == .away
         for side in [SplitSide.left, .right] {
             if let idx = snapshotBySide[side], idx > 0, childVC(side).textContainer.mustReturn(toElement: idx) {
@@ -416,8 +426,8 @@ final class SplitScreenViewController: UIViewController {
         // Si usa l'hook DEDICATO del VC embedded (NON si sovrascrive `textContainer.
         // onReadingPositionChanged`, che il VC usa per la propria persistenza/ancora/indicatore,
         // § 11.9): così la metà continua a SALVARE la propria posizione mentre lo split la sincronizza.
-        vc.onEmbeddedReadingPositionChanged = { [weak self] index in
-            self?.leaderMoved(side: side, index: index)
+        vc.onEmbeddedReadingPositionChanged = { [weak self] index, byThePerson in
+            self?.leaderMoved(side: side, index: index, byThePerson: byThePerson)
         }
     }
 
@@ -451,12 +461,13 @@ final class SplitScreenViewController: UIViewController {
     }
 
     /// La metà-guida si è mossa: allinea la metà che segue (allineamento VISIVO, il fuoco resta sulla
-    /// guida — § 11.4). `leaderMoved` fa da `onReadingPositionChanged` della metà attiva.
-    private func leaderMoved(side: SplitSide, index: Int) {
+    /// guida — § 11.4). `leaderMoved` fa da `onReadingPositionChanged` della metà attiva. `byThePerson`: ce l'ha portata di sicuro la
+    /// persona, e non VoiceOver che si accende.
+    private func leaderMoved(side: SplitSide, index: Int, byThePerson: Bool) {
         // Mentre lo split compare non si è mosso nessuno: è VoiceOver che si posa da sé.
         guard hasAppeared || view.window == nil else { return }
         // Lo stesso tornando da un'altra app. Gli spostamenti veri si contano dal punto di prima, che resta in `lastLeaderIndex`.
-        if comeback != .none, VoiceOver.isRunning {
+        if comeback != .none || leftWithoutVoiceOver, VoiceOver.isRunning {
             cursorIsBack = snapshotBySide[side] == index
             if comeback == .landing, cursorIsBack { comeback = .none }
             return
@@ -476,7 +487,7 @@ final class SplitScreenViewController: UIViewController {
         /// La metà che segue adesso è lì, e i suoi spostamenti si contano da lì. Contati da dov'era prima di seguire, bastava passare a lei
         /// col cursore per spostare la metà appena lasciata, e il suo punto si salvava dov'era finita.
         func follow(to target: Int) {
-            follower.revealElement(atIndex: target)
+            follower.revealElement(atIndex: target, byThePerson: byThePerson)
             lastLeaderIndex[side.other] = target
             broughtTo[side.other] = target
         }
