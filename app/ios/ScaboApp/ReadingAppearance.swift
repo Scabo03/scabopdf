@@ -40,7 +40,6 @@ func systemAppearanceTraits(for traitCollection: UITraitCollection) -> SystemApp
     SystemAppearanceTraits(
         isDark: traitCollection.userInterfaceStyle == .dark,
         increaseContrast: UIAccessibility.isDarkerSystemColorsEnabled,
-        differentiateWithoutColor: UIAccessibility.shouldDifferentiateWithoutColor,
         grayscale: UIAccessibility.isGrayscaleEnabled,
         reduceTransparency: UIAccessibility.isReduceTransparencyEnabled,
         buttonShapes: UIAccessibility.buttonShapesEnabled)
@@ -50,7 +49,6 @@ func systemAppearanceTraits(for traitCollection: UITraitCollection) -> SystemApp
 /// per ri-risolvere lo stile dal vivo (oltre a Dynamic Type, già osservato altrove).
 let readingAppearanceTraitNotifications: [Notification.Name] = [
     UIAccessibility.darkerSystemColorsStatusDidChangeNotification,
-    UIAccessibility.differentiateWithoutColorDidChangeNotification,
     UIAccessibility.grayscaleStatusDidChangeNotification,
 ]
 

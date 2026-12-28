@@ -7,7 +7,7 @@
 //  sistema, uno `ResolvedReadingStyle` che la reading view legge SIA in misura SIA
 //  in resa — così `misurato == reso` per costruzione, esattamente come la leva
 //  dimensione della Fase 0 (che resta dov'è: qui non si tocca la dimensione, si
-//  aggiungono spaziatura/palette/differenziazione/guida).
+//  aggiungono spaziatura/palette/guida).
 //
 //  CONFINE LOGICA / UI. Foundation-only, nessun UIKit. Le metriche sono `Double`;
 //  l'app le converte in `CGFloat` e gli hex in `UIColor`. La derivazione è una
@@ -17,8 +17,9 @@
 //  La doppia via "Fonte dell'aspetto" (design § 2): l'interruttore decide solo CHI
 //  sceglie la palette — il sistema (A, `.followSystem`) o la scelta esplicita
 //  dell'utente (B, `.appTheme`). I trait di accessibilità di sistema (Aumenta
-//  contrasto, Differentiate Without Color, Scala di grigi) sono onorati SEMPRE,
-//  sopra qualunque palette (design § 2.2). L'unica cosa che B scavalca è il
+//  contrasto, Scala di grigi) sono onorati SEMPRE, sopra qualunque palette (design
+//  § 2.2). «Differenzia senza colore» non cambia niente: i segnali che non sono
+//  colore ci sono sempre, in ogni tema. L'unica cosa che B scavalca è il
 //  chiaro-scuro. La promozione dark→highContrast della Fase 0 è generalizzata a una
 //  variante "a contrasto rinforzato" di OGNI tema (design § 2.3).
 //
@@ -115,14 +116,6 @@ public enum AccentMode: String, CaseIterable, Equatable, Sendable {
     case monochrome
 }
 
-/// La ricchezza della differenziazione visiva dei ruoli (derivata dal preset). Oggi nessuna vista la legge: titoli, barre e
-/// riquadri hanno la stessa forma in ogni tema.
-public enum DifferentiationLevel: String, Equatable, Sendable {
-    case sober   // comfort / calma: box sobri, accenti misurati
-    case full    // standard: differenziazione piena
-    case strong  // ipovisione: box marcati, barre spesse, titoli grandi
-}
-
 // MARK: - Trait di sistema (input puri, letti dall'app da UIAccessibility)
 
 /// Ciò che l'app PUÒ percepire del sistema (design § 3). Nota onesta: NON esiste API
@@ -132,7 +125,6 @@ public enum DifferentiationLevel: String, Equatable, Sendable {
 public struct SystemAppearanceTraits: Equatable, Sendable {
     public var isDark: Bool                     // userInterfaceStyle == .dark
     public var increaseContrast: Bool           // isDarkerSystemColorsEnabled
-    public var differentiateWithoutColor: Bool  // shouldDifferentiateWithoutColor
     public var grayscale: Bool                  // isGrayscaleEnabled (unico filtro leggibile)
     public var reduceTransparency: Bool         // isReduceTransparencyEnabled (pulsanti e decorazioni, decisione 48)
     public var buttonShapes: Bool               // «Forme pulsanti» (buttonShapesEnabled)
@@ -140,14 +132,12 @@ public struct SystemAppearanceTraits: Equatable, Sendable {
     public init(
         isDark: Bool,
         increaseContrast: Bool = false,
-        differentiateWithoutColor: Bool = false,
         grayscale: Bool = false,
         reduceTransparency: Bool = false,
         buttonShapes: Bool = false
     ) {
         self.isDark = isDark
         self.increaseContrast = increaseContrast
-        self.differentiateWithoutColor = differentiateWithoutColor
         self.grayscale = grayscale
         self.reduceTransparency = reduceTransparency
         self.buttonShapes = buttonShapes
@@ -225,8 +215,6 @@ public struct ResolvedReadingStyle: Equatable, Sendable {
     /// § 4.3: testo grande aggiunge righe invece di accorciare troppo la riga). `nil`
     /// = piena larghezza.
     public var maxContentWidth: Double?
-    /// Ricchezza della differenziazione dei ruoli (box, barre, tinte). Calcolata e provata, ma oggi nessuna vista la legge.
-    public var differentiation: DifferentiationLevel
     /// Accenti "spenti" (preset Calma): i titoli hanno il colore del testo e i riquadri
     /// niente fondo; la barra di lato resta com'è.
     public var mutedAccents: Bool
@@ -236,8 +224,7 @@ public struct ResolvedReadingStyle: Equatable, Sendable {
     /// Se rendere i box visivi dei ruoli apparato (AMENDMENT/QUOTED_TEXT_*/UPDATE_BLOCK
     /// /SECTION_DIVIDER). SEMPRE `true`: il box è un segnale di correttezza
     /// «mai-solo-colore» (design § 3.1), non decorazione. La sua forma è la stessa in
-    /// ogni tema: `differentiation` oggi non la legge nessuna vista, e solo Calma
-    /// (`mutedAccents`) toglie il fondo al riquadro.
+    /// ogni tema; solo Calma (`mutedAccents`) toglie il fondo al riquadro.
     public var showRoleBoxes: Bool
     /// Se annunciare a voce l'identità delle NOTE (ripristina l'intro «Nota.»/«Nota lunga.» nel
     /// `accessibilityLabel`, al posto del solo earcon): opzione per chi non sente / display braille.
@@ -251,8 +238,7 @@ public struct ResolvedReadingStyle: Equatable, Sendable {
     public init(
         colors: ReadingColors, isDark: Bool, lineHeightMultiple: Double,
         paragraphSpacingEm: Double, letterSpacingEm: Double, wordSpacingEm: Double,
-        maxContentWidth: Double?, differentiation: DifferentiationLevel,
-        mutedAccents: Bool, readingGuide: Bool, showRoleBoxes: Bool,
+        maxContentWidth: Double?, mutedAccents: Bool, readingGuide: Bool, showRoleBoxes: Bool,
         noteSpokenLabels: Bool = false, showNoteBox: Bool = false, guideDimming: Double = 0.5
     ) {
         self.guideDimming = guideDimming
@@ -263,7 +249,6 @@ public struct ResolvedReadingStyle: Equatable, Sendable {
         self.letterSpacingEm = letterSpacingEm
         self.wordSpacingEm = wordSpacingEm
         self.maxContentWidth = maxContentWidth
-        self.differentiation = differentiation
         self.mutedAccents = mutedAccents
         self.readingGuide = readingGuide
         self.showRoleBoxes = showRoleBoxes
@@ -301,15 +286,6 @@ extension ReadingPreset {
         case .calma: return .standard
         }
     }
-
-    var differentiation: DifferentiationLevel {
-        switch self {
-        case .standard: return .full
-        case .comfort: return .sober
-        case .ipovisione: return .strong
-        case .calma: return .sober
-        }
-    }
 }
 
 // MARK: - Il resolver puro
@@ -323,10 +299,7 @@ extension ReadingPreset {
 ///     palette scelta (generalizzazione di dark→highContrast). Per la crema mantiene
 ///     lo sfondo e spinge il testo (design § 2.3).
 ///  3. `grayscale` / `AccentMode.monochrome` → accenti collassati sul testo.
-///  4. `differentiateWithoutColor` → il grado di differenziazione sale da `.sober` a
-///     `.full`. Oggi non cambia niente di ciò che si vede, perché nessuna vista legge
-///     quel grado: i segnali che non sono colore (barra, riquadro, misura dei titoli)
-///     ci sono sempre.
+/// I segnali che non sono colore (barra, riquadro, misura dei titoli) ci sono sempre.
 public func resolveReadingStyle(
     source: AppearanceSource,
     preset: ReadingPreset,
@@ -352,12 +325,6 @@ public func resolveReadingStyle(
         colors = colors.monochromed(reinforced: reinforce)
     }
 
-    // 4. Differenziazione: dal preset, alzata se «Differentiate Without Color» (nessuna vista la legge, vedi sopra).
-    var differentiation = (source == .followSystem) ? DifferentiationLevel.full : preset.differentiation
-    if traits.differentiateWithoutColor, differentiation == .sober {
-        differentiation = .full  // il grado da usare quando il sistema lo chiede
-    }
-
     let s = spacing.values
     // Cappa la misura solo dove serve (Comfort), design § 4.3.
     let maxWidth: Double? = (source == .appTheme && preset == .comfort) ? 640 : nil
@@ -368,8 +335,7 @@ public func resolveReadingStyle(
         colors: colors, isDark: isDark,
         lineHeightMultiple: s.line, paragraphSpacingEm: s.paragraph,
         letterSpacingEm: s.letter, wordSpacingEm: s.word,
-        maxContentWidth: maxWidth, differentiation: differentiation,
-        mutedAccents: muted, readingGuide: readingGuide, showRoleBoxes: true,
+        maxContentWidth: maxWidth, mutedAccents: muted, readingGuide: readingGuide, showRoleBoxes: true,
         noteSpokenLabels: noteSpokenLabels, showNoteBox: noteVisualBox,
         guideDimming: dimmedTextOpacity(colors, floor: family == .black || reinforce ? 7 : 4.5))
 }

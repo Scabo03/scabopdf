@@ -36,7 +36,6 @@ public enum AspettoMac {
         return SystemAppearanceTraits(
             isDark: aspetto.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua,
             increaseContrast: s.accessibilityDisplayShouldIncreaseContrast,
-            differentiateWithoutColor: s.accessibilityDisplayShouldDifferentiateWithoutColor,
             grayscale: false,   // macOS non dice se lo schermo è in scala di grigi
             reduceTransparency: s.accessibilityDisplayShouldReduceTransparency,
             buttonShapes: false)   // su macOS la scelta non c'è: i pulsanti hanno sempre la loro forma

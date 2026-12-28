@@ -56,7 +56,6 @@ final class ReadingStyleTests: XCTestCase {
         XCTAssertEqual(s.colors.background, "#F5F2EB")
         XCTAssertFalse(s.isDark)
         XCTAssertEqual(s.maxContentWidth, 640)  // riga cappata (design § 4.3)
-        XCTAssertEqual(s.differentiation, .sober)
     }
 
     /// PUNTO FERMO (design § 2.3): Comfort + Aumenta contrasto = sfondo crema
@@ -73,7 +72,6 @@ final class ReadingStyleTests: XCTestCase {
         let s = resolveReadingStyle(source: .appTheme, preset: .ipovisione, spacing: .comfortable,
                                     accent: .standard, readingGuide: false, traits: light)
         XCTAssertEqual(s.colors.background, "#000000")
-        XCTAssertEqual(s.differentiation, .strong)
     }
 
     func test_appTheme_calma_isCalmaPaletteMuted() {
@@ -81,7 +79,6 @@ final class ReadingStyleTests: XCTestCase {
                                     accent: .standard, readingGuide: false, traits: dark)
         XCTAssertEqual(s.colors, AtmospherePalettes.reading(.elettrico, .calm, brightness: .balanced))
         XCTAssertTrue(s.mutedAccents)
-        XCTAssertEqual(s.differentiation, .sober)
     }
 
     /// Scala di grigi di sistema → accenti collassati sul testo (nessuna dipendenza
@@ -98,14 +95,6 @@ final class ReadingStyleTests: XCTestCase {
         let s = resolveReadingStyle(source: .appTheme, preset: .standard, spacing: .standard,
                                     accent: .monochrome, readingGuide: false, traits: dark)
         XCTAssertEqual(s.colors.accentLink, s.colors.textPrimary)
-    }
-
-    /// Differentiate Without Color rafforza un preset sobrio.
-    func test_differentiateWithoutColor_bumpsSoberToFull() {
-        let t = SystemAppearanceTraits(isDark: false, differentiateWithoutColor: true)
-        let s = resolveReadingStyle(source: .appTheme, preset: .comfort, spacing: .comfortable,
-                                    accent: .standard, readingGuide: false, traits: t)
-        XCTAssertEqual(s.differentiation, .full)
     }
 
     func test_spacingProfile_appliesValues() {
@@ -177,7 +166,6 @@ final class ReadingStyleTests: XCTestCase {
         applyReadingPreset(store, .ipovisione)
         let s = resolvedReadingStyle(store, traits: SystemAppearanceTraits(isDark: false))
         XCTAssertEqual(s.colors.background, "#000000")
-        XCTAssertEqual(s.differentiation, .strong)
     }
 }
 

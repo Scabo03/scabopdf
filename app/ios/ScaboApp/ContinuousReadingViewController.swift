@@ -194,8 +194,8 @@ final class ContinuousReadingViewController: UIViewController {
     private var willResignObserver: NSObjectProtocol?
     private var didBecomeActiveObserver: NSObjectProtocol?
 
-    /// Osservatori dei trait di accessibilità visiva (Aumenta contrasto, Differentiate
-    /// Without Color, Scala di grigi): ri-risolvono lo stile di lettura dal vivo. Rimossi in deinit.
+    /// Osservatori dei trait di accessibilità visiva (Aumenta contrasto, Scala di grigi):
+    /// ri-risolvono lo stile di lettura dal vivo. Rimossi in deinit.
     private var appearanceObservers: [NSObjectProtocol] = []
 
     /// La posizione di lettura fotografata PRIMA di un'interruzione, per riproporla al ritorno. La si
@@ -320,9 +320,9 @@ final class ContinuousReadingViewController: UIViewController {
         // Dimensione del testo (Fase 0 accessibilità visiva): applica l'offset globale salvato PRIMA
         // del primo render, così la prima misura usa già la dimensione scelta (nessuno scatto d'avvio).
         readingView.setInitialTextSizeOffset(getStoredReadingTextSizeOffset(prefsStore))
-        // Stile di lettura (accessibilità visiva): applica palette/spaziatura/differenziazione salvate
-        // PRIMA del primo render (nessuna ri-misura d'avvio) e registra gli osservatori dei trait di
-        // sistema per ri-risolverlo dal vivo (Aumenta contrasto / Differentiate / Scala di grigi).
+        // Stile di lettura (accessibilità visiva): applica palette e spaziatura salvate PRIMA del
+        // primo render (nessuna ri-misura d'avvio) e registra gli osservatori dei trait di sistema
+        // per ri-risolverlo dal vivo (Aumenta contrasto / Scala di grigi).
         applyReadingAppearance(live: false)
         for name in readingAppearanceTraitNotifications {
             let token = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) {
