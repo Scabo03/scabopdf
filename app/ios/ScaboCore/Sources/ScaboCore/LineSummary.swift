@@ -54,6 +54,11 @@ public struct LineSummary: Equatable, Sendable {
     /// La riga viene subito dopo una risorsa visiva uscita dal flusso (`PdfTextLine.insideVisualResource`): lì il capoverso si
     /// divide in due nodi, così l'elemento della risorsa trova il suo posto. Lo scrive solo `pageItems`; falso ovunque altrove.
     public var followsVisualResource: Bool = false
+    /// Nota o titolo stampati alla taglia del testo (`TextSizedNotesAndTitles.swift`). Lo scrive solo `pageItems`; `nil` ovunque altrove.
+    var hint: LineHint? = nil
+    var opensHintedTitle: Bool { if case .title(_, _, true)? = hint { return true } else { return false } }
+    /// Titolo senza numero nato da quel suggerimento, non da un altro canale (`recognizeTextSizedTitles`): non sposta i livelli degli altri.
+    var textSizedTitle: Bool = false
 
     public init(
         text: String, fontSize: Double, bold: Bool, italic: Bool, color: String,

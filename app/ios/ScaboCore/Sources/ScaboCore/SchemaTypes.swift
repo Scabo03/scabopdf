@@ -201,6 +201,9 @@ public struct NodeDict: Codable, Equatable, Sendable {
     /// frase, la granularità non ricuce i due blocchi (`buildBaseSegments`), e la risorsa sta in mezzo. Campo INTERNO di
     /// Layer 2 come `memoryRefresh`: assente da `CodingKeys`, mai serializzato.
     public var followsVisualResource: Bool = false
+    /// Titolo senza numero stampato alla taglia del testo («A) Il raccolto», o solo in grassetto; TextSizedNotesAndTitles.swift): sta accanto
+    /// ai titoli numerati vicini e non ne sposta il livello (`normalizeManualLevels`). Campo INTERNO come sopra, mai serializzato.
+    var textSizedTitle: Bool = false
 
     public init(
         id: String,

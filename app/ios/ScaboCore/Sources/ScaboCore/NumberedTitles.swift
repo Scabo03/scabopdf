@@ -327,7 +327,7 @@ func recognizeNumberedTitles(
 /// Livello di navigazione di un titolo numerato di profondità `depth`, relativo alla
 /// gerarchia già emessa (`preceding`, in ordine di documento). Vedi testata.
 func numberedTitleLevel(depth: Int, preceding: [NodeDict]) -> Int {
-    for node in preceding.reversed() {
+    for node in preceding.reversed() where !node.textSizedTitle {
         let level: Int
         switch node.type {
         case .HEADING_1: level = 1

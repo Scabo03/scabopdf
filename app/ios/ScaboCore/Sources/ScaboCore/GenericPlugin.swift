@@ -292,6 +292,9 @@ struct Profile {
     /// Il documento a testo chiaro su sfondo scuro (`PdfExtraction.lightTextOnDarkDocument`, decisione 44, terza strada): solo dove è vero il
     /// testo invisibile si giudica con lo sfondo che il testo ha sotto (`isInvisibleText`). Falso su ogni volume del banco (misurato).
     var lightTextOnDarkDocument: Bool = false
+    /// Le righe che sono note o titoli benché stampate alla taglia del testo, per `pagina:riga` (`withLineHints`,
+    /// TextSizedNotesAndTitles.swift). Vuoto nei codici, nella rivista DPC, nei DeJure e dove non ce ne sono.
+    var lineHints: [String: LineHint] = [:]
 }
 
 // MARK: - The plugin
@@ -306,8 +309,8 @@ public final class GenericPlugin: ExtractionPlugin {
     public func matches(_ extraction: PdfExtraction) -> Double { 0.05 }
 
     public func build(_ extraction: PdfExtraction, sourceName: String) -> ScabopdfDocument {
-        let profile = estimateProfile(extraction)
         let furniture = detectFurniture(extraction)
+        let profile = withLineHints(estimateProfile(extraction), extraction, furniture)
         let fmMax = frontMatterRegionLimit(extraction.pageCount)
         let apparatus = detectApparatus(extraction, furniture)
         var nodes: [NodeDict] = []
@@ -340,9 +343,11 @@ public final class GenericPlugin: ExtractionPlugin {
         isCancelled: () -> Bool
     ) -> ScabopdfDocument? {
         if isCancelled() { return nil }
-        let profile = estimateProfile(extraction)
+        let estimated = estimateProfile(extraction)
         if isCancelled() { return nil }
         let furniture = detectFurniture(extraction)
+        if isCancelled() { return nil }
+        let profile = withLineHints(estimated, extraction, furniture)
         if isCancelled() { return nil }
         let apparatus = detectApparatus(extraction, furniture)
         if isCancelled() { return nil }
@@ -1849,6 +1854,7 @@ func pageItems(
         if isInvisibleLine(sm, lightTextOnDarkDocument: profile.lightTextOnDarkDocument),
            !(profile.isRivistaDpc && sm.fontSize >= DPC_WHITE_MIN_SIZE) { continue }
         if afterResource { sm.followsVisualResource = true; afterResource = false }
+        if !profile.lineHints.isEmpty { sm.hint = profile.lineHints["\(page.pageIndex):\(lineIndex)"] }
         content.append(sm)
     }
     // CURE MIRATE sulle righe, prima della classificazione (TargetedRules.swift): solo sui documenti del registro. Dove il
@@ -1960,7 +1966,8 @@ func pageItems(
             flushRun()
             items.append(.heading(sm, level: level))
         case .body:
-            appendToRun(.body, sm)
+            // Una nota stampata quasi alla taglia del testo (`textSizedNotes`): il posto e il numero la dicono, la taglia no.
+            appendToRun(sm.hint == .note ? .note : .body, sm)
         case .note:
             // Una riga di taglia-nota fuori dalla colonna del corpo è una GLOSSA
             // laterale (categoria propria), non una nota; le note vere (in colonna)
@@ -1979,7 +1986,10 @@ func pageItems(
                 role = isLateralGloss(sm, colX0: colX0, colX1: colX1, columnKnown: columnKnown)
                     ? .gloss : .note
             }
-            appendToRun(role, sm)
+            // Già nota per la sua taglia: il suggerimento non serve, e le regole di prima restano le sue (`splitFootnotes`).
+            var small = sm
+            small.hint = nil
+            appendToRun(role, small)
         }
     }
     flushRun()
@@ -2000,7 +2010,8 @@ func pageItems(
         withCodici, profile, colWidth: columnKnown ? max(0, colX1 - colX0) : 0, colX1: colX1)
     // Canale dei documenti MONOTIPOGRAFICI (dispense Pages/Word/Google Docs): titoli e paragrafi dagli
     // stacchi verticali dell'editor. No-op (byte-identico) dove la firma di formato non c'è.
-    let withMono = recognizeMonoTitles(withNumbered, page: page, profile)
+    // Titoli alla taglia del testo, numerati o in grassetto, che i canali di sopra non hanno preso (TextSizedNotesAndTitles.swift).
+    let withMono = recognizeMonoTitles(recognizeTextSizedTitles(withNumbered, profile), page: page, profile)
     // Fusione posizionale dei titoli spezzati su più righe (universale, esclusa la Rivista DPC):
     // due heading adiacenti dello stesso livello si fondono in un unico titolo SOLO se geometria
     // e stile dicono che sono la stessa riga andata a capo. Precisione > recupero: nel dubbio non
@@ -2148,6 +2159,7 @@ func appendPageNodes(
                 text: sm.text,
                 level: level
             ))
+            out[out.count - 1].textSizedTitle = sm.textSizedTitle
         case .numberedTitle(let sm, let depth):
             out.append(numberedTitleNode(
                 sm, depth: depth, page: page.pageIndex, preceding: out, id: nextId()))

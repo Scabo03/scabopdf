@@ -61,8 +61,9 @@ private let UNIT_LABEL_TITLE_RE = try! NSRegularExpression(
 /// Titolo numerato in senso stretto (numero, punto, iniziale maiuscola o virgolette) — per il confine del front-matter.
 private let MANUAL_NUMBERED_STRICT_RE = try! NSRegularExpression(
     pattern: "^\\s*(?:§\\s*)?(\\d{1,3}(?:\\.\\d{1,2})*)\\.\\s+[A-ZÀ-Ý«“\"‘'(]")
-/// Titolo numerato in senso largo: solo su nodi che sono già intestazioni.
-private let MANUAL_NUMBERED_ANY_RE = try! NSRegularExpression(pattern: "^\\s*(?:§\\s*)?(\\d{1,3}(?:\\.\\d{1,2})*)\\.\\s+\\S")
+/// Titolo numerato in senso largo: solo su nodi che sono già intestazioni. A più livelli il punto finale può mancare («2.1 Il raccolto»).
+private let MANUAL_NUMBERED_ANY_RE = try! NSRegularExpression(
+    pattern: "^\\s*(?:§\\s*)?(\\d{1,3}(?:\\.\\d{1,2})*(?=\\.\\s)|\\d{1,2}(?:\\.\\d{1,2}){1,4}(?=\\s+[A-ZÀ-Ý«“\"‘'(]))\\.?\\s+\\S")
 /// «§ N.» in grassetto (v30), anche «-bis/-ter».
 private let MANUAL_BOLD_PARAGRAPH_RE = try! NSRegularExpression(
     pattern: "^\\s*§\\s*\\d{1,4}(?:\\s?[-–]\\s?(?:bis|ter|quater|quinquies|sexies|septies|octies|novies|decies))?\\.\\s+\\S")
@@ -288,6 +289,13 @@ func normalizeManualLevels(_ nodes: inout [NodeDict]) -> Int {
         guard let current = level[i] else { previousNode = i; continue }
         let t = jsTrim(nodes[i].text ?? "")
         let depth = manualNumberedDepthAny(t)
+        // Un titolo alla taglia del testo senza numero («A) Il raccolto», o in grassetto) sta accanto al titolo numerato aperto, o subito sotto
+        // l'unità: non fa da genitore e non chiude niente, così i titoli che c'erano già tengono il loro livello.
+        if nodes[i].textSizedTitle, depth == nil {
+            logical[i] = stack.last.map { $0.depth != nil ? $0.level : $0.level + 1 } ?? current
+            previousNode = i
+            continue
+        }
         if let d = depth, current >= 2 {
             var assigned: Int?
             while let top = stack.last {

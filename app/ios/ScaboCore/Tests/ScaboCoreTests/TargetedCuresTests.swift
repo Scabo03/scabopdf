@@ -233,10 +233,13 @@ final class TargetedCuresTests: XCTestCase {
         func headingTexts(_ d: ScabopdfDocument) -> [String] {
             d.structure.filter { $0.type.rawValue.hasPrefix("HEADING") }.map { $0.text ?? "" }
         }
-        // La voce dello studio A non porta più la regola dei titoli: senza il produttore Word i titoli di paragrafo in
-        // grassetto restano corpo anche con l'impronta registrata (l'etichetta di capitolo, isolata dalla regola dei
-        // capoversi, la riconosce il canale del tronco delle etichette di struttura).
-        XCTAssertFalse(headingTexts(notWord).contains { $0.hasPrefix("1.") || $0.hasPrefix("2.") }, "\(headingTexts(notWord))")
+        // La voce dello studio A non porta più la regola dei titoli: senza il produttore Word i titoli di paragrafo sono gli stessi
+        // con e senza l'impronta registrata. L'etichetta di capitolo, isolata dalla regola dei capoversi, la riconosce il canale del
+        // tronco delle etichette di struttura. Il titolo breve in grassetto lo riconosce, dal 28 dicembre 2026, la regola dei titoli
+        // alla taglia del testo; quello che comincia con una riga piena resta corpo.
+        let notWordPlain = buildDocumentFromPdf(shapeA(sha: nil, producer: nil), sourceName: "prova.pdf")
+        XCTAssertEqual(headingTexts(notWord).filter { $0.first?.isNumber == true }, headingTexts(notWordPlain).filter { $0.first?.isNumber == true })
+        XCTAssertEqual(headingTexts(notWord), ["CAPITOLO I UNA PARTE INVENTATA PER LA PROVA", "1. Primo argomento di prova."])
     }
 
     func test_studioA_summaryOpeningWithDashTypoIsStillASummary() {

@@ -339,13 +339,15 @@ public func bindAndPlaceNotes(
     }
     var footnoteIdsByArticle: [Int: [Int: [String]]] = [:]
 
-    let profile = estimateProfile(extraction)
+    var profile = estimateProfile(extraction)
     // De-interfoliazione delle due colonne dei codici: DEVE combaciare con
     // quella applicata da CodiciPlugin.build, così lo zip nodi↔pageItems e
     // l'estrazione delle note (splitFootnotes) vedono lo stesso ordine. Pura,
     // idempotente, gated isCodici → byte-identica ovunque il flag sia falso.
     let extraction = profile.isCodici ? deinterleaveCodiciColumns(extraction) : extraction
     let furniture = detectFurniture(extraction)
+    // Le stesse note e gli stessi titoli alla taglia del testo che ha visto la classificazione (TextSizedNotesAndTitles.swift).
+    profile = withLineHints(profile, extraction, furniture)
     let body = profile.bodySize
 
     // ── 1. Per pagina: ogni nodo del documento ⇄ il suo item del Generic ──────────
@@ -1469,7 +1471,15 @@ func splitFootnotes(_ lines: [LineSummary], page: Int) -> [Footnote] {
     }
 
     for line in lines {
-        if let n = noteOpening(line.text) {
+        // Una nota stampata alla taglia del testo si apre solo col suo segno in apice, anche attaccato alla prima parola («3The importance»): «2. Sono
+        // definiti…» in una legge citata nella nota, o una riga andata a capo su «202 ss.», ne sono il seguito.
+        if line.hint == .note {
+            if let sign = raisedSign(line) {
+                flush()
+                currentOpening = Int(sign)
+            }
+            current.append(line)
+        } else if let n = noteOpening(line.text) {
             flush()
             current = [line]
             currentOpening = n

@@ -111,8 +111,8 @@ public final class RaffaelloCortinaPlugin: ExtractionPlugin {
     // MARK: build
 
     public func build(_ extraction: PdfExtraction, sourceName: String) -> ScabopdfDocument {
-        let profile = estimateProfile(extraction)
         let furniture = detectFurniture(extraction)
+        let profile = withLineHints(estimateProfile(extraction), extraction, furniture)
         let fmMax = frontMatterRegionLimit(extraction.pageCount)
         let apparatus = detectApparatus(extraction, furniture)
         var nodes: [NodeDict] = []
@@ -134,9 +134,11 @@ public final class RaffaelloCortinaPlugin: ExtractionPlugin {
         isCancelled: () -> Bool
     ) -> ScabopdfDocument? {
         if isCancelled() { return nil }
-        let profile = estimateProfile(extraction)
+        let estimated = estimateProfile(extraction)
         if isCancelled() { return nil }
         let furniture = detectFurniture(extraction)
+        if isCancelled() { return nil }
+        let profile = withLineHints(estimated, extraction, furniture)
         if isCancelled() { return nil }
         let apparatus = detectApparatus(extraction, furniture)
         if isCancelled() { return nil }
@@ -182,6 +184,7 @@ public final class RaffaelloCortinaPlugin: ExtractionPlugin {
                 out.append(NodeDict(
                     id: nextId(), type: headingCategory(level),
                     page_index: page.pageIndex, text: sm.text, level: level))
+                out[out.count - 1].textSizedTitle = sm.textSizedTitle
             case .numberedTitle(let sm, let depth):
                 out.append(numberedTitleNode(
                     sm, depth: depth, page: page.pageIndex, preceding: out, id: nextId()))
