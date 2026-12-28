@@ -1025,6 +1025,34 @@ senza numeri. *Rischio*: alto, perché inventa le serie lunghe e chi ascolta non
 
 **Che cosa non propongo.** Un ramo nuovo per questi documenti (§ 8); un modello grande in più sul Mac (§ 10); togliere a valle i risultati sbagliati invece di curarne la causa.
 
+### 12.1 I giri fatti (28 dicembre 2026)
+
+Il maintainer ne ha messi in coda cinque: 1, 2, 7, 6 e 3, in quest'ordine. Qui la misura del codice vero, non delle prove di laboratorio della tavola qui sopra: 177 pagine, lettura del Mac con i modelli, stesso riferimento sigillato.
+I referti stanno nell'archivio del CARRYOVER.
+
+| | build 79 e 15 | giri 1 e 2 (build 80 e 16) |
+|---|---|---|
+| pagine buone % / mite / severa | 78,5 / 68,4 / 50 | 80,4 / 75,3 / 66,5 |
+| testo principale % | 97,3 | 97,3 |
+| titoli giusti % | 53,8 | 61,5 |
+| note riconosciute %; elementi «nota» che non lo sono % | 66,1; 72 | 83,1; 52 |
+| richiami che portano alla nota % | 70,1 | 80,4 |
+| note incollate dentro una frase, per 100 pagine | 3,4 | 0,6 |
+| note false in tabelle, figure e didascalie, per 100 pagine | 132 | 59 |
+| frasi tagliate al cambio di pagina % | 17,5 | 5 |
+| tabelle annunciate %; figure % | 61,7; 76,3 | 87,2; 81,6 |
+| note a dieci o più pagine dal richiamo | 250 su 1.500 | 151 su 2.253 (la più lontana da 123 a 24) |
+
+**Dove resta sotto la prova di laboratorio.** Le pagine buone dopo il giro 2 dovevano essere 81,6: sono 80,4. Le copertine riunite e il ruolo delle scritte di tabella, che la tavola di sopra contava, stanno in altri giri.
+
+**Che cosa scende, e perché.** «Didascalia che arriva» delle figure passa da 26 a 23 su 27: una è un falso della misura (in v55 l'annuncio la dice, dopo «Risorsa visiva»); una è un titolo senza etichetta stampato dentro la figura (v76 p. 59), che si sente
+aprendola; una è una riga che cade nel riquadro della tabella sopra (v72 p. 10), dove già prima era attaccata alle celle. Le lettere «rimescolate» passano da 2,6 a 8,8 per mille: sono le celle su più righe di v58 e v74, che dentro la risorsa si leggono riga
+stampata per riga stampata; le rimette in ordine il giro 6. Le note entro seicento lettere dal loro posto passano da 62 a 56 su 109: in v55, v56, v57 e v70 certe note si leggevano come testo in fondo alla loro pagina, e per la misura quello
+era il posto giusto; ora sono note vere e l'app le dice in fondo alla sezione, per la scelta del 18 ottobre. Le lontane, oltre tremila lettere, scendono lo stesso da 23 a 20.
+
+**Restano dal giro 2, per un altro giro.** I titoli numerati lunghi due righe, che cambierebbero anche v21, v25, v38 e v39. Le 151 note ancora lontane dieci pagine o più: 116 sono di v57, dove prima se ne legava una sola. Il numero in apice chiesto anche per dividere le note normali: ricuce
+note spezzate in otto volumi (v33 v36 v37 v39 v41 v42 v43 v52), a occhio tutte in meglio, nessuna lettera persa; non era dichiarato e non è stato acceso.
+
 ## 13. Che cosa resta incerto, e come si rimisura
 
 ### 13.1 Che cosa resta incerto
