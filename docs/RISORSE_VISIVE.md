@@ -1,5 +1,9 @@
 # Le risorse visive nella lettura (tabelle e figure)
 
+> **Dal 28 dicembre 2026 (cura 80, decisione 56 del § 12.16 di LAYER2)** una risorsa di cui l'app è sicura è un elemento solo: il suo testo
+> esce dal flusso e si legge entrando nella risorsa. Come funziona sta nel **§ 8**. I §§ 1-7 descrivono la forma additiva del 12 ottobre 2026,
+> che vale ancora per le regioni non sicure; dove dicono «il testo resta sempre nel flusso» vale il § 8.
+
 Giro «risorse visive», 2026-10-12 (build 53). Questo documento è il riferimento tecnico; il comportamento per l'utente
 è deciso in `LAYER2_PRODUCT_DECISIONS.md` § 7.9 (resa concreta in questo giro) e § 12.5 / § 14.2-14.4 (estrazione).
 Le misure con i numeri completi sono nel referto del laboratorio (`scabopdf-gen-lab/referto/REFERTO_RISORSE_VISIVE.md`,
@@ -281,3 +285,42 @@ ritrovate sull'altra generazione e orfane (come devono) sulla lettura senza riso
   granularità le stesse 56 risorse e le stesse collocazioni nel testo, salvo una (l'annuncio precede di circa 80 parole le
   righe della tabella, nello stesso segmento).
 - Più risorse senza didascalia nello stesso punto del flusso si distinguono solo per pagina e numero d'ordine («2 di 5»).
+
+## 8. Il testo dentro la risorsa (dal 28 dicembre 2026, cura 80)
+
+**Che cosa sente chi legge.** Una tabella, una figura o un grafico di cui l'app è sicura è un elemento solo: «Tabella 3. Il raccolto per stagione», poi
+lo swipe va al testo dopo. La parola è il tipo (**Tabella**, **Grafico**, **Figura**) se l'app ne è sicura, altrimenti **Risorsa visiva**; se la
+didascalia comincia già con quella parola, non si ripete. Le azioni sono «Leggi la tabella» (o «Leggi le scritte» per figure e grafici), se dentro c'è del testo, ed
+«Estrai come immagine». La finestra che si apre dice in testa il tipo, la didascalia e la pagina, poi una riga stampata per riga, dall'alto in basso, i
+pezzi da sinistra a destra; «Chiudi», Esc o lo scrub a due dita riportano sull'elemento. Sul Mac è un foglio, e le due voci stanno anche nel menu
+«Lettura». La ricerca nel libro trova le parole dentro la risorsa e lo dice («nella tabella»); il risultato porta all'elemento.
+
+**Quando il testo esce** (`VisualResourceIsolation.swift`). Una regione del modello è **sicura** se ha almeno 0,90 di sicurezza, misurata su quella pagina;
+non è la pagina intera, un fregio che ricorre, una figura piccola o di copertina, né una figura attraversata da righe che ne escono; ha del testo che l'app
+legge, e non soltanto arredo di pagina; non sta in una pagina che l'app non legge (indici, colophon); non è una «tabella» senza nessun disegno; e non è
+quasi solo prosa (almeno 1.500 lettere di righe di prosa, e il 70 per cento del suo testo: una tavola di legge a fronte resta nel flusso). Tutte le altre passano
+dalla guardia del § 3 e restano additive. La soglia viene dalle pagine annotate del banco di finanza: sopra 0,90 le tabelle sono 49 vere su 49 e le figure 27 su 27; le
+false stanno a 0,56, 0,60 e 0,88. Sulle scansioni lette dal Mac il punteggio non arriva (`confidenceUnmeasured`), quindi il testo resta nel flusso.
+
+**Come** . Le righe della regione si segnano nell'estrazione (`PdfTextLine.insideVisualResource`) prima della classificazione, che le salta: così una cella
+non diventa più una nota, un titolo o un pezzo di capoverso. Il profilo del libro, l'arredo e l'apparato si calcolano sempre su tutte le righe. Una riga
+appartiene alla risorsa se il suo centro sta nel riquadro e non sporge di lato più di 20 punti. La didascalia esce con la risorsa solo se comincia con la sua
+etichetta («Tabella 3»), sta a ridosso e l'annuncio la dice intera; se no resta nel flusso. L'elemento sta dove la risorsa è stampata: dopo l'ultima riga che
+le sta sopra nella sua colonna. Una frase che la tabella interrompe si ricuce, e la tabella viene dopo. Il testo sta in `VisualResourcePayload.content`; il formato della
+lettura salvata è il 7, che un'app di prima non apre, perché non saprebbe mostrare quel testo.
+
+**«Grafico»** si dice se lo dice la didascalia o se fra le scritte c'è la scala di un asse, almeno quattro valori a passo costante. Contare soltanto i
+numeri faceva «Grafico» di una carta con le consistenze degli eserciti e di uno schema coi numeri di legenda.
+
+**Annotazioni.** Un segnalibro o una sottolineatura messi su una cella, in una lettura di prima, dopo la rilettura si dichiarano da ricollocare: le celle non sono più
+elementi del flusso. Restano salvati, e tornando alla lettura precedente riappaiono.
+
+**Le misure** (campo, 28 dicembre, catture della build 79, iOS 27, granularità 400). Banco dei 52: cambiano 8 volumi, tutti con risorse; 124 risorse, 49 col testo dentro
+(erano 111, tutte additive). Finanza, 31 documenti: 1.062 risorse, 783 col testo dentro (erano 840); note da 4.278 a 3.518 e titoli da 3.691 a 2.954, perché le
+celle non lo sono più; elementi oltre 1.500 caratteri da 79 a 26. Fra flusso e risorse non manca nessuna lettera né cifra, in nessuno degli 86 documenti; se ne
+leggono 7.422 che prima l'app scartava come arredo (soprattutto intestazioni di colonna ripetute).
+
+**La rete** (`rete_risorse_visive.py`) non chiede più che il flusso resti identico: chiede che niente si perda fra flusso e risorse, che nessuna scritta si ripeta più di
+quanto è stampata, e che a più di due pagine da una risorsa col testo dentro non cambi niente, né il testo né l'ordine. La verità del posto registra anche quante
+lettere stanno dentro la risorsa e con che parola si annuncia. Provata rossa con quattro guasti voluti: una riga tolta, una ripetuta, un elemento cambiato
+altrove, due elementi scambiati.

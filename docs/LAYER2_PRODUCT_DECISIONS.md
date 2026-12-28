@@ -622,6 +622,13 @@ non girava (nessuna risorsa visiva, la lettura restava quella di prima); col sis
 9 dicembre 2026) il controllo di versione e quel ramo sono tolti; resta il caso del modello che non si carica o della memoria che non basta,
 che l'app dice e per cui propone di riprovare (§ 12.13).
 
+**Precisata il 27 dicembre 2026 (decisione 56 del § 12.16), dalla cura 80.** Una tabella, una figura o un grafico è **un elemento solo**: lo
+swipe porta al testo dopo, e le sue scritte non si leggono più in fila. L'elemento dice che cos'è se l'app ne è sicura («Tabella», «Grafico»,
+«Figura»), altrimenti «Risorsa visiva». Chi vuole le scritte entra con **«Leggi la tabella»** o **«Leggi le scritte»**: una finestra le dice riga per
+riga, con le parole del PDF. È il ritorno alla prima frase di questa sezione, col punto 1 dei quattro vincoli tenuto in un altro modo: il testo esce dal flusso
+**solo quando l'app è sicura** che sia una risorsa, e allora sta dentro l'elemento che la annuncia; nel dubbio resta nel flusso, con l'annuncio
+in più di prima. Lì, e lì soltanto, c'è «Salta la risorsa».
+
 ### 7.10 Casi pratici e box di approfondimento
 
 A distinzione delle risorse visive complesse trattate in sezione 7.9, i **box di approfondimento** (categoria EXAMPLE_BOX del manuale v26) sono testuali, in prosa continua, e funzionalmente sono note molto lunghe che il tipografo ha promosso a blocchi autonomi. Vanno letti come note lunghe: differiti a fine paragrafo numerato, annunciati con etichetta propria (per esempio *"Box di approfondimento: 864 caratteri, swipe per saltare"*), con memory refresh se rilevante.
@@ -695,7 +702,9 @@ Sulla **scheda operativa** annunciata:
 
 Sull'**elemento di apertura di risorsa visiva** (tabella, flowchart, schema sinottico):
 - *"scarica"*, *"ignora"*, *"copia titolo"* (vedi sezione 7.9). Dal 2026-10-12 (build 53): *"Estrai come immagine"* e,
-  quando la regione contiene testo, *"Salta la risorsa"*; il testo della regione resta nel flusso subito dopo.
+  quando la regione contiene testo, *"Salta la risorsa"*; il testo della regione resta nel flusso subito dopo. Dalla cura 80 (decisione 56 del
+  § 12.16), se il testo è uscito dal flusso: *"Leggi la tabella"* o *"Leggi le scritte"* per prima, poi *"Estrai come immagine"*; su iPhone, iPad e
+  Mac, dove le stesse voci stanno anche nel menu «Lettura».
 
 Sull'**elemento "fine del documento"** quando raggiunto:
 - *"torna all'inizio del documento"*.
@@ -2223,7 +2232,31 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     dei nove proposti (`BANCO_FINANZA.md` § 12), con la regola prudente del § 5 per riconoscere quei capoversi. «iPad» è l'app di iPhone e
     iPad, che ha una vista di lettura sola (lettura di chi lavora); sul Mac l'app non dichiara nessuna lingua e resta com'è. Supera, per i
     capoversi interi, la non conformità dichiarata al criterio 3.1.2 delle WCAG (`ANALYSIS_ACCESSIBILITA_AREE_SCOPERTE.md`).
-    *[Da attuare: CARRYOVER § 4.]*
+    *[Precisata dal maintainer il 27 dicembre 2026, nel brief dei cinque giri: vale per l'app di iPhone e iPad. Attuata il 28 dicembre 2026
+    (`DocumentLanguage.swift`): un capoverso cambia voce se nessun suo pezzo è nella lingua del libro e almeno tre su quattro sono in una sola lingua
+    fra inglese, francese, tedesco, spagnolo e italiano; vale anche al contrario, per un capoverso italiano in un libro inglese. Con la stessa cura
+    la lingua del libro si sceglie a voti su tutto il testo, e non più dalla prima riga stampata: 83 documenti su 83 giusti fra il banco e la finanza.
+    Nel banco cambiano voce 1.146 capoversi, quasi tutti in due riviste plurilingui; nella finanza 192.]*
+56. **Tabelle, figure e grafici: un elemento solo, che si annuncia e si apre.** *27 dicembre 2026*, dal brief dei cinque giri del banco di finanza,
+    sulla domanda di `BANCO_FINANZA.md` § 10. Le decisioni del maintainer:
+    - nel flusso una tabella, una figura o un grafico è **un elemento solo**, e il suo contenuto non si legge più in fila; si annuncia col suo **tipo**
+      se il tipo è affidabile, altrimenti con una dizione generica;
+    - due azioni: **leggerla a mano** (le tabelle cella per cella, con i movimenti di tabella del sistema, su iPhone, iPad e Mac; per le scritte
+      dentro le figure la forma la propone il giro) e **estrarla come immagine**, col suo pannello. Nessuna esportazione dei dati;
+    - chi entra in una tabella deve sapere **quanto è affidabile** ciò che legge;
+    - il testo esce dal flusso **solo quando l'app è sicura**: nel dubbio resta dov'è. Per la regola «nessuna lettera persa» conta il testo del flusso
+      e quello dentro una risorsa annunciata, e nient'altro.
+    Supera la forma additiva del 2026-10-12 (§ 7.9) quando l'app è sicura; negli altri casi quella forma resta.
+    *[Attuazione, prima parte (28 dicembre 2026, laboratorio `giro_finanza_cinque_20261227_4dfd4e9`; tecnica in `RISORSE_VISIVE.md` § 8). Sicura vuol
+    dire: almeno 0,90 di sicurezza del modello, le guardie di geometria, e un contenuto che non è quasi solo prosa. Sulle pagine annotate, sopra
+    quella soglia, le tabelle vere sono 49 su 49 e le figure 27 su 27. La finestra di «Leggi la tabella» dice per ora le righe stampate, dall'alto in
+    basso; le celle arrivano col sesto giro. «Grafico» si dice se lo dice la didascalia o se dentro c'è la scala di un asse, se no «Figura». Le
+    scritte di una figura si leggono con «Leggi le scritte», nella stessa finestra. Sulle scansioni lette dal Mac la sicurezza non è misurata: la tabella si annuncia e il
+    testo resta nel flusso.]*
+57. **Il testo barrato si legge a parte, fra due avvisi.** *27 dicembre 2026*, stesso brief, sulla domanda di `BANCO_FINANZA.md` § 10. Il testo che nel
+    PDF è barrato sta, dove si può, in **blocchi suoi**, e comunque è sempre preceduto da **«inizio testo barrato»** e seguito da **«fine testo
+    barrato»**, su iPhone, iPad e Mac.
+    *[Da attuare col terzo giro della coda, quello che legge il disegno della pagina.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta
