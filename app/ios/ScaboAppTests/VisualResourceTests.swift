@@ -166,7 +166,8 @@ final class VisualResourceTests: XCTestCase {
         let row = reader.tableView(table, cellForRowAt: IndexPath(row: 1, section: 1))
         XCTAssertEqual(row.accessibilityLabel, "Primavera, Grano")
         XCTAssertEqual(row.accessibilityLanguage, "en", "la voce è quella del libro")
-        XCTAssertNil(row.accessibilityValue)
+        // Il sistema, con l'accessibilità già caricata, dà una stringa vuota al posto di niente: per VoiceOver è lo stesso.
+        XCTAssertTrue((row.accessibilityValue ?? "").isEmpty)
         XCTAssertEqual(table.numberOfRows(inSection: 1), 3)
         XCTAssertTrue(reader.accessibilityPerformEscape())
         let done = expectation(description: "chiusa")

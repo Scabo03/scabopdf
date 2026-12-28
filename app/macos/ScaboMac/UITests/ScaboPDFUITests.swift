@@ -550,7 +550,8 @@ final class ScaboPDFUITests: XCTestCase {
         app.menuBars.menuBarItems["Lettura"].click()
         let voci = app.menuBars.menuBarItems["Lettura"].menuItems
         let titoli = voci.allElementsBoundByIndex.map(\.title).filter { !$0.isEmpty }
-        XCTAssertEqual(titoli, ["Nota e richiamo", "Intestazione successiva", "Intestazione precedente", "Salta la risorsa"])
+        XCTAssertEqual(titoli, ["Nota e richiamo", "Intestazione successiva", "Intestazione precedente", "Leggi la tabella", "Estrai come immagine",
+                                "Salta la risorsa"])
         // Le scorciatoie (⌘J, ⌥⌘↓, ⌥⌘↑) le prova il test d'unità del menu: il runner non le espone.
         app.typeKey(.escape, modifierFlags: [])
         // Contenitori: dalla finestra al primo elemento.
