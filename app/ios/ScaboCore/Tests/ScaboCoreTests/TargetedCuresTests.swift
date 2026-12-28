@@ -395,7 +395,8 @@ final class TargetedCuresTests: XCTestCase {
         XCTAssertEqual(lines.count, 2, "il numero di pagina andato a capo continua la nota, la nota vera si apre")
         XCTAssertTrue(lines[0].text.hasSuffix("pp. 11."), lines[0].text)
         XCTAssertEqual(splitFootnotes(lines, page: 0).count, 2)
-        XCTAssertEqual(splitFootnotes([opening, pageNumber, next], page: 0).count, 3, "il difetto: una nota finta «11.»")
+        // Fino alla build 81 senza questa regola ne nasceva una nota finta «11.»; dal 28 dicembre 2026 la cura generale (`noteStarts`) lo sa già.
+        XCTAssertEqual(splitFootnotes([opening, pageNumber, next], page: 0).count, 2)
     }
 
     func test_citationAbbreviationsAndSplitDates_onlyInsideTheTargetedScope() {

@@ -206,6 +206,21 @@ final class CodiceNotesTests: XCTestCase {
         XCTAssertEqual(itemIndices(ofNodes: [node(.BODY, "uno")], in: []), [nil])
     }
 
+    /// Un nodo che unisce più note di una pagina, o ne porta solo una parte, ritrova le sue righe fra quelle rimaste senza nodo (28 dicembre 2026).
+    func test_noteLines_ofANodeThatJoinsSeveralNotes() {
+        func note(_ texts: String...) -> GenItem {
+            let b = BBox(x: 0, y: 0, width: 100, height: 8)
+            return .run(.note, texts.map { summarizeLine(PdfTextLine(spans: [PdfSpan(text: $0, fontSize: 8, bold: false, italic: false, color: "#000000", bbox: b)], bbox: b)) })
+        }
+        let items = [note("1 La ruota del muli-", "no vecchio."), item(.body, "il ponte"), note("2 Il ponte di pietra."), note("3 La chiusa.")]
+        let joined = noteLines(ofNode: node(.NOTE, "1 La ruota del mulino vecchio. 2 Il ponte di pietra."), in: items, taken: [1, 3])
+        XCTAssertEqual(joined?.count, 3)
+        XCTAssertEqual(joined.map { splitFootnotes($0, page: 0).map(\.openingNumber) }, [1, 2])
+        XCTAssertEqual(noteLines(ofNode: node(.NOTE, "2 Il ponte di pietra."), in: items, taken: [])?.count, 1)
+        XCTAssertNil(noteLines(ofNode: node(.NOTE, "2 Il ponte di pietra."), in: items, taken: [2]), "quelle righe hanno già il loro nodo")
+        XCTAssertNil(noteLines(ofNode: node(.NOTE, "2 Il ponte di legno."), in: items, taken: []))
+    }
+
     func test_itemIndices_afterFusedAddedAndDividedNodes() {
         // due elementi uniti in un nodo
         XCTAssertEqual(itemIndices(ofNodes: [node(.HEADING_2, "TITOLO II - Delle macine"), node(.BODY, "il mulino"), node(.NOTE, "la nota")],

@@ -210,10 +210,10 @@ func noteSign(_ l: HintLine) -> String? {
 }
 
 /// Il segno (numero, asterisco) con cui la riga comincia, se è un tratto più piccolo del resto: l'apice che apre una nota.
-func raisedSign(_ line: LineSummary) -> String? {
+func raisedSign(_ line: LineSummary, atMost ratio: Double = 0.93) -> String? {
     let spans = line.spans.filter { !jsTrim($0.text).isEmpty }
     guard spans.count >= 2, let m = matches(NOTE_SIGN_RE, jsTrim(spans[0].text)) else { return nil }
-    return spans[0].fontSize <= 0.93 * (spans.dropFirst().map(\.fontSize).max() ?? 0) ? group(m, 1, jsTrim(spans[0].text)) : nil
+    return spans[0].fontSize <= ratio * (spans.dropFirst().map(\.fontSize).max() ?? 0) ? group(m, 1, jsTrim(spans[0].text)) : nil
 }
 
 private func number(_ sign: String) -> Int? { sign.allSatisfy { $0.isASCII && $0.isNumber } ? Int(sign) : nil }
@@ -349,6 +349,8 @@ private func textSizedTitles(_ doc: HintDocument) -> [String: LineHint] {
     /// I numeri a più livelli in testa a una riga staccata, e quelli che chiedono di trovare il numero prima di loro.
     var levelNumbers = Set<String>(), wanting: [(found: Found, previous: String)] = []
     var a: [Found] = [], b: [(found: Found, series: Series, value: Int)] = [], c: [Found] = []
+    /// I titoli a più livelli di una riga sola, e quanti finiscono col punto; e quelli di due o tre righe che finiscono col punto.
+    var shortTitles = (all: 0, stopped: 0), stopped: [(found: Found, number: String)] = []
 
     for (pi, p) in doc.pages.enumerated() {
         // Una pagina che in testa dice «Indice» elenca i titoli, non li apre (anche quando le voci non portano il numero di pagina).
@@ -356,7 +358,10 @@ private func textSizedTitles(_ doc: HintDocument) -> [String: LineHint] {
         for (i, l) in p.lines.enumerated() {
             guard l.norm.count >= 3, l.count <= HEADING_MAX_CHARS, l.text.filter(\.isLetter).count >= 2, l.height01 > 0.03, l.height01 < 0.97,
                   l.size >= 0.95 * doc.body, repeats[l.norm, default: 0] < 4, matches(TITLE_DOTS_RE, l.text) == nil, !endsWithPageNumber(l),
-                  matches(TITLE_CAPTION_RE, l.text) == nil, let end = l.text.last else { continue }
+                  matches(TITLE_CAPTION_RE, l.text) == nil else { continue }
+            // Un titolo numerato lungo riempie la prima riga e finisce nella seconda o nella terza: vale l'ultima.
+            let wrapped = l.short ? nil : wrappedTitle(p.lines, from: i)
+            guard let end = (wrapped.map { p.lines[$0.last!] } ?? l).text.last else { continue }
             func detached(_ gap: Double) -> Bool { l.gapAbove.map { $0 >= gap } ?? true }
             if let m = matches(TITLE_LEVELS_RE, l.text), let n = group(m, 1, l.text) {
                 let dotted = group(m, 2, l.text) != nil
@@ -364,8 +369,12 @@ private func textSizedTitles(_ doc: HintDocument) -> [String: LineHint] {
                 // riga sopra abbia chiuso il suo blocco.
                 let opens = dotted ? detached(1.3) || matches(TITLE_BLOCK_END_RE, p.lines[l.above!].text) != nil
                     : detached(1.3) && l.text.first { !$0.isNumber && $0 != "." && !$0.isWhitespace } != "("
-                if opens, l.spans[0].size >= 1.03 * doc.body || (l.short && !",;:".contains(end)) {
+                if opens, l.spans[0].size >= 1.03 * doc.body || ((l.short || wrapped != nil) && !",;:".contains(end)) {
                     let found = Found(page: pi, line: i, depth: n.split(separator: ".").count), parts = n.split(separator: ".")
+                    // Una riga corta può essere un titolo anche col punto in fondo. Due o tre righe col punto in fondo sono una frase, a meno che i titoli
+                    // corti di questo libro finiscano così anche loro.
+                    if l.short { shortTitles.all += 1; shortTitles.stopped += end == "." ? 1 : 0 }
+                    if wrapped != nil, end == ".", l.spans[0].size < 1.03 * doc.body { stopped.append((found, n)); continue }
                     levelNumbers.insert(n)
                     // «10.30 Apertura» è un orario: un numero alto dopo il punto vale solo se nel documento c'è quello prima («2.10» dopo «2.9»).
                     if let last = parts.last, !dotted, last.count == 2, let v = Int(last) {
@@ -374,7 +383,7 @@ private func textSizedTitles(_ doc: HintDocument) -> [String: LineHint] {
                     continue
                 }
             }
-            if l.short, detached(1.35), !",;:.".contains(end), l.count >= 5, let m = matches(TITLE_ONE_RE, l.text), let sign = group(m, 4, l.text) {
+            if l.short || wrapped != nil, detached(1.35), !",;:.".contains(end), l.count >= 5, let m = matches(TITLE_ONE_RE, l.text), let sign = group(m, 4, l.text) {
                 func add(_ form: Character, _ value: Int, depth: Int?) {
                     b.append((Found(page: pi, line: i, depth: depth),
                               Series(form: form, sign: sign, margin: Int(((l.x0 - (l.colX0 ?? 0)) / 4).rounded()), size: Int((l.size * 2).rounded()),
@@ -395,6 +404,10 @@ private func textSizedTitles(_ doc: HintDocument) -> [String: LineHint] {
         }
     }
 
+    if shortTitles.stopped >= 3, 2 * shortTitles.stopped >= shortTitles.all {
+        a += stopped.map(\.found)
+        levelNumbers.formUnion(stopped.map(\.number))
+    }
     a += wanting.filter { levelNumbers.contains($0.previous) }.map(\.found)
 
     // La progressione: la serie comincia da uno, e si accetta fino al numero dopo l'ultimo della fila (uno può mancare all'appello).
@@ -429,9 +442,70 @@ private func textSizedTitles(_ doc: HintDocument) -> [String: LineHint] {
     return out
 }
 
+/// Quante lettere può avere un titolo lungo più righe: di più è una voce d'elenco che non ha il punto in fondo.
+let WRAPPED_TITLE_MAX_CHARS = 180
+private let TITLE_INNER_NUMBER_RE = try! NSRegularExpression(pattern: "[–—-]\\s*\\d{1,2}(?:\\.\\d{1,2})*\\.\\s")
+
+/// Le righe di un titolo lungo che comincia in `i` con una riga piena (giro «arretrati», 28 dicembre 2026): la seconda, o la terza, gli stanno attaccate, hanno la
+/// stessa taglia e lo stesso peso, non tornano più a sinistra della prima (è il rientro di un capoverso numerato, v39), e l'ultima è corta, col suo stacco
+/// sotto. `nil` se non è così. Il numero, e la progressione, li guarda chi chiama. Un sommario tutto di fila («4.3. … – 4.4. …») non è un titolo, e nemmeno la
+/// voce di un elenco (`isAnItemOfAList`).
+private func wrappedTitle(_ lines: [HintLine], from i: Int) -> [Int]? {
+    wrappedLines(lines, from: i).flatMap { isAnItemOfAList(lines, $0) ? nil : $0 }
+}
+
+/// Lo stesso, a guardare solo la forma.
+private func wrappedLines(_ lines: [HintLine], from i: Int) -> [Int]? {
+    var block = [i], chars = lines[i].count
+    guard matches(TITLE_INNER_NUMBER_RE, lines[i].text) == nil else { return nil }
+    while let b = lines[block.last!].below, (lines[block.last!].gapBelow ?? 9) <= 1.3, block.count < 3, !block.contains(b) {
+        let l = lines[b]
+        guard abs(l.size - lines[i].size) <= 0.3, (l.boldShare > 0.5) == (lines[i].boldShare > 0.5), l.x0 < lines[i].x1, l.x0 >= lines[i].x0 - 3, l.colX0 != nil,
+              matches(TITLE_INNER_NUMBER_RE, l.text) == nil,
+              matches(TITLE_LEVELS_RE, l.text) == nil, matches(TITLE_ONE_RE, l.text) == nil else { return nil }
+        block.append(b)
+        chars += l.count
+        if l.short { return (l.gapBelow ?? 9) >= 1.3 && chars <= WRAPPED_TITLE_MAX_CHARS ? block : nil }
+    }
+    return nil
+}
+
+private let LEADING_NUMBER_RE = try! NSRegularExpression(pattern: "^\\s*(\\d{1,2}(?:\\.\\d{1,2})*)([.)]?)\\s")
+
+/// Le righe di `block` sono la voce di un elenco, non un titolo: subito sotto comincia quella col numero dopo, o subito sopra (tre righe al più) quella col numero
+/// prima; oppure, più lontano nella pagina, il numero vicino apre un capoverso, e allora qui i numeri contano i capoversi (una sentenza, le clausole di un
+/// contratto, le raccomandazioni di un rapporto). Un titolo ha il suo testo sotto, e i suoi vicini sono titoli anche loro.
+private func isAnItemOfAList(_ lines: [HintLine], _ block: [Int]) -> Bool {
+    func number(_ i: Int) -> (levels: [Int], sign: String)? {
+        guard let m = matches(LEADING_NUMBER_RE, lines[i].text), let n = group(m, 1, lines[i].text) else { return nil }
+        return (n.split(separator: ".").compactMap { Int($0) }, group(m, 2, lines[i].text) ?? "")
+    }
+    guard let own = number(block[0]), let last = own.levels.last else { return false }
+    func isNeighbour(_ i: Int, _ step: Int) -> Bool { number(i).map { $0.sign == own.sign && $0.levels == own.levels.dropLast() + [last + step] } ?? false }
+    // In grassetto, o col rientro sporgente (le righe dopo più a destra della prima), è un titolo anche se è più lungo di tre righe (v25, dove il grassetto il PDF
+    // non lo dice).
+    func opensAParagraph(_ i: Int) -> Bool {
+        !lines[i].short && lines[i].boldShare <= 0.5 && lines[i].below.map { lines[$0].x0 <= lines[i].x0 + 3 } ?? true && wrappedLines(lines, from: i) == nil
+    }
+    if let below = lines[block.last!].below, isNeighbour(below, 1) { return true }
+    var up = lines[block[0]].above, down = lines[block.last!].below
+    for distance in 0..<lines.count {
+        guard let i = up else { break }
+        if isNeighbour(i, -1) { return distance < 3 || opensAParagraph(i) }
+        up = lines[i].above
+    }
+    for _ in 0..<lines.count {
+        guard let i = down else { break }
+        if isNeighbour(i, 1) { return opensAParagraph(i) }
+        down = lines[i].below
+    }
+    return false
+}
+
 /// Le righe del titolo che comincia in `i`: se quella sotto gli sta attaccata e continua, il titolo va a capo; vale al più per tre righe, e solo se poi
 /// c'è uno stacco. Se lo stacco non arriva non è un titolo, è l'inizio di un capoverso: `nil`.
 private func titleBlock(_ lines: [HintLine], from i: Int) -> [Int]? {
+    if !lines[i].short, let wrapped = wrappedTitle(lines, from: i) { return wrapped }
     var block = [i]
     while true {
         let l = lines[block.last!]

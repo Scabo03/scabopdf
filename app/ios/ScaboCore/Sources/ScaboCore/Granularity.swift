@@ -181,6 +181,22 @@ func endsWithLetterHyphenG(_ s: String) -> Bool {
     return (v >= 0x41 && v <= 0x5A) || (v >= 0x61 && v <= 0x7A) || (v >= 0xC0 && v <= 0xFF)
 }
 
+/// Le parole che dopo «ex-» sono parole loro. L'elenco è chiuso, perché di solito «ex-» a fine riga è davvero mezza parola («ex-» e «trapenale», «expediente»).
+private let AFTER_EX_RE = try! NSRegularExpression(
+    pattern: "^(?:artt?\\.|articol[oi]\\b|legge\\b|lege\\b|comma\\b|ante\\b|post\\b|novo\\b|tunc\\b|nunc\\b|officio\\b"
+        + "|(?:ministr|president|segretari|senator|deputat|magistrat|giudic[ei]|direttor|dipendent|coniug|marit|mogli|combattent|detenut|socialist|sovietic|jugoslav)\\p{L}*)",
+    options: [.caseInsensitive])
+
+/// Vero se il trattino in fondo a `head` è della parola e non dell'a capo: «ex-» seguito da «ministro» o da «art. 12» (28 dicembre 2026).
+func endsWithOwnHyphen(_ head: String, before tail: String) -> Bool {
+    guard head.hasSuffix("-"), String(head.suffix(6).dropLast().reversed().prefix { $0.isLetter }.reversed()).lowercased() == "ex" else { return false }
+    let t = jsTrim(String(tail.prefix(40)))
+    return AFTER_EX_RE.firstMatch(in: t, range: NSRange(t.startIndex..<t.endIndex, in: t)) != nil
+}
+
+/// La parola spezzata a fine riga torna intera: `head` finisce col trattino, che si toglie se non è suo.
+func joiningBrokenWord(_ head: String, _ tail: String) -> String { (endsWithOwnHyphen(head, before: tail) ? head : String(head.dropLast())) + tail }
+
 /// Vero se la metà di corpo "apre" (il paragrafo prosegue): finisce a metà parola
 /// (trattino) o a metà periodo (lettera/virgola, non punteggiatura forte), ed è prosa
 /// in corso (non maiuscola-schema, non troppo corta). Guardia anti-fusione.
@@ -275,8 +291,10 @@ func brokenWordTailCompletion(_ seg: ContentSegment, after open: String = "") ->
     // Dopo una parola intera il numero è del testo solo se ne è staccato («comma 3»): attaccato o fra parentesi è un richiamo («legge14»).
     let number = ns.substring(from: m.range.location)
     let detached = number.first?.isWhitespace == true && !number.contains { "([".contains($0) }
+    // Dopo «ex-» la coda è una parola sua: «ex-» e «art. 12» non fanno «exart.».
+    let whole = endsWithOwnHyphen(open, before: t) ? completion : open.dropLast() + completion
     let mayBeText = completion.contains(where: \.isNumber) || completion.last == ","
-        || (endsWithNumberedWord(open.dropLast() + completion) && (detached || completion.last?.isLetter == false))
+        || (endsWithNumberedWord(whole) && (detached || completion.last?.isLetter == false))
     return mayBeText ? t : completion
 }
 
@@ -313,6 +331,32 @@ func wordTailFragmentInHeld(_ held: [ContentSegment], openRunLast: String?)
         if let completion = brokenWordTailCompletion(held[i], after: last) { return (i, completion) }
     }
     return nil
+}
+
+/// Vero se la parola spezzata in fondo a `open` la completa la coda trattenuta e non il capoverso che segue, benché cominci in minuscolo: lo dice il libro
+/// stesso, dove la parola che fa con la coda c'è, da qualche parte, e quella che farebbe col capoverso no (28 dicembre 2026). Senza questa prova vale la regola
+/// di sempre: un capoverso in minuscolo continua la frase. La coda dev'essere di almeno due lettere, e la parola di almeno cinque: una nota che comincia con «n.»
+/// o «l.» farebbe «con», «dal», «nel», che ci sono in ogni libro. E la coda da sola non dev'essere una parola del libro («ma v. p. 14» dopo «for-»: «forma»).
+func heldTailCompletesTheWord(_ completion: String, open: String, paragraph: String, words: () -> Set<String>) -> Bool {
+    let head = open.trimmingCharacters(in: .whitespacesAndNewlines).dropLast().reversed().prefix { $0.isLetter }.reversed()
+    func tail(_ text: String) -> Substring { Substring(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix { $0.isLetter }) }
+    func word(_ tail: Substring) -> String { (String(head) + tail).lowercased() }
+    let own = tail(completion)
+    guard own.count >= 2, head.count + own.count >= 5 else { return false }
+    let known = words()
+    return known.contains(word(own)) && !known.contains(own.lowercased()) && !known.contains(word(tail(paragraph)))
+}
+
+/// Le parole intere di questi elementi, in minuscolo: senza le metà rimaste in fondo a un elemento col loro trattino.
+func wholeWords(_ segments: [ContentSegment]) -> Set<String> {
+    var out: Set<String> = []
+    for s in segments {
+        var words = s.text.lowercased().split { !$0.isLetter }
+        // «×» e «÷» per `endsWithLetterHyphenG` sono lettere, e l'elenco può essere vuoto.
+        if endsWithLetterHyphenG(s.text.trimmingCharacters(in: .whitespacesAndNewlines)) { words = words.dropLast() }
+        out.formUnion(words.map(String.init))
+    }
+    return out
 }
 
 // ── MATTONE 2/3 esteso al REGIME DELLE NOTE: continuità cross-pagina delle note ───
@@ -463,7 +507,7 @@ func mergeNoteContinuations(_ segments: [ContentSegment]) -> [ContentSegment] {
             let b = seg.text.trimmingCharacters(in: .whitespacesAndNewlines)
             let merged: String
             if endsWithLetterHyphenG(a), let f = b.first, f.isLowercase {
-                merged = String(a.dropLast()) + b           // de-sillabazione
+                merged = joiningBrokenWord(a, b)            // de-sillabazione
             } else {
                 merged = a + " " + b
             }
@@ -651,6 +695,16 @@ public func granularizeBody(
     var runPages: [Int?] = []
     var runIdBase: String?
     var heldApparatus: [ContentSegment] = []   // note trattenute mentre il run è aperto
+    // Le parole del libro, contate solo se servono (`heldTailCompletesTheWord`). Non quelle delle note: ci sarebbe anche la coda da giudicare.
+    var known: Set<String>?
+    func bookWords() -> Set<String> {
+        if known == nil { known = wholeWords(segments.filter { $0.role != SemanticCategory.NOTE.rawValue }) }
+        return known!
+    }
+    func heldTailComesFirst(_ paragraph: String) -> Bool {
+        guard let open = runTexts.last, let tail = wordTailFragmentInHeld(heldApparatus, openRunLast: open) else { return false }
+        return heldTailCompletesTheWord(tail.completion, open: open, paragraph: paragraph, words: bookWords)
+    }
 
     func flushRun() {
         if let base = runIdBase, !runTexts.isEmpty {
@@ -678,7 +732,7 @@ public func granularizeBody(
             } else if heldApparatus.isEmpty {
                 runTexts.append(segment.text)   // corpo adiacente: comportamento invariato
                 runPages.append(segment.sourcePage)
-            } else if bodyContinues(segment.text) {
+            } else if bodyContinues(segment.text), !heldTailComesFirst(segment.text) {
                 runTexts.append(segment.text)   // continuazione OLTRE l'apparato trattenuto
                 runPages.append(segment.sourcePage)
             } else if let frag = wordTailFragmentInHeld(
@@ -691,7 +745,7 @@ public func granularizeBody(
                 // prosegue nello stesso run. Vedi PALETTO nella testata.
                 let last = runTexts[runTexts.count - 1]
                     .trimmingCharacters(in: .whitespacesAndNewlines)
-                runTexts[runTexts.count - 1] = String(last.dropLast()) + frag.completion
+                runTexts[runTexts.count - 1] = joiningBrokenWord(last, frag.completion)
                 heldApparatus.remove(at: frag.index)
                 runTexts.append(segment.text)   // stessa unità: la frase prosegue
                 runPages.append(segment.sourcePage)
@@ -768,6 +822,34 @@ func holdGiappichelliSectionBibliography(_ segments: [ContentSegment]) -> [Conte
     return out
 }
 
+/// Il numero di un capoverso a più livelli in fondo a una frase: da solo, o dopo il richiamo di una nota che non ha il punto («…su tutta la terra” 77 3.4.3.»).
+private let PARAGRAPH_NUMBER_RE = try! NSRegularExpression(pattern: "(?:^|(?<=[\\p{L}»”\"’)\\]] \\d{1,3}) )(\\d{1,2}(?:\\.\\d{1,2}){1,4}\\.)$")
+/// Una frase che si ferma a una sigla: il numero dopo è il suo («Cfr. Ulp. 6.10.»). In maiuscolo, qualunque parola corta; in minuscolo solo quelle che si sa
+/// («ad famil. 3.28.», «cap. 4.2.»), perché una frase finisce spesso con una parola corta.
+private let SHORT_WORD_END_RE = try! NSRegularExpression(
+    pattern: "(?<!\\p{L})(?:\\p{Lu}\\p{L}{0,4}|artt?|capp?|co|comm|parr?|para|paras|sez|sect?|ch|chap|voll?|lib|tit|tab|figg?|app|all|lett|nn?|nr|no|pp?|cc?|ss?"
+        + "|op|cit|loc|ibid|id|orat|off|top|famil|fam|fin|leg|rep|att|div|inst|acad|tusc|phil|verr|cat|brut|ep|epist|hist|ann|nat|quint"
+        + "|lat|inv|deor|civ|ben|clem|or|agr|rom|mem|carm|sat|iul|sent|tav|cl|def|prop|punt|racc|reg|mod|prot|es|ex|eq|fn|subsec|subpar)\\.$")
+
+/// Il numero di un capoverso a più livelli («3.4.3.») che la divisione in frasi lascia in fondo alla frase prima, o da solo, sta con la frase che apre: se no
+/// si sentiva in coda al blocco prima (28 dicembre 2026). I numeri a un livello solo («4.») restano come sono: nei codici sono migliaia, e vogliono una
+/// misura loro.
+func joiningParagraphNumbers(_ sentences: [String]) -> [String] {
+    var out: [String] = [], number: String?
+    for (i, sentence) in sentences.enumerated() {
+        var s = sentence
+        if let n = number { s = n + " " + s; number = nil }
+        let whole = NSRange(sentence.startIndex..<sentence.endIndex, in: sentence)
+        if i + 1 < sentences.count, let m = PARAGRAPH_NUMBER_RE.firstMatch(in: sentence, range: whole), let r = Range(m.range(at: 1), in: sentence),
+           r.lowerBound > sentence.startIndex || !(sentences[..<i].last.map { SHORT_WORD_END_RE.firstMatch(in: $0, range: NSRange($0.startIndex..<$0.endIndex, in: $0)) != nil } ?? false) {
+            number = String(sentence[r])
+            s = String(s.dropLast(sentence.distance(from: r.lowerBound, to: r.upperBound))).trimmingCharacters(in: .whitespaces)
+        }
+        if !s.isEmpty { out.append(s) }
+    }
+    return out
+}
+
 /// Granularizza un singolo run di corpo (testi di `BODY` consecutivi della stessa
 /// unità strutturale). Concatena, segmenta in frasi, raggruppa in blocchi ~target
 /// senza mai spezzare una frase. Gli id dei blocchi sono deterministici e stabili
@@ -797,7 +879,7 @@ private func granularizeRun(
             joined = halves.text
             partStarts.append((halves.offset, page))
         } else if endsWithLetterHyphenG(joined), let first = t.first, first.isLowercase {
-            joined = String(joined.dropLast())
+            if !endsWithOwnHyphen(joined, before: t) { joined = String(joined.dropLast()) }
             partStarts.append((joined.count, page))   // la coda de-sillabata apre la metà nuova
             joined += t
         } else {
@@ -806,7 +888,7 @@ private func granularizeRun(
             joined += t
         }
     }
-    let sentences = splitIntoSentences(joined)
+    let sentences = joiningParagraphNumbers(splitIntoSentences(joined))
     if sentences.isEmpty { return [] }
 
     /// Pagina della metà di origine che copre l'offset dato (l'ultima che comincia non oltre).
@@ -824,6 +906,11 @@ private func granularizeRun(
     var cursor = joined.startIndex
     for sentence in sentences {
         if let r = joined.range(of: sentence, range: cursor..<joined.endIndex) {
+            sentenceOffsets.append(joined.distance(from: joined.startIndex, to: r.lowerBound))
+            cursor = r.upperBound
+        } else if let space = sentence.firstIndex(of: " "),
+                  let r = joined.range(of: sentence[sentence.index(after: space)...], range: cursor..<joined.endIndex) {
+            // Un capoverso col suo numero, che nel libro due spazi dividevano dal testo: la pagina è quella del testo.
             sentenceOffsets.append(joined.distance(from: joined.startIndex, to: r.lowerBound))
             cursor = r.upperBound
         } else {

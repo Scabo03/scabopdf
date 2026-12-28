@@ -245,6 +245,25 @@ func itemIndices(ofNodes nodes: [NodeDict], in items: [GenItem]) -> [Int?] {
     return found
 }
 
+/// Le righe di un nodo di note che non è nessun elemento della pagina, perché una foglia ha unito più note in un nodo o ne ha divisa una: le righe di fila,
+/// fra quelle delle note rimaste senza nodo (`taken`: gli elementi che ce l'hanno), che insieme fanno il suo testo. `nil` se non ci sono (28 dicembre 2026):
+/// il nodo resta una nota sola, com'è nel documento.
+func noteLines(ofNode node: NodeDict, in items: [GenItem], taken: Set<Int>) -> [LineSummary]? {
+    let wanted = lettersAndDigits(node.text ?? "")
+    guard !wanted.isEmpty else { return nil }
+    let free = items.enumerated().flatMap { j, item -> [LineSummary] in
+        if case .run(.note, let lines) = item, !taken.contains(j) { return lines }
+        return []
+    }
+    let keys = free.map { lettersAndDigits($0.text) }
+    for start in free.indices where wanted.starts(with: keys[start]) && !keys[start].isEmpty {
+        var end = start, length = 0
+        while end < free.count, length < wanted.count, wanted[length...].starts(with: keys[end]) { length += keys[end].count; end += 1 }
+        if length == wanted.count { return Array(free[start..<end]) }
+    }
+    return nil
+}
+
 /// Quali note dei codici si possono portare al loro richiamo (23 dicembre 2026). Nei codici le note sono stampate subito dopo il loro articolo e
 /// ricominciano da 1 a ogni articolo; il loro corpo sta appena sopra la soglia che distingue le note dal testo (`NOTE_RATIO`), e spesso solo una
 /// riga della nota è un nodo NOTE, col seguito nel BODY che viene dopo. Una nota va al richiamo solo se è intera e se il richiamo la precede
@@ -373,8 +392,16 @@ public func bindAndPlaceNotes(
     let nodesByPage = Dictionary(grouping: document.structure, by: { $0.page_index })
     for (page, nodes) in nodesByPage {
         let pageItems = items(page)
-        for (node, index) in zip(nodes, itemIndices(ofNodes: nodes, in: pageItems)) {
-            guard let index else { continue }  // senza un elemento suo, il nodo resta com'è nel documento
+        let indices = itemIndices(ofNodes: nodes, in: pageItems)
+        for (node, index) in zip(nodes, indices) {
+            guard let index else {
+                // Senza un elemento suo il nodo resta com'è nel documento; una nota che ne unisce più d'una si divide se le sue righe si ritrovano.
+                if node.type == .NOTE, let lines = noteLines(ofNode: node, in: pageItems, taken: Set(indices.compactMap { $0 })) {
+                    footnotesByNoteId[node.id] = splitFootnotes(lines, page: page)
+                    noteLinesById[node.id] = lines
+                }
+                continue
+            }
             switch pageItems[index] {
             case .run(.body, let lines):
                 if node.type == .BODY {
@@ -771,7 +798,7 @@ func stitchCrossPageFootnotes(
            noteTailContinuesHead(head: a, tail: b) {
             let merged: String
             if endsWithLetterHyphenG(a), let f = b.first, f.isLowercase {
-                merged = String(a.dropLast()) + b           // de-sillabazione
+                merged = joiningBrokenWord(a, b)            // de-sillabazione
             } else {
                 merged = a + " " + b
             }
@@ -1039,7 +1066,7 @@ func stitchAdjacentPageFootnotes(
             let continuation = glossCut?.continuationText ?? b
             let merged: String
             if endsWithLetterHyphenG(a), let f = continuation.first, f.isLowercase {
-                merged = String(a.dropLast()) + continuation           // de-sillabazione
+                merged = joiningBrokenWord(a, continuation)            // de-sillabazione
             } else {
                 merged = a + " " + continuation
             }
@@ -1121,7 +1148,7 @@ func noteNumberFollowedByLowercase(_ text: String) -> Bool {
 func joinFootnoteTexts(_ a: String, _ b: String) -> String {
     let x = a.trimmingCharacters(in: .whitespacesAndNewlines)
     let y = b.trimmingCharacters(in: .whitespacesAndNewlines)
-    if endsWithLetterHyphenG(x), let f = y.first, f.isLowercase { return String(x.dropLast()) + y }
+    if endsWithLetterHyphenG(x), let f = y.first, f.isLowercase { return joiningBrokenWord(x, y) }
     return x + " " + y
 }
 
@@ -1135,13 +1162,9 @@ func footnoteLineRanges(_ lines: [LineSummary]) -> [Range<Int>] {
         if !joinLines(lines[s..<end].map { $0.text }).isEmpty { result.append(s..<end) }
         start = nil
     }
-    for (i, line) in lines.enumerated() {
-        if noteOpening(line.text) != nil || noteSymbolOpening(line.text) {
-            flush(i)
-            start = i
-        } else if start == nil {
-            start = i
-        }
+    for (i, opens) in noteStarts(lines).enumerated() where opens != nil || start == nil {
+        flush(i)
+        start = i
     }
     flush(lines.count)
     return result
@@ -1369,7 +1392,7 @@ func joinedLineStarts(_ lines: [LineSummary]) -> [Int] {
             starts.append(0)
             out = lineChars
         } else if endsWithLetterHyphenChars(out) {
-            out.removeLast()
+            if !endsWithOwnHyphen(String(out.suffix(6)), before: trimmed) { out.removeLast() }
             starts.append(out.count)
             out += lineChars
         } else {
@@ -1471,32 +1494,92 @@ func splitFootnotes(_ lines: [LineSummary], page: Int) -> [Footnote] {
         currentOpening = nil
     }
 
-    for line in lines {
-        // Una nota stampata alla taglia del testo si apre solo col suo segno in apice, anche attaccato alla prima parola («3The importance»): «2. Sono
-        // definiti…» in una legge citata nella nota, o una riga andata a capo su «202 ss.», ne sono il seguito.
-        if line.hint == .note {
-            if let sign = raisedSign(line) {
-                flush()
-                currentOpening = Int(sign)
-            }
-            current.append(line)
-        } else if let n = noteOpening(line.text) {
+    for (line, start) in zip(lines, noteStarts(lines)) {
+        if let start {
             flush()
-            current = [line]
-            currentOpening = n
-        } else if noteSymbolOpening(line.text) {
-            // Apertura a marcatore-simbolo: nota NUOVA senza numero (regola
-            // del capitolo NOTE). openingNumber resta nil: niente aggancio
+            // Apertura a marcatore-simbolo: nota NUOVA senza numero (regola del capitolo NOTE). openingNumber resta nil: niente aggancio
             // numerico, lettura in posizione con l'innesco suo.
-            flush()
-            current = [line]
-            currentOpening = nil
-        } else {
-            current.append(line)
+            currentOpening = start.number
         }
+        current.append(line)
     }
     flush()
     return result
+}
+
+/// Dove comincia una nota: il suo numero, `nil` se ha un simbolo.
+struct NoteStart: Equatable { var number: Int? }
+
+/// Quanto è piccolo, rispetto alla sua riga, il numero in apice di una nota piccola. Con la soglia delle note grandi (0,93) lo sembrerebbe ogni numero davanti a
+/// un titolo in corsivo stampato un poco più grande (v11).
+let RAISED_NUMBER_MAX_RATIO = 0.8
+
+/// Per ogni riga di un blocco di note, l'apertura della nota che ci comincia; `nil` se la riga continua quella di prima. È la regola di `splitFootnotes` e di
+/// `footnoteLineRanges`.
+///
+/// Una nota stampata alla taglia del testo si apre solo col suo segno in apice, anche attaccato alla prima parola («3The importance»): «2. Sono definiti…» in
+/// una legge citata nella nota, o una riga andata a capo su «202 ss.», ne sono il seguito. Lo stesso vale nelle note piccole, dove quelle del blocco si aprono
+/// col numero in apice (giro «arretrati», 28 dicembre 2026): una riga che comincia per caso con un numero a taglia piena («…cit., p.» | «210. Cfr.…») non apre
+/// una nota, a meno che sia un numero della fila (`numbersInTheRow`). Un numero fra parentesi, «(12)», la apre sempre. E continua la nota di prima solo se le sta
+/// davvero sotto (`liesUnder`): se no resta da sola, com'è sempre stato.
+func noteStarts(_ lines: [LineSummary]) -> [NoteStart?] {
+    let numbers = lines.map { $0.hint == .note ? nil : noteOpening($0.text) }
+    // «² , 1950, 12 ss.»: dopo un apice, una virgola dice che è l'esponente di un'edizione andato a capo, non il numero di una nota.
+    let raised = lines.indices.map {
+        numbers[$0] != nil && raisedSign(lines[$0], atMost: RAISED_NUMBER_MAX_RATIO).flatMap { Int($0) } != nil
+            && lines[$0].text.first { !$0.isNumber && !$0.isWhitespace }.map { !",;)".contains($0) } != false
+    }
+    let opens = numbersInTheRow(numbers, raised: raised, inBrackets: lines.map { jsTrim($0.text).hasPrefix("(") })
+    return lines.enumerated().map { i, line in
+        if line.hint == .note { return raisedSign(line).map { NoteStart(number: Int($0)) } }
+        guard let n = numbers[i] else { return noteSymbolOpening(line.text) ? NoteStart(number: nil) : nil }
+        return opens[i] || (i > 0 && !liesUnder(i, lines)) ? NoteStart(number: n) : nil
+    }
+}
+
+/// Quali numeri in testa alle righe di un blocco aprono una nota. Dove non ce n'è nessuno in apice, tutti. Dove ce ne sono, quelli e, a taglia piena, i soli che
+/// stanno nella loro fila: uno dietro l'altro con uno in apice o fra parentesi («45» e «⁴⁶»), o in un buco della fila («¹²», «14», «¹⁶»: quello di mezzo il PDF
+/// l'ha perso). Un numero che nel blocco c'è anche in apice non è il suo doppione.
+///
+/// Nel dubbio vale la regola di sempre, tutti: quando i numeri a taglia piena fanno da soli una fila («45», «46», «47») lunga almeno quanto quella degli apici, le
+/// note sono loro, e gli apici qualcos'altro (una taglia ballerina, un'altra serie). Salvo che la fila stia tutta fra due note vicine: allora è un elenco dentro la
+/// prima.
+private func numbersInTheRow(_ numbers: [Int?], raised: [Bool], inBrackets: [Bool]) -> [Bool] {
+    /// Le file dei numeri scelti: ciascuno segue l'ultima fila arrivata al numero prima di lui.
+    func rows(_ isChosen: (Int) -> Bool) -> [[Int]] {
+        var out: [[Int]] = []
+        for i in numbers.indices where numbers[i] != nil && isChosen(i) {
+            if let r = out.lastIndex(where: { numbers[$0.last!]! + 1 == numbers[i]! }) { out[r].append(i) } else { out.append([i]) }
+        }
+        return out
+    }
+    let signs = numbers.indices.filter { raised[$0] }
+    guard !signs.isEmpty else { return numbers.map { $0 != nil } }
+    let neighbours = zip(signs, signs.dropFirst()).filter { numbers[$0]! + 1 == numbers[$1]! }
+    let full = rows { !raised[$0] && !inBrackets[$0] }.filter { row in
+        row.count >= 2 && !neighbours.contains { $0 < row.first! && row.last! < $1 }
+    }
+    if let longest = full.map(\.count).max(), longest >= rows({ raised[$0] }).map(\.count).max()! { return numbers.map { $0 != nil } }
+    let raisedNumbers = Set(signs.compactMap { numbers[$0] })
+    let mixed = rows { raised[$0] || !raisedNumbers.contains(numbers[$0]!) }
+    var last: Int?
+    return numbers.indices.map { i in
+        guard let n = numbers[i] else { return false }
+        let next = numbers.indices.first { $0 > i && raised[$0] }.flatMap { numbers[$0] }
+        let row = mixed.first { $0.contains(i) }
+        let isInARow = row.map { $0.count > 1 && $0.contains { raised[$0] || inBrackets[$0] } } ?? false
+        let fillsAGap = row != nil && last.map { $0 < n } == true && next.map { n < $0 } == true
+        guard raised[i] || inBrackets[i] || isInARow || fillsAGap else { return false }
+        last = n
+        return true
+    }
+}
+
+/// La riga `i` sta sotto quella prima, o in testa alla colonna dopo. Non ci sta se è molto più giù (la segnatura del foglio di stampa, sotto il numero di pagina:
+/// v23), o se fra le due, nella stessa colonna, ce n'è un'altra: il PDF l'ha data fuori posto, ed è il seguito di quella (v39).
+private func liesUnder(_ i: Int, _ lines: [LineSummary]) -> Bool {
+    let a = lines[i - 1], b = lines[i], h = max(a.height, b.height, 1)
+    return a.yTop - b.yTop <= 3 * h && !lines.contains { $0.yTop < a.yTop - 0.3 * h && $0.yTop > b.yTop + 0.3 * h && $0.x0 < b.x1 && $0.x1 > b.x0 }
 }
 
 /// Numero d'apertura di una nota se la riga inizia con un marcatore, else nil.

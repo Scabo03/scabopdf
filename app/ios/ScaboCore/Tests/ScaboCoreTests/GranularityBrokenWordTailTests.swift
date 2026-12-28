@@ -193,6 +193,44 @@ final class GranularityBrokenWordTailTests: XCTestCase {
         XCTAssertTrue(joinedBody(out).contains("il forno pubblico. La ruota"), joinedBody(out))
     }
 
+    /// La coda col richiamo e poi un capoverso in minuscolo: la parola la completa la coda, se il libro altrove dice così (28 dicembre 2026).
+    func test_codaTrattenuta_eCapoversoInMinuscolo() {
+        let open = seg(BODY, "Il mugnaio ricorda ancora la grande piena che portò via il forno pubbli-", "a"), tail = seg(NOTE, "co della valle.14", "n")
+        let next = seg(BODY, "e nessuno lo ha più ricostruito, benché la valle lo chieda ogni anno.", "b")
+        let elsewhere = seg(SemanticCategory.HEADING_2.rawValue, "Il forno pubblico", "t")
+        let out = granularizeBody([elsewhere, open, tail, next])
+        XCTAssertTrue(joinedBody(out).contains("il forno pubblico della valle. e nessuno"), joinedBody(out))
+        XCTAssertFalse(out.contains { $0.role == NOTE })
+        // Senza la prova del libro vale la regola di sempre, e la coda resta una nota: nessuna lettera persa.
+        let unproven = granularizeBody([open, tail, next])
+        XCTAssertTrue(joinedBody(unproven).contains("forno pubblie nessuno"), joinedBody(unproven))
+        XCTAssertTrue(unproven.contains { $0.role == NOTE && $0.text == "co della valle.14" })
+        // E se è il capoverso a completarla, la nota in mezzo non c'entra.
+        let real = granularizeBody([elsewhere, seg(BODY, "Il mugnaio ricorda ancora la grande piena che portò via il forno pubbli-", "a"), seg(NOTE, "ivi, p. 23", "n"),
+                                    seg(BODY, "co, e nessuno lo ha più ricostruito in quel punto della riva.", "b")])
+        XCTAssertTrue(joinedBody(real).contains("il forno pubblico, e nessuno"), joinedBody(real))
+        XCTAssertTrue(real.contains { $0.role == NOTE && $0.text == "ivi, p. 23" })
+    }
+
+    /// «ex-» a fine riga non è mezza parola: il trattino resta, e il numero dell'articolo anche (28 dicembre 2026).
+    func test_exColSuoTrattino() {
+        XCTAssertEqual(joinLines(["lo disse l'ex-", "ministro dei mulini, nel com-", "plesso"]), "lo disse l'ex-ministro dei mulini, nel complesso")
+        XCTAssertEqual(joinLines(["la chiusa del compl-", "ex-", "novo"]), "la chiusa del complexnovo", "«ex» dentro una parola non conta")
+        XCTAssertEqual(joinLines(["le leggi ex-", "trapenali e l'ex-", "pediente"]), "le leggi extrapenali e l'expediente", "di solito è mezza parola")
+        let out = granularizeBody([seg(BODY, "La domanda si presenta al comitato della valle, entro sessanta giorni, ex-", "a"), seg(NOTE, "art. 12", "n"),
+                                   seg(BODY, "Il comitato risponde prima della mietitura.", "b")])
+        XCTAssertTrue(joinedBody(out).contains("ex-art. 12 Il comitato"), joinedBody(out))
+        let call = granularizeBody([seg(BODY, "La domanda la presentò al comitato della valle il vecchio mugnaio, ex-", "a"), seg(NOTE, "presidente.14", "n"),
+                                    seg(BODY, "Il comitato rispose prima della mietitura.", "b")])
+        XCTAssertTrue(joinedBody(call).contains("ex-presidente. Il comitato"), joinedBody(call))
+        // Le posizioni dei richiami seguono lo stesso testo.
+        func line(_ t: String) -> LineSummary {
+            let b = BBox(x: 0, y: 0, width: 100, height: 10)
+            return summarizeLine(PdfTextLine(spans: [PdfSpan(text: t, fontSize: 10, bold: false, italic: false, color: "#000000", bbox: b)], bbox: b))
+        }
+        XCTAssertEqual(joinedLineStarts([line("lo disse l'ex-"), line("ministro, nel com-"), line("plesso")]), [0, 14, 31])
+    }
+
     func test_firstAlphaIsLower() {
         XCTAssertTrue(firstAlphaIsLower("zionali.14"))
         XCTAssertTrue(firstAlphaIsLower("  no nel processo.65"))

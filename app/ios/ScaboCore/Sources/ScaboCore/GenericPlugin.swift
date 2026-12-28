@@ -2081,6 +2081,8 @@ private func flowItems(_ summaries: [LineSummary], _ page: PdfPageExtraction, _ 
 /// Interlinea singola: baseline-delta ≈ una riga (una riga andata a capo, non un salto).
 let HEADING_FUSE_BASELINE_RATIO_LO = 0.55
 let HEADING_FUSE_BASELINE_RATIO_HI = 1.35
+/// La stessa, dove l'a capo era obbligato (`headingsShouldFuse`, giro «arretrati», 28 dicembre 2026).
+let HEADING_FUSE_BASELINE_RATIO_FORCED = 1.5
 let HEADING_FUSE_SIZE_TOLERANCE = 0.6
 let HEADING_FUSE_X0_TOLERANCE = 3.0
 let HEADING_FUSE_CENTER_TOLERANCE = 8.0
@@ -2110,15 +2112,27 @@ private let HEADING_DOTTED_LEADER = try! NSRegularExpression(
 
 /// Vero se `a` (riga sopra) e `b` (riga sotto) sono la STESSA riga di titolo andata a capo, per
 /// geometria e stile. Conservativo: ogni dubbio → falso (non fondere).
-func headingsShouldFuse(_ a: LineSummary, _ b: LineSummary) -> Bool {
+///
+/// `columnRight`: il bordo destro del testo della pagina. Un'interlinea appena più larga del solito (v63) si accetta solo se a capo si doveva andare per forza:
+/// la prima parola della riga 2, sulla riga 1, avrebbe passato il bordo. Un titolo che il bordo l'ha già passato non dice niente (il testo della pagina è stretto:
+/// versi, un'epigrafe), e una riga tutta in maiuscolo non continua in una che non lo è. `step`: il passo fra le righe del titolo che finisce con `a`, se ne ha già
+/// più di una: una riga più staccata di così è un altro titolo.
+func headingsShouldFuse(_ a: LineSummary, _ b: LineSummary, columnRight: Double? = nil, step: Double? = nil) -> Bool {
     // stile IDENTICO (corpo, grassetto, corsivo, colore)
     guard abs(a.fontSize - b.fontSize) <= HEADING_FUSE_SIZE_TOLERANCE,
           a.bold == b.bold, a.italic == b.italic, a.color == b.color else { return false }
     // interlinea SINGOLA: baseline-delta ≈ una riga (non un salto di titolo/paragrafo)
     let lineHeight = max(a.yTop - a.yBottom, 0.001)
     let baselineRatio = (a.yTop - b.yTop) / lineHeight
+    let firstWord = b.text.split(whereSeparator: \.isWhitespace).first?.count ?? 0
+    func isInCapitals(_ s: LineSummary) -> Bool { s.text.contains(where: \.isLetter) && !s.text.contains(where: \.isLowercase) }
+    let forced = columnRight.map {
+        a.x1 <= $0 + lineHeight && isInCapitals(a) == isInCapitals(b)
+            && a.x1 + b.width * Double(firstWord + 1) / Double(max(1, b.text.count)) > $0
+            && abs(a.x0 - b.x0) <= HEADING_FUSE_X0_TOLERANCE && (step.map { a.yTop - b.yTop <= 1.15 * $0 } ?? true)
+    } ?? false
     guard baselineRatio >= HEADING_FUSE_BASELINE_RATIO_LO,
-          baselineRatio <= HEADING_FUSE_BASELINE_RATIO_HI else { return false }
+          baselineRatio <= (forced ? HEADING_FUSE_BASELINE_RATIO_FORCED : HEADING_FUSE_BASELINE_RATIO_HI) else { return false }
     // Allineamento — quattro modi, tutti soggetti a ogni altra guardia:
     //  • stesso margine sinistro (titolo a bandiera);
     //  • stesso centro (titolo centrato);
@@ -2154,19 +2168,24 @@ func headingsShouldFuse(_ a: LineSummary, _ b: LineSummary) -> Bool {
 /// il trattino di fine riga), nessuna lettera persa. Zip note intatto (gira dentro `pageItems`).
 func consolidateAdjacentHeadings(_ items: [GenItem], _ profile: Profile) -> [GenItem] {
     guard !profile.isRivistaDpc else { return items }
+    // Il bordo viene dalle righe di testo: dove ci sono solo titoli (la pagina che apre una parte) manca.
+    let text = items.flatMap { item -> [Double] in if case .run(_, let lines) = item { return lines.map(\.x1) } else { return [] } }
+    let right = text.count >= 3 ? text.max() : nil
     var out: [GenItem] = []
     var lastLine: LineSummary?   // ultima riga FISICA dell'heading in coda a `out`
+    var step: Double?            // il passo fra le sue ultime due righe
     for item in items {
         guard case let .heading(sm, level) = item else {
-            out.append(item); lastLine = nil; continue
+            out.append(item); lastLine = nil; step = nil; continue
         }
         if case let .heading(prev, prevLevel)? = out.last,
            let prevLast = lastLine, prevLevel == level,
-           headingsShouldFuse(prevLast, sm) {
+           headingsShouldFuse(prevLast, sm, columnRight: right, step: step) {
             out[out.count - 1] = .heading(mergedLine([prev, sm]), level: prevLevel)
+            step = prevLast.yTop - sm.yTop
             lastLine = sm
         } else {
-            out.append(item); lastLine = sm
+            out.append(item); lastLine = sm; step = nil
         }
     }
     return out
@@ -2551,7 +2570,7 @@ func joinLines(_ lines: [String]) -> String {
             continue
         }
         if endsWithLetterHyphen(out) {
-            out = String(String.UnicodeScalarView(out.unicodeScalars.dropLast())) + stripLeadingWhitespace(line)
+            out = joiningBrokenWord(out, stripLeadingWhitespace(line))
         } else {
             out = "\(out) \(line)"
         }

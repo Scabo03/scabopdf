@@ -186,6 +186,23 @@ final class TextSizedNotesAndTitlesTests: XCTestCase {
         XCTAssertEqual(hinted(pages(["2.1 Il raccolto del grano nella", "valle del mulino, che dura", "molte settimane e chiede", "tutte le braccia"], gap: 10)), [])
     }
 
+    /// Un titolo numerato lungo riempie la prima riga e finisce nella seconda, anche con una maiuscola (28 dicembre 2026). Un capoverso numerato torna al
+    /// margine, a sinistra del suo rientro; una voce finisce col punto; un sommario di fila ha altri numeri dentro: non sono titoli.
+    func test_titoloNumeratoLungo_suDueRighe() {
+        let full = "Il raccolto del grano nella valle del mulino vecchio, quello che i pescatori di Borgoverde chiamano"
+        func pages(_ first: String, _ second: String, x: Double = 50, gap: Double = 10) -> [[PdfTextLine]] {
+            [body(0, count: 7) + [line([(first, 12)], x: x, t: 215), line([(second, 12)], t: 230)] + body(9, from: 245 + gap, count: 8), body(20), body(21)]
+        }
+        let first = String(("2.1. " + full).prefix(body(0)[0].spans[0].text.count))
+        XCTAssertEqual(titles(pages(first, "Mulino del Tasso")), [first.trimmingCharacters(in: .whitespaces) + " Mulino del Tasso"])
+        XCTAssertEqual(hinted(pages(first, "Mulino del Tasso", x: 64)), [], "il rientro di un capoverso numerato")
+        XCTAssertEqual(hinted(pages(first, "Mulino del Tasso;")), [])
+        XCTAssertEqual(hinted(pages(String("2.1. Le barche. – 2.2. \(full)".prefix(first.count)), "Mulino del Tasso")), [], "un sommario di fila")
+        XCTAssertEqual(hinted(pages(first, "Mulino del Tasso", gap: 0)), [], "senza lo stacco sotto è l'inizio di un capoverso")
+        // Con un numero solo serve la progressione, come per i titoli corti.
+        XCTAssertEqual(hinted(pages(String(("4. " + full).prefix(first.count)), "Mulino del Tasso")), [])
+    }
+
     /// Un titolo in maiuscolo centrato va a capo in maiuscolo: è un titolo solo, non mezzo titolo e mezzo testo.
     func test_titoloMaiuscoloCentrato_suDueRighe() {
         func centred(_ text: String, t: Double) -> PdfTextLine { line([(text, 12)], x: 300 - Double(text.count) * 2.7, t: t) }

@@ -761,7 +761,7 @@ final class VisualResourceTests: XCTestCase {
             XCTAssertNil(reason81(pdf(sha, build: "81")), "già elaborato con la 81: niente")
             XCTAssertNil(reason81(pdf(sha, build: "80", origin: ReadingOrigin.mac)), "lettura arrivata dal Mac: la 81 arriva dal Mac")
         }
-        // Cura 82 (2026-12-28, pagine e righe che si perdevano, testo aggiunto): la stessa regola, con quattro volumi del banco.
+        // Cura 82 (2026-12-28, pagine e righe che si perdevano, testo aggiunto, note e titoli spezzati): la stessa regola, con ventidue volumi del banco.
         func reason82(_ d: ArchivedDocument) -> ReprocessingReason? {
             ReprocessOffer.policy.reason(for: d, currentSystemVersion: SystemGeneration.current, currentAppBuild: "82")
         }
@@ -770,7 +770,7 @@ final class VisualResourceTests: XCTestCase {
         XCTAssertNil(reason82(pdf(unchanged, build: "81")), "misurato identico per la 82: nessuna offerta")
         XCTAssertFalse(olderText.contains(cure82))
         let changedBy82 = by70.subtracting(by82).sorted()
-        XCTAssertEqual(changedBy82.count, 4)
+        XCTAssertEqual(changedBy82.count, 22)
         for sha in changedBy82 + [String(repeating: "a", count: 64)] {
             let d = pdf(sha, build: "81"), text = ReprocessOffer.whatChanges(d, reason: .cure)
             XCTAssertEqual(reason82(d), .cure)

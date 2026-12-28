@@ -105,6 +105,20 @@ final class HeadingFusionTests: XCTestCase {
     }
 
 
+    /// Interlinea un poco più larga: è lo stesso titolo solo se a capo si doveva andare per forza, cioè se la parola dopo sarebbe uscita dal testo (28 dicembre 2026).
+    func test_interlineaLarga_soloSeLACapoEraObbligato() {
+        let a = hl("Il registro delle chiuse e dei mulini della valle: il rapporto", x0: 62, x1: 520, yTop: 300), b = hl("finale", x0: 62, x1: 95, yTop: 275)
+        XCTAssertEqual((a.yTop - b.yTop) / (a.yTop - a.yBottom), 25.0 / 18.0, accuracy: 0.01)
+        XCTAssertFalse(headingsShouldFuse(a, b), "senza il bordo del testo vale la misura di sempre")
+        XCTAssertTrue(headingsShouldFuse(a, b, columnRight: 531))
+        XCTAssertFalse(headingsShouldFuse(a, b, columnRight: 700), "la parola ci stava: è un altro titolo")
+        XCTAssertFalse(headingsShouldFuse(a, hl("finale", x0: 62, x1: 95, yTop: 268), columnRight: 531), "troppo lontana")
+        // Una pagina di soli titoli, uno sotto l'altro, non ha un bordo: restano divisi.
+        XCTAssertEqual(headingTexts(fuse([.heading(a, level: 4), .heading(b, level: 4)])).count, 2)
+        let body = (0..<3).map { hl("Il mugnaio ripara la ruota numero \($0) prima dell'alba e poi riposa", x0: 62, x1: 531, yTop: 200 - Double($0) * 18) }
+        XCTAssertEqual(headingTexts(fuse([.heading(a, level: 4), .heading(b, level: 4), .run(.body, body)])), ["Il registro delle chiuse e dei mulini della valle: il rapporto finale"])
+    }
+
     func test_shouldFuse_genuineWrap_centered() {
         // due righe di UN titolo centrato, interlinea singola (baseline-delta ≈ una riga)
         let a = hl("LE RADICI DEL NOSTRO SISTEMA", yTop: 501)

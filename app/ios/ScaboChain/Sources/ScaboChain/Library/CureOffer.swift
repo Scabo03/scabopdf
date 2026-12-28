@@ -119,8 +119,9 @@ public enum CureOffer {
             + "titoli, si leggono: prima andavano perse; in qualche pagina a due colonne si legge anche quella che restava fuori; il testo "
             + "barrato si legge fra «inizio testo barrato» e «fine testo barrato»"),
         (82, "si leggono delle pagine che prima si saltavano per intero, perché l'app le scambiava per la pagina dell'editore o per un indice; "
-            + "tornano delle righe che sparivano perché uguali su più pagine, come il titolo «Premessa» di più capitoli; nei testi di legge con le "
-            + "modifiche in vista anche il testo nuovo ha i suoi avvisi, «inizio testo aggiunto» e «fine testo aggiunto»"),
+            + "tornano delle righe che sparivano perché uguali su più pagine, come il titolo «Premessa» di più capitoli; delle note che si leggevano "
+            + "spezzate in due si leggono intere, e nella navigazione per intestazioni ci sono anche dei titoli numerati lunghi due o tre righe; nei "
+            + "testi di legge con le modifiche in vista anche il testo nuovo ha i suoi avvisi, «inizio testo aggiunto» e «fine testo aggiunto»"),
     ]
 
     /// Le cure che cambiano la lettura dei testi normativi, in parole semplici (la parte che li riguarda).
