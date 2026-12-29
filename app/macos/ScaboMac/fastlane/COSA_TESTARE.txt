@@ -1,22 +1,21 @@
-Diciassettesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, ma la libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Diciottesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, ma la libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo in questa versione
-- Le tabelle. «Leggi la tabella» ora apre la tabella divisa in celle: con VoiceOver ti muovi fra righe e colonne, e senti il nome della colonna. In testa al foglio l'app dice quanto fidarsi: se scrive «Attenzione», un valore può stare sotto il nome sbagliato. Con «Riga per riga» torni alla tabella com'è stampata. Se la divisione in celle non riesce, l'app te lo dice.
-- La bibliografia. Ogni voce è un elemento suo. Sulla prima senti quante sono, e su ognuna c'è l'azione «Salta la bibliografia», anche nel menu «Lettura».
-- Il testo barrato. In certi documenti di legge le parole tolte sono stampate con una riga sopra. Ora le senti fra «inizio testo barrato» e «fine testo barrato».
-- Le scritte bianche su un fondo colorato, che spesso sono titoli, ora si leggono: prima andavano perse.
+- Il testo che si saltava. In qualche documento l'app scambiava una pagina vera per la pagina dell'editore, e non la leggeva. Ora la salta solo quando è sicura. Tornano anche certe righe uguali fra loro, come le rubriche degli articoli, che sembravano intestazioni di pagina.
+- Il testo aggiunto. Nei documenti di legge con le modifiche in vista, le parole nuove stanno fra «inizio testo aggiunto» e «fine testo aggiunto», come già le parole tolte.
+- Note e titoli. Certe note si spezzavano davanti a un numero: ora sono intere. Un titolo numerato che va a capo si trova nella navigazione per intestazioni, come gli altri.
+- La finestra principale. Con due letture migliori pronte, guardarne una non toglie più «Apri ora» all'altra. E se una lettura già pronta non si può aprire, l'app te lo dice.
 
 I libri che hai già
-Le tabelle cella per cella ci sono subito, senza fare niente. Per il resto, quando la lettura può cambiare, la riga del libro nella finestra principale dice «lettura migliore disponibile». Dal menu del libro (clic destro, o VO-Maiuscole-M) scegli «Lettura migliore disponibile…» e poi «Prepara». La lettura nuova la usi solo se accetti, e puoi tornare a quella di prima. Per le scansioni resta «Prepara una lettura migliore…».
+Quando la lettura può cambiare, la riga del libro nella finestra principale dice «lettura migliore disponibile». Dal menu del libro (clic destro, o VO-Maiuscole-M) scegli «Lettura migliore disponibile…» e poi «Prepara». La lettura nuova la usi solo se accetti, e puoi tornare a quella di prima. Per le scansioni resta «Prepara una lettura migliore…».
 
 Che cosa provare
-1. Una tabella con molti numeri. Muoviti fra le celle: le intestazioni sono quelle giuste? Se un valore è nel posto sbagliato, l'app ti aveva avvisato? Dicci il documento e la pagina.
-2. Un articolo con la bibliografia in fondo. Le voci sono divise bene? «Salta la bibliografia» ti porta subito dopo?
-3. Un testo di legge con le modifiche in vista. Il barrato è annunciato dove deve? Gli avvisi sono troppi?
-4. Se un tuo libro dice «lettura migliore disponibile», preparala e dicci com'è andata.
+1. Un libro o un articolo che conosci bene. Manca qualche pagina, nelle prime o nelle ultime? Dicci quale.
+2. Un testo di legge con le modifiche in vista. Il testo aggiunto e quello tolto si capiscono? Gli avvisi sono troppi?
+3. Se un tuo libro dice «lettura migliore disponibile», preparala e dicci com'è andata.
+4. Guarda le finestre dell'app: c'è qualcosa di diverso dalla versione di prima, nell'aspetto o con VoiceOver?
 
 Limiti che conosciamo
-- Il testo aggiunto, che di solito è a colori, non si annuncia ancora: solo quello tolto.
 - Le tabelle che nel file sono una fotografia non hanno celle: puoi estrarle come immagine. Nelle scansioni le tabelle si annunciano, ma il loro testo resta in mezzo al resto.
 - Nei libri ogni paragrafo si vede su una riga sola: se è lungo, la fine è tagliata, e col tema «Testo grande, contrasto massimo» si taglia prima. Andrà a capo con un prossimo aggiornamento. Intanto allarga la finestra o scegli un altro tema; VoiceOver legge sempre tutto.
 - Non ci sono ancora la ricerca, i segnalibri, la Consultazione Rapida e la Dottrina Inline.

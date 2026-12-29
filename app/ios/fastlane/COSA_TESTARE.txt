@@ -1,25 +1,26 @@
-Build 81 — le tabelle cella per cella, la bibliografia voce per voce, il testo barrato
+Build 82 — il testo che si saltava, il testo aggiunto, i libri più grandi
 
-Che cosa è cambiato dalla 80
-- Le tabelle. «Leggi la tabella» ora apre la tabella divisa in celle: con VoiceOver ti muovi fra righe e colonne, e senti le intestazioni. Prima della tabella l'app dice quanto fidarsi: se scrive «Attenzione», un valore può stare sotto il nome sbagliato. Con «Riga per riga» torni alla tabella com'è stampata. Se la divisione in celle non riesce, l'app te lo dice e la legge riga per riga.
-- La bibliografia. Ogni voce è un elemento suo. Sulla prima senti quante sono, e su ognuna c'è l'azione «Salta la bibliografia».
-- Il testo barrato. In certi documenti di legge le parole tolte sono stampate con una riga sopra. Ora le senti fra «inizio testo barrato» e «fine testo barrato».
-- Le scritte bianche su un fondo colorato, che spesso sono titoli, ora si leggono: prima andavano perse. In qualche pagina a due colonne torna anche la colonna che restava fuori.
+Che cosa è cambiato dalla 81
+- Il testo che si saltava. In qualche documento l'app scambiava una pagina vera per la pagina dell'editore, e non la leggeva. Ora la salta solo quando è sicura. Tornano anche certe righe uguali fra loro, come le rubriche degli articoli, che sembravano intestazioni di pagina.
+- Il testo aggiunto. Nei documenti di legge con le modifiche in vista, le parole nuove stanno fra «inizio testo aggiunto» e «fine testo aggiunto», come già le parole tolte.
+- Note e titoli. Certe note si spezzavano davanti a un numero: ora sono intere. Un titolo numerato che va a capo si trova con il rotore Intestazioni, come gli altri.
+- Il tema «Testo grande, contrasto massimo». Quando lo scegli, il testo dei libri diventa più grande. Lo regoli sempre con «Testo più grande» e «Testo più piccolo». Se lo avevi già scelto non cambia niente: per averlo più grande, sceglilo di nuovo.
+- Il punto di lettura. Se torni all'inizio del libro e poi accendi VoiceOver, parti dall'inizio. Con due libri affiancati e collegati, ciascuno ritrova il suo punto.
+- La guida con la voce. Quando sbagli un gesto, la spiegazione non si perde più.
 
 I libri che hai già
-Le tabelle cella per cella ci sono subito, senza fare niente. Per il resto l'app propone «Lettura migliore disponibile» quando la lettura può cambiare: arriva solo se accetti, e puoi tornare a quella di prima. Segnalibri e sottolineature restano; quelli dentro una bibliografia possono risultare «da ricollocare», perché adesso è divisa in voci. Se importi di nuovo lo stesso file si apre «Libro già presente»: solo «Importa come copia a parte» fa una copia, senza le tue annotazioni.
+L'app propone «Lettura migliore disponibile» quando la lettura può cambiare: arriva solo se accetti, e puoi tornare a quella di prima. Segnalibri e sottolineature restano.
 
 Che cosa provare
-1. Una tabella con molti numeri. Muoviti fra le celle: le intestazioni sono quelle giuste? Se un valore è nel posto sbagliato, l'app ti aveva avvisato? Dicci il documento e la pagina.
-2. Un articolo con la bibliografia in fondo. Le voci sono divise bene? «Salta la bibliografia» ti porta subito dopo?
-3. Un testo di legge con le modifiche in vista. Il barrato è annunciato dove deve? Gli avvisi sono troppi?
-4. Una copertina colorata, o un riquadro col titolo bianco: lo senti?
+1. Un libro o un articolo che conosci bene. Manca qualche pagina, nelle prime o nelle ultime? Dicci quale.
+2. Un testo di legge con le modifiche in vista. Il testo aggiunto e quello tolto si capiscono? Gli avvisi sono troppi?
+3. Se vedi poco: scegli «Testo grande, contrasto massimo» nelle Impostazioni e riapri un libro. La grandezza è giusta per cominciare?
+4. Con VoiceOver: vai a metà di un libro, passa a un'altra app e torna. Sei dov'eri?
 
 Limiti che conosciamo
-- Il testo aggiunto, che di solito è a colori, non si annuncia ancora: solo quello tolto.
 - Le tabelle che nel file sono una fotografia non hanno celle: puoi estrarle come immagine.
 - Un paragrafo più alto dello schermo, con VoiceOver. Se vai avanti e subito dopo torni indietro, il cursore può fermarsi lì. Per sbloccarlo fai un passo avanti e poi due indietro.
-- Il tema «Testo grande, contrasto massimo» non ingrandisce ancora il testo dei libri. Per ora ingrandiscilo mentre leggi, col pulsante «Testo più grande».
+- Se dopo aver scelto «Testo grande» cambi la dimensione del testo nelle Impostazioni del dispositivo, cambia anche quella dei libri.
 
 Come scriverci
 Da TestFlight, con «Invia feedback beta». Bastano poche parole: che cosa stavi facendo, che cosa ti aspettavi e che cosa è successo.
