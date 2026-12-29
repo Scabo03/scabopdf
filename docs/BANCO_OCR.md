@@ -3614,7 +3614,7 @@ dice dove si perdono le parole, il metro per pagina quando si confrontano i lett
 - **Il metro**: il rumore si conta sull'uscita grezza dei modelli (marcatori HTML, DocTags, markdown): un'app che li interpretasse ne
   toglierebbe la maggior parte; un metro dei blocchi per l'ascolto (note col numero, frammenti detti titolo o nota) manca: la prova alla
   cieca dice che conta.
-- **Difetti trovati, da decidere** (nessun codice toccato fuori dalla correzione del Mac): la resa del riquadro spostato nel modulo condiviso,
+- **Difetti trovati, da decidere** *[decisi e curati poi: decisioni 23, 26 e 27, § 49.8]* (nessun codice toccato fuori dalla correzione del Mac): la resa del riquadro spostato nel modulo condiviso,
   che serve all'iPad, alla struttura e anche alla lettura migliore del Mac sui PDF col testo (OfficinaMac → PageStructureAnalyzer →
   renderPage: la correzione della Parte 1 copre la via delle scansioni del Mac, non questa; rilievo 2 della revisione) (§ 26, § 30: 17 titoli su 1.086 nei quattro volumi); il sommario fittizio della catena (una pagina vera intera,
   1 punto sulle pagine nuove); le glosse fittizie dei codici (3,4-3,6 punti sul corpus); la guardia stretta di GLM che rimette le righe di
@@ -4385,7 +4385,7 @@ residente scende di 0,23 GB e l'impronta di 0,18, quanto l'impronta col lettore 
 pagine sono poche (*dedotto*, dalla verifica della revisione); su un libro lungo con GLM o con Xiaomi non è misurato.
 
 **Il ramo non è fuso**: per il lavoro in più di questo giro ciò che cambia il prodotto entra spento di serie o resta su un ramo, e una cura della memoria
-spenta di serie non avrebbe senso. *Proposta*: fonderlo e farlo entrare nella prossima build del Mac (la 7). *Inclinazione: sì.*
+spenta di serie non avrebbe senso. *Proposta*: fonderlo e farlo entrare nella prossima build del Mac (la 7). *Inclinazione: sì.* *[Fatto: `648d48ab`, `888918d8`.]*
 
 ### 49.8 Le glosse finte nel tronco comune: la cura per colonne oggi non ha dove agire (29 novembre, campo)
 

@@ -323,7 +323,7 @@ produzione (`StructuralComparison`/`Report`, verificata il 2026-08-07: nessun
 accesso a campi testo, warnings a vocabolario chiuso con interpolazioni solo
 numeriche). **Strato: STRUTTURALE** (referti di rapporti e conteggi).
 
-### D.5 Distribuzione del frutto — ✅ DECISA (2026-10-11), da costruire
+### D.5 Distribuzione del frutto — ✅ DECISA (2026-10-11), costruita (build 54)
 
 **Deciso dal maintainer (2026-10-11, `LAYER2_PRODUCT_DECISIONS.md` § 12.12):**
 il frutto passa dal Mac ai dispositivi **solo via AirDrop o cavo**, mai via

@@ -41,6 +41,7 @@
 | (laboratorio) | `09c5c73` | 2026-12-26/27 | stessa catena delle build 79 dell'iPad e 15 del Mac (solo documenti dopo `275d784`): banco di banca e finanza (sezione 25) |
 | iPad build 80, Mac build 16 | `2da152e4` (main) | 2026-12-28 | tabelle, figure e grafici un elemento solo, lingua a voti e per capoverso, note e titoli alla taglia del testo (decisioni 55 e 56, cura 80; le misure nella sezione 26): cambiano tredici volumi del banco su 52, nessuna lettera persa |
 | iPad build 81, Mac build 17 | `3b5863d4` (main) | 2026-12-28 | bibliografie voce per voce, tabelle cella per cella, scritte chiare che si vedono, seconda colonna, testo barrato (decisioni 44, 56 e 57, cura 81; le misure nella sezione 27): cambiano otto volumi del banco su 52, nessuna lettera persa; parlato e confronto iPad-Mac 192 su 192 |
+| iPad build 82, Mac build 18 | `98aeac0f` (main) | 2026-12-29 | pagine e righe che si saltavano, testo aggiunto, note e titoli spezzati (decisione 58, cura 82), il testo grande nei libri su iPhone e iPad (decisione 50; le misure nella sezione 28): cambiano ventidue volumi del banco su 52, nessuna lettera persa |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -966,3 +967,27 @@ Ricampionando i 31 documenti, il guadagno delle pagine buone rispetto alla build
 **Le celle delle tabelle**: griglia in 671 tabelle su 724; cento confrontate a occhio con la pagina: sbagliate senza avviso 4, giuste con un avviso di troppo 4 su 64. Mediana 0,17-0,26 secondi a tabella (Mac M5 Pro).
 
 **Le scansioni del Mac** (234 letture, contro la build 16): cambiano tre letture, tutte per la bibliografia di v01, da nove blocchi di note a 24 voci.
+
+## 28. Il testo che si saltava, note e titoli spezzati (29 dicembre 2026, build 82 dell'iPad e 18 del Mac)
+
+Prima = `3b5863d4` (build 81 e 17); dopo = `58a00efb` (la lettura dei PDF col testo della build, `98aeac0f`, è la stessa: 86 documenti riletti, nessuno cambia). Stesse pagine, stesso metro e stesso
+riferimento delle sezioni 25-27. Grezzi nel laboratorio `giro_arretrati_20261228_8f247bd`.
+
+| versione | commit | pagine | pagine buone | con titoli e note giusti | regola severa | testo principale | titoli giusti | note riconosciute | tabelle annunciate | figure annunciate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| iPad build 82, Mac build 18 | `58a00efb` | le 177 | 85,4 | 52,5 | 72,8 | 99,8 | 70,2 | 89 | 87,2 | 81,6 |
+
+| versione | titoli dei segnalibri | titoli degli indici stampati | note a dieci o più pagine dal richiamo |
+|---|---|---|---|
+| iPad build 82, Mac build 18 | 680 su 705 | 172 su 189 | 91 su 2.274 |
+
+**Le pagine di contenuto che non si leggevano affatto**: 0 nei 52 volumi (339 pagine saltate, guardate tutte contro il PDF: sono dell'editore o indici); nei 31 documenti di
+finanza 10, di cui 7 di sicuro e 3 fra contenuto e presentazione; dopo, 0 di sicuro e una dubbia.
+
+**I 52 volumi** (contro la build 81, quattro livelli, due generazioni): cambiano ventidue volumi, gli stessi sulle due generazioni e a ogni livello, tranne v32 che al più alto
+resta com'era; nessuna lettera persa. Quattro per le righe che ricorrono (v04 v05 v24 v30), gli altri per note, titoli e numeri di capoverso.
+
+**Il testo aggiunto** (v56): 555 tratti, coi due avvisi ciascuno; titoli finti in meno, 274. Il barrato resta com'era.
+
+**Le scansioni del Mac** (234 letture, contro la build 17): 230 identiche, 4 diverse, nessuna lettera persa. Una pagina d'apertura col suo sommario, prima saltata intera, si legge (3.085 lettere, v11); due
+pagine d'indice di v30, a pagina sola, ora si leggono; in un codice un titolo su due righe è uno solo.

@@ -96,7 +96,7 @@ chiedeva di nominare.
    conteggio detto subito, risultati con contesto, nota, sezione e pagina; rotore «Risultati della ricerca», ⌘G e
    Maiuscole ⌘G nella lettura. Resta aperta la ricerca in TUTTA la libreria: il tab Ricerca guarda ancora solo titolo e
    nome del file (fonte: `SearchViewController.swift`); studio con costi e memoria nel referto del giro
-   (`~/Developer/scabopdf-gen-lab/referto/REFERTO_RICERCA.md` § 6).
+   (`~/Developer/scabopdf-gen-lab/referto/REFERTO_RICERCA.md` § 6). *[Fatta con la build 61.]*
 
 **Medio**
 4. **Residui d'estrattore** (campo): 24 pagine dei codici col desync delle colonne; spazi mancanti su iOS 27 (v27,
@@ -203,7 +203,7 @@ Riferimenti: `LAYER2_PRODUCT_DECISIONS.md` § 12.12, `ULTRAFOCUS_INBOX.md` § G,
 - **Costo.** L'app per iPad non aggiunge modelli (IPA della build 54: 155,3 MiB, la 53 154,9); l'app Mac pesa 193 MB
   (Heron 164 MB, llama.cpp) più 1,4 gigabyte di GLM-OCR se scaricato.
 - **Restante.** La ricucitura fra pagine sul Mac è spenta (strada per riaccenderla in INBOX § G); GLM-OCR dentro la catena è un
-  prototipo dichiarato; il Mac non ha ancora una vista di lettura (quindi nemmeno annotazioni sue); AirDrop vero fra un Mac e
+  prototipo dichiarato; il Mac non ha ancora una vista di lettura (quindi nemmeno annotazioni sue) *[la vista c'è dalla tappa A; le annotazioni sono la tappa B]*; AirDrop vero fra un Mac e
   un iPad fisici non provato; le soglie di memoria sono dedotte, non misurate su un dispositivo; lo scaricamento di GLM-OCR
   non riprende da dove si era fermato (si riparte da capo); i test d'interfaccia del Mac aspettano la modalità automazione;
   due rilievi d'accessibilità PREESISTENTI dell'iPad da indagare (Dynamic Type nelle schermate dentro la scheda, «testo

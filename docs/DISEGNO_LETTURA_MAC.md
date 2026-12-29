@@ -117,7 +117,7 @@ I libri (§ 6, rifatto l'8 novembre): sul Mac c'è un'app sola, **ScaboPDF**, ch
 condivisa dell'iPad e ha una libreria sola nella forma dell'iPad; la logica d'importazione e di libreria si sposta
 dall'app dell'iPad nei moduli condivisi, e l'iPad resta identico al byte. L'officina diventa la finestra dei modelli e il
 motore della lettura migliore, che all'importazione si propone di **offrire** come fa l'iPad con «Lettura migliore
-disponibile» invece di imporla (domanda per il maintainer, § 6.6). Il pacchetto (§ 8): un'app sola in `ScaboMac`, con un
+disponibile» invece di imporla (domanda per il maintainer, § 6.6; *[chiusa dalla decisione 20]*). Il pacchetto (§ 8): un'app sola in `ScaboMac`, con un
 bersaglio nuovo `ScaboMacLettura` per ciò che l'app ha in comune con l'iPad, assemblata e firmata dallo stesso
 `build_app.sh`, sandbox e solo i file scelti dall'utente. Il piano (§ 9): la **tappa A in un giro** (questo) dà l'app che
 importa e legge un libro intero con VoiceOver come sull'iPad, con l'identità misurata; la parità con l'iPad (tappe A–E) sta
@@ -1510,7 +1510,7 @@ della prova; il Terminale dice «Fatto». Code legge il diario dopo; al maintain
   stessa dell'iPad). Il sommario fittizio è corretto nel tronco comune (decisione 27): le pagine di quesiti con le lacune a puntini
   fra parentesi si leggono, nelle scansioni lette con Apple come nei PDF col testo (scansioni vere: pagine non lette 2 → 0, parole
   perse 20,2 → 5,3 per cento nella via di Apple; tutto il resto della rete del banco identico al byte). Misure nel report
-  `docs/BANCO_OCR.md` § 45. *Residui:* le letture già nella libreria del Mac non ricevono un'offerta per le cure (sul Mac non c'è):
+  `docs/BANCO_OCR.md` § 45. *Residui:* le letture già nella libreria del Mac non ricevono un'offerta per le cure (sul Mac non c'è) *[c'è dalla decisione 54, `b036546a`]*:
   la figura nuova e le pagine di quesiti arrivano con un'importazione nuova («Prepara una lettura migliore…» rifà la lettura con la
   catena attuale, non verificato su questi casi); una lettura del
   Mac preparata con la cura 67 e aperta su un iPad rimasto alla build 66 avrebbe i ritagli delle figure spostati sulle pagine
@@ -1530,7 +1530,7 @@ della prova; il Terminale dice «Fatto». Code legge il diario dopo; al maintain
   delle risorse visive del repo. Nel frattempo la via delle scansioni del Mac tiene la sua resa, già giusta. *Residui misurati:* i numeri
   di nota che Apple legge come asterisco restano (regola provata e ritirata: 4 numeri sbagliati su 4, e togliere l'asterisco fonde le
   note); le pagine di quesiti con le lacune a puntini restano un sommario non letto nella via di Apple (causa nel tronco comune,
-  decisione aperta); i «$» attaccati al numero restano «$»; tabelle e figure delle scansioni senza didascalia; il lettore di Apple non è
+  decisione aperta; *[curate poi, decisione 27]*); i «$» attaccati al numero restano «$»; tabelle e figure delle scansioni senza didascalia; il lettore di Apple non è
   del tutto stabile (una pagina su 2.974 diversa in una corsa sotto carico). *Da sentire:* una scansione con una tabella, con VoiceOver
   vero; il segno di paragrafo nelle scansioni dei manuali.
 
@@ -1680,7 +1680,7 @@ della prova; il Terminale dice «Fatto». Code legge il diario dopo; al maintain
   descrizione completa resta quella in processo); non può scrivere nel laboratorio (i risultati passano dal log); le sue
   letture puntuali costano fra 0,2 e 1,1 secondi l'una (campioni piccoli). L'API C d'accessibilità da un processo fidato è
   una misura di laboratorio, non una rete di prodotto.
-- **Da decidere:** il rapporto fra importazione e modelli (§ 6.6); se portare la granularità delle Impostazioni anche
+- **Da decidere** (le prime due sono poi state decise: decisione 20, e build 65): il rapporto fra importazione e modelli (§ 6.6); se portare la granularità delle Impostazioni anche
   sull'iPad (§ 6.7); se riunire in un controllore condiviso la sequenza d'importazione e apertura, oggi scritta due volte
   (iPad e Mac) con i passi condivisi (rilievo della revisione della tappa A); dopo la prova T3, la scorciatoia delle
   intestazioni sul Mac (⌥⌘↓ / ⌥⌘↑, § 5.2). Le due domande di prodotto della versione

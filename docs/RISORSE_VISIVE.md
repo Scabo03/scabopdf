@@ -80,7 +80,7 @@ benissimo), e chi vuole la struttura visiva estrae l'immagine; «ignora» del §
   (Lettura Continua e Dottrina Inline), azioni e rotori nella vista di lettura, righe nella Consultazione Rapida,
   `VisualResourceExport` per il ritaglio e il foglio di condivisione.
 - Tutti i percorsi che elaborano un PDF passano da `DocumentProcessor` (importazione, apertura senza cache, offerta
-  della lettura migliore). Restano senza risorse visive: i sistemi anteriori a iOS 17, i testi normativi XML/AKN ed
+  della lettura migliore). Restano senza risorse visive: i testi normativi XML/AKN ed
   EPUB (nessun PDF), la porta d'importazione di sviluppo dell'officina (`UltrafocusDevImport`).
 
 ## 3. Prefiltro, modello e guardia
@@ -268,8 +268,8 @@ ritrovate sull'altra generazione e orfane (come devono) sulla lettura senza riso
 
 - *Superato il 28 dicembre 2026 (§ 9):* le tabelle non sono lette cella per cella (TableFormer non convertito): il testo della tabella si legge come
   l'estrazione lo dà, e la struttura si ottiene estraendo l'immagine.
-- iOS anteriore al 17: nessun riconoscimento (il modello Core ML richiede iOS 17); l'offerta della lettura migliore
-  non promette la cura sui dispositivi che non la possono fare.
+- *[Superato dal sistema minimo 26, decisione 43:]* iOS anteriore al 17: nessun riconoscimento (il modello Core ML richiede iOS 17); l'offerta
+  della lettura migliore non promette la cura sui dispositivi che non la possono fare.
 - fp16 non è usato: misurato instabile fra CPU, GPU e Neural Engine sull'host e inservibile nel simulatore.
 - «Copia titolo» (§ 7.9 originario) non è implementato: la didascalia si legge nel flusso e nell'annuncio.
 - I tempi e la memoria sull'iPad vero sono stime dal Mac e dal simulatore finché il maintainer non misura sul dispositivo.

@@ -68,6 +68,10 @@
   Si spengono alla fine di ogni uso, **solo i propri, per UDID** (mai `simctl shutdown all`), poi
   `app/ios/scripts/pulisci_sfondi_simulatore.sh <UDID>` (2026-12-07; le reti lo fanno da sé; `--spenti` per gli altri, a simulatori spenti).
   Prima di un simulatore che usa la libreria si svuota quella delle prove d'interfaccia. Prima di una suite VoiceOver dev'essere spento.
+- **Le prove con VoiceOver acceso parlano dagli altoparlanti del Mac: prima si avvisa il maintainer (2026-12-29).** Un modo di tenerle mute senza toccare il
+  volume del Mac non c'è: ogni simulatore ha un file col suo volume (`data/var/run/simulatoraudio/audiosettings.plist`), ma lo riscrive a ogni avvio e non lo
+  rilegge mentre è acceso (provato su iPadOS 27). Di notte, o col via libera, si dice nel diario quando cominciano e quando finiscono; di giorno si avvisa nel
+  terminale prima di lanciarle, con la durata.
 - **Niente tasti sintetici né controllo dell'accessibilità di altre app fuori da XCTest.** Un giro dell'albero da fuori salta la barra dei
   menu, che contiene dati personali.
 - **Binari scaricati (2026-10-05)**: si eseguono solo con fonte ufficiale e impronta pubblicata (o compilati dal tag), con la firma dove
@@ -135,8 +139,10 @@
 - **Una rete o una prova vale se è stata vista rossa (2026-12-22)**: chi ne scrive o ne cambia una la prova con un guasto voluto in un albero
   di lavoro a parte, dopo aver misurato che il guasto cambi davvero qualcosa; corsa sana verde e corsa col guasto rossa, nel passo giusto e
   per la ragione giusta. I guasti non si pubblicano mai.
-- **Mai una suite dell'app mentre una rete cattura** (la richiesta passa da un file solo in `/tmp`), e non si tocca ScaboCore mentre una rete
-  ricompila.
+- **Una richiesta per ogni cattura (dal 29 dicembre 2026).** Le reti dicono alla prova che cattura dove sta la sua richiesta con una variabile d'ambiente
+  (`TEST_RUNNER_SCABO_EXTRACTION_REQUEST`, e `…_REGIONS_REQUEST` per i riquadri); senza la variabile le prove di cattura si saltano, e un file con quel nome in
+  `/tmp` non conta più. Così una suite dell'app può girare mentre una rete cattura, su un altro simulatore. Resta: due reti insieme non catturano sullo
+  stesso simulatore, e non si tocca ScaboCore mentre una rete ricompila.
 - Il banco delle reti sta fuori dal repo: nel repo i 52 volumi sono solo sigle e impronte (`app/ios/scripts/generazioni/banco_volumi.json`).
 - **Revisione indipendente prima di ogni build**, con un sotto-agente nuovo che riceve il codice o il diff, non le conclusioni, e che
   riconta i numeri dei documenti. Si va a passate fino a una pulita, al massimo quante ne dà il brief. Le prove d'unità dell'app si fanno

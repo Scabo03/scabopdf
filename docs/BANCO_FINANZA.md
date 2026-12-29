@@ -532,7 +532,7 @@ giusto. Ma la regola va scelta bene:
 
 A ottobre si era scelto di non farlo perché il riconoscitore poteva dare per stranieri anche brani italiani o latini: con questa regola, nei 91 casi guardati, non succede mai.
 
-**Deciso dal maintainer il 27 dicembre 2026** (LAYER2 § 12.16, decisione 55): sull'iPad la voce cambia lingua per un capoverso intero in un'altra lingua, non per le singole parole né per le note. Si attua nel giro 1 del § 12.
+**Deciso dal maintainer il 27 dicembre 2026** (LAYER2 § 12.16, decisione 55): sull'iPad la voce cambia lingua per un capoverso intero in un'altra lingua, non per le singole parole né per le note. Attuata il 28 dicembre, col giro 1 del § 12 (`3e17ce03`).
 
 ## 6. Tabelle, grafici e testo barrato
 
@@ -1025,7 +1025,7 @@ senza numeri. *Rischio*: alto, perché inventa le serie lunghe e chi ascolta non
 
 **Che cosa non propongo.** Un ramo nuovo per questi documenti (§ 8); un modello grande in più sul Mac (§ 10); togliere a valle i risultati sbagliati invece di curarne la causa.
 
-### 12.1 I giri fatti (28 dicembre 2026)
+### 12.1 I giri fatti (28 e 29 dicembre 2026)
 
 Il maintainer ne ha messi in coda cinque: 1, 2, 7, 6 e 3, in quest'ordine. Qui la misura del codice vero, non delle prove di laboratorio della tavola qui sopra: 177 pagine, lettura del Mac con i modelli, stesso riferimento sigillato.
 I referti stanno nell'archivio del CARRYOVER.
@@ -1046,6 +1046,29 @@ I referti stanno nell'archivio del CARRYOVER.
 
 Coi giri 7, 6 e 3 sette pagine diventano buone e nessuna smette di esserlo.
 
+**Il giro «arretrati» (29 dicembre 2026, build 82 e 18)**, stessa misura, contro la 81 e 17:
+
+| | build 81 e 17 | build 82 e 18 |
+|---|---|---|
+| pagine buone % / mite / severa | 84,8 / 79,7 / 70,9 | 85,4 / 80,4 / 72,8 |
+| testo principale %; tolto dall'app, per mille | 99,52; 4,6 | 99,84; 1,4 |
+| frontespizi e pagine dell'editore, testo % | 74,3 | 89,0 |
+| titoli, testo %; titoli giusti % | 97,5; 68,3 | 98,9; 70,2 |
+| titoli falsi in tabelle, figure e didascalie, per 100 pagine | 15,3 | 6,8 |
+| frasi tagliate al cambio di pagina % | 5,0 | 2,5 |
+| note in mezzo ai capoversi, per 100 pagine | 6,2 | 5,6 |
+| note legate; a dieci o più pagine dal richiamo | 2.266; 151 | 2.274; 91 |
+
+Una pagina diventa buona (v75 p. 1; con la regola severa anche v66 p. 8 e v83 p. 26) e nessuna smette di esserlo. Salgono di poco le note false sulle copertine (da 17,5 a 18,6 per 100 pagine)
+e i titoli falsi sulle copertine (da 27,7 a 28,8): sono copertine che prima non si leggevano. Che cosa è cambiato:
+
+- *Le pagine dell'editore.* Dieci pagine di contenuto non si leggevano: sette di sicuro (v58 p. 37; v68 p. 5; v69 pp. 5, 7, 8 e 11; v75 p. 1) e tre fra contenuto e presentazione (v73 p. 112; v74
+  p. 256; v78 p. 2). Ora si leggono, e resta un solo dubbio, v77 p. 3. Una pagina si salta solo se almeno un terzo delle sue lettere parla d'editoria, di tre cose diverse; nel dubbio si legge. Nei
+  52 volumi di contenuto non se ne perdeva: delle 339 pagine saltate, guardate tutte contro il PDF, nessuna. Le righe che ricorrono in mezzo al testo tornano in v04, v05, v24 e v30.
+- *Il testo aggiunto* si dice fra i suoi due avvisi (decisione 58 del § 12.16 di LAYER2). Si accende solo in v56: 555 tratti, coi loro due avvisi ciascuno; 274 titoli finti in meno.
+- *Note e titoli* rimasti dal giro 2: tredici volumi avevano note spezzate davanti a un numero, che ora sono intere (guardati contro la pagina: 109 unioni, due sbagliate, curate); i titoli numerati lunghi due o
+  tre righe sono titoli (46 su 46 giusti).
+
 **Sulle sessanta pagine di controllo** (§ 2), misurate una volta sola a codice chiuso: pagine buone da 75,9 a 84,5 per cento, con la regola mite da 69 a 81, con la severa da 50 a 70,7; titoli giusti da 47,2 a 65,3, note riconosciute da 74,7 a 85,3. Cinque pagine
 diventano buone, nessuna smette. Il guadagno è quello del campione grande, ma 58 pagine sono poche: ricampionando i documenti sta fra 0 e 19 punti, ed è certo soltanto se si guardano anche titoli e note (da 25,9 a 39,7). Le celle vicine lette di seguito scendono da 82,9 a 78,1: dove una
 cella va a capo, la riga stampata la separa dalla sua vicina; la lettura cella per cella serve a questo, e la misura non la guarda. Su documenti nuovi davvero non c'è ancora una prova.
@@ -1057,8 +1080,7 @@ aprendola; una è una riga che cade nel riquadro della tabella sopra (v72 p. 10)
 stampata per riga stampata; le rimette in ordine il giro 6. Le note entro seicento lettere dal loro posto passano da 62 a 56 su 109: in v55, v56, v57 e v70 certe note si leggevano come testo in fondo alla loro pagina, e per la misura quello
 era il posto giusto; ora sono note vere e l'app le dice in fondo alla sezione, per la scelta del 18 ottobre. Le lontane, oltre tremila lettere, scendono lo stesso da 23 a 20.
 
-**Restano dal giro 2, per un altro giro.** I titoli numerati lunghi due righe, che cambierebbero anche v21, v25, v38 e v39. Le 151 note ancora lontane dieci pagine o più: 116 sono di v57, dove prima se ne legava una sola. Il numero in apice chiesto anche per dividere le note normali: ricuce
-note spezzate in otto volumi (v33 v36 v37 v39 v41 v42 v43 v52), a occhio tutte in meglio, nessuna lettera persa; non era dichiarato e non è stato acceso.
+**Restavano dal giro 2, fatti il 29 dicembre** (qui sopra): i titoli numerati lunghi due righe, e il numero in apice chiesto anche per dividere le note normali. Resta: le note lontane dieci pagine o più, 91 (erano 151), quasi tutte di v57.
 
 **Giro 7, la bibliografia voce per voce** (del grappolo «articolo» è la parte che c'era nel brief: sommario iniziale, affiliazioni e salto dalla citazione alla voce restano). Delle 184 voci annotate se ne leggevano da sole 3, ora tutte. La previsione
 diceva che nel banco il segnale non si sarebbe acceso mai: si accende invece in sette manuali con una bibliografia vera, che adesso si legge a voci (v01 v12 v26 v34 v37 v51 v52, 1.822 voci). Nella finanza cambiano quattordici documenti; in v55 e v74 le voci
@@ -1077,12 +1099,9 @@ colorato (in v63 sono 2.555 lettere, in v74 1.502), in v64 il testo della colonn
 In v56 i tratti barrati si distinguono, uno per uno. La revisione indipendente ha trovato la soglia fragile nei due versi: un estratto di rivista coi collegamenti sottolineati e le frazioni di v53 diventavano barrati, mentre pochi tratti, o di una parola sola, tacevano. Curato, con le
 prove sui suoi stessi casi.
 
-*Il testo aggiunto* in v56 è segnato anche lui: rosso scuro e grassetto, mai sottolineato, circa 53.000 lettere nelle pagine del confronto. Oggi si legge senza dirlo. *Proposta*: «inizio testo aggiunto» e «fine testo aggiunto», solo nei documenti che hanno dei tratti barrati e dove un colore
-col grassetto li accompagna; i blocchi interi aggiunti con un avviso solo in testa, perché sono molti e lunghi. È una scelta di prodotto: decide il maintainer.
+*Il testo aggiunto* in v56 è segnato anche lui: rosso scuro e grassetto, mai sottolineato, circa 53.000 lettere nelle pagine del confronto. Dal 29 dicembre si dice, coi suoi due avvisi (decisione 58; qui sopra).
 
-*Restano*, visti dalla revisione e già così nella build 79: alcune pagine di contenuto scambiate per pagine dell'editore non si leggono affatto (v69 pp. 5, 7, 8 e 11; v58 p. 37; v75 p. 1). La causa: nelle prime trenta pagine, o nel primo quarto del documento, basta **una riga**
-con un ISBN o con «copyright» perché la pagina intera non si legga (`isFrontMatterColophon`, in `GenericPlugin.swift`); in v69 sono diapositive che parlano di libri. In coda al volume la stessa regola chiede anche che la pagina abbia poche righe: la cura più semplice è chiederlo
-pure in testa, dopo aver guardato le pagine dense che nel banco oggi si saltano a ragione. È la voce «pagine dell'editore» di questo giro, che il brief non comprendeva, e la più urgente da fare. In v63 certi titoli su due righe diventano due titoli. In v56, dove i titoli finti in rosso e grassetto sono tanti, la navigazione per intestazioni è ancora affollata.
+*Restano* dopo il 29 dicembre: le testatine «Tab. N.N» di v76 e «Chart N» di v55; il barrato e l'aggiunto sulle pagine ruotate. In v56, dove i titoli finti in rosso e grassetto sono tanti, la navigazione per intestazioni è ancora affollata.
 
 ## 13. Che cosa resta incerto, e come si rimisura
 

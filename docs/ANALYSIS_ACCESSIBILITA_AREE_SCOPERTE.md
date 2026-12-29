@@ -57,7 +57,7 @@
 >   marcano: sui 52 volumi il riconoscitore di sistema dà per straniere anche parti italiane o latine, e cambiare voce a metà
 >   lettura è una scelta d'orecchio (decisione del maintainer). Eccezione già presente: «Workspaces», dichiarato inglese.
 >   **Deciso il 27 dicembre 2026** (decisione 55): sull'iPad i capoversi interi in un'altra lingua cambieranno voce, le singole parole e le
->   note no. Da attuare: finché non lo è, la non conformità resta.
+>   note no. *Attuata il 28 dicembre* (`3e17ce03`): per i capoversi interi il criterio è soddisfatto; per le parole e le note no, per scelta.
 > - **2.4.3 Focus Order (A) — rafforzato e verificato.** Nelle schermate con le schede l'ordine segue l'importanza
 >   (`LAYER2_PRODUCT_DECISIONS.md` § 12.1): titolo, schede, comandi, contenuto; VoiceOver vero su iOS 27, albero su 26.5,
 >   iPad e iPhone.
@@ -414,7 +414,7 @@ traguardo consigliato.
 | 2.5.3 Label in Name | A | ✓ | Label combaciano col testo visibile. |
 | 2.5.4 Motion Actuation | A | N.A. | Nessuna azione da movimento del device. |
 | 3.1.1 **Language of Page** | **A** | **✓** | 2026-10-18: interfaccia dichiarata «it» (app e finestra, verificato con VoiceOver vero su un simulatore in inglese); contenuto nella lingua del documento (`DocumentLanguage`, test di unità; voce sul dispositivo non verificata). (Prima: **✗**, poi «it» fisso sul contenuto.) |
-| 3.1.2 Language of Parts | AA | ✗ | Parti in altra lingua non marcate (misurate: riconoscitore inaffidabile su italiano/latino); «Workspaces» dichiarato inglese. Decisione del maintainer. |
+| 3.1.2 Language of Parts | AA | in parte | Dal 28 dicembre 2026 i capoversi interi in un'altra lingua sono marcati (decisione 55, `3e17ce03`); le parole e le note no, per scelta; «Workspaces» dichiarato inglese. (Prima: **✗**.) |
 | 3.2.1 On Focus / 3.2.2 On Input | A | ✓ | `.layoutChanged`, nessun cambio di contesto inatteso. |
 | 3.2.3 Consistent Navigation | AA | ✓ | Barra/flusso coerenti. |
 | 3.2.4 Consistent Identification | AA | ✓ | Nomi coerenti. |

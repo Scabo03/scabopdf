@@ -7411,3 +7411,50 @@ aggiunto» e «fine testo aggiunto», solo nei documenti che hanno anche dei tra
 
 **Resta.** Il barrato sulle pagine ruotate. Alcune pagine di contenuto che l'app scambia per pagine dell'editore e non legge, già nella build 79 (v69 pp. 5, 7, 8 e 11; v58 p. 37; v75 p. 1): in testa al documento basta una riga con un ISBN perché la pagina intera si salti. È la cosa più urgente da fare. I
 titoli finti in rosso e grassetto di v56.
+
+### Giro «arretrati: testo che sparisce, residui, verifiche e pulizia» — 28-29 dicembre 2026
+
+Laboratorio `giro_arretrati_20261228_8f247bd` (brief, diario, referto, censimento, misure). Cinque fasi di lavoro, ciascuna sul suo ramo, e le build.
+
+**Fase 1, il testo che spariva** (`de0f1120`). Nei 52 volumi l'app salta 339 pagine: guardate tutte contro il PDF, nessuna è di contenuto. Nei 31 documenti di finanza se ne perdevano dieci, sette di sicuro;
+ora nessuna di sicuro, e una dubbia (v77 p. 3). La regola nuova guarda quanto della pagina parla d'editoria, e di quante cose; per gli indici conta le righe col numero di pagina; di una pagina mista legge la parte
+di testo. Le righe uguali su poche pagine, col testo sopra e sotto, non sono più testatine (v04 v05 v24 v30); sulle pagine lette da una scansione no, perché lì le altezze sono stimate e una testatina entrava in una nota. Il testo aggiunto sta fra i suoi avvisi (decisione 58). Cura 82, con l'offerta.
+
+**Fase 2, i difetti minori della lettura** (`58a00efb`, `b55c7c86`). Le note spezzate da un numero a inizio riga tornano intere in tredici volumi; le parole spezzate ritrovano la coda; i titoli numerati lunghi due o
+tre righe sono titoli; il numero di un capoverso sta col suo capoverso. Due revisioni, diciotto rilievi. 109 unioni di note guardate, due sbagliate e curate.
+
+**Fase 3, iPhone e iPad** (fino a `0466a444`). Il testo grande nei libri (decisione 50, prima parte). I residui della posizione di lettura: curati quelli riprodotti (il tocco in cima, l'interruzione sul primo elemento, le ultime righe, i
+libri collegati), chiuso per iscritto quello di VoiceOver che arriva dopo 1,4 secondi, che nel simulatore non si riproduce. La guida conta le spiegazioni quando le dice: nella persona a caso, 27.000 guide, le regole
+rotte passano da 112 a 0; in una persona che sbaglia sempre le spiegazioni dovute e mai sentite da 104.400 a 0.
+
+**Fase 4, Mac** (fino a `5426aeca`). I due casi rari dell'offerta nella Home, e un file di offerta che per un momento non si legge non si cancella più. L'app dichiara l'SDK con cui è fatta (27): provate a fianco due copie della stessa
+app, con le stesse prove verdi, gli stessi alberi di accessibilità e le finestre uguali.
+
+**Revisione delle fasi 3 e 4**: sette rilievi e una prova che mancava, tutti curati. Il più serio: chi scorreva col dito partendo dal secondo elemento, e accendeva VoiceOver mentre il testo correva, ripartiva
+dall'inizio; e la guida, finendo, poteva disfare il tema «Testo grande» appena scelto.
+
+**Fase 5, censimento e pulizia** (codice fino a `98aeac0f`). Ogni cattura delle reti ha il suo file di richiesta. Tolto `ReadingStyle.differentiation`. Le impronte dei 150 file dei modelli del banco delle scansioni tornano tutte. Per le prove
+con VoiceOver che parlano dagli altoparlanti non c'è un modo di tenerle mute: si avvisa prima. Del censimento, 26 voci vive e dieci domande di prodotto sono entrate nel CARRYOVER; una ventina di voci già chiuse sono
+segnate nei documenti dove sembravano aperte.
+
+**Voci chiuse della coda** (il testo intero di prima sta nel CARRYOVER 3.16, commit `8f247bd6`, § 3 e § 4): la domanda sul testo aggiunto; le pagine di contenuto che non si leggono; il testo grande su iPhone e iPad;
+la spiegazione della guida contata e mai sentita, col seme 1391; i residui rari della posizione di lettura; i due resti delle note; gli ultimi casi della parola spezzata; i due casi rari dell'offerta nella Home del Mac;
+`ReadingStyle.differentiation`; l'SDK dichiarato dall'app del Mac; la richiesta unica delle catture; i titoli numerati lunghi due righe e il numero in apice per dividere le note.
+
+**Decisioni prese da me, coi motivi.**
+
+- La dimensione di partenza di «Testo grande» è la prima taglia che il sistema chiama di accessibilità: il rapporto è quasi lo stesso del Mac, e chi ha già un sistema grande non salta oltre.
+- Lasciando il tema la dimensione torna com'era solo se nessuno l'ha toccata: una dimensione scelta dalla persona vale più del tema.
+- Un numero di nota vicino alla fila ma fuori dalla fila non apre una nota: nel banco i casi sono undici, tutti date o pagine.
+- Il commit della fase 1 è uno solo: i controlli del testo avevano fermato la pubblicazione per venti righe di prove troppo simili a frasi dei volumi.
+
+**Le reti** (campo). Ogni fase ha avuto le sue. Quelle complete, sul codice finale `98aeac0f`: tredici corse verdi, nessuna rossa. Generazioni con una cattura vera (52 volumi su 52 come nella fase 2, sulle due
+generazioni; «letto contro estratto» 52 su 52), parlato con la vista vera, annotazioni, cure mirate, vista del Mac, confronto fra iPad e Mac, `validate` con l'iPhone iOS 26.5. *Suite*: iPad iOS 26.5 511 prove
+passate, iPad iOS 27 536, nessuna rossa; quella dell'iPhone iOS 27 (531) è passata sul codice della fase 3 e non si è rifatta. *Mac*: 37 prove d'interfaccia (12 saltate, a richiesta), finestre vere e pacchetti.
+*Scansioni*: 230 letture identiche su 234, le altre quattro giudicate; la prima corsa aveva trovato la testatina dentro la nota, curata. Due riferimenti si sono registrati di nuovo dopo averli giudicati: il posto
+della figura di v38 p. 27 e le letture dell'app del Mac (22 libri, nessuna lettera persa).
+
+**Le build** (campo). Da main `98aeac0f`, il 29 dicembre: iPad **82** (caricata alle 06:20) e Mac **18** (alle 06:31), VALID e in prova ai soli tester interni alla verifica delle 06:34. Agli esterni non è andato
+niente. I simboli sono nel laboratorio.
+
+**Resta.** Il testo dei libri che va a capo sul Mac; la foglia per le note dei codici; i numeri di comma in fondo all'elemento di prima; e le voci vive del censimento, nella coda del CARRYOVER.

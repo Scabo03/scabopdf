@@ -9,12 +9,12 @@
 > **AGGIUNTA DEL 22 DICEMBRE 2026.** I §§ 2-7 sono il disegno di luglio. Alcune cose sono rimaste sulla carta o sono cambiate; nell'app di
 > oggi è così:
 >
-> - su iPhone e iPad il tema muove la spaziatura e, in Comfort, la larghezza della riga, ma non la dimensione del testo (lo farà: decisione
->   50); sul Mac «Testo grande» ingrandisce già;
+> - su iPhone e iPad il tema muove la spaziatura e, in Comfort, la larghezza della riga; dal 29 dicembre (build 82, decisione 50) «Testo grande»
+>   muove anche la dimensione del testo dei libri, una volta, alla scelta; sul Mac ingrandisce tutte le scritte finché è scelto;
 > - la spaziatura ha quattro profili con un nome, senza cursori; i valori di WCAG 1.4.12 non fanno da pavimento. Comfort e Ipovisione partono
 >   dalla «Comoda», Standard e Calma dalla «Standard»;
 > - per il colore ci sono due scelte: «Colori distinti», già sicuri per la visione dei colori, e «Senza colore»;
-> - il grado di differenziazione dei ruoli si calcola, ma nessuna vista lo legge: nel testo di iPhone e iPad barre, riquadri e titoli hanno la
+> - il grado di differenziazione dei ruoli non c'è: si calcolava, nessuna vista lo leggeva, e dal 29 dicembre è tolto dal codice. Nel testo di iPhone e iPad barre, riquadri e titoli hanno la
 >   stessa forma in ogni tema, e solo «Calma» toglie il colore ai titoli e il fondo ai riquadri. «Differenzia senza colore» quindi non cambia
 >   niente di ciò che si vede: i segnali che non sono colore ci sono sempre;
 > - di serie c'è «Segui il sistema», dove lo scuro è la famiglia Notte e il chiaro è Bruma; con Aumenta contrasto gli scuri passano al nero e i
@@ -301,7 +301,7 @@ partenza in blocco, non un lucchetto).
 |---|---|---|---|---|
 | **Standard** | Scuro alto contrasto (allora di serie; oggi c'è «Segui il sistema») | Moderata | Piena | «Sfondo scuro e testo chiaro, anche quando il sistema è chiaro: per chi legge meglio su fondo scuro.» |
 | **Comfort** | **Crema** non-bianca, contrasto **sufficiente non massimo** | **Generosa** (interlinea 1,5; parole ≥3,5× lettere; +spaziatura lettere opzionale, Zorzi), riga più corta ~60–70 caratteri, a sinistra, niente corsivo nel corpo | **Sobria**, enfasi in grassetto | «Sfondo color crema e più spazio fra le righe: per chi fatica a leggere o si stanca col contrasto forte.» |
-| **Ipovisione** | **Massimo** contrasto (`highContrast`, verso 7:1 AAA) | Generosa | **Forte** (box, accenti laterali spessi, titoli grandi) | «Sfondo nero, testo bianco e più spazio fra le righe: per chi vede poco. Quanto è grande il testo lo scegli mentre leggi, con “Testo più grande” e “Testo più piccolo”.» |
+| **Ipovisione** | **Massimo** contrasto (`highContrast`, verso 7:1 AAA) | Generosa | **Forte** (box, accenti laterali spessi, titoli grandi) | «Sfondo nero, testo bianco e più spazio fra le righe; quando lo scegli, nei libri il testo cresce: per chi vede poco. Lo regoli con “Testo più grande” e “Testo più piccolo”.» |
 | **Calma** | Neutro, contrasto moderato | Moderata | **Sobria**, accenti smorzati | «Sfondo scuro, colori smorzati e nessuna decorazione. Nei libri risalta l'elemento che stai leggendo e gli altri sono attenuati: per chi vuole concentrarsi.» |
 
 *[22 dicembre 2026: le frasi dell'ultima colonna sono quelle di oggi su iPhone e iPad
@@ -313,8 +313,10 @@ spaziatura da cui partono Comfort e Ipovisione oggi si chiama «Comoda»: nota i
 
 - **Dimensione del testo** — la leva propria dell'app, **già costruita** (Fase 0).
   Il preset ne imposta un *punto di partenza*; l'asse affina. Ortogonale.
-  *[22 dicembre 2026: non ancora; su iPhone e iPad il tema non tocca la dimensione
-  del testo (decisione 50, da fare).]*
+  *[29 dicembre 2026, build 82: fatto su iPhone e iPad per «Testo grande» (decisione 50).
+  Si parte dalla prima taglia che il sistema chiama di accessibilità, 28 punti dai 17 di
+  serie; si calcola alla scelta, resta regolabile coi tasti A, e lasciando il tema torna
+  com'era se nessuno l'ha toccato.]*
 - **Spaziatura** — interlinea / spaziatura parole / lettere / paragrafi / celle,
   con i **minimi WCAG 1.4.12** come pavimento (interlinea ≥1,5× font; paragrafo
   ≥2×; lettere ≥0,12×; parole ≥0,16×) e i **default BDA** come partenza della

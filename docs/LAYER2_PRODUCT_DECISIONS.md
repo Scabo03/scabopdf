@@ -238,6 +238,8 @@ La persistenza è garantita per documento. Le impostazioni globali dell'app (tem
 
 Girare lo schermo, cambiare la dimensione del testo o i margini, aprire e chiudere lo split non spostano il punto. Con due libri collegati lo sposta solo chi si muove nella propria metà: la metà che segue è dov'è stata portata, e passare dall'una all'altra non muove niente. Con VoiceOver il punto della metà che segue si salva solo quando il cursore ci arriva: chiudendo lo split senza esserci passati, quel libro si riapre dove il cursore era l'ultima volta. Accendendo VoiceOver, il cursore parte da ciò che si vedeva. Sul Mac il punto è l'elemento col fuoco, con VoiceOver e senza.
 
+**L'inizio del libro è un punto come gli altri, se ci è andata la persona (dal 29 dicembre 2026, build 82).** VoiceOver, accendendosi o tornando da un'altra app, può posarsi da sé sul primo elemento: quello zero non conta, e si ritorna dov'era la persona. Conta invece quando ci arriva lei: col dito, toccando la cima dello schermo, con un tasto o un salto, col rotore Intestazioni, o un passo alla volta dal secondo elemento. Con due libri collegati, la metà che segue tiene per suo il punto dove l'altra l'ha portata.
+
 ### 2.6 Tre Layer in collaborazione, mai duplicazione
 
 Il Layer 2 consuma il JSON 0.7.0 prodotto dal Layer 1 senza modificarlo né riprocessarlo. Tutte le scelte di estrazione, classificazione semantica, ricostruzione della gerarchia, identificazione di note e cross-reference, sono compiute a monte dal Layer 1 attraverso i tredici plugin PDF, i due backend XML AKN ed EPUB IPZS, lo schema 0.7.0 e tutto il framework di warnings e baselines.
@@ -1516,6 +1518,12 @@ e i tre documenti della rete delle cure mirate, misurati identici ai quattro liv
 essere da ricollocare, perché l'elemento che lo portava si è diviso, e l'app lo dice. Le letture arrivate dal Mac la ricevono dal Mac; i testi normativi non la ricevono.
 Le tabelle cella per cella (giro 6) non hanno bisogno di una cura: si preparano quando la tabella si apre, anche nei libri già importati.
 
+**La cura 82 (2026-12-29, decisione 58 del § 12.16, giro «arretrati»):** si leggono pagine e righe che prima si saltavano, perché somigliavano a pagine
+dell'editore, a indici o a testatine; nei documenti a confronto il testo aggiunto sta fra i suoi due avvisi; le note e le parole spezzate tornano intere; i titoli
+numerati lunghi due o tre righe si trovano nella navigazione per intestazioni. Si offre con la stessa regola: la ricevono i ventidue volumi del banco che cambiano e
+ogni libro sconosciuto; non la ricevono gli altri trenta e i tre documenti della rete delle cure mirate, misurati identici ai quattro livelli e sulle due generazioni.
+Le letture arrivate dal Mac la ricevono dal Mac; i testi normativi non la ricevono.
+
 ### 12.14 Un'annotazione non si sposta mai in silenzio (principio, 2026-10-07)
 
 Segnalibri, sottolineature e posizione di lettura sono ancorati al **contenuto** (impronte del testo normalizzato, mai il
@@ -1643,7 +1651,8 @@ non più deduzione); quando è l'app Mac a preparare la lettura dal PDF, l'estra
 libri, su 6 pagine in tutto (fra iOS 26.5 e iOS 27 la differenza è in 37 libri): stessa natura, molto più piccola. L'iPad è
 rimasto identico. Restano tre prove d'orecchio sull'app vera e tre domande per il maintainer: il rapporto fra importazione e
 modelli, la granularità anche sull'iPad, un controllore condiviso per la sequenza d'importazione e apertura
-(`docs/DISEGNO_LETTURA_MAC.md` § 9-11). Dettagli: `docs/CARRYOVER.md`, STATO del 2026-11-08.
+(`docs/DISEGNO_LETTURA_MAC.md` § 9-11). *[Le tre domande sono chiuse; quella su importazione e modelli dalla decisione 20.]* Dettagli:
+`docs/CARRYOVER.md`, STATO del 2026-11-08.
 
 **Le prove d'orecchio rifatte (10 novembre 2026, giro «prove rifatte e granularità»).** Sull'app curata dopo le prove del 9
 novembre il maintainer ha rifatto le prove 1 e 3. Il libro più grande ora si legge: VoiceOver non si è mai detto occupato, entra
@@ -1653,7 +1662,7 @@ diario, sono curate (`DISEGNO_LETTURA_MAC.md` § 5.2) e restano da sentire in un
 **La decisione 1 del giro precedente** — i segnali delle note per impostazione predefinita sul Mac come sull'iPad, con «Annuncia
 le note a voce» come scelta — si applica quando i diari confermano che i salti funzionano, e la prova 2 era già verde: la
 seconda condizione c'è, la prima no (tre salti su sette persi). Sul Mac le note restano quindi **annunciate a voce per
-impostazione predefinita**, finché la prova 4 non dirà che i salti arrivano tutti.
+impostazione predefinita**, finché la prova 4 non dirà che i salti arrivano tutti. *[Chiusa dalla decisione 13.]*
 
 **Due decisioni applicate (10 novembre 2026, stesso giro, build 65).** Il maintainer ha deciso nel brief del giro la seconda
 domanda della tappa A — la **granularità** scelta nelle Impostazioni vale anche sull'iPad, con la regola del Mac, ora una sola
@@ -1662,7 +1671,7 @@ stavano sul filo principale — la registrazione dopo l'importazione, la scrittu
 letto dopo una rielaborazione — girano fuori, per iPad e Mac insieme, con lo stesso risultato. La riapertura dopo una
 rielaborazione è ora una sequenza sola della libreria condivisa, usata dai due; i controllori dell'interfaccia restano due. Le
 altre due domande della tappa A (il rapporto fra importazione e modelli; un controllore condiviso per importazione e apertura)
-restano aperte. Dettagli e misure: `DISEGNO_LETTURA_MAC.md` § 6.7 e § 11.
+restano aperte *[chiuse poi, la prima dalla decisione 20]*. Dettagli e misure: `DISEGNO_LETTURA_MAC.md` § 6.7 e § 11.
 
 **La prova 4 (11 novembre 2026, giro «prova 4, segnalibri e sigle»).** Il maintainer l'ha fatta l'11 novembre sull'app curata il
 giorno prima: «ora mi pare che i salti funzionino bene», e il diario lo conferma per i salti arrivati all'app — sei, e sei volte il
@@ -1818,7 +1827,8 @@ TestFlight (build 1 del Mac), col diario acceso:
     produce anche una sola regressione per chi ascolta si restringe o si ritira. *21 novembre 2026.*
 25. **Restano fuori da questo giro**, ciascuna per un giro suo: le glosse fittizie dei codici (la correzione non è ancora
     disegnata né misurata e tocca il tronco comune); egret-large al posto di Heron; Xiaomi-OCR-0 nel catalogo (ripete intere
-    parti di pagina); le scansioni sull'iPad (una funzione nuova; resta valida la decisione 21). *21 novembre 2026.*
+    parti di pagina); le scansioni sull'iPad (una funzione nuova; resta valida la decisione 21). *21 novembre 2026.* *[Le glosse fittizie
+    sono curate: `7f75e815`, `BANCO_OCR.md` § 49.8.]*
 
 *Esito del giro (21 novembre 2026; misure in `docs/BANCO_OCR.md` § 44).* Entrate nell'app Mac, con la rete del banco e con le correzioni
 spente identiche al byte alla via di prima: le tabelle delle scansioni annunciate come sull'iPad; GLM senza la guardia stretta, cioè la
@@ -1953,7 +1963,7 @@ caricamento: la build 5 del Mac (28 novembre) ha la regola accesa. I libri già 
 senza lettura salvata usabile (per esempio dopo un cambio di granularità) si rielabora all'apertura con la catena nuova, con le annotazioni riancorate per
 contenuto (§ 12.14), come per ogni cambiamento della catena: la lettura nuova vale per le scansioni
 importate da ora, o quando l'utente chiede la lettura migliore. Le glosse finte dei codici nel tronco comune (PDF col testo) restano fuori da questo giro: diagnosi
-nel referto del giro.
+nel referto del giro. *[Curate poi: `7f75e815`, `BANCO_OCR.md` § 49.8.]*
 
 **Una decisione del maintainer del 26 novembre 2026**, eseguita nel giro «scansioni, ricerca e build» (2026-11-28), sui sei punti da confermare della
 decisione 29:
@@ -2198,7 +2208,12 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
       dimensione. Si fa in un giro futuro;
     - **sul Mac il testo dei libri va a capo invece di tagliarsi.** Si fa in un giro dedicato, perché tocca la lettura, con tutte le reti della
       lettura e della vista del Mac.
-    Nessuna delle due entra nella seconda tappa né nella terza. *[Da attuare: CARRYOVER § 4.]*
+    Nessuna delle due entra nella seconda tappa né nella terza. *[La seconda è da attuare: CARRYOVER § 4.]*
+    *[Attuazione, prima parte (29 dicembre 2026, build 82; laboratorio `giro_arretrati_20261228_8f247bd`). Scegliendo «Testo grande, contrasto massimo» il
+    testo dei libri va alla prima delle taglie che il sistema chiama «di accessibilità»: dalla dimensione di serie, da 17 a 28 punti (1,65 volte; sul Mac lo
+    stesso tema va da 16 a 26). Chi ha già il sistema a una taglia di accessibilità sale di un gradino, e chi coi tasti A è già più su resta dov'è. Lasciando il
+    tema la dimensione torna com'era, se nessuno l'ha toccata; una dimensione scelta dalla persona resta. Chi aveva già il tema non cambia. *Limite*: il punto
+    di partenza si calcola alla scelta; se dopo si cambia la dimensione di sistema, cambia con lei anche quella dei libri.]*
 51. **L'overhaul, terza tappa, nella stessa notte: l'Acido e le schermate che restano.** *21 dicembre 2026*, messaggio del maintainer durante
     le suite della seconda tappa. Le decisioni:
     - **l'Acido**, completo in ogni tema e preset, chiari compresi, su iPhone, iPad e Mac, con la sua tavolozza e il linguaggio della
@@ -2229,7 +2244,8 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     *[Attuazione (22 dicembre 2026), laboratorio `giro_verifiche_20261222_2478644`; ogni frase, com'era e com'è, sta nel suo referto. Le parole
     comuni alle due piattaforme vengono da una fonte sola (`AppearanceWording` e `ReadingSettingsWording`, in ScaboChain). Tre nomi portavano la
     spiegazione dentro il nome e sono diventati «Comoda», «Generosa» e «Senza colore». «Testo grande» ha due spiegazioni diverse, perché fa cose
-    diverse: sul Mac ingrandisce il testo, su iPhone e iPad ancora no (decisione 50); con la decisione 50 la seconda cambierà. Sul Mac le voci e le
+    diverse: sul Mac ingrandisce tutte le scritte finché è scelto, su iPhone e iPad ancora no (dalla build 82 sì, nei libri e alla scelta, e la frase lo dice:
+    «quando lo scegli, nei libri il testo cresce»). Sul Mac le voci e le
     loro spiegazioni sono le stesse, ma le note sotto sono due sole, perché la finestra stia intera sullo schermo di un portatile. Doppioni sul
     Mac, ascoltati con VoiceOver: la domanda della schermata delle scansioni, curata; la riga del libro e le descrizioni dei lettori si sentivano
     già una volta sola.]*
@@ -2294,6 +2310,14 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     al suo posto fra i due avvisi, perché staccarlo spezzerebbe la frase che vale; un tratto lungo diviso fra più elementi, anche di una nota, ha i suoi avvisi in
     tutti. Una tabella con righe barrate resta nel flusso, dove gli avvisi si dicono. Gli avvisi fanno parte del testo (si vedono, si cercano, arrivano al
     display braille), ma non dell'impronta di segnalibri e sottolineature, che così ritrovano il loro posto. *Limite*: sulle pagine ruotate il barrato non si vede.]*
+58. **Il testo aggiunto si legge fra due avvisi, come il barrato.** *28 dicembre 2026*, dal brief del giro «arretrati», sulla domanda del CARRYOVER § 3. Nei
+    documenti a confronto il testo nuovo sta fra **«inizio testo aggiunto»** e **«fine testo aggiunto»**, su iPhone, iPad e Mac. Vale solo nei documenti che hanno
+    anche del testo barrato. I due avvisi si dicono sempre, tutti e due, anche per un blocco aggiunto intero: la proposta di un avviso solo in testa non è stata
+    accolta.
+    *[Attuata il 29 dicembre 2026, build 82 e 18 (ScaboCore `AddedText.swift`, sulla strada del barrato in `RevisedText.swift`). Il nuovo si riconosce dal colore che
+    accompagna i tratti barrati, anche con più autori, nelle note e in sfumature vicine; i collegamenti blu non contano. Sugli 83 documenti si accende solo in v56:
+    555 tratti, ognuno col suo inizio e la sua fine. Le righe nuove non passano più per titoli perché sono colorate (274 titoli finti in meno); restano titoli
+    quelli degli articoli e delle parti. Come per il barrato, gli avvisi non entrano nell'impronta dei segnalibri.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta
@@ -2330,7 +2354,7 @@ richiesta del brief («l'app non deve parlare di scansione»), decisa nel giro d
 detto il falso proprio su una scansione con un timbro di testo, dove la build 69 diceva giustamente di fare l'OCR; un giro futuro non tolga
 l'indicazione dell'OCR senza una decisione del maintainer. Limiti dichiarati: lo sfondo si guarda per span e la regola decide per riga, come prima;
 «vicino al colore dello sfondo» è una classe di colore (testo e sfondo chiari), non ancora il contrasto; durante il disegno l'indicatore
-d'avanzamento resta fermo; tempo e memoria sull'iPad A14 non sono misurati. Sull'host il disegno costa circa 12 ms a pagina e la memoria non cresce
+d'avanzamento resta fermo *[non più: `6d9b5bb2`]*; tempo e memoria sull'iPad A14 non sono misurati. Sull'host il disegno costa circa 12 ms a pagina e la memoria non cresce
 con le pagine; sui simulatori dell'iPad la bianca ha richiesto 9,6 s con iOS 27 e 10,6 s con iOS 26.5, contro 0,6 e 0,7 dell'azzurra: la
 differenza è soprattutto il disegno delle 111 pagine in configurazione Debug, senza ottimizzazioni (il modello d'impaginazione non si carica per
 nessuna delle due); le build di TestFlight sono ottimizzate come il codice misurato sull'host. **Decisione 46**: la cura 70 si offre con la regola «tutti e soli» (§ 12.13): misurati identici a tutti e quattro i
@@ -2518,11 +2542,11 @@ Restano da affrontare le aree a prevalente natura **tecnica**, che si definiscon
 
 **Questioni esplicitamente rinviate alla fase Code (alcune alla fase Code su Mac):**
 
-- **Filtri del tab Ricerca e meccanica della ricerca a contenuto pieno** (sezione 13.2): rinviati a Code operativo.
+- **Filtri del tab Ricerca e meccanica della ricerca a contenuto pieno** (sezione 13.2): rinviati a Code operativo. *[La ricerca nel testo c'è dalla build 61; restano i filtri.]*
 - **Dettaglio della sincronizzazione iCloud** — cosa esattamente viene sincronizzato oltre ai file (segnalibri, sottolineature, workspace, impostazioni) e l'intera meccanica tecnica (sezione 12.12): rinviati alla fase **Code su Mac**, perché iCloud tocca configurazioni di sistema Apple che vanno impostate e verificate direttamente sull'ambiente di sviluppo.
 - **Modalità tecniche di importazione** (file picker, share extension, cloud) e loro varianti per le due piattaforme PDF e XML/EPUB (sezione 12.8): rinviate a Code.
 - **Repertorio concreto degli interventi di correzione assistita** e **definizione operativa della soglia di fallibilità** dell'elaborazione (sezione 12.11): rinviati a Code, che conosce lo schema 0.7.0 e il sistema di warning del Layer 1.
-- **Dove gira la pipeline Layer 1** (server-side, on-device, ibrido): decisione architetturale grossa con impatti su UX, costi e deployment, rinviata a Code.
+- **Dove gira la pipeline Layer 1** (server-side, on-device, ibrido): decisione architetturale grossa con impatti su UX, costi e deployment, rinviata a Code. *[Chiusa: la catena gira sul dispositivo (ScaboChain).]*
 
 ### 15.3 Dettagli aperti dentro Layout già definiti
 
@@ -2549,7 +2573,7 @@ Restano da affrontare le aree a prevalente natura **tecnica**, che si definiscon
 
 **Layout Dottrina Inline:**
 
-- Produzione concreta dei sei segnali acustici di incisività crescente per i sei regimi di lunghezza (MICRO, SHORT, MEDIUM, LONG, VERY_LONG, MEGA): il maintainer del progetto ha confermato di poterli produrre direttamente; la consegna concreta dei file audio e la loro integrazione sono attività di sessione futura.
+- Produzione concreta dei sei segnali acustici di incisività crescente per i sei regimi di lunghezza (MICRO, SHORT, MEDIUM, LONG, VERY_LONG, MEGA): il maintainer del progetto ha confermato di poterli produrre direttamente; la consegna concreta dei file audio e la loro integrazione sono attività di sessione futura. *[I segnali d'inizio ci sono; mancano quelli di fine nota.]*
 - Calibratura esatta del rapido refresh testuale per note plurime nella stessa frase (3-4 parole): la regola è definita, le rifiniture lessicali specifiche per casi limite (per esempio richiami a inizio frase, richiami a parole molto brevi come articoli o congiunzioni) potranno emergere all'uso reale.
 
 **Tassonomia complessiva dei segnali acustici dell'app:**

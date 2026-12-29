@@ -1,6 +1,6 @@
-# ScaboPDF — CARRYOVER 3.16
+# ScaboPDF — CARRYOVER 3.17
 
-> Versione **3.16**, 28 dicembre 2026: finiti i cinque giri in coda sul banco di banca e finanza, con le build 81 e 17. Il documento dice **lo stato vero di oggi**: le app
+> Versione **3.17**, 29 dicembre 2026: finito il giro «arretrati», con le build 82 e 18. Il documento dice **lo stato vero di oggi**: le app
 > e le build, le decisioni che pesano, le domande aperte, la coda dei lavori e i laboratori. I giri passati, le voci chiuse e le testate di
 > prima stanno, com'erano, in [`docs/archivio/CARRYOVER_STORICO.md`](archivio/CARRYOVER_STORICO.md) (sezione 7).
 >
@@ -14,14 +14,15 @@
 
 ---
 
-## 1. Le app e le build (28 dicembre 2026)
+## 1. Le app e le build (29 dicembre 2026)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **81** (main `3b5863d4`, 28 dicembre 2026: bibliografie voce per voce, tabelle cella
-  per cella, scritte chiare, testo barrato), prossima **82**. Su App Store Connect (campo, 28 dicembre alle 14:54): VALID, tester interni IN_BETA_TESTING
-  (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build). Scade verso il 28 marzo 2027 (novanta giorni, dedotto). La **80** (main
-  `2da152e4`, stesso giorno) porta i primi due giri del banco di finanza.
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **17** (main `3b5863d4`, 28 dicembre 2026), prossima **18**; VALID, tester interni
-  IN_BETA_TESTING (campo, 28 dicembre alle 14:54). Scade verso il 28 marzo 2027 (dedotto). La **16** corrisponde alla 80 dell'iPad.
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **82** (main `98aeac0f`, 29 dicembre 2026: il testo che si saltava, il testo aggiunto,
+  note e titoli spezzati, il testo grande nei libri), prossima **83**. Su App Store Connect (campo, 29 dicembre alle 06:34): VALID, tester interni
+  IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build). Scade verso il 29 marzo 2027 (novanta giorni, dedotto). La **81**
+  e la **80** (main `3b5863d4` e `2da152e4`, 28 dicembre) portano i cinque giri del banco di finanza.
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **18** (main `98aeac0f`, 29 dicembre 2026), prossima **19**; VALID, tester interni
+  IN_BETA_TESTING (campo, 29 dicembre alle 06:34). Scade verso il 29 marzo 2027 (dedotto). È la prima che dichiara l'SDK con cui è fatta, 27.3. La **17** e la
+  **16** corrispondono alla 81 e alla 80 dell'iPad.
 - **Agli esterni**, gruppo «ScaboPDF Prova esterna» (decisione 54), le ultime sono la **79** dell'iPad e la **15** del Mac (main `275d784`, 23 dicembre 2026:
   le note dei codici, la posizione di lettura, i libri collegati): BETA_APPROVED tutt'e due la sera del 23 dicembre (campo). Scadono verso il 23
   marzo 2027 (dedotto). Prima, per il Mac, c'era la build **2**, che scade il 16 febbraio 2027.
@@ -42,51 +43,53 @@
 ## 2. Le decisioni del maintainer
 
 Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, le decisioni numerate della lettura e dei giri dal 20 ottobre
-2026 nel **§ 12.16** (da 1 a **57**, l'ultima del 27 dicembre). Quelle che pesano sui lavori ancora aperti, in una riga (vale il testo di
+2026 nel **§ 12.16** (da 1 a **58**, l'ultima del 28 dicembre). Quelle che pesano sui lavori ancora aperti, in una riga (vale il testo di
 LAYER2):
 
 - 43: sistema minimo 26.
 - 44-46: il testo chiaro che si vede si legge, dal 28 dicembre in ogni documento; la cura delle legature resta spenta.
 - 47: la guida con la voce. 48-52: l'aspetto (atmosfere, temi) e le spiegazioni delle Impostazioni, che cambiano insieme alle voci.
-- 50: il testo grande nei libri, due giri da fare.
+- 50: il testo grande nei libri. Su iPhone e iPad è fatto dal 29 dicembre; resta il testo che va a capo sul Mac.
 - 53: all'avvio si parte dalla Home fino alla fine del test esterno.
 - 55: su iPhone e iPad la voce cambia lingua per i capoversi interi in un'altra lingua, non per le parole né per le note. Attuata il 28 dicembre.
 - 56: tabelle, figure e grafici sono un elemento solo, che si annuncia e si apre; il testo esce dal flusso solo quando l'app è sicura. Attuata il 28
   dicembre, riga per riga e cella per cella.
-- 57: il testo barrato fra «inizio testo barrato» e «fine testo barrato», in blocchi suoi dove si può. Attuata il 28 dicembre.
+- 57 e 58: il testo barrato, e nei documenti che ne hanno anche quello aggiunto, si leggono ciascuno fra i suoi due avvisi, che si dicono sempre. Attuate
+  il 28 e il 29 dicembre.
 
 ## 3. Domande aperte per il maintainer
 
 Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o può fare danni (`CLAUDE.md`, «Mandatory interaction rules»).
 
-- Se dire il **testo aggiunto** dei documenti a confronto, come si fa ora col barrato (dal 28 dicembre). In v56 le parole nuove sono in rosso scuro e
-  grassetto e si leggono senza dirlo. La proposta: «inizio testo aggiunto» e «fine testo aggiunto», solo nei documenti che hanno anche dei tratti
-  barrati, e un avviso solo in testa quando il blocco è tutto nuovo (`BANCO_FINANZA.md` § 12.1).
 - Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
 - Se all'avvio l'app debba riaprire l'ultimo libro: fino alla fine del test esterno si parte dalla Home (decisione 53), e se ne riparla se lo
   chiedono i tester. Per quel momento: la Home è dalla build 22 (1° luglio 2026, `e4069e3`), dopo due arresti all'apertura di un documento
   pesante; pochi giorni dopo la vista di lettura è diventata quella di oggi, che costruisce solo le celle in vista (`72c3a8a`); che basti a
   togliere quegli arresti non è provato.
+- Quale **tappa del Mac** per prima, fra quelle del `DISEGNO_LETTURA_MAC.md` § 9: segnalibri, tag e sottolineature; ricerca; recenti, cartelle e
+  spazi di lavoro; Consultazione Rapida, Dottrina Inline e split. Consiglio: i segnalibri e la ricerca, che servono a chi studia.
+- Dalle questioni che il censimento del 29 dicembre ha trovato aperte in altri documenti, quando se ne vorrà parlare: gli articoli dei codici
+  annunciati sul Mac senza la parola «Articolo» (LAYER2 § 12.16); «Lo stesso articolo di sopra» quando i salti sono due o più; il deposito del
+  modello Xiaomi e il lettore predefinito delle scansioni (`BANCO_OCR.md` § 49.6); le scansioni lette dall'iPad; il gesto «ricolloca qui» per i
+  segnalibri e le sottolineature perse; un segno che si veda della metà che comanda nello split; la sincronia con iCloud (LAYER2 § 12.12); i
+  modelli sul dispositivo per la ricerca per significato e per il correttore; i commenti a margine di Word (voce della coda, qui sotto).
 
 Le domande chiuse stanno nell'archivio (sezione 7).
 
 ## 4. La coda dei lavori
 
-Solo ciò che è aperto, dal più importante (stato al 28 dicembre 2026). Le voci chiuse stanno nell'archivio (sezione 7).
+Solo ciò che è aperto, dal più importante (stato al 29 dicembre 2026). Le voci chiuse stanno nell'archivio (sezione 7).
 
-- **Pagine di contenuto che non si leggono affatto** (28 dicembre, campo; già così nella build 79): v69 pp. 5, 7, 8 e 11, v58 p. 37, v75 p. 1. In testa al
-  documento basta una riga con un ISBN o con «copyright» perché l'app salti la pagina intera, come fosse una pagina dell'editore (`isFrontMatterColophon`). La
-  cura più semplice è chiedere anche che la pagina abbia poche righe, come si fa già in coda al volume, dopo aver guardato le pagine dense che nel banco si
-  saltano a ragione. È la più urgente: qui il testo si perde.
 - **I giri proposti dal banco di banca e finanza** (27 dicembre; `BANCO_FINANZA.md` § 12, col guadagno e il rischio di ciascuno). Il 28 dicembre sono stati
   fatti i giri 1, 2, 7, 6 e 3. In ordine di numero:
   1. *fatto il 28 dicembre*: tabelle, figure e grafici come un elemento solo (decisione 56), la lingua per voto e quella dei capoversi interi
      (decisione 55), le sottolineature coi soli segni agli estremi;
-  2. *fatto il 28 dicembre*: le note grandi quasi come il testo, insieme ai titoli numerati; a parte restano le note dei codici (voce qui sotto), i titoli numerati lunghi due
-     righe e il numero in apice chiesto anche per dividere le note normali (`BANCO_FINANZA.md` § 12.1);
-  3. *fatto il 28 dicembre* per il testo chiaro che si vede, la seconda colonna e il testo barrato (decisioni 44 e 57); restano le pagine dell'editore (voce qui
-     sopra), le righe che ricorrono e il barrato sulle pagine ruotate;
+  2. *fatto il 28 e il 29 dicembre*: le note grandi quasi come il testo, insieme ai titoli numerati, anche su due o tre righe; a parte restano le note dei codici
+     (voce qui sotto);
+  3. *fatto il 28 e il 29 dicembre*: il testo chiaro che si vede, la seconda colonna, il testo barrato e quello aggiunto (decisioni 44, 57 e 58), le pagine
+     dell'editore, le righe che ricorrono; restano il barrato sulle pagine ruotate, le testatine «Tab. N.N» di v76 (7) e «Chart N» di v55 (24, che la risorsa
+     annuncia già), la nota del trascrittore di v24 (pp. 3, 110, 537) e «Aggiornato a…» in bianco sulla copertina di v04 e v05;
   4. gli altri titoli di questi documenti: copertine su più righe, titoli in linea e falsi, segnalibri e indice stampato, livelli;
   5. i titoli isolati, che servono ai manuali: prima si annota qualche pagina di v12, v32 e v38;
   6. *fatto il 28 dicembre*: le tabelle cella per cella, con la griglia che dà il sistema (`RISORSE_VISIVE.md` § 9); restano le tabelle che nel file sono
@@ -104,14 +107,10 @@ Solo ciò che è aperto, dal più importante (stato al 28 dicembre 2026). Le voc
   numero. La cura 79 rimette quei pezzi al loro posto dopo; la causa resta. Una foglia che riconosca le note dalla loro misura darebbe note intere
   dall'inizio e titoli più puliti: cambia la lettura dei codici in migliaia di punti, quindi vuole un giro suo, con le sue misure e un ascolto.
   La stessa causa in v23, v38 e in cinque documenti di finanza è curata dal 28 dicembre (cura 80, giro 2): quella regola, apposta, non tocca i codici.
-- **Il testo grande nei libri** (decisione 50, 21 dicembre), due giri distinti. *Su iPhone e iPad*: scegliendo «Testo grande, contrasto
-  massimo» il testo dei libri parte più grande (`DESIGN_ACCESSIBILITA_VISIVA_LETTURA.md` § 4.2: il tema dà un punto di partenza alla
-  dimensione), sempre regolabile coi tasti A; chi l'ha già scelto non cambia. *Sul Mac*: il testo dei libri va a capo invece di tagliarsi; un
-  giro dedicato, perché cambia l'altezza delle righe e con lei le cornici che VoiceOver usa, con tutte le reti della lettura e della vista del Mac.
-  Con la prima parte cambia anche la spiegazione di «Testo grande» nelle Impostazioni di iPhone e iPad (`AppearanceWording`): oggi dice che
-  quanto è grande il testo si sceglie mentre si legge. Con la seconda si rivede la posizione di lettura del Mac per chi non usa VoiceOver: oggi è
-  quella del fuoco, una riga per elemento, e scorrere col mouse o col trackpad non la cambia (guardato il 22 dicembre e lasciato così).
-
+- **Il testo dei libri che va a capo sul Mac** (decisione 50, seconda parte; la prima, su iPhone e iPad, è fatta il 29 dicembre): oggi col testo grande si
+  taglia. Un giro dedicato, perché cambia l'altezza delle righe e con lei le cornici che VoiceOver usa, con tutte le reti della lettura e della vista del
+  Mac. Insieme si rivede la posizione di lettura del Mac per chi non usa VoiceOver: oggi è quella del fuoco, una riga per elemento, e scorrere col mouse o
+  col trackpad non la cambia (guardato il 22 dicembre e lasciato così).
 - **Quel che resta della decisione 44** (la regola generale è attuata dal 28 dicembre, con quattro esclusioni al posto delle foglie: LAYER2 § 12.16): il
   contrasto al posto della classe di colore, e lo sfondo guardato per gruppi di caratteri. Solo se un documento vero ne mostra il bisogno.
 - **Un arresto dentro Core ML, da tenere d'occhio** (28 dicembre, campo, una volta): l'officina del laboratorio si è fermata in MPSGraph alla prima chiamata
@@ -130,39 +129,23 @@ Solo ciò che è aperto, dal più importante (stato al 28 dicembre 2026). Le voc
   **Deciso il 20 dicembre**: un giro suo, dopo il test esterno, che metta un elenco stabile degli elementi della collezione al posto delle
   celle che nascono e muoiono, misurato col VoiceOver vero; fino ad allora resta il limite documentato, scritto anche nel «Cosa testare»
   degli esterni col modo di uscirne.
-- **Una spiegazione della guida contata e mai sentita** (misurata il 22 dicembre; difetto di prima, su iPhone e iPad, nei passi dello scrub e del
-  segnalibro): il motore conta una spiegazione quando la mette in coda, e la tiene nel conto anche se la sua voce non si sente, perché un altro
-  errore ne prende il posto prima del suo turno o perché «Ripeti» svuota la coda. Così la persona ne sente una sola invece di due, o nessuna. Per
-  esempio, in una guida ripresa allo scrub: il cursore che si posa da sé sul testo è contato e non si spiega; il primo errore, fatto mentre la
-  guida spiega lo scrub, si spiega; il secondo, trenta secondi dopo, no (sei corse su sei). Nella persona a caso, 82 guide su 27.000 hanno almeno
-  un errore rimasto senza la spiegazione dovuta (il giudice non lo vede: non ha una regola per questo); in una persona che sbaglia di continuo,
-  9.176 su 10.000 allo scrub (fra queste il seme 5334) e 4.770 su 10.000 al segnalibro. Cura da provare: il motore conti le spiegazioni quando si
-  dicono, e non quando le mette in coda; la regola le conta già (`timesSaid`). Fa sentire spiegazioni in più: vuole la persona a caso prima e
-  dopo, e una regola del giudice. Vicino a questo, un caso visto una volta (seme 1391): chi esce dall'app mentre risente l'istruzione al turno di
-  una spiegazione già detta, al ritorno sente «Riprendiamo» e poi niente fino al promemoria.
-- **Residui rari della posizione di lettura su iPhone e iPad** (revisione del 23 dicembre, letti nel codice e non misurati; tutti di prima,
-  nessuno perde niente):
-  - Chi a metà libro torna all'inizio toccando la cima dello schermo, e poi accende VoiceOver, riparte dal vecchio punto (col dito che trascina e coi
-    tasti no: `ContinuousReadingView`, dove si riconosce lo scorrimento della persona).
-  - A schermo intero, con VoiceOver, un'interruzione arrivata sul primo elemento del libro non si fotografa, e se ce n'era già stata una più avanti il
-    ritorno porta là (`ContinuousReadingViewController.positionBeforeInterruption`; lo split è già a posto). La condizione protegge dal ritorno
-    all'inizio che VoiceOver fa da sé, quindi non basta toglierla.
-  - Alle ultime righe: girare in verticale, cambiare la dimensione del testo e tornare in orizzontale riporta fino a una schermata indietro; e lasciare
-    l'app in verticale senza scorrere salva l'elemento in cima, un po' prima.
-  - Con due libri collegati, chi riporta il primo all'inizio col dito e poi accende VoiceOver trova il secondo al suo punto di prima, non all'inizio
-    con l'altro.
-  - Con due libri collegati, se al ritorno da un'altra app VoiceOver si posa dopo circa 1,4 secondi, o se si accende VoiceOver mentre si è fuori
-    dall'app, la metà senza cursore può ancora spostarsi.
-- **Due resti delle note**, che nel banco non succedono. Una nota che non combacia con nessuna riga della pagina resta intera com'è nel documento: se una
-  foglia ci aveva unito più note, i richiami dopo il primo non vi si agganciano (dal 23 dicembre le righe si trovano per testo, e capita meno). E una
-  parola spezzata, seguita dalla sua coda col richiamo e poi da un capoverso in minuscolo, si unisce al capoverso invece che alla coda
-  (`Granularity.swift`, la continuazione in minuscolo si prova prima).
-- **La coda di una parola spezzata, gli ultimi casi** (terza revisione del 23 dicembre, provati su frasi inventate; nel banco non succedono). Se il
-  richiamo è staccato dalla parola con uno spazio («legge 14», «comma 14») si legge, perché non si distingue da un numero del testo. «ex-» a fine riga
-  seguito da «art. 12» diventa «exart.» e perde il 12, come nella build 78.
-- **La Home del Mac, due casi rari dell'offerta** (di prima, visti dalla terza revisione): con due letture pronte, guardare dal menu quella di un libro
-  toglie «Apri ora» dell'altro (l'offerta resta, e la riga del libro la dice); e se il file di un'offerta si rovina e il libro non ha niente da
-  rileggere, la riga dice ancora «lettura migliore disponibile», ma premendo non succede niente (`LetturaMigliore.swift`, `apriOfferta`).
+- **I libri incompleti non si annunciano, e il referto parla in codice** (censimento del 29 dicembre, campo). Se di un libro manca una parte l'app non lo dice
+  (LAYER2 § 12.11), e il referto dell'importazione mostra i nomi interni dei plugin e «N avvisi di elaborazione» (§ 12.10; `ReportViewController`). Di una
+  scansione con pagine non lette il pacchetto per l'iPad non dice niente.
+- **Aprire un PDF dalle altre app** (censimento, campo): su iPhone e iPad ScaboPDF non compare in «Apri con» né nel foglio di condivisione (`Info.plist`).
+- **Il Mac, le tappe che mancano** (`DISEGNO_LETTURA_MAC.md` § 9): segnalibri, tag e sottolineature; ricerca; recenti, cartelle, spazi di lavoro e
+  `.scabolettura`; Consultazione Rapida, Dottrina Inline e split. L'ordine è una domanda del § 3.
+- **Suoni e parole di struttura che mancano** (censimento, campo): il suono di fine nota, di passaggio di struttura e di sottolineatura; «Fine del
+  documento», «Torna all'inizio», «fine del capitolo»; il salto in blocco per l'indice analitico, il glossario e le appendici.
+- **Note e parole, ciò che resta** (29 dicembre). Il numero di un comma in fondo all'elemento di prima: 11.601 elementi del banco finiscono così, quasi tutti nei
+  codici. Un richiamo staccato dalla parola con uno spazio («legge 14») si legge, perché non si distingue da un numero del testo. Un numero di nota vicino alla
+  fila ma non nella fila, in testa o in coda al blocco, non apre una nota (undici casi nel banco, tutti falsi). La divisione di una nota che non combacia con
+  nessuna riga (`noteLines`) nei documenti del banco non scatta mai. Più indietro: 151 note lontane senza ritorno, le note di v57 e v71 da ricontrollare, la
+  parola «Bibliografia» in v26 e v51 e dodici etichette in v26.
+- **Due libri collegati, VoiceOver che arriva tardi** (dal 23 dicembre): se al ritorno da un'altra app VoiceOver si posa dopo circa 1,4 secondi, la metà senza
+  cursore potrebbe spostarsi. Non riprodotto il 29 dicembre (nel simulatore il cursore torna prima): resta scritto, senza un lavoro.
+- **La dimensione dei libri col tema «Testo grande»** si fissa quando lo si sceglie: chi dopo cambia la dimensione di sistema cambia anche quella dei libri, e può
+  scendere sotto la taglia promessa (dichiarato il 29 dicembre; si regola coi tasti A).
 - **VoiceOver al ritorno nell'app, sull'iPad** (visto il 15 e il 19 dicembre nel simulatore, iPadOS 27): tornando da un'altra app si posa sulla
   maniglia di sistema «Ridimensiona» invece che sull'elemento di prima. Scelta del sistema, non toccata.
 - **Ciò che VoiceOver dice senza avvisare l'app** (dal 15 dicembre, limite di iOS): i nomi delle azioni sfogliate col rotore; una frase della
@@ -171,17 +154,23 @@ Solo ciò che è aperto, dal più importante (stato al 28 dicembre 2026). Le voc
 - **Le risposte dei tester** sulle build 74-79 dell'iPad e 10-15 del Mac; dalla 79 e dalla 15 anche quelle degli esterni.
 - **Un'icona nella tavolozza delle atmosfere**: è una funzione nuova, da proporre al maintainer.
 - **Piccole cose viste il 22 e il 23 dicembre, e lasciate**:
-  - `ReadingStyle.differentiation` lo leggono solo le prove, nessuna vista: si toglie, o si usa, quando si tocca lo stile di lettura.
-  - L'app del Mac dichiara di essere fatta con l'SDK 26.0 benché lo sia col 27, perché SwiftPM scrive il minimo del pacchetto. Era così anche
-    la build 12 e non si è visto nessun effetto: da ricontrollare se macOS cambia aspetto alle app fatte col 27.
   - Il giro di Tab nella finestra «Modelli e officina», che è SwiftUI, non si può provare con la navigazione da tastiera del sistema spenta.
     Quello della Diagnostica sì, da dentro il processo.
   - Con una tastiera esterna, sull'iPhone con iOS 27 il primo A capo battuto dopo l'accensione a volte non arriva al campo della ricerca (visto nel
     simulatore, due volte in una decina di suite; sul dispositivo non provato).
-  - Le reti chiedono le catture ai simulatori attraverso un file solo (`/tmp/scabo_extraction_request.json`): finché una rete cattura non si può
-    lanciare una suite dell'app, che lo riscriverebbe (`RealPdfBenchTests`). Un file per richiesta toglierebbe il vincolo.
-- **Il disco del Mac di sviluppo**: la mappa del 22 dicembre, in sola lettura, coi circa 120 GB del 12-20 dicembre ritrovati e le proposte di
-  pulizia, è nel laboratorio (`giro_verifiche_20261222_2478644/disco/MAPPA_20261222.md`). Niente è stato cancellato.
+- **Cose più piccole trovate dal censimento del 29 dicembre** (l'elenco intero, coi punti del codice, è nel laboratorio: `registri/censimento.md`):
+  - *Scansioni*: niente tabelle né figure sulle pagine girate; annunci di tabella fuori posto; righe di tabella tolte come arredo; GLM perde testo sulle pagine
+    molto fitte (si ferma a 3.000 token); nessun tetto complessivo alle pagine non lette; la richiesta «classica» ad Apple (decisione 28) è spenta.
+  - *Codici*: il numero di comma «– 1.» e una pagina fuori ordine.
+  - *Ricerca nella libreria*: l'ordine per passo migliore, i filtri della scheda, la soglia sotto le sette parole.
+  - *Mac*: le offerte si leggono sul filo principale, e riaprendo un libro letto con GLM si rilegge tutto; lo scaricamento di un modello interrotto riparte
+    da capo (dedotto).
+  - *Verifiche*: lo split sta fuori dall'esame automatico di accessibilità; alcune prove a orecchio e sul dispositivo non si sono mai fatte.
+  - *Pulizia*: la porta di sviluppo `UltrafocusDevImport.swift` è da togliere.
+- **Il disco del Mac di sviluppo** (29 dicembre, campo): a inizio giro 65 GB liberi, meno di 30 mentre girano le reti. Pesano i laboratori (il Mac 412 GB, le reti 292) e i
+  simulatori (182). Le proposte, che aspettano il sì del maintainer: comprimere le letture dei giri passati, tenendole tutte e ricontrollando le impronte (nel giro del 29 dicembre 10 GB
+  sono diventati 2; le cartelle candidate, `letture`, `parlato` e `confronto_ipad_mac` del laboratorio delle reti e i due laboratori della finanza, ne occupano circa 320); e quelle della
+  mappa del 22 dicembre (`giro_verifiche_20261222_2478644/disco/MAPPA_20261222.md`).
 - **Misure sull'iPad A14**: tempo e memoria del disegno delle pagine col testo chiaro.
 - **Gli attrezzi del laboratorio** con un sistema minimo più basso, da portare a 26 quando servono; le catture di prima del 9 dicembre
   senza sfondi (solo per gli strumenti che le riusano).
@@ -229,6 +218,9 @@ Solo ciò che è aperto, dal più importante (stato al 28 dicembre 2026). Le voc
 - **I cinque giri del banco di finanza** (28 dicembre): nel laboratorio `giro_finanza_cinque_20261227_4dfd4e9/`. `strumenti/prova_cura.sh` (costruisce la catena da un albero del
   repo e rilegge in meno di un minuto gli 86 documenti già catturati, a tutti i livelli), `prova_giudice_risorse.sh` (il giudice delle risorse coi suoi guasti), `coda_reti.sh` (tutte le
   reti in fila, staccate), `celle6*` (le celle delle tabelle, col giudizio a occhio su cento), `scansioni.sh` (il banco delle scansioni contro la build 79 e 15).
+- **Il giro «arretrati»** (28-29 dicembre): nel laboratorio `giro_arretrati_20261228_8f247bd/`, dove stanno le copie più nuove degli strumenti. `che_cambia.py` (che cosa cambia fra due
+  letture, volume per volume, con le lettere perse), `foglio.py` (le pagine da guardare, disegnate), `scansioni_82.sh` (il banco delle scansioni contro la build 17), `impronte_modelli.py` (le
+  impronte dei modelli), `comprimi_uscite.sh` (le letture vecchie in archivi con le impronte ricontrollate, un quinto dello spazio), `registri/censimento.md` (gli arretrati di tutti i documenti).
 
 ## 6. Regole fisse del lavoro
 
@@ -259,6 +251,8 @@ sezione del vecchio CARRYOVER porta lì: si cerca nell'archivio il numero di ver
 
 Una riga per giro, dal più recente; il blocco intero di ciascuno sta in fondo all'archivio.
 
+- 28-29 dicembre — «arretrati»: pagine e righe che si saltavano, testo aggiunto (decisione 58), note e titoli spezzati, cura 82; il testo grande nei libri, la
+  posizione di lettura e la guida; il censimento; build 82 e 18, solo ai tester interni.
 - 28 dicembre — «banco finanza, giri 7, 6 e 3»: bibliografia voce per voce, tabelle cella per cella, scritte chiare, seconda colonna, testo barrato, cura 81;
   build 81 e 17, solo ai tester interni.
 - 28 dicembre — «banco finanza, giro 2»: note e titoli stampati alla taglia del testo, cura 80; build 80 e 16, solo ai tester interni.

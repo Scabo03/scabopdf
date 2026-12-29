@@ -17,10 +17,10 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 ## 1. Stato e regole del progetto
 
 - **`INDICE.md`** — attivo, nuovo il 12 dicembre 2026. Questo indice.
-- **`REGOLE_DEI_GIRI.md`** — attivo, nuovo — 2026-12-27. Le regole di ogni giro di lavoro (apertura e permessi, fermarsi e
+- **`REGOLE_DEI_GIRI.md`** — attivo — 2026-12-29. Le regole di ogni giro di lavoro (apertura e permessi, fermarsi e
   chiedere, Mac e simulatori, codice e lettura, git e pubblicazione, reti, TestFlight, chiusura e referto), con i rimandi a quelle che
   stanno altrove. I prompt dei giri le richiamano per nome.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.13 del 27 dicembre 2026 (giro «riordino dei documenti»). Lo stato vero di
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.17 del 29 dicembre 2026 (giro «arretrati»). Lo stato vero di
   oggi, da avere davanti all'apertura di ogni giro: le app e le build, le decisioni che pesano (rimando a LAYER2 § 12.16), le domande aperte,
   la coda dei lavori, i laboratori, e una riga per ciascuno degli ultimi giri.
 - **`archivio/`** (cartella, 1 file: `CARRYOVER_STORICO.md`) — storico per natura, dal 12 dicembre 2026. Il CARRYOVER fino alla
@@ -33,10 +33,10 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-27. Il comportamento dell'app e il
+- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-29. Il comportamento dell'app e il
   perché: principi d'accessibilità inderogabili, architettura dell'interfaccia, i tre Layout, note, segnalibri e tag,
   sottolineature, split screen, libreria e importazione, ricerca, cornice legale, e le decisioni numerate del maintainer
-  (§ 12.16, fino alla 55 del 27 dicembre: la lingua dei capoversi). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione
+  (§ 12.16, fino alla 58 del 28 dicembre: il testo aggiunto). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione
   a Swift (fonte: `CLAUDE.md`).
 - **`CURE_MIRATE.md`** — attivo, registro delle cure mirate — 2026-11-21. Il metodo e il registro delle cure mirate:
   regole accese solo su un documento preciso, riconosciuto dall'impronta del contenuto, per lo studio del maintainer;
@@ -143,10 +143,10 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
   modelli dentro le app, metodo, misure, controllo semantico, scansioni, tempi ed energia, giro per giro (§ 0-54, fino a
   Qwen 4 come arbitro, 8-9 dicembre). Dal suo § 50.4 viene la regola dei documenti scritti solo con gli strumenti per i
   file (fonte: `CLAUDE.md`).
-- **`BANCO_FINANZA.md`** — attivo, nuovo — 2026-12-27. Il banco di banca e finanza: come l'app, i suoi modelli e sette strumenti di laboratorio leggono
+- **`BANCO_FINANZA.md`** — attivo — 2026-12-29 (§ 12.1: i giri fatti, con le misure). Il banco di banca e finanza: come l'app, i suoi modelli e sette strumenti di laboratorio leggono
   trentuno documenti nuovi (v53-v83), contro una verità letta a occhio. Metodo e metriche, risultati per dimensione e per famiglia, lingua, tabelle e
   grafici, tempi, la riflessione sull'albero con le regole candidate, la proposta di giri futuri, come si rimisura.
-- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-27. Il registro storico delle misure che contano per
+- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-29. Il registro storico delle misure che contano per
   lo speciale radiofonico: una riga per ogni versione misurata, col commit, la correzione che ha causato il cambiamento e il
   paragrafo d'origine (regola «i dati di misura non si buttano», `CLAUDE.md`).
 - **`BANCO_CORRETTORE.md`** — attivo — 2026-12-09. Il banco del correttore semantico: un modello locale usato come
