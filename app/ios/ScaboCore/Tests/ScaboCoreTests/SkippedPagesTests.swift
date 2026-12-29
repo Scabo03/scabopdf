@@ -125,7 +125,7 @@ final class RecurringContentTests: XCTestCase {
     /// Una parola diversa per ogni riga: le cifre non basterebbero, perché per i canali di ricorrenza «riga 3» e «riga 7» sono la stessa.
     private func word(_ n: Int) -> String { String(String(n + 1000).map { Character(UnicodeScalar(UInt8(97 + $0.wholeNumberValue! * 2))) }) }
     /// `special`: che cosa mettere, a quale quota, su quali pagine. Il resto sono righe tutte diverse.
-    private func read(pages n: Int, _ special: [(text: String, y: Double, pages: Set<Int>)]) -> String {
+    private func read(pages n: Int, _ special: [(text: String, y: Double, pages: Set<Int>)], recognized: Bool? = nil) -> String {
         let pages = (0..<n).map { p -> PdfPageExtraction in
             // Le ultime sei righe sono note, più piccole: con una taglia sola il documento sarebbe una dispensa, dove quei canali non valgono.
             var lines = (0..<45).map { k in line("\(who[(p * 7 + k) % 5]) ripara la ruota \(word(p * 45 + k)) prima dell'alba e poi riposa.", y: 770 - Double(k) * 14, size: k < 39 ? 10 : 7.5) }
@@ -133,7 +133,7 @@ final class RecurringContentTests: XCTestCase {
                 lines.removeAll { abs($0.bbox.y - s.y) < 8 }
                 lines.insert(line(s.text, y: s.y), at: lines.firstIndex { $0.bbox.y < s.y } ?? lines.count)
             }
-            return PdfPageExtraction(pageIndex: p, width: 595, height: 842, lines: lines)
+            return PdfPageExtraction(pageIndex: p, width: 595, height: 842, lines: lines, recognized: recognized)
         }
         let text = buildBaseSegments(buildDocumentFromPdf(PdfExtraction(version: 2, pageCount: n, pages: pages), sourceName: "prova.pdf")).map(\.text).joined(separator: " ")
         XCTAssertGreaterThan(times("prima dell'alba", text), n * 40, "le righe di sempre si leggono")
@@ -147,6 +147,13 @@ final class RecurringContentTests: XCTestCase {
         // Alla prima riga sotto il titolo della pagina: attaccata al testo di sotto, staccata da quello di sopra.
         let intro = read(pages: 20, [(formula, 716, [3, 9, 15]), ("Capitolo della ruota", 760, [3, 9, 15])])
         XCTAssertEqual(times(formula, intro), 3)
+    }
+
+    /// Letta da una scansione, la stessa riga resta arredo, com'era: lì le altezze sono stimate, e fra due colonne storte la testatina di un codice
+    /// entrava in mezzo a una nota (banco delle scansioni, 29 dicembre 2026).
+    func test_suUnaScansione_laRigaCheRicorre_restaArredo() {
+        let formula = "Il consiglio dei mulini autorizza la chiusa come segue"
+        XCTAssertEqual(times(formula, read(pages: 20, [(formula, 700, [3, 9, 15])], recognized: true)), 0)
     }
 
     func test_testatinePiediEFiligrane_restanoArredo() {

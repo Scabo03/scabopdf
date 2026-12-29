@@ -41,6 +41,8 @@ func contentAmidRecurringLines(
     var out: Set<String> = []
     for (index, mine) in byPage {
         let page = extraction.pages[index]
+        // Su una pagina letta da una scansione no: le altezze sono stimate, le righe di due colonne si accavallano, e una testatina sembra dentro il testo.
+        guard page.recognized != true else { continue }
         let lines = page.lines.map(summarizeLine)
         // Il frontespizio e la pagina dell'editore, ristampati in ogni tomo, restano arredo.
         guard !isFrontMatterColophon(lines) else { continue }
