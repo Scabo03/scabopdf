@@ -68,7 +68,8 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
   pesante; pochi giorni dopo la vista di lettura è diventata quella di oggi, che costruisce solo le celle in vista (`72c3a8a`); che basti a
   togliere quegli arresti non è provato.
 - Quale **tappa del Mac** per prima, fra quelle del `DISEGNO_LETTURA_MAC.md` § 9: segnalibri, tag e sottolineature; ricerca; recenti, cartelle e
-  spazi di lavoro; Consultazione Rapida, Dottrina Inline e split. Consiglio: i segnalibri e la ricerca, che servono a chi studia.
+  spazi di lavoro; Consultazione Rapida, Dottrina Inline e split. **Rimandata dal maintainer il 29 dicembre 2026: per ora non si comincia niente.**
+  Il consiglio, per quando se ne riparlerà: i segnalibri e la ricerca, che servono a chi studia.
 - Dalle questioni che il censimento del 29 dicembre ha trovato aperte in altri documenti, quando se ne vorrà parlare: gli articoli dei codici
   annunciati sul Mac senza la parola «Articolo» (LAYER2 § 12.16); «Lo stesso articolo di sopra» quando i salti sono due o più; il deposito del
   modello Xiaomi e il lettore predefinito delle scansioni (`BANCO_OCR.md` § 49.6); le scansioni lette dall'iPad; il gesto «ricolloca qui» per i
@@ -167,10 +168,10 @@ Solo ciò che è aperto, dal più importante (stato al 29 dicembre 2026). Le voc
     da capo (dedotto).
   - *Verifiche*: lo split sta fuori dall'esame automatico di accessibilità; alcune prove a orecchio e sul dispositivo non si sono mai fatte.
   - *Pulizia*: la porta di sviluppo `UltrafocusDevImport.swift` è da togliere.
-- **Il disco del Mac di sviluppo** (29 dicembre, campo): a inizio giro 65 GB liberi, meno di 30 mentre girano le reti. Pesano i laboratori (il Mac 412 GB, le reti 292) e i
-  simulatori (182). Le proposte, che aspettano il sì del maintainer: comprimere le letture dei giri passati, tenendole tutte e ricontrollando le impronte (nel giro del 29 dicembre 10 GB
-  sono diventati 2; le cartelle candidate, `letture`, `parlato` e `confronto_ipad_mac` del laboratorio delle reti e i due laboratori della finanza, ne occupano circa 320); e quelle della
-  mappa del 22 dicembre (`giro_verifiche_20261222_2478644/disco/MAPPA_20261222.md`).
+- **Il disco del Mac di sviluppo** (29 dicembre, campo): liberi 245 GB veri, da 50 della mattina. Tolti, col sì del maintainer, i pesi di Qwen 4 (37 GB) e gli originali delle letture e delle
+  uscite dei giri passati, che ora stanno in un archivio solo, con tutte le impronte ricontrollate (§ 5). Il giro della finanza e le reti fanno da soli decine di GB: a fine giro si
+  archivia (`REGOLE_DEI_GIRI.md` § 8). Aspettano il sì del maintainer: quali **modelli** togliere (l'elenco, con peso, uso, fonte e impronta, è in
+  `~/Developer/scabopdf-mac-lab/pulizia_disco_20261229/MODELLI.md`) e il simulatore iPad Air 11 con iOS 27.0, che nessuna rete usa (3,6 GB).
 - **Misure sull'iPad A14**: tempo e memoria del disegno delle pagine col testo chiaro.
 - **Gli attrezzi del laboratorio** con un sistema minimo più basso, da portare a 26 quando servono; le catture di prima del 9 dicembre
   senza sfondi (solo per gli strumenti che le riusano).
@@ -188,6 +189,8 @@ Solo ciò che è aperto, dal più importante (stato al 29 dicembre 2026). Le voc
 - `~/Developer/scabopdf-mac-lab`: gli strumenti del rilascio (`lettura_mac/mac_testflight/strumenti`: letture in sola lettura di App
   Store Connect, `controllo_segreti.sh` prima di ogni push), le cartelle dei giri (`giro_<tema>_<data>_<commit>`, con diario, registri,
   uscite e referto), il banco OCR, il file di segnale `MAC_IN_USO`.
+- `~/Developer/scabopdf-mac-lab/archivio_giri`: **le letture e le uscite dei giri passati**, dal 29 dicembre 2026. Se una cartella citata da un referto o da un documento non è più al suo
+  posto, è qui, intera, con lo stesso percorso: come si trova e come si riapre sta nel suo `LEGGIMI.md`.
 - `~/Developer/scabopdf-triple-take`: i file d'origine dei volumi del banco (protetti: non entrano mai nel repo) e il runner del banco.
 - `~/Developer/scabopdf-tools-venv`: l'ambiente Python degli strumenti delle reti.
 - L'indice dei tre laboratori, con dimensioni, stato e proposte di pulizia: `~/Developer/scabopdf-mac-lab/INDICE_LABORATORI.md`.

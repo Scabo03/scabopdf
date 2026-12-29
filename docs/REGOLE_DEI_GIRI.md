@@ -157,6 +157,14 @@
 
 - **Pulizia di fine giro**: si fermano tutti i processi e le shell avviati, si tolgono gli alberi di lavoro dei guasti, si spengono i propri
   simulatori per UDID, si verifica che il repo sia pulito e allineato e si scrive che non resta niente di attivo.
+- **A fine giro le uscite si archiviano e gli originali si tolgono (2026-12-29, decisione del maintainer).** L'originale si toglie solo dopo aver riaperto
+  l'archivio e ricontrollato **tutte** le impronte: nessun file in meno, nessuno in più, nessuno diverso. L'archivio è un deposito solo per tutti i giri, che
+  riconosce le parti ripetute; come si archivia e come si riapre sta in `~/Developer/scabopdf-mac-lab/archivio_giri/LEGGIMI.md`. Così «i dati di misura non si
+  buttano» resta vero: il posto dove si conservano è l'archivio. Restano fuori i riferimenti che le reti leggono oggi, i simboli delle build e ciò che uno
+  strumento in uso chiama per nome.
+- **Ciò che si riapre da un archivio si toglie a fine sessione**: l'originale è nell'archivio, la copia riaperta no.
+- **Il referto dice lo spazio libero vero a inizio giro e a fine giro** (`diskutil info /System/Volumes/Data`, «Container Free Space»), non la somma delle cartelle:
+  `du` e il Finder contano ogni clone per intero.
 - **Si aggiornano** i documenti che il giro rende vecchi (CARRYOVER, LAYER2 per le decisioni, `RELEASE_TESTFLIGHT.md` per le build,
   `INDICE.md` se un documento nasce o cambia posto) e le note di lavoro.
 - **Il referto** è tecnico, preciso e compatto, rivolto all'interlocutore che lo traduce, salvato come `REFERTO.md` nel laboratorio: per
