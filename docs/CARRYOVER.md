@@ -168,10 +168,11 @@ Solo ciò che è aperto, dal più importante (stato al 29 dicembre 2026). Le voc
     da capo (dedotto).
   - *Verifiche*: lo split sta fuori dall'esame automatico di accessibilità; alcune prove a orecchio e sul dispositivo non si sono mai fatte.
   - *Pulizia*: la porta di sviluppo `UltrafocusDevImport.swift` è da togliere.
-- **Il disco del Mac di sviluppo** (29 dicembre, campo): liberi 245 GB veri, da 50 della mattina. Tolti, col sì del maintainer, i pesi di Qwen 4 (37 GB) e gli originali delle letture e delle
-  uscite dei giri passati, che ora stanno in un archivio solo, con tutte le impronte ricontrollate (§ 5). Il giro della finanza e le reti fanno da soli decine di GB: a fine giro si
-  archivia (`REGOLE_DEI_GIRI.md` § 8). Aspettano il sì del maintainer: quali **modelli** togliere (l'elenco, con peso, uso, fonte e impronta, è in
-  `~/Developer/scabopdf-mac-lab/pulizia_disco_20261229/MODELLI.md`) e il simulatore iPad Air 11 con iOS 27.0, che nessuna rete usa (3,6 GB).
+- **Il disco del Mac di sviluppo** (29 dicembre, campo): liberi 292 GB veri, da 50 della mattina. Tolti, col sì del maintainer: i pesi di Qwen 4 (37 GB); gli originali delle letture e delle
+  uscite dei giri passati, che ora stanno in un archivio solo, con tutte le impronte ricontrollate (§ 5); i modelli dei banchi degli **embedding** e del **correttore**, originali e convertiti
+  (44 GB); il simulatore iPad Air 11 con iOS 27.0, che nessuna rete usava. Script di conversione, impronte, fonti con la revisione e misure restano: chi rifà una di quelle misure riscarica
+  prima i modelli, dall'elenco in `~/Developer/scabopdf-mac-lab/pulizia_disco_20261229/MODELLI.md`. I modelli del banco OCR restano per la trasmissione. Il giro della finanza e le reti fanno da
+  soli decine di GB: a fine giro si archivia (`REGOLE_DEI_GIRI.md` § 8).
 - **Misure sull'iPad A14**: tempo e memoria del disegno delle pagine col testo chiaro.
 - **Gli attrezzi del laboratorio** con un sistema minimo più basso, da portare a 26 quando servono; le catture di prima del 9 dicembre
   senza sfondi (solo per gli strumenti che le riusano).
