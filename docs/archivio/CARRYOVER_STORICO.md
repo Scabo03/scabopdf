@@ -7458,3 +7458,52 @@ della figura di v38 p. 27 e le letture dell'app del Mac (22 libri, nessuna lette
 niente. I simboli sono nel laboratorio.
 
 **Resta.** Il testo dei libri che va a capo sul Mac; la foglia per le note dei codici; i numeri di comma in fondo all'elemento di prima; e le voci vive del censimento, nella coda del CARRYOVER.
+
+### Giro «la voce nei documenti inglesi e le note personali» — 1 gennaio 2027
+
+Brief del maintainer, con due precisazioni a giro avviato: il livello leggero delle verifiche, e tre aggiunte (la cura dell'estrazione solo ai libri interessati e senza perdere annotazioni; il
+Mac dove il parlato è in comune; la guida controllata, senza registrare). Tre parti, ciascuna col suo ramo, le sue prove, la sua revisione e la sua fusione. Decisioni 59, 60 e 61 in LAYER2
+§ 12.16. Laboratorio `giro_voce_note_20270101_b4aae51`.
+
+**Parte 1, la lingua delle parole dell'app** (`e09e2a46`, iPhone e iPad). La causa: la lingua del libro stava sull'elemento intero, e VoiceOver dice in quella lingua anche le parole che aggiunge lui
+(«heading», «Actions available»). Ora l'elemento è italiano e la lingua del libro sta solo sui suoi pezzi, che dà ScaboCore (`SpokenPieces`). Cinque posti avevano il difetto opposto, il testo del
+libro con la voce dell'app: Consultazione Rapida, ricerca nel libro, segnalibri senza nome, scelta delle parole, finestra del segnalibro. «Workspaces» non è più dichiarata inglese. Provato con
+VoiceOver vero: in «Tabella: Flour» la prima parola la dice Alice e la seconda Samantha, nello stesso elemento, con circa 60 millesimi per preparare la voce nuova; nessuna ripetizione, nessun
+segno di punteggiatura da solo.
+
+**Parte 2, i segni** (iPhone, iPad e Mac). *Il censimento*: 178 segni diversi nei 31 documenti di finanza e nei 52 volumi. «Unspeakable» è una frase del sistema, che VoiceOver dice quando la voce non
+sa leggere un testo. Provate in silenzio sei voci: Samantha, Daniel, Karen ed Eddy in inglese, Alice e Flo in italiano. Le italiane saltano le greche; tutte saltano gli alfabeti matematici, il meno,
+«≤», «→» e i codici di uso privato; le legature si spezzano («eﬃcace» si sente «e cace»). *Le due ipotesi*: le greche matematiche sono vere, ma in un documento solo (v58, 25 lettere); il «%»
+registrato male non c'è, i conti tornano con PyMuPDF pagina per pagina. *Il segno giusto che la voce non sa dire* ha un nome, in cinque lingue (`SpokenSigns`, nella fonte unica del parlato): su
+255.221 elementi guardati ne cambiano circa 1.300. *Il segno registrato male* sono le greche, le frecce e le spunte stampate con Symbol e Wingdings, che PDFKit dà come codici: la cura 83 le
+rimette dove il carattere è certo. Cambiano cinque volumi del banco su 52 e sette documenti di finanza su 31, nessuna lettera persa, titoli e livelli uguali.
+
+Per strada, tre cose che la cura avrebbe peggiorato, trovate e curate: «γ)» si attaccava al capoverso di prima, perché era una minuscola; una cura mirata cercava gli ornamenti col loro codice; e le
+annotazioni. Una lettera tornata cambia l'impronta dell'elemento: in v38, 114 elementi su 1.583 sarebbero rimasti senza segnalibro. L'ancora ora porta anche l'impronta coi segni al loro posto, coniata
+finché la lettura di prima è ancora lì.
+
+**Parte 3, le note personali** (iPhone e iPad). Dai tre puntini di ogni file: scrivere, modificare, togliere. VoiceOver dice la nota come valore della riga. Chi vede ha un segno e la pressione lunga. La
+finestra non perde il testo per sbaglio. Il campo è additivo: una libreria di prima si apre com'era.
+
+**Decisioni prese da me, coi motivi.**
+
+- La nota è il valore della riga e non parte dell'etichetta: il nome del file resta quello per Controllo vocale e per chi salta di riga in riga, e la nota si sente lo stesso, intera.
+- Il meno fra due numeri è un intervallo se il secondo è più grande («120−135»), un conto se c'è un segno d'operazione vicino. È la regola che sui 864 meno dei documenti sbaglia meno.
+- I codici il cui carattere non è certo restano codici (v54 e v81): un segno sbagliato è peggio di uno che manca.
+- Fra i libri che non ricevono l'offerta della cura 83 ci sono anche i 24 documenti di finanza misurati identici: prima l'elenco aveva solo i volumi del banco.
+- La Ricerca non cerca nelle note, e sul Mac le note non ci sono: era fuori dal brief.
+
+**Le reti** (campo, codice finale `aaf2be38`; livello leggero chiesto dal maintainer). Generazioni sulle due versioni: cambiano i cinque volumi attesi, 47 identici al byte, «letto contro
+estratto» 52 su 52. Annotazioni 52 su 52 sulle due versioni. Cure mirate: rossa per uno spazio al posto di un codice in una pagina che non si legge, giudicata, rifatta verde. Parlato con la
+vista vera 192 su 192: il riferimento è nuovo, 804 elementi su 630.124 coi nomi dei segni, giudicati uno per uno. Suite: iPad iOS 27 562 passate, iPhone iOS 27 557, nessuna rossa. Vista del
+Mac 55 su 55; le sue letture cambiano nei cinque volumi, uguali a quelle dell'iPad. Saltate, per scelta del maintainer, le suite con iOS 26.5, `validate` e il banco delle scansioni.
+
+**Le revisioni.** Quattro passate indipendenti, ventotto rilievi, dieci importanti. Il più serio: la prima strada per ritrovare le annotazioni poteva portare un segnalibro sulla voce
+vicina; la seconda costava cinque secondi all'apertura di un codice, e in un caso teneva fermo il libro per sempre. La terza è quella di `ANCORE_ANNOTAZIONI.md` § 2-ter.
+
+**Le build** (campo). Da main `aaf2be38`, la sera del 1° gennaio 2027: iPad **83** (caricata alle 23:36) e Mac **19** (alle 23:44), VALID e in prova ai soli tester interni alla verifica delle
+23:47. Agli esterni non è andato niente.
+
+**Tre agenti sullo stesso Mac.** La sera si sono alternati coi messaggi fra sessioni: chi compila e chi misura i tempi si dicono prima quando e per quanto.
+
+**Resta.** Le voci del giro in cima alla coda del CARRYOVER: le formule intere, la lingua fuori dalla lettura, le note personali sul Mac.

@@ -142,6 +142,26 @@ la distanza dalle pagine che il segmento ritrovato copre, non dalla sola prima; 
 e un gemello lontano resta lontano. E quando i due flussi hanno lo stesso testo (un cambio di granularità) giudica per posizione
 nel flusso, esatta (revisione indipendente, R5; § 4).
 
+## 2-ter. Le lettere tornate col loro segno (giro «la voce e le note personali», 2027-01-01, cura 83)
+
+La cura 83 rimette una lettera greca, o una cifra, dove il PDF dava un codice di uso privato. Il codice non aveva impronta, la lettera sì: l'impronta
+dell'elemento cambia. Senza rimedio, in v38 (1): 114 elementi su 1.583 senza segnalibro e 1.244 sottolineature possibili su 7.441 da ricollocare.
+
+**Il rimedio.** L'ancora porta anche l'impronta che il suo elemento avrà coi segni al loro posto (`ContentAnchor.withSigns`, `QuoteAnchor.withSigns`, campi additivi). Si
+conia finché la lettura di prima è ancora in cache: la completa `mintMissingAnchors`, che ogni strada di rielaborazione chiama prima di sostituirla. Il codice da solo non
+dice se è di Symbol o di Wingdings, che non ha lettere: le impronte possono essere due, e vale quella che coincide. Anche un elemento senza codici può averla, se accanto
+aveva un gemello che gemello non è più. Nell'altro verso (il ritorno alla lettura di prima) si guarda il tratto di pagine attorno, coi segni al posto dei codici.
+
+**Le regole.** Si guarda solo dove ci sono quei codici: un libro col greco suo segue la strada di sempre. Vince il riscontro migliore; a pari livello quello coi segni.
+Fra gemelli il rango vale solo sulla stessa pagina. Una citazione ritrovata su un codice senza impronta diventa un tratto di soli segni che tiene la sua ancora.
+All'apertura si riancora una volta sola.
+
+**Le misure (1).** Dodici libri che cambiano, quattro livelli: ogni segnalibro al suo posto, ogni sottolineatura ritrovata, zero altrove. Un libro di 47.000 elementi con
+tre codici: 22 millesimi in più all'apertura; con 3.000 codici e quaranta segnalibri 573, una volta sola.
+
+**Due strade scartate.** Cercare in un secondo indice senza lettere greche: in un libro col greco suo un segnalibro orfano finiva in silenzio sulla voce vicina (prima
+revisione). Un secondo indice del libro intero: più di cinque secondi sul filo principale (seconda revisione).
+
 ## 3. Nell'app
 
 Conio all'apertura (indice in coda), a ogni segnalibro, sottolineatura e salvataggio di posizione (anche nelle metà dello

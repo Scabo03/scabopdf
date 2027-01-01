@@ -42,6 +42,7 @@
 | iPad build 80, Mac build 16 | `2da152e4` (main) | 2026-12-28 | tabelle, figure e grafici un elemento solo, lingua a voti e per capoverso, note e titoli alla taglia del testo (decisioni 55 e 56, cura 80; le misure nella sezione 26): cambiano tredici volumi del banco su 52, nessuna lettera persa |
 | iPad build 81, Mac build 17 | `3b5863d4` (main) | 2026-12-28 | bibliografie voce per voce, tabelle cella per cella, scritte chiare che si vedono, seconda colonna, testo barrato (decisioni 44, 56 e 57, cura 81; le misure nella sezione 27): cambiano otto volumi del banco su 52, nessuna lettera persa; parlato e confronto iPad-Mac 192 su 192 |
 | iPad build 82, Mac build 18 | `98aeac0f` (main) | 2026-12-29 | pagine e righe che si saltavano, testo aggiunto, note e titoli spezzati (decisione 58, cura 82), il testo grande nei libri su iPhone e iPad (decisione 50; le misure nella sezione 28): cambiano ventidue volumi del banco su 52, nessuna lettera persa |
+| iPad build 83, Mac build 19 | `aaf2be38` (main) | 2027-01-01 | le parole dell'app con la loro voce, i nomi dei segni, le note personali (decisioni 59-61; le misure nella sezione 29): la lettura dei PDF cambia solo per la cura 83, in cinque volumi del banco su 52 e sette documenti di finanza su 31, nessuna lettera persa; il parlato cambia in 804 elementi su 630.124, tutti coi nomi dei segni |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -991,3 +992,21 @@ resta com'era; nessuna lettera persa. Quattro per le righe che ricorrono (v04 v0
 
 **Le scansioni del Mac** (234 letture, contro la build 17): 230 identiche, 4 diverse, nessuna lettera persa. Una pagina d'apertura col suo sommario, prima saltata intera, si legge (3.085 lettere, v11); due
 pagine d'indice di v30, a pagina sola, ora si leggono; in un codice un titolo su due righe è uno solo.
+
+## 29. I segni, e le annotazioni attorno (1 gennaio 2027, build 83 dell'iPad e 19 del Mac)
+
+Prima = `b4aae515` (il codice delle build 82 e 18); dopo = `aaf2be38`. Grezzi nel laboratorio `giro_voce_note_20270101_b4aae51`.
+
+**I segni nei libri** (52 volumi e 31 documenti di finanza, 255.221 elementi): 178 segni diversi fuori dall'uso comune. Alfabeti matematici 531 volte (v55, v58, v68), lettere
+greche 272, operatori e frecce 1.404 (864 sono il segno meno), legature 618, codici di uso privato 2.822 (1.408 sono una freccia di v38), segni senza nome nel file 12.
+«%» registrato come un altro carattere: nessuno (conti uguali a PyMuPDF pagina per pagina).
+
+**Le voci** (macOS 27, in silenzio): Samantha, Daniel, Karen ed Eddy in inglese, Alice e Flo in italiano. Le italiane non dicono le greche; nessuna dice gli alfabeti
+matematici, «√ ≤ ≥ ≈ →» e i codici; le legature si spezzano.
+
+**Il meno**: degli 864 segni, 75 restano trattini: stanno al posto di una lineetta, o il senso non è certo.
+
+**La cura 83** (quattro livelli, due generazioni per i 52 volumi): v24 v25 v36 v38 v52 e v67 v70 v73 v74 v76 v78 v83. Stessi titoli, livelli e ruoli; 332 lettere in più in v38, zero perse.
+Due documenti hanno codici di un carattere che non si riconosce (v54, v81) e restano com'erano.
+
+**Le annotazioni**: `ANCORE_ANNOTAZIONI.md` § 2-ter.

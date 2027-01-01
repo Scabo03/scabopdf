@@ -20,7 +20,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 - **`REGOLE_DEI_GIRI.md`** — attivo — 2026-12-29. Le regole di ogni giro di lavoro (apertura e permessi, fermarsi e
   chiedere, Mac e simulatori, codice e lettura, git e pubblicazione, reti, TestFlight, chiusura e referto), con i rimandi a quelle che
   stanno altrove. I prompt dei giri le richiamano per nome.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.17 del 29 dicembre 2026 (giro «arretrati»). Lo stato vero di
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.18 del 1 gennaio 2027 (giro «la voce e le note personali»). Lo stato vero di
   oggi, da avere davanti all'apertura di ogni giro: le app e le build, le decisioni che pesano (rimando a LAYER2 § 12.16), le domande aperte,
   la coda dei lavori, i laboratori, e una riga per ciascuno degli ultimi giri.
 - **`archivio/`** (cartella, 1 file: `CARRYOVER_STORICO.md`) — storico per natura, dal 12 dicembre 2026. Il CARRYOVER fino alla
@@ -33,7 +33,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 
 ### Attivi
 
-- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2026-12-29. Il comportamento dell'app e il
+- **`LAYER2_PRODUCT_DECISIONS.md`** — attivo, il documento di prodotto — 2027-01-01. Il comportamento dell'app e il
   perché: principi d'accessibilità inderogabili, architettura dell'interfaccia, i tre Layout, note, segnalibri e tag,
   sottolineature, split screen, libreria e importazione, ricerca, cornice legale, e le decisioni numerate del maintainer
   (§ 12.16, fino alla 58 del 28 dicembre: il testo aggiunto). Il dettaglio «React Native» del § 1.1 è superato dalla migrazione
@@ -41,7 +41,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 - **`CURE_MIRATE.md`** — attivo, registro delle cure mirate — 2026-11-21. Il metodo e il registro delle cure mirate:
   regole accese solo su un documento preciso, riconosciuto dall'impronta del contenuto, per lo studio del maintainer;
   meccanismo, reti obbligatorie, come aggiungere o togliere una voce (decisione in LAYER2 § 0-ter).
-- **`ANCORE_ANNOTAZIONI.md`** — attivo, riferimento di una capacità dell'app — 2026-11-21. Le ancore per contenuto che
+- **`ANCORE_ANNOTAZIONI.md`** — attivo, riferimento di una capacità dell'app — 2027-01-01. Le ancore per contenuto che
   tengono al loro posto segnalibri, tag e sottolineature dopo una rielaborazione, la rete sulle annotazioni e l'offerta di
   rielaborazione; citato dal codice di ScaboCore, ScaboChain e dei test (campo).
 - **`FRONT_MATTER.md`** — attivo, riferimento di una capacità — 2026-11-21. Come l'app riconosce e toglie dal flusso
@@ -121,7 +121,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 - **`VALIDATION_LOOP.md`** — attivo, riferimento dello script dei test — 2026-12-23. Come si lancia
   `app/ios/scripts/validate.sh` (i test dei cinque pacchetti di `app/ios` e dell'app per iPhone e iPad, con un verdetto verde o
   rosso; quelli del Mac si lanciano a parte), che cosa significano l'uscita e i codici d'uscita, i prerequisiti.
-- **`GENERAZIONI_LETTORE.md`** — attivo, riferimento della doppia rete — 2026-12-23. Il lettore PDF di sistema cambia fra
+- **`GENERAZIONI_LETTORE.md`** — attivo, riferimento della doppia rete — 2027-01-01. Il lettore PDF di sistema cambia fra
   iOS 26.5 e 27: la doppia rete (iOS 27 principale, 26.5 secondario) e come si rifà con un comando, il passo che confronta il
   letto con l'estratto (dal 23 dicembre), il giudizio delle differenze contro la pagina stampata, l'etichetta di generazione e la
   politica per la cache.

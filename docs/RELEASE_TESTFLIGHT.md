@@ -7,9 +7,9 @@ comune** (da leggere sempre), **la parte iPad**, **la parte Mac**. Il caricament
 chiede o lo conferma, ogni volta (`CLAUDE.md`, «Commit & push workflow»).
 
 **Stato delle build** (da aggiornare a ogni caricamento, insieme alla riga di stato del CARRYOVER):
-**iPad** — ultima build **82** (2026-12-29, commit `98aeac0f`; solo tester interni), prossima **83**. **Mac** — ultima build **18** (2026-12-29,
-commit `98aeac0f`; solo tester interni), prossima **19**. Tutte e due VALID, IN_BETA_TESTING (campo, 2026-12-29 alle 06:34; il gruppo interno riceve
-tutte le build); scadono dopo novanta giorni, verso il 29 marzo 2027 (dedotto). **Agli esterni** le ultime sono la **79** dell'iPad e la **15** del Mac
+**iPad** — ultima build **83** (2027-01-01, commit `aaf2be38`; solo tester interni), prossima **84**. **Mac** — ultima build **19** (2027-01-01,
+commit `aaf2be38`; solo tester interni), prossima **20**. Tutte e due VALID, IN_BETA_TESTING (campo, 2027-01-01 alle 23:47; il gruppo interno riceve
+tutte le build); scadono dopo novanta giorni, verso il 1° aprile 2027 (dedotto). **Agli esterni** le ultime sono la **79** dell'iPad e la **15** del Mac
 (2026-12-23, commit `275d784`; revisione beta approvata, campo, 2026-12-23 alle 21:33 e alle 21:38), che scadono verso il 23 marzo 2027 (dedotto). Nel gruppo
 esterno «ScaboPDF Prova esterna» ci sono anche la 73 dell'iPad (2026-12-20, commit `93e012e`; scade verso il 20 marzo 2027, dedotto) e la 2 del
 Mac (2026-11-18, commit `d4d4d60`; scade il 16 febbraio 2027). Quel gruppo oggi non ha tester, e il suo link pubblico è acceso (campo): come una
@@ -233,7 +233,7 @@ solo `CURRENT_PROJECT_VERSION` e `DEVELOPMENT_TEAM`. Prima stavano negli argomen
 il bundle di risorse del pacchetto `ScaboPageStructure` (il modello Core ML): un bundle di risorse non accetta profili e
 l'archiviazione si fermava con «does not support provisioning profiles» (commit `dc2305f`).
 
-## Numero di build dell'iPad (prossima: 80)
+## Numero di build dell'iPad (prossima: 84)
 
 - La lane usa `ENV["SCABO_BUILD_NUMBER"]` **se presente** (anche stringa vuota = valore!), altrimenti
   `latest_testflight_build_number + 1`. Per questo si fa `unset SCABO_BUILD_NUMBER` (auto-calcolo).
@@ -400,6 +400,12 @@ seguente le riassume dalla memoria di lavoro di quei giri *[aggiunta il 2026-11-
   caricata al secondo tentativo dopo l'accordo accettato. I rami delle 39-41 sono stati poi fusi in main (CARRYOVER). Nessuna
   voce registrata per la 42.
 
+- **Build 83 — 2027-01-01, commit `aaf2be38` di main (giro «la voce nei documenti inglesi e le note personali», decisioni 59-61 in LAYER2 § 12.16;
+  `docs/CARRYOVER.md` 3.18, sezione 8).** Xcode 27.3. Lanciata dallo script del laboratorio (`strumenti/build_83.sh`), con la verifica in sola lettura prima (iPad 82,
+  Mac 18). `fastlane note_tester` exit 0; `fastlane beta` da main, exit 0: «Latest upload for version 1.0 on ios platform is build: 82», altool «UPLOAD SUCCEEDED
+  with no errors» alle 23:36 (Delivery UUID nel registro della corsia); build data ai tester interni alle 23:39. Verifica con la chiave API: build 83 IOS 1.0, VALID,
+  tester interni IN_BETA_TESTING, «Cosa testare» (it) di 2.302 caratteri; ultima build del Mac invariata (18). **Niente agli esterni.** I due `log stream` nati
+  durante i caricamenti fermati per PID.
 - **Build 82 — 2026-12-29, commit `98aeac0f` di main (giro «arretrati», decisioni 50 e 58 in LAYER2 § 12.16; `docs/CARRYOVER.md` 3.17, sezione 8).** Xcode
   27.3. Lanciata dallo script del laboratorio (`strumenti/build_82_18.sh`), con la verifica in sola lettura prima (iPad 81, Mac 17). `fastlane note_tester` exit 0;
   `fastlane beta` da main, exit 0: «Latest upload for version 1.0 on ios platform is build: 81», EXPORT SUCCEEDED alle 06:17, altool «UPLOAD SUCCEEDED with no
@@ -982,7 +988,7 @@ caricata col riuso (sotto, «Storia delle build del Mac»).
   la build 1 14 ore di attesa). La regola provvisoria «nessun commit nel codice dell'app fra `valida` e `beta`» è tolta: il controllo
   ora la fa da sé, più stretta (qualunque commit).]*
 
-## Numero di build del Mac (prossima: 16)
+## Numero di build del Mac (prossima: 20)
 
 - **Numero di versione e di build:** versione 1.0, come la versione macOS del record. La build del Mac ha la sua serie, distinta
   da quella dell'iPad (App Store Connect Help sull'acquisto universale: le app degli altri sistemi «may each have different
@@ -1062,6 +1068,12 @@ usa «Esporta il diario…» e lo salva nella cartella Download, che è libera.
 
 ## Storia delle build del Mac
 
+- **Build 19 del Mac (versione 1.0) — 2027-01-01, commit `aaf2be38` di main** (giro «la voce nei documenti inglesi e le note personali», decisione 60 in LAYER2 § 12.16;
+  `docs/CARRYOVER.md` 3.18, sezione 8). Firma di prova del pacchetto prima della corsia: nessuna finestra del portachiavi (1 s). `fastlane mac note_tester` exit 0;
+  `fastlane mac valida` exit 0, «VERIFY SUCCEEDED with no errors» alle 23:41; `SCABOMAC_RIUSA_PACCHETTO=1 fastlane mac beta` da main, exit 0, dopo la build 83
+  dell'iPad: «Latest upload for version 1.0 on osx platform is build: 18», altool «UPLOAD SUCCEEDED with no errors» alle 23:44 (Delivery UUID nel registro della
+  corsia); build data ai tester interni alle 23:47. Verifica con la chiave API: build 19 MAC_OS 1.0, VALID, tester interni IN_BETA_TESTING, «Cosa testare» (it)
+  identico al file (2.436 caratteri); ultima build dell'iPad invariata (83). **Niente agli esterni.**
 - **Build 18 del Mac (versione 1.0) — 2026-12-29, commit `98aeac0f` di main** (giro «arretrati», decisione 58 in LAYER2 § 12.16; `docs/CARRYOVER.md` 3.17,
   sezione 8). Firma di prova del pacchetto prima della corsia: nessuna finestra del portachiavi (1 s). `fastlane mac note_tester` exit 0; `fastlane mac valida`
   exit 0, «VERIFY SUCCEEDED with no errors» alle 06:28; `SCABOMAC_RIUSA_PACCHETTO=1 fastlane mac beta` da main, exit 0, dopo la build 82 dell'iPad: «Latest upload

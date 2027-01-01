@@ -1,6 +1,6 @@
-# ScaboPDF — CARRYOVER 3.17
+# ScaboPDF — CARRYOVER 3.18
 
-> Versione **3.17**, 29 dicembre 2026: finito il giro «arretrati», con le build 82 e 18. Il documento dice **lo stato vero di oggi**: le app
+> Versione **3.18**, 1 gennaio 2027: finito il giro «la voce nei documenti inglesi e le note personali», con le build 83 e 19. Il documento dice **lo stato vero di oggi**: le app
 > e le build, le decisioni che pesano, le domande aperte, la coda dei lavori e i laboratori. I giri passati, le voci chiuse e le testate di
 > prima stanno, com'erano, in [`docs/archivio/CARRYOVER_STORICO.md`](archivio/CARRYOVER_STORICO.md) (sezione 7).
 >
@@ -14,15 +14,15 @@
 
 ---
 
-## 1. Le app e le build (29 dicembre 2026)
+## 1. Le app e le build (1 gennaio 2027)
 
-- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **82** (main `98aeac0f`, 29 dicembre 2026: il testo che si saltava, il testo aggiunto,
-  note e titoli spezzati, il testo grande nei libri), prossima **83**. Su App Store Connect (campo, 29 dicembre alle 06:34): VALID, tester interni
-  IN_BETA_TESTING (il gruppo interno «ScaboPDF Sperimentazione» riceve tutte le build). Scade verso il 29 marzo 2027 (novanta giorni, dedotto). La **81**
-  e la **80** (main `3b5863d4` e `2da152e4`, 28 dicembre) portano i cinque giri del banco di finanza.
-- **Mac** (ScaboPDF per Mac, stesso record): ultima build **18** (main `98aeac0f`, 29 dicembre 2026), prossima **19**; VALID, tester interni
-  IN_BETA_TESTING (campo, 29 dicembre alle 06:34). Scade verso il 29 marzo 2027 (dedotto). È la prima che dichiara l'SDK con cui è fatta, 27.3. La **17** e la
-  **16** corrispondono alla 81 e alla 80 dell'iPad.
+- **iPad e iPhone** (app ScaboPDF, `com.scabo.scabopdf`): ultima build **83** (main `aaf2be38`, 1 gennaio 2027: le parole dell'app con la loro voce, i nomi dei segni, le
+  note personali), prossima **84**. Su App Store Connect (campo, 1 gennaio alle 23:47): VALID, tester interni IN_BETA_TESTING (il gruppo interno «ScaboPDF
+  Sperimentazione» riceve tutte le build). Scade verso il 1° aprile 2027 (novanta giorni, dedotto). La **82** (main `98aeac0f`, 29 dicembre 2026) porta il testo che
+  si saltava, il testo aggiunto e il testo grande nei libri.
+- **Mac** (ScaboPDF per Mac, stesso record): ultima build **19** (main `aaf2be38`, 1 gennaio 2027: i nomi dei segni e la cura 83), prossima **20**; VALID, tester
+  interni IN_BETA_TESTING (campo, 1 gennaio alle 23:47). Scade verso il 1° aprile 2027 (dedotto). La **18** corrisponde alla 82 dell'iPad, ed è la prima che dichiara
+  l'SDK con cui è fatta, 27.3.
 - **Agli esterni**, gruppo «ScaboPDF Prova esterna» (decisione 54), le ultime sono la **79** dell'iPad e la **15** del Mac (main `275d784`, 23 dicembre 2026:
   le note dei codici, la posizione di lettura, i libri collegati): BETA_APPROVED tutt'e due la sera del 23 dicembre (campo). Scadono verso il 23
   marzo 2027 (dedotto). Prima, per il Mac, c'era la build **2**, che scade il 16 febbraio 2027.
@@ -43,7 +43,7 @@
 ## 2. Le decisioni del maintainer
 
 Stanno tutte in `docs/LAYER2_PRODUCT_DECISIONS.md`: il prodotto nei §§ 0-12, le decisioni numerate della lettura e dei giri dal 20 ottobre
-2026 nel **§ 12.16** (da 1 a **58**, l'ultima del 28 dicembre). Quelle che pesano sui lavori ancora aperti, in una riga (vale il testo di
+2026 nel **§ 12.16** (da 1 a **61**, le ultime tre del 1° gennaio 2027). Quelle che pesano sui lavori ancora aperti, in una riga (vale il testo di
 LAYER2):
 
 - 43: sistema minimo 26.
@@ -57,11 +57,16 @@ LAYER2):
 - 57 e 58: il testo barrato, e nei documenti che ne hanno anche quello aggiunto, si leggono ciascuno fra i suoi due avvisi, che si dicono sempre. Attuate
   il 28 e il 29 dicembre.
 
+- 59: in un libro in un'altra lingua le parole dell'app si sentono in italiano e il testo con la voce della sua lingua. 60: ogni segno si sente col suo nome, anche sul Mac;
+  dove il file lo dava senza nome lo rimette la cura 83. 61: una nota personale su ogni file, su iPhone e iPad. Attuate il 1° gennaio 2027.
+
 ## 3. Domande aperte per il maintainer
 
 Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o può fare danni (`CLAUDE.md`, «Mandatory interaction rules»).
 
-- Se accendere la cura delle legature, dopo una prova d'ascolto delle parole con «ff» e «ffi» (dal 9 dicembre).
+- Se accendere la cura delle legature nel testo (dal 9 dicembre). Per l'ascolto non serve più: le voci spezzavano la parola («eﬃcace» si sentiva «e cace», campo, sei
+  voci), e dal 1° gennaio si dice intera in tutti i libri (decisione 60). La cura cambierebbe solo il testo scritto. Consiglio: lasciarla spenta, perché cambia l'impronta
+  delle annotazioni senza dare niente a chi ascolta.
 - Se il Mac debba leggere come scansioni le pagine il cui solo testo è d'arredo (domanda della revisione del 9 dicembre).
 - Se all'avvio l'app debba riaprire l'ultimo libro: fino alla fine del test esterno si parte dalla Home (decisione 53), e se ne riparla se lo
   chiedono i tester. Per quel momento: la Home è dalla build 22 (1° luglio 2026, `e4069e3`), dopo due arresti all'apertura di un documento
@@ -80,7 +85,17 @@ Le domande chiuse stanno nell'archivio (sezione 7).
 
 ## 4. La coda dei lavori
 
-Solo ciò che è aperto, dal più importante (stato al 29 dicembre 2026). Le voci chiuse stanno nell'archivio (sezione 7).
+Solo ciò che è aperto, dal più importante (stato al 1° gennaio 2027). Le voci chiuse stanno nell'archivio (sezione 7).
+
+- **Ciò che resta dal giro delle voci e dei segni** (1 gennaio 2027):
+  - *Le formule intere* non si leggono come formule: ogni segno ha il suo nome, uno dopo l'altro. Gli esponenti e gli indici che il PDF stampa piccoli arrivano in fila col resto.
+  - *La lingua fuori dalla lettura*: i titoli dei libri, la ricerca nella libreria e i segnalibri per tag hanno la voce italiana, perché l'app non conserva la lingua di un libro
+    chiuso (un campo in più nel modello basterebbe). Nella ricerca, nella Consultazione Rapida e nell'elenco dei segnalibri un capoverso in un'altra lingua ha la voce del libro.
+  - *I segni senza un carattere certo* (v54 e v81) restano senza nome. *Sul Mac* i nomi non valgono per le intestazioni di colonna di una tabella.
+  - *Le note personali sul Mac*: modello, frasi e regole sono in comune; servono la voce nel menu del libro, la finestra di scrittura, la nota nella riga e un segno. La Ricerca
+    non cerca nelle note.
+  - *La riga di un file senza nota* dice due volte le pagine («3 pagine»): una nell'etichetta, una come valore che il sistema prende dal sottotitolo. C'era già, e non si è toccata.
+  - *«Togli la nota personale» con VoiceOver vero*: il ritorno del cursore sul file non è provato, perché gli avvisi di sistema non rispondono alle attivazioni delle prove.
 
 - **I giri proposti dal banco di banca e finanza** (27 dicembre; `BANCO_FINANZA.md` § 12, col guadagno e il rischio di ciascuno). Il 28 dicembre sono stati
   fatti i giri 1, 2, 7, 6 e 3. In ordine di numero:
@@ -177,7 +192,6 @@ Solo ciò che è aperto, dal più importante (stato al 29 dicembre 2026). Le voc
 - **Gli attrezzi del laboratorio** con un sistema minimo più basso, da portare a 26 quando servono; le catture di prima del 9 dicembre
   senza sfondi (solo per gli strumenti che le riusano).
 - **La cura 70** arriva con l'offerta anche ai libri non misurati che non cambiano (limite dichiarato in LAYER2 § 12.13).
-- **La pronuncia** di VoiceOver dei segni «ff» e «ffi», da verificare (lega la decisione sulle legature).
 - **Le dipendenze**: llama.cpp è fermo alla b11429 (5 ottobre 2026); un avviso di sicurezza pubblicato il 28 ottobre (non ancora
   rivisto da GitHub) riguarda il trasporto RDMA del server RPC fino alla b11864, che l'app non usa; l'aggiornamento va in un giro suo,
   col banco delle scansioni.
@@ -226,6 +240,10 @@ Solo ciò che è aperto, dal più importante (stato al 29 dicembre 2026). Le voc
   letture, volume per volume, con le lettere perse), `foglio.py` (le pagine da guardare, disegnate), `scansioni_82.sh` (il banco delle scansioni contro la build 17), `impronte_modelli.py` (le
   impronte dei modelli), `comprimi_uscite.sh` (le letture vecchie in archivi con le impronte ricontrollate, un quinto dello spazio), `registri/censimento.md` (gli arretrati di tutti i documenti).
 
+- **Il giro delle voci e dei segni** (1 gennaio 2027): nel laboratorio `giro_voce_note_20270101_b4aae51/`. `sonda_vo.sh` (VoiceOver vero, col registro di che cosa dice e con quale voce),
+  `voci_segni.swift` (che cosa dice una voce di un segno, in silenzio), `censimento_segni.py`, `segni_diff.sh` e `segni_diff.py` (che cosa cambia in ciò che si dice fra due alberi del repo, su
+  tutti i libri), `catture_curate.py` (le catture come le darebbe una cura dell'estrazione, senza rifare le catture).
+
 ## 6. Regole fisse del lavoro
 
 Dal 27 dicembre stanno in [`docs/REGOLE_DEI_GIRI.md`](REGOLE_DEI_GIRI.md) (le regole di ogni giro) e nel `CLAUDE.md` del repo: qui non si
@@ -255,6 +273,7 @@ sezione del vecchio CARRYOVER porta lì: si cerca nell'archivio il numero di ver
 
 Una riga per giro, dal più recente; il blocco intero di ciascuno sta in fondo all'archivio.
 
+- 1 gennaio 2027 — «la voce nei documenti inglesi e le note personali»: decisioni 59, 60 e 61, cura 83; build 83 e 19, solo ai tester interni.
 - 28-29 dicembre — «arretrati»: pagine e righe che si saltavano, testo aggiunto (decisione 58), note e titoli spezzati, cura 82; il testo grande nei libri, la
   posizione di lettura e la guida; il censimento; build 82 e 18, solo ai tester interni.
 - 28 dicembre — «banco finanza, giri 7, 6 e 3»: bibliografia voce per voce, tabelle cella per cella, scritte chiare, seconda colonna, testo barrato, cura 81;

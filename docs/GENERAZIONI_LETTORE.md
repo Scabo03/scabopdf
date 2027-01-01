@@ -121,6 +121,10 @@ contiguo va sulla giunzione del run precedente (osservazione della revisione).
 `removingObjectReplacementCharacters` toglie U+FFFC dagli span e scarta le righe rimaste vuote: identità su 26.5 (zero
 occorrenze), su 27 spariscono 4 intestazioni vuote, «17￼» torna «17», il titolo di v13 perde il segnaposto.
 
+*Dal 1° gennaio 2027 (cura 83)* il flusso di contenuto serve anche a un'altra cosa, uguale sulle due generazioni (1): dice con quale carattere tipografico è stampato un
+codice di uso privato. PDFKit dà il codice (U+F061) e perde il nome del carattere, che per lui diventa Helvetica; se sulla pagina quel codice è stampato con un carattere
+solo, e quel carattere è Symbol, Wingdings o Wingdings 2, `SymbolFonts` (ScaboCore) rimette il segno. Un carattere di cui non si legge la codifica toglie la certezza.
+
 ### 4.4 Reti della cura (1) — tutte eseguite su entrambe le generazioni
 1. **Delta sui 52 volumi** (comando unico `rete_generazioni.sh cura2 --controllo-diverso-atteso`, cattura inclusa, exit 0;
    `logs/rete_cura2.txt`). **26.5: estrazioni identiche 22.626/22.626 pagine e letture identiche 52/52** — identità assoluta.
