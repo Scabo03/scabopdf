@@ -11,6 +11,8 @@
 //  • `.search`    — dal tab Ricerca: in più l'Elimina definitivamente dall'archivio, che è l'UNICO
 //                   punto da cui si compie l'eliminazione irreversibile (§ 12.7).
 //
+//  In tutti e tre: «Scrivi una nota personale», o «Modifica…» e «Togli…» quando c'è già (decisione 61, PersonalNote.swift).
+//
 //  Le azioni distruttive passano dal pop-up di conferma con prosa visibile (§ 3.2).
 //
 
@@ -85,6 +87,19 @@ enum FileOptions {
                 }
         })
 
+        // La nota personale (decisione 61), in ogni posto in cui il file ha i suoi tre puntini.
+        let hasNote = service.store.document(id: doc.id)?.personalNote != nil
+        sheet.addAction(UIAlertAction(title: PersonalNote.writeTitle(documentId: doc.id), style: .default) { [weak presenter] _ in
+            guard let presenter else { return }
+            PersonalNote.write(documentId: doc.id, from: presenter, onChanged: onChanged)
+        })
+        if hasNote {
+            sheet.addAction(UIAlertAction(title: LibraryWording.removePersonalNote, style: .destructive) { [weak presenter] _ in
+                guard let presenter else { return }
+                PersonalNote.askToRemove(documentId: doc.id, from: presenter, onChanged: onChanged)
+            })
+        }
+
         // Offerta di rielaborazione (§ 12.13): si apre la spiegazione, mai l'elaborazione diretta.
         if let fresh = service.store.document(id: doc.id) {
             if service.hasPreviousReading(forDocumentId: doc.id) {
@@ -115,11 +130,12 @@ enum FileOptions {
                 guard let presenter else { return }
                 LibraryDialogs.confirm(
                     title: LibraryWording.definitiveDeleteTitle,
-                    message: LibraryWording.definitiveDeleteMessage(title: doc.title),
+                    message: LibraryWording.definitiveDeleteMessage(title: doc.title, hasPersonalNote: hasNote),
                     confirmTitle: LibraryWording.definitiveDeleteAction,
                     from: presenter) {
                         service.store.deleteDocumentFromArchive(id: doc.id)
                         service.deleteFiles(forDocumentId: doc.id)
+                        PersonalNote.keepDraft(nil, for: doc.id)
                         onChanged()
                     }
             })

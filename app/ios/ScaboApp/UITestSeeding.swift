@@ -120,6 +120,8 @@ enum UITestSeeding {
             service.store.recordOpened(id: doc.id)
             docs.append(doc)
         }
+        // Con `-uiTestPersonalNote` il primo libro, quello collocato nella cartella, ha una nota personale.
+        if CommandLine.arguments.contains("-uiTestPersonalNote") { service.store.setPersonalNote(id: docs[0].id, "Da rileggere prima dell'estate") }
         let tag = service.store.tags().first { $0.name == "Importante" } ?? service.store.createTag(name: "Importante")
         service.store.addBookmark(documentId: docs[0].id, anchorSegmentId: "node_1", orderIndexHint: 1,
                                   name: "Segnalibro di prova", preview: "Segnalibro di prova", originalPage: 1,

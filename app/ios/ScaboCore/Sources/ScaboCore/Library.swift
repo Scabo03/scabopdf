@@ -74,6 +74,11 @@ public struct ArchivedDocument: Codable, Equatable, Sendable {
     /// delle librerie di versioni precedenti (retro-compatibilità additiva → nessun reset).
     public var underlines: [Underline]?
 
+    /// LA NOTA PERSONALE (decisione 61, giro «la voce nei documenti inglesi e le note personali», 1 gennaio 2027): quello che l'utente scrive su questo file, per
+    /// sé. Dato personale UNICO del file (§ 12.6), come segnalibri e sottolineature: la stessa in ogni collocazione, resta dopo una rinomina o una
+    /// rielaborazione, sparisce solo con l'eliminazione definitiva. OPZIONALE/additivo come gli altri campi: `nil` = nessuna nota.
+    public var personalNote: String?
+
     /// Formato/sorgente del documento: `"pdf"` (default storico) o `"akn"` (testo normativo
     /// Akoma Ntoso importato da Normattiva). OPZIONALE per retro-compatibilità additiva: una
     /// libreria di una versione precedente non ha la chiave, e `nil` significa PDF (l'unico
@@ -574,6 +579,14 @@ public final class LibraryStore {
     public func renameDocument(id: String, to title: String) {
         guard let i = state.documents.firstIndex(where: { $0.id == id }) else { return }
         state.documents[i].title = title
+        persist()
+    }
+
+    /// Scrive la nota personale del file, o la toglie con `nil` o con un testo di soli spazi. Gli spazi e gli a capo in testa e in fondo si tolgono.
+    public func setPersonalNote(id: String, _ text: String?) {
+        guard let i = state.documents.firstIndex(where: { $0.id == id }) else { return }
+        let note = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        state.documents[i].personalNote = note.isEmpty ? nil : note
         persist()
     }
 

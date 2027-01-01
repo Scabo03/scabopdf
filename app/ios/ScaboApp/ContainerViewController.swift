@@ -323,13 +323,11 @@ final class ContainerViewController: UIViewController, UITableViewDataSource, UI
             }
             let doc = files[indexPath.row]
             let cell = tableView.dequeueReusableCell(withIdentifier: LibraryRowCell.reuseId, for: indexPath) as! LibraryRowCell
-            cell.configure(
-                title: doc.title,
-                detail: LibraryFormatting.fileDetail(doc),
-                accessibilityText: LibraryFormatting.fileAccessibility(doc),
-                openHint: LibraryFormatting.fileOpenHint,
-                symbolName: "doc.text",
-                optionsHint: LibraryFormatting.fileOptionsHint)
+            cell.configure(file: doc)
+            cell.onNote = { [weak self] in
+                guard let self else { return }
+                PersonalNote.show(documentId: doc.id, from: self) { self.reload() }
+            }
             cell.onOpen = { [weak self] in self?.openFile(doc) }
             cell.onOptions = { [weak self] in self?.fileOptions(doc) }
             return cell

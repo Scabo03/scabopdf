@@ -31,6 +31,16 @@ enum SpokenLanguage {
         }
     }
 
+    /// Come sopra, per il valore dell'elemento.
+    static func setValue(_ raw: [SpokenPiece], bookLanguage: String, on element: NSObject) {
+        let pieces = raw.map { $0.naming(bookLanguage) }
+        if let value = attributed(pieces, bookLanguage: bookLanguage) {
+            element.accessibilityAttributedValue = value
+        } else {
+            element.accessibilityValue = pieces.map(\.text).joined()
+        }
+    }
+
     /// Le prime parole di un elemento, o una sua parola: possono cominciare col tipo di una risorsa («Tabella: …») o con un avviso, che sono dell'app.
     static func set(book text: String, language: String, on element: NSObject) {
         set(ReadingSpeech.resourcePieces(text), bookLanguage: language, on: element)

@@ -378,13 +378,11 @@ final class HomeViewController: UIViewController, UITableViewDataSource, UITable
 
     private func fileCell(_ doc: ArchivedDocument, at indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: LibraryRowCell.reuseId, for: indexPath) as! LibraryRowCell
-        cell.configure(
-            title: doc.title,
-            detail: LibraryFormatting.fileDetail(doc),
-            accessibilityText: LibraryFormatting.fileAccessibility(doc),
-            openHint: LibraryFormatting.fileOpenHint,
-            symbolName: "doc.text",
-            optionsHint: LibraryFormatting.fileOptionsHint)
+        cell.configure(file: doc)
+        cell.onNote = { [weak self] in
+            guard let self else { return }
+            PersonalNote.show(documentId: doc.id, from: self) { self.reload() }
+        }
         cell.onOpen = { [weak self] in
             guard let self else { return }
             DocumentOpener.open(documentId: doc.id, from: self, onClosed: { self.reload() })

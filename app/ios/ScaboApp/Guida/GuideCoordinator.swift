@@ -405,7 +405,9 @@ final class GuideCoordinator: GuideHost {
         trace("scelte:documento-\(choices.keepDocument):dimensione-\(choices.keepTextSize):prima-\(snapshot["dimensioneTesto"] ?? "?")")
         let before = Set((snapshot["documentiPrima"] ?? "").split(separator: ",").map(String.init))
         let imported = snapshot["documento"]
-        let keepDocument = choices.keepDocument && before.isEmpty
+        // Con una nota personale il documento resta comunque: l'ha scritta la persona, e sparirebbe senza che nessuno lo dica (decisione 61).
+        let hasNote = imported.flatMap { service.store.document(id: $0) }?.personalNote != nil
+        let keepDocument = (choices.keepDocument && before.isEmpty) || hasNote
         // Si rimette solo ciò che la guida ha cambiato davvero. Una guida può restare sospesa anche per giorni (Esc alla domanda
         // della ripresa) mentre la persona usa l'app: ciò che cambia nel frattempo è suo e resta (revisione del giro).
         // I tag nati durante la guida: solo quelli usati soltanto dai segnalibri del documento della guida (prima di toglierlo).

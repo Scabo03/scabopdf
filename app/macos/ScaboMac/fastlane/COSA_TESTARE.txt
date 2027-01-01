@@ -1,24 +1,22 @@
-Diciottesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, ma la libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
+Diciannovesima versione di ScaboPDF per Mac. È la stessa app dell'iPad, ma la libreria del Mac è sua: i libri dell'iPad non arrivano da soli.
 
 Che cosa c'è di nuovo in questa versione
-- Il testo che si saltava. In qualche documento l'app scambiava una pagina vera per la pagina dell'editore, e non la leggeva. Ora la salta solo quando è sicura. Tornano anche certe righe uguali fra loro, come le rubriche degli articoli, che sembravano intestazioni di pagina.
-- Il testo aggiunto. Nei documenti di legge con le modifiche in vista, le parole nuove stanno fra «inizio testo aggiunto» e «fine testo aggiunto», come già le parole tolte.
-- Note e titoli. Certe note si spezzavano davanti a un numero: ora sono intere. Un titolo numerato che va a capo si trova nella navigazione per intestazioni, come gli altri.
-- La finestra principale. Con due letture migliori pronte, guardarne una non toglie più «Apri ora» all'altra. E se una lettura già pronta non si può aprire, l'app te lo dice.
+- I segni hanno un nome. Le lettere greche, il meno, le frecce, «minore o uguale», i segni di spunta: prima VoiceOver li saltava. Ora dice «alfa», «meno», «freccia», nella lingua del libro. Il testo che si vede non cambia, e vale per tutti i libri che hai già.
+- I segni che mancavano. In qualche libro le lettere greche, le frecce e i segni di spunta non c'erano proprio: il file li dava senza nome. Con una lettura nuova tornano.
 
 I libri che hai già
 Quando la lettura può cambiare, la riga del libro nella finestra principale dice «lettura migliore disponibile». Dal menu del libro (clic destro, o VO-Maiuscole-M) scegli «Lettura migliore disponibile…» e poi «Prepara». La lettura nuova la usi solo se accetti, e puoi tornare a quella di prima. Per le scansioni resta «Prepara una lettura migliore…».
 
 Che cosa provare
-1. Un libro o un articolo che conosci bene. Manca qualche pagina, nelle prime o nelle ultime? Dicci quale.
-2. Un testo di legge con le modifiche in vista. Il testo aggiunto e quello tolto si capiscono? Gli avvisi sono troppi?
+1. Un testo con formule, lettere greche o frecce. I segni si capiscono? Ce n'è ancora uno che non si sente, o un nome di troppo?
+2. Apri una tabella con dei segni: si sentono riga per riga?
 3. Se un tuo libro dice «lettura migliore disponibile», preparala e dicci com'è andata.
-4. Guarda le finestre dell'app: c'è qualcosa di diverso dalla versione di prima, nell'aspetto o con VoiceOver?
 
 Limiti che conosciamo
+- Le formule intere non si leggono ancora come formule: ogni segno ha il suo nome, uno dopo l'altro. Nelle intestazioni delle colonne di una tabella i segni non hanno ancora un nome.
 - Le tabelle che nel file sono una fotografia non hanno celle: puoi estrarle come immagine. Nelle scansioni le tabelle si annunciano, ma il loro testo resta in mezzo al resto.
-- Nei libri ogni paragrafo si vede su una riga sola: se è lungo, la fine è tagliata, e col tema «Testo grande, contrasto massimo» si taglia prima. Andrà a capo con un prossimo aggiornamento. Intanto allarga la finestra o scegli un altro tema; VoiceOver legge sempre tutto.
-- Non ci sono ancora la ricerca, i segnalibri, la Consultazione Rapida e la Dottrina Inline.
+- Nei libri ogni paragrafo si vede su una riga sola: se è lungo, la fine è tagliata, e col tema «Testo grande, contrasto massimo» si taglia prima. Intanto allarga la finestra o scegli un altro tema; VoiceOver legge sempre tutto.
+- Non ci sono ancora la ricerca, i segnalibri, le note personali sui file, la Consultazione Rapida e la Dottrina Inline.
 
 Come scriverci
 Da TestFlight, con «Invia feedback». Bastano poche parole: che cosa stavi facendo, che cosa ti aspettavi e che cosa è successo. Se ti chiediamo la diagnostica: nelle Impostazioni, in fondo, accendi «Mostra la diagnostica nel menu Finestra»; poi nel menu Finestra scegli «Diagnostica…», accendi «Tieni il diario» e alla fine premi «Esporta il diario…». Annota solo codici e numeri, mai il testo dei libri.

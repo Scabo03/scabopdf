@@ -291,13 +291,11 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
         }
         let doc = results[indexPath.row]
         let cell = tableView.dequeueReusableCell(withIdentifier: LibraryRowCell.reuseId, for: indexPath) as! LibraryRowCell
-        cell.configure(
-            title: doc.title,
-            detail: LibraryFormatting.fileDetail(doc),
-            accessibilityText: LibraryFormatting.fileAccessibility(doc),
-            openHint: LibraryFormatting.fileOpenHint,
-            symbolName: "doc.text",
-            optionsHint: "Apri, aggiungi a un contenitore, rinomina, referto, o elimina definitivamente")
+        cell.configure(file: doc, optionsHint: "Apri, aggiungi a un contenitore, rinomina, scrivi una nota personale, referto, o elimina definitivamente")
+        cell.onNote = { [weak self] in
+            guard let self else { return }
+            PersonalNote.show(documentId: doc.id, from: self) { self.refresh() }
+        }
         cell.onOpen = { [weak self] in
             guard let self else { return }
             DocumentOpener.open(documentId: doc.id, from: self, onClosed: { self.refresh() })

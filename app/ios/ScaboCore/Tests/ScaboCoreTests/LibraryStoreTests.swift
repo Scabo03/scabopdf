@@ -43,6 +43,55 @@ final class LibraryStoreTests: XCTestCase {
         XCTAssertEqual(store.document(id: doc.id)?.title, "Definitivo")
     }
 
+    // MARK: - La nota personale (decisione 61)
+
+    /// La nota è del file: resta dopo una rinomina, una rielaborazione e un giro fra le collocazioni, e sparisce solo col file.
+    func test_personalNote_belongsToTheFile() {
+        let persistence = InMemoryLibraryPersistence()
+        let store = makeStore(persistence: persistence)
+        let doc = store.addDocument(title: "Il mulino", sourceFileName: "m.pdf", sourcePageCount: 3)
+        let other = store.addDocument(title: "La riva", sourceFileName: "r.pdf", sourcePageCount: 3)
+        XCTAssertNil(store.document(id: doc.id)?.personalNote)
+        store.setPersonalNote(id: doc.id, "  Da finire.\nChiedere della ruota.\n\n")
+        let note = "Da finire.\nChiedere della ruota."
+        XCTAssertEqual(store.document(id: doc.id)?.personalNote, note, "senza spazi in testa e in fondo, con gli a capo suoi")
+        XCTAssertNil(store.document(id: other.id)?.personalNote)
+
+        let a = store.createWorkspace(name: "A"), b = store.createWorkspace(name: "B")
+        store.addCollocation(documentId: doc.id, to: .workspace(a.id))
+        store.addCollocation(documentId: doc.id, to: .workspace(b.id))
+        store.removeCollocation(documentId: doc.id, from: .workspace(a.id))
+        store.deleteWorkspace(id: b.id)
+        store.renameDocument(id: doc.id, to: "Il mulino vecchio")
+        store.recordProcessed(id: doc.id, systemVersion: "iOS 27.1", appBuild: "99")
+        store.recordReceivedReading(id: doc.id, systemVersion: "macOS 27.1", cureLevel: 99, at: Date(timeIntervalSince1970: 9))
+        store.recordOpened(id: doc.id)
+        store.removeFromRecents(id: doc.id)
+        XCTAssertEqual(LibraryStore(persistence: persistence).document(id: doc.id)?.personalNote, note, "anche dopo la chiusura dell'app")
+
+        store.setPersonalNote(id: doc.id, " \n ")
+        XCTAssertNil(store.document(id: doc.id)?.personalNote, "un testo di soli spazi la toglie")
+        store.setPersonalNote(id: doc.id, "Di nuovo")
+        store.setPersonalNote(id: "inesistente", "Niente")
+        store.deleteDocumentFromArchive(id: doc.id)
+        XCTAssertEqual(store.allDocuments().map(\.id), [other.id])
+        XCTAssertNil(store.document(id: other.id)?.personalNote)
+    }
+
+    /// Una libreria di prima della nota si apre intera, e una con la nota non perde gli altri campi.
+    func test_personalNote_anOlderLibraryOpensAsItWas() throws {
+        let json = Data("""
+        {"id":"x","title":"T","sourceFileName":"x.pdf","importedAt":"2026-01-01T00:00:00Z","sourcePageCount":3,"readingPosition":7,"warnings":["uno"],\
+        "sourceKind":"pdf","processedAppBuild":"82"}
+        """.utf8)
+        var doc = try JSONDecoder.library.decode(ArchivedDocument.self, from: json)
+        XCTAssertNil(doc.personalNote)
+        XCTAssertEqual([doc.title, doc.sourceKind, doc.processedAppBuild, doc.warnings.first], ["T", "pdf", "82", "uno"])
+        XCTAssertFalse(String(decoding: try JSONEncoder.library.encode(doc), as: UTF8.self).contains("personalNote"), "senza nota il file della libreria resta com'era")
+        doc.personalNote = "«Ciao» 🙂\nseconda riga"
+        XCTAssertEqual(try JSONDecoder.library.decode(ArchivedDocument.self, from: JSONEncoder.library.encode(doc)), doc)
+    }
+
     // MARK: - Recenti (§ 12.1)
 
     func test_recents_orderedByMostRecentlyOpened_limited() {

@@ -29,11 +29,13 @@ public enum DuplicateImport {
         var parts: [String] = []
         if b > 0 { parts.append(b == 1 ? "un segnalibro" : "\(b) segnalibri") }
         if u > 0 { parts.append(u == 1 ? "una sottolineatura" : "\(u) sottolineature") }
+        let hasNote = existing.personalNote != nil
+        if hasNote { parts.append("la tua nota personale") }
         text += parts.isEmpty
             ? " Quel libro non ha ancora segnalibri né sottolineature."
-            : " In quel libro hai " + parts.joined(separator: " e ") + "."
+            : " In quel libro hai " + (parts.count > 2 ? parts.dropLast().joined(separator: ", ") + " e " + parts[parts.count - 1] : parts.joined(separator: " e ")) + "."
         text += " Puoi aprire il libro che hai già, con le sue annotazioni e il punto in cui eri arrivato, "
-            + "oppure importare il file come una copia a parte: la copia parte senza annotazioni."
+            + "oppure importare il file come una copia a parte: la copia parte senza annotazioni" + (hasNote ? " e senza nota." : ".")
         return text
     }
 

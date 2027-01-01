@@ -1163,7 +1163,7 @@ Questa scelta evita di ricorrere a gesti come il triplo tap o il doppio tap con 
 
 Il contenuto del menu "Opzioni" per tipo di elemento:
 
-- **file**: Sposta, Rinomina, Elimina (la collocazione), più l'opzione di visualizzazione del referto di elaborazione (sezione 12.10). Nessuna funzione "Condividi" (sezione 12.5);
+- **file**: Sposta, Rinomina, Elimina (la collocazione), più l'opzione di visualizzazione del referto di elaborazione (sezione 12.10) e la nota personale: scriverla, modificarla, toglierla (decisione 61, § 12.16). Nessuna funzione "Condividi" (sezione 12.5);
 - **sottocartella**: Rinomina, Elimina, Sposta (l'intera sottocartella con il suo contenuto). Nessun "crea sottocartella", perché si è al fondo dell'annidamento;
 - **cartella**: Rinomina, Elimina, Sposta, Crea nuova sottocartella;
 - **workspace**: Rinomina, Elimina, Crea nuova cartella.
@@ -1190,7 +1190,7 @@ La funzione **"Sposta"**, fra le opzioni di un file già collocato, prende quell
 
 Conseguenza pratica: la **prima volta** che un file (appena importato e presente nell'archivio ma non ancora collocato) viene messo in un contenitore, si usa "Aggiungi file"; da quel momento, per riposizionarlo si usa "Sposta".
 
-**Il file è un'entità unica.** Segnalibri, sottolineature e ogni altro dato personale legato al contenuto restano legati al file e sono **unici**: non si dividono né si duplicano fra le diverse collocazioni. Aprire lo stesso file da due collocazioni diverse mostra esattamente lo stesso documento con gli stessi identici segnalibri e sottolineature. Le collocazioni multiple servono a raggiungere comodamente lo stesso documento da più punti, non a tenerne versioni annotate diversamente.
+**Il file è un'entità unica.** Segnalibri, sottolineature, la nota personale (decisione 61) e ogni altro dato personale legato al contenuto restano legati al file e sono **unici**: non si dividono né si duplicano fra le diverse collocazioni. Aprire lo stesso file da due collocazioni diverse mostra esattamente lo stesso documento con gli stessi identici segnalibri e sottolineature. Le collocazioni multiple servono a raggiungere comodamente lo stesso documento da più punti, non a tenerne versioni annotate diversamente.
 
 ### 12.7 Eliminazione su due livelli
 
@@ -1198,7 +1198,7 @@ L'eliminazione opera su due livelli distinti.
 
 Eliminare una **collocazione** (un file da dentro un contenitore, o un intero contenitore con il suo contenuto) rimuove solo la presenza organizzativa. Il file resta nell'archivio e resta trovabile dal tab Ricerca. Se il file aveva più collocazioni, le altre restano intatte. In altre parole, eliminare un workspace o una cartella non distrugge i file che conteneva: li rende solo non più raggiungibili da quel punto della Home.
 
-Eliminare un file **dall'archivio** — l'unica eliminazione definitiva — si fa esclusivamente dal **tab Ricerca**: si cerca il file, lo si seleziona o apre, e da lì lo si elimina del tutto da ScaboPDF. Un file processato correttamente, finché esiste nell'archivio, resta sempre recuperabile dalla Ricerca anche se privo di qualunque collocazione.
+Eliminare un file **dall'archivio** — l'unica eliminazione definitiva — si fa esclusivamente dal **tab Ricerca**: si cerca il file, lo si seleziona o apre, e da lì lo si elimina del tutto da ScaboPDF. Con lui spariscono segnalibri, posizione di lettura e nota personale, e la conferma lo dice. Un file processato correttamente, finché esiste nell'archivio, resta sempre recuperabile dalla Ricerca anche se privo di qualunque collocazione.
 
 ### 12.8 Importazione: il tasto +, atterraggio e collocazione
 
@@ -2343,8 +2343,20 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     *[Attuata il 1° gennaio 2027. Il nome: ScaboCore `SpokenSigns.swift`, nella fonte unica del parlato, in italiano, inglese, francese, tedesco e spagnolo. Le voci
     di sistema saltano in silenzio le lettere greche con le voci italiane, quelle degli alfabeti matematici, il segno meno, le frecce e «minore o uguale», e spezzano le
     parole stampate con una legatura. Una parola greca resta una parola; un meno al posto di un trattino resta un trattino; il pallino in testa a una voce d'elenco non
-    si nomina, in una casella di tabella sì. La causa: ScaboCore `SymbolFonts.swift`, la cura 83. Restano senza nome i codici il cui carattere non è certo, e le cifre
-    stampate con un carattere di simboli. Sul Mac i nomi dei segni non valgono per le intestazioni di colonna di una tabella.]*
+    si nomina, in una casella di tabella sì. La causa: ScaboCore `SymbolFonts.swift`, la cura 83. Restano senza nome i codici il cui carattere non è certo. Sul Mac i
+    nomi dei segni non valgono per le intestazioni di colonna di una tabella.]*
+61. **Una nota personale su ogni file.** *1 gennaio 2027*, dallo stesso brief. Le decisioni del maintainer: l'utente attacca a un file una nota scritta da lui, nella
+    Home, nei contenitori e nella Ricerca. Si scrive dai tre puntini: «Scrivi una nota personale», che diventa «Modifica la nota personale», più «Togli la nota
+    personale», che chiede conferma. Con VoiceOver si legge da sola, intera, in fondo all'annuncio del file, dopo le parole «Nota personale», e non dipende dai
+    suggerimenti. Chi vede trova un segno sulla riga, e la nota tenendo premuto sul file: è una scorciatoia. La nota è del file (§ 12.6). Per ora su iPhone e iPad.
+    *[Attuata il 1° gennaio 2027, build 83 (app `PersonalNote.swift` e `LibraryRowCell`, campo additivo `personalNote` nel modello). È il valore della riga, che
+    VoiceOver dice dopo l'etichetta e prima di «Pulsante», e arriva anche al display braille. Scelte di dettaglio: la finestra si apre già sul campo; col testo
+    cambiato «Annulla», Esc e il gesto di chiusura chiedono prima di perderlo; se l'app si chiude mentre si scrive, il testo si riprende dalle Opzioni del file
+    («Riprendi la nota personale non salvata»); svuotare il campo e salvare è togliere la nota, con la stessa conferma; alla chiusura il cursore torna sul file, che
+    dice la nota, e con «Annulla» ai suoi tre puntini. Nella nota i segni hanno un nome (decisione 60), e una nota tutta in un'altra lingua ha la sua voce (decisione
+    59). «Libro già presente» la nomina, e il documento della guida con una nota resta nella libreria. La Ricerca non cerca nelle note, e un libro trovato solo nel
+    testo dei libri compare senza nota e senza tre puntini, com'era: lì si apre il passo. **Sul Mac servirebbero**: la voce nel menu del
+    libro (`FinestraHome`), una finestra di scrittura in AppKit, la nota nel valore della riga e un segno nell'elenco. Modello, frasi e regole ci sono già, in comune.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

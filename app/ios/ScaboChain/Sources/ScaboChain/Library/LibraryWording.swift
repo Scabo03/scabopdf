@@ -36,9 +36,22 @@ public enum LibraryWording {
     /// L'eliminazione definitiva (§ 12.7): domanda, spiegazione, conferma.
     public static let definitiveDeleteAction = "Elimina definitivamente"
     public static let definitiveDeleteTitle = "Eliminare definitivamente?"
-    public static func definitiveDeleteMessage(title: String) -> String {
+    public static func definitiveDeleteMessage(title: String, hasPersonalNote: Bool = false) -> String {
         "Il documento «\(title)» viene rimosso del tutto da ScaboPDF: "
-            + "dall'archivio, da ogni collocazione, con segnalibri e posizione di lettura. "
+            + "dall'archivio, da ogni collocazione, con "
+            + (hasPersonalNote ? "segnalibri, posizione di lettura e la tua nota personale. " : "segnalibri e posizione di lettura. ")
             + "L'operazione non è reversibile."
+    }
+
+    /// La nota personale di un file (decisione 61): per ora solo su iPhone e iPad.
+    public static let personalNoteTitle = "Nota personale"
+    public static let writePersonalNote = "Scrivi una nota personale"
+    public static let editPersonalNote = "Modifica la nota personale"
+    /// Quando c'è una bozza: il testo di una nota che non si era fatto in tempo a salvare.
+    public static let resumePersonalNote = "Riprendi la nota personale non salvata"
+    public static let removePersonalNote = "Togli la nota personale"
+    public static let removePersonalNoteTitle = "Togliere la nota personale?"
+    public static func removePersonalNoteMessage(title: String) -> String {
+        "La nota che hai scritto su «\(title)» viene tolta, e non si può riprendere. Il file resta com'è."
     }
 }

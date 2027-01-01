@@ -38,8 +38,17 @@ public enum LibraryFormatting {
         return parts.joined(separator: ", ")
     }
 
+    /// La nota personale come la dice VoiceOver dopo l'etichetta del file, intera: le parole dell'app, e quelle dell'utente nella loro lingua, se la nota è tutta in
+    /// un'altra (`language`). `nil` se non c'è. Non sta nel suggerimento, che si può spegnere.
+    public static func filePersonalNote(_ doc: ArchivedDocument) -> (pieces: [SpokenPiece], language: String)? {
+        guard let note = doc.personalNote else { return nil }
+        let sample = ContentSegment(id: "", role: SemanticCategory.BODY.rawValue, text: String(note.prefix(2_000)), lengthCategory: "", acousticIntro: "")
+        return ([SpokenPiece("\(LibraryWording.personalNoteTitle): ", isBook: false), SpokenPiece(note, isBook: true)],
+                DocumentLanguage.paragraphCode(for: sample, in: DocumentLanguage.interfaceCode) ?? DocumentLanguage.interfaceCode)
+    }
+
     public static let fileOpenHint = "Doppio tap per aprire il documento al punto di lettura"
-    public static let fileOptionsHint = "Sposta, rinomina, elimina la collocazione, o apri il referto di elaborazione"
+    public static let fileOptionsHint = "Sposta, rinomina, scrivi una nota personale, elimina la collocazione, o apri il referto di elaborazione"
 
     // MARK: - Contenitori
 
