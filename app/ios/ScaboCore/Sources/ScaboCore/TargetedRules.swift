@@ -249,9 +249,10 @@ func targetedLettersAllBold(_ sm: LineSummary) -> Bool {
     return !letterSpans.isEmpty && letterSpans.allSatisfy { $0.bold }
 }
 
-/// Il testo senza i caratteri dell'area d'uso privato (glifi d'ornamento di un carattere decorativo), ripulito ai bordi.
+/// Il testo senza i glifi d'ornamento di un carattere decorativo, ripulito ai bordi: i codici dell'area d'uso privato e, dalla cura 83, i fregi e le
+/// figure che quei codici sono diventati («❖», `SymbolFonts`).
 func targetedStrippingPrivateUseOrnaments(_ text: String) -> String {
-    let kept = text.unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) }
+    let kept = text.unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) && !(0x25A0...0x25FF).contains($0.value) && !(0x2700...0x27BF).contains($0.value) }
     return jsTrim(String(String.UnicodeScalarView(kept)))
 }
 

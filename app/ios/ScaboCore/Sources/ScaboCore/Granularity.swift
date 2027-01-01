@@ -228,8 +228,9 @@ func stopsMidPhrase(_ text: String) -> Bool {
     return last.isLetter && NEVER_LAST_WORDS.contains(word)
 }
 
+/// Anche «α)»: dalla cura 83 le lettere greche arrivano col loro segno, minuscole come il seguito di una frase.
 private let CROSS_PAGE_LIST_MARKER = try! NSRegularExpression(
-    pattern: "^\\s*([a-z]\\)|[ivxlcdm]{1,4}\\)|[-–—•∙·*]\\s|\\d{1,2}[.)]\\s)")
+    pattern: "^\\s*([a-zα-ω]\\)|[ivxlcdm]{1,4}\\)|[-–—•∙·*]\\s|\\d{1,2}[.)]\\s)")
 
 /// Vero se la metà seguente è una CONTINUAZIONE: inizia in minuscolo (le frasi/
 /// paragrafi/versi nuovi iniziano in maiuscolo) e NON con un marcatore d'elenco.

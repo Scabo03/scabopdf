@@ -239,7 +239,10 @@ public enum ProcessingChain {
     /// per tutto.
     /// 82: le pagine di contenuto che si saltavano perché scambiate per pagine dell'editore o per indici, le righe del libro che sparivano perché uguali su
     /// poche pagine alla stessa altezza, e il testo aggiunto fra i suoi avvisi (decisione 58; giro «arretrati», 2026-12-28). Stessa regola della 78, per tutto.
-    public static let cureLevel = 82
+    /// 83: i segni stampati con un carattere di simboli (Symbol, Wingdings), che il PDF dà come codici senza nome, tornano le lettere greche, le frecce e i
+    /// segni di spunta che si vedono, dove il carattere è certo (`SymbolFonts`, ScaboCore; decisione 60; giro «la voce e le note personali», 1 gennaio 2027).
+    /// Con loro, «α)» è una voce d'elenco come «a)». Stessa regola della 78, per tutto.
+    public static let cureLevel = 83
 
     /// Il livello delle cure da cui i riquadri delle risorse visive di una lettura stanno sulla pagina COME SI MOSTRA (la resa
     /// corretta del modulo dell'impaginazione, cura 67). Una lettura preparata prima ha i riquadri nello spazio della resa di prima,
@@ -268,8 +271,8 @@ public enum ProcessingChain {
     /// Mac la contiene). 78: le note che non si leggevano mai (2026-12-23), con la stessa regola. 79: le note nel posto sbagliato
     /// (2026-12-23), con la stessa regola. 80: risorse visive, note e titoli alla taglia del testo (2026-12-28), con la stessa regola.
     /// 81: bibliografie voce per voce e disegno della pagina (2026-12-28), con la stessa regola. 82: pagine e righe che si perdevano, e testo aggiunto
-    /// (2026-12-28), con la stessa regola.
-    public static let curesFromTheMacOnly: Set<Int> = Set([56, 57, 58, 64, 66, 67, 70]).union(78...82)
+    /// (2026-12-28), con la stessa regola. 83: i segni dei caratteri di simboli (2027-01-01), con la stessa regola.
+    public static let curesFromTheMacOnly: Set<Int> = Set([56, 57, 58, 64, 66, 67, 70]).union(78...83)
 
     /// Le cure che cambiano anche la lettura dei TESTI NORMATIVI (AKN): solo queste si offrono a un testo normativo già
     /// importato (decisione 1 del maintainer, 2026-10-17). La catena AKN non passa dall'estrazione dei PDF; la tocca solo

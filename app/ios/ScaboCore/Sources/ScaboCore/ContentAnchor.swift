@@ -498,9 +498,28 @@ public final class ContentAnchorIndex {
 
     // MARK: Risolvere
 
+    /// Lo stesso flusso com'era prima della cura 83: le lettere greche stampate con un carattere di simboli erano codici di uso privato (`SymbolFonts`), che
+    /// non hanno impronta. Un'ancora coniata allora si ritrova qui, e le parole stanno agli stessi posti. `nil` se il testo non ha lettere greche.
+    private lazy var beforeGreekLetters: ContentAnchorIndex? = {
+        func isGreek(_ u: Unicode.Scalar) -> Bool { (0x370...0x3FF).contains(u.value) }
+        guard segments.contains(where: { $0.text.unicodeScalars.contains(where: isGreek) }) else { return nil }
+        return ContentAnchorIndex(segments: segments.map { s in
+            guard s.text.unicodeScalars.contains(where: isGreek) else { return s }
+            var old = s
+            old.text = String(String.UnicodeScalarView(s.text.unicodeScalars.map { isGreek($0) ? "\u{F061}" : $0 }))
+            return old
+        })
+    }()
+
     /// Risolve un'ancora di segmento nel flusso di questo indice. Mai un salto silenzioso: sotto la
     /// soglia, o con più candidati equivalenti, l'esito è `orphan` con la ragione.
     public func resolve(_ anchor: ContentAnchor) -> AnchorResolution {
+        let now = resolveAsIs(anchor)
+        guard now.level != .exact, anchor.region == nil, let before = beforeGreekLetters?.resolveAsIs(anchor) else { return now }
+        return before.level == .exact || now.index == nil && before.index != nil ? before : now
+    }
+
+    private func resolveAsIs(_ anchor: ContentAnchor) -> AnchorResolution {
         guard anchor.length > 0 else { return .orphan("ancora inerte: il segmento non aveva lettere") }
         // 0. Una risorsa visiva si ritrova per dove sta sulla pagina, qualunque cosa dica il suo annuncio.
         if let region = anchor.region {
@@ -636,6 +655,13 @@ public final class ContentAnchorIndex {
     /// uno span per pezzo toccato, in ordine. `nil` se la citazione non c'è o è ambigua. Le parole di soli segni con cui la
     /// sottolineatura cominciava e finiva si rimettono qui, quante erano e solo se ci sono ancora.
     public func resolveSpans(_ quote: QuoteAnchor) -> [QuoteResolution]? {
+        // Nel testo di prima delle lettere greche, se è lì che l'elemento è lo stesso (`beforeGreekLetters`).
+        if resolveAsIs(quote.segment).level != .exact, let before = beforeGreekLetters, before.resolveAsIs(quote.segment).level == .exact,
+           let spans = before.resolveSpansAsIs(quote) { return spans }
+        return resolveSpansAsIs(quote) ?? beforeGreekLetters?.resolveSpansAsIs(quote)
+    }
+
+    private func resolveSpansAsIs(_ quote: QuoteAnchor) -> [QuoteResolution]? {
         guard var spans = locateSpans(quote), let first = spans.first, let last = spans.last else { return nil }
         // Gli avvisi del testo barrato e aggiunto contano come segni: non hanno impronta, e una sottolineatura che li comprendeva li riprende.
         func quiet(_ i: Int) -> [Bool] {
@@ -661,7 +687,7 @@ public final class ContentAnchorIndex {
     static func isLetterless(_ word: String) -> Bool { !word.contains { $0.isLetter || $0.isNumber } }
 
     private func locateSpans(_ quote: QuoteAnchor) -> [QuoteResolution]? {
-        let seg = resolve(quote.segment)
+        let seg = resolveAsIs(quote.segment)
         guard let idx = seg.index else { return nil }
         // Il segmento è stato diviso in pezzi consecutivi che lo ricompongono esattamente: la citazione si cerca nel
         // testo ricomposto, con le stesse regole (confini di parola, contesto) che valevano nel segmento intero.

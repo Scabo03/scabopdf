@@ -77,16 +77,25 @@ nonisolated public enum TableGridReader {
         }
     }
 
+    /// Le lettere greche non contano: in una lettura di prima della cura 83 quelle dei caratteri di simboli sono ancora codici.
     private static func letters(_ texts: [String]) -> [Character: Int] {
         var out: [Character: Int] = [:]
-        for t in texts { for ch in t where ch.isLetter || ch.isNumber { out[ch, default: 0] += 1 } }
+        for t in texts { for ch in t where ch.isLetter || ch.isNumber {
+            if let u = ch.unicodeScalars.first?.value, (0x370...0x3FF).contains(u) { continue }
+            out[ch, default: 0] += 1
+        } }
         return out
     }
 
     /// Le parole stampate nella pagina. Il riquadro di una parola è quello della sua selezione: `characterBounds(at:)` conta i caratteri in un altro
     /// modo dal testo della pagina (gli a capo), e i riquadri scivolerebbero.
     static func printedWords(_ page: PDFPage) -> [PrintedWord] {
-        guard let text = page.string as NSString? else { return [] }
+        guard var string = page.string else { return [] }
+        // I segni dei caratteri di simboli, come li ha la lettura (cura 83). Un segno al posto di un codice: i posti nel testo della pagina restano quelli.
+        if string.unicodeScalars.contains(where: { (0xF020...0xF0FF).contains($0.value) }), let ref = page.pageRef {
+            string = replacingSymbolCodes(string, fonts: PdfContentGlyphRuns.symbolFonts(for: ref))
+        }
+        let text = string as NSString
         let crop = page.bounds(for: .cropBox)
         var out: [PrintedWord] = []
         var start: Int? = nil

@@ -122,6 +122,8 @@ public enum CureOffer {
             + "tornano delle righe che sparivano perché uguali su più pagine, come il titolo «Premessa» di più capitoli; delle note che si leggevano "
             + "spezzate in due si leggono intere, e nella navigazione per intestazioni ci sono anche dei titoli numerati lunghi due o tre righe; nei "
             + "testi di legge con le modifiche in vista anche il testo nuovo ha i suoi avvisi, «inizio testo aggiunto» e «fine testo aggiunto»"),
+        (83, "si leggono dei segni che prima non si sentivano, come le lettere greche, le frecce e i segni di spunta stampati con un carattere speciale, e le "
+            + "voci d'elenco segnate con una lettera greca stanno ognuna per conto suo"),
     ]
 
     /// Le cure che cambiano la lettura dei testi normativi, in parole semplici (la parte che li riguarda).
@@ -199,7 +201,8 @@ public enum CureOffer {
     /// Il livello delle cure di ogni build del Mac: da quella build in poi, fino alla riga dopo. Ricavato dal commit di ogni build
     /// (docs/RELEASE_TESTFLIGHT.md). QUANDO CAMBIA `ProcessingChain.cureLevel` si aggiunge una riga con la prossima build del Mac: una
     /// prova (`CureOfferTests`) resta rossa finché l'ultima riga non dice il livello di adesso.
-    public static let macCureLevels: [(fromBuild: Int, level: Int)] = [(1, 66), (4, 67), (7, 70), (14, 78), (15, 79), (16, 80), (17, 81), (18, 82)]
+    public static let macCureLevels: [(fromBuild: Int, level: Int)] = [(1, 66), (4, 67), (7, 70), (14, 78), (15, 79), (16, 80), (17, 81), (18, 82),
+                                                                           (19, 83)]
 
     /// Il livello delle cure della build `build` del Mac; `nil` se il numero non è di una build del Mac.
     public static func cureLevel(ofMacBuild build: Int) -> Int? {

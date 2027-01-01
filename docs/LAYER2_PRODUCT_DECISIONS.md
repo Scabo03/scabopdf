@@ -1524,6 +1524,13 @@ numerati lunghi due o tre righe si trovano nella navigazione per intestazioni. S
 ogni libro sconosciuto; non la ricevono gli altri trenta e i tre documenti della rete delle cure mirate, misurati identici ai quattro livelli e sulle due generazioni.
 Le letture arrivate dal Mac la ricevono dal Mac; i testi normativi non la ricevono.
 
+**La cura 83 (2027-01-01, decisione 60 del § 12.16, giro «la voce e le note personali»):** le lettere greche, le frecce, i segni di spunta e i pallini che un PDF
+stampa con un carattere di simboli, e che arrivavano come codici senza nome, tornano i segni che si vedono; «α)» è una voce d'elenco come «a)». Si corregge solo
+dove il carattere stampato è certo, e non si perde nessuna lettera. Si offre con la stessa regola: la ricevono i cinque volumi del banco che cambiano e ogni libro
+sconosciuto; non la ricevono gli altri quarantasette, i tre documenti della rete delle cure mirate e ventiquattro dei trentuno del banco di finanza, misurati
+identici. Segnalibri, sottolineature e punto di lettura ritrovano il loro posto anche dove è tornata una lettera greca. Le letture arrivate dal Mac la ricevono
+dal Mac; i testi normativi non la ricevono.
+
 ### 12.14 Un'annotazione non si sposta mai in silenzio (principio, 2026-10-07)
 
 Segnalibri, sottolineature e posizione di lettura sono ancorati al **contenuto** (impronte del testo normalizzato, mai il
@@ -2329,6 +2336,15 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     italiana: i titoli dei libri, la ricerca nella libreria e i segnalibri per tag, perché l'app non conserva la lingua di un libro chiuso; e gli avvisi che citano
     qualche parola del libro. Un capoverso in un'altra lingua (decisione 55) cambia voce nella lettura; nella ricerca, nella Consultazione Rapida e nell'elenco dei
     segnalibri si sente con la voce del libro.]*
+60. **Ogni segno si sente col suo nome.** *1 gennaio 2027*, dallo stesso brief. Le decisioni del maintainer: dove il segno nel testo è giusto **cambia solo ciò che
+    si dice**, nella lingua dell'elemento, subito e per tutti i libri, anche sul Mac; dove il segno è registrato male si cura la causa, solo se quello stampato è
+    certo, e la cura arriva con l'offerta del § 12.13 ai soli libri interessati. Segnalibri, sottolineature, punto di lettura e note personali restano al loro posto, e la
+    ricerca trova ciò che trovava. Le formule intere restano fuori: basta che ogni segno abbia un nome.
+    *[Attuata il 1° gennaio 2027. Il nome: ScaboCore `SpokenSigns.swift`, nella fonte unica del parlato, in italiano, inglese, francese, tedesco e spagnolo. Le voci
+    di sistema saltano in silenzio le lettere greche con le voci italiane, quelle degli alfabeti matematici, il segno meno, le frecce e «minore o uguale», e spezzano le
+    parole stampate con una legatura. Una parola greca resta una parola; un meno al posto di un trattino resta un trattino; il pallino in testa a una voce d'elenco non
+    si nomina, in una casella di tabella sì. La causa: ScaboCore `SymbolFonts.swift`, la cura 83. Restano senza nome i codici il cui carattere non è certo, e le cifre
+    stampate con un carattere di simboli. Sul Mac i nomi dei segni non valgono per le intestazioni di colonna di una tabella.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

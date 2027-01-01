@@ -15,7 +15,7 @@ import XCTest
 final class CureOfferTests: XCTestCase {
 
     private let system = "macOS 27.0.1"
-    private let build = "18"
+    private let build = "19"
 
     private func book(_ label: String?, origin: String? = nil, sha: String = String(repeating: "a", count: 64), kind: String? = nil,
                       read: String = "macOS 27.0.1", skipped: String? = nil) -> ArchivedDocument {
@@ -38,10 +38,10 @@ final class CureOfferTests: XCTestCase {
         }
     }
 
-    /// I livelli delle diciassette build già uscite, letti dal commit di ognuna.
+    /// I livelli delle diciotto build già uscite, letti dal commit di ognuna.
     func test_livelloDelleBuildDelMacUscite() {
-        let expected = [66, 66, 66, 67, 67, 67, 70, 70, 70, 70, 70, 70, 70, 78, 79, 80, 81]
-        XCTAssertEqual((1...17).map { CureOffer.cureLevel(ofMacBuild: $0) }, expected)
+        let expected = [(66, 3), (67, 3), (70, 7)].flatMap { Array(repeating: $0.0, count: $0.1) } + Array(78...82)
+        XCTAssertEqual((1...18).map { CureOffer.cureLevel(ofMacBuild: $0) }, expected)
         XCTAssertNil(CureOffer.cureLevel(ofMacBuild: 0))
     }
 
@@ -51,6 +51,7 @@ final class CureOfferTests: XCTestCase {
         XCTAssertEqual(reason(book("15")), .cure, "alla build 15 manca la cura 80")
         XCTAssertEqual(reason(book("16")), .cure, "alla build 16 manca la cura 81")
         XCTAssertEqual(reason(book("17")), .cure, "alla build 17 manca la cura 82")
+        XCTAssertEqual(reason(book("18")), .cure, "alla build 18 manca la cura 83")
         XCTAssertNil(reason(book(build)), "letto dalla build in uso")
         XCTAssertEqual(reason(book(nil)), .cure, "senza etichetta non si sa: si offre, come sull'iPad")
         // Una lettura coi modelli porta il livello delle cure, non la build del Mac.
@@ -64,7 +65,8 @@ final class CureOfferTests: XCTestCase {
     func test_offerta_nonAiLibriMisuratiCheNonCambiano() throws {
         let latest = ProcessingChain.cureLevel
         let unchanged = try XCTUnwrap(ProcessingChain.booksUnchangedByCure[latest]?[27])
-        let sha = try XCTUnwrap(unchanged.sorted().first)
+        // Un libro misurato per tutte le cure dalla build 14 in poi: i documenti del banco di finanza lo sono solo dalla 83.
+        let sha = try XCTUnwrap((79...latest).reduce(unchanged) { $0.intersection(ProcessingChain.booksUnchangedByCure[$1]?[27] ?? []) }.sorted().first)
         XCTAssertNil(reason(book("14", sha: sha)), "misurato: la cura lo lascia com'è")
         XCTAssertEqual(reason(book("14", sha: sha), on: "macOS 28.0"), nil, "un sistema non ancora validato non offre niente")
     }

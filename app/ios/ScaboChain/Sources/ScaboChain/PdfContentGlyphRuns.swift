@@ -29,7 +29,14 @@ enum PdfContentGlyphRuns {
 
     /// I run di testo della pagina, nell'ordine del flusso di contenuto. Vuoto se la pagina non ha
     /// contenuto leggibile o se lo scanner fallisce (la riparazione è allora identità).
-    static func runs(for page: CGPDFPage) -> [GlyphRun] {
+    static func runs(for page: CGPDFPage) -> [GlyphRun] { scan(page).runs }
+
+    /// Con che carattere tipografico sono stampati i codici di uso privato della pagina (U+F020…U+F0FF), quando è uno solo e se ne conosce la tabella
+    /// (ScaboCore `SymbolFont`). Un codice stampato anche con un altro carattere non c'è: il segno non sarebbe certo.
+    static func symbolFonts(for page: CGPDFPage) -> [UInt32: SymbolFont] { scan(page).symbolFonts }
+
+    /// Tutte e due le cose, con una lettura sola del flusso.
+    static func scan(_ page: CGPDFPage) -> (runs: [GlyphRun], symbolFonts: [UInt32: SymbolFont]) {
         let ctx = ScanContext()
         if let dict = page.dictionary {
             var res: CGPDFDictionaryRef? = nil
@@ -41,7 +48,7 @@ enum PdfContentGlyphRuns {
         CGPDFScannerScan(scanner)
         CGPDFScannerRelease(scanner)
         CGPDFContentStreamRelease(stream)
-        return ctx.runs
+        return (ctx.runs, ctx.privateCodes.compactMapValues { $0.count == 1 ? $0.first.flatMap { $0 } : nil })
     }
 
     // MARK: - CMap ToUnicode
@@ -134,9 +141,26 @@ enum PdfContentGlyphRuns {
         let twoByte: Bool
         let toUnicode: ToUnicode?
         var usable: Bool { toUnicode != nil }
+        /// Il carattere di simboli che è, se si riconosce dal nome.
+        var symbol: SymbolFont? = nil
+        /// Può dare codici di uso privato: li dichiara lui, oppure non dichiara niente e PDFKit dà il numero del disegno (F000 più il codice).
+        var givesPrivateCodes = false
     }
 
     static func loadFont(_ dict: CGPDFDictionaryRef) -> FontInfo {
+        var info = loadEncoding(dict), name: UnsafePointer<Int8>? = nil, encoding: CGPDFObjectRef? = nil
+        if CGPDFDictionaryGetName(dict, "BaseFont", &name), let n = name { info.symbol = SymbolFont(baseFont: String(cString: n)) }
+        if let tu = info.toUnicode {
+            let isPrivate = { (v: UInt32) in (0xF020...0xF0FF).contains(v) }
+            info.givesPrivateCodes = tu.single.values.contains { $0.unicodeScalars.first.map { isPrivate($0.value) } ?? false }
+                || tu.ranges.contains { $0.dst <= 0xF0FF && $0.dst + ($0.hi >= $0.lo ? $0.hi - $0.lo : 0) >= 0xF020 }
+        } else {
+            info.givesPrivateCodes = !info.twoByte && (info.symbol != nil || !CGPDFDictionaryGetObject(dict, "Encoding", &encoding))
+        }
+        return info
+    }
+
+    private static func loadEncoding(_ dict: CGPDFDictionaryRef) -> FontInfo {
         var subtypeName: UnsafePointer<Int8>? = nil
         var subtype = ""
         if CGPDFDictionaryGetName(dict, "Subtype", &subtypeName), let n = subtypeName { subtype = String(cString: n) }
@@ -181,6 +205,18 @@ enum PdfContentGlyphRuns {
         var movedSinceLastShow = true
         /// Spostamento verticale (Td con ty ≠ 0, Tm, T*, ', ", BT) → il prossimo run è su un'altra riga.
         var newLineSinceLastShow = true
+        /// Codice di uso privato → i caratteri che lo stampano (`nil`: uno senza tabella conosciuta).
+        var privateCodes: [UInt32: Set<SymbolFont?>] = [:]
+
+        /// Annota i codici di uso privato di una stringa mostrata, che la stringa si decodifichi per intero o no.
+        func recordPrivateCodes(_ str: CGPDFStringRef) {
+            guard let font = state.font, font.givesPrivateCodes, let ptr = CGPDFStringGetBytePtr(str) else { return }
+            for i in stride(from: 0, to: CGPDFStringGetLength(str) - (font.twoByte ? 1 : 0), by: font.twoByte ? 2 : 1) {
+                let code = font.twoByte ? UInt32(ptr[i]) << 8 | UInt32(ptr[i + 1]) : UInt32(ptr[i])
+                let given = font.toUnicode.map { $0.map(code)?.unicodeScalars.first?.value } ?? 0xF000 + code
+                if let given, (0xF020...0xF0FF).contains(given) { privateCodes[given, default: []].insert(font.symbol) }
+            }
+        }
 
         func font(named name: String) -> FontInfo? {
             if let f = fontCache[name] { return f }
@@ -204,6 +240,7 @@ enum PdfContentGlyphRuns {
 
         /// Aggiunge i glifi di una stringa al run corrente. Falso (e run annullato) se non decodificabile.
         func append(_ str: CGPDFStringRef) -> Bool {
+            recordPrivateCodes(str)
             guard let font = state.font, font.usable, state.tfs > 0, let glyphs = decode(str, font) else {
                 // Run non decodificabile: i run seguenti non devono «continuare» quello prima di lui.
                 current = nil; moved(); return false

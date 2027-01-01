@@ -306,9 +306,12 @@ public struct PdfKitExtractor: PdfExtracting {
         // PDFKit fonde con la testatina o il piè torna alle sue righe fisiche (RowSplit.swift), DOPO la
         // riparazione, che allinea i run a una e una sola riga di PDFKit. Lettere mai aggiunte né tolte. Dal 9 dicembre 2026 la
         // separazione delle righe fuse (3) si fa in `extract`, dopo lo sfondo sotto il testo chiaro (4); i risultati, per i documenti
-        // che non sono a testo chiaro su sfondo scuro, sono gli stessi di prima.
+        // che non sono a testo chiaro su sfondo scuro, sono gli stessi di prima. (5) Cura 83, 1 gennaio 2027: i segni stampati con Symbol o Wingdings,
+        // che PDFKit dà come codici di uso privato, tornano i segni che sono (ScaboCore `SymbolFonts`), dopo la riparazione (2), che allinea i codici.
         let cleaned = removingObjectReplacementCharacters(raw)
-        return page.pageRef.map { repairWordBoundaries(cleaned, runs: PdfContentGlyphRuns.runs(for: $0)).lines } ?? cleaned
+        guard let ref = page.pageRef else { return cleaned }
+        let content = PdfContentGlyphRuns.scan(ref)
+        return replacingSymbolCodes(repairWordBoundaries(cleaned, runs: content.runs).lines, fonts: content.symbolFonts)
     }
 
     /// Le righe come le dà PDFKit (il cuore trapiantato, verbatim): run uniformi → span, "\n" → riga.

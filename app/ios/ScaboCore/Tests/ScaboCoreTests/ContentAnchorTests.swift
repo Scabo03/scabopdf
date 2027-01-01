@@ -31,6 +31,45 @@ final class ContentAnchorTests: XCTestCase {
         ]
     }
 
+    // MARK: - Le lettere greche tornate col loro segno (cura 83)
+
+    /// Prima della cura la «β» era un codice senza impronta. Un'annotazione di allora si ritrova al suo posto, con le stesse parole, anche negli elementi brevi.
+    func test_reanchoring_afterTheGreekLettersCameBack() throws {
+        func reading(_ beta: String, _ gamma: String) -> [ContentSegment] {
+            [seg("n0", "\(beta)) La chiusa"), seg("n1", "\(gamma)) La chiusa"), seg("n2", "Il mulino (\(beta)) gira col vento \(gamma) e si ferma la sera"), seg("n3", "La riva del fiume")]
+        }
+        let old = reading("\u{F062}", "\u{F067}"), new = reading("β", "γ")
+        let before = ContentAnchorIndex(segments: old), after = ContentAnchorIndex(segments: new)
+        for i in old.indices {
+            let r = after.resolve(try XCTUnwrap(before.anchor(forIndex: i)))
+            XCTAssertEqual(r.index, i, r.reason)
+            XCTAssertEqual(r.level, .exact)
+        }
+        for (i, from, to) in [(0, 1, 2), (2, 1, 3), (2, 2, 2), (2, 5, 7), (2, 7, 8), (3, 0, 1)] {
+            guard let q = before.quoteAnchor(forIndex: i, startWord: from, endWord: to) else { XCTAssertEqual(from, to, "solo il codice: niente lettere da ritrovare"); continue }
+            let found = try XCTUnwrap(after.resolve(q))
+            XCTAssertEqual([found.segmentIndex, found.startWord, found.endWord], [i, from, to])
+        }
+        // Ricollocate, portano l'impronta del testo di adesso: all'apertura dopo non c'è più niente da rifare.
+        let marks = [Bookmark(id: "b", anchorSegmentId: "n1", orderIndexHint: 1, preview: "", createdAt: Date(), anchor: before.anchor(forIndex: 1))]
+        let lines = [Underline(id: "u", spans: [before.underlineSpan(forIndex: 2, startWord: 1, endWord: 3)], preview: "", createdAt: Date())]
+        let out = AnnotationReanchoring.reanchor(bookmarks: marks, underlines: lines, readingPosition: 2, readingAnchor: before.anchor(forIndex: 2), in: after)
+        XCTAssertEqual(out.report.bookmarksOrphaned + out.report.underlinesOrphaned, 0)
+        XCTAssertEqual(out.readingPosition, 2)
+        XCTAssertFalse(out.readingPositionIsApproximate)
+        XCTAssertEqual(out.bookmarks[0].anchor, after.anchor(forIndex: 1))
+        XCTAssertFalse(AnnotationReanchoring.needsReanchoring(bookmarks: out.bookmarks, underlines: out.underlines, readingPosition: out.readingPosition,
+                                                              readingAnchor: out.readingAnchor, in: after))
+    }
+
+    /// Un testo greco di suo non cambia strada: la sua impronta ha sempre avuto le sue lettere.
+    func test_aBookWithItsOwnGreek_staysExact() throws {
+        let index = ContentAnchorIndex(segments: [seg("n0", "α) La chiusa"), seg("n1", "β) La chiusa"), seg("n2", "La chiusa")])
+        for i in 0..<3 { XCTAssertEqual(index.resolve(try XCTUnwrap(index.anchor(forIndex: i))).index, i) }
+        let without = ContentAnchorIndex(segments: [seg("n0", "α) La chiusa"), seg("n2", "La riva")])
+        XCTAssertNil(without.resolve(try XCTUnwrap(index.anchor(forIndex: 1))).index, "la voce tolta resta da ricollocare")
+    }
+
     // MARK: - Normalizzazione
 
     func test_normalize_ignoresSpacingHyphenationPunctuationAndPlaceholders() {

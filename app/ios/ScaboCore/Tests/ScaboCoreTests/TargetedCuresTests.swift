@@ -271,6 +271,11 @@ final class TargetedCuresTests: XCTestCase {
         XCTAssertTrue((summaries[0].text ?? "").hasPrefix("Sommario 1. Primo punto di prova."))
         XCTAssertFalse(cured.structure.contains { $0.type == .NOTE }, "il sommario non è più nota")
         XCTAssertEqual(alnum(cured), alnum(plain), "lettere e cifre identiche: la cura non scrive testo")
+        // Con la cura 83 gli ornamenti arrivano come segni e non come codici: la lettura è la stessa.
+        var signs = shapeB(sha: studioB)
+        for p in signs.pages.indices { signs.pages[p].lines = replacingSymbolCodes(signs.pages[p].lines, fonts: [0xF076: .wingdings]) }
+        XCTAssertTrue(signs.pages[1].lines[0].spans.map(\.text).joined().contains("❖"))
+        XCTAssertEqual(buildDocumentFromPdf(signs, sourceName: "prova.pdf").structure.map { $0.text ?? "" }, cured.structure.map { $0.text ?? "" })
     }
 
     func test_studioB_summaryLinesAreReorderedByPosition() {
@@ -300,6 +305,7 @@ final class TargetedCuresTests: XCTestCase {
 
     func test_stripPrivateUseOrnaments_keepsLettersAndDigits() {
         XCTAssertEqual(targetedStrippingPrivateUseOrnaments("\u{F076} Capitolo IV \u{F076}"), "Capitolo IV")
+        XCTAssertEqual(targetedStrippingPrivateUseOrnaments("❖ Capitolo IV ❖"), "Capitolo IV", "gli stessi ornamenti dopo la cura 83")
         XCTAssertEqual(targetedStrippingPrivateUseOrnaments("Capitolo 12"), "Capitolo 12")
     }
 
