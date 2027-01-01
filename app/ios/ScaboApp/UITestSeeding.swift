@@ -269,6 +269,7 @@ enum UITestSeeding {
             seg("node_0", "HEADING_1", "The old mill"), seg("node_1", "HEADING_2", "The wheel"),
             seg("vr_p0_0", VISUAL_RESOURCE_ROLE, "Tabella: Flour", resource: table),
             seg("node_2", "NOTE", "1 See the diary of the miller.", intro: "Nota.", length: "SHORT"),
+            seg("node_3", "BODY", "The miller, inizio testo barrato, rests, fine testo barrato, works."),
         ] + (1...12).map { k in
             seg("node_b\(k)", "BODY", "On day \(k) the miller opened the gates before sunrise, walked along the river with his dog and wrote the weight of every sack in a "
                 + "large book. The children of the village came to watch the wheel, and in the evening the carts went back to the farms on the hill.")

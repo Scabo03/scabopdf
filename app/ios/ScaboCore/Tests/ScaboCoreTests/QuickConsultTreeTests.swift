@@ -89,6 +89,19 @@ final class QuickConsultTreeTests: XCTestCase {
                        "foglia: nessun range-figli, pagina singola")
     }
 
+    /// Di chi sono le parole dell'etichetta (decisione 59): un figlio senza numero dà il suo titolo, che è del libro.
+    func test_summaryPieces_theTitlesAreOfTheBook_theNumbersOfTheApp() {
+        func node(_ role: String, _ title: String, _ children: [QuickConsultNode] = []) -> QuickConsultNode {
+            QuickConsultNode(role: role, depth: 1, title: title, headingId: title, firstPage: 0, lastPage: 3, children: children, contentIds: [])
+        }
+        let words = quickConsultSummaryPieces(node("HEADING_1", "Part One", [node("HEADING_2", "The keeper"), node("HEADING_2", "The harbour")]))
+        XCTAssertEqual(words.filter(\.isBook).map(\.text), ["Part One", "The keeper", "The harbour"])
+        XCTAssertEqual(words.map(\.text).joined(), "Part One, titoli da The keeper a The harbour, pagine da 1 a 4")
+        let numbers = quickConsultSummaryPieces(node("HEADING_3", "CAPO III", [node("ARTICLE_HEADER", "12-bis. Prova"), node("ARTICLE_HEADER", "19. Prova")]))
+        XCTAssertEqual(numbers.filter(\.isBook).map(\.text), ["CAPO III"])
+        XCTAssertEqual(numbers.map(\.text).joined(), "CAPO III, articoli da 12-bis a 19, pagine da 1 a 4")
+    }
+
     func test_ordinal_romanAndArabic() {
         XCTAssertEqual(quickConsultOrdinal("TITOLO IX - Dei fatti illeciti"), "IX")
         XCTAssertEqual(quickConsultOrdinal("1218. Responsabilità"), "1218")

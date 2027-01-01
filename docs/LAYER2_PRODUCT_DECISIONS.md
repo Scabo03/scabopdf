@@ -2325,8 +2325,10 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     VoiceOver dice in quella lingua anche le parole che aggiunge lui. Ora l'elemento è sempre italiano e la lingua del libro sta solo sulle sue parole. Vale per la
     lettura (qualifica dei titoli, introduzioni, tipo della risorsa, avvisi del testo barrato e aggiunto, valori, azioni), per la finestra delle tabelle, riga e
     colonna comprese, e per i posti in cui era il testo del libro a sentirsi con la voce dell'app: la Consultazione Rapida, i risultati della ricerca nel libro, i
-    segnalibri senza nome, la scelta delle parole da sottolineare. In un libro italiano l'etichetta resta la stringa semplice di prima. Restano fuori, perché l'app
-    non conserva la lingua di un libro chiuso, la ricerca nella libreria e i segnalibri per tag.]*
+    segnalibri senza nome, la scelta delle parole da sottolineare. In un libro italiano l'etichetta resta la stringa semplice di prima. Restano fuori, con la voce
+    italiana: i titoli dei libri, la ricerca nella libreria e i segnalibri per tag, perché l'app non conserva la lingua di un libro chiuso; e gli avvisi che citano
+    qualche parola del libro. Un capoverso in un'altra lingua (decisione 55) cambia voce nella lettura; nella ricerca, nella Consultazione Rapida e nell'elenco dei
+    segnalibri si sente con la voce del libro.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

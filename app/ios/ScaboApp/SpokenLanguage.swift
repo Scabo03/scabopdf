@@ -11,7 +11,8 @@
 //  vero (iOS 27): un pezzo per lingua, nessuna parola ripetuta, e le parole di VoiceOver in italiano.
 //
 //  Un libro italiano non si divide: l'etichetta è la stringa semplice di sempre. In ogni caso la stringa è la stessa, attributi o no, quindi il
-//  display braille, il Controllo vocale e le prove d'interfaccia ricevono lo stesso testo.
+//  display braille, il Controllo vocale e le prove d'interfaccia ricevono lo stesso testo. Quali parole sono del libro lo dice chi compone la frase, in ScaboCore
+//  (`ReadingSpeech.pieces`, `BookSearchWording.rowPieces`, `quickConsultSummaryPieces`).
 //
 
 import ScaboCore
@@ -29,38 +30,18 @@ enum SpokenLanguage {
         }
     }
 
-    /// Un testo tutto del libro.
+    /// Le prime parole di un elemento, o una sua parola: possono cominciare col tipo di una risorsa («Tabella: …») o con un avviso, che sono dell'app.
     static func set(book text: String, language: String, on element: NSObject) {
-        set([SpokenPiece(text, isBook: true)], bookLanguage: language, on: element)
-    }
-
-    /// Una frase già composta, di cui si conoscono, in ordine, le parti che vengono dal libro; il resto è dell'app.
-    static func set(_ label: String, bookParts: [String], language: String, on element: NSObject) {
-        set(pieces(label, bookParts: bookParts), bookLanguage: language, on: element)
+        set(ReadingSpeech.resourcePieces(text), bookLanguage: language, on: element)
     }
 
     /// `nil` se basta la stringa semplice.
     static func attributed(_ pieces: [SpokenPiece], bookLanguage: String) -> NSAttributedString? {
         guard bookLanguage != DocumentLanguage.interfaceCode, pieces.contains(where: \.isBook) else { return nil }
         let out = NSMutableAttributedString()
-        for p in pieces {
+        for p in pieces.joiningPunctuation() {
             out.append(NSAttributedString(string: p.text, attributes: [.accessibilitySpeechLanguage: p.isBook ? bookLanguage : DocumentLanguage.interfaceCode]))
         }
-        return out
-    }
-
-    /// Divide una frase composta. Una parte che non si ritrova resta con la voce dell'app. Il titolo di una sezione può stare in testa a una frase, con la
-    /// maiuscola: si cerca senza badare alle maiuscole.
-    static func pieces(_ label: String, bookParts: [String]) -> [SpokenPiece] {
-        var out: [SpokenPiece] = []
-        var from = label.startIndex
-        for part in bookParts where !part.isEmpty {
-            guard let r = label.range(of: part, options: .caseInsensitive, range: from..<label.endIndex) else { continue }
-            if r.lowerBound > from { out.append(SpokenPiece(String(label[from..<r.lowerBound]), isBook: false)) }
-            out += ReadingSpeech.bookPieces(String(label[r]))
-            from = r.upperBound
-        }
-        if from < label.endIndex { out.append(SpokenPiece(String(label[from...]), isBook: false)) }
         return out
     }
 }

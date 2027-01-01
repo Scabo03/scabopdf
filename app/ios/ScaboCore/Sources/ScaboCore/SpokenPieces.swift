@@ -22,6 +22,15 @@ public struct SpokenPiece: Equatable, Sendable {
     }
 }
 
+extension Array where Element == SpokenPiece {
+    /// Un pezzo senza lettere né cifre (il punto dopo un avviso) va con quello prima: da solo VoiceOver ne direbbe il nome.
+    public func joiningPunctuation() -> [SpokenPiece] {
+        reduce(into: []) { out, piece in
+            if !out.isEmpty, !piece.text.contains(where: { $0.isLetter || $0.isNumber }) { out[out.count - 1].text += piece.text } else { out.append(piece) }
+        }
+    }
+}
+
 extension ReadingSpeech {
 
     /// L'etichetta di un elemento, divisa fra le parole dell'app e quelle del libro, nell'ordine. Gli spazi fra un pezzo e l'altro stanno in fondo al primo.

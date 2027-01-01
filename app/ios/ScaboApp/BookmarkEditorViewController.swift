@@ -104,7 +104,7 @@ final class BookmarkEditorViewController: UIViewController {
         previewLabel.textColor = .scaboTextSecondary
         previewLabel.numberOfLines = 3
         previewLabel.text = previewText
-        SpokenLanguage.set([SpokenPiece("Elemento: ", isBook: false), SpokenPiece(previewText, isBook: true)], bookLanguage: previewLanguage, on: previewLabel)
+        SpokenLanguage.set([SpokenPiece("Elemento: ", isBook: false)] + ReadingSpeech.resourcePieces(previewText), bookLanguage: previewLanguage, on: previewLabel)
 
         // Campo nome libero.
         let nameHeader = sectionLabel("Nome del segnalibro (facoltativo)")

@@ -1612,7 +1612,8 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
 
     func editBookmark(_ bookmark: Bookmark) {
         BookmarkEditorViewController.present(
-            from: self, title: "Modifica segnalibro", preview: bookmark.preview, previewLanguage: readingView.contentLanguage,
+            from: self, title: "Modifica segnalibro", preview: bookmark.preview,
+            previewLanguage: readingView.language(ofElementAt: readingView.indexOfSegment(anchorId: bookmark.anchorSegmentId, hint: bookmark.orderIndexHint)),
             tags: libraryStore.tags(), initialName: bookmark.name, initialTagIds: Set(bookmark.tagIds),
             onCancel: { [weak self] in
                 self?.returnFocus(toSegmentId: bookmark.anchorSegmentId, hint: bookmark.orderIndexHint)

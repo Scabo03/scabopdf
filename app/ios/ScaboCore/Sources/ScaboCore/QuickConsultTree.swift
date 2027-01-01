@@ -183,16 +183,26 @@ func quickConsultOrdinal(_ title: String) -> String {
 /// le pagine sono SEMPRE quelle del file (1-based: page_index+1). VoiceOver legge questa
 /// stringa per intero quando l'utente swipa sulla voce.
 public func quickConsultSummaryLabel(_ node: QuickConsultNode, includePages: Bool = true) -> String {
-    var parts = [node.title]
+    quickConsultSummaryPieces(node, includePages: includePages).map(\.text).joined()
+}
+
+/// La stessa etichetta divisa fra le parole dell'app e quelle del libro (decisione 59). Del libro sono il titolo e, per un figlio senza numero, il titolo intero che sta
+/// al suo posto; i numeri, arabi e romani, li dice l'app.
+public func quickConsultSummaryPieces(_ node: QuickConsultNode, includePages: Bool = true) -> [SpokenPiece] {
+    func app(_ s: String) -> SpokenPiece { SpokenPiece(s, isBook: false) }
+    func end(_ ordinal: String) -> SpokenPiece {
+        SpokenPiece(ordinal, isBook: ordinal.range(of: "^(?:[IVXLCDM]+|\\d{1,4}(?:[ -][a-z]+)?)$", options: .regularExpression) == nil)
+    }
+    var out = [SpokenPiece(node.title, isBook: true)]
     if let first = node.children.first, let last = node.children.last {
         let unit = childUnitPluralName(first.role)
         let lo = quickConsultOrdinal(first.title)
         let hi = quickConsultOrdinal(last.title)
-        parts.append(lo == hi ? "\(unit) \(lo)" : "\(unit) da \(lo) a \(hi)")
+        out += lo == hi ? [app(", \(unit) "), end(lo)] : [app(", \(unit) da "), end(lo), app(" a "), end(hi)]
     }
     if includePages {
         let p = node.firstPage + 1, q = node.lastPage + 1
-        parts.append(p == q ? "pagina \(p)" : "pagine da \(p) a \(q)")
+        out.append(app(p == q ? ", pagina \(p)" : ", pagine da \(p) a \(q)"))
     }
-    return parts.joined(separator: ", ")
+    return out
 }

@@ -1036,4 +1036,22 @@ public enum BookSearchWording {
         let endsWithStop = snippet.last.map { ".…!?:;".contains($0) } ?? true
         return snippet + (endsWithStop ? " " : ". ") + location + "."
     }
+
+    /// La frase di una riga di risultato (`rowLabel`, e quelle che la contengono) divisa fra le parole dell'app e quelle del libro (decisione 59): del libro sono il
+    /// contesto e il titolo della sezione, che sta sempre in fondo, prima della pagina. Il posto si ricava da com'è fatta la frase, non cercando il titolo:
+    /// un capitolo che si chiama «1» o «A» si troverebbe dentro il numero di una nota. Una riga che il contesto non lo ripete è tutta dell'app.
+    public static func rowPieces(_ label: String, snippet: String, title: String?, page: Int?) -> [SpokenPiece] {
+        func app(_ s: Substring) -> [SpokenPiece] { s.isEmpty ? [] : [SpokenPiece(String(s), isBook: false)] }
+        guard !snippet.isEmpty, let context = label.range(of: snippet, options: .literal) else { return app(label[...]) }
+        let start = app(label[..<context.lowerBound]) + ReadingSpeech.resourcePieces(snippet), rest = label[context.upperBound...]
+        let end = page.map { ", pagina \(number($0))." } ?? "."
+        if let title, !title.isEmpty, rest.hasSuffix(end) {
+            let body = rest.dropLast(end.count)
+            // In testa al luogo il titolo prende la maiuscola.
+            for t in [title, title.prefix(1).uppercased() + title.dropFirst()] where body.hasSuffix(" " + t) {
+                return start + app(body.dropLast(t.count)) + [SpokenPiece(t, isBook: true)] + app(rest.suffix(end.count))
+            }
+        }
+        return start + app(rest)
+    }
 }

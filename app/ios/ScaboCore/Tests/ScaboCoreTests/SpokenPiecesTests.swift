@@ -44,6 +44,33 @@ final class SpokenPiecesTests: XCTestCase {
         ])
     }
 
+    /// Le righe della ricerca: del libro sono il contesto e il titolo, anche con titoli brevissimi, che compaiono pure nelle parole dell'app.
+    func test_searchRow_theTitleIsFoundByItsPlace() {
+        for title in ["The harbour", "1", "I", "A", "a", "nota", "Pagina"] {
+            for (inNote, number) in [(false, nil), (true, "12"), (true, nil)] as [(Bool, String?)] {
+                for page in [nil, 1, 1234] as [Int?] {
+                    for place in [nil, "nella tabella"] as [String?] {
+                        let section = [place, title].compactMap { $0 }.joined(separator: ", ")
+                        let label = "Passo pertinente: " + BookSearchWording.rowLabel(snippet: "the lamp was lit", inNote: inNote, noteNumber: number, section: section, page: page)
+                        let pieces = BookSearchWording.rowPieces(label, snippet: "the lamp was lit", title: title, page: page)
+                        XCTAssertEqual(pieces.map(\.text).joined(), label)
+                        let book = pieces.filter(\.isBook).map(\.text)
+                        XCTAssertEqual(book.count, 2, label)
+                        XCTAssertEqual(book.last?.lowercased(), title.lowercased(), label)
+                        XCTAssertFalse(pieces.filter { !$0.isBook }.contains { $0.text.contains("Nella not") && !$0.text.contains("Nella nota") }, label)
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(BookSearchWording.rowPieces("Lo stesso paragrafo di sopra.", snippet: "", title: "I", page: 3), [app("Lo stesso paragrafo di sopra.")])
+        XCTAssertEqual(BookSearchWording.rowPieces("the lamp. Nel titolo, pagina 2.", snippet: "the lamp", title: nil, page: 2), [book("the lamp"), app(". Nel titolo, pagina 2.")])
+    }
+
+    func test_aFullStopAlone_goesWithThePieceBefore() {
+        XCTAssertEqual([book("old road"), app("fine testo barrato"), book("."), book(" ")].joiningPunctuation(), [book("old road"), app("fine testo barrato. ")])
+        XCTAssertEqual([book("…"), app("Nota.")].joiningPunctuation(), [book("…"), app("Nota.")], "in testa resta dov'è")
+    }
+
     /// Uniti, i pezzi sono l'etichetta di sempre: la stessa composizione di prima della divisione, riscritta qui.
     func test_joined_thePiecesAreTheLabelAsItWas() {
         func before(_ s: ContentSegment, _ restore: Bool) -> String {

@@ -149,7 +149,8 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
         cell.contentConfiguration = config
         cell.accessibilityTraits = .button
         // Il nome l'ha scelto l'utente, e si sente con la voce dell'app; le parole del libro con la loro.
-        SpokenLanguage.set(accessibleLabel(for: bm), bookParts: bm.displayTitle == bm.preview ? [bm.preview] : [], language: bookLanguage, on: cell)
+        let name = bm.displayTitle, details = SpokenPiece(String(accessibleLabel(for: bm).dropFirst(name.count)), isBook: false)
+        SpokenLanguage.set((name == bm.preview ? ReadingSpeech.resourcePieces(name) : [SpokenPiece(name, isBook: false)]) + [details], bookLanguage: bookLanguage, on: cell)
         cell.accessibilityHint = "Doppio tap per andare al segnalibro"
         cell.accessibilityCustomActions = [
             UIAccessibilityCustomAction(name: "Modifica") { [weak self] _ in

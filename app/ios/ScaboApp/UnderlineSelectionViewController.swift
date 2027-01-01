@@ -286,7 +286,7 @@ final class WordChipsView: UIView {
             let isSelected = index == startWord || index == endWord
             if isBlocked {
                 button.isEnabled = false
-                SpokenLanguage.set("\(word), già sottolineata", bookParts: [word], language: language, on: button)
+                SpokenLanguage.set([SpokenPiece(word, isBook: true), SpokenPiece(", già sottolineata", isBook: false)], bookLanguage: language, on: button)
             } else if language != DocumentLanguage.interfaceCode {
                 SpokenLanguage.set(book: word, language: language, on: button)
             }

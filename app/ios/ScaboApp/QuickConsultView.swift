@@ -354,7 +354,7 @@ extension QuickConsultView: UITableViewDataSource, UITableViewDelegate {
             config.text = node.title
             config.textProperties.font = headingFont(forDepth: row.depth)
             cell.contentConfiguration = config
-            SpokenLanguage.set(headingLabel(node), bookParts: [node.title], language: bookLanguage, on: cell)
+            SpokenLanguage.set(quickConsultSummaryPieces(node), bookLanguage: bookLanguage, on: cell)
             cell.accessibilityTraits = .button
             if isExpandable {
                 let isOpen = expanded.contains(node.headingId)

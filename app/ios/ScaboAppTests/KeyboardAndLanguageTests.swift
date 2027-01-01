@@ -361,13 +361,32 @@ final class KeyboardAndLanguageTests: XCTestCase {
         XCTAssertEqual(spokenRuns(of: cell), [.init("it", "Intestazione di livello 1. Il mulino")])
     }
 
-    func test_spokenLanguage_findsTheBookPartsInAComposedSentence() {
-        let label = "the lamp was lit. Nella nota 4, The harbour, pagina 12."
-        XCTAssertEqual(SpokenLanguage.pieces(label, bookParts: ["the lamp was lit", "The harbour"]), [
-            SpokenPiece("the lamp was lit", isBook: true), SpokenPiece(". Nella nota 4, ", isBook: false), SpokenPiece("The harbour", isBook: true),
-            SpokenPiece(", pagina 12.", isBook: false)])
-        XCTAssertEqual(SpokenLanguage.pieces("Lo stesso articolo di sopra.", bookParts: ["the lamp", ""]), [SpokenPiece("Lo stesso articolo di sopra.", isBook: false)])
-        XCTAssertEqual(SpokenLanguage.pieces("The harbour, pagina 2", bookParts: ["the harbour"]).map(\.isBook), [true, false], "in testa a una frase ha la maiuscola")
+    /// Le righe della ricerca: il contesto e il titolo della sezione col capitolo che si chiama «1», che non si confonde col numero della nota né con la pagina.
+    func test_search_theContextAndTheSectionSpeakTheBookLanguage() throws {
+        func seg(_ id: String, _ role: String, _ text: String, intro: String = "", length: String = "") -> ContentSegment {
+            ContentSegment(id: id, role: role, text: text, lengthCategory: length, acousticIntro: intro)
+        }
+        let session = BookSearchSession(segments: [seg("h", "HEADING_1", "1"), seg("b", "BODY", "The lantern burned all night."),
+                                                   seg("n", "NOTE", "12 The lantern was made of brass.", intro: "Nota.", length: "SHORT")], settingsProvider: { .standard })
+        session.bookLanguage = "en"
+        let r = session.searchNow("lantern", wholeWord: false)
+        XCTAssertEqual(r.hits.count, 2)
+        let window = BookSearchViewController.makeForTesting(session: session, pageProvider: { _ in 1 })
+        window.loadViewIfNeeded()
+        let table = try XCTUnwrap(window.view.subviews.compactMap { $0 as? UITableView }.first), section = table.numberOfSections - 1
+        let rows = (1...2).map { window.tableView(table, cellForRowAt: IndexPath(row: $0, section: section)) }
+        XCTAssertEqual(spokenRuns(of: rows[0]), [.init("en", "The lantern burned all night. 1"), .init("it", ", pagina 1.")])
+        XCTAssertEqual(spokenRuns(of: rows[1]).map(\.text).joined(), rows[1].accessibilityLabel)
+        XCTAssertEqual(spokenRuns(of: rows[1]).filter { $0.language == "it" }.map(\.text), [" Nella nota 12, ", ", pagina 1."])
+    }
+
+    func test_bookmarkPreviews_sayTheKindInItalian() {
+        let label = UILabel()
+        SpokenLanguage.set(book: "Tabella: Boats by month", language: "en", on: label)
+        XCTAssertEqual(spokenRuns(of: label), [.init("it", "Tabella: "), .init("en", "Boats by month")])
+        // Un punto da solo non diventa un pezzo a sé: VoiceOver ne direbbe il nome.
+        SpokenLanguage.set(book: "Inizio testo barrato, old road, fine testo barrato.", language: "en", on: label)
+        XCTAssertEqual(spokenRuns(of: label), [.init("it", "Inizio testo barrato, "), .init("en", "old road, "), .init("it", "fine testo barrato.")])
     }
 
     func test_quickConsult_theTitlesSpeakTheBookLanguage_theRestItalian() throws {

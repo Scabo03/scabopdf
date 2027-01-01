@@ -156,8 +156,8 @@ final class BookSearchSession {
         let match: NSRange
         let location: String
         let accessibilityLabel: String
-        /// Le parti dell'etichetta che sono parole del libro, nell'ordine: il contesto, il titolo della sezione.
-        var bookParts: [String] = []
+        /// La stessa etichetta, divisa fra le parole dell'app e quelle del libro.
+        var pieces: [SpokenPiece] = []
     }
 
     /// La riga del risultato `hit`: contesto, nota, sezione, pagina (se `pageProvider`).
@@ -183,15 +183,17 @@ final class BookSearchSession {
                                                     section: section, page: page, isHeadingItself: isHeadingItself,
                                                     announcement: announcement)
         // Decisione 35 (28 novembre 2026): la corrispondenza esatta nell'intestazione di un salto già detto sopra non la ripete.
+        var sameAsJump = false
         if !hit.isInNote, let jump = result?.jumps.first(where: { $0.segmentIndex == hit.segmentIndex }) {
             label = BookSearchWording.sameAsJumpRowLabel(jump, announcement: announcement)
+            sameAsJump = true
         }
         // La riga a vista: il contesto sopra, e sotto dove sta (la stessa frase di VoiceOver senza il contesto).
         let location = BookSearchWording.rowLabel(snippet: "", inNote: hit.isInNote, noteNumber: noteNumber,
                                                   section: section, page: page, isHeadingItself: isHeadingItself)
             .trimmingCharacters(in: .whitespaces)
         return Row(snippet: sn.text, match: sn.match, location: location, accessibilityLabel: label,
-                   bookParts: [sn.text, isHeadingItself ? "" : title ?? ""])
+                   pieces: BookSearchWording.rowPieces(label, snippet: sameAsJump ? "" : sn.text, title: isHeadingItself ? nil : title, page: page))
     }
 
     /// La riga di un passo (giro «la ricerca», ScaboCore `WordSearch.swift`): un salto per numero o un passo per parole.
@@ -231,7 +233,7 @@ final class BookSearchSession {
         }
         let location = [kind, place.isEmpty ? nil : place].compactMap { $0 }.joined(separator: " · ")
         return Row(snippet: sn.text, match: sn.match, location: location, accessibilityLabel: label,
-                   bookParts: [sn.text, isHeadingItself ? "" : title ?? ""])
+                   pieces: BookSearchWording.rowPieces(label, snippet: sn.text, title: isHeadingItself ? nil : title, page: page))
     }
 }
 
@@ -674,7 +676,7 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
                 config.secondaryTextProperties.numberOfLines = 0
                 config.secondaryTextProperties.color = .secondaryLabel
                 cell.contentConfiguration = config
-                SpokenLanguage.set(row.accessibilityLabel, bookParts: row.bookParts, language: session.bookLanguage, on: cell)
+                SpokenLanguage.set(row.pieces, bookLanguage: session.bookLanguage, on: cell)
                 // Una riga che VoiceOver dice con parole diverse da quelle a vista («Lo stesso articolo di sopra.», decisione 35): con
                 // Controllo vocale si chiama anche col testo che si vede (WCAG 2.5.3; revisione del 29 novembre, rilievo M5).
                 if !row.snippet.isEmpty, !row.accessibilityLabel.contains(row.snippet) {
