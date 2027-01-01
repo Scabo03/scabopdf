@@ -501,7 +501,7 @@ private final class WorkspacesHeaderView: UITableViewHeaderFooterView {
         buttonElement = ViewBackedElement(accessibilityContainer: self, view: button)
         titleElement.accessibilityLabel = "Workspaces"
         titleElement.accessibilityTraits = .header
-        titleElement.accessibilityLanguage = "en"  // «Workspaces» è un termine inglese (WCAG 3.1.2 Language of Parts)
+        // Nessuna lingua sua: fino alla build 82 era dichiarato inglese, e VoiceOver diceva in inglese anche «Heading» (decisione 59).
         buttonElement.accessibilityLabel = "Nuovo workspace"
         buttonElement.accessibilityHint = "Crea un nuovo workspace"
         buttonElement.accessibilityTraits = .button

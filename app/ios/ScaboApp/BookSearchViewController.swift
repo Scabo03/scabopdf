@@ -53,6 +53,8 @@ final class BookSearchSession {
 
     /// I legami fra note e richiami degli stessi segmenti, se la lettura li ha già (`nil`: li calcola il testo da cercare).
     private let noteLinks: NoteCallLinks?
+    /// La lingua del libro: il contesto e il titolo della sezione si sentono con la sua voce (`SpokenLanguage`). La dice la lettura.
+    var bookLanguage = DocumentLanguage.defaultCode
     /// Le impostazioni della ricerca (sezione «Ricerca» delle Impostazioni, giro «scansioni, ricerca e build»), lette a ogni ricerca.
     private let settingsProvider: () -> SearchSettings
 
@@ -154,6 +156,8 @@ final class BookSearchSession {
         let match: NSRange
         let location: String
         let accessibilityLabel: String
+        /// Le parti dell'etichetta che sono parole del libro, nell'ordine: il contesto, il titolo della sezione.
+        var bookParts: [String] = []
     }
 
     /// La riga del risultato `hit`: contesto, nota, sezione, pagina (se `pageProvider`).
@@ -171,7 +175,8 @@ final class BookSearchSession {
         }
         let headingIndex = corpus.headingIndex(for: hit)
         let isHeadingItself = headingIndex == hit.segmentIndex
-        let section = BookSearchWording.place(of: segments[hit.segmentIndex], section: headingIndex.map { BookSearchWording.sectionTitle(segments[$0].text) })
+        let title = headingIndex.map { BookSearchWording.sectionTitle(segments[$0].text) }
+        let section = BookSearchWording.place(of: segments[hit.segmentIndex], section: title)
         let page = pageProvider?(segments[hit.segmentIndex].id)
         let announcement = result?.settings.announcement ?? .brief
         var label = BookSearchWording.exactRowLabel(snippet: sn.text, inNote: hit.isInNote, noteNumber: noteNumber,
@@ -185,7 +190,8 @@ final class BookSearchSession {
         let location = BookSearchWording.rowLabel(snippet: "", inNote: hit.isInNote, noteNumber: noteNumber,
                                                   section: section, page: page, isHeadingItself: isHeadingItself)
             .trimmingCharacters(in: .whitespaces)
-        return Row(snippet: sn.text, match: sn.match, location: location, accessibilityLabel: label)
+        return Row(snippet: sn.text, match: sn.match, location: location, accessibilityLabel: label,
+                   bookParts: [sn.text, isHeadingItself ? "" : title ?? ""])
     }
 
     /// La riga di un passo (giro «la ricerca», ScaboCore `WordSearch.swift`): un salto per numero o un passo per parole.
@@ -206,7 +212,8 @@ final class BookSearchSession {
         let headingIndex = passage.isJump ? BookSearchCorpus.enclosingSection(of: entry.segmentIndex, segments: segments)
             : corpus.headingIndex(for: entry)
         let isHeadingItself = !passage.isJump && headingIndex == entry.segmentIndex
-        let section = BookSearchWording.place(of: segments[entry.segmentIndex], section: headingIndex.map { BookSearchWording.sectionTitle(segments[$0].text) })
+        let title = headingIndex.map { BookSearchWording.sectionTitle(segments[$0].text) }
+        let section = BookSearchWording.place(of: segments[entry.segmentIndex], section: title)
         let page = pageProvider?(segments[entry.segmentIndex].id)
         // Decisione 36 (28 novembre 2026): con l'annuncio breve, il segnale solo sulla prima riga dei passi per parole.
         let isFirstWordPassage = !passage.isJump && r.passages.first(where: { !$0.isJump })?.segmentIndex == passage.segmentIndex
@@ -223,7 +230,8 @@ final class BookSearchSession {
         case .paragraph: kind = nil
         }
         let location = [kind, place.isEmpty ? nil : place].compactMap { $0 }.joined(separator: " · ")
-        return Row(snippet: sn.text, match: sn.match, location: location, accessibilityLabel: label)
+        return Row(snippet: sn.text, match: sn.match, location: location, accessibilityLabel: label,
+                   bookParts: [sn.text, isHeadingItself ? "" : title ?? ""])
     }
 }
 
@@ -666,7 +674,7 @@ final class BookSearchViewController: UIViewController, UITableViewDataSource, U
                 config.secondaryTextProperties.numberOfLines = 0
                 config.secondaryTextProperties.color = .secondaryLabel
                 cell.contentConfiguration = config
-                cell.accessibilityLabel = row.accessibilityLabel
+                SpokenLanguage.set(row.accessibilityLabel, bookParts: row.bookParts, language: session.bookLanguage, on: cell)
                 // Una riga che VoiceOver dice con parole diverse da quelle a vista («Lo stesso articolo di sopra.», decisione 35): con
                 // Controllo vocale si chiama anche col testo che si vede (WCAG 2.5.3; revisione del 29 novembre, rilievo M5).
                 if !row.snippet.isEmpty, !row.accessibilityLabel.contains(row.snippet) {

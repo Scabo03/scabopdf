@@ -62,9 +62,9 @@ final class TableCellView: UIView, UIAccessibilityContainerDataTableCell {
         backgroundColor = .clear
         isOpaque = false
         isAccessibilityElement = true
-        accessibilityLabel = cell.text.isEmpty ? VisualResourceReading.emptyCell : cell.text
-        // «vuota» è una parola dell'app: si dice in italiano anche in un libro inglese.
-        accessibilityLanguage = cell.text.isEmpty ? DocumentLanguage.interfaceCode : language
+        // «vuota» è una parola dell'app: si dice in italiano anche in un libro inglese, come la riga e la colonna, che le dice VoiceOver.
+        SpokenLanguage.set([cell.text.isEmpty ? SpokenPiece(VisualResourceReading.emptyCell, isBook: false) : SpokenPiece(cell.text, isBook: true)],
+                           bookLanguage: language, on: self)
         accessibilityTraits = .staticText
     }
 

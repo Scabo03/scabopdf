@@ -1570,9 +1570,12 @@ extension RealPdfBenchTests {
                 lastMaxY = cell.frame.maxY
                 spy.played.removeAll()
                 cell.accessibilityElementDidBecomeFocused()
-                // La lingua attesa: quella del libro, o quella di un capoverso intero in un'altra lingua (decisione 55).
+                // La lingua attesa delle parole del libro: la sua, o quella di un capoverso intero in un'altra lingua (decisione 55); l'elemento e le
+                // parole dell'app restano in italiano (decisione 59).
                 let expectedLanguage = text.language(ofElementAt: next)
-                if cell.accessibilityLanguage != expectedLanguage { otherLanguage += 1 }
+                let foreign = Set(spokenRuns(of: cell).map(\.language)).subtracting(["it"])
+                let hasBookWords = cell.segment.map { ReadingSpeech.pieces(for: $0).contains(where: \.isBook) } ?? false
+                if cell.accessibilityLanguage != "it" || foreign != (expectedLanguage != "it" && hasBookWords ? [expectedLanguage] : []) { otherLanguage += 1 }
                 if expectedLanguage != text.contentLanguage { foreignParagraphs += 1 }
                 if cell.accessibilityHint != nil { withHint += 1 }
                 if let attributed = cell.accessibilityAttributedLabel, attributed.string != (cell.accessibilityLabel ?? "") {

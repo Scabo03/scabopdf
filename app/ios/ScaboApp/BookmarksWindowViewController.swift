@@ -29,14 +29,18 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
     private let emptyLabel = UILabel()
 
     private var filtered: [Bookmark] = []
+    /// La lingua del libro: un segnalibro senza nome si chiama con le prime parole del suo elemento (`SpokenLanguage`).
+    private var bookLanguage = DocumentLanguage.defaultCode
 
     static func present(
         from presenter: UIViewController,
         store: LibraryStore,
         documentId: String,
+        bookLanguage: String = DocumentLanguage.defaultCode,
         onJump: @escaping (_ bookmark: Bookmark) -> Void
     ) {
         let vc = BookmarksWindowViewController(store: store, documentId: documentId, onJump: onJump)
+        vc.bookLanguage = bookLanguage
         let nav = UINavigationController(rootViewController: vc)
         nav.modalPresentationStyle = .formSheet
         presenter.present(nav, animated: true)
@@ -144,7 +148,8 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
         config.secondaryText = subtitle(for: bm)
         cell.contentConfiguration = config
         cell.accessibilityTraits = .button
-        cell.accessibilityLabel = accessibleLabel(for: bm)
+        // Il nome l'ha scelto l'utente, e si sente con la voce dell'app; le parole del libro con la loro.
+        SpokenLanguage.set(accessibleLabel(for: bm), bookParts: bm.displayTitle == bm.preview ? [bm.preview] : [], language: bookLanguage, on: cell)
         cell.accessibilityHint = "Doppio tap per andare al segnalibro"
         cell.accessibilityCustomActions = [
             UIAccessibilityCustomAction(name: "Modifica") { [weak self] _ in
@@ -180,7 +185,7 @@ final class BookmarksWindowViewController: UIViewController, UITableViewDataSour
 
     private func editBookmark(_ bm: Bookmark) {
         BookmarkEditorViewController.present(
-            from: self, title: "Modifica segnalibro", preview: bm.preview,
+            from: self, title: "Modifica segnalibro", preview: bm.preview, previewLanguage: bookLanguage,
             tags: store.tags(), initialName: bm.name, initialTagIds: Set(bm.tagIds),
             onCancel: { [weak self] in self?.focusRow(ofBookmarkId: bm.id) }
         ) { [weak self] name, tagIds in

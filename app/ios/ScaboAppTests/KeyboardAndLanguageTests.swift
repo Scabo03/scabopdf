@@ -270,10 +270,11 @@ final class KeyboardAndLanguageTests: XCTestCase {
         segs.insert(ContentSegment(id: "n", role: "NOTE", text: "1 " + Self.englishText, lengthCategory: "LONG", acousticIntro: "Nota lunga."), at: 2)
         view.render(segs)
         view.layoutIfNeeded()
-        XCTAssertEqual((0..<4).map { view.makeConfiguredCellForTesting(at: $0)?.accessibilityLanguage }, ["it", "en", "it", "it"])
+        func voices() throws -> [[String]] { try (0..<4).map { spokenRuns(of: try XCTUnwrap(view.makeConfiguredCellForTesting(at: $0))).map(\.language) } }
+        XCTAssertEqual(try voices(), [["it"], ["en"], ["it"], ["it"]])
         // Un flusso nuovo non eredita le lingue di quello di prima.
         view.render(segments(Self.italianText, times: 12))
-        XCTAssertEqual(view.makeConfiguredCellForTesting(at: 1)?.accessibilityLanguage, "it")
+        XCTAssertEqual(try voices(), [["it"], ["it"], ["it"], ["it"]])
     }
 
     func test_language_uncertainMix_staysItalian() {
@@ -309,9 +310,94 @@ final class KeyboardAndLanguageTests: XCTestCase {
         view.render(segments(Self.englishText, times: 12))
         view.layoutIfNeeded()
         XCTAssertEqual(view.contentLanguage, "en")
-        XCTAssertEqual(view.makeConfiguredCellForTesting(at: 0)?.accessibilityLanguage, "en")
+        XCTAssertEqual(view.makeConfiguredCellForTesting(at: 0).map { spokenRuns(of: $0).map(\.language) }, ["en"])
         view.render(segments(Self.italianText, times: 12))
         view.layoutIfNeeded()
-        XCTAssertEqual(view.makeConfiguredCellForTesting(at: 0)?.accessibilityLanguage, "it")
+        XCTAssertEqual(view.makeConfiguredCellForTesting(at: 0).map { spokenRuns(of: $0).map(\.language) }, ["it"])
     }
+
+    // MARK: - Ogni parola con la sua voce (decisione 59)
+
+    /// Il flusso inglese con ogni specie di parola dell'app: qualifica, introduzione, risorsa visiva, avvisi, valore.
+    private func englishFlow() -> [ContentSegment] {
+        func seg(_ id: String, _ role: String, _ text: String, intro: String = "", length: String = "", resource: VisualResourcePayload? = nil) -> ContentSegment {
+            ContentSegment(id: id, role: role, text: text, lengthCategory: length, acousticIntro: intro, memoryRefresh: "", sourcePage: 1, visualResource: resource)
+        }
+        return [
+            seg("h", "HEADING_2", "The keeper"),
+            seg("r", "BODY", "The keeper shall, inizio testo barrato, not sleep, fine testo barrato, keep the lamp lit."),
+            seg("v", VISUAL_RESOURCE_ROLE, "Tabella: Boats by month", resource: VisualResourcePayload(kind: .table, pageIndex: 2, bbox: [0, 0, 1, 1], containedElements: 0)),
+            seg("b", "EXAMPLE_BOX", "A short story of the harbour.", intro: "Riquadro."),
+        ] + segments(Self.englishText, times: 12)
+    }
+
+    func test_englishBook_theAppWordsAreItalian_theBookWordsEnglish() throws {
+        let view = ContinuousReadingView(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        view.render(englishFlow())
+        view.layoutIfNeeded()
+        func cell(_ i: Int) throws -> SegmentCell { try XCTUnwrap(view.makeConfiguredCellForTesting(at: i)) }
+        XCTAssertEqual(spokenRuns(of: try cell(0)), [.init("it", "Intestazione di livello 2. "), .init("en", "The keeper")])
+        XCTAssertEqual(spokenRuns(of: try cell(1)), [
+            .init("en", "The keeper shall, "), .init("it", "inizio testo barrato, "), .init("en", "not sleep, "), .init("it", "fine testo barrato, "), .init("en", "keep the lamp lit.")])
+        XCTAssertEqual(spokenRuns(of: try cell(2)), [.init("it", "Tabella: "), .init("en", "Boats by month")])
+        XCTAssertEqual(try cell(2).accessibilityValue, "pagina 3 del file originale")
+        XCTAssertEqual(spokenRuns(of: try cell(3)), [.init("it", "Riquadro. "), .init("en", "A short story of the harbour.")])
+        for i in 0..<4 {
+            let c = try cell(i)
+            XCTAssertEqual(c.accessibilityLanguage, "it", "ciò che VoiceOver aggiunge di suo si dice in italiano")
+            XCTAssertEqual(c.accessibilityLabel, ReadingSpeech.intendedAccessibilityLabel(for: try XCTUnwrap(c.segment)), "le parole sono quelle di sempre")
+        }
+    }
+
+    /// In un libro italiano l'etichetta è la stringa semplice di sempre, senza attributi; una cella riusata non tiene quelli di prima.
+    func test_italianBook_keepsThePlainLabel_alsoInAReusedCell() throws {
+        let view = ContinuousReadingView(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        view.render(englishFlow())
+        let cell = try XCTUnwrap(view.makeConfiguredCellForTesting(at: 0))
+        XCTAssertEqual(spokenRuns(of: cell).count, 2)
+        let heading = ContentSegment(id: "h", role: "HEADING_1", text: "Il mulino", lengthCategory: "", acousticIntro: "")
+        SpokenLanguage.set(ReadingSpeech.pieces(for: heading), bookLanguage: "it", on: cell)
+        XCTAssertEqual(cell.accessibilityLabel, "Intestazione di livello 1. Il mulino")
+        XCTAssertEqual(spokenRuns(of: cell), [.init("it", "Intestazione di livello 1. Il mulino")])
+    }
+
+    func test_spokenLanguage_findsTheBookPartsInAComposedSentence() {
+        let label = "the lamp was lit. Nella nota 4, The harbour, pagina 12."
+        XCTAssertEqual(SpokenLanguage.pieces(label, bookParts: ["the lamp was lit", "The harbour"]), [
+            SpokenPiece("the lamp was lit", isBook: true), SpokenPiece(". Nella nota 4, ", isBook: false), SpokenPiece("The harbour", isBook: true),
+            SpokenPiece(", pagina 12.", isBook: false)])
+        XCTAssertEqual(SpokenLanguage.pieces("Lo stesso articolo di sopra.", bookParts: ["the lamp", ""]), [SpokenPiece("Lo stesso articolo di sopra.", isBook: false)])
+        XCTAssertEqual(SpokenLanguage.pieces("The harbour, pagina 2", bookParts: ["the harbour"]).map(\.isBook), [true, false], "in testa a una frase ha la maiuscola")
+    }
+
+    func test_quickConsult_theTitlesSpeakTheBookLanguage_theRestItalian() throws {
+        let nodes = [QuickConsultNode(role: "HEADING_1", depth: 1, title: "The lighthouse", headingId: "h1", firstPage: 0, lastPage: 1, children: [], contentIds: ["c1"])]
+        let view = QuickConsultView(roots: nodes, nodeText: ["c1": "The lamp is lit."], documentTitle: "Prova", expanded: ["h1"])
+        view.bookLanguage = "en"
+        view.frame = CGRect(x: 0, y: 0, width: 393, height: 600)
+        view.layoutIfNeeded()
+        let table = try XCTUnwrap(view.subviews.compactMap { $0 as? UITableView }.first)
+        let title = view.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0)), content = view.tableView(table, cellForRowAt: IndexPath(row: 1, section: 0))
+        XCTAssertEqual(spokenRuns(of: title), [.init("en", "The lighthouse"), .init("it", ", pagine da 1 a 2")])
+        XCTAssertEqual([title.accessibilityValue, title.accessibilityLanguage], ["espanso", "it"])
+        XCTAssertEqual(spokenRuns(of: content), [.init("en", "The lamp is lit.")])
+    }
+}
+
+/// Un pezzo di ciò che VoiceOver riceve da un elemento: la lingua con cui lo dice, e le parole.
+struct SpokenRun: Equatable {
+    var language: String
+    var text: String
+    init(_ language: String, _ text: String) { self.language = language; self.text = text }
+}
+
+/// L'etichetta di un elemento divisa per lingua: quella degli attributi, e dove non c'è quella dell'elemento.
+func spokenRuns(of element: NSObject) -> [SpokenRun] {
+    let label = element.accessibilityAttributedLabel ?? NSAttributedString(string: element.accessibilityLabel ?? "")
+    var out: [SpokenRun] = []
+    label.enumerateAttribute(.accessibilitySpeechLanguage, in: NSRange(location: 0, length: label.length)) { value, range, _ in
+        let language = value as? String ?? element.accessibilityLanguage ?? "nessuna", text = (label.string as NSString).substring(with: range)
+        if out.last?.language == language { out[out.count - 1].text += text } else { out.append(SpokenRun(language, text)) }
+    }
+    return out
 }

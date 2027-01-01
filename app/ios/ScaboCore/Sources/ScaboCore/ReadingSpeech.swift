@@ -244,15 +244,10 @@ public enum ReadingSpeech {
     /// L'etichetta accessibile INTESA per un segmento — l'unica fonte del parlato (byte-identica con o senza
     /// sottolineature, rete A). Una nota vera col segnale acustico perde solo l'intro verbale (§ 10.4): di default l'intro
     /// la porta l'earcon; con l'opzione «note annunciate a voce» (`restoreNoteIntro`) l'intro «Nota.»/«Nota lunga.» resta
-    /// nell'etichetta, così un display braille o chi non sente la riceve come testo.
+    /// nell'etichetta, così un display braille o chi non sente la riceve come testo. È l'unione dei pezzi di `pieces` (SpokenPieces.swift), che dicono
+    /// quali parole sono dell'app e quali del libro.
     public static func intendedAccessibilityLabel(for segment: ContentSegment, restoreNoteIntro: Bool = false) -> String {
-        let base = (noteSignal(for: segment) == nil || restoreNoteIntro)
-            ? spokenText(for: segment)
-            : spoken(intro: "", segment: segment)
-        // La qualifica di intestazione NEL PARLATO: le celle non portano il tratto di intestazione (vedi
-        // `ReadingElementRole`), quindi l'orecchio in lettura lineare riceve «è un titolo, di livello N» da qui.
-        let qualifier = headingQualifier(for: segment.role)
-        return qualifier.isEmpty ? base : "\(qualifier) \(base)"
+        pieces(for: segment, restoreNoteIntro: restoreNoteIntro).map(\.text).joined()
     }
 
     /// Qualifica parlata anteposta a un titolo, per LIVELLO reale (dal ruolo prodotto dalla classificazione).

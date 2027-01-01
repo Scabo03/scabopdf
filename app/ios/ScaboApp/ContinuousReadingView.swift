@@ -231,10 +231,9 @@ final class SegmentCell: UICollectionViewCell {
 
         // La cella È l'elemento accessibile foglia: le sotto-viste (testo, marcatore) non sono esposte.
         isAccessibilityElement = true
-        // Lingua del contenuto (WCAG 3.1.1): quella del documento (`DocumentLanguage`, l'italiano salvo un libro
-        // chiaramente in un'altra lingua), riapplicata a ogni configurazione; VoiceOver e il display braille rendono il
-        // testo nella sua lingua anche su un apparecchio configurato in un'altra.
-        accessibilityLanguage = DocumentLanguage.defaultCode
+        // La lingua dell'elemento è quella dell'app; quella del contenuto (WCAG 3.1.1) sta sulle parole del libro, e si mette a ogni
+        // configurazione (`SpokenLanguage`, decisione 59).
+        accessibilityLanguage = DocumentLanguage.interfaceCode
     }
 
     @available(*, unavailable)
@@ -295,12 +294,12 @@ final class SegmentCell: UICollectionViewCell {
         // ripristinata, mai-solo-suono), il ruolo (testo statico: niente tratto di intestazione sulle celle-titolo, la
         // navigazione per titoli passa ai rotori su misura e la qualifica è nel parlato) e il valore (la pagina della risorsa
         // visiva, o i risultati della ricerca). Qui si traduce soltanto nel vocabolario di UIKit.
-        accessibilityLabel = ReadingSpeech.intendedAccessibilityLabel(
-            for: segment, restoreNoteIntro: style?.noteSpokenLabels ?? false)
+        // Le parole del libro nella lingua del documento (WCAG 3.1.1), o in quella di un capoverso intero in un'altra lingua (3.1.2, decisione 55); le
+        // parole dell'app, il valore e le azioni sempre in italiano (decisione 59).
+        SpokenLanguage.set(ReadingSpeech.pieces(for: segment, restoreNoteIntro: style?.noteSpokenLabels ?? false),
+                           bookLanguage: host.language(ofElementAt: index), on: self)
         accessibilityTraits = ContinuousReadingView.traits(for: ReadingSpeech.role(for: segment))
         accessibilityValue = host.elementValue(forIndex: index)
-        // La lingua del documento (WCAG 3.1.1), o quella di un capoverso intero in un'altra lingua (3.1.2, decisione 55): la voce cambia lì.
-        accessibilityLanguage = host.language(ofElementAt: index)
 
         // Stacco di pagina originale (Opzione A): visivo, muto per VoiceOver. Scala con la leva.
         pageMarker.isHidden = !pageStart
@@ -385,12 +384,12 @@ final class ContinuousReadingView: UIView {
     /// scorrendo e materializzando la sola cella bersaglio (meccanismo validato in Fase 0).
     var headingIndex: [ReadingHeadingEntry] { speech.headingIndex }
     /// La lingua del contenuto (WCAG 3.1.1, `DocumentLanguage`): l'italiano, salvo un documento chiaramente in un'altra
-    /// lingua. Ogni cella la dichiara a VoiceOver e al display braille.
+    /// lingua. Ogni cella la dichiara sulle parole del libro (`SpokenLanguage`).
     private(set) var contentLanguage = DocumentLanguage.defaultCode
     /// La lingua dei capoversi già guardati, per indice: si decide quando la cella serve, e si ricorda finché il flusso è questo.
     private var paragraphLanguages: [Int: String] = [:]
 
-    /// La lingua da dichiarare sull'elemento di indice dato (decisione 55): quella del documento, o quella di un capoverso intero in un'altra
+    /// La lingua delle parole del libro nell'elemento di indice dato (decisione 55): quella del documento, o quella di un capoverso intero in un'altra
     /// lingua. Mai per le note, i titoli e gli annunci.
     func language(ofElementAt index: Int) -> String {
         guard index >= 0, index < segments.count else { return contentLanguage }

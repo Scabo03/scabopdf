@@ -26,7 +26,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = window
         // La lingua dell'interfaccia (WCAG 3.1.1; giro «accessibilità e completamento», 2026-10-18): l'app è in italiano e
         // lo dichiara, così VoiceOver e il display braille la rendono in italiano anche su un apparecchio in un'altra
-        // lingua. La lingua del contenuto la dichiara la lettura (`DocumentLanguage`).
+        // lingua. La lingua del contenuto la dichiara la lettura, sulle sole parole del libro (`DocumentLanguage`, `SpokenLanguage`).
         UIApplication.shared.accessibilityLanguage = DocumentLanguage.interfaceCode
         window.accessibilityLanguage = DocumentLanguage.interfaceCode
         let prefs = LibraryService.shared.prefs
@@ -50,6 +50,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             || CommandLine.arguments.contains("-uiTestSeedKeyboardBooks")
             || CommandLine.arguments.contains("-uiTestSeedLongParagraphs")
             || CommandLine.arguments.contains("-uiTestSeedPagedBook")
+            || CommandLine.arguments.contains("-uiTestSeedEnglishBook")
             || UITestSeeding.macReadingSeeds.contains(where: CommandLine.arguments.contains) {
             setStoredFirstOpenCompleted(prefs, true)
             resetAppearanceAxes(prefs)                  // decorazioni, pulsanti e luminosità di partenza

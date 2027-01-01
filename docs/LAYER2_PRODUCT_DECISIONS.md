@@ -2318,6 +2318,15 @@ numerava dalla 31; la 31 (del 26 novembre, registrata il 28) e la 32 c'erano gi�
     accompagna i tratti barrati, anche con più autori, nelle note e in sfumature vicine; i collegamenti blu non contano. Sugli 83 documenti si accende solo in v56:
     555 tratti, ognuno col suo inizio e la sua fine. Le righe nuove non passano più per titoli perché sono colorate (274 titoli finti in meno); restano titoli
     quelli degli articoli e delle parti. Come per il barrato, gli avvisi non entrano nell'impronta dei segnalibri.]*
+59. **Ogni parola con la sua voce.** *1 gennaio 2027*, dal brief del giro «la voce nei documenti inglesi e le note personali». La decisione del maintainer: **le
+    parole dell'app si sentono sempre con la voce italiana, il testo del libro con la voce della sua lingua, anche dentro lo stesso elemento.** Vale su iPhone e
+    iPad; le parole non cambiano, cambia solo la voce.
+    *[Attuata il 1° gennaio 2027 (ScaboCore `SpokenPieces.swift`, app `SpokenLanguage.swift`). La causa: la lingua del libro era dichiarata sull'elemento intero, e
+    VoiceOver dice in quella lingua anche le parole che aggiunge lui. Ora l'elemento è sempre italiano e la lingua del libro sta solo sulle sue parole. Vale per la
+    lettura (qualifica dei titoli, introduzioni, tipo della risorsa, avvisi del testo barrato e aggiunto, valori, azioni), per la finestra delle tabelle, riga e
+    colonna comprese, e per i posti in cui era il testo del libro a sentirsi con la voce dell'app: la Consultazione Rapida, i risultati della ricerca nel libro, i
+    segnalibri senza nome, la scelta delle parole da sottolineare. In un libro italiano l'etichetta resta la stringa semplice di prima. Restano fuori, perché l'app
+    non conserva la lingua di un libro chiuso, la ricerca nella libreria e i segnalibri per tag.]*
 
 *Esito del giro (29 novembre 2026, build 69 dell'iPad e 6 del Mac, da main `27fcecb`; misure in `docs/BANCO_EMBEDDING.md` § 14 e
 `docs/BANCO_OCR.md` § 49).* **Decisione 34**: nella ricerca nella libreria il predefinito è «prima la frase esatta»; una scelta già salvata resta

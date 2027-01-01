@@ -25,6 +25,8 @@ final class BookmarkEditorViewController: UIViewController {
     private let initialName: String?
     private let initialTagIds: Set<String>
     private let previewText: String
+    /// La lingua del libro, per le prime parole dell'elemento (`SpokenLanguage`).
+    private var previewLanguage = DocumentLanguage.defaultCode
     private let onConfirm: (_ name: String?, _ tagIds: [String]) -> Void
     /// La finestra chiusa senza salvare (Annulla, Esc, o trascinata giù): il chiamante riporta il cursore. Una volta sola.
     private var onCancel: (() -> Void)?
@@ -39,6 +41,7 @@ final class BookmarkEditorViewController: UIViewController {
         from presenter: UIViewController,
         title screenTitle: String,
         preview: String,
+        previewLanguage: String = DocumentLanguage.defaultCode,
         tags: [Tag],
         initialName: String?,
         initialTagIds: Set<String>,
@@ -48,6 +51,7 @@ final class BookmarkEditorViewController: UIViewController {
         let editor = BookmarkEditorViewController(
             title: screenTitle, preview: preview, tags: tags,
             initialName: initialName, initialTagIds: initialTagIds, onConfirm: onConfirm)
+        editor.previewLanguage = previewLanguage
         editor.onCancel = onCancel
         let nav = UINavigationController(rootViewController: editor)
         nav.modalPresentationStyle = .formSheet
@@ -100,7 +104,7 @@ final class BookmarkEditorViewController: UIViewController {
         previewLabel.textColor = .scaboTextSecondary
         previewLabel.numberOfLines = 3
         previewLabel.text = previewText
-        previewLabel.accessibilityLabel = "Elemento: " + previewText
+        SpokenLanguage.set([SpokenPiece("Elemento: ", isBook: false), SpokenPiece(previewText, isBook: true)], bookLanguage: previewLanguage, on: previewLabel)
 
         // Campo nome libero.
         let nameHeader = sectionLabel("Nome del segnalibro (facoltativo)")

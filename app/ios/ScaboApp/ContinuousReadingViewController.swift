@@ -733,6 +733,7 @@ final class ContinuousReadingViewController: UIViewController {
         let tree = QuickConsultView(roots: roots, nodeText: quickNodeText,
                                     documentTitle: documentTitle, expanded: quickExpandedState,
                                     visual: buildQuickVisualItems())
+        tree.bookLanguage = readingView.contentLanguage
         tree.onExtractVisual = { [weak self, weak tree] item, rect in
             guard let self, let tree else { return }
             self.extractVisualResource(item.payload, sourceView: tree, sourceRect: rect)
@@ -1199,7 +1200,7 @@ final class ContinuousReadingViewController: UIViewController {
     /// scelta di una voce si chiude e si salta al punto.
     private func openBookmarksWindow() {
         BookmarksWindowViewController.present(
-            from: self, store: libraryStore, documentId: documentId
+            from: self, store: libraryStore, documentId: documentId, bookLanguage: readingView.contentLanguage
         ) { [weak self] bookmark in
             self?.jumpToBookmark(bookmark)
         }
@@ -1331,6 +1332,7 @@ final class ContinuousReadingViewController: UIViewController {
         let readingIndex = readingView.elementToReturnTo
         // In Consultazione Rapida: la riga dell'albero che ha il fuoco, per riportarlo lì dopo «Annulla».
         let quickRow = currentLayout == .quick ? quickConsultView?.focusedRowForRestore : nil
+        searchSession.bookLanguage = readingView.contentLanguage
         searchWindow = BookSearchViewController.present(
             from: self, session: searchSession, pageProvider: showOriginalPages ? sourcePage : nil,
             onChoose: { [weak self] hit in self?.jumpToSearchHit(hit) },
@@ -1595,7 +1597,7 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
         let preview = Self.previewText(segmentText)
         let page = sourcePage?(segmentId)
         BookmarkEditorViewController.present(
-            from: self, title: "Nuovo segnalibro", preview: preview,
+            from: self, title: "Nuovo segnalibro", preview: preview, previewLanguage: readingView.language(ofElementAt: orderIndex),
             tags: libraryStore.tags(), initialName: nil, initialTagIds: [],
             onCancel: { [weak self] in self?.returnFocus(toSegmentId: segmentId, hint: orderIndex) }
         ) { [weak self] name, tagIds in
@@ -1610,7 +1612,7 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
 
     func editBookmark(_ bookmark: Bookmark) {
         BookmarkEditorViewController.present(
-            from: self, title: "Modifica segnalibro", preview: bookmark.preview,
+            from: self, title: "Modifica segnalibro", preview: bookmark.preview, previewLanguage: readingView.contentLanguage,
             tags: libraryStore.tags(), initialName: bookmark.name, initialTagIds: Set(bookmark.tagIds),
             onCancel: { [weak self] in
                 self?.returnFocus(toSegmentId: bookmark.anchorSegmentId, hint: bookmark.orderIndexHint)
@@ -1768,6 +1770,7 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
         guard startIndex >= 0, startIndex < segments.count else { return }
         UnderlineSelectionViewController.present(
             from: self, segments: segments, startIndex: startIndex,
+            language: { [weak self] in self?.readingView.language(ofElementAt: $0) ?? DocumentLanguage.defaultCode },
             blockedIntervals: blockedIntervalsProvider(excluding: nil)
         ) { [weak self] spans, preview in
             guard let self else { return false }
@@ -1788,6 +1791,7 @@ extension ContinuousReadingViewController: ReadingElementCoordinator {
                 ?? self.readingView.indexOfSegment(anchorId: chosen.spans.first?.segmentId ?? "", hint: 0)
             UnderlineSelectionViewController.present(
                 from: self, segments: segments, startIndex: startIndex,
+                language: { [weak self] in self?.readingView.language(ofElementAt: $0) ?? DocumentLanguage.defaultCode },
                 blockedIntervals: self.blockedIntervalsProvider(excluding: chosen.id)
             ) { spans, preview in
                 let ok = self.libraryStore.replaceUnderline(

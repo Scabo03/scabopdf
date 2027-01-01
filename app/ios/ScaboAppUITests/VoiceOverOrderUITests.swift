@@ -56,7 +56,8 @@ final class VoiceOverOrderUITests: XCTestCase {
 
     /// La lingua dell'interfaccia (WCAG 3.1.1): VoiceOver dice i tratti («Pulsante», «Intestazione») nella lingua
     /// dell'elemento, quindi la lingua dichiarata si sente. Significativo su un simulatore in un'altra lingua
-    /// (laboratorio: un iPad in inglese); su uno in italiano passa comunque. «Workspaces» resta inglese, dichiarato.
+    /// (laboratorio: un iPad in inglese); su uno in italiano passa comunque. Anche «Workspaces»: fino alla build 82 era dichiarato inglese, e si sentiva
+    /// «Heading» (decisione 59).
     func testInterfaceIsSpokenInItalian_alsoOnADeviceInAnotherLanguage() throws {
         guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
         let app = XCUIApplication()
@@ -68,9 +69,37 @@ final class VoiceOverOrderUITests: XCTestCase {
         XCTAssertTrue(spoken.contains { $0.hasPrefix("ScaboPDF") && $0.contains("Intestazione") }, "titolo in italiano — \(all)")
         XCTAssertTrue(spoken.contains { $0.hasPrefix("Tag") && $0.contains("Pulsante") }, "comandi in italiano — \(all)")
         XCTAssertTrue(spoken.contains { $0.hasPrefix("Recenti") && $0.contains("Intestazione") }, "contenuto in italiano — \(all)")
-        XCTAssertTrue(spoken.contains { $0.hasPrefix("Workspaces") && $0.contains("Heading") }, "«Workspaces» in inglese — \(all)")
-        for u in spoken where !u.hasPrefix("Workspaces") {
-            XCTAssertFalse(u.contains(" Button") || u.contains(" Heading"), "nessun tratto in inglese fuori da «Workspaces»: «\(u)»")
+        XCTAssertTrue(spoken.contains { $0.hasPrefix("Workspaces") && $0.contains("Intestazione") }, "«Workspaces», intestazione — \(all)")
+        for u in spoken {
+            XCTAssertFalse(u.contains(" Button") || u.contains(" Heading"), "nessun tratto in inglese: «\(u)»")
+        }
+    }
+
+    /// In un libro inglese le parole che VoiceOver aggiunge di suo restano in italiano, e nessuna si sente due volte (decisione 59): con l'elemento
+    /// dichiarato inglese diceva «Actions available».
+    func testEnglishBook_theWordsOfVoiceOverStayItalian() throws {
+        guard #available(iOS 27.0, *) else { throw XCTSkip("il servizio VoiceOver dei test c'è da iOS 27") }
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTestSeedEnglishBook"]
+        app.launch()
+        XCTAssertTrue(app.waitForScreen("ScaboPDF", timeout: 30), "la Home compare")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Libro inglese di prova")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "The old mill")).firstMatch.waitForExistence(timeout: 20), "la lettura si apre")
+        let vo = XCUIDevice.shared.voiceOverService
+        if !vo.isEnabled { try vo.enable() }
+        defer { try? vo.disable() }
+        sleep(3)
+        var spoken: [String] = []
+        for _ in 0..<12 {
+            if let u = (try? vo.moveForward())?.utterance { spoken.append(u); print("VOCE|inglese|\(u)") }
+            sleep(1)
+        }
+        let all = spoken.joined(separator: " | ")
+        XCTAssertTrue(spoken.contains { $0.contains("Intestazione di livello 2") && $0.contains("The wheel") && $0.contains("Azioni disponibili") }, "il titolo — \(all)")
+        XCTAssertTrue(spoken.contains { $0.contains("Tabella: ") && $0.contains("Flour") && $0.contains("pagina 1 del file") }, "la tabella — \(all)")
+        for u in spoken {
+            XCTAssertFalse(u.contains("Actions available") || u.contains("Heading") || u.contains("Button"), "una parola di VoiceOver in inglese: «\(u)»")
+            XCTAssertLessThanOrEqual(u.components(separatedBy: "Intestazione").count, 2, "detta due volte: «\(u)»")
         }
     }
 

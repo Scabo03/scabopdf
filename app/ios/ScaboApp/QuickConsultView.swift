@@ -33,7 +33,9 @@ struct QuickVisualItem {
     /// «Tabella» o «Figura», con la didascalia se c'è (il testo dell'elemento nel flusso).
     let label: String
     /// Ciò che VoiceOver ne dice nel flusso (con l'introduzione, nelle letture di prima della cura 80).
-    let spoken: String
+    var spoken: String { pieces.map(\.text).joined() }
+    /// Le stesse parole, divise fra quelle dell'app e quelle del libro.
+    let pieces: [SpokenPiece]
     let payload: VisualResourcePayload
 }
 
@@ -73,7 +75,7 @@ struct QuickVisualPlacement {
                 continue
             }
             guard let unit else { out.outside += 1; continue }
-            let item = QuickVisualItem(label: seg.text, spoken: ReadingSpeech.spokenText(for: seg), payload: payload)
+            let item = QuickVisualItem(label: seg.text, pieces: ReadingSpeech.pieces(for: seg), payload: payload)
             let next = segments[(i + 1)...].first { $0.visualResource == nil }.map { baseId($0.id) }
             if let next, owner[next] == unit, isLeaf[unit] == true {
                 out.before[next, default: []].append(item)
@@ -124,6 +126,8 @@ final class QuickConsultView: UIView {
     var onReadVisual: ((QuickVisualItem, _ restore: @escaping () -> Void) -> Void)?
     /// Dove mostrare le risorse visive (prima di un contenuto, o nell'unità).
     private let visual: QuickVisualPlacement
+    /// La lingua del libro: i titoli e il contenuto si sentono con la sua voce, il resto della riga con quella dell'app (`SpokenLanguage`).
+    var bookLanguage = DocumentLanguage.defaultCode { didSet { if bookLanguage != oldValue { tableView.reloadData() } } }
 
     private static let cellId = "qc.cell"
 
@@ -350,7 +354,7 @@ extension QuickConsultView: UITableViewDataSource, UITableViewDelegate {
             config.text = node.title
             config.textProperties.font = headingFont(forDepth: row.depth)
             cell.contentConfiguration = config
-            cell.accessibilityLabel = headingLabel(node)
+            SpokenLanguage.set(headingLabel(node), bookParts: [node.title], language: bookLanguage, on: cell)
             cell.accessibilityTraits = .button
             if isExpandable {
                 let isOpen = expanded.contains(node.headingId)
@@ -373,7 +377,7 @@ extension QuickConsultView: UITableViewDataSource, UITableViewDelegate {
             config.textProperties.font = UIFont.preferredFont(forTextStyle: .body)
             config.textProperties.color = .secondaryLabel
             cell.contentConfiguration = config
-            cell.accessibilityLabel = text
+            SpokenLanguage.set(ReadingSpeech.bookPieces(text), bookLanguage: bookLanguage, on: cell)
             cell.accessibilityTraits = .staticText
             cell.accessibilityValue = nil
             cell.accessibilityHint = nil
@@ -384,7 +388,7 @@ extension QuickConsultView: UITableViewDataSource, UITableViewDelegate {
             config.image = UIImage(systemName: item.payload.kind == .table ? "tablecells" : "photo")
             config.textProperties.font = UIFont.preferredFont(forTextStyle: .body)
             cell.contentConfiguration = config
-            cell.accessibilityLabel = item.spoken
+            SpokenLanguage.set(item.pieces, bookLanguage: bookLanguage, on: cell)
             cell.accessibilityTraits = .staticText
             cell.accessibilityValue = VisualResourceReading.page(of: item.payload)
             cell.accessibilityHint = nil

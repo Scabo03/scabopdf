@@ -31,6 +31,8 @@
 //  Chi legge scorrendo col dito (giro «verifiche e rifiniture», 22 dicembre 2026): `-uiTestSeedPagedBook` crea un libro già elaborato di
 //  120 pagine; ogni paragrafo comincia dicendo la sua pagina, così si vede se il numero in alto e il punto di lettura seguono lo
 //  scorrimento, la chiusura e la rotazione dello schermo. Testo inventato e meccanico.
+//  Le due voci (giro «la voce nei documenti inglesi e le note personali», 1 gennaio 2027): `-uiTestSeedEnglishBook` crea un libro in inglese già
+//  elaborato, con due titoli, una tabella e una nota: le parole dell'app in mezzo a quelle del libro. Testo inventato.
 //
 
 #if DEBUG
@@ -78,6 +80,7 @@ enum UITestSeeding {
         if args.contains("-uiTestSeedKeyboardBooks") { seedKeyboardBooks(); return }
         if args.contains("-uiTestSeedLongParagraphs") { seedLongParagraphs(); return }
         if args.contains("-uiTestSeedPagedBook") { seedPagedBook(); return }
+        if args.contains("-uiTestSeedEnglishBook") { seedEnglishBook(); return }
         guard args.contains("-uiTestSeedReprocess") else { return }
         let service = LibraryService.shared
         // Libreria pulita per un test deterministico.
@@ -241,6 +244,37 @@ enum UITestSeeding {
         service.writeCache(PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count),
                            pageMap: Dictionary(uniqueKeysWithValues: segments.map { ($0.id, $0.sourcePage ?? 1) }),
                            doctrineContent: nil, quickConsultTree: nil, contentTarget: DEFAULT_GRANULARITY_TARGET, forDocumentId: doc.id)
+        service.store.recordProcessed(id: doc.id, systemVersion: SystemGeneration.current, appBuild: SystemGeneration.appBuild)
+        service.store.recordOpened(id: doc.id)
+    }
+
+    /// Il libro inglese (vedi l'intestazione del file): abbastanza testo perché la sua lingua sia certa, e all'inizio gli elementi da sentire, brevi perché il
+    /// servizio delle prove dà solo le prime parole di ciò che VoiceOver dice.
+    private static func seedEnglishBook() {
+        let service = LibraryService.shared
+        for d in service.store.allDocuments() {
+            service.store.deleteDocumentFromArchive(id: d.id)
+            service.deleteFiles(forDocumentId: d.id)
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("libro-di-prova.pdf")
+        try? syntheticPdf().write(to: url)
+        let doc = service.store.addDocument(title: "Libro inglese di prova", sourceFileName: "libro-di-prova.pdf", sourcePageCount: 1)
+        try? service.storePDF(from: url, forDocumentId: doc.id)
+        func seg(_ id: String, _ role: String, _ text: String, intro: String = "", length: String = "", resource: VisualResourcePayload? = nil) -> ContentSegment {
+            ContentSegment(id: id, role: role, text: text, lengthCategory: length, acousticIntro: intro, memoryRefresh: "", sourcePage: 1, visualResource: resource)
+        }
+        let table = VisualResourcePayload(kind: .table, pageIndex: 0, bbox: [60, 200, 360, 320], containedElements: 0,
+                                          content: VisualResourceContent(rows: [["Season", "Sacks"], ["Spring", "40"], ["Summer", "55"]]))
+        let segments = [
+            seg("node_0", "HEADING_1", "The old mill"), seg("node_1", "HEADING_2", "The wheel"),
+            seg("vr_p0_0", VISUAL_RESOURCE_ROLE, "Tabella: Flour", resource: table),
+            seg("node_2", "NOTE", "1 See the diary of the miller.", intro: "Nota.", length: "SHORT"),
+        ] + (1...12).map { k in
+            seg("node_b\(k)", "BODY", "On day \(k) the miller opened the gates before sunrise, walked along the river with his dog and wrote the weight of every sack in a "
+                + "large book. The children of the village came to watch the wheel, and in the evening the carts went back to the farms on the hill.")
+        }
+        service.writeCache(PaginatedContent(pages: [ContentPage(pageNumber: 1, segments: segments)], totalSegments: segments.count),
+                           pageMap: [:], doctrineContent: nil, quickConsultTree: nil, contentTarget: DEFAULT_GRANULARITY_TARGET, forDocumentId: doc.id)
         service.store.recordProcessed(id: doc.id, systemVersion: SystemGeneration.current, appBuild: SystemGeneration.appBuild)
         service.store.recordOpened(id: doc.id)
     }

@@ -34,6 +34,8 @@ final class UnderlineSelectionViewController: UIViewController {
     private let startIndex: Int
     private let blockedIntervals: (String) -> [ClosedRange<Int>]
     private let onCommit: CommitHandler
+    /// La lingua di ogni blocco, che la dice la lettura.
+    private let language: (Int) -> String
 
     private enum Phase { case selectingStart, selectingEnd }
     private var phase: Phase = .selectingStart
@@ -52,11 +54,12 @@ final class UnderlineSelectionViewController: UIViewController {
         from presenter: UIViewController,
         segments: [ContentSegment],
         startIndex: Int,
+        language: @escaping (Int) -> String = { _ in DocumentLanguage.defaultCode },
         blockedIntervals: @escaping (String) -> [ClosedRange<Int>],
         onCommit: @escaping CommitHandler
     ) {
         let vc = UnderlineSelectionViewController(
-            segments: segments, startIndex: startIndex,
+            segments: segments, startIndex: startIndex, language: language,
             blockedIntervals: blockedIntervals, onCommit: onCommit)
         let nav = UINavigationController(rootViewController: vc)
         nav.modalPresentationStyle = .formSheet
@@ -64,10 +67,11 @@ final class UnderlineSelectionViewController: UIViewController {
     }
 
     private init(
-        segments: [ContentSegment], startIndex: Int,
+        segments: [ContentSegment], startIndex: Int, language: @escaping (Int) -> String,
         blockedIntervals: @escaping (String) -> [ClosedRange<Int>], onCommit: @escaping CommitHandler
     ) {
         self.segments = segments
+        self.language = language
         self.startIndex = startIndex
         self.currentBlock = startIndex
         self.blockedIntervals = blockedIntervals
@@ -154,7 +158,9 @@ final class UnderlineSelectionViewController: UIViewController {
     private func reloadBlock() {
         guard currentBlock >= 0, currentBlock < segments.count else { return }
         let segment = segments[currentBlock]
-        anchorLabel.text = WordTokenizer.preview(segment.text, limit: 10)
+        let preview = WordTokenizer.preview(segment.text, limit: 10)
+        anchorLabel.text = preview
+        SpokenLanguage.set(book: preview, language: language(currentBlock), on: anchorLabel)
         instructionLabel.text = phase == .selectingStart
             ? "Tocca la parola da cui iniziare la sottolineatura."
             : "Tocca la parola di fine, o premi Conferma per sottolineare una sola parola. Usa le frecce per estendere ad altri blocchi."
@@ -170,7 +176,7 @@ final class UnderlineSelectionViewController: UIViewController {
         chips.configure(
             words: words, blocked: blocked,
             startWord: selectedStart.flatMap { $0.block == currentBlock ? $0.word : nil },
-            endWord: selectedEnd.flatMap { $0.block == currentBlock ? $0.word : nil })
+            endWord: selectedEnd.flatMap { $0.block == currentBlock ? $0.word : nil }, language: language(currentBlock))
     }
 
     private func tapWord(_ index: Int) {
@@ -266,7 +272,8 @@ final class WordChipsView: UIView {
     private var laidOutHeight: CGFloat = 0
     private enum Metric { static let hGap: CGFloat = 6; static let vGap: CGFloat = 6 }
 
-    func configure(words: [String], blocked: Set<Int>, startWord: Int?, endWord: Int?) {
+    /// `language`: quella del blocco, con cui si sentono le sue parole (`SpokenLanguage`).
+    func configure(words: [String], blocked: Set<Int>, startWord: Int?, endWord: Int?, language: String = DocumentLanguage.defaultCode) {
         buttons.forEach { $0.removeFromSuperview() }
         buttons = words.enumerated().map { index, word in
             // Margini, titolo, carattere e colore del titolo nella configurazione (al posto di `contentEdgeInsets`, superato da
@@ -279,7 +286,9 @@ final class WordChipsView: UIView {
             let isSelected = index == startWord || index == endWord
             if isBlocked {
                 button.isEnabled = false
-                button.accessibilityLabel = "\(word), già sottolineata"
+                SpokenLanguage.set("\(word), già sottolineata", bookParts: [word], language: language, on: button)
+            } else if language != DocumentLanguage.interfaceCode {
+                SpokenLanguage.set(book: word, language: language, on: button)
             }
             // Piena la parola scelta, col bordo le altre, spenta quella già sottolineata. Per VoiceOver niente cambia: la parola scelta
             // non ha mai avuto il tratto «selezionato», e la scelta arriva al disegno da `chosen`.

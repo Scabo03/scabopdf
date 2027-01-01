@@ -26,7 +26,7 @@ final class VisualResourceReaderViewController: UIViewController, UITableViewDat
     /// Il testo dell'elemento nella lettura: il tipo e la didascalia.
     private let heading: String
     private let rows: [String]
-    /// La lingua del libro (WCAG 3.1.1), la stessa del testo della lettura.
+    /// La lingua del libro (WCAG 3.1.1), la stessa del testo della lettura: vale per le sue parole, non per quelle dell'app (`SpokenLanguage`).
     private let language: String
     /// Alla chiusura: il cursore torna sull'elemento della lettura.
     private let onClose: () -> Void
@@ -190,29 +190,30 @@ final class VisualResourceReaderViewController: UIViewController, UITableViewDat
 
     private func fillCells(_ g: TableGrid) {
         cellsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        func add(_ text: String, _ style: UIFont.TextStyle, language: String, identifier: String? = nil, color: UIColor = .scaboText) -> UILabel {
+        func add(_ pieces: [SpokenPiece], _ style: UIFont.TextStyle, identifier: String? = nil, color: UIColor = .scaboText) -> UILabel {
             let l = UILabel()
-            l.text = text
+            l.text = pieces.map(\.text).joined()
             l.numberOfLines = 0
             l.font = .preferredFont(forTextStyle: style)
             l.adjustsFontForContentSizeCategory = true
             l.textColor = color
-            l.accessibilityLanguage = language
+            SpokenLanguage.set(pieces, bookLanguage: language, on: l)
             l.accessibilityIdentifier = identifier
             cellsStack.addArrangedSubview(l)
             return l
         }
-        let head = add(heading, .headline, language: language, identifier: "risorsa.testata")
+        func app(_ text: String) -> [SpokenPiece] { [SpokenPiece(text, isBook: false)] }
+        func book(_ text: String) -> [SpokenPiece] { [SpokenPiece(text, isBook: true)] }
+        let head = add(ReadingSpeech.resourcePieces(heading), .headline, identifier: "risorsa.testata")
         head.accessibilityTraits = .header
         head.accessibilityValue = VisualResourceReading.page(of: payload)
-        _ = add(VisualResourceReading.cellsSummary(g), .subheadline, language: DocumentLanguage.interfaceCode, color: .scaboTextSecondary)
-        _ = add(VisualResourceReading.cellsReliability(g), .subheadline, language: DocumentLanguage.interfaceCode, identifier: "risorsa.affidabilita",
-                color: .scaboTextSecondary)
-        for t in g.above { _ = add(t, .body, language: language) }
+        _ = add(app(VisualResourceReading.cellsSummary(g)), .subheadline, color: .scaboTextSecondary)
+        _ = add(app(VisualResourceReading.cellsReliability(g)), .subheadline, identifier: "risorsa.affidabilita", color: .scaboTextSecondary)
+        for t in g.above { _ = add(book(t), .body) }
         let table = TableGridView(grid: g, language: language, name: VisualResourceReading.title(for: payload))
         table.accessibilityIdentifier = "risorsa.celle"
         cellsStack.addArrangedSubview(table)
-        for t in g.below { _ = add(t, .body, language: language) }
+        for t in g.below { _ = add(book(t), .body) }
     }
 
     // MARK: - Righe: la testata (tipo, didascalia, pagina), un avviso se serve, poi le righe stampate
@@ -230,22 +231,22 @@ final class VisualResourceReaderViewController: UIViewController, UITableViewDat
         var config = cell.defaultContentConfiguration()
         config.textProperties.numberOfLines = 0
         config.secondaryTextProperties.numberOfLines = 0
-        cell.accessibilityLanguage = language
         cell.accessibilityValue = nil
         cell.accessibilityTraits = .staticText
+        let pieces: [SpokenPiece]
         switch (indexPath.section, indexPath.row) {
         case (0, 0):
-            config.text = heading
+            pieces = ReadingSpeech.resourcePieces(heading)
             config.secondaryText = VisualResourceReading.page(of: payload)
             cell.accessibilityValue = VisualResourceReading.page(of: payload)
             cell.accessibilityTraits = .header
         case (0, _):
-            config.text = notice
-            cell.accessibilityLanguage = DocumentLanguage.interfaceCode
+            pieces = [SpokenPiece(notice ?? "", isBook: false)]
         default:
-            config.text = rows[indexPath.row]
+            pieces = [SpokenPiece(rows[indexPath.row], isBook: true)]
         }
-        cell.accessibilityLabel = config.text
+        config.text = pieces.map(\.text).joined()
+        SpokenLanguage.set(pieces, bookLanguage: language, on: cell)
         cell.isAccessibilityElement = true
         cell.contentConfiguration = config
         cell.selectionStyle = .none
