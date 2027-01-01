@@ -20,8 +20,9 @@ import UIKit
 
 enum SpokenLanguage {
 
-    /// Le parole dell'elemento, coi pezzi del libro nella lingua data.
-    static func set(_ pieces: [SpokenPiece], bookLanguage: String, on element: NSObject) {
+    /// Le parole dell'elemento, coi pezzi del libro nella lingua data, e coi segni che una voce non sa dire chiamati per nome (decisione 60).
+    static func set(_ raw: [SpokenPiece], bookLanguage: String, on element: NSObject) {
+        let pieces = raw.map { $0.naming(bookLanguage) }
         element.accessibilityLanguage = DocumentLanguage.interfaceCode
         if let label = attributed(pieces, bookLanguage: bookLanguage) {
             element.accessibilityAttributedLabel = label

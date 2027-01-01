@@ -245,7 +245,7 @@ public enum ReadingSpeech {
     /// sottolineature, rete A). Una nota vera col segnale acustico perde solo l'intro verbale (§ 10.4): di default l'intro
     /// la porta l'earcon; con l'opzione «note annunciate a voce» (`restoreNoteIntro`) l'intro «Nota.»/«Nota lunga.» resta
     /// nell'etichetta, così un display braille o chi non sente la riceve come testo. È l'unione dei pezzi di `pieces` (SpokenPieces.swift), che dicono
-    /// quali parole sono dell'app e quali del libro.
+    /// quali parole sono dell'app e quali del libro. Qui i segni del libro sono ancora segni: coi loro nomi la dà `ReadingSpeechModel.label`.
     public static func intendedAccessibilityLabel(for segment: ContentSegment, restoreNoteIntro: Bool = false) -> String {
         pieces(for: segment, restoreNoteIntro: restoreNoteIntro).map(\.text).joined()
     }
@@ -374,6 +374,8 @@ public struct ReadingSpeechModel: Sendable {
     public let visualIndex: [ReadingVisualEntry]
     /// Le bibliografie lette voce per voce (BibliographyEntries.swift): dalla prima all'ultima voce, con quante sono.
     public let bibliographies: [ReadingBibliography]
+    /// La lingua del documento (`DocumentLanguage`): quella con cui si sentono le sue parole, e in cui si nominano i segni (`SpokenSigns`).
+    public let language: String
 
     public init(segments: [ContentSegment], noteJumpOptions: NoteJumpOptions = NoteJumpOptions()) {
         self.segments = segments
@@ -385,6 +387,7 @@ public struct ReadingSpeechModel: Sendable {
             s.visualResource.map { ReadingVisualEntry(index: i, kind: $0.kind) }
         }
         self.bibliographies = readingBibliographies(segments)
+        self.language = DocumentLanguage.code(for: segments)
     }
 
     /// Il modello vuoto (nessun segmento).
@@ -582,7 +585,7 @@ public struct ReadingSpeechModel: Sendable {
             let acts = actions(forIndex: i, bookmark: bookmark, settings: settings)
             elements.append(ReadingElementDescription(
                 index: i, segmentId: s.id,
-                spokenText: ReadingSpeech.intendedAccessibilityLabel(for: s, restoreNoteIntro: settings.noteSpokenLabels),
+                spokenText: label(ofElementAt: i, restoreNoteIntro: settings.noteSpokenLabels),
                 value: value(forIndex: i, search: active),
                 role: ReadingSpeech.role(for: s).rawValue,
                 headingLevel: ReadingSpeech.headingLevel(for: s.role),

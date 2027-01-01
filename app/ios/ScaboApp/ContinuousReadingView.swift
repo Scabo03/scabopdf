@@ -385,7 +385,7 @@ final class ContinuousReadingView: UIView {
     var headingIndex: [ReadingHeadingEntry] { speech.headingIndex }
     /// La lingua del contenuto (WCAG 3.1.1, `DocumentLanguage`): l'italiano, salvo un documento chiaramente in un'altra
     /// lingua. Ogni cella la dichiara sulle parole del libro (`SpokenLanguage`).
-    private(set) var contentLanguage = DocumentLanguage.defaultCode
+    var contentLanguage: String { speech.language }
     /// La lingua dei capoversi già guardati, per indice: si decide quando la cella serve, e si ricorda finché il flusso è questo.
     private var paragraphLanguages: [Int: String] = [:]
 
@@ -394,7 +394,7 @@ final class ContinuousReadingView: UIView {
     func language(ofElementAt index: Int) -> String {
         guard index >= 0, index < segments.count else { return contentLanguage }
         if let known = paragraphLanguages[index] { return known }
-        let code = DocumentLanguage.paragraphCode(for: segments[index], in: contentLanguage) ?? contentLanguage
+        let code = speech.language(ofElementAt: index)
         paragraphLanguages[index] = code
         return code
     }
@@ -644,7 +644,6 @@ final class ContinuousReadingView: UIView {
         // Il parlato del flusso (titoli, risorse visive, legami nota ↔ richiamo) PRIMA dei rotori, che lo percorrono.
         speech = ReadingSpeechModel(segments: segments, noteJumpOptions: noteJumpOptions)
         rebuildHeadingIndexAndRotors()
-        contentLanguage = DocumentLanguage.code(for: segments)
         paragraphLanguages = [:]
         resetHeightCache()  // nuovo contenuto → nuove altezze da misurare
         collectionView.reloadData()

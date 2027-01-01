@@ -34,10 +34,14 @@ public final class FoglioRisorsa: NSWindowController, NSTableViewDataSource, NST
     private var lavoro: Task<Void, Never>?
     private var quandoSiChiude: (() -> Void)?
 
+    /// In che lingua si chiamano i segni che una voce non sa dire (ScaboCore `SpokenSigns`): quella del libro.
+    private let lingua: String
+
     /// `testo`: il testo dell'elemento nella lettura (il tipo e la didascalia).
-    public init(risorsa: VisualResourcePayload, testo: String, prefs: KeyValueStore, celle: Celle? = nil) {
+    public init(risorsa: VisualResourcePayload, testo: String, prefs: KeyValueStore, lingua: String = DocumentLanguage.defaultCode, celle: Celle? = nil) {
+        self.lingua = lingua
         righe = risorsa.content.map(VisualResourceReading.spokenRows) ?? []
-        intestazione = NSTextField(wrappingLabelWithString: testo)
+        intestazione = CampoDetto(wrappingLabelWithString: testo)
         pagina = NSTextField(labelWithString: VisualResourceReading.page(of: risorsa))
         self.prefs = prefs
         self.celle = risorsa.kind == .table ? celle : nil
@@ -51,6 +55,7 @@ public final class FoglioRisorsa: NSWindowController, NSTableViewDataSource, NST
 
         intestazione.font = .boldSystemFont(ofSize: 15)
         intestazione.setAccessibilityIdentifier("risorsa.intestazione")
+        dici(testo, in: intestazione)
         pagina.setAccessibilityIdentifier("risorsa.pagina")
         avviso.setAccessibilityIdentifier("risorsa.affidabilita")
         chiudi.target = self
@@ -117,6 +122,11 @@ public final class FoglioRisorsa: NSWindowController, NSTableViewDataSource, NST
     }
 
     required init?(coder: NSCoder) { fatalError("non si usa") }
+
+    /// VoiceOver dice i segni per nome; a vista resta il testo del PDF. Senza segni da nominare il campo non cambia.
+    private func dici(_ testo: String, in campo: NSTextField) {
+        (campo as? CampoDetto)?.detto = SpokenSigns.mayName(testo) ? SpokenSigns.naming(testo, language: lingua) : nil
+    }
 
     /// Apre il foglio sopra la finestra della lettura; `poi` si chiama alla chiusura.
     public func mostra(sopra genitore: NSWindow, poi: @escaping () -> Void) {
@@ -236,7 +246,7 @@ public final class FoglioRisorsa: NSWindowController, NSTableViewDataSource, NST
         let cella = (tableView.makeView(withIdentifier: id, owner: self) as? NSTableCellView) ?? {
             let c = NSTableCellView()
             c.identifier = id
-            let t = NSTextField(wrappingLabelWithString: "")
+            let t = CampoDetto(wrappingLabelWithString: "")
             t.translatesAutoresizingMaskIntoConstraints = false
             t.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             c.addSubview(t)
@@ -250,9 +260,21 @@ public final class FoglioRisorsa: NSWindowController, NSTableViewDataSource, NST
         let testo = tableView === tabella ? testo(riga: row, colonna: tableColumn.flatMap { Int($0.identifier.rawValue) } ?? 0) : righe[row]
         cella.textField?.stringValue = testo
         cella.textField?.setAccessibilityLabel(testo.isEmpty ? VisualResourceReading.emptyCell : nil)
+        if let campo = cella.textField { dici(testo, in: campo) }
         cella.textField?.font = .systemFont(ofSize: AspettoMac.misure(prefs).corpoLibro)
         cella.textField?.textColor = AspettoMac.lettura(prefs, per: tableView.effectiveAppearance).testo
         return cella
+    }
+}
+
+/// Un testo che a VoiceOver dà parole un po' diverse da quelle a vista: i segni del libro chiamati per nome (decisione 60). `nil`: quelle a vista.
+final class CampoDetto: NSTextField {
+    var detto: String?
+    override class var cellClass: AnyClass? { get { Cella.self } set {} }
+    override func accessibilityValue() -> String? { detto ?? super.accessibilityValue() }
+
+    private final class Cella: NSTextFieldCell {
+        override func accessibilityValue() -> Any? { (controlView as? CampoDetto)?.detto ?? super.accessibilityValue() }
     }
 }
 

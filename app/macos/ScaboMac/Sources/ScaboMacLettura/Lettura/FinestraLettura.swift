@@ -190,7 +190,8 @@ public final class FinestraLettura: NSWindowController, NSWindowDelegate, NSMenu
         }
         switch azione {
         case .readVisualResource:
-            let foglio = FoglioRisorsa(risorsa: risorsa, testo: vista.segmento(i).text, prefs: libreria.prefs, celle: celle(di: risorsa))
+            let foglio = FoglioRisorsa(risorsa: risorsa, testo: vista.segmento(i).text, prefs: libreria.prefs, lingua: vista.modello.language,
+                                       celle: celle(di: risorsa))
             foglioRisorsa = foglio
             foglio.mostra(sopra: w, poi: ritorno)
         case .extractVisualResource:

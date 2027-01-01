@@ -624,6 +624,33 @@ final class LetturaMacTests: XCTestCase {
         }
     }
 
+    /// I segni che una voce non sa dire (decisione 60): a vista restano segni, a voce hanno un nome, e un filtro li trova in tutte e due le forme.
+    func test_segni_siVedonoStampati_eSiSentonoPerNome() throws {
+        func seg(_ id: String, _ ruolo: String, _ testo: String) -> ContentSegment { ContentSegment(id: id, role: ruolo, text: testo, lengthCategory: "", acousticIntro: "") }
+        let v = VistaLettura(segmenti: [seg("a", "HEADING_1", "Il valore di β"), seg("b", "BODY", "Il mulino rende −5% se β ≤ 1."), seg("c", "BODY", "Il mulino è chiuso.")],
+                             impostazioni: ReadingSpeechSettings(elementToolsAvailable: false))
+        XCTAssertEqual(v.elemento(1).accessibilityValue() as? String, "Il mulino rende meno 5% se beta minore o uguale a 1.")
+        XCTAssertEqual(v.testoScritto(1), "Il mulino rende −5% se β ≤ 1.", "ciò che si disegna")
+        XCTAssertEqual(v.elemento(0).accessibilityLabel(), "Il valore di beta")
+        XCTAssertEqual(v.testoPronunciato(2), v.testoScritto(2))
+        for filtro in ["beta", "β"] { XCTAssertEqual(v.prossimo(nel: .headings, da: nil, avanti: true, filtro: filtro), 0, filtro) }
+        XCTAssertEqual(v.ricercaGenerica(["AXSearchKey": "AXHeadingSearchKey", "AXSearchText": "β", "AXResultsLimit": 5], da: -1)?.map(\.indice), [0])
+        XCTAssertNil(v.prossimo(nel: .headings, da: nil, avanti: true, filtro: "gamma"))
+        XCTAssertEqual(try v.descrizioneDelModulo(libro: "p", layout: .continuousReading).encoded(),
+                       try EccezioneTitoli.applica(v.descrizioneDallaVista(libro: "p", layout: .continuousReading), segmenti: v.modello.segments).0.encoded())
+    }
+
+    func test_foglioRisorsa_iSegniSiSentonoPerNome() {
+        let risorsa = VisualResourcePayload(kind: .table, pageIndex: 0, bbox: [0, 0, 1, 1], containedElements: 0,
+                                            content: VisualResourceContent(rows: [["Argentina", "●"], ["Belgio", "sì"]]))
+        func campo(_ f: FoglioRisorsa, _ r: Int) -> NSTextField? { (f.tableView(f.elenco, viewFor: nil, row: r) as? NSTableCellView)?.textField }
+        let f = FoglioRisorsa(risorsa: risorsa, testo: "Tabella: Il valore di β", prefs: libreria.prefs, lingua: "en")
+        XCTAssertEqual(campo(f, 0)?.stringValue, "Argentina, ●")
+        XCTAssertEqual(campo(f, 0)?.accessibilityValue() as? String, "Argentina, filled circle")
+        XCTAssertEqual(campo(f, 0)?.cell?.accessibilityValue() as? String, "Argentina, filled circle", "VoiceOver interroga la cella")
+        XCTAssertEqual(campo(f, 1)?.accessibilityValue() as? String, "Belgio, sì")
+    }
+
     /// Il messaggio dopo il cambio di lettura conta anche le annotazioni senza ancora: prima diceva che erano tutte al loro posto.
     func test_esitoDellaLetturaMigliore_contaAncheQuelleSenzaAncora() {
         var r = ReanchorReport()

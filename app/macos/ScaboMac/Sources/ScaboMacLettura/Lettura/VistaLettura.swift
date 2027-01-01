@@ -244,15 +244,23 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
     // MARK: Il parlato (tutto dal modulo)
 
     public func segmento(_ i: Int) -> ContentSegment { modello.segments[i] }
-    public func testoPronunciato(_ i: Int) -> String {
+    /// Ciò che si sente, coi segni che una voce non sa dire chiamati per nome (decisione 60).
+    public func testoPronunciato(_ i: Int) -> String { modello.label(ofElementAt: i, restoreNoteIntro: impostazioni.noteSpokenLabels) }
+    /// Le stesse parole coi segni come sono stampati: ciò che si vede.
+    public func testoScritto(_ i: Int) -> String {
         ReadingSpeech.intendedAccessibilityLabel(for: segmento(i), restoreNoteIntro: impostazioni.noteSpokenLabels)
+    }
+    /// Il filtro di testo di una ricerca di VoiceOver: vale per ciò che si sente e per ciò che è scritto.
+    private func contiene(_ i: Int, _ filtro: String) -> Bool {
+        filtro.isEmpty || senzaQualifica(testoScritto(i), i).localizedCaseInsensitiveContains(filtro) || testoSenzaQualifica(i).localizedCaseInsensitiveContains(filtro)
     }
     public func valore(_ i: Int) -> String? { modello.value(forIndex: i, search: ricercaAttiva) }
     /// Per i titoli (`ElementoLettura`, ruolo d'intestazione): il livello del titolo (1…4, 5 l'articolo) dal modulo, e il testo detto senza la qualifica
     /// del modulo («Intestazione di livello N.», «Articolo.»): col ruolo d'intestazione la qualifica la dice VoiceOver.
     public func livelloTitolo(_ i: Int) -> Int? { ReadingSpeech.headingLevel(for: segmento(i).role) }
-    public func testoSenzaQualifica(_ i: Int) -> String {
-        let t = testoPronunciato(i), q = ReadingSpeech.headingQualifier(for: segmento(i).role)
+    public func testoSenzaQualifica(_ i: Int) -> String { senzaQualifica(testoPronunciato(i), i) }
+    private func senzaQualifica(_ t: String, _ i: Int) -> String {
+        let q = ReadingSpeech.headingQualifier(for: segmento(i).role)
         guard !q.isEmpty, t.hasPrefix(q + " ") else { return t }
         return String(t.dropFirst(q.count + 1))
     }
@@ -285,7 +293,7 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
         let testo = (p["AXSearchText"] as? String) ?? ""
         let candidati = modello.headingIndex.filter { (lv == nil || $0.level == lv) && (avanti ? $0.index > partenza : $0.index < partenza) }
         let ordinati = avanti ? candidati : candidati.reversed()
-        let filtrati = testo.isEmpty ? ordinati : ordinati.filter { testoSenzaQualifica($0.index).localizedCaseInsensitiveContains(testo) }
+        let filtrati = testo.isEmpty ? ordinati : ordinati.filter { contiene($0.index, testo) }
         return filtrati.prefix(min(limite, 200)).map { elemento($0.index) }
     }
     public func azioni(_ i: Int) -> [ReadingAction] {
@@ -618,7 +626,7 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
                 t = ReadingSpeechModel.activeSearch(ricercaAttiva)?.adjacentStop(from: da, forward: avanti)
             }
             guard let trovato = t else { return nil }
-            if filtro.isEmpty || testoPronunciato(trovato).localizedCaseInsensitiveContains(filtro) { return trovato }
+            if filtro.isEmpty || testoPronunciato(trovato).localizedCaseInsensitiveContains(filtro) || testoScritto(trovato).localizedCaseInsensitiveContains(filtro) { return trovato }
             da = trovato
         }
     }
@@ -737,8 +745,8 @@ public final class VistaLettura: NSView, NSAccessibilityCustomRotorItemSearchDel
             }
             // Si vede ciò che si sente (il testo pronunciato, qualifica del titolo compresa): la stessa resa per chi guarda e per
             // chi ascolta, e l'audit di sistema del contrasto ritrova nell'immagine il testo dell'elemento (misurato l'8 novembre).
-            // Col ruolo d'intestazione la qualifica la dice VoiceOver: si disegna il titolo senza.
-            let parlato = livelloTitolo(i) != nil ? testoSenzaQualifica(i) : testoPronunciato(i)
+            // Col ruolo d'intestazione la qualifica la dice VoiceOver: si disegna il titolo senza. I segni si vedono come sono stampati, e si sentono per nome.
+            let parlato = livelloTitolo(i) != nil ? senzaQualifica(testoScritto(i), i) : testoScritto(i)
             let t = String(parlato.prefix(160))
             var aspetto = ReadingSpeech.isHeadingRole(segmento(i).role) ? titolo : normale
             if attenuaGliAltri, fuoco != i, let pieno = aspetto[.foregroundColor] as? NSColor {

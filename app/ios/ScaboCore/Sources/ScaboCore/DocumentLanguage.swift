@@ -1,8 +1,9 @@
 //
 //  DocumentLanguage.swift
-//  ScaboApp
+//  ScaboCore (fino al 1° gennaio 2027 in ScaboApp)
 //
-//  LA LINGUA dichiarata a VoiceOver e al display braille, su iPhone e iPad (WCAG 3.1.1 e 3.1.2; LAYER2 § 12.16, decisione 55).
+//  LA LINGUA delle parole del libro (WCAG 3.1.1 e 3.1.2; LAYER2 § 12.16, decisioni 55 e 59). Su iPhone e iPad dice con quale voce si sentono; su tutti, Mac
+//  compreso, in che lingua si nominano i segni che una voce non sa dire (`SpokenSigns`).
 //
 //  1. LA LINGUA DEL DOCUMENTO (3.1.1, livello A; giro «accessibilità e completamento», 2026-10-18). Fino alla build 58 ogni lettura
 //     dichiarava l'italiano: giusto per i libri del progetto, sbagliato per un libro in un'altra lingua. Si ricava dal testo col
@@ -23,21 +24,20 @@
 
 import Foundation
 import NaturalLanguage
-import ScaboCore
 
-enum DocumentLanguage {
+public enum DocumentLanguage {
     /// La lingua dell'INTERFACCIA: tutte le scritte dell'app sono in italiano. Dichiarata all'avvio sull'app e sulla
     /// finestra (`SceneDelegate`): senza, VoiceOver userebbe la lingua dell'utente (`UIAccessibility.h`: «If no language is
     /// set, the user's language is used»), e su un apparecchio in inglese leggeva le scritte italiane con la voce inglese.
-    static let interfaceCode = "it"
+    public static let interfaceCode = "it"
     /// La lingua di difetto dei libri: i libri dell'app sono in italiano.
-    static let defaultCode = "it"
+    public static let defaultCode = "it"
     /// La quota delle lettere che un'altra lingua deve avere, più della metà, perché prenda il posto dell'italiano.
     static let minimumShare = 0.5
     /// Caratteri minimi del campione perché un'altra lingua prenda il posto dell'italiano.
-    static let minimumSample = 2_000
+    public static let minimumSample = 2_000
     /// Caratteri massimi del campione (distribuito su tutto il documento).
-    static let maximumSample = 60_000
+    public static let maximumSample = 60_000
     /// Un pezzo di testo da riconoscere: almeno tanti caratteri. Oltre il centinaio il riconoscitore non ne guarda altri.
     static let pieceLength = 120
 
@@ -55,7 +55,7 @@ enum DocumentLanguage {
     static let foreignPieceShare = 0.75
 
     /// Il codice BCP 47 della lingua del documento: l'italiano, o un'altra lingua che ha più della metà delle lettere.
-    static func code(for segments: [ContentSegment]) -> String {
+    public static func code(for segments: [ContentSegment]) -> String {
         let sample = self.sample(segments)
         guard sample.count >= minimumSample else { return defaultCode }
         var votes: [String: Int] = [:]
@@ -76,7 +76,7 @@ enum DocumentLanguage {
 
     /// La lingua di un capoverso intero in un'altra lingua (decisione 55), o `nil` se resta quella del documento. Solo per i capoversi del
     /// testo: mai per le note, i titoli e gli annunci.
-    static func paragraphCode(for segment: ContentSegment, in documentCode: String) -> String? {
+    public static func paragraphCode(for segment: ContentSegment, in documentCode: String) -> String? {
         guard isParagraph(segment.role), segment.text.count >= pieceLength else { return nil }
         let pieces = self.pieces(of: segment.text)
         let needed = pieces.count == 1 ? singlePieceConfidence : foreignConfidence
@@ -104,7 +104,7 @@ enum DocumentLanguage {
 
     /// Vero se il pezzo è fatto di parole: almeno metà delle sue lettere sta in parole di quattro lettere o più. Le sigle («DKR 7/2, SUP 33») e le
     /// formule non lo sono, e il riconoscitore le dà per indonesiano o polacco anche con grande sicurezza (iPhone, iOS 27).
-    static func isMadeOfWords(_ piece: String) -> Bool {
+    public static func isMadeOfWords(_ piece: String) -> Bool {
         var letters = 0, inWords = 0, run = 0
         for ch in piece + " " {
             if ch.isLetter { run += 1; continue }
@@ -143,7 +143,7 @@ enum DocumentLanguage {
     /// annuncia, che è dell'app; e solo se il testo da solo non basta: un documento di sole tabelle, col suo titolo), presi a passo costante su tutto
     /// il documento fino a circa `maximumSample` caratteri. Si contano i byte (immediato) e non i caratteri: nei codici i
     /// segmenti sono decine di migliaia e la lettura si apre sul thread principale.
-    static func sample(_ segments: [ContentSegment]) -> String {
+    public static func sample(_ segments: [ContentSegment]) -> String {
         var texts = segments.filter { $0.role != VISUAL_RESOURCE_ROLE && !$0.text.isEmpty }.map(\.text)
         if texts.reduce(0, { $0 + $1.count }) < minimumSample { texts += segments.compactMap { $0.visualResource?.content?.plainText } }
         let total = texts.reduce(0) { $0 + $1.utf8.count }

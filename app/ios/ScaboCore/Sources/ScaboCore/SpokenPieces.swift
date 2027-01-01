@@ -20,6 +20,27 @@ public struct SpokenPiece: Equatable, Sendable {
         self.text = text
         self.isBook = isBook
     }
+
+    /// Lo stesso pezzo coi nomi dei segni che una voce non sa dire (`SpokenSigns`), nella lingua data. Le parole dell'app non ne hanno.
+    public func naming(_ language: String) -> SpokenPiece { isBook ? SpokenPiece(SpokenSigns.naming(text, language: language), isBook: true) : self }
+}
+
+extension ReadingSpeechModel {
+
+    /// La lingua delle parole del libro nell'elemento: quella del documento, o quella di un capoverso intero in un'altra lingua (decisione 55).
+    public func language(ofElementAt index: Int) -> String {
+        guard segments.indices.contains(index) else { return language }
+        return DocumentLanguage.paragraphCode(for: segments[index], in: language) ?? language
+    }
+
+    /// Ciò che si dice dell'elemento, con ogni segno chiamato per nome nella lingua delle sue parole. È la fonte della vista del Mac e della descrizione; la vista
+    /// dell'iPad fa lo stesso passo mentre dà a ogni pezzo la sua voce (`SpokenLanguage`).
+    public func label(ofElementAt index: Int, restoreNoteIntro: Bool = false) -> String {
+        let pieces = ReadingSpeech.pieces(for: segments[index], restoreNoteIntro: restoreNoteIntro)
+        guard pieces.contains(where: { $0.isBook && SpokenSigns.mayName($0.text) }) else { return pieces.map(\.text).joined() }
+        let language = language(ofElementAt: index)
+        return pieces.map { $0.naming(language).text }.joined()
+    }
 }
 
 extension Array where Element == SpokenPiece {
