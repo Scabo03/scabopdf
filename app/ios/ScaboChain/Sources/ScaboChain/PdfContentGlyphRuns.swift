@@ -145,6 +145,9 @@ enum PdfContentGlyphRuns {
         var symbol: SymbolFont? = nil
         /// Può dare codici di uso privato: li dichiara lui, oppure non dichiara niente e PDFKit dà il numero del disegno (F000 più il codice).
         var givesPrivateCodes = false
+        /// I codici che questo carattere può dare senza che si sappia quando, perché la sua codifica qui non si legge (una CMap sua, i nomi «uniF061»): dove si usa,
+        /// quei codici non sono certi.
+        var unsureCodes: [UInt32] = []
     }
 
     static func loadFont(_ dict: CGPDFDictionaryRef) -> FontInfo {
@@ -156,8 +159,27 @@ enum PdfContentGlyphRuns {
                 || tu.ranges.contains { $0.dst <= 0xF0FF && $0.dst + ($0.hi >= $0.lo ? $0.hi - $0.lo : 0) >= 0xF020 }
         } else {
             info.givesPrivateCodes = !info.twoByte && (info.symbol != nil || !CGPDFDictionaryGetObject(dict, "Encoding", &encoding))
+            info.unsureCodes = unsureCodes(dict)
         }
         return info
+    }
+
+    private static func unsureCodes(_ dict: CGPDFDictionaryRef) -> [UInt32] {
+        var stream: CGPDFStreamRef? = nil, encoding: CGPDFDictionaryRef? = nil, names: CGPDFArrayRef? = nil, format = CGPDFDataFormat.raw
+        var out: [UInt32] = []
+        if CGPDFDictionaryGetStream(dict, "ToUnicode", &stream), let s = stream, let data = CGPDFStreamCopyData(s, &format) {
+            let tu = ToUnicode.parse(data as Data)
+            out += tu.single.values.compactMap { $0.unicodeScalars.first?.value }
+            for r in tu.ranges where r.hi >= r.lo && r.hi - r.lo <= 0xFFFF && r.dst <= 0xF0FF { out += (r.lo...r.hi).map { r.dst + ($0 - r.lo) } }
+        }
+        if CGPDFDictionaryGetDictionary(dict, "Encoding", &encoding), let e = encoding, CGPDFDictionaryGetArray(e, "Differences", &names), let a = names {
+            for i in 0..<CGPDFArrayGetCount(a) {
+                var name: UnsafePointer<Int8>? = nil
+                guard CGPDFArrayGetName(a, i, &name), let n = name.map({ String(cString: $0) }), n.hasPrefix("u") else { continue }
+                if let v = UInt32(n.dropFirst(n.hasPrefix("uni") ? 3 : 1).prefix(4), radix: 16) { out.append(v) }
+            }
+        }
+        return out.filter { (0xF020...0xF0FF).contains($0) }
     }
 
     private static func loadEncoding(_ dict: CGPDFDictionaryRef) -> FontInfo {
@@ -210,6 +232,7 @@ enum PdfContentGlyphRuns {
 
         /// Annota i codici di uso privato di una stringa mostrata, che la stringa si decodifichi per intero o no.
         func recordPrivateCodes(_ str: CGPDFStringRef) {
+            for code in state.font?.unsureCodes ?? [] { privateCodes[code, default: []].insert(nil) }
             guard let font = state.font, font.givesPrivateCodes, let ptr = CGPDFStringGetBytePtr(str) else { return }
             for i in stride(from: 0, to: CGPDFStringGetLength(str) - (font.twoByte ? 1 : 0), by: font.twoByte ? 2 : 1) {
                 let code = font.twoByte ? UInt32(ptr[i]) << 8 | UInt32(ptr[i + 1]) : UInt32(ptr[i])
@@ -354,8 +377,9 @@ enum PdfContentGlyphRuns {
             for i in 0..<CGPDFArrayGetCount(a) {
                 var s: CGPDFStringRef? = nil; var num: CGPDFReal = 0
                 if CGPDFArrayGetString(a, i, &s), let str = s {
-                    if !c.append(str) { ok = false; break }
-                } else if CGPDFArrayGetNumber(a, i, &num) {
+                    // Un pezzo che non si decodifica ferma il run, non l'annotazione dei codici.
+                    if !ok { c.recordPrivateCodes(str) } else if !c.append(str) { ok = false }
+                } else if ok, CGPDFArrayGetNumber(a, i, &num) {
                     if c.current == nil {
                         // Numero PRIMA del primo glifo: sposta la penna fra il run precedente contiguo e
                         // questo → è parte dello scarto di giunzione, posseduto dal run precedente.

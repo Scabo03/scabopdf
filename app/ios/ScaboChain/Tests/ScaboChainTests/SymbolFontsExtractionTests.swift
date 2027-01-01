@@ -88,4 +88,23 @@ final class SymbolFontsExtractionTests: XCTestCase {
         let unknown = try lines(pdf([[("X", [0x61]), t(" the old mill by the river")]])).joined()
         XCTAssertTrue(unknown.unicodeScalars.contains { $0.value == 0xF061 }, unknown)
     }
+
+    /// Un carattere di cui non si legge la codifica, sulla stessa pagina, toglie la certezza (revisione della parte 2): una CMap sua, i nomi «uniF061», o un pezzo di testo che
+    /// si ferma a metà prima del codice.
+    func test_aFontWhoseEncodingIsNotRead_takesTheCertaintyAway() throws {
+        let old = "/Type /Font /Subtype /TrueType /BaseFont /Insegne /FirstChar 0 /LastChar 255"
+        func text(_ change: (String) -> String) throws -> String {
+            let url = try pdf([[("S", [0x61]), t(" the old mill by the river")], [("X", [0x62]), t(" the wheel turns")]])
+            let changed = change(String(decoding: try Data(contentsOf: url), as: UTF8.self))
+            try Data(changed.utf8).write(to: url)
+            return try lines(url).joined(separator: "\n")
+        }
+        XCTAssertTrue(try text { $0 }.contains("α"), "senza conflitti il segno è certo")
+        // I posti degli oggetti si spostano: PDFKit ricostruisce la tabella da sé.
+        let named = try text { s in
+            s.replacingOccurrences(of: old, with: old + " /Encoding << /Type /Encoding /Differences [98 /uniF061] >>").replacingOccurrences(of: "/ToUnicode 11 0 R", with: "")
+        }
+        XCTAssertFalse(named.contains("α"), named)
+        XCTAssertTrue(named.contains("mill"), "il testo c'è: \(named)")
+    }
 }

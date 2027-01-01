@@ -333,6 +333,10 @@ public enum SearchNormalizer {
         }
     }
 
+    /// Una lettera greca attaccata a una parola in lettere latine («ΔAR», «βLeverage») non ne fa parte: «Parola intera» trova «AR», come quando nel testo la delta era un
+    /// segno senza nome (cura 83).
+    static func isGreek(_ v: UInt32) -> Bool { (0x370...0x3FF).contains(v) || (0x1F00...0x1FFF).contains(v) }
+
     /// Vero se lo scalare è una lettera o una cifra (il confine della «parola intera»).
     static func isWordScalar(_ v: UInt32) -> Bool {
         if v < 0x80 { return (v >= 0x61 && v <= 0x7A) || (v >= 0x30 && v <= 0x39) || (v >= 0x41 && v <= 0x5A) }
@@ -763,11 +767,23 @@ public final class BookSearchCorpus: @unchecked Sendable {
 
     @inline(__always)
     static func isWordBefore(_ b: UnsafeBufferPointer<UInt8>, _ j: Int) -> Bool {
-        guard j > 0 else { return false }
+        guard j > 0, j < b.count else { return false }
         var k = j - 1
-        if b[k] < 0x80 { return SearchNormalizer.isWordScalar(UInt32(b[k])) }
+        if b[k] < 0x80, b[j] < 0x80 { return SearchNormalizer.isWordScalar(UInt32(b[k])) }
         while k > 0, b[k] & 0xC0 == 0x80 { k -= 1 }
-        return SearchNormalizer.isWordScalar(decode(b, at: k))
+        let v = decode(b, at: k)
+        return SearchNormalizer.isWordScalar(v) && SearchNormalizer.isGreek(v) == SearchNormalizer.isGreek(decode(b, at: j))
+    }
+
+    /// Vero se in `k`, dove una parola è finita, la parola continua.
+    @inline(__always)
+    static func wordGoesOn(_ b: UnsafeBufferPointer<UInt8>, _ k: Int) -> Bool {
+        guard k > 0, k < b.count else { return false }
+        if b[k] < 0x80, b[k - 1] < 0x80 { return SearchNormalizer.isWordScalar(UInt32(b[k])) }
+        guard isWordAt(b, k) else { return false }
+        var p = k - 1
+        while p > 0, b[p] & 0xC0 == 0x80 { p -= 1 }
+        return SearchNormalizer.isGreek(decode(b, at: p)) == SearchNormalizer.isGreek(decode(b, at: k))
     }
 
     @inline(__always)
@@ -918,7 +934,7 @@ public struct PreparedBookSearch: Sendable {
                 let j = h.distance(to: p.assumingMemoryBound(to: UInt8.self))
                 if memcmp(h + j, q, m) == 0
                     && (!checkLeft || BookSearchCorpus.isCallBoundary(boundaries, j) || !BookSearchCorpus.isWordBefore(hay, j))
-                    && (!checkRight || BookSearchCorpus.isCallBoundary(boundaries, j + m) || !BookSearchCorpus.isWordAt(hay, j + m)) {
+                    && (!checkRight || BookSearchCorpus.isCallBoundary(boundaries, j + m) || !BookSearchCorpus.wordGoesOn(hay, j + m)) {
                     total += 1
                     found(j)
                     i = j + m

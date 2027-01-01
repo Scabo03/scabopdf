@@ -24,8 +24,7 @@ final class SymbolFontsTests: XCTestCase {
         // Symbol: le lettere nell'ordine della tastiera latina, non di quella greca.
         XCTAssertEqual("abgdezhqiklmnxoprstufcyw".unicodeScalars.map { sign(.symbol, $0.value) }, Array("αβγδεζηθικλμνξοπρστυφχψω"))
         XCTAssertEqual("DSWF".unicodeScalars.map { sign(.symbol, $0.value) }, Array("ΔΣΩΦ"))
-        XCTAssertEqual([0xAE, 0xA3, 0xB3, 0xB7, 0xB4, 0xA2, 0x5B].map { sign(.symbol, $0) }, Array("→≤≥•×′["))
-        XCTAssertNil(sign(.symbol, 0x34), "una cifra in più cambierebbe l'impronta dell'elemento")
+        XCTAssertEqual([0xAE, 0xA3, 0xB3, 0xB7, 0xB4, 0xA2, 0x5B, 0x34].map { sign(.symbol, $0) }, Array("→≤≥•×′[4"))
         XCTAssertEqual([0xFC, 0xE0, 0xA2].map { sign(.wingdings, $0) }, Array("✓→○"))
         XCTAssertEqual([0x50, 0x98, 0x9A].map { sign(.wingdings2, $0) }, Array("✓●○"))
         XCTAssertNil(sign(.symbol, 0x24), "in un documento del banco lì c'è un altro disegno")
@@ -58,5 +57,21 @@ final class SymbolFontsTests: XCTestCase {
         XCTAssertEqual(replacingSymbolCodes("\u{F0A2} e \u{F061}", fonts: [0xF061: .symbol]), "\u{F0A2} e α")
         XCTAssertEqual(replacingSymbolCodes("\u{F024}", fonts: [0xF024: .symbol]), "\u{F024}", "fuori dalla tabella")
         XCTAssertEqual(replacingSymbolCodes("\u{F061}", fonts: [:]), "\u{F061}")
+    }
+
+    /// «Parola intera» trova ancora ciò che trovava quando la lettera greca era un segno senza nome, nel libro e nella libreria.
+    func test_wholeWord_findsAWordNextToAGreekLetter() throws {
+        func count(_ query: String, _ text: String) throws -> Int {
+            let s = [ContentSegment(id: "n", role: "BODY", text: text, lengthCategory: "", acousticIntro: "")]
+            let inBook = BookSearchCorpus(segments: s).search(query, options: BookSearchOptions(wholeWord: true)).totalCount
+            let data = LibrarySearchText.encode(segments: s, stamp: .init(size: 1, modifiedNanoseconds: 1))
+            let inLibrary = try XCTUnwrap(LibrarySearchText.wholeWordCounts([PreparedBookSearch(query, options: BookSearchOptions(wholeWord: true))], in: data)?.first)
+            XCTAssertEqual(inBook, inLibrary, "«\(query)» in «\(text)»")
+            return inBook
+        }
+        for text in ["il \u{F044}AR del mulino", "il ΔAR del mulino", "il ARβ del mulino"] { XCTAssertEqual(try count("AR", text), 1, text) }
+        XCTAssertEqual(try count("ΔAR", "il ΔAR del mulino"), 1)
+        XCTAssertEqual(try count("AR", "il MAR del mulino"), 0)
+        XCTAssertEqual(try count("πόλις", "η πόλις και πόλιςα"), 1, "una parola greca resta una parola sola")
     }
 }

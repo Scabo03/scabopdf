@@ -12,7 +12,7 @@
 //
 //  Le regole:
 //  - una parola greca resta una parola: si nominano le lettere da sole («α)», «σ²»), e le coppie senza accenti («αβ»);
-//  - il segno meno è un meno davanti a un numero o dentro una formula; stampato al posto di un trattino resta un trattino;
+//  - il segno meno è un meno in un conto o davanti a un numero negativo; stampato al posto di un trattino («pp. 120−135», fra due parole) resta un trattino;
 //  - un pallino in testa a una voce d'elenco non si nomina (le voci lo saltano, ed è giusto); in una casella di tabella sì, perché lì è il contenuto;
 //  - una lingua che non è fra le cinque in cui l'app sa nominare i segni non cambia niente.
 //
@@ -77,6 +77,24 @@ private struct Names {
         default: return n[4] + " mayúscula"
         }
     }
+
+    /// «metri quadrati», «chilometri cubi»: `prefix` è «k», «d», «c», «m», o niente.
+    func area(_ prefix: Unicode.Scalar?, cubic: Bool) -> String {
+        let k = prefix.flatMap { Array("kdcm".unicodeScalars).firstIndex(of: $0) }.map { $0 + 1 } ?? 0
+        let unit = [["metri", "chilometri", "decimetri", "centimetri", "millimetri"], ["meters", "kilometers", "decimeters", "centimeters", "millimeters"],
+                    ["mètres", "kilomètres", "décimètres", "centimètres", "millimètres"], ["meter", "kilometer", "dezimeter", "zentimeter", "millimeter"],
+                    ["metros", "kilómetros", "decímetros", "centímetros", "milímetros"]][column][k]
+        switch column {
+        case 0: return unit + (cubic ? " cubi" : " quadrati")
+        case 1: return (cubic ? "cubic " : "square ") + unit
+        case 2: return unit + (cubic ? " cubes" : " carrés")
+        case 3: return (cubic ? "Kubik" : "Quadrat") + unit
+        default: return unit + (cubic ? " cúbicos" : " cuadrados")
+        }
+    }
+
+    /// Le parole di una lettera sola: «− i beni» non è un conto.
+    func isOneLetterWord(_ u: Unicode.Scalar) -> Bool { ["aeioèéàòìEÈ", "aiAI", "aàyôAÀY", "", "aeouyAEOUY"][column].unicodeScalars.contains(u) }
 
     func sign(_ u: Unicode.Scalar) -> String? { Names.signs[u]?[column] }
     func alone(_ u: Unicode.Scalar) -> String? { Names.alone[u]?[column] }
@@ -195,8 +213,10 @@ private struct Speaker {
     private var out = String.UnicodeScalarView()
     /// Dopo un nome, una lettera o una cifra vuole uno spazio.
     private var afterName = false
-    /// Il testo ha un uguale o una lettera di formula: un meno fra due parole è un meno.
+    /// Il testo ha un segno d'operazione o una lettera di formula: un esponente dopo un numero è un esponente.
     private let isFormula: Bool
+    /// Il testo ha caselle piene e vuote: si nominano tutte, anche quelle che sembrano il pallino di una voce («■ sì □ no»).
+    private let hasBoxes: Bool
 
     init(_ text: String, _ names: Names) {
         self.names = names
@@ -214,6 +234,7 @@ private struct Speaker {
             default: chars.append(u)
             }
         }
+        hasBoxes = chars.contains { "■◼".unicodeScalars.contains($0) } && chars.contains { "□◻".unicodeScalars.contains($0) }
         isFormula = !fromFormula.isEmpty || chars.contains { "=≈≠≤≥∑√×⋅".unicodeScalars.contains($0) }
     }
 
@@ -230,7 +251,13 @@ private struct Speaker {
                 continue
             case 0x2212: if isMinus(i) { say(names.minus) } else { copy(u) }
             case 0xD7, 0x22C5: say(names.times)
-            case 0x2217: if near(i, -1)?.spaced == true, near(i, 1)?.spaced == true { say(names.times) } else { say(names.star) }
+            case 0x2217:
+                // «∗ ∗ ∗» è un fregio fra due paragrafi: si dice una volta. Fra due grandezze è una moltiplicazione.
+                if let p = near(i, -1), p.spaced, chars[p.index] == u { break }
+                if let p = near(i, -1), let n = near(i, 1), p.spaced, n.spaced, (isQuantity(p.index, -1) && isQuantity(n.index, 1)) || isInACount(i) { say(names.times) } else { say(names.star) }
+            case 0x6D, 0x6B, 0x63, 0x64:
+                if let a = area(at: i) { say(a.name); i = a.end; continue }
+                copy(u)
             case 0x338:   // una barra sopra il segno dopo («̸=») o quello prima: «diverso da»
                 if i + 1 < chars.count, chars[i + 1] == "=" { say(names.sign("≠") ?? ""); i += 1 } else { copy(u) }
             case 0x3D where i + 1 < chars.count && chars[i + 1].value == 0x338: say(names.sign("≠") ?? ""); i += 1
@@ -244,7 +271,7 @@ private struct Speaker {
                 if let p = near(i, -1), let n = near(i, 1), !p.spaced, !n.spaced, isLetter(p.index), isLetter(n.index) { break }
                 copy(u)
             default:
-                if let n = names.sign(u) { say(n) } else if let n = names.alone(u), !isBullet(i) { say(n) } else { copy(u) }
+                if let n = names.sign(u) { say(n) } else if let n = names.alone(u), hasBoxes || !isBullet(i) { say(n) } else { copy(u) }
             }
             i += 1
         }
@@ -294,14 +321,115 @@ private struct Speaker {
         return ";:.".unicodeScalars.contains(chars[p.index]) || "▪▫".unicodeScalars.contains(chars[i])
     }
 
+    private func isNumber(_ i: Int) -> Bool { chars[i].properties.numericType != nil }
+
+    private func isOperator(_ u: Unicode.Scalar) -> Bool { "=<>+×÷".unicodeScalars.contains(u) || ((0x2200...0x22FF).contains(u.value) && u.value != 0x2212 && u.value != 0x2217) }
+
+    /// Una grandezza: un numero, una lettera per conto suo che non è una parola, una parentesi.
+    private func isQuantity(_ i: Int, _ step: Int) -> Bool {
+        isNumber(i) || (isSymbol(i) && (fromFormula.contains(i) || !names.isOneLetterWord(chars[i]))) || (step < 0 ? ")]%" : "([").unicodeScalars.contains(chars[i])
+    }
+
+    /// Un meno o un trattino: il PDF stampa lo stesso segno.
     private func isMinus(_ i: Int) -> Bool {
         guard let n = near(i, 1) else { return false }
-        let next = chars[n.index], before = near(i, -1).map { chars[$0.index] }
-        if next.properties.numericType != nil || "€$£(∑√Δ∞−+.".unicodeScalars.contains(next) { return true }
+        let next = chars[n.index]
+        let isAmount = isNumber(n.index) || "€$£(∑√Δ∞−+.".unicodeScalars.contains(next)
+        guard let p = near(i, -1) else { return !n.spaced && (isAmount || isQuantity(n.index, 1)) || !chars.contains { $0.properties.isAlphabetic } }
+        let before = chars[p.index]
+        // Dopo un segno d'operazione non può essere un trattino.
+        if isOperator(before) { return true }
+        // Attaccato a ciò che segue e staccato da ciò che precede è un numero negativo, o una grandezza negativa: «rende −5%», «31 −12», «, −C».
+        let isNegative = !n.spaced && (isAmount || isQuantity(n.index, 1))
         // Dopo la fine di una voce («…; − t.u. …») è il trattino di quella dopo.
-        if let before, ";:.,".unicodeScalars.contains(before), !fromFormula.contains(n.index) { return false }
-        // Fra due parole: un meno in una formula («attivo − passivo = …»), se no un trattino.
-        return isSymbol(n.index) || (isFormula && before != nil)
+        if ";:.,".unicodeScalars.contains(before) { return fromFormula.contains(n.index) || isNegative }
+        if before == "(", next == ")" { return true }   // «50 (−)»: il segno per conto suo
+        if "([{/|«“\"".unicodeScalars.contains(before) { return isAmount || isQuantity(n.index, 1) }
+        if p.spaced, isNegative { return true }
+        // «AB», «P0», «Rt»: una sigla, o una variabile col suo indice.
+        let left = token(at: p.index), right = token(at: n.index)
+        let isCode = left.contains(where: \.isLetter) && left.count <= 6 && (left == left.uppercased() || (left.count == 2 && left.hasSuffix("t") && left.first!.isUppercase))
+        if isNumber(p.index), isNumber(n.index), !isCode {
+            // «120−135», «1990 − 1995», «241−1990»: un intervallo, o gli estremi di una legge. «10 − 4» è un conto.
+            return isInACount(i) || (n.spaced && number(endingAt: p.index) >= number(startingAt: n.index))
+        }
+        if isAmount {
+            // «ABC − 0,4%», «P0 − 1», e una quantità col suo segno: «la variazione − 5%».
+            if p.spaced || n.spaced, isCode || isRate(n.index) { return true }
+            // «t−1» e «(a + b) − 3» sì; «G−8» e «Covid−19» no.
+            return isInACount(i) || (isQuantity(p.index, -1) && (p.spaced || !before.properties.isUppercase || "NTKX".unicodeScalars.contains(before)))
+        }
+        // «AB − C», e una funzione: «… − Max(a; b)».
+        if isCode, left.count <= 2 || left.contains(where: \.isNumber), right.count <= 2, right == right.uppercased() { return true }
+        if ["max", "min", "log", "ln", "exp", "var", "cov"].contains(right.lowercased()), n.index + right.unicodeScalars.count < chars.count,
+           chars[n.index + right.unicodeScalars.count] == "(" { return true }
+        if isQuantity(n.index, 1), isQuantity(p.index, -1) || (isSymbol(p.index) && p.spaced && n.spaced) { return true }
+        return isInACount(i)
+    }
+
+    /// In un conto: entro quattro parole, di qua o di là, c'è un segno d'operazione, senza la fine di una frase in mezzo («attivo − passivo = capitale»).
+    private func isInACount(_ i: Int) -> Bool {
+        func meets(_ step: Int) -> Bool {
+            var j = i + step, words = 0
+            while chars.indices.contains(j) {
+                let u = chars[j]
+                if isOperator(u) { return true }
+                if ";:!?…«»“”\"".unicodeScalars.contains(u) { return false }
+                if u == "." || u == ",", !(j > 0 && j + 1 < chars.count && isNumber(j - 1) && isNumber(j + 1)) { return false }
+                if u.properties.isWhitespace, chars.indices.contains(j - step), !chars[j - step].properties.isWhitespace, j - step != i { words += 1 }
+                if words > 4 { return false }
+                j += step
+            }
+            return false
+        }
+        return meets(-1) || meets(1)
+    }
+
+    /// La parola, di lettere e cifre, che passa per `i`.
+    private func token(at i: Int) -> String {
+        func isPart(_ j: Int) -> Bool { chars.indices.contains(j) && (isLetter(j) || isNumber(j)) }
+        guard isPart(i) else { return "" }
+        var a = i, b = i
+        while isPart(a - 1) { a -= 1 }
+        while isPart(b + 1) { b += 1 }
+        return String(String.UnicodeScalarView(chars[a...b]))
+    }
+
+    /// Un numero coi decimali o con la percentuale.
+    private func isRate(_ i: Int) -> Bool {
+        var j = i
+        while j < chars.count, isNumber(j) { j += 1 }
+        guard j > i, j < chars.count else { return false }
+        return chars[j] == "%" || ((chars[j] == "," || chars[j] == ".") && j + 1 < chars.count && isNumber(j + 1)) || (chars[j] == " " && j + 1 < chars.count && chars[j + 1] == "%")
+    }
+
+    private func number(endingAt i: Int) -> Int {
+        var j = i
+        while j > 0, isNumber(j - 1) || (isThousands(j - 1)) { j -= 1 }
+        return number(startingAt: j)
+    }
+
+    /// Il punto di «8.000».
+    private func isThousands(_ i: Int) -> Bool {
+        chars[i] == "." && i > 0 && isNumber(i - 1) && i + 3 < chars.count && (1...3).allSatisfy { isNumber(i + $0) } && !(i + 4 < chars.count && isNumber(i + 4))
+    }
+
+    private func number(startingAt i: Int) -> Int {
+        var j = i, n = 0
+        while j < chars.count, j - i < 12 {
+            if let d = chars[j].properties.numericValue { n = n * 10 + Int(d) } else if !isThousands(j) { break }
+            j += 1
+        }
+        return n
+    }
+
+    /// «80 m²», «3 km³»: un'unità di misura, dopo un numero.
+    private func area(at i: Int) -> (name: String, end: Int)? {
+        guard i == 0 || !isLetter(i - 1), let p = near(i, -1), isNumber(p.index) else { return nil }
+        let prefixed = i + 1 < chars.count && chars[i + 1] == "m"
+        let m = prefixed ? i + 1 : i
+        guard chars[m] == "m", m + 1 < chars.count, chars[m + 1].value == 0xB2 || chars[m + 1].value == 0xB3 else { return nil }
+        return (names.area(prefixed ? chars[i] : nil, cubic: chars[m + 1].value == 0xB3), m + 2)
     }
 
     // MARK: Lettere ed esponenti
@@ -316,8 +444,16 @@ private struct Speaker {
         let inFormula = (i..<end).allSatisfy(fromFormula.contains)
         // In mezzo a una parola latina («imµateriale») è uno sbaglio di chi ha riconosciuto la pagina: un nome la spezzerebbe ancora di più.
         func latin(_ j: Int) -> Bool { chars.indices.contains(j) && isLetter(j) && !fromFormula.contains(j) }
+        // Accanto a una parola greca («το δίκαιο») anche una parola di una o due lettere è una parola.
+        func isGreekWord(_ from: Int, _ step: Int) -> Bool {
+            guard let n = near(from, step), isGreek(chars[n.index]) else { return false }
+            var j = n.index, count = 0
+            while chars.indices.contains(j), isGreek(chars[j]) { count += 1; j += step }
+            return count >= 3
+        }
+        let inGreekText = isGreekWord(i, -1) || isGreekWord(end - 1, 1)
         let insideAWord = !inFormula && latin(i - 1) && (latin(i - 2) || latin(end))
-        if !wordBefore, !insideAWord, word.count <= 2 || inFormula, word.allSatisfy({ $0.value == 0xB5 || names.greek($0) != nil }) {
+        if !wordBefore, !insideAWord, !inGreekText, word.count <= 2 || inFormula, word.allSatisfy({ $0.value == 0xB5 || names.greek($0) != nil }) {
             for (k, u) in word.enumerated() {
                 if u.value == 0xB5 || u == "μ" {
                     // «µm», «μg»: un'unità di misura.
@@ -330,13 +466,23 @@ private struct Speaker {
         return end
     }
 
-    /// Le lettere cirilliche che un carattere tipografico ha messo al posto di quelle latine o greche: disegnate sono uguali. Una parola cirillica resta com'è.
+    /// Le lettere cirilliche che un carattere tipografico ha messo al posto di quelle latine o greche: disegnate sono uguali. Solo una o due, o in mezzo a lettere
+    /// latine: una parola cirillica resta com'è («НАТО»).
     private mutating func cyrillic(at i: Int) -> Int {
         var end = i
         while end < chars.count, (0x400...0x45F).contains(chars[end].value) { end += 1 }
         let run = Array(chars[i..<end])
-        if run.count == 1, run[0] == "Ф" { say(names.greek("Φ") ?? "") } else if run.allSatisfy({ Self.lookalikes[$0] != nil }) { run.forEach { copy(Self.lookalikes[$0]!) } } else { run.forEach { copy($0) } }
+        let mixed = (i > 0 && isLetter(i - 1)) || (end < chars.count && isLetter(end))
+        if run.count == 1, run[0] == "Ф" { say(names.greek("Φ") ?? "") } else if run.count <= 2 || mixed, run.allSatisfy({ Self.lookalikes[$0] != nil }) { run.forEach { copy(Self.lookalikes[$0]!) } } else { run.forEach { copy($0) } }
         return end
+    }
+
+    /// «lett. b²»: la lettera di un articolo, e il numero in alto è il richiamo di una nota.
+    private func isLetteredItem(_ i: Int) -> Bool {
+        var j = i - 1, word = ""
+        while j >= 0, chars[j].properties.isWhitespace || chars[j] == "." { j -= 1 }
+        while j >= 0, isLetter(j) { word = String(chars[j]) + word; j -= 1 }
+        return ["lett", "lettera", "lettere", "let", "letter", "lit", "litt", "litera", "buchst", "buchstabe", "letra", "punto", "sub"].contains(word.lowercased())
     }
 
     private static let lookalikes: [Unicode.Scalar: Unicode.Scalar] = ["А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "Х": "X"]
@@ -344,7 +490,7 @@ private struct Speaker {
     /// Un esponente, dopo una variabile o una parentesi; dopo un numero, solo in una formula. Altrove può essere il richiamo di una nota: lo dice la voce.
     private mutating func superscript(_ u: Unicode.Scalar, _ i: Int) {
         let n = Int(u.properties.numericValue ?? 0)
-        if let name = names.power(n), let p = near(i, -1), !p.spaced,
+        if let name = names.power(n), let p = near(i, -1), !p.spaced, !isLetteredItem(p.index),
            isSymbol(p.index) || (isFormula && (chars[p.index] == ")" || chars[p.index].properties.numericType != nil)) { say(name) } else { copy(u) }
     }
 }

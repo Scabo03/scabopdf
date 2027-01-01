@@ -41,8 +41,7 @@ public enum SymbolFont: String, Sendable {
     }
 
     /// La codifica pubblica di Symbol (Adobe), meno i pezzi di parentesi e i segni di composizione. Il codice 24 resta fuori: in un documento del banco quel posto
-    /// è occupato da un altro disegno. Fuori anche le cifre (30…39), una sola negli 83 documenti misurati: una cifra in più cambierebbe l'impronta dell'elemento, e
-    /// un segnalibro messo lì sarebbe da ricollocare. Con le lettere greche non succede (`ContentAnchorIndex`).
+    /// è occupato da un altro disegno.
     private static let symbolTable: [UInt32: Character] = {
         var t: [UInt32: Character] = [
             0x20: " ", 0x21: "!", 0x22: "∀", 0x23: "#", 0x25: "%", 0x26: "&", 0x28: "(", 0x29: ")", 0x2A: "∗", 0x2B: "+", 0x2C: ",", 0x2D: "−", 0x2E: ".", 0x2F: "/",
@@ -51,11 +50,20 @@ public enum SymbolFont: String, Sendable {
             0xB5: "∝", 0xB6: "∂", 0xB7: "•", 0xB8: "÷", 0xB9: "≠", 0xBA: "≡", 0xBB: "≈", 0xBC: "…", 0xC7: "∩", 0xC8: "∪", 0xCC: "⊂", 0xCD: "⊆", 0xCE: "∈", 0xCF: "∉",
             0xD1: "∇", 0xD5: "∏", 0xD6: "√", 0xD7: "⋅", 0xD8: "¬", 0xD9: "∧", 0xDA: "∨", 0xDB: "⇔", 0xDC: "⇐", 0xDD: "⇑", 0xDE: "⇒", 0xDF: "⇓", 0xE5: "∑", 0xF2: "∫",
         ]
+        for d in 0...9 { t[0x30 + UInt32(d)] = Character(String(d)) }
         for (from, letters) in [(UInt32(0x41), "ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ"), (UInt32(0x61), "αβχδεφγηιϕκλμνοπθρστυϖωξψζ")] {
             for (k, c) in letters.enumerated() { t[from + UInt32(k)] = c }
         }
         return t
     }()
+
+    /// Il segno di un codice di uso privato, se con Symbol è una lettera o una cifra: entra nell'impronta di un elemento (`ContentAnchor`), e prima della cura 83
+    /// non c'era. Gli altri due caratteri non hanno lettere: con `sparingWingdings` un codice che è anche loro resta com'è.
+    fileprivate static func hiddenLetter(_ u: Unicode.Scalar, sparingWingdings: Bool = false) -> Unicode.Scalar? {
+        guard (0xF030...0xF07A).contains(u.value), case let code = u.value - 0xF000, let c = symbolTable[code], c.isLetter || c.isNumber,
+              !sparingWingdings || (wingdingsTable[code] == nil && wingdings2Table[code] == nil) else { return nil }
+        return c.unicodeScalars.first
+    }
 
     private static let wingdingsTable: [UInt32: Character] = [
         0x20: " ", 0x6C: "●", 0x6E: "■", 0x6F: "□", 0x71: "❑", 0x75: "◆", 0x76: "❖", 0x9F: "•", 0xA0: "▪", 0xA1: "○", 0xA2: "○", 0xA7: "▪", 0xA8: "◻",
@@ -79,4 +87,13 @@ public func replacingSymbolCodes(_ text: String, fonts: [UInt32: SymbolFont]) ->
     var out = String.UnicodeScalarView()
     for u in text.unicodeScalars { out.append(fonts[u.value]?.sign(u.value &- 0xF000)?.unicodeScalars.first ?? u) }
     return String(out)
+}
+
+/// Vero se nel testo c'è un codice di uso privato che con Symbol sarebbe una lettera o una cifra.
+func hidesLetters(_ text: String) -> Bool { text.unicodeScalars.contains { SymbolFont.hiddenLetter($0) != nil } }
+
+/// Il testo con quelle lettere e quelle cifre al loro posto. Gli altri codici restano, e le parole stanno agli stessi posti.
+func readingSymbolCodes(_ text: String, sparingWingdings: Bool) -> String {
+    guard hidesLetters(text) else { return text }
+    return String(String.UnicodeScalarView(text.unicodeScalars.map { SymbolFont.hiddenLetter($0, sparingWingdings: sparingWingdings) ?? $0 }))
 }

@@ -205,9 +205,11 @@ public enum AnnotationReanchoring {
     private static func signsSpan(_ span: UnderlineSpan, at i: Int, in index: ContentAnchorIndex) -> UnderlineSpan? {
         guard index.segments.indices.contains(i) else { return nil }
         let count = WordTokenizer.wordRanges(index.segments[i].text).count
-        guard count > 0, index.isOnlySigns(i, 0, count - 1) else { return nil }
+        // Un elemento fatto del solo codice di una lettera greca, con la cura 83 è quella lettera: il tratto resta suo.
+        let isLoneGreek = index.segments[i].text.unicodeScalars.allSatisfy { !$0.properties.isAlphabetic && $0.properties.numericType == nil || (0x370...0x3FF).contains($0.value) }
+        guard count > 0, index.isOnlySigns(i, 0, count - 1) || isLoneGreek else { return nil }
         let end = min(max(span.endWord, 0), count - 1)
-        return UnderlineSpan(segmentId: index.segments[i].id, startWord: min(max(span.startWord, 0), end), endWord: end, onlySigns: true)
+        return index.underlineSpan(forIndex: i, startWord: min(max(span.startWord, 0), end), endWord: end)
     }
 
     /// Vero se le parole `from..<to` di `text` (indici `WordTokenizer`) non hanno né lettere né cifre (e ce n'è almeno una).
@@ -259,8 +261,15 @@ public enum AnnotationReanchoring {
             guard let a, a.role == VISUAL_RESOURCE_ROLE, a.region == nil else { return false }
             return index.segments[i].visualResource != nil && index.anchor(a, matchesSegmentId: index.segments[i].id)
         }
+        // In un libro coi codici di un carattere di simboli, un'ancora messa prima della cura 83 si riconia adesso, che la lettura di prima è ancora qui: così porta
+        // anche l'impronta che l'elemento avrà coi segni al loro posto (`ContentAnchor.withSigns`).
+        func lacksSigns(_ a: ContentAnchor?, _ has: Bool, _ i: Int) -> Bool {
+            guard let a, !has, !index.withSigns.isEmpty, index.anchor(a, matchesSegmentId: index.segments[i].id) else { return false }
+            return index.anchor(forIndex: i)?.withSigns != nil
+        }
         let newBookmarks = bookmarks.map { b -> Bookmark in
-            guard b.isOrphan != true, let i = idToIndex[b.anchorSegmentId], b.anchor == nil || lacksRegion(b.anchor, i),
+            guard b.isOrphan != true, let i = idToIndex[b.anchorSegmentId],
+                  b.anchor == nil || lacksRegion(b.anchor, i) || lacksSigns(b.anchor, b.anchor?.withSigns != nil, i),
                   let a = index.anchor(forIndex: i) else { return b }
             var c = b; c.anchor = a; minted += 1; return c
         }
@@ -269,7 +278,8 @@ public enum AnnotationReanchoring {
             var c = u
             c.spans = u.spans.map { span in
                 guard span.onlySigns != true, let i = idToIndex[span.segmentId],
-                      span.anchor == nil || lacksRegion(span.anchor?.segment, i) else { return span }
+                      span.anchor == nil || lacksRegion(span.anchor?.segment, i)
+                        || lacksSigns(span.anchor?.segment, span.anchor?.withSigns != nil, i) else { return span }
                 let s = index.underlineSpan(forIndex: i, startWord: span.startWord, endWord: span.endWord)
                 guard s.anchor != nil || s.onlySigns == true else { return span }
                 minted += 1
@@ -278,7 +288,8 @@ public enum AnnotationReanchoring {
             return c
         }
         var position = readingAnchor
-        if index.segments.indices.contains(readingPosition), position == nil || lacksRegion(position, readingPosition) {
+        if index.segments.indices.contains(readingPosition), position == nil || lacksRegion(position, readingPosition)
+            || lacksSigns(position, position?.withSigns != nil, readingPosition) {
             position = index.anchor(forIndex: readingPosition); minted += 1
         }
         return (newBookmarks, newUnderlines, position, minted)

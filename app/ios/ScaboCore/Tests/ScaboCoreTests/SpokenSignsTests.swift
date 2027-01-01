@@ -44,6 +44,7 @@ final class SpokenSignsTests: XCTestCase {
     func test_aGreekWord_staysAWord() {
         for s in ["il λόγος antico", "ὁ θεός", "κατὰ φύσιν"] { XCTAssertEqual(it(s), s) }
         XCTAssertEqual(en("αβ = 1"), "alpha beta = 1", "due lettere di fila sono un prodotto")
+        for s in ["το δίκαιο και η πόλις", "ὁ νόμος τῆς πόλεως"] { XCTAssertEqual(it(s), s, "le parole di una o due lettere in un testo greco") }
     }
 
     func test_micro_isAUnitOnlyBeforeAUnit() {
@@ -61,10 +62,28 @@ final class SpokenSignsTests: XCTestCase {
         XCTAssertEqual(it("attivo − passivo = capitale"), "attivo meno passivo = capitale")
         XCTAssertEqual(en("x − y"), "x minus y")
         XCTAssertEqual(it("−€ 20"), "meno € 20")
+        XCTAssertEqual(en("r(t) − r(t−1)"), "r(t) minus r(t minus 1)")
+        XCTAssertEqual(en("price = value − cost"), "price = value minus cost")
+        XCTAssertEqual(it("120−35 = 85"), "120 meno 35 = 85")
+        XCTAssertEqual(en("a − b"), "a minus b")
+        XCTAssertEqual(it("31 −12 −4 −2,5"), "31 meno 12 meno 4 meno 2,5", "i numeri negativi di una riga di tabella")
+        XCTAssertEqual(en("R ≔ − AB of C"), "R is defined as minus AB of C")
+        XCTAssertEqual(it("rende ABC − 0,4%, e P0 − 1"), "rende ABC meno 0,4%, e P0 meno 1")
+        XCTAssertEqual(it("La lana − Max(AB − C; 2)"), "La lana meno Max(AB meno C; 2)")
+        XCTAssertEqual(it("quella con «− 1»"), "quella con «meno 1»")
+        XCTAssertEqual(it("sacchi 3.000 − 400, e 50 (−)"), "sacchi 3.000 meno 400, e 50 (meno)")
+        XCTAssertEqual(it("max(Rt − 7, 2)"), "max(Rt meno 7, 2)")
+        XCTAssertEqual(it("Nessun vento −C, −C"), "Nessun vento meno C, meno C")
+        XCTAssertEqual(it("− 5,2"), "meno 5,2", "in una casella")
     }
 
     func test_minus_printedAsADash_staysADash() {
-        for s in ["prima voce; − r. d. del molo", "prima voce; − seconda voce", "le parti: − il locatore", "casa − bottega", "fine −"] { XCTAssertEqual(it(s), s) }
+        for s in ["prima voce; − r. d. del molo", "prima voce; − seconda voce", "le parti: − il locatore", "casa − bottega", "fine −",
+                  // Dalla revisione: intervalli, estremi di legge, parole di una lettera, un «=» lontano.
+                  "pp. 120−135", "artt. 1341−1342", "(1990−1995)", "n. 241−1990", "dal 1990 − 1995", "− i beni", "il danno − è pacifico − va risarcito",
+                  "Riv. mol. = Ann. fium. 1990 − Rass. riva", "Covid−19", "il G−8", "CONSOB − BANCA", "TITOLO I − DEL MOLO", "il mugnaio − e la barca", "− 5 casi"] { XCTAssertEqual(it(s), s) }
+        for s in ["the keeper − a friend − came", "the keeper − I think − came"] { XCTAssertEqual(en(s), s) }
+        for (s, l) in [("le gardien − y compris − vint", "fr"), ("el faro − y la barca", "es")] { XCTAssertEqual(SpokenSigns.naming(s, language: l), s) }
     }
 
     // MARK: Operatori, frecce, esponenti
@@ -82,7 +101,11 @@ final class SpokenSignsTests: XCTestCase {
 
     func test_asterisk_isAProductOnlyBetweenSpaces() {
         XCTAssertEqual(en("m ∗ L"), "m times L")
+        XCTAssertEqual(en("y = b ∗ Control"), "y = b times Control")
         XCTAssertEqual(en("Rossi∗"), "Rossi asterisk")
+        XCTAssertEqual(it("∗ ∗ ∗").trimmingCharacters(in: .whitespaces), "asterisco", "un fregio si dice una volta")
+        XCTAssertEqual(it("Fine. ∗ Il mulino"), "Fine. asterisco Il mulino")
+        XCTAssertEqual(en("0.05∗∗"), "0.05 asterisk asterisk", "nelle tabelle quanti sono conta")
     }
 
     func test_arrowsAndChecks_haveNames() {
@@ -96,6 +119,11 @@ final class SpokenSignsTests: XCTestCase {
         XCTAssertEqual(en("(a + b)³ = c"), "(a + b) cubed = c")
         XCTAssertEqual(it("del 2014² e oltre"), "del 2014² e oltre")
         XCTAssertEqual(it("la legge² dice"), "la legge² dice")
+        XCTAssertEqual(it("lett. b² dice"), "lett. b² dice")
+        XCTAssertEqual(it("80 m² e 3 km³"), "80 metri quadrati e 3 chilometri cubi")
+        XCTAssertEqual(en("80 cm²"), "80 square centimeters")
+        XCTAssertEqual(SpokenSigns.naming("80 m²", language: "de"), "80 Quadratmeter")
+        XCTAssertEqual(en("the R² of the model"), "the R squared of the model")
     }
 
     // MARK: Pallini, legature, sostituti
@@ -108,6 +136,7 @@ final class SpokenSignsTests: XCTestCase {
         XCTAssertEqual(en("Norway ● - ● Required"), "Norway filled circle - filled circle Required")
         for s in ["le regole: ▪ la prima; ▪ la seconda", "le regole: ● la prima; ● la seconda", "la prima ▪ la seconda"] { XCTAssertEqual(it(s), s) }
         XCTAssertEqual(it("▪"), "quadrato pieno")
+        XCTAssertEqual(it("■ sì □ no"), "quadrato pieno sì quadrato vuoto no", "due caselle: si nominano tutte e due")
     }
 
     func test_aBarOverTheEqual_isNotEqual() {
@@ -127,7 +156,8 @@ final class SpokenSignsTests: XCTestCase {
     func test_lookalikesAndDetachedAccents() {
         XCTAssertEqual(en("L, СЕ"), "L, CE", "С ed Е sono cirilliche, disegnate come le latine")
         XCTAssertEqual(it("Ф è la misura"), "fi maiuscola è la misura")
-        XCTAssertEqual(it("Москва"), "Москва", "una parola cirillica resta com'è")
+        for s in ["Москва", "НАТО", "СССР"] { XCTAssertEqual(it(s), s, "una parola cirillica resta com'è") }
+        XCTAssertEqual(it("МTК"), "MTK", "in mezzo a lettere latine no")
         XCTAssertEqual(it("Damaˇska"), "Damaska")
     }
 

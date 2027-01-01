@@ -31,43 +31,73 @@ final class ContentAnchorTests: XCTestCase {
         ]
     }
 
-    // MARK: - Le lettere greche tornate col loro segno (cura 83)
+    // MARK: - Le lettere tornate col loro segno (cura 83)
 
-    /// Prima della cura la «β» era un codice senza impronta. Un'annotazione di allora si ritrova al suo posto, con le stesse parole, anche negli elementi brevi.
-    func test_reanchoring_afterTheGreekLettersCameBack() throws {
-        func reading(_ beta: String, _ gamma: String) -> [ContentSegment] {
-            [seg("n0", "\(beta)) La chiusa"), seg("n1", "\(gamma)) La chiusa"), seg("n2", "Il mulino (\(beta)) gira col vento \(gamma) e si ferma la sera"), seg("n3", "La riva del fiume")]
-        }
-        let old = reading("\u{F062}", "\u{F067}"), new = reading("β", "γ")
-        let before = ContentAnchorIndex(segments: old), after = ContentAnchorIndex(segments: new)
-        for i in old.indices {
-            let r = after.resolve(try XCTUnwrap(before.anchor(forIndex: i)))
-            XCTAssertEqual(r.index, i, r.reason)
-            XCTAssertEqual(r.level, .exact)
-        }
-        for (i, from, to) in [(0, 1, 2), (2, 1, 3), (2, 2, 2), (2, 5, 7), (2, 7, 8), (3, 0, 1)] {
-            guard let q = before.quoteAnchor(forIndex: i, startWord: from, endWord: to) else { XCTAssertEqual(from, to, "solo il codice: niente lettere da ritrovare"); continue }
-            let found = try XCTUnwrap(after.resolve(q))
-            XCTAssertEqual([found.segmentIndex, found.startWord, found.endWord], [i, from, to])
-        }
-        // Ricollocate, portano l'impronta del testo di adesso: all'apertura dopo non c'è più niente da rifare.
-        let marks = [Bookmark(id: "b", anchorSegmentId: "n1", orderIndexHint: 1, preview: "", createdAt: Date(), anchor: before.anchor(forIndex: 1))]
-        let lines = [Underline(id: "u", spans: [before.underlineSpan(forIndex: 2, startWord: 1, endWord: 3)], preview: "", createdAt: Date())]
-        let out = AnnotationReanchoring.reanchor(bookmarks: marks, underlines: lines, readingPosition: 2, readingAnchor: before.anchor(forIndex: 2), in: after)
-        XCTAssertEqual(out.report.bookmarksOrphaned + out.report.underlinesOrphaned, 0)
-        XCTAssertEqual(out.readingPosition, 2)
-        XCTAssertFalse(out.readingPositionIsApproximate)
-        XCTAssertEqual(out.bookmarks[0].anchor, after.anchor(forIndex: 1))
-        XCTAssertFalse(AnnotationReanchoring.needsReanchoring(bookmarks: out.bookmarks, underlines: out.underlines, readingPosition: out.readingPosition,
-                                                              readingAnchor: out.readingAnchor, in: after))
+    /// Lo stesso libro letto prima della cura, con «β», «γ» e «4» che sono codici senza impronta, e dopo. Nel terzo elemento c'è anche un'alfa giusta da sempre.
+    private func reading(cured: Bool) -> [ContentSegment] {
+        let beta = cured ? "β" : "\u{F062}", gamma = cured ? "γ" : "\u{F067}", four = cured ? "4" : "\u{F034}"
+        let tick = cured ? "✓" : "\u{F050}"   // la spunta di Wingdings 2: con Symbol lo stesso codice sarebbe una «Π»
+        return [seg("n0", "\(beta)) La chiusa"), seg("n1", "\(gamma)) La chiusa"), seg("n2", "Il mulino (\(beta)) gira col vento \(gamma) e si ferma alle \(four)"),
+                seg("n3", "La riva α supera \(beta) \(tick)"), seg("n4", "La riva del fiume"), seg("n5", "La chiusa")]
     }
 
-    /// Un testo greco di suo non cambia strada: la sua impronta ha sempre avuto le sue lettere.
-    func test_aBookWithItsOwnGreek_staysExact() throws {
-        let index = ContentAnchorIndex(segments: [seg("n0", "α) La chiusa"), seg("n1", "β) La chiusa"), seg("n2", "La chiusa")])
-        for i in 0..<3 { XCTAssertEqual(index.resolve(try XCTUnwrap(index.anchor(forIndex: i))).index, i) }
-        let without = ContentAnchorIndex(segments: [seg("n0", "α) La chiusa"), seg("n2", "La riva")])
-        XCTAssertNil(without.resolve(try XCTUnwrap(index.anchor(forIndex: 1))).index, "la voce tolta resta da ricollocare")
+    /// Le sottolineature: l'elemento e le parole.
+    private let quotes: [(Int, Int, Int)] = [0: [1...2], 2: [1...3, 5...7, 7...8, 10...11], 3: [1...2, 2...4], 4: [0...1]]
+        .sorted { $0.key < $1.key }.flatMap { e in e.value.map { (e.key, $0.lowerBound, $0.upperBound) } }
+
+    /// Un'annotazione messa sulla lettura di prima, anche da una build vecchia, ritrova il suo posto e le sue parole in quella rifatta.
+    func test_reanchoring_afterTheLettersCameBack() throws {
+        let before = ContentAnchorIndex(segments: reading(cured: false)), after = ContentAnchorIndex(segments: reading(cured: true))
+        // Le ancore com'erano coniate prima di questa build, e poi l'apertura che le completa.
+        func plain(_ i: Int) throws -> ContentAnchor { var a = try XCTUnwrap(before.anchor(forIndex: i)); a.withSigns = nil; return a }
+        let marks = try (0..<6).map { Bookmark(id: "b\($0)", anchorSegmentId: "n\($0)", orderIndexHint: $0, preview: "", createdAt: Date(timeIntervalSince1970: 0), anchor: try plain($0)) }
+        let lines = quotes.enumerated().map { k, q -> Underline in
+            var s = before.underlineSpan(forIndex: q.0, startWord: q.1, endWord: q.2)
+            s.anchor?.withSigns = nil
+            return Underline(id: "u\(k)", spans: [s], preview: "", createdAt: Date(timeIntervalSince1970: 0))
+        }
+        let minted = AnnotationReanchoring.mintMissingAnchors(bookmarks: marks, underlines: lines, readingPosition: 2, readingAnchor: try plain(2), in: before)
+        XCTAssertNotNil(minted.bookmarks[0].anchor?.withSigns)
+        XCTAssertEqual(minted.bookmarks[4], marks[4], "senza codici l'ancora non si tocca")
+        let again = AnnotationReanchoring.mintMissingAnchors(bookmarks: minted.bookmarks, underlines: minted.underlines, readingPosition: 2, readingAnchor: minted.readingAnchor, in: before)
+        XCTAssertEqual(again.minted, 0, "una volta sola")
+
+        let out = AnnotationReanchoring.reanchor(bookmarks: minted.bookmarks, underlines: minted.underlines, readingPosition: 2, readingAnchor: minted.readingAnchor, in: after)
+        XCTAssertEqual(out.bookmarks.map(\.anchorSegmentId), (0..<6).map { "n\($0)" })
+        XCTAssertEqual(out.report.bookmarksOrphaned + out.report.underlinesOrphaned, 0, "\(out.report.details)")
+        XCTAssertEqual(out.underlines.map { [$0.spans[0].startWord, $0.spans[0].endWord] }, quotes.map { [$0.1, $0.2] })
+        XCTAssertEqual(out.readingPosition, 2)
+        XCTAssertFalse(out.readingPositionIsApproximate)
+        XCTAssertEqual(out.bookmarks.map(\.anchor), (0..<6).map { after.anchor(forIndex: $0) }, "portano l'impronta di adesso")
+        XCTAssertFalse(AnnotationReanchoring.needsReanchoring(bookmarks: out.bookmarks, underlines: out.underlines, readingPosition: 2, readingAnchor: out.readingAnchor, in: after))
+        // E nell'altro verso, tornando alla lettura di prima.
+        let back = AnnotationReanchoring.reanchor(bookmarks: out.bookmarks, underlines: out.underlines, readingPosition: 2, readingAnchor: out.readingAnchor, in: before)
+        XCTAssertEqual(back.bookmarks.map(\.anchorSegmentId), (0..<6).map { "n\($0)" })
+        XCTAssertEqual(back.report.bookmarksOrphaned + back.report.underlinesOrphaned, 0, "\(back.report.details)")
+    }
+
+    /// In un libro col greco suo niente cambia: un passo sparito resta da ricollocare, e non va su una voce che gli somiglia (revisione della parte 2).
+    func test_aBookWithItsOwnGreek_neverMovesAnAnnotation() throws {
+        func outcome(_ old: [String], _ new: [String], _ i: Int) throws -> Int? {
+            let a = ContentAnchorIndex(segments: old.enumerated().map { seg("a\($0.offset)", $0.element) }), b = ContentAnchorIndex(segments: new.enumerated().map { seg("b\($0.offset)", $0.element) })
+            return b.resolve(try XCTUnwrap(a.anchor(forIndex: i))).index
+        }
+        XCTAssertNil(try outcome(["La chiusa", "α) La chiusa"], ["2. La chiusa", "α) La chiusa"], 0))
+        XCTAssertNil(try outcome(["(Omissis)", "(Omissis)", "α) (Omissis)"], ["(Omissis)", "α) (Omissis)"], 0))
+        XCTAssertEqual(try outcome(["La riva", "α) La chiusa"], ["La riva", "α) La chiusa"], 1), 1)
+        let long = "La prima frase del capitolo parla della brezza che scende dalla collina verso il lago al tramonto, quando le barche rientrano."
+        XCTAssertEqual(try outcome([long, "α) " + long], [long + " E poi il guardiano accende il faro, e annota le ore sul registro fino al mattino, come ogni sera.", "α) " + long], 0), 0)
+    }
+
+    /// Una sottolineatura su tre elementi, quello di mezzo fatto del solo codice, resta intera.
+    func test_underlineAcrossALoneCode_keepsItsMiddle() throws {
+        func three(_ m: String) -> ContentAnchorIndex { ContentAnchorIndex(segments: [seg("n0", "La riva"), seg("n1", m), seg("n2", "Il mulino")]) }
+        let before = three("\u{F061}"), after = three("α")
+        let line = Underline(id: "u", spans: (0..<3).map { before.underlineSpan(forIndex: $0, startWord: 0, endWord: $0 == 1 ? 0 : 1) }, preview: "", createdAt: Date())
+        let out = AnnotationReanchoring.reanchor(bookmarks: [], underlines: [line], readingPosition: 0, readingAnchor: nil, in: after)
+        XCTAssertNil(out.underlines[0].isOrphan)
+        XCTAssertEqual(out.underlines[0].spans.map(\.segmentId), ["n0", "n1", "n2"])
+        XCTAssertNotNil(out.underlines[0].spans[1].anchor)
     }
 
     // MARK: - Normalizzazione

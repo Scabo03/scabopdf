@@ -185,6 +185,10 @@ public struct ContentAnchor: Codable, Equatable, Sendable {
     /// si distinguono solo per rango: bastava che ne nascesse una e ne sparisse un'altra perché un segnalibro passasse in silenzio alla vicina.
     /// Con la regione si ritrovano per dove stanno. `nil` altrove, e nelle ancore coniate prima del 28 dicembre 2026 (si riconiano all'apertura).
     public var region: VisualRegionAnchor?
+    /// Solo in un libro coi codici di un carattere di simboli che nascondono una lettera o una cifra (cura 83, `SymbolFonts`): l'ancora dello stesso elemento coi
+    /// segni al loro posto, com'è nella lettura rifatta, se è diversa. Si conia finché la lettura di prima è ancora qui. Una o due (`ContentAnchorIndex.withSigns`);
+    /// `nil` in ogni altro caso.
+    public var withSigns: [ContentAnchor]?
 
     public static let currentVersion = 1
 
@@ -225,6 +229,8 @@ public struct QuoteAnchor: Codable, Equatable, Sendable {
     /// (`resolveSpans`). `nil` se non ce n'erano, e nelle ancore coniate prima del 28 dicembre 2026.
     public var signsBefore: Int?
     public var signsAfter: Int?
+    /// La stessa citazione nell'elemento coi segni al loro posto (`ContentAnchor.withSigns`).
+    public var withSigns: [QuoteAnchor]?
 
     public init(segment: ContentAnchor, quote: String, quoteLength: Int, prefix: String?, suffix: String?,
                 signsBefore: Int? = nil, signsAfter: Int? = nil) {
@@ -410,6 +416,14 @@ public final class ContentAnchorIndex {
     /// L'ancora del segmento di indice `index`.
     public func anchor(forIndex index: Int) -> ContentAnchor? {
         guard segments.indices.contains(index) else { return nil }
+        var a = anchorAsIs(index)
+        // Diversa anche senza codici suoi: «La chiusa» accanto a una «β) La chiusa» la cui β era un codice aveva una gemella, e coi segni non l'ha più.
+        let signs = withSigns.map { $0.anchorAsIs(index) }.filter { $0 != a }
+        if !signs.isEmpty { a.withSigns = signs }
+        return a
+    }
+
+    private func anchorAsIs(_ index: Int) -> ContentAnchor {
         let page = pageOf[index]
         let length = normalized[index].count
         let window = Self.pageWindow(forLength: length)
@@ -466,7 +480,14 @@ public final class ContentAnchorIndex {
     /// ne ha: fino al 28 dicembre 2026 una citazione che cominciava o finiva con una parola di soli segni non aveva impronta, e la
     /// sottolineatura si perdeva di vista a ogni rilettura, anche col testo identico.
     public func quoteAnchor(forIndex index: Int, startWord: Int, endWord: Int) -> QuoteAnchor? {
-        guard let segmentAnchor = anchor(forIndex: index), startWord >= 0, startWord <= endWord,
+        var q = quoteAnchorAsIs(index, startWord, endWord)
+        let signs = withSigns.compactMap { $0.quoteAnchorAsIs(index, startWord, endWord) }.filter { $0 != q }
+        if !signs.isEmpty { q?.withSigns = signs }
+        return q
+    }
+
+    private func quoteAnchorAsIs(_ index: Int, _ startWord: Int, _ endWord: Int) -> QuoteAnchor? {
+        guard segments.indices.contains(index), case let segmentAnchor = anchorAsIs(index), startWord >= 0, startWord <= endWord,
               endWord < WordTokenizer.wordRanges(segments[index].text).count else { return nil }
         let (chars, words) = TextFingerprint.normalizeWithWordMap(segments[index].text)
         guard let start = words.firstIndex(where: { $0 >= startWord }), let end = words.lastIndex(where: { $0 <= endWord }),
@@ -498,25 +519,33 @@ public final class ContentAnchorIndex {
 
     // MARK: Risolvere
 
-    /// Lo stesso flusso com'era prima della cura 83: le lettere greche stampate con un carattere di simboli erano codici di uso privato (`SymbolFonts`), che
-    /// non hanno impronta. Un'ancora coniata allora si ritrova qui, e le parole stanno agli stessi posti. `nil` se il testo non ha lettere greche.
-    private lazy var beforeGreekLetters: ContentAnchorIndex? = {
-        func isGreek(_ u: Unicode.Scalar) -> Bool { (0x370...0x3FF).contains(u.value) }
-        guard segments.contains(where: { $0.text.unicodeScalars.contains(where: isGreek) }) else { return nil }
-        return ContentAnchorIndex(segments: segments.map { s in
-            guard s.text.unicodeScalars.contains(where: isGreek) else { return s }
-            var old = s
-            old.text = String(String.UnicodeScalarView(s.text.unicodeScalars.map { isGreek($0) ? "\u{F061}" : $0 }))
-            return old
-        })
+    /// Lo stesso flusso coi segni al posto dei codici di Symbol (`readingSymbolCodes`, cura 83): com'è, o come sarà, letto con la cura. Serve nei due versi. A
+    /// coniare, dà all'ancora anche l'impronta che il suo testo avrà dopo la cura (`withSigns`); a risolvere, ritrova in una lettura di prima un'ancora
+    /// coniata dopo. Uno stesso codice può venire da Symbol o da Wingdings, che non ha lettere: allora i flussi sono due, uno per carattere, e un'impronta vale solo
+    /// se coincide. Vuoto se nel testo non c'è nessun codice che diventi una lettera o una cifra: quasi sempre.
+    private(set) lazy var withSigns: [ContentAnchorIndex] = {
+        guard segments.contains(where: { hidesLetters($0.text) }) else { return [] }
+        let texts = [false, true].map { sparing in segments.map { readingSymbolCodes($0.text, sparingWingdings: sparing) } }
+        return (texts[0] == texts[1] ? [texts[0]] : texts).map { all in
+            ContentAnchorIndex(segments: zip(segments, all).map { s, text in
+                var out = s
+                out.text = text
+                return out
+            })
+        }
     }()
 
     /// Risolve un'ancora di segmento nel flusso di questo indice. Mai un salto silenzioso: sotto la
     /// soglia, o con più candidati equivalenti, l'esito è `orphan` con la ragione.
     public func resolve(_ anchor: ContentAnchor) -> AnchorResolution {
-        let now = resolveAsIs(anchor)
-        guard now.level != .exact, anchor.region == nil, let before = beforeGreekLetters?.resolveAsIs(anchor) else { return now }
-        return before.level == .exact || now.index == nil && before.index != nil ? before : now
+        var best = resolveAsIs(anchor)
+        guard best.level != .exact, anchor.region == nil else { return best }
+        for signs in anchor.withSigns ?? [] {
+            let r = resolveAsIs(signs)
+            if r.index != nil, r.confidence > best.confidence { best = r }
+        }
+        if best.index == nil, let r = withSigns.lazy.map({ $0.resolveAsIs(anchor) }).first(where: { $0.index != nil }) { best = r }
+        return best
     }
 
     private func resolveAsIs(_ anchor: ContentAnchor) -> AnchorResolution {
@@ -655,10 +684,10 @@ public final class ContentAnchorIndex {
     /// uno span per pezzo toccato, in ordine. `nil` se la citazione non c'è o è ambigua. Le parole di soli segni con cui la
     /// sottolineatura cominciava e finiva si rimettono qui, quante erano e solo se ci sono ancora.
     public func resolveSpans(_ quote: QuoteAnchor) -> [QuoteResolution]? {
-        // Nel testo di prima delle lettere greche, se è lì che l'elemento è lo stesso (`beforeGreekLetters`).
-        if resolveAsIs(quote.segment).level != .exact, let before = beforeGreekLetters, before.resolveAsIs(quote.segment).level == .exact,
-           let spans = before.resolveSpansAsIs(quote) { return spans }
-        return resolveSpansAsIs(quote) ?? beforeGreekLetters?.resolveSpansAsIs(quote)
+        if let signs = quote.withSigns, resolveAsIs(quote.segment).level != .exact,
+           let best = signs.map({ (quote: $0, r: resolveAsIs($0.segment)) }).filter({ $0.r.index != nil }).max(by: { $0.r.confidence < $1.r.confidence }),
+           let spans = resolveSpansAsIs(best.quote) { return spans }
+        return resolveSpansAsIs(quote) ?? withSigns.lazy.compactMap { $0.resolveSpansAsIs(quote) }.first
     }
 
     private func resolveSpansAsIs(_ quote: QuoteAnchor) -> [QuoteResolution]? {

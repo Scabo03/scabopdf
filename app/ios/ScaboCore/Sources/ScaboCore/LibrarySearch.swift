@@ -160,7 +160,8 @@ public enum LibrarySearchText {
                 while i < n {
                     guard Self.isWordScalarStart(text, i) else { i += Self.scalarLength(text[i]); continue }
                     let start = i
-                    while i < n, Self.isWordScalarStart(text, i) { i += Self.scalarLength(text[i]) }
+                    let greek = Self.isGreekStart(text, i)   // una lettera greca attaccata a una parola latina non ne fa parte (`SearchNormalizer.isGreek`)
+                    while i < n, Self.isWordScalarStart(text, i), Self.isGreekStart(text, i) == greek { i += Self.scalarLength(text[i]) }
                     let end = min(i, n)
                     while bi < b.count, Int(b[bi]) <= start { bi += 1 }
                     var inner: [Int] = []           // i confini di richiamo dentro il tratto (rari)
@@ -194,6 +195,11 @@ public enum LibrarySearchText {
         }
     }
 
+    @inline(__always)
+    static func isGreekStart(_ b: UnsafeBufferPointer<UInt8>, _ i: Int) -> Bool {
+        b[i] >= 0xCD && SearchNormalizer.isGreek(BookSearchCorpus.decode(b, at: i))
+    }
+
     /// Vero se in `i` comincia uno scalare che è una lettera o una cifra (il confine della «parola intera»).
     @inline(__always)
     static func isWordScalarStart(_ b: UnsafeBufferPointer<UInt8>, _ i: Int) -> Bool {
@@ -213,7 +219,8 @@ public enum LibrarySearchText {
 
     /// Vero se i byte UTF-8 sono tutti scalari di lettere e cifre.
     static func isAllWordScalars(_ bytes: [UInt8]) -> Bool {
-        String(decoding: bytes, as: UTF8.self).unicodeScalars.allSatisfy { SearchNormalizer.isWordScalar($0.value) }
+        let u = String(decoding: bytes, as: UTF8.self).unicodeScalars
+        return u.allSatisfy { SearchNormalizer.isWordScalar($0.value) } && Set(u.map { SearchNormalizer.isGreek($0.value) }).count <= 1
     }
 
     /// Quanti byte di testo normalizzato porta il file (la lunghezza del libro per il peso delle parole); `nil` se non vale.
