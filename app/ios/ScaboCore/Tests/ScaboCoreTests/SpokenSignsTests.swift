@@ -75,13 +75,23 @@ final class SpokenSignsTests: XCTestCase {
         XCTAssertEqual(it("max(Rt − 7, 2)"), "max(Rt meno 7, 2)")
         XCTAssertEqual(it("Nessun vento −C, −C"), "Nessun vento meno C, meno C")
         XCTAssertEqual(it("− 5,2"), "meno 5,2", "in una casella")
+        // Dalla seconda revisione: le grandezze con un indice, gli importi, i giudizi.
+        for (s, said) in [("β(Rm − Rf)", "beta(Rm minus Rf)"), ("D1/(Ke − g)", "D1/(Ke minus g)"), ("(WACC − g)", "(WACC minus g)"), ("(1 − Tc)", "(1 minus Tc)"),
+                          ("net income of − 5 million", "net income of minus 5 million"), ("BBB− or higher", "BBB minus or higher"), ("P1 − P0", "P1 minus P0"), ("max(S − K, 0)", "max(S minus K, 0)")] {
+            XCTAssertEqual(en(s), said)
+        }
+        for (s, said) in [("100 € − 20 €", "100 € meno 20 €"), ("un saldo di − 15 milioni", "un saldo di meno 15 milioni"), ("rating BBB−", "rating BBB meno"), ("rating A−, poi", "rating A meno, poi"),
+                          ("−3,5%", "meno 3,5%"), ("la variazione − 5%", "la variazione meno 5%"), ("Δ−AB", "delta meno AB")] { XCTAssertEqual(it(s), said) }
     }
 
     func test_minus_printedAsADash_staysADash() {
         for s in ["prima voce; − r. d. del molo", "prima voce; − seconda voce", "le parti: − il locatore", "casa − bottega", "fine −",
                   // Dalla revisione: intervalli, estremi di legge, parole di una lettera, un «=» lontano.
                   "pp. 120−135", "artt. 1341−1342", "(1990−1995)", "n. 241−1990", "dal 1990 − 1995", "− i beni", "il danno − è pacifico − va risarcito",
-                  "Riv. mol. = Ann. fium. 1990 − Rass. riva", "Covid−19", "il G−8", "CONSOB − BANCA", "TITOLO I − DEL MOLO", "il mugnaio − e la barca", "− 5 casi"] { XCTAssertEqual(it(s), s) }
+                  "Riv. mol. = Ann. fium. 1990 − Rass. riva", "Covid−19", "il G−8", "CONSOB − BANCA", "TITOLO I − DEL MOLO", "il mugnaio − e la barca", "− 5 casi",
+                  "sez. I − 12 marzo 2010", "sez. VI − 4 maggio", "pp. 345 − 7", "1998 − 99", "Art. 12 − 1. Il molo", "lett. a − b", "lettere a) − c)", "art. 2−bis",
+                  "il tasso − 2,5% annuo − si applica", "10 € − 20 €", "Il − La"] { XCTAssertEqual(it(s), s) }
+        for s in ["Form 10−K", "10−Q", "Rule 10b−5", "US−EU", "US − EU", "pp. 120 − 35", "the keeper (see p. 3 − 5)"] { XCTAssertEqual(en(s), s) }
         for s in ["the keeper − a friend − came", "the keeper − I think − came"] { XCTAssertEqual(en(s), s) }
         for (s, l) in [("le gardien − y compris − vint", "fr"), ("el faro − y la barca", "es")] { XCTAssertEqual(SpokenSigns.naming(s, language: l), s) }
     }

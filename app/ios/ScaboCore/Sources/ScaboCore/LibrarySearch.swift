@@ -160,8 +160,8 @@ public enum LibrarySearchText {
                 while i < n {
                     guard Self.isWordScalarStart(text, i) else { i += Self.scalarLength(text[i]); continue }
                     let start = i
-                    let greek = Self.isGreekStart(text, i)   // una lettera greca attaccata a una parola latina non ne fa parte (`SearchNormalizer.isGreek`)
-                    while i < n, Self.isWordScalarStart(text, i), Self.isGreekStart(text, i) == greek { i += Self.scalarLength(text[i]) }
+                    var previous = i   // una lettera greca attaccata a una parola latina non ne fa parte (`SearchNormalizer.isSameWord`)
+                    while i < n, Self.isWordScalarStart(text, i), Self.isSameWord(text, previous, i) { previous = i; i += Self.scalarLength(text[i]) }
                     let end = min(i, n)
                     while bi < b.count, Int(b[bi]) <= start { bi += 1 }
                     var inner: [Int] = []           // i confini di richiamo dentro il tratto (rari)
@@ -196,8 +196,8 @@ public enum LibrarySearchText {
     }
 
     @inline(__always)
-    static func isGreekStart(_ b: UnsafeBufferPointer<UInt8>, _ i: Int) -> Bool {
-        b[i] >= 0xCD && SearchNormalizer.isGreek(BookSearchCorpus.decode(b, at: i))
+    static func isSameWord(_ b: UnsafeBufferPointer<UInt8>, _ i: Int, _ j: Int) -> Bool {
+        b[i] < 0xCD && b[j] < 0xCD || SearchNormalizer.isSameWord(BookSearchCorpus.decode(b, at: i), BookSearchCorpus.decode(b, at: j))
     }
 
     /// Vero se in `i` comincia uno scalare che è una lettera o una cifra (il confine della «parola intera»).
@@ -219,8 +219,8 @@ public enum LibrarySearchText {
 
     /// Vero se i byte UTF-8 sono tutti scalari di lettere e cifre.
     static func isAllWordScalars(_ bytes: [UInt8]) -> Bool {
-        let u = String(decoding: bytes, as: UTF8.self).unicodeScalars
-        return u.allSatisfy { SearchNormalizer.isWordScalar($0.value) } && Set(u.map { SearchNormalizer.isGreek($0.value) }).count <= 1
+        let u = String(decoding: bytes, as: UTF8.self).unicodeScalars.map(\.value)
+        return u.allSatisfy(SearchNormalizer.isWordScalar) && zip(u, u.dropFirst()).allSatisfy(SearchNormalizer.isSameWord)
     }
 
     /// Quanti byte di testo normalizzato porta il file (la lunghezza del libro per il peso delle parole); `nil` se non vale.

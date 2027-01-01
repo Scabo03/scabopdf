@@ -138,8 +138,10 @@ public enum AnnotationReanchoring {
                         continue
                     }
                     let newAnchor = index.quoteAnchor(forIndex: r.segmentIndex, startWord: r.startWord, endWord: r.endWord)
+                    // Ritrovata su un codice senza impronta (una «β» sottolineata nella lettura curata, e poi il ritorno a quella di prima): il tratto qui è di soli
+                    // segni, e tiene la sua ancora per quando la lettera torna.
                     spans.append(UnderlineSpan(segmentId: segments[r.segmentIndex].id, startWord: r.startWord,
-                                               endWord: r.endWord, anchor: newAnchor ?? q))
+                                               endWord: r.endWord, anchor: newAnchor ?? q, onlySigns: newAnchor == nil ? true : nil))
                 }
             }
             if let failed {
@@ -206,7 +208,8 @@ public enum AnnotationReanchoring {
         guard index.segments.indices.contains(i) else { return nil }
         let count = WordTokenizer.wordRanges(index.segments[i].text).count
         // Un elemento fatto del solo codice di una lettera greca, con la cura 83 è quella lettera: il tratto resta suo.
-        let isLoneGreek = index.segments[i].text.unicodeScalars.allSatisfy { !$0.properties.isAlphabetic && $0.properties.numericType == nil || (0x370...0x3FF).contains($0.value) }
+        let letters = index.segments[i].text.unicodeScalars.filter { $0.properties.isAlphabetic || $0.properties.numericType != nil }
+        let isLoneGreek = letters.count <= 2 && letters.allSatisfy { (0x370...0x3FF).contains($0.value) }
         guard count > 0, index.isOnlySigns(i, 0, count - 1) || isLoneGreek else { return nil }
         let end = min(max(span.endWord, 0), count - 1)
         return index.underlineSpan(forIndex: i, startWord: min(max(span.startWord, 0), end), endWord: end)
@@ -232,7 +235,7 @@ public enum AnnotationReanchoring {
             if let a = b.anchor, !index.anchor(a, isAtSegmentId: b.anchorSegmentId) { return true }
         }
         for u in underlines where u.isOrphan != true {
-            for span in u.spans {
+            for span in u.spans where span.onlySigns != true {
                 if let q = span.anchor, !index.anchor(q.segment, matchesSegmentId: span.segmentId) { return true }
             }
         }
@@ -264,7 +267,7 @@ public enum AnnotationReanchoring {
         // In un libro coi codici di un carattere di simboli, un'ancora messa prima della cura 83 si riconia adesso, che la lettura di prima è ancora qui: così porta
         // anche l'impronta che l'elemento avrà coi segni al loro posto (`ContentAnchor.withSigns`).
         func lacksSigns(_ a: ContentAnchor?, _ has: Bool, _ i: Int) -> Bool {
-            guard let a, !has, !index.withSigns.isEmpty, index.anchor(a, matchesSegmentId: index.segments[i].id) else { return false }
+            guard let a, !has, index.hasHiddenLetters(near: i), index.anchor(a, matchesSegmentId: index.segments[i].id) else { return false }
             return index.anchor(forIndex: i)?.withSigns != nil
         }
         let newBookmarks = bookmarks.map { b -> Bookmark in

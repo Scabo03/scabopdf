@@ -76,6 +76,38 @@ final class ContentAnchorTests: XCTestCase {
         XCTAssertEqual(back.report.bookmarksOrphaned + back.report.underlinesOrphaned, 0, "\(back.report.details)")
     }
 
+    /// Sottolineata la sola «β» nella lettura curata, e poi tornati a quella di prima, dove è un codice senza impronta: il tratto resta lì, non chiede di riancorare a ogni
+    /// apertura, e al ritorno della lettera è ancora suo (seconda revisione della parte 2).
+    func test_underliningOnlyTheLetter_survivesTheWayBackAndForth() throws {
+        let before = ContentAnchorIndex(segments: reading(cured: false)), after = ContentAnchorIndex(segments: reading(cured: true))
+        let line = Underline(id: "u", spans: [after.underlineSpan(forIndex: 2, startWord: 2, endWord: 2)], preview: "", createdAt: Date())
+        func go(_ lines: [Underline], _ index: ContentAnchorIndex) -> [Underline] {
+            let out = AnnotationReanchoring.reanchor(bookmarks: [], underlines: lines, readingPosition: 0, readingAnchor: nil, in: index)
+            XCTAssertNil(out.underlines[0].isOrphan)
+            XCTAssertEqual([out.underlines[0].spans[0].segmentId, "\(out.underlines[0].spans[0].startWord)", "\(out.underlines[0].spans[0].endWord)"], ["n2", "2", "2"])
+            XCTAssertFalse(AnnotationReanchoring.needsReanchoring(bookmarks: [], underlines: out.underlines, readingPosition: 0, readingAnchor: nil, in: index))
+            return out.underlines
+        }
+        let back = go([line], before), again = go(back, before), forth = go(again, after)
+        XCTAssertEqual(back[0].spans[0].onlySigns, true)
+        XCTAssertNil(forth[0].spans[0].onlySigns)
+        XCTAssertEqual(forth, [line])
+    }
+
+    /// Un riscontro debole nel testo com'è non vince su uno esatto in quello coi segni: due passi con la stessa testa e la stessa coda, il primo con una «α» che prima era un
+    /// codice, il secondo con una giusta da sempre.
+    func test_theWayBack_prefersTheExactPassage() throws {
+        let head = String(repeating: "la brezza scende dalla collina verso il lago ", count: 3), tail = String(repeating: " e il guardiano annota le ore sul registro", count: 3)
+        func two(_ first: String) -> ContentAnchorIndex {
+            ContentAnchorIndex(segments: [seg("n0", head + "gira \(first) col vento" + tail), seg("n1", head + "ferma α di notte" + tail, page: 2)])
+        }
+        let before = two("\u{F061}"), after = two("α")
+        for i in 0..<2 {
+            XCTAssertEqual(before.resolve(try XCTUnwrap(after.anchor(forIndex: i))).index, i, "indietro")
+            XCTAssertEqual(after.resolve(try XCTUnwrap(before.anchor(forIndex: i))).index, i, "avanti")
+        }
+    }
+
     /// In un libro col greco suo niente cambia: un passo sparito resta da ricollocare, e non va su una voce che gli somiglia (revisione della parte 2).
     func test_aBookWithItsOwnGreek_neverMovesAnAnnotation() throws {
         func outcome(_ old: [String], _ new: [String], _ i: Int) throws -> Int? {

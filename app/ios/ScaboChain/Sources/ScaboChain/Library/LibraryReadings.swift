@@ -298,9 +298,12 @@ extension LibraryService {
     /// ancore (docs/ANCORE_ANNOTAZIONI.md). Prima la verifica (§ 12.14 «al suo posto, verificato»): se un'annotazione punta
     /// per id a un segmento che non ha il contenuto della sua ancora, si riancora tutto per contenuto. Una sola scrittura,
     /// solo se c'è qualcosa da coniare.
-    public func mintMissingAnchors(documentId: String, in index: ContentAnchorIndex) {
+    public func mintMissingAnchors(documentId: String, in index: ContentAnchorIndex) { mintMissingAnchors(documentId: documentId, in: index, mayReanchor: true) }
+
+    /// `mayReanchor`: si riancora una volta sola. Un'annotazione che non si lascia mettere al suo posto non deve tenere ferma l'apertura del libro.
+    private func mintMissingAnchors(documentId: String, in index: ContentAnchorIndex, mayReanchor: Bool) {
         guard let doc = store.document(id: documentId) else { return }
-        if AnnotationReanchoring.needsReanchoring(
+        if mayReanchor, AnnotationReanchoring.needsReanchoring(
             bookmarks: doc.bookmarks ?? [], underlines: doc.underlines ?? [], readingPosition: doc.readingPosition,
             readingAnchor: doc.readingAnchor, in: index) {
             let out = AnnotationReanchoring.reanchor(
@@ -310,7 +313,7 @@ extension LibraryService {
                 documentId: documentId, bookmarks: out.bookmarks, underlines: out.underlines,
                 readingPosition: out.readingPosition, readingAnchor: out.readingAnchor,
                 readingPositionIsApproximate: out.readingPositionIsApproximate ? true : doc.readingPositionIsApproximate)
-            return mintMissingAnchors(documentId: documentId, in: index)
+            return mintMissingAnchors(documentId: documentId, in: index, mayReanchor: false)
         }
         let out = AnnotationReanchoring.mintMissingAnchors(
             bookmarks: doc.bookmarks ?? [], underlines: doc.underlines ?? [], readingPosition: doc.readingPosition,

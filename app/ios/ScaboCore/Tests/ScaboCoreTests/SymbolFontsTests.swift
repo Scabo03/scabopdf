@@ -72,6 +72,8 @@ final class SymbolFontsTests: XCTestCase {
         for text in ["il \u{F044}AR del mulino", "il ΔAR del mulino", "il ARβ del mulino"] { XCTAssertEqual(try count("AR", text), 1, text) }
         XCTAssertEqual(try count("ΔAR", "il ΔAR del mulino"), 1)
         XCTAssertEqual(try count("AR", "il MAR del mulino"), 0)
+        XCTAssertEqual(try count("g", "5 µg di sale"), 0, "il segno micro non divide la parola")
+        XCTAssertEqual(try count("µg", "5 µg di sale"), 1)
         XCTAssertEqual(try count("πόλις", "η πόλις και πόλιςα"), 1, "una parola greca resta una parola sola")
     }
 }

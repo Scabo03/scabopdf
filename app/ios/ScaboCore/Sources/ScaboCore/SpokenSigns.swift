@@ -330,8 +330,9 @@ private struct Speaker {
         isNumber(i) || (isSymbol(i) && (fromFormula.contains(i) || !names.isOneLetterWord(chars[i]))) || (step < 0 ? ")]%" : "([").unicodeScalars.contains(chars[i])
     }
 
-    /// Un meno o un trattino: il PDF stampa lo stesso segno.
+    /// Un meno o un trattino: il PDF stampa lo stesso segno. Nel dubbio è un trattino, che le voci non dicono: un «meno» di troppo in una citazione si sente, e confonde.
     private func isMinus(_ i: Int) -> Bool {
+        if isGrade(i) { return true }
         guard let n = near(i, 1) else { return false }
         let next = chars[n.index]
         let isAmount = isNumber(n.index) || "€$£(∑√Δ∞−+.".unicodeScalars.contains(next)
@@ -346,25 +347,109 @@ private struct Speaker {
         if before == "(", next == ")" { return true }   // «50 (−)»: il segno per conto suo
         if "([{/|«“\"".unicodeScalars.contains(before) { return isAmount || isQuantity(n.index, 1) }
         if p.spaced, isNegative { return true }
-        // «AB», «P0», «Rt»: una sigla, o una variabile col suo indice.
-        let left = token(at: p.index), right = token(at: n.index)
-        let isCode = left.contains(where: \.isLetter) && left.count <= 6 && (left == left.uppercased() || (left.count == 2 && left.hasSuffix("t") && left.first!.isUppercase))
-        if isNumber(p.index), isNumber(n.index), !isCode {
-            // «120−135», «1990 − 1995», «241−1990»: un intervallo, o gli estremi di una legge. «10 − 4» è un conto.
-            return isInACount(i) || (n.spaced && number(endingAt: p.index) >= number(startingAt: n.index))
+        if isInACount(i) { return true }
+        if isCitation(p.index) { return false }
+        let left = token(at: p.index), right = token(at: n.index), isClosed = ")]%".unicodeScalars.contains(before)
+        if !p.spaced, !n.spaced {
+            // «t−1», «x−y», «Δ−AB», «(a + b)−3»; non «10−K», «10b−5», «US−EU», «G−8».
+            if (0x370...0x3FF).contains(before.value) || fromFormula.contains(p.index) { return true }
+            let isSmall = isClosed || (isSymbol(p.index) && !names.isOneLetterWord(before) && (!before.properties.isUppercase || "NTKX".unicodeScalars.contains(before)))
+            return isSmall && (isAmount || isQuantity(n.index, 1))
+        }
+        // Due importi: «120 − 135», «1990 − 1995» e «1998 − 99» sono un intervallo, «10 − 4» e «100 € − 20 €» un conto. «12 − 1. Il molo» è un comma.
+        if let a = amount(endingAt: p.index), let b = amount(startingAt: n.index) {
+            return a.value >= b.value && !((1_000...2_100).contains(a.value) && b.value < 100) && !isItemNumber(endingAt: b.end)
         }
         if isAmount {
-            // «ABC − 0,4%», «P0 − 1», e una quantità col suo segno: «la variazione − 5%».
-            if p.spaced || n.spaced, isCode || isRate(n.index) { return true }
-            // «t−1» e «(a + b) − 3» sì; «G−8» e «Covid−19» no.
-            return isInACount(i) || (isQuantity(p.index, -1) && (p.spaced || !before.properties.isUppercase || "NTKX".unicodeScalars.contains(before)))
+            // «ABC − 0,4%», «P0 − 1», «(a + b) − 3», «un saldo di − 15 milioni».
+            return isClosed || isVariable(left, at: p.index, maximum: 6) || Self.introducesAnAmount.contains(left.lowercased())
         }
-        // «AB − C», e una funzione: «… − Max(a; b)».
-        if isCode, left.count <= 2 || left.contains(where: \.isNumber), right.count <= 2, right == right.uppercased() { return true }
         if ["max", "min", "log", "ln", "exp", "var", "cov"].contains(right.lowercased()), n.index + right.unicodeScalars.count < chars.count,
            chars[n.index + right.unicodeScalars.count] == "(" { return true }
-        if isQuantity(n.index, 1), isQuantity(p.index, -1) || (isSymbol(p.index) && p.spaced && n.spaced) { return true }
-        return isInACount(i)
+        // Due grandezze: «x − y», «Rm − Rf», «ABCD − g», «1 − Tc». Una delle due dev'essere proprio una variabile: «US − EU» e «CONSOB − BANCA» no.
+        let isLeft = isClosed || isNumber(p.index) || isVariable(left, at: p.index, maximum: 5) || left.count == 1
+        let isRight = isVariable(right, at: n.index, maximum: 5) || isQuantity(n.index, 1)
+        return isLeft && isRight && (isSmallVariable(right, at: n.index) || (isSmallVariable(left, at: p.index) && !names.isOneLetterWord(next)))
+    }
+
+    /// «BBB−»: il segno di un giudizio, attaccato alla sua sigla e a nient'altro.
+    private func isGrade(_ i: Int) -> Bool {
+        guard i > 0, !(i + 1 < chars.count && (isLetter(i + 1) || isNumber(i + 1))) else { return false }
+        return ["A", "AA", "AAA", "B", "BB", "BBB", "C", "CC", "CCC", "D"].contains(token(at: i - 1))
+    }
+
+    /// Una variabile: una lettera che non è una parola, una lettera con un indice («P0», «Rm», «St»).
+    private func isSmallVariable(_ word: String, at i: Int) -> Bool {
+        let u = Array(word.unicodeScalars)
+        guard let first = u.first, first.properties.isAlphabetic else { return false }
+        if u.count == 1 { return isQuantity(i, 1) || fromFormula.contains(i) }
+        if u.count <= 3, u.dropFirst().allSatisfy({ $0.properties.numericType != nil }) { return true }
+        return u.count == 2 && first.properties.isUppercase && !u[1].properties.isUppercase && !Self.shortWords.contains(word.lowercased())
+    }
+
+    /// Una variabile, o una sigla fino a `maximum` lettere. Un numero romano è una sigla solo se è di una lettera.
+    private func isVariable(_ word: String, at i: Int, maximum: Int) -> Bool {
+        if isSmallVariable(word, at: i) { return true }
+        guard word.count >= 2, word.count <= maximum, word.contains(where: \.isLetter), word == word.uppercased() else { return false }
+        return !word.allSatisfy { "IVXLCDM".contains($0) }
+    }
+
+    /// «pp. 345 − 7», «art. 12 − 1», «sez. I − 12 marzo», «lett. a − b», «a) − c)»: la parola prima del numero, della cifra romana o della lettera dice che è una citazione.
+    private func isCitation(_ i: Int) -> Bool {
+        var j = i
+        if chars[i] == ")" {
+            // «a)» apre una voce: la sua parentesi è solo chiusa.
+            guard i > 0, isLetter(i - 1) || isNumber(i - 1) else { return false }
+            j = i - 1
+            while j > 0, isLetter(j - 1) || isNumber(j - 1) { j -= 1 }
+            return !(j > 0 && chars[j - 1] == "(") && i - j <= 3 && !chars[..<j].contains("(")
+        }
+        guard isLetter(i) || isNumber(i) else { return false }
+        while j > 0, isLetter(j - 1) || isNumber(j - 1) { j -= 1 }
+        j -= 1
+        while j >= 0, chars[j].properties.isWhitespace || chars[j] == "." { j -= 1 }
+        guard j >= 0 else { return false }
+        return chars[j] == "§" || Self.citationWords.contains(token(at: j).lowercased())
+    }
+
+    private static let citationWords: Set<String> = [
+        "p", "pp", "pag", "pagg", "pagina", "pagine", "n", "nn", "nr", "num", "numero", "numeri", "art", "artt", "articolo", "articoli", "s", "ss", "vol", "voll", "cap", "capp",
+        "capitolo", "sez", "sezione", "tit", "titolo", "capo", "parte", "libro", "lett", "lettera", "lettere", "c", "co", "comma", "commi", "punto", "punti", "nota", "note", "tab",
+        "tabella", "fig", "figura", "form", "rule", "rules", "section", "sections", "sec", "article", "articles", "nos", "page", "pages", "chapter", "ch", "part", "title",
+        "table", "figure", "note", "notes", "let", "letter", "letters", "abs", "abschnitt", "artikel", "seite", "chap", "chapitre", "alinéa", "apartado", "capítulo", "pág", "artículo",
+    ]
+    private static let introducesAnAmount: Set<String> = [
+        "di", "a", "da", "pari", "è", "era", "variazione", "saldo", "rendimento", "of", "to", "by", "at", "is", "was", "change", "return", "de", "à", "est", "von", "auf", "um", "ist", "es",
+    ]
+    /// Parole di due lettere che cominciano con la maiuscola a inizio frase: non sono variabili.
+    private static let shortWords: Set<String> = [
+        "il", "la", "lo", "le", "li", "gli", "di", "da", "de", "du", "ma", "no", "se", "si", "un", "in", "ad", "ed", "od", "al", "ai", "su", "tu", "io", "ne", "ci", "vi", "mi", "ti", "re", "va",
+        "of", "on", "at", "by", "to", "we", "it", "he", "if", "is", "as", "an", "so", "mr", "dr", "or", "up", "us", "my", "me", "do", "go", "be", "am", "no", "et", "en", "au", "ou", "ce", "ne",
+        "on", "sa", "es", "el", "tu", "su", "lo", "me", "yo", "ya", "er", "im", "zu", "wo", "ob", "um", "ab", "da", "du", "uk", "eu", "ue",
+    ]
+
+    /// Un importo che finisce in `i`: «100», «8.000», «100 €».
+    private func amount(endingAt i: Int) -> (value: Int, end: Int)? {
+        var k = i
+        if "€$£".unicodeScalars.contains(chars[i]), let q = near(i, -1) { k = q.index }
+        guard isNumber(k), token(at: k).allSatisfy(\.isNumber) else { return nil }
+        return (number(endingAt: k), i)
+    }
+
+    /// Un importo che comincia in `i`: «20», «€ 20»; `end`: dove finiscono le cifre.
+    private func amount(startingAt i: Int) -> (value: Int, end: Int)? {
+        var k = i
+        if "€$£".unicodeScalars.contains(chars[i]), let q = near(i, 1) { k = q.index }
+        guard isNumber(k), token(at: k).allSatisfy(\.isNumber) else { return nil }
+        var end = k
+        while end + 1 < chars.count, isNumber(end + 1) || isThousands(end + 1) { end += 1 }
+        return (number(startingAt: k), end)
+    }
+
+    /// «1. Il molo»: un numero col suo punto, e poi una maiuscola.
+    private func isItemNumber(endingAt i: Int) -> Bool {
+        guard i + 1 < chars.count, chars[i + 1] == ".", let n = near(i + 1, 1), n.spaced else { return false }
+        return chars[n.index].properties.isUppercase
     }
 
     /// In un conto: entro quattro parole, di qua o di là, c'è un segno d'operazione, senza la fine di una frase in mezzo («attivo − passivo = capitale»).
@@ -393,14 +478,6 @@ private struct Speaker {
         while isPart(a - 1) { a -= 1 }
         while isPart(b + 1) { b += 1 }
         return String(String.UnicodeScalarView(chars[a...b]))
-    }
-
-    /// Un numero coi decimali o con la percentuale.
-    private func isRate(_ i: Int) -> Bool {
-        var j = i
-        while j < chars.count, isNumber(j) { j += 1 }
-        guard j > i, j < chars.count else { return false }
-        return chars[j] == "%" || ((chars[j] == "," || chars[j] == ".") && j + 1 < chars.count && isNumber(j + 1)) || (chars[j] == " " && j + 1 < chars.count && chars[j + 1] == "%")
     }
 
     private func number(endingAt i: Int) -> Int {

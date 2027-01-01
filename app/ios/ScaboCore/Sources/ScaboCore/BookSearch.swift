@@ -337,6 +337,9 @@ public enum SearchNormalizer {
     /// segno senza nome (cura 83).
     static func isGreek(_ v: UInt32) -> Bool { (0x370...0x3FF).contains(v) || (0x1F00...0x1FFF).contains(v) }
 
+    /// Vero se due lettere vicine sono della stessa parola. Il segno micro si normalizza nella «μ» greca, e in «5 µg» non divide niente.
+    static func isSameWord(_ a: UInt32, _ b: UInt32) -> Bool { isGreek(a) == isGreek(b) || a == 0x3BC || b == 0x3BC }
+
     /// Vero se lo scalare è una lettera o una cifra (il confine della «parola intera»).
     static func isWordScalar(_ v: UInt32) -> Bool {
         if v < 0x80 { return (v >= 0x61 && v <= 0x7A) || (v >= 0x30 && v <= 0x39) || (v >= 0x41 && v <= 0x5A) }
@@ -772,7 +775,7 @@ public final class BookSearchCorpus: @unchecked Sendable {
         if b[k] < 0x80, b[j] < 0x80 { return SearchNormalizer.isWordScalar(UInt32(b[k])) }
         while k > 0, b[k] & 0xC0 == 0x80 { k -= 1 }
         let v = decode(b, at: k)
-        return SearchNormalizer.isWordScalar(v) && SearchNormalizer.isGreek(v) == SearchNormalizer.isGreek(decode(b, at: j))
+        return SearchNormalizer.isWordScalar(v) && SearchNormalizer.isSameWord(v, decode(b, at: j))
     }
 
     /// Vero se in `k`, dove una parola è finita, la parola continua.
@@ -783,7 +786,7 @@ public final class BookSearchCorpus: @unchecked Sendable {
         guard isWordAt(b, k) else { return false }
         var p = k - 1
         while p > 0, b[p] & 0xC0 == 0x80 { p -= 1 }
-        return SearchNormalizer.isGreek(decode(b, at: p)) == SearchNormalizer.isGreek(decode(b, at: k))
+        return SearchNormalizer.isSameWord(decode(b, at: p), decode(b, at: k))
     }
 
     @inline(__always)

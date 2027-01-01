@@ -186,7 +186,7 @@ public struct ContentAnchor: Codable, Equatable, Sendable {
     /// Con la regione si ritrovano per dove stanno. `nil` altrove, e nelle ancore coniate prima del 28 dicembre 2026 (si riconiano all'apertura).
     public var region: VisualRegionAnchor?
     /// Solo in un libro coi codici di un carattere di simboli che nascondono una lettera o una cifra (cura 83, `SymbolFonts`): l'ancora dello stesso elemento coi
-    /// segni al loro posto, com'è nella lettura rifatta, se è diversa. Si conia finché la lettura di prima è ancora qui. Una o due (`ContentAnchorIndex.withSigns`);
+    /// segni al loro posto, com'è nella lettura rifatta, se è diversa. Si conia finché la lettura di prima è ancora qui. Una o due (`ContentAnchorIndex.signs`);
     /// `nil` in ogni altro caso.
     public var withSigns: [ContentAnchor]?
 
@@ -418,12 +418,12 @@ public final class ContentAnchorIndex {
         guard segments.indices.contains(index) else { return nil }
         var a = anchorAsIs(index)
         // Diversa anche senza codici suoi: «La chiusa» accanto a una «β) La chiusa» la cui β era un codice aveva una gemella, e coi segni non l'ha più.
-        let signs = withSigns.map { $0.anchorAsIs(index) }.filter { $0 != a }
-        if !signs.isEmpty { a.withSigns = signs }
+        let signed = signs(around: pageOf[index]).compactMap { $0.anchor(at: index) }.filter { $0 != a }
+        if !signed.isEmpty { a.withSigns = signed }
         return a
     }
 
-    private func anchorAsIs(_ index: Int) -> ContentAnchor {
+    fileprivate func anchorAsIs(_ index: Int) -> ContentAnchor {
         let page = pageOf[index]
         let length = normalized[index].count
         let window = Self.pageWindow(forLength: length)
@@ -481,12 +481,13 @@ public final class ContentAnchorIndex {
     /// sottolineatura si perdeva di vista a ogni rilettura, anche col testo identico.
     public func quoteAnchor(forIndex index: Int, startWord: Int, endWord: Int) -> QuoteAnchor? {
         var q = quoteAnchorAsIs(index, startWord, endWord)
-        let signs = withSigns.compactMap { $0.quoteAnchorAsIs(index, startWord, endWord) }.filter { $0 != q }
-        if !signs.isEmpty { q?.withSigns = signs }
+        guard q != nil else { return nil }
+        let signed = signs(around: pageOf[index]).compactMap { $0.quote(at: index, startWord, endWord) }.filter { $0 != q }
+        if !signed.isEmpty { q?.withSigns = signed }
         return q
     }
 
-    private func quoteAnchorAsIs(_ index: Int, _ startWord: Int, _ endWord: Int) -> QuoteAnchor? {
+    fileprivate func quoteAnchorAsIs(_ index: Int, _ startWord: Int, _ endWord: Int) -> QuoteAnchor? {
         guard segments.indices.contains(index), case let segmentAnchor = anchorAsIs(index), startWord >= 0, startWord <= endWord,
               endWord < WordTokenizer.wordRanges(segments[index].text).count else { return nil }
         let (chars, words) = TextFingerprint.normalizeWithWordMap(segments[index].text)
@@ -519,36 +520,99 @@ public final class ContentAnchorIndex {
 
     // MARK: Risolvere
 
-    /// Lo stesso flusso coi segni al posto dei codici di Symbol (`readingSymbolCodes`, cura 83): com'è, o come sarà, letto con la cura. Serve nei due versi. A
-    /// coniare, dà all'ancora anche l'impronta che il suo testo avrà dopo la cura (`withSigns`); a risolvere, ritrova in una lettura di prima un'ancora
-    /// coniata dopo. Uno stesso codice può venire da Symbol o da Wingdings, che non ha lettere: allora i flussi sono due, uno per carattere, e un'impronta vale solo
-    /// se coincide. Vuoto se nel testo non c'è nessun codice che diventi una lettera o una cifra: quasi sempre.
-    private(set) lazy var withSigns: [ContentAnchorIndex] = {
-        guard segments.contains(where: { hidesLetters($0.text) }) else { return [] }
-        let texts = [false, true].map { sparing in segments.map { readingSymbolCodes($0.text, sparingWingdings: sparing) } }
-        return (texts[0] == texts[1] ? [texts[0]] : texts).map { all in
-            ContentAnchorIndex(segments: zip(segments, all).map { s, text in
-                var out = s
-                out.text = text
-                return out
-            })
+    /// Le pagine attorno a `page` coi segni al posto dei codici di Symbol (`readingSymbolCodes`, cura 83): come sono, o come saranno, lette con la cura. Serve nei due
+    /// versi. A coniare, dà all'ancora anche l'impronta che il suo testo avrà dopo la cura (`ContentAnchor.withSigns`); a risolvere, ritrova in una lettura di prima
+    /// un'ancora coniata dopo. Solo un tratto, perché un'ancora non guarda più lontano di `partialMatchPageWindow`: un codice ha quarantamila elementi, e questo si
+    /// fa all'apertura. Uno stesso codice può venire da Symbol o da Wingdings, che non ha lettere: allora i tratti sono due, uno per carattere, e un'impronta
+    /// vale solo se coincide. Vuoto se lì attorno nessun codice diventa una lettera o una cifra: quasi sempre.
+    private func signs(around page: Int?) -> [SignedStretch] {
+        if let known = stretches[page ?? .min] { return known }
+        let places = page.map { p in segments.indices.filter { Self.inWindow(pageOf[$0], of: p, Self.partialMatchPageWindow + 1) } } ?? Array(segments.indices)
+        var out: [SignedStretch] = []
+        if places.contains(where: { hidesLetters(segments[$0].text) }) {
+            let texts = [false, true].map { sparing in places.map { readingSymbolCodes(segments[$0].text, sparingWingdings: sparing) } }
+            out = (texts[0] == texts[1] ? [texts[0]] : texts).map { all in
+                SignedStretch(index: ContentAnchorIndex(segments: zip(places, all).map { i, text in
+                    var s = segments[i]
+                    s.text = text
+                    return s
+                }), places: places)
+            }
         }
-    }()
+        stretches[page ?? .min] = out
+        return out
+    }
+
+    private var stretches: [Int: [SignedStretch]] = [:]
+
+    /// Un tratto del flusso, e il posto di ogni suo elemento nel flusso intero.
+    private struct SignedStretch {
+        let index: ContentAnchorIndex
+        let places: [Int]
+
+        func anchor(at place: Int) -> ContentAnchor? {
+            guard let k = places.firstIndex(of: place) else { return nil }
+            var a = index.anchorAsIs(k)
+            a.orderIndexHint = place
+            return a
+        }
+
+        func quote(at place: Int, _ startWord: Int, _ endWord: Int) -> QuoteAnchor? {
+            guard let k = places.firstIndex(of: place), var q = index.quoteAnchorAsIs(k, startWord, endWord) else { return nil }
+            q.segment.orderIndexHint = place
+            return q
+        }
+
+        func resolve(_ anchor: ContentAnchor) -> AnchorResolution {
+            let r = index.resolveAsIs(anchor)
+            guard let k = r.index else { return r }
+            var out = AnchorResolution(index: places[k], level: r.level, reason: r.reason)
+            out.regionStart = r.regionStart
+            out.regionChain = r.regionChain?.map { places[$0] }
+            out.ambiguousRegionStarts = r.ambiguousRegionStarts
+            return out
+        }
+
+        func resolveSpans(_ quote: QuoteAnchor) -> [QuoteResolution]? {
+            index.resolveSpansAsIs(quote)?.map { QuoteResolution(segmentIndex: places[$0.segmentIndex], startWord: $0.startWord, endWord: $0.endWord, level: $0.level) }
+        }
+    }
+
+    /// Vero se attorno all'elemento `i` c'è un codice che nasconde una lettera o una cifra.
+    func hasHiddenLetters(near i: Int) -> Bool { !signs(around: pageOf[i]).isEmpty }
+
+    /// Fra il testo com'è e quello coi segni vince il riscontro migliore. A pari livello su due elementi diversi vince quello coi segni, che guarda anche le lettere
+    /// tornate; non dove l'elemento ha ancora i suoi codici.
+    private func isBetter(_ r: AnchorResolution, than best: AnchorResolution) -> Bool {
+        guard let i = r.index else { return false }
+        guard let j = best.index else { return true }
+        return r.confidence > best.confidence || (r.confidence == best.confidence && i != j && !hidesLetters(segments[j].text))
+    }
 
     /// Risolve un'ancora di segmento nel flusso di questo indice. Mai un salto silenzioso: sotto la
     /// soglia, o con più candidati equivalenti, l'esito è `orphan` con la ragione.
     public func resolve(_ anchor: ContentAnchor) -> AnchorResolution {
         var best = resolveAsIs(anchor)
         guard best.level != .exact, anchor.region == nil else { return best }
+        var used = anchor
         for signs in anchor.withSigns ?? [] {
             let r = resolveAsIs(signs)
-            if r.index != nil, r.confidence > best.confidence { best = r }
+            if isBetter(r, than: best) { best = r; used = signs }
         }
-        if best.index == nil, let r = withSigns.lazy.map({ $0.resolveAsIs(anchor) }).first(where: { $0.index != nil }) { best = r }
+        if best.level != .exact {
+            for stretch in signs(around: anchor.sourcePage) {
+                let r = stretch.resolve(anchor)
+                if isBetter(r, than: best) { best = r; used = anchor }
+            }
+        }
+        // Fra gemelli, dove la cura ha cambiato il testo di qualcuno e di qualcuno no, il rango può coincidere per caso: vale solo sulla stessa pagina.
+        if best.level == .exact, used.windowCount > 1, let page = anchor.sourcePage, let i = best.index, pageOf[i] != page {
+            return .orphan("exact: un gemello su un'altra pagina")
+        }
         return best
     }
 
-    private func resolveAsIs(_ anchor: ContentAnchor) -> AnchorResolution {
+    fileprivate func resolveAsIs(_ anchor: ContentAnchor) -> AnchorResolution {
         guard anchor.length > 0 else { return .orphan("ancora inerte: il segmento non aveva lettere") }
         // 0. Una risorsa visiva si ritrova per dove sta sulla pagina, qualunque cosa dica il suo annuncio.
         if let region = anchor.region {
@@ -684,13 +748,23 @@ public final class ContentAnchorIndex {
     /// uno span per pezzo toccato, in ordine. `nil` se la citazione non c'è o è ambigua. Le parole di soli segni con cui la
     /// sottolineatura cominciava e finiva si rimettono qui, quante erano e solo se ci sono ancora.
     public func resolveSpans(_ quote: QuoteAnchor) -> [QuoteResolution]? {
-        if let signs = quote.withSigns, resolveAsIs(quote.segment).level != .exact,
-           let best = signs.map({ (quote: $0, r: resolveAsIs($0.segment)) }).filter({ $0.r.index != nil }).max(by: { $0.r.confidence < $1.r.confidence }),
-           let spans = resolveSpansAsIs(best.quote) { return spans }
-        return resolveSpansAsIs(quote) ?? withSigns.lazy.compactMap { $0.resolveSpansAsIs(quote) }.first
+        var best = resolveAsIs(quote.segment)
+        guard best.level != .exact else { return resolveSpansAsIs(quote) }
+        // Le strade di `resolve(_:)`, dalla migliore.
+        let stretches = signs(around: quote.segment.sourcePage)
+        var roads: [() -> [QuoteResolution]?] = [{ self.resolveSpansAsIs(quote) }]
+        for signs in quote.withSigns ?? [] {
+            let r = resolveAsIs(signs.segment), road = { self.resolveSpansAsIs(signs) }
+            if isBetter(r, than: best) { best = r; roads.insert(road, at: 0) } else { roads.append(road) }
+        }
+        for stretch in stretches {
+            let r = stretch.resolve(quote.segment), road = { stretch.resolveSpans(quote) }
+            if isBetter(r, than: best) { best = r; roads.insert(road, at: 0) } else { roads.append(road) }
+        }
+        return roads.lazy.compactMap { $0() }.first
     }
 
-    private func resolveSpansAsIs(_ quote: QuoteAnchor) -> [QuoteResolution]? {
+    fileprivate func resolveSpansAsIs(_ quote: QuoteAnchor) -> [QuoteResolution]? {
         guard var spans = locateSpans(quote), let first = spans.first, let last = spans.last else { return nil }
         // Gli avvisi del testo barrato e aggiunto contano come segni: non hanno impronta, e una sottolineatura che li comprendeva li riprende.
         func quiet(_ i: Int) -> [Bool] {
