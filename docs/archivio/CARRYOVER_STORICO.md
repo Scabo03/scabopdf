@@ -7507,3 +7507,25 @@ vicina; la seconda costava cinque secondi all'apertura di un codice, e in un cas
 **Tre agenti sullo stesso Mac.** La sera si sono alternati coi messaggi fra sessioni: chi compila e chi misura i tempi si dicono prima quando e per quanto.
 
 **Resta.** Le voci del giro in cima alla coda del CARRYOVER: le formule intere, la lingua fuori dalla lettura, le note personali sul Mac.
+
+### Giro di studio «il motore di lettura e le piattaforme» — 2 gennaio 2027
+
+Brief del maintainer: tre parti (il motore, le piattaforme, una raccomandazione per ciascuna col primo giro già preparato), tetto di ventiquattro ore, nessuna riga di codice nelle app, nessuna
+build. Nel repo entrano solo documenti: `STUDIO_MOTORE.md`, `STUDIO_PIATTAFORME.md`, la sezione 30 di `STORICO_MISURE.md`, un avviso in `BANCO_FINANZA.md` § 13.2. Laboratorio
+`giro_motore_piattaforme_20270102_6513ff9`.
+
+**Parte A, il motore.** *La qualità sui 52 volumi*, che non aveva una verità a occhio: 104 pagine lette da lettori indipendenti e sigillate. Oggi 90 buone su 104; in un manuale di mille pagine, 18 con
+un difetto serio (fra 0 e 44); i tre codici a parte, due buone su sei. *I modelli*: il candidato del brief era cambiato, MinerU usa ora PP-DocLayoutV4; cinque modelli a confronto. *Il prototipo*: il
+modello guarda la pagina, la catena ne ascolta regioni, ruoli e ordine, e lavora come oggi dove lui tace. Trentadue versioni: all'ottava le pagine di riferimento erano già ai valori finali, e quasi
+tutti i danni li hanno trovati i confronti sui documenti interi e una revisione del codice (dodici rilievi). *Il giudizio*, coi nove criteri scritti prima: sì. Controllo, una volta sola: finanza da 49
+a 55 pagine buone su 58, volumi da 44 a 45 su 52, nessuna persa; alla cieca, sui volumi, 49 pagine migliori e nessuna peggiore. *Il costo*: 65 MB, da 18 a 40 millesimi a pagina sul Mac; l'iPad vero
+non è misurato, e la prova è pronta.
+
+**Parte B, le piattaforme.** Un repo solo, con il codice comune in una cartella sua; un record solo; prima l'app per iPhone e iPad sullo store; il Mac resta su TestFlight, e poi lo store, con la
+conferma del maintainer perché è il solo passo che non si annulla. La strada di GitHub è descritta passo per passo. Trovato strada facendo, su una libreria finta: se `library.json` non si riesce a
+leggere l'app parte vuota e poi lo sovrascrive. La cura apre il primo giro.
+
+**Le revisioni.** Una del codice del prototipo; una dello studio sul motore, «regge con correzioni», diciannove rilievi accolti (il più pesante: il conto del manuale di mille pagine contava fra quelle senza difetti anche le note lontane); una delle piattaforme, dieci rilievi. Undici lettori alla
+cieca in tre riprese, e uno per i titoli. Dopo la revisione tre cure del prototipo, ammesse perché nessuna pagina di controllo cambia, e il giudizio alla cieca rifatto da capo sulla versione definitiva.
+
+**Resta.** Le domande al maintainer (CARRYOVER § 3), la misura sull'iPad vero, la prova su libri mai visti.

@@ -1,6 +1,6 @@
-# ScaboPDF — CARRYOVER 3.18
+# ScaboPDF — CARRYOVER 3.19
 
-> Versione **3.18**, 1 gennaio 2027: finito il giro «la voce nei documenti inglesi e le note personali», con le build 83 e 19. Il documento dice **lo stato vero di oggi**: le app
+> Versione **3.19**, 2 gennaio 2027: finito il giro di studio «il motore di lettura e le piattaforme», soli documenti (`STUDIO_MOTORE.md`, `STUDIO_PIATTAFORME.md`), nessuna build. Il documento dice **lo stato vero di oggi**: le app
 > e le build, le decisioni che pesano, le domande aperte, la coda dei lavori e i laboratori. I giri passati, le voci chiuse e le testate di
 > prima stanno, com'erano, in [`docs/archivio/CARRYOVER_STORICO.md`](archivio/CARRYOVER_STORICO.md) (sezione 7).
 >
@@ -64,6 +64,14 @@ LAYER2):
 
 Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o può fare danni (`CLAUDE.md`, «Mandatory interaction rules»).
 
+- **Dallo studio del 2 gennaio 2027**, nell'ordine in cui servono:
+  - se far partire il primo giro del **motore nuovo** (`STUDIO_MOTORE.md` § 9.2) e registrare la decisione che lo dice (proposta 63, § 9.3). Consiglio: sì;
+  - una decina di **libri che il progetto non ha mai visto**, di diritto e di finanza: sono l'unica prova che manca, e li può dare solo lui. Meglio prima che il giro parta;
+  - **dove si pubblicano le due app** (proposta 62, `STUDIO_PIATTAFORME.md` § 9). Consiglio: prima iPhone e iPad sull'App Store; il Mac resta su TestFlight, e poi lo store anche per lui. L'ultimo passo
+    non si annulla, e prima di farlo si richiede;
+  - i **riquadri dei manuali**: LAYER2 § 7.10 li vuole spostati a fine paragrafo con un'etichetta, ma l'app non l'ha mai fatto; li legge dove sono stampati, e solo in un libro li annuncia
+    «Riquadro.». Consiglio: lasciarli dove sono, col loro titolo fra i titoli, e riscrivere il § 7.10 (`STUDIO_MOTORE.md` § 9.3); se annunciarli tutti, deciderlo dopo averli ascoltati.
+
 - Se accendere la cura delle legature nel testo (dal 9 dicembre). Per l'ascolto non serve più: le voci spezzavano la parola («eﬃcace» si sentiva «e cace», campo, sei
   voci), e dal 1° gennaio si dice intera in tutti i libri (decisione 60). La cura cambierebbe solo il testo scritto. Consiglio: lasciarla spenta, perché cambia l'impronta
   delle annotazioni senza dare niente a chi ascolta.
@@ -85,7 +93,16 @@ Le domande chiuse stanno nell'archivio (sezione 7).
 
 ## 4. La coda dei lavori
 
-Solo ciò che è aperto, dal più importante (stato al 1° gennaio 2027). Le voci chiuse stanno nell'archivio (sezione 7).
+Solo ciò che è aperto, dal più importante (stato al 2 gennaio 2027). Le voci chiuse stanno nell'archivio (sezione 7).
+
+- **La sequenza proposta dallo studio del 2 gennaio** (`STUDIO_MOTORE.md` § 9, `STUDIO_PIATTAFORME.md`), da confermare dal maintainer:
+  1. *il motore nuovo dentro le app*, pronto da lanciare: perimetro, file, sei passi, verifiche, rischi, ritorno indietro. Prima di tutto, da sola, la cura di `library.json`: oggi, se quel file
+     non si riesce a leggere, l'app parte vuota e al primo gesto lo sovrascrive senza tenerne una copia (campo, su una libreria finta; vale per tutte e due le app);
+  2. *i difetti che restano*: le prime pagine; la riga della sentenza nelle stampe da banca dati; le note di v24, tutte lette come testo perché stampate grandi come il testo (le apre la
+     scritta «Note», su 182 pagine); 36 righe cortissime in dieci volumi, l'ultima parola di un capoverso col richiamo, che oggi non si sentono (il motore nuovo le legge, ma basta una
+     regola); i tre codici con un campione loro; il passo da due modelli d'impaginazione a uno;
+  3. *il riordino del repo*: i cinque pacchetti comuni in `app/comune`, e la parte sullo schema di `CLAUDE.md` dentro `pipeline/`;
+  4. *l'app per iPhone e iPad sull'App Store*; 5. *il Mac*.
 
 - **Ciò che resta dal giro delle voci e dei segni** (1 gennaio 2027):
   - *Le formule intere* non si leggono come formule: ogni segno ha il suo nome, uno dopo l'altro. Gli esponenti e gli indici che il PDF stampa piccoli arrivano in fila col resto.
@@ -112,7 +129,7 @@ Solo ciò che è aperto, dal più importante (stato al 1° gennaio 2027). Le voc
      un'immagine, e una prova con VoiceOver vero e coi tempi su un iPhone e un iPad;
   7. *fatto il 28 dicembre* per la bibliografia, voce per voce e col suo salto; restano il sommario iniziale, le affiliazioni e il salto dalla citazione alla
      voce;
-  8. Heron come testimone per titoli e note, dopo averne misurato il costo su un iPad vero;
+  8. *superato dallo studio del 2 gennaio*: il testimone c'è, non è Heron, ed è il primo giro della sequenza qui sopra;
   9. i valori dei grafici letti da un modello, solo se servono.
 
   Ogni giro che tocca titoli, note o tabelle guarda anche quattro cose che le reti di oggi non guardano: le lettere perse, i livelli dei titoli che c'erano
@@ -243,6 +260,10 @@ Solo ciò che è aperto, dal più importante (stato al 1° gennaio 2027). Le voc
 - **Il giro delle voci e dei segni** (1 gennaio 2027): nel laboratorio `giro_voce_note_20270101_b4aae51/`. `sonda_vo.sh` (VoiceOver vero, col registro di che cosa dice e con quale voce),
   `voci_segni.swift` (che cosa dice una voce di un segno, in silenzio), `censimento_segni.py`, `segni_diff.sh` e `segni_diff.py` (che cosa cambia in ciò che si dice fra due alberi del repo, su
   tutti i libri), `catture_curate.py` (le catture come le darebbe una cura dell'estrazione, senza rifare le catture).
+- **Lo studio del motore** (2 gennaio 2027): nel laboratorio `giro_motore_piattaforme_20270102_6513ff9/`; da leggere per primo `prototipo/LEGGIMI.md`. `volumi/riferimento/` (104 pagine dei 52
+  volumi lette a occhio e sigillate), il prototipo sul ramo locale `prototipo/testimone-impaginazione` (non si pubblica), `uscite/testimoni/` (le regioni delle pagine secondo cinque modelli), `coreml/`
+  (il modello convertito e la ricetta), `strumenti/tutto.sh` (una versione della catena, tutte le misure e i conti sui documenti interi), `strumenti/coppie_cieche.py` e `titoli_a_caso.py` (i giudizi
+  alla cieca), `prova_ipad/LEGGIMI.md` (la misura sull'iPad vero, da fare).
 
 ## 6. Regole fisse del lavoro
 
@@ -273,6 +294,8 @@ sezione del vecchio CARRYOVER porta lì: si cerca nell'archivio il numero di ver
 
 Una riga per giro, dal più recente; il blocco intero di ciascuno sta in fondo all'archivio.
 
+- 2 gennaio 2027 — «il motore di lettura e le piattaforme»: solo studio, nessuna build. Il motore nuovo si fa: pagine buone di finanza da 49 a 55 su 58 nel controllo, sui volumi un quarto di
+  titoli in più; un repo solo; prima l'app mobile sullo store.
 - 1 gennaio 2027 — «la voce nei documenti inglesi e le note personali»: decisioni 59, 60 e 61, cura 83; build 83 e 19, solo ai tester interni.
 - 28-29 dicembre — «arretrati»: pagine e righe che si saltavano, testo aggiunto (decisione 58), note e titoli spezzati, cura 82; il testo grande nei libri, la
   posizione di lettura e la guida; il censimento; build 82 e 18, solo ai tester interni.

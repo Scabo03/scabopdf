@@ -43,6 +43,7 @@
 | iPad build 81, Mac build 17 | `3b5863d4` (main) | 2026-12-28 | bibliografie voce per voce, tabelle cella per cella, scritte chiare che si vedono, seconda colonna, testo barrato (decisioni 44, 56 e 57, cura 81; le misure nella sezione 27): cambiano otto volumi del banco su 52, nessuna lettera persa; parlato e confronto iPad-Mac 192 su 192 |
 | iPad build 82, Mac build 18 | `98aeac0f` (main) | 2026-12-29 | pagine e righe che si saltavano, testo aggiunto, note e titoli spezzati (decisione 58, cura 82), il testo grande nei libri su iPhone e iPad (decisione 50; le misure nella sezione 28): cambiano ventidue volumi del banco su 52, nessuna lettera persa |
 | iPad build 83, Mac build 19 | `aaf2be38` (main) | 2027-01-01 | le parole dell'app con la loro voce, i nomi dei segni, le note personali (decisioni 59-61; le misure nella sezione 29): la lettura dei PDF cambia solo per la cura 83, in cinque volumi del banco su 52 e sette documenti di finanza su 31, nessuna lettera persa; il parlato cambia in 804 elementi su 630.124, tutti coi nomi dei segni |
+| (laboratorio, non nelle app) | prototipo `860382d5`, ramo locale da `6513ff9d` | 2027-01-02 | il motore di lettura nuovo: un modello d'impaginazione guarda ogni pagina e la catena ne ascolta regioni, ruoli e ordine (le misure nella sezione 30). Senza il modello, identico al byte alla build 83 |
 
 ## 2. Scansioni del Mac: parole perse, per via e per materiale
 
@@ -1010,3 +1011,37 @@ matematici, «√ ≤ ≥ ≈ →» e i codici; le legature si spezzano.
 Due documenti hanno codici di un carattere che non si riconosce (v54, v81) e restano com'erano.
 
 **Le annotazioni**: `ANCORE_ANNOTAZIONI.md` § 2-ter.
+
+## 30. Lo studio del motore di lettura (laboratorio, 2 gennaio 2027, codice delle build 83 dell'iPad e 19 del Mac)
+
+Prima = `6513ff9d` (nelle app è `aaf2be38`); dopo = il prototipo, ramo locale del laboratorio, versione 32, commit `860382d5`, col modello PP-DocLayoutV4 (pesi `129c3f7aa406`): **non è nelle app**. Il controllo è misurato una volta sola, sulla versione 29 (`55b71f91`), e fra la 29 e la 32 nessuna delle sue pagine cambia. Metro `m14`. Le pagine di finanza sono quelle delle sezioni 25-28; quelle dei volumi sono
+nuove, 104 in tutto, due per volume, sigillate prima delle misure (impronta `b020d2f0…`). Racconto e limiti in `STUDIO_MOTORE.md`; grezzi nel laboratorio `giro_motore_piattaforme_20270102_6513ff9`.
+
+| versione | pagine | buone, base | mite | severa | titoli giusti | note riconosciute |
+|---|---|---|---|---|---|---|
+| iPad build 83, Mac build 19 | finanza, 158 di lavoro | 85,4 | 80,4 | 72,8 | 71 su 98 | 105 su 118 |
+| prototipo | le stesse | 94,3 | 89,9 | 80,4 | 87 su 98 | 105 su 118 |
+| iPad build 83, Mac build 19 | finanza, 58 di controllo | 84,5 | 81 | 70,7 | 49 su 72 | 64 su 75 |
+| prototipo | le stesse | 94,8 | 93,1 | 79,3 | 57 su 72 | 65 su 75 |
+| iPad build 83, Mac build 19 | volumi, 52 di lavoro | 88,5 | 88,5 | 65,4 | 19 su 24 | 61 su 70 |
+| prototipo | le stesse | 90,4 | 90,4 | 67,3 | 22 su 24 | 61 su 70 |
+| iPad build 83, Mac build 19 | volumi, 52 di controllo | 84,6 | 80,8 | 67,3 | 31 su 40 | 48 su 57 |
+| prototipo | le stesse | 86,5 | 82,7 | 71,2 | 32 su 40 | 50 su 57 |
+
+La base di finanza della build 83 è quella della 82, pagina per pagina (sezione 28).
+
+| documenti interi | titoli | note a dieci o più pagine dal richiamo | note legate | a capo a metà frase, rotti e ricuciti | lettere in meno senza spiegazione |
+|---|---|---|---|---|---|
+| volumi, build 83 → prototipo | 5.638 → 7.075 | 721 → 725 | 12.523 → 12.708 | 12 e 81 | 0 |
+| finanza, build 83 → prototipo | 3.167 → 3.244 | 91 → 31 | 2.274 → 2.304 | 8 e 96 | 0 |
+
+**Un manuale di mille pagine**, pesando i 49 volumi che non sono codici (98 pagine, due delle quali corrette a occhio perché il metro le boccia a torto): difetti seri 18 oggi e 17 col prototipo, fra 0 e 44; senza nessun difetto 596 oggi, 676 col prototipo, differenza +80 fra 0 e +211. Senza la
+correzione a occhio: 57 e 57, 557 e 637.
+
+**Le stesse regole con altri modelli**, sulle 158 pagine di lavoro della finanza, col testimone su quelle pagine soltanto (base / mite / severa; oggi 135 / 127 / 115): V4 e V3 147 / 140 / 124, V2 145 / 138 / 122, Heron 140 / 133 / 118 con due pagine rovinate; un modello perfetto 148 / 141 / 124. Con la
+pagina disegnata come farebbe l'app e il modello convertito: 148 / 141 / 125.
+
+**Alla cieca**, pagine cambiate prese a caso: volumi, 60, migliore il prototipo 49, oggi 0, pari 6, sbagliate tutte e due 5; finanza, 30: 24, 3, 3, 0.
+
+**Tempi** (M5 Pro da 24 GB, macOS 27.0.1, Mac fermo e in carica, 2 gennaio 14:09-14:13; millesimi a pagina, mediana di cento): PP-DocLayoutV4 in Core ML a precisione mista 40 sul motore neurale e 18 sulla scheda grafica, 174 e 427 MB al picco; Heron 126 e 26, 49 e 439 MB.
+Un volume di 919 pagine: l'importazione di oggi 21 s; la sola catena 8,5 s, e 9,1 con le regole del prototipo.

@@ -1129,6 +1129,10 @@ prove sui suoi stessi casi.
 Nel laboratorio del giro, un comando solo: `strumenti/rimisura.sh <nome> [officina] [runner]`. Controlla che il riferimento sia quello sigillato, legge i 31 documenti con l'officina del Mac che gli si dà, li misura e dice
 quali pagine cambiano rispetto a oggi. Dura circa due minuti. È stato provato sull'officina di oggi: stessi numeri in ogni riga, nessuna pagina che cambia. Se il nome esiste già si ferma: le misure non si sovrascrivono.
 
+**Dal codice della build 80 quel comando da solo non basta** (trovato il 2 gennaio 2027). Il suo convertitore è di prima della decisione 56 e non conosce il testo dentro una tabella o una figura: sulle letture della build 83 stampa 78,5 pagine buone su cento, quando sono 85,4.
+Le letture che produce sono giuste; il conto si rifà con il convertitore nuovo (`converti_dentro.py`) e coi documenti interni della lettura stessa. Lo fa `corsa2.sh` del laboratorio `giro_motore_piattaforme_20270102_6513ff9`, e `tutto.sh` accanto aggiunge i conti sui documenti
+interi. Le sessanta pagine di controllo sono già state misurate più volte (per il banco, il 28 dicembre e il 2 gennaio): per un giudizio nuovo servono pagine nuove.
+
 Da un giro sulla catena ci si aspetta di confrontare almeno questi valori di partenza (main `09c5c73`, build 79 e 15):
 
 | | oggi |

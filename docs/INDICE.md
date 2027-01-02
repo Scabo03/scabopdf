@@ -20,7 +20,7 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
 - **`REGOLE_DEI_GIRI.md`** — attivo — 2026-12-29. Le regole di ogni giro di lavoro (apertura e permessi, fermarsi e
   chiedere, Mac e simulatori, codice e lettura, git e pubblicazione, reti, TestFlight, chiusura e referto), con i rimandi a quelle che
   stanno altrove. I prompt dei giri le richiamano per nome.
-- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.18 del 1 gennaio 2027 (giro «la voce e le note personali»). Lo stato vero di
+- **`CARRYOVER.md`** — attivo, aggiornato a ogni giro — versione 3.19 del 2 gennaio 2027 (giro di studio «il motore di lettura e le piattaforme»). Lo stato vero di
   oggi, da avere davanti all'apertura di ogni giro: le app e le build, le decisioni che pesano (rimando a LAYER2 § 12.16), le domande aperte,
   la coda dei lavori, i laboratori, e una riga per ciascuno degli ultimi giri.
 - **`archivio/`** (cartella, 1 file: `CARRYOVER_STORICO.md`) — storico per natura, dal 12 dicembre 2026. Il CARRYOVER fino alla
@@ -118,6 +118,9 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
   TestFlight dell'iPad e del Mac (stesso record App Store): parte comune (chiavi, tester, note «Cosa testare», lezioni dei
   caricamenti), corsie `fastlane`, numeri di build (iPad ultima 79, Mac ultima 15), controlli prima e dopo, storia delle
   build; nella parte del Mac il contenitore in comune e il diario della diagnostica.
+- **`STUDIO_PIATTAFORME.md`** — attivo — 2027-01-02. Lo studio su repo, App Store Connect e distribuzione: le ipotesi sul repo, l'app per iPhone e iPad verso lo store e che cosa le
+  manca, il Mac nello store o fuori (certificati, notarizzazione, aggiornamenti, prima installazione con VoiceOver, licenze), la libreria del Mac, dispositivi e sistemi. Sono
+  proposte: le decisioni restano in LAYER2.
 - **`VALIDATION_LOOP.md`** — attivo, riferimento dello script dei test — 2026-12-23. Come si lancia
   `app/ios/scripts/validate.sh` (i test dei cinque pacchetti di `app/ios` e dell'app per iPhone e iPad, con un verdetto verde o
   rosso; quelli del Mac si lanciano a parte), che cosa significano l'uscita e i codici d'uscita, i prerequisiti.
@@ -143,10 +146,13 @@ Come leggerlo: le voci di `docs/` sono raggruppate per area, in ogni area prima 
   modelli dentro le app, metodo, misure, controllo semantico, scansioni, tempi ed energia, giro per giro (§ 0-54, fino a
   Qwen 4 come arbitro, 8-9 dicembre). Dal suo § 50.4 viene la regola dei documenti scritti solo con gli strumenti per i
   file (fonte: `CLAUDE.md`).
-- **`BANCO_FINANZA.md`** — attivo — 2026-12-29 (§ 12.1: i giri fatti, con le misure). Il banco di banca e finanza: come l'app, i suoi modelli e sette strumenti di laboratorio leggono
+- **`BANCO_FINANZA.md`** — attivo — 2027-01-02 (§ 12.1: i giri fatti, con le misure; § 13.2: come si rimisura oggi). Il banco di banca e finanza: come l'app, i suoi modelli e sette strumenti di laboratorio leggono
   trentuno documenti nuovi (v53-v83), contro una verità letta a occhio. Metodo e metriche, risultati per dimensione e per famiglia, lingua, tabelle e
   grafici, tempi, la riflessione sull'albero con le regole candidate, la proposta di giri futuri, come si rimisura.
-- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2026-12-29. Il registro storico delle misure che contano per
+- **`STUDIO_MOTORE.md`** — attivo — 2027-01-02. Lo studio del motore di lettura nuovo: la qualità vera sui 52 volumi (104 pagine lette a occhio), perché le pagine non sono buone,
+  i modelli d'impaginazione a confronto, il prototipo con PP-DocLayoutV4 misurato sui documenti interi e su pagine di controllo, il giudizio coi criteri scritti prima, quanto costa,
+  quanto manca al 98 per cento, e il primo giro di attuazione pronto da lanciare.
+- **`STORICO_MISURE.md`** — attivo, registro obbligatorio — 2027-01-02. Il registro storico delle misure che contano per
   lo speciale radiofonico: una riga per ogni versione misurata, col commit, la correzione che ha causato il cambiamento e il
   paragrafo d'origine (regola «i dati di misura non si buttano», `CLAUDE.md`).
 - **`BANCO_CORRETTORE.md`** — attivo — 2026-12-09. Il banco del correttore semantico: un modello locale usato come
@@ -314,8 +320,8 @@ ordine di data.
 
 ## Riepilogo
 
-85 voci: le 80 di prima del 12 dicembre più `INDICE.md`, la cartella `archivio/`, `BANCO_FINANZA.md`, `REGOLE_DEI_GIRI.md` e
-`ARCHITECTURAL_NOTES.md`. Attive 29: 3 nello stato del progetto
-(`INDICE.md`, `REGOLE_DEI_GIRI.md`, `CARRYOVER.md`), 10 nel prodotto, 3 nel Mac, 3 nel rilascio, 6 nei banchi, 4 nella pipeline e nello schema. Storiche 56: 1 nello
+87 voci: le 80 di prima del 12 dicembre più `INDICE.md`, la cartella `archivio/`, `BANCO_FINANZA.md`, `REGOLE_DEI_GIRI.md`,
+`ARCHITECTURAL_NOTES.md`, `STUDIO_MOTORE.md` e `STUDIO_PIATTAFORME.md`. Attive 31: 3 nello stato del progetto
+(`INDICE.md`, `REGOLE_DEI_GIRI.md`, `CARRYOVER.md`), 10 nel prodotto, 3 nel Mac, 4 nel rilascio, 7 nei banchi, 4 nella pipeline e nello schema. Storiche 56: 1 nello
 stato del progetto (`archivio/`), 1 nel prodotto, 6 nel Mac, 3 nel rilascio, 15 nella pipeline e nello schema, 19 fra analisi e
 diagnosi, 11 nella storia.
