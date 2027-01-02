@@ -69,7 +69,7 @@ Dal 20 dicembre qui restano solo le decisioni di prodotto e ciò che costa o pu�
   - una decina di **libri che il progetto non ha mai visto**, di diritto e di finanza: sono l'unica prova che manca, e li può dare solo lui. Meglio prima che il giro parta;
   - **dove si pubblicano le due app** (proposta 62, `STUDIO_PIATTAFORME.md` § 9). Consiglio: prima iPhone e iPad sull'App Store; il Mac resta su TestFlight, e poi lo store anche per lui. L'ultimo passo
     non si annulla, e prima di farlo si richiede;
-  - i **riquadri dei manuali**: LAYER2 § 7.10 li vuole spostati a fine paragrafo con un'etichetta, ma l'app non l'ha mai fatto; li legge dove sono stampati, e solo in un libro li annuncia
+  - i **riquadri dei manuali**: LAYER2 § 7.10 li vuole spostati a fine paragrafo con un'etichetta, ma l'app di oggi non lo fa: li legge dove sono stampati, e solo in un libro li annuncia
     «Riquadro.». Consiglio: lasciarli dove sono, col loro titolo fra i titoli, e riscrivere il § 7.10 (`STUDIO_MOTORE.md` § 9.3); se annunciarli tutti, deciderlo dopo averli ascoltati.
 
 - Se accendere la cura delle legature nel testo (dal 9 dicembre). Per l'ascolto non serve più: le voci spezzavano la parola («eﬃcace» si sentiva «e cace», campo, sei

@@ -211,7 +211,7 @@ numero d'articolo andato a capo (v57). **I primi due erano perdite vere**, picco
 | **volumi, controllo** | 52 | 44 / 42 / 35 | **45 / 43 / 37** |
 | volumi, tutte | 104 | 90 / 88 / 69 = 86,5 / 84,6 / 66,3 % | 92 / 90 / 72 = **88,5 / 86,5 / 69,2 %** |
 
-Il guadagno sul controllo è uguale a quello sul lavoro: le regole non si sono adattate alle pagine su cui sono nate. Sempre sul controllo della finanza: titoli giusti da 49 a 57 su 72, note false da 27 a 13, e titoli falsi da 2 a 4. **Due riserve.** Le pagine di controllo della
+Il guadagno sul controllo non è minore di quello sul lavoro: le regole non si sono adattate alle pagine su cui sono nate. Sempre sul controllo della finanza: titoli giusti da 49 a 57 su 72, note false da 27 a 13, e titoli falsi da 2 a 4. **Due riserve.** Le pagine di controllo della
 finanza non erano nuove per il progetto: i giri di dicembre le avevano già misurate, e di tre delle sei ricuperate il difetto era già descritto in `BANCO_FINANZA.md` § 4.10. Quelle dei volumi erano nuove per tutti, ma i conti sui documenti interi comprendono anche loro nei totali.
 
 **Alla cieca, anche la finanza**: su 30 pagine cambiate 24 migliori, 3 peggiori, 3 pari. È un rapporto più debole che sui volumi, perché lì ci sono tabelle e colonne di commento: con la soglia del criterio 7, un peggioramento ogni dieci miglioramenti, non passerebbe di poco. Le tre
@@ -251,8 +251,8 @@ decimi di secondo in tutto per le regole).
 
 ## 8. Quanto manca al 98 per cento
 
-**Nei manuali, con la regola di base, il 98 per cento c'è già**: 18 pagine su mille con un difetto serio vuol dire 98,2 per cento. Ma è una stima su 98 pagine, e l'intervallo va da 95,6 a 100: per dirlo con sicurezza ne servirebbero qualche centinaio. Quello che si sente ancora, e che la
-regola di base non conta, è altro: su mille pagine 131 con un nome sbagliato e 22 tagliate al cambio di pagina, anche col motore nuovo. I difetti seri che restano stanno ognuno in un tipo di libro: la riga della sentenza nelle stampe da banca dati, un titolo incollato alla pagina prima, le
+**Nei manuali, con la regola di base, il 98 per cento c'è già**: 18 pagine su mille con un difetto serio vuol dire 98,2 per cento. Ma è una stima su 98 pagine, e l'intervallo va da 95,6 a 100: per dirlo con sicurezza ne servirebbero qualche centinaio. Quello che resta, e che la
+regola di base non conta, è altro: su mille pagine 131 con un ruolo sbagliato, quasi sempre un titolo, e 22 tagliate al cambio di pagina, anche col motore nuovo. I difetti seri che restano stanno ognuno in un tipo di libro: la riga della sentenza nelle stampe da banca dati, un titolo incollato alla pagina prima, le
 scansioni riversate, le note che l'estrazione mescola. E un volume intero, v24, ha tutte le note lette come testo, perché sono stampate grandi come il testo: non le vede nemmeno il modello, ma la scritta «Note» che le apre su 182 pagine basta a riconoscerle. **Nessuno chiede un modello più grande.**
 
 **In finanza** le pagine non buone sono 12 su 216; per il 98 per cento devono essere quattro. Una per una: quattro sono copertine, colophon o prime pagine di un articolo, dove l'ordine giusto è quasi un'opinione; una è la pagina dell'editore, che l'app salta per scelta; una
@@ -267,7 +267,7 @@ salverebbe due o tre (§ 3). **La cura che rende di più è una regola sola per 
 
 ### 9.1 La sequenza proposta
 
-1. **Il motore nuovo dentro le app** (§ 9.2). È il solo giro che si sente leggendo, e per questo viene prima. Finisce con una build interna su TestFlight, da provare a orecchio.
+1. **Il motore nuovo dentro le app** (§ 9.2). È il solo giro che si sente leggendo, e per questo viene prima. Finisce con due build interne su TestFlight, la seconda da provare a orecchio.
 2. **Le cure dei difetti che restano**, quasi tutte tipografiche (§ 8), e i tre codici. Insieme, il passo da due modelli a uno.
 3. **Il riordino del repo** (`STUDIO_PIATTAFORME.md` § 3.3): i cinque pacchetti comuni in `app/comune`, la parte sullo schema di `CLAUDE.md` dentro `pipeline/`. Un giro breve, che non si sente e non si vede.
 4. **L'app per iPhone e iPad sull'App Store** (`STUDIO_PIATTAFORME.md` § 8).
@@ -297,7 +297,7 @@ testi normativi, gli EPUB, i codici, la Rivista DPC, le stampe da banca dati; le
 | la pagina disegnata grande e ridotta a 800 per 800, e la chiamata al modello | `PPDocLayoutModel.swift`, nuovo, accanto a `HeronLayoutModel.swift` | il disegno è provato (`DisegnaPagine.swift`, modo «grande») |
 | la decodifica di riquadri e ordine | nello stesso file | da portare da transformers, licenza Apache 2.0 (`image_processing_pp_doclayout_v4.py`: la scelta delle regioni, `_quad_to_corners`, `_decode_reading_order` e i suoi cinque aiuti sui grafi), 290 righe di Python |
 | il giro su tutte le pagine, con la guardia della memoria, l'annullamento e l'avanzamento | `LayoutWitnessDetector.swift`, nuovo, in `ScaboChain` | `VisualRegionDetector.swift`: stesse soglie (600 MB liberi per caricare, 250 a pagina), stessi motivi, stessa proposta di riprovare più avanti; anche le pagine girate si escludono come lì |
-| le regole | `LayoutWitness.swift`, nuovo, in `ScaboCore`, 838 righe | il prototipo, intero, più la cura pronta sulla scritta «Note» (§ 5.3) |
+| le regole | `LayoutWitness.swift`, nuovo, in `ScaboCore`, 838 righe | il prototipo, intero; più le due cure del § 5.3, la scritta «Note» (pronta) e il riquadro che passa da una pagina all'altra (da scrivere) |
 | gli agganci | dieci file di ScaboCore e ScaboChain (`GenericPlugin`, `ManualLevels`, `PdfExtraction`, `VisualResourceIsolation`, `ProcessingChain`, `Granularity`, `SchemaTypes`, `LineSummary`, `ContentModel`, `BuildSegments`), circa 110 righe; e `Taxonomy.swift`, dove è scritto che la categoria «senza nome» non si usa mai, mentre qui la portano didascalie e fonti | il prototipo |
 | chi lo accende | `DocumentProcessor.swift` (iPhone e iPad), `MacProcessor.swift` e `scabomac-officina/main.swift` (Mac) | il Mac dal prototipo, l'iPad nuovo |
 | l'offerta di rileggere i libri | `CureOffer.swift` e `CureInvariance.swift`, in `ScaboChain` | com'è oggi per ogni cura: si offre, non si impone, e non ai libri che si sa che non cambiano. Le durate che l'offerta dice («uno o due minuti») vanno rifatte con quelle vere |
@@ -346,7 +346,7 @@ Una nuova, che se il maintainer l'approva si registra con il numero che le tocca
 > **63. Il motore che guarda la pagina.** L'app legge i PDF col testo guardando anche l'immagine di ogni pagina, con un modello d'impaginazione che sta dentro l'app e non manda niente fuori. Il modello dice che cos'è ogni pezzo e in che ordine si legge; le parole restano quelle
 > del PDF. Dove il modello non può girare, l'app legge con le regole di prima, lo dice, e propone di rifare la lettura più avanti. Le didascalie e le fonti stanno in un elemento loro. Ai libri già letti la lettura nuova si offre, non si impone.
 
-E **una da riscrivere, che è una scelta di prodotto**: il § 7.10 vuole i box di approfondimento letti come note lunghe, cioè spostati alla fine del paragrafo numerato, con un'etichetta loro e la lunghezza. **L'app non l'ha mai fatto.** Oggi li legge dove sono stampati, senza annunciarli; in un
+E **una da riscrivere, che è una scelta di prodotto**: il § 7.10 vuole i box di approfondimento letti come note lunghe, cioè spostati alla fine del paragrafo numerato, con un'etichetta loro e la lunghezza. **L'app di oggi non lo fa.** Li legge dove sono stampati, senza annunciarli; in un
 libro solo, curato apposta (`CURE_MIRATE.md`, studio-B), li annuncia «Riquadro.», sempre al loro posto. Il prototipo li lascia lì e aggiunge il loro titolo ai titoli. Il consiglio è di scriverlo così: il modello non dice dove un riquadro finisce, e spostare un blocco senza esserne sicuri può
 portare via del testo; con il titolo nel rotore si salta con un gesto. Il prezzo è che un riquadro può cadere a metà di un paragrafo, com'è sulla pagina. Se annunciarli tutti «Riquadro.», come nel libro curato, si decide meglio dopo averli ascoltati. Il testo proposto:
 
